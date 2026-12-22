@@ -1,0 +1,1 @@
+crtprobe D passive settle=50 nest=65536:P0,leak=1024 nest=65536:A,hold=freetype2.library,leak=1024 nest=65536:B1,leak=1024 nest=65536:B2,leak=1024 nest=65536:B3,leak=1024 nest=65536:B4,leak=1024 nest=65536:B5,leak=1024 nest=65536:B6,leak=1024 nest=65536:B7,leak=1024 nest=65536:B8,leak=1024 flush=freetype2.library settle=150 >SYS:out/D.txt

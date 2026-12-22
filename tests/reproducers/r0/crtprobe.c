@@ -19,6 +19,7 @@
  *   share=STACK:ARGS  the same without redirection: the program writes to
  *                  this one's output, which outlives it
  *   passive        (first action only) never reopen posixc.library
+ *   silent         (anywhere) make no stdio call at all
  *   mark           leave umask 0123 behind (the default umask is 022)
  */
 #include <proto/exec.h>
@@ -36,6 +37,7 @@ int __get_default_file(int fd, long *fh);
 
 static const char *tag;
 static BOOL passive;
+static BOOL silent;
 
 static void put(CONST_STRPTR format, IPTR *args)
 {
@@ -58,6 +60,19 @@ static BOOL loaded(const char *name)
     return node != NULL;
 }
 
+/* Open count of a library's root base: one for each base made from it. */
+static IPTR opens(const char *name)
+{
+    struct Library *library;
+    IPTR count;
+
+    Forbid();
+    library = (struct Library *)FindName(&SysBase->LibList, (CONST_STRPTR)name);
+    count = library ? library->lib_OpenCnt : 0;
+    Permit();
+    return count;
+}
+
 /*
  * The base OpenLibrary() gives this program must be the one it started with.
  * When it is not, the open itself changes the task's storage slots, so a
@@ -75,16 +90,18 @@ static void state(const char *when)
     umask(mask);
     __get_default_file(1, &fd1);
 
+    if (again)
+        CloseLibrary((struct Library *)again);
     IPTR args[] = {
         (IPTR)tag, (IPTR)when, (IPTR)me, (IPTR)me->pr_ReturnAddr,
         (IPTR)mine, (IPTR)again, (IPTR)__aros_getbase_StdCBase(),
         (IPTR)mine->StdCBase, (IPTR)mask, (IPTR)Output(), (IPTR)fd1,
-        AvailMem(MEMF_ANY)
+        AvailMem(MEMF_ANY), opens("posixc.library"), opens("stdc.library"),
+        opens("stdcio.library")
     };
     put((CONST_STRPTR)"state tag=%s when=%s task=%p retaddr=%p posixc=%p "
-        "reopen=%p stdc=%p posixc_stdc=%p umask=%p output=%p fd1=%p free=%p\n", args);
-    if (again)
-        CloseLibrary((struct Library *)again);
+        "reopen=%p stdc=%p posixc_stdc=%p umask=%p output=%p fd1=%p free=%p "
+        "opens_posixc=%p opens_stdc=%p opens_stdcio=%p\n", args);
 }
 
 /*
@@ -139,8 +156,17 @@ int main(int argc, char **argv)
 
     tag = argc > 1 ? argv[1] : "?";
     passive = argc > 2 && !strcmp(argv[2], "passive");
+    for (i = 2; i < argc; i++)
+        if (!strcmp(argv[i], "silent"))
+            silent = TRUE;
     state("start");
-    printf("%s: printf line\n", tag);
+    if (silent)
+    {
+        IPTR args[] = { (IPTR)tag };
+        put((CONST_STRPTR)"silent tag=%s\n", args);
+    }
+    else
+        printf("%s: printf line\n", tag);
 
     for (i = 2; i < argc; i++)
     {
@@ -191,7 +217,8 @@ int main(int argc, char **argv)
             Delay(atoi(value));
         else if (!strcmp(argv[i], "mark"))
             umask(0123);
-        state(argv[i]);
+        if (strcmp(argv[i], "silent") && strcmp(argv[i], "passive"))
+            state(argv[i]);
     }
     return 0;
 }

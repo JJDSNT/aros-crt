@@ -1,0 +1,1 @@
+crtprobe D passive share=65536:A,mark,hold=freetype2.library share=131072:B1,mark,flush=freetype2.library share=65536:B2,mark >SYS:out/D.txt

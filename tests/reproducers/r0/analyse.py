@@ -114,6 +114,7 @@ def analyse(run):
             lines[tag].append(file.stem)
     # A program that was running when the guest crashed had not flushed yet.
     shared = {r["child"] for r in records if r["kind"] == "share"}   # no file of their own
+    shared |= {r["tag"] for r in records if r["kind"] == "silent"}
     if shared:
         shared.add("D")
     ended = [t for t in order if t not in shared and ( result["completed"] == "PASS" or t != order[-1] and t not in active_parents)]
@@ -157,6 +158,9 @@ def analyse(run):
     # Levels of free memory in the driver: before a library is retained (after
     # P0), after the last command, after the flush and after a quiet period.
     # Shortfalls are relative to the first; compare them with the controls.
+    if series:      # root open counts seen by the driver: posixc/stdc/stdcio
+        metrics["opens"] = ["/".join(str(r["opens_" + n]) for n in ("posixc", "stdc", "stdcio"))
+                            for _, r in driver]
     flush = next((i for i, r in enumerate(records) if r["kind"] == "flush" and r["tag"] == "D"), None)
     first_hold = next((i for i, r in enumerate(records) if r["kind"] == "hold"), None)
     if flush is not None and first_hold is not None:
@@ -204,6 +208,7 @@ def main():
             if measured["kept_kib"]:
                 print(f"    run {name}: KiB kept " + " ".join(f"{t}={k}" for t, k in measured["kept_kib"])
                       + (f"; shortfall {measured['shortfall_kib']}" if "shortfall_kib" in measured else ""))
+                print("      opens posixc/stdc/stdcio: " + " ".join(measured["opens"]))
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n")
     return 0 if report else 1

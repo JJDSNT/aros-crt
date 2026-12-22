@@ -1,0 +1,1 @@
+crtprobe D passive nest=65536:A,mark,hold=freetype2.library nest=131072:B1,mark nest=65536:B2,mark >SYS:out/D.txt

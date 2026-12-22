@@ -1,0 +1,1 @@
+crtprobe D passive nest=65536:P0,leak=4096 nest=65536:P1,leak=4096 nest=65536:A,hold=freetype2.library,leak=4096 nest=65536:B1,leak=4096 nest=65536:B2,leak=4096 >SYS:out/D.txt

@@ -1,0 +1,8 @@
+crtprobe P0 mark >SYS:out/P0.txt
+crtprobe A mark hold=freetype2.library >SYS:out/A.txt
+crtprobe B1 mark >SYS:out/B1.txt
+crtprobe B2 mark >SYS:out/B2.txt
+crtprobe B3 mark >SYS:out/B3.txt
+crtprobe B4 mark >SYS:out/B4.txt
+crtprobe B5 mark >SYS:out/B5.txt
+crtprobe B6 mark >SYS:out/B6.txt

@@ -1,0 +1,3 @@
+Run <NIL: >SYS:out/A.txt crtprobe A mark hold=freetype2.library
+Wait 2
+crtprobe D passive nest=65536:B1,mark nest=65536:B2,mark >SYS:out/D.txt

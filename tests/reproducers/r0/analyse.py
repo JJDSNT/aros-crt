@@ -18,6 +18,14 @@ Checks
   bindings   posixc's stdc base is the program's stdc base
   stable     reopening posixc.library gives a program the base it started with
   memory     memory a program did not free is released when it ends
+  recovered  expunging the retaining library from the driver releases the
+             memory that ended programs left behind (scenarios with a flush)
+
+The report groups them: CONTEXT (isolation, umask, memory, recovered), STDIO
+(stdout, fd1), BASES (bindings, stable) and CRASH (completed).  Memory that
+the flush gives back was not lost: its owner outlived the program.  What stays
+missing after the quiet period, beyond the controls, is a leak.  A crash ends a
+run early, so the checks of the programs after it are missing, not passed.
 """
 import argparse
 import collections
@@ -28,6 +36,8 @@ from pathlib import Path
 
 DEFAULT_UMASK = 0o022
 LEAK_TOLERANCE = 0.5    # share of the leaked size that may stay allocated
+GROUPS = {"CRASH": ("completed",), "CONTEXT": ("isolation", "umask", "memory", "recovered"),
+          "STDIO": ("stdout", "fd1"), "BASES": ("bindings", "stable")}
 
 
 def parse(path):
@@ -70,7 +80,7 @@ def analyse(run):
     holders = [r["tag"] for r in records
                if r["kind"] == "hold" and r["after"] and not r["before"]]
     order = [r["tag"] for r in starts]
-    active_parents = {r["tag"] for r in records if r["kind"] == "nest"}
+    active_parents = {r["tag"] for r in records if r["kind"] in ("nest", "share")}
     # In a crashed run the driver may not have logged its first nest yet.
     active_parents |= {t for t in order if t == "D"}
 
@@ -103,7 +113,10 @@ def analyse(run):
         for tag in re.findall(r"^(\w+): printf line$", file.read_text(errors="replace"), re.M):
             lines[tag].append(file.stem)
     # A program that was running when the guest crashed had not flushed yet.
-    ended = [t for t in order if result["completed"] == "PASS" or t != order[-1] and t not in active_parents]
+    shared = {r["child"] for r in records if r["kind"] == "share"}   # no file of their own
+    if shared:
+        shared.add("D")
+    ended = [t for t in order if t not in shared and ( result["completed"] == "PASS" or t != order[-1] and t not in active_parents)]
     wrong = [t for t in ended if lines[t] != [t]]
     result["stdout"] = verdict(wrong, ended)
     if wrong:
@@ -119,21 +132,45 @@ def analyse(run):
         if wrong:
             notes.append(f"{name}: " + " ".join(wrong))
 
-    # Free memory in the driver around a child that leaked.
-    bad = tested = 0
-    for i, r in enumerate(records):
-        if r["kind"] != "leak" or r["tag"] == "D":
+    # Free memory seen by the driver after each child, relative to the state
+    # after the last child that ended before a library was retained.
+    driver = [(i, r) for i, r in enumerate(records) if r["kind"] == "state" and r["tag"] == "D"]
+    leaks = [(i, r) for i, r in enumerate(records) if r["kind"] == "leak" and r["tag"] != "D"]
+    series = []
+    kept_by = []
+    for i, r in leaks:
+        before = [s for k, s in driver if k < i]
+        after = [s for k, s in driver if k > i]
+        if not before or not after:
             continue
-        before = [s for s in records[:i] if s["kind"] == "state" and s["tag"] == r["tag"]]
-        after = [s for s in records[i:] if s["kind"] == "state" and s["tag"] == "D"]
-        if before and after:
-            tested += 1
-            kept = before[-1]["free"] - after[0]["free"]
-            if kept > r["size"] * LEAK_TOLERANCE:
-                bad += 1
-                notes.append(f"{r['tag']} ended but {kept // 1024} KiB stay allocated")
-    result["memory"] = verdict(bad, tested)
-    return result, notes
+        kept = before[-1]["free"] - after[0]["free"]
+        if r["tag"] in holders:     # the library itself stays loaded: use the program's own view
+            own = [s for k, s in enumerate(records[:i]) if s["kind"] == "state" and s["tag"] == r["tag"]]
+            kept = own[-1]["free"] - after[0]["free"]
+        series.append((r["tag"], kept))
+        if kept > r["size"] * LEAK_TOLERANCE:
+            kept_by.append(r["tag"])
+    result["memory"] = verdict(kept_by, series)
+    if kept_by:
+        notes.append("memory kept after the end of: " + " ".join(kept_by))
+    metrics = {"kept_kib": [(t, round(k / 1024)) for t, k in series]}
+    # Levels of free memory in the driver: before a library is retained (after
+    # P0), after the last command, after the flush and after a quiet period.
+    # Shortfalls are relative to the first; compare them with the controls.
+    flush = next((i for i, r in enumerate(records) if r["kind"] == "flush" and r["tag"] == "D"), None)
+    first_hold = next((i for i, r in enumerate(records) if r["kind"] == "hold"), None)
+    if flush is not None and first_hold is not None:
+        base = [s for k, s in driver if k < first_hold][-1]["free"]
+        last = [s for k, s in driver if k < flush][-1]["free"]
+        after = [s for k, s in driver if k > flush]
+        metrics["free_kib"] = {"before_retention": round(base / 1024)}
+        metrics["shortfall_kib"] = {"after_last_command": round((base - last) / 1024)}
+        for state in after:
+            metrics["shortfall_kib"]["after_" + state["when"]] = round((base - state["free"]) / 1024)
+        if after and kept_by:
+            residual = base - after[-1]["free"]
+            result["recovered"] = verdict(residual > leaks[0][1]["size"] * LEAK_TOLERANCE, True)
+    return result, notes, metrics
 
 
 def main():
@@ -148,17 +185,25 @@ def main():
             continue
         counts = collections.defaultdict(collections.Counter)
         notes = collections.Counter()
+        metrics = {}
         for run in runs:
-            result, remarks = analyse(run)
+            result, remarks, measured = analyse(run)
             for check, value in result.items():
                 counts[check][value] += 1
             notes.update(remarks)
-        report[scenario.name] = {"runs": len(runs), "checks": counts, "notes": notes}
+            metrics[run.name] = measured
+        report[scenario.name] = {"runs": len(runs), "checks": counts, "notes": notes, "metrics": metrics}
         print(f"{scenario.name} ({len(runs)} runs)")
-        for check, values in counts.items():
-            print(f"  {check:10} " + ", ".join(f"{v} {n}" for v, n in values.most_common()))
+        for group, checks in GROUPS.items():
+            print(f"  {group:8}" + "; ".join(
+                f"{c}: " + ", ".join(f"{v} {n}" for v, n in counts[c].most_common())
+                for c in checks if counts[c]))
         for note, n in notes.most_common():
             print(f"    [{n}x] {note}")
+        for name, measured in metrics.items():
+            if measured["kept_kib"]:
+                print(f"    run {name}: KiB kept " + " ".join(f"{t}={k}" for t, k in measured["kept_kib"])
+                      + (f"; shortfall {measured['shortfall_kib']}" if "shortfall_kib" in measured else ""))
     if args.json:
         args.json.write_text(json.dumps(report, indent=1) + "\n")
     return 0 if report else 1

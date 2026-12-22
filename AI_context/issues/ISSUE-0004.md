@@ -13,12 +13,13 @@ On Linux x86_64 hosted AROS, a guest whose root is an overlayfs mount can stop f
 
 The result is the same with and without a retained CRT base, so the two defects are independent; see [R0 results](../../docs/r0-results.md#output-and-the-hosted-file-layers) and the [logs](../../docs/evidence/r0/output-layer). Files of 11 MiB and more stalled in earlier R0 work. Host: Linux 6.18 (WSL2), ext4.
 
-## Probable cause, not traced
+## Cause
 
-- emul-handler tries to open host files `O_RDWR` first, even for reading (`arch/all-unix/filesys/emul_handler/emul_host.c`). On overlayfs that forces a copy of the whole file into the upper layer (copy-up).
-- Hosted AROS runs a periodic `SIGALRM` with `SA_RESTART` (`arch/all-unix/kernel/kernel.c`). If the signal interrupts the copy-up and the open starts again from the beginning, a copy that takes longer than one timer period never ends.
+Diagnosed on 2026-12-15 in the Passarela project (its BUG-0002), with controls; not repeated here.
 
-A host trace of the system call would confirm or refute this.
+- emul-handler opens existing files `O_RDWR` even for a DOS read: `ACTION_FINDINPUT` passes `ACCESS_WRITE` (`arch/all-hosted/filesys/emul_handler/emul_handler.c`, `arch/all-unix/filesys/emul_handler/emul_host.c`). On overlayfs that open first copies the whole file up.
+- The hosted timer's 5 ms `SIGALRM` interrupts the copy. With `SA_RESTART` the open starts again from the beginning, without end.
+- Controls recorded there: opening `O_RDONLY`, masking only `SIGALRM` during the open, or a private copy of the file all pass.
 
 ## Workarounds in the tests
 
@@ -27,4 +28,4 @@ A host trace of the system call would confirm or refute this.
 
 ## Next
 
-Trace it, look for an existing upstream report, and decide with AROS maintainers whether reading should open `O_RDONLY`. No upstream report was found on 2026-12-22 (searched "copy-up", "overlayfs", "SIGALRM open", "EINTR open").
+A candidate fix exists on a private development branch and is not qualified. It is followed there, not here. No upstream report was found on 2026-12-22 (searched "copy-up", "overlayfs", "SIGALRM open", "EINTR open").

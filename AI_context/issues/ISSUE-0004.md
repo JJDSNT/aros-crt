@@ -28,4 +28,4 @@ Diagnosed on 2026-12-15 in the Passarela project (its BUG-0002), with controls; 
 
 ## Next
 
-A candidate fix exists on a private development branch and is not qualified. It is followed there, not here. No upstream report was found on 2026-12-22 (searched "copy-up", "overlayfs", "SIGALRM open", "EINTR open").
+A [candidate fix](https://github.com/JJDSNT/AROS/commit/509de0b3eb8d289dea9cfe72a510fa1b40aff856) exists and is not qualified. It is followed there, not here. No upstream report was found on 2026-12-22 (searched "copy-up", "overlayfs", "SIGALRM open", "EINTR open").

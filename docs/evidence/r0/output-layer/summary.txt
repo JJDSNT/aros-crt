@@ -1,0 +1,221 @@
+bigfile / control / copy / RAM
+       3 runs
+       3 result complete
+       9 programs
+       9 own base
+       9   own base, fd1 == Output()
+       3 large file opened
+bigfile / control / overlay / RAM
+       3 runs
+       3 result TIMEOUT
+       6 programs
+       6 own base
+       6   own base, fd1 == Output()
+       3 stopped in open-begin, right fd1
+bigfile / freetype2 / copy / RAM
+       3 runs
+       3 result complete
+       9 programs
+       3 own base
+       3   own base, fd1 == Output()
+       6 retained base
+       6   fd1 is the ended program's handle
+       5   fd1 != Output()
+       3 large file opened
+bigfile / freetype2 / overlay / RAM
+       3 runs
+       3 result TIMEOUT
+       6 programs
+       3 own base
+       3   own base, fd1 == Output()
+       3 retained base
+       3   fd1 is the ended program's handle
+       2 stopped in open-begin, right fd1
+       1   fd1 != Output()
+       1 stopped in open-begin, stale fd1
+output / control / copy / RAM
+      10 runs
+      10 result complete
+      40 dos Write() complete
+      40 dos Write() calls
+      30 programs
+      30 own base
+      30   own base, fd1 == Output()
+      30 file, right fd1
+      30   right fd1: DOS line present
+      30   right fd1: stdio line present
+output / control / copy / SYS
+      10 runs
+      10 result complete
+      40 dos Write() complete
+      40 dos Write() calls
+      30 programs
+      30 own base
+      30   own base, fd1 == Output()
+      30 file, right fd1
+      30   right fd1: DOS line present
+      30   right fd1: stdio line present
+output / control / overlay / RAM
+      10 runs
+      10 result complete
+      40 dos Write() complete
+      40 dos Write() calls
+      30 programs
+      30 own base
+      30   own base, fd1 == Output()
+      30 file, right fd1
+      30   right fd1: DOS line present
+      30   right fd1: stdio line present
+output / control / overlay / SYS
+      10 runs
+      10 result complete
+      40 dos Write() complete
+      40 dos Write() calls
+      30 programs
+      30 own base
+      30   own base, fd1 == Output()
+      30 file, right fd1
+      30   right fd1: DOS line present
+      30   right fd1: stdio line present
+output / expat / copy / RAM
+      10 runs
+       5 result complete
+      37 dos Write() complete
+      37 dos Write() calls
+      27 programs
+      10 own base
+      10   own base, fd1 == Output()
+      17 retained base
+      17   fd1 is the ended program's handle
+      18 file, right fd1
+      18   right fd1: DOS line present
+      18   right fd1: stdio line present
+       5 result CRASH
+       6   fd1 != Output()
+       3 stopped in stdio-begin, stale fd1
+       3 file, stale fd1
+       3   stale fd1: DOS line present
+       3   stale fd1: stdio line present
+       1 stopped in stdio-end, right fd1
+       1 stopped in stdio-end, stale fd1
+output / expat / copy / SYS
+      10 runs
+       6 result complete
+      37 dos Write() complete
+      37 dos Write() calls
+      27 programs
+      10 own base
+      10   own base, fd1 == Output()
+      17 retained base
+      17   fd1 is the ended program's handle
+       5   fd1 != Output()
+      17 file, right fd1
+      17   right fd1: DOS line present
+      17   right fd1: stdio line present
+       1 file, stale fd1
+       1   stale fd1: DOS line present
+       0   stale fd1: stdio line present
+       1 result CRASH
+       4 stopped in stdio-begin, stale fd1
+       3 result TIMEOUT
+output / expat / overlay / RAM
+      10 runs
+       6 result CRASH
+      38 dos Write() complete
+      38 dos Write() calls
+      28 programs
+      10 own base
+      10   own base, fd1 == Output()
+      18 retained base
+      18   fd1 is the ended program's handle
+      13   fd1 != Output()
+       5 stopped in stdio-begin, stale fd1
+       4 result complete
+      10 file, right fd1
+      10   right fd1: DOS line present
+      10   right fd1: stdio line present
+       5 file, stale fd1
+       5   stale fd1: DOS line present
+       1   stale fd1: stdio line present
+       1 stopped in stdio-end, right fd1
+output / expat / overlay / SYS
+      10 runs
+      10 result complete
+      40 dos Write() complete
+      40 dos Write() calls
+      30 programs
+      10 own base
+      10   own base, fd1 == Output()
+      20 retained base
+      20   fd1 is the ended program's handle
+      30 file, right fd1
+      30   right fd1: DOS line present
+      30   right fd1: stdio line present
+output / freetype2 / copy / RAM
+      10 runs
+       4 result CRASH
+      37 dos Write() complete
+      37 dos Write() calls
+      27 programs
+      10 own base
+      10   own base, fd1 == Output()
+      17 retained base
+      17   fd1 is the ended program's handle
+       5   fd1 != Output()
+       4 stopped in stdio-begin, stale fd1
+       6 result complete
+      18 file, right fd1
+      18   right fd1: DOS line present
+      18   right fd1: stdio line present
+output / freetype2 / copy / SYS
+      10 runs
+       7 result complete
+      38 dos Write() complete
+      38 dos Write() calls
+      28 programs
+      10 own base
+      10   own base, fd1 == Output()
+      18 retained base
+      18   fd1 is the ended program's handle
+      17 file, right fd1
+      17   right fd1: DOS line present
+      17   right fd1: stdio line present
+       2 result TIMEOUT
+       8   fd1 != Output()
+       3 stopped in stdio-begin, stale fd1
+       4 file, stale fd1
+       4   stale fd1: DOS line present
+       0   stale fd1: stdio line present
+       1 result CRASH
+output / freetype2 / overlay / RAM
+      10 runs
+       2 result CRASH
+      38 dos Write() complete
+      38 dos Write() calls
+      28 programs
+      10 own base
+      10   own base, fd1 == Output()
+      18 retained base
+      18   fd1 is the ended program's handle
+       2   fd1 != Output()
+       2 stopped in stdio-begin, stale fd1
+       8 result complete
+      24 file, right fd1
+      24   right fd1: DOS line present
+      24   right fd1: stdio line present
+output / freetype2 / overlay / SYS
+      10 runs
+       9 result complete
+      39 dos Write() complete
+      39 dos Write() calls
+      29 programs
+      10 own base
+      10   own base, fd1 == Output()
+      19 retained base
+      19   fd1 is the ended program's handle
+      27 file, right fd1
+      27   right fd1: DOS line present
+      27   right fd1: stdio line present
+       1 result CRASH
+       1   fd1 != Output()
+       1 stopped in stdio-begin, stale fd1

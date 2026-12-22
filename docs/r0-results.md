@@ -68,9 +68,47 @@ Inference `a0983c6`, without the workaround; same commit and options, each build
 | separate process | 10/10 | 10/10 |
 | expunge between | 3/3 | 3/3 |
 
-Both crashes come after `second` had printed its result. The allocator reports a damaged free block whose list pointers are `6c20646e6f636573 746174732064616f`, which is the text `second load stat`. The second program's output was therefore written into a block that had already been freed, and the Shell failed on a later allocation. That is what a stale stream would do; the write itself was not traced. The separate-process control never failed. Two in ten against none in ten does not show that the pairs differ.
+Both crashes come after `second` had printed its result. The allocator reports a damaged free block whose list pointers are `6c20646e6f636573 746174732064616f`, which is the text `second load stat`. The second program's output was therefore written into a block that had already been freed, and the Shell failed on a later allocation. That is what a stale stream would do; the write itself was not traced. The controlled test below shows that such stale handles need no overlay or emul-handler. The separate-process control never failed. Two in ten against none in ten does not show that the pairs differ.
 
 The hang first reported in ISSUE-0029 was not seen. All programs returned status 0, including in the crashed runs, so a passing status is not evidence of isolation.
+
+## Output and the hosted file layers
+
+Question: could the wrong output come from emul-handler or the overlay, whose stall with large files is known? Test: [output-layer](../tests/reproducers/r0/output-layer/README.md), new pair, 132 guests. Evidence: [summary and logs](evidence/r0/output-layer).
+
+**Handles before any write.** The state was read before the program's first write.
+
+| | Programs | Descriptor 1 |
+| --- | --- | --- |
+| Retained base, controlled test | 153 | 153 hold the ended program's handle |
+| Own base, controlled test | 221 | 221 equal `Output()` |
+| Retained base, the 510 R0 runs | 1123 | 1123 hold the ended program's handle |
+| Own base, the 510 R0 runs | 2442 | 2442 equal `Output()` |
+
+So "descriptor 1 correct" in a run with a retained base only means that dos.library gave the new handle the old one's address. The `fd1` counts above understate the fault: it is present whenever the base is retained.
+
+**By layer.** Ten runs per cell and library (freetype2, expat).
+
+| Root | Output | Retained: programs with a different handle | Retained: runs stopped | Control: runs stopped |
+| --- | --- | --- | --- | --- |
+| overlay | SYS: (emul-handler) | 1 | 1/20 | 0/10 |
+| overlay | RAM: | 15 | 8/20 | 0/10 |
+| full copy | SYS: (emul-handler) | 13 | 7/20 | 0/10 |
+| full copy | RAM: | 11 | 9/20 | 0/10 |
+
+- The fault needs neither the overlay nor emul-handler in the output path.
+- All 464 direct `Write()` calls to `Output()` were complete, and every such line that could be read back was in the right file. dos.library and the handlers route correctly; the wrong handle is already in posixc's descriptor table.
+- Of the 25 stopped runs, 22 stopped inside the first stdio write through a stale handle, including five hangs on the full copy. The other three, all with expat, stopped after that write and were not traced.
+- Four lines written through a stale handle still reached the right file, all in RAM:. Probably the freed handle pointed to a handler record that the new file had reused. Not traced.
+
+**The other defect.** One 100 MiB file opened from the root, with no program writing to its output:
+
+| Root | Retaining library | Control |
+| --- | --- | --- |
+| overlay | 3/3 stall in `Open()` | 3/3 stall in `Open()` |
+| full copy | 0/3 | 0/3 |
+
+**Conclusion.** Two independent defects. The stale descriptor follows the retained base, whatever the file layers. The stall follows the overlay, whatever the CRT state. No interaction was seen. What varies between cells is how often the old handle's address is reused, which decides whether the fault shows. Programs and libraries were still loaded through emul-handler in every cell.
 
 ## Limitations
 

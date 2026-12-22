@@ -12,6 +12,8 @@ No architecture selected. Separate a program's execution identity from its task 
 | D. Per-opener CRT / norootrellibs | Existing solution for libraries whose state is per opener and root code needs no CRT | Not safe by assumption for shared globals, root constructors or persistent worker pools. Not a universal fix. |
 | E. Local application runtime | Could avoid a specific dependency | Duplicates functionality and maintenance; last resort if platform contract cannot be changed, not project objective. |
 
+For A, an existing mechanism is the first thing to test: AROS saved and restored task storage around `RunCommand()` until 2023. See [task storage restoration](task-storage-restoration.md).
+
 Candidate A plus an appropriate form of B is the working hypothesis, not a commitment. Explore whether existing APIs and genmodule options can express it without global changes.
 
 ## Invariants

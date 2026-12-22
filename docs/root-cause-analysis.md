@@ -13,7 +13,7 @@ The original diagnostic measured the same POSIXC base returning to later Shell c
 1. A disk library can initialize in the first opener's program context on the tested target.
 2. POSIXC is a per-task library. A resident module linked to CRT linklibs, or with root rellibs, can acquire bases belonging to that loading program.
 3. The module's references outlive the command; closing the program's own references does not reduce the retained base's count to zero.
-4. The Shell executes multiple commands in a single task. The generated OpenLib reuse check uses task identity and pr_ReturnAddr; the latter can repeat across commands. RunCommand restores its previous return address but does not by itself provide a new program identity to this check.
+4. The Shell executes multiple commands in a single task. The generated OpenLib reuse check uses task identity and pr_ReturnAddr; the latter can repeat across commands. RunCommand restores its previous return address but does not by itself provide a new program identity to this check. Until 2023 it also restored the task storage slots, which kept an ended command's base out of this check; see [task storage restoration](task-storage-restoration.md).
 5. A subsequent command can receive the old base, whose state and dependent bindings may not belong to it. This has manifested as invalid streams, stale allocations, faults and hangs.
 
 ## Two independent contracts

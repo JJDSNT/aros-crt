@@ -1,0 +1,7 @@
+Stack 1048576
+FailAt 21
+first load SYS:model.gguf >SYS:out/first.txt
+Echo first-ended >SYS:out/mark1.txt
+Avail >NIL: FLUSH
+second SYS:model.gguf >SYS:out/second.txt
+Echo second-ended >SYS:out/mark2.txt

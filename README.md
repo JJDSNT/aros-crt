@@ -15,7 +15,9 @@ Research and diagnosis consolidated; implementation not started. Architecture be
 ## Documentation
 
 - [Root-cause analysis](docs/root-cause-analysis.md)
+- [Scope and the Inference workaround](docs/scope.md)
 - [Upstream audit](docs/upstream-audit.md)
+- [Task storage restoration: history and evaluation](docs/task-storage-restoration.md)
 - [Architecture and alternatives](docs/architecture.md)
 - [Execution contexts](docs/execution-contexts.md)
 - [Resident library lifecycle](docs/resident-library-lifecycle.md)
@@ -26,6 +28,8 @@ Research and diagnosis consolidated; implementation not started. Architecture be
 - [Current state and issues](AI_context/current_state.md)
 
 ## Scope
+
+The defect is to be fixed at its root cause in AROS, independently of any consumer. Inference is where it was found, and serves only as a regression reference; see [scope](docs/scope.md).
 
 DOS program execution, genmodule, task.resource, POSIXC/STDC/STD C I/O, pthread hooks and TLS, and the boundaries between them. Native AROS lifecycle and ABI compatibility come first; no external platform dependencies. Hosted x86_64 is the initial evidence target, with i386, m68k (big-endian), ARM/AArch64 and SMP qualification planned.
 

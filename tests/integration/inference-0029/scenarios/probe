@@ -1,0 +1,7 @@
+Stack 1048576
+FailAt 21
+crtprobe P0 mark >SYS:out/P0.txt
+first load SYS:model.gguf >SYS:out/first.txt
+crtprobe B1 mark >SYS:out/B1.txt
+crtprobe B2 mark >SYS:out/B2.txt
+Echo second-ended >SYS:out/mark2.txt

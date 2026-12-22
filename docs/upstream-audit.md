@@ -1,37 +1,68 @@
 # Upstream audit
 
-Snapshot: 2026-12-21. Status is historical and must be refreshed before development.
+Refreshed 2026-12-22 against upstream master `d02e9b6ff6`. Coverage: the 75 open PRs, 113 open issues, 400 PRs closed since #2410 and 187 closed issues, searched by keyword; older closed PRs by keyword; and the git history of the relevant paths since 2026-08-15. Discussions were read for the items below. Diffs were read for #2335, #2855 and the vfork, thread hook and nixmain parts of #2014; other entries rest on descriptions, file lists, discussions and current source. No patch was built or applied.
 
-## Primary evidence
+"Relation" says how an item relates to the defects seen in R0: **partial** (fixes part of it), **complementary** (needed, but a different defect), **overlap** (same code or purpose), **conflict** (would clash with a likely fix), **none**.
 
-- [#1699](https://github.com/aros-development-team/AROS/issues/1699), open: resident Vulkan libraries retain the first opener's cached standard streams.
-- [#2100](https://github.com/aros-development-team/AROS/issues/2100), open: verified POSIXC base reuse in GL drivers and FreeType; same Shell task and return address, retained reference count, no fresh stdio initialization.
-- [Inference ISSUE-0029](https://github.com/JJDSNT/aros-inference/blob/e2-model-query/AI_context/issues/ISSUE-0029.md): independent GGUF/ORT evidence, base ownership and runtime-binding analysis.
+## What has upstream already solved?
 
-## Existing fixes and proposals
+| Item | Merged | What it solves | Relation |
+| --- | --- | --- | --- |
+| [#1253](https://github.com/aros-development-team/AROS/pull/1253) norootrellibs (tomaszstaniak) | 2026-09-19 | A per-opener or per-task library no longer retains its first client's posixc. Describes the reuse mechanism exactly. Rejected by genmodule for single-base libraries. | partial, opt-in |
+| [#1254](https://github.com/aros-development-team/AROS/pull/1254) bz2, lzma; [#1302](https://github.com/aros-development-team/AROS/pull/1302) z1 | 2026-09 | Apply norootrellibs | partial |
+| [#1255](https://github.com/aros-development-team/AROS/pull/1255) | 2026-09 | posixc releases usergroup at program exit | partial |
+| [f83161c21e](https://github.com/aros-development-team/AROS/commit/f83161c21e) | 2026-09-13 | A base closed by another task is marked dead, so it is not reused | partial: same-task reuse and same-task late close remain |
+| [#1303](https://github.com/aros-development-team/AROS/pull/1303) pthread leave hook (Ashahell) | 2026-09-24 | A worker closes the base it opened, not its creator's | complementary |
+| [#1809](https://github.com/aros-development-team/AROS/pull/1809) one malloc pool per program (bsek) | 2026-10-25 | Memory can cross between a program's bases | overlap: uses the same task and return address key, and relies on slot restoration that is inactive |
+| [#2028](https://github.com/aros-development-team/AROS/pull/2028) | 2026-11-05 | Expunge no longer writes flags into closed file handles | partial: one consequence |
+| [#2438](https://github.com/aros-development-team/AROS/pull/2438), [#2514](https://github.com/aros-development-team/AROS/pull/2514) | 2026-11-30, 12-09 | Slot storage, including saved copies, is freed with the task | complementary: makes save and restore safer to use |
+| [#2587](https://github.com/aros-development-team/AROS/pull/2587) (tomaszstaniak) | 2026-12-13 | A retained base gets its own stdc and stdcio bindings back at program exit; random state and path buffer outlive the program. Clients must be relinked. | partial: the reuse check is unchanged |
+| [#2240](https://github.com/aros-development-team/AROS/pull/2240), [75ad41e574](https://github.com/aros-development-team/AROS/commit/75ad41e574) | 2026-11-24, 12-19 | Descriptor reservation and inheritance | complementary |
+| [#2355](https://github.com/aros-development-team/AROS/pull/2355) | 2026-12-03 | Own `pthread_self()` value for tasks that are not pthreads, kept in a slot | complementary: another slot user to respect |
+| [#2752](https://github.com/aros-development-team/AROS/pull/2752), [#2808](https://github.com/aros-development-team/AROS/pull/2808), [#2829](https://github.com/aros-development-team/AROS/pull/2829) | 2026-12-20 | task.resource iterators, init failure; lddemon resident type | none |
+| [46b7022a6e](https://github.com/aros-development-team/AROS/commit/46b7022a6e) per-thread locales; [2204990a5e](https://github.com/aros-development-team/AROS/commit/2204990a5e) exit-time faults; [#2589](https://github.com/aros-development-team/AROS/pull/2589) process streams at exit | 2026-12 | Neighbouring exit and thread state | complementary |
+| [#2075](https://github.com/aros-development-team/AROS/pull/2075) | 2026-11-03 | Normal placement of command stacks | none directly: may change how often return addresses repeat |
 
-| Reference | Status | Relevance |
-| --- | --- | --- |
-| [#1253](https://github.com/aros-development-team/AROS/pull/1253) | Merged 2026-09-19 | genmodule norootrellibs; root-base opens omitted for opted-in duplicated-base libraries. Does not change general reuse identity. |
-| [#1254](https://github.com/aros-development-team/AROS/pull/1254), [#1302](https://github.com/aros-development-team/AROS/pull/1302) | Closed | bz2, lzma and z1 precedent for norootrellibs; verify exact merged revisions in baseline. |
-| [#2028](https://github.com/aros-development-team/AROS/pull/2028) | Merged 2026-11-05 | Prevents stdio flags restoration on unrelated or closed handles during expunge; does not eliminate retained-base reuse. |
-| [#2438](https://github.com/aros-development-team/AROS/pull/2438) | Merged 2026-11-30 | Frees slot storage when a task removes itself; separate task-lifecycle leak. |
-| [#2587](https://github.com/aros-development-team/AROS/pull/2587) | Merged 2026-12-13 | Restores dependent CRT bindings; independent storage for random state/path buffer. Requires relinking absolute-startup programs. Merge 240d16aa2f93e8ee600790ff8c44cc863d4b3069 postdates original Inference image. First retest priority. |
-| [#2383](https://github.com/aros-development-team/AROS/pull/2383) | Open | zstd opt-in norootrellibs; reproduces prior-command umask reuse; cannot simply be transplanted to a shared-state resident runtime. |
-| [#2335](https://github.com/aros-development-team/AROS/pull/2335) | Open | Distinguishes pthread workers from ordinary CLI-less processes for descriptor borrowing. |
-| [#2812](https://github.com/aros-development-team/AROS/pull/2812) | Open | Race in lazy initialization of static pthread synchronization objects. |
-| [#2855](https://github.com/aros-development-team/AROS/pull/2855) | Open | Fast pthread ID lookup using task storage; not execution-context isolation. |
-| [#2856](https://github.com/aros-development-team/AROS/pull/2856) | Open | Reuses timer.device template. |
-| [#2857](https://github.com/aros-development-team/AROS/pull/2857) | Open | Corrects pthread_mutex_timedlock acquisition. |
-| [#2014](https://github.com/aros-development-team/AROS/pull/2014), [#2025](https://github.com/aros-development-team/AROS/pull/2025) | Open drafts | Descriptor-table ownership and publication; independent from resident ownership. |
+No merged change alters the identity test or restores the slots after a command. The files that decide reuse (`writestart.c`, `runcommand.c`, `exit.c`, stdc's `malloc.c`) did not change between the two R0 revisions.
 
-## Source audit entry points
+## What are other developers solving?
 
-Start at a pinned current AROS commit; the 2026-12-21 PR base inspected was `15cc4529906d955dbd21aac104a8225653f62d4a`.
+| Item | State | Content | Relation and suggested conduct |
+| --- | --- | --- | --- |
+| [#2100](https://github.com/aros-development-team/AROS/issues/2100) (tomaszstaniak) | open | Same defect, traced in Mesa/OpenGL and FreeType. "The fix needs a design decision." | **The main place to converge.** Offer the R0 evidence there. No PR is attached. |
+| [#1699](https://github.com/aros-development-team/AROS/issues/1699) (Ashahell) | open | A resident library's streams stay tied to its first opener; a small test library is proposed | Resident ownership half. Reuse that test library. |
+| [#2014](https://github.com/aros-development-team/AROS/pull/2014), [#2025](https://github.com/aros-development-team/AROS/pull/2025) (tomaszstaniak) | draft, conflicts with master | Descriptor lifetime. #2025 depends on #2014. #2014 adds a task slot naming the real vfork parent. To be rebased after #2240. | complementary, possible conflict: that slot would be saved and restored too. Coordinate before touching `__vfork.c` or `__threadhook.c`. |
+| [#2335](https://github.com/aros-development-team/AROS/pull/2335) (danilos) | draft, untested | Only pthread workers may borrow a descriptor table | complementary. A maintainer has said drafts are not reviewed. |
+| [#2855](https://github.com/aros-development-team/AROS/pull/2855) (bsek) | open | Thread index in a task slot | complementary: a further slot user |
+| [#2812](https://github.com/aros-development-team/AROS/pull/2812), [#2856](https://github.com/aros-development-team/AROS/pull/2856), [#2857](https://github.com/aros-development-team/AROS/pull/2857) (bsek) | open | pthread initialisation, timer, timedlock; split from one PR at a maintainer's request | none |
+| [#2549](https://github.com/aros-development-team/AROS/pull/2549) (WDrijver) | open, changes requested | Shell chooses the stack size passed to `RunCommand()` | none directly: affects whether addresses repeat |
+| [#2464](https://github.com/aros-development-team/AROS/pull/2464) (JJDSNT) | open | Per-base arc4random state | none |
+| [#2383](https://github.com/aros-development-team/AROS/pull/2383) (terminills) | closed unmerged 2026-12-22, no comments | norootrellibs for zstd, with a umask test showing the same reuse | partial; reason for closing unknown |
+| [#1928](https://github.com/aros-development-team/AROS/issues/1928) | open discussion | Testing CRT allocation failures | useful for R1's failed-save case |
+| [#1968](https://github.com/aros-development-team/AROS/issues/1968) | open | Asks for a safe way to identify the program running in a process | related need: AROS has no program identity to query |
+| [#1987](https://github.com/aros-development-team/AROS/issues/1987), [#1993](https://github.com/aros-development-team/AROS/issues/1993), [#2016](https://github.com/aros-development-team/AROS/issues/2016), [#2337](https://github.com/aros-development-team/AROS/issues/2337), [#2052](https://github.com/aros-development-team/AROS/issues/2052) | open | kill, vfork, descriptor and process exit faults | complementary; possible confounders in vfork tests |
+| [#182](https://github.com/aros-development-team/AROS/issues/182), [#2071](https://github.com/aros-development-team/AROS/issues/2071), [#2114](https://github.com/aros-development-team/AROS/issues/2114), [#2226](https://github.com/aros-development-team/AROS/issues/2226) | open | Relinking, init sets, version checks, unclosed Vulkan libraries | none; #182 matters when rebuilding test clients |
 
-- [RunCommand](https://github.com/aros-development-team/AROS/blob/15cc4529906d955dbd21aac104a8225653f62d4a/rom/dos/runcommand.c): command frame and return address save/restore; inspect all error and nested paths.
-- [genmodule/writestart.c](https://github.com/aros-development-team/AROS/blob/15cc4529906d955dbd21aac104a8225653f62d4a/tools/genmodule/writestart.c): duplicated-base identity, task storage, oldpertaskbase, reference count, foreign close and expunge.
-- `rom/lddemon`, task.resource sources and APIs: loader context, slot allocation, inheritance, teardown, SMP ownership.
-- `compiler/crt/{posixc,stdc,common}`, `compiler/autoinit`, `compiler/startup/relbases.c`: ownership, malloc pools, stdio, descriptor flags, absolute and relative startup, bindings and shutdown order.
-- `compiler/pthread` and POSIXC thread hooks: worker identity, TLS, entry/leave, creation failure, ownership handoff.
-- Audit genmodule options and generated code, not only source templates. Source locations may change; record exact revisions and line references as findings are verified.
+## What is left for aros-crt?
+
+1. **Isolation between consecutive commands in one task.** Nobody has an open proposal. It needs the design decision asked for in #2100. The strongest candidate is an existing mechanism: [task storage restoration](task-storage-restoration.md).
+2. **Late close.** A retained base closed in the task that opened it writes an old value over the running command's slot. No upstream item covers it. The correction would be in genmodule's `CloseLib`.
+3. **Ownership for single-base resident libraries.** norootrellibs cannot be used by at least 19 of them (FreeType, Mesa, expat and others). Issues exist, but no proposal.
+4. **#1809's assumption.** Its nested case depends on the inactive restoration. To be reproduced, then raised with its author.
+5. **Shared evidence and tests.** The R0 scenarios run on unmodified system libraries and could be offered upstream.
+
+Not for aros-crt: pthread initialisation, descriptor tables, vfork, `kill()`, or converting individual libraries to norootrellibs.
+
+## Dependencies between items
+
+- #2025 depends on #2014, which must be rebased on #2240.
+- #2812, #2855, #2856 and #2857 come from one PR and are otherwise separate.
+- #1254 and #1302 depend on #1253.
+- #1809 depends functionally on slot restoration, which is disabled; #2514 repaired the functions it would use.
+- No competing proposals were found for item 1 above.
+
+## Conduct for R1
+
+- Take the design question to #2100 before writing a patch, and involve tomaszstaniak, bsek and Kalamatee, whose work it touches.
+- Prefer small separate changes: restoration, late close, ownership.
+- Submit finished, tested PRs; drafts are not reviewed upstream.

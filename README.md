@@ -16,6 +16,7 @@ Research and diagnosis consolidated; implementation not started. Architecture be
 
 - [Root-cause analysis](docs/root-cause-analysis.md)
 - [Scope and the Inference workaround](docs/scope.md)
+- [R0 results: before and after](docs/r0-results.md)
 - [Upstream audit](docs/upstream-audit.md)
 - [Task storage restoration: history and evaluation](docs/task-storage-restoration.md)
 - [Architecture and alternatives](docs/architecture.md)

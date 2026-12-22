@@ -1,11 +1,11 @@
 # Current state — 2026-12-22
 
-**Gate R0, in progress.** Scope is fixed in [docs/scope.md](../docs/scope.md).
+**Gate R0: experiments complete, formal closure awaits the owner.** Scope is fixed in [docs/scope.md](../docs/scope.md).
 
-- Done: probes, scenarios, controls and analyser; preliminary runs on pair `2026-12-12-37ec9a91d0-image` (without #2587); [upstream audit](../docs/upstream-audit.md); [history and evaluation of task storage restoration](../docs/task-storage-restoration.md).
-- The original Inference sequence runs on that pair, with Inference `a0983c6` (no workaround). In one run each, all sequences completed with status 0, while the probe variant showed a later command inheriting the umask of the one before it. A completed run is therefore not evidence of isolation. The original hang has not been reproduced here.
-- Pending: candidate SDK pair at `d02e9b6ff6` (building), its qualification, definitive runs on both pairs without heavy builds, the before/after matrix, and confirmation of pool ownership.
-- No fix has been implemented. The R1 experiment is described, not run.
+- [R0 results](../docs/r0-results.md): the defect is present in upstream `d02e9b6ff6`, with #2587 and relinked programs.
+- [Upstream audit](../docs/upstream-audit.md); [history and evaluation of task storage restoration](../docs/task-storage-restoration.md).
+- The candidate SDK pair `2026-12-22-d02e9b6ff6-gcc10.5` passed its qualification; promotion awaits the owner.
+- Next: the owner posts the questions to the AROS community; then R1, starting with the isolated restoration experiment. No fix has been implemented.
 
 Infrastructure notes, separate from the CRT findings:
 

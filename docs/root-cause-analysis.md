@@ -24,4 +24,4 @@ The original diagnostic measured the same POSIXC base returning to later Shell c
 
 ## Limits
 
-The original traces predate the merged #2587 change; compare before/after on a matched current SDK/image and relinked clients before assigning residual symptoms. Inference's backend-specific paths and task-local offset tables need separate audit. This document does not assert that all crashes or memory leaks have the same cause, or that a particular solution is ABI-safe. See [upstream audit](upstream-audit.md).
+The original traces predate the merged #2587 change. [R0](r0-results.md) repeated the comparison with it and with relinked clients: the reuse remains. Inference's backend-specific paths and task-local offset tables need separate audit. This document does not assert that all crashes or memory leaks have the same cause, or that a particular solution is ABI-safe. See [upstream audit](upstream-audit.md).

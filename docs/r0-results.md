@@ -1,5 +1,7 @@
 # R0 results: before and after
 
+**Status: closed 2026-12-22.** The evidence was judged sufficient by the project owner. No fix has been implemented.
+
 Date: 2026-12-22. Hosted x86_64, uniprocessor guests, no heavy build running. All 17 scenarios, 10 runs each, in three sets with the same scenarios, analyser and criteria:
 
 | Set | Pair | Probes built with |
@@ -13,6 +15,16 @@ Per-run verdicts: [evidence/r0](evidence/r0). The full guest logs stay in the ig
 ## Conclusion
 
 The defect is present in upstream master `d02e9b6ff6`. #2587 changed none of the phenomena measured here. This does not contradict #2587: it corrects specific consequences (bindings after exit, random state, path buffer) that these scenarios do not test one by one.
+
+The fault sits in the descriptor table and bases that a later program receives, above dos.library and the file handlers. It is independent of the hosted overlay stall, kept as [ISSUE-0004](../AI_context/issues/ISSUE-0004.md).
+
+## Reproduce
+
+Reproducers: [r0](../tests/reproducers/r0/README.md) (17 scenarios), [output-layer](../tests/reproducers/r0/output-layer/README.md), [Inference sequence](../tests/integration/inference-0029/README.md). They need a pair laid out as in [aros-sdk](https://github.com/JJDSNT/aros-sdk): `bin/`, `crosstools/`, `guest/`.
+
+```
+tests/reproducers/r0/run-all.sh PAIR LABEL 10 4
+```
 
 ## Matrix
 
@@ -116,6 +128,9 @@ So "descriptor 1 correct" in a run with a retained base only means that dos.libr
 - The scenarios other than `shell` arrange for the return address to repeat. They show what happens then, not how often it happens in daily use.
 - Only freetype2 and expat act as retaining libraries.
 - #2587's own fixes were not tested individually.
+- The pool's reference count and the write through a stale handle were not traced; both explanations agree with the measurements and the source.
+- Open: the rise in interrupted runs from 19 to 37, and three expat runs that stopped just after a stdio write.
+- The Inference hang of ISSUE-0029 was not reproduced.
 
 ## What this gives R1
 

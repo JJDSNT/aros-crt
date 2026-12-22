@@ -10,7 +10,7 @@ The aim is to resolve the underlying ownership and lifetime contracts in AROS, n
 
 ## Status
 
-Research and diagnosis consolidated; implementation not started. Architecture below is a hypothesis to qualify, not an accepted ABI or design. The first gate is a reproduction on a current, paired AROS SDK and image, including already-merged CRT fixes.
+Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, including the already merged CRT fixes ([results](docs/r0-results.md)). No fix has been implemented. The architecture below is a hypothesis to qualify, not an accepted ABI or design; the AROS community is consulted before R1 starts.
 
 ## Documentation
 
@@ -25,7 +25,8 @@ Research and diagnosis consolidated; implementation not started. Architecture be
 - [Compatibility and qualification](docs/compatibility.md)
 - [Roadmap](docs/roadmap.md)
 - [Research decisions](docs/adr/0001-research-before-design.md)
-- [Reproduction and test plan](tests/reproducers/README.md)
+- [R0 reproducers](tests/reproducers/r0/README.md) and [output layer test](tests/reproducers/r0/output-layer/README.md)
+- [Original test plan](tests/reproducers/README.md)
 - [Current state and issues](AI_context/current_state.md)
 
 ## Scope

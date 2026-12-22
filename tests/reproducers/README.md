@@ -1,6 +1,6 @@
 # Reproducers and qualification plan
 
-No new binaries or runtime tests have been run here. Start from the published evidence rather than inventing a successful baseline.
+This is the plan written before R0. What was built and run is in [r0](r0/README.md), with its [results](../../docs/r0-results.md).
 
 ## Inputs
 

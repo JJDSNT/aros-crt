@@ -1,4 +1,4 @@
-# Current state — 2026-12-22
+# Current state — 2026-12-24
 
 **Gate R0: closed.** Scope is fixed in [docs/scope.md](../docs/scope.md).
 
@@ -6,6 +6,8 @@
 - [Upstream audit](../docs/upstream-audit.md); [history and evaluation of task storage restoration](../docs/task-storage-restoration.md).
 - The new SDK pair `2026-12-22-d02e9b6ff6-gcc10.5` is `current` in aros-sdk since 2026-12-22.
 - **R1 is on hold.** The owner consults the AROS community first, on the diagnosis and the direction. No fix has been implemented.
+
+- **New evidence from the OpenAL port**, 2026-12-24: [findings](../docs/openal-findings.md) and [C++ in resident libraries](../docs/cxx-resident-libraries.md). Recorded for the resumption; nothing was implemented. New issues: [ISSUE-0005](issues/ISSUE-0005.md) (C++ life cycle), [ISSUE-0006](issues/ISSUE-0006.md) (pthread storage of foreign tasks).
 
 Infrastructure notes, separate from the CRT findings:
 

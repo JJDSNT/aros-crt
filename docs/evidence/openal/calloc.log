@@ -1,0 +1,12 @@
+AROS hosted x86_64, pair 2026-12-22-d02e9b6ff6-gcc10.5 (upstream d02e9b6ff6), one CPU emulated by the host process, 2026-12-24
+GCC 10.5.0, tests/reproducers/openal/calloc.c, disassembly of calloc()
+[-O2]
+0000000000000000 <calloc>:
+   9:	jmp    0 <calloc>
+[-O2 -fno-builtin]
+0000000000000000 <calloc>:
+   f:	callq  14 <calloc+0x14>
+			10: R_X86_64_PLT32	malloc-0x4
+  1a:	je     29 <calloc+0x29>
+  24:	callq  29 <calloc+0x29>
+			25: R_X86_64_PLT32	memset-0x4

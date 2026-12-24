@@ -1,0 +1,30 @@
+AROS hosted x86_64, pair 2026-12-22-d02e9b6ff6-gcc10.5 (upstream d02e9b6ff6), one CPU emulated by the host process, 2026-12-24
+Bytes each command wrote to its redirected output (64 64 64 26 expected); 'done': the script completed
+
+== loaded by a command of the Shell, retained by another process
+cx-base: 0 done; 1=64 2=0
+cxb1: 1 done; 1=64 2=0 3=0 4=0 
+cxb2: 1 done; 1=64 2=0 3=0 4=0 
+cxb3: 1 done; 1=64 2=64 3=64 4=26 
+cr1: 1 done; 1=64 2=64 3=64 4=26 
+cr2: 1 done; 1=64 2=64 3=64 4=26 
+cr3: 0 done; 1=64 2=0 
+ca1: 0 done; 1=64 2=0 
+ca2: 1 done; 1=64 2=0 3=0 4=0 
+ca3: 1 done; 1=64 2=64 3=64 4=26 
+ca4: 0 done; 1=64 2=0 
+ca5: 0 done; 1=64 2=0 
+ca6: 0 done; 1=64 2=0 
+
+== control: loaded and retained by another process
+cb1: 1 done; 1=64 2=64 3=64 4=26 
+cb2: 1 done; 1=64 2=64 3=64 4=26 
+cb3: 1 done; 1=64 2=64 3=64 4=26 
+cb4: 1 done; 1=64 2=64 3=64 4=26 
+cb5: 1 done; 1=64 2=64 3=64 4=26 
+cb6: 1 done; 1=64 2=64 3=64 4=26 
+
+== control: loaded by a command of the Shell, expunged after each command
+cc1: 1 done; 1=64 2=64 3=64 4=26 
+cc2: 1 done; 1=64 2=64 3=64 4=26 
+cc3: 1 done; 1=64 2=64 3=64 4=26 

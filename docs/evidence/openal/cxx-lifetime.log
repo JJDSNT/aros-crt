@@ -1,0 +1,47 @@
+AROS hosted x86_64, pair 2026-12-22-d02e9b6ff6-gcc10.5 (upstream d02e9b6ff6), one CPU emulated by the host process, 2026-12-24
+Debug output of the library and output of its clients
+
+== load, expunge, load
+[cxxprobe] library init, task "C:client"
+[cxxprobe] global object constructed by task "C:client"
+[cxxprobe] local object constructed by task "C:client"
+[cxxprobe] library expunged, sets done
+[cxxprobe] library init, task "C:client"
+[cxxprobe] global object constructed by task "C:client"
+[cxxprobe] local object constructed by task "C:client"
+command 1: global alive, local alive
+command 2: global alive, local alive
+script completed
+
+== the program expunges the library, then exits
+[cxxprobe] library init, task "C:client"
+[cxxprobe] global object constructed by task "C:client"
+[cxxprobe] local object constructed by task "C:client"
+[cxxprobe] library expunged, sets done
+[cxxprobe] library in memory: 0; the program exits
+script completed
+
+== library retained; last command calls __cxa_finalize(NULL) inside the library
+[cxxprobe] library init, task "C:client"
+[cxxprobe] global object constructed by task "C:client"
+[cxxprobe] local object constructed by task "C:client"
+[cxxprobe] local object DESTROYED by task "C:client"
+[cxxprobe] global object DESTROYED by task "C:client"
+command 1: client's stdc base 0000000049a21490, library's 0000000041903c70
+command 2: client's stdc base 0000000041906890, library's 0000000041903c70
+command 3: client's stdc base 0000000041906890, library's 0000000041903c70
+command 4: global alive, local alive
+command 5: global DESTROYED
+script completed
+
+== throw caught inside the library, unwind tables not registered: the command never returns
+[cxxprobe] library init, task "C:client"
+[cxxprobe] global object constructed by task "C:client"
+command 1: 
+script did NOT complete in its time limit
+
+== the same with the tables registered
+[cxxprobe] library init, task "C:client"
+[cxxprobe] global object constructed by task "C:client"
+command 1: caught 1
+script completed

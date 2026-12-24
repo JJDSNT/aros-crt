@@ -23,9 +23,12 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - [Execution contexts](docs/execution-contexts.md)
 - [Resident library lifecycle](docs/resident-library-lifecycle.md)
 - [Compatibility and qualification](docs/compatibility.md)
+- [Findings from the OpenAL port](docs/openal-findings.md)
+- [C++ in resident libraries](docs/cxx-resident-libraries.md)
 - [Roadmap](docs/roadmap.md)
 - [Research decisions](docs/adr/0001-research-before-design.md)
 - [R0 reproducers](tests/reproducers/r0/README.md) and [output layer test](tests/reproducers/r0/output-layer/README.md)
+- [Reproducers from the OpenAL port](tests/reproducers/openal/README.md)
 - [Original test plan](tests/reproducers/README.md)
 - [Current state and issues](AI_context/current_state.md)
 

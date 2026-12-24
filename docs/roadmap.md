@@ -12,4 +12,18 @@ The initial objective is an upstream-compatible demonstrated correction of the i
 | R5 | pthread/TLS integration | Correct worker transfer, teardown and allocation scope; test synchronization and SMP; review related upstream PRs | Planned |
 | R6 | Qualification/upstream delivery | Inference, Mesa/FreeType probes, targeted regression suite, architecture/endian matrix, licensing and small reviewable upstream patches | Planned |
 
+## Input recorded since R0
+
+The [OpenAL findings](openal-findings.md) (2026-12-24) add evidence without changing any gate's status:
+
+| Gate | Input |
+| --- | --- |
+| R1 | A second, minimal consumer of the R0 defect, 9 of 13 runs, with two controls. A library also needs to know which program calls it: the identity should be readable outside genmodule |
+| R2 | The same minimal library is a candidate acceptance test; it is intermittent, so it needs repeated runs |
+| R3 | For C++, the analysis points to `libautoinit` rather than to genmodule's generator |
+| R4 | The owner-process technique works in a second library; `getenv()` shows that input and returned storage can have different owners |
+| R5 | Storage of foreign tasks leaks, and reused keys show old values ([ISSUE-0006](../AI_context/issues/ISSUE-0006.md)) |
+
+Proposed new front, not started and without a gate until the owner decides: **C++ life cycle in resident libraries** ([analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md)). It can proceed independently of R1.
+
 R1–R5 are investigation subjects, not predetermined implementation dependencies. Split independent fixes when supported by evidence. R0 may reduce scope after existing upstream changes are applied. Stop at architectural decision points for maintainers/owner review; record accepted/rejected alternatives in ADRs.

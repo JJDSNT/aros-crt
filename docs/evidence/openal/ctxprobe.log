@@ -1,0 +1,9 @@
+AROS hosted x86_64, pair 2026-12-22-d02e9b6ff6-gcc10.5 (upstream d02e9b6ff6), one CPU emulated by the host process, 2026-12-24
+
+== ctxprobe tls
+tasks 200, bytes lost per task: control 0, with a key 528
+destructors run: 0 of 205
+value of a new key after delete and create: 0000000000005678
+
+== ctxprobe env
+parent read "of-the-parent", child read "of-the-child", same storage 1, parent's pointer now reads "of-the-child"

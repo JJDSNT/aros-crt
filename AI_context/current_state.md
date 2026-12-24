@@ -9,6 +9,16 @@
 
 - **New evidence from the OpenAL port**, 2026-12-24: [findings](../docs/openal-findings.md) and [C++ in resident libraries](../docs/cxx-resident-libraries.md). Recorded for the resumption; nothing was implemented. New issues: [ISSUE-0005](issues/ISSUE-0005.md) (C++ life cycle), [ISSUE-0006](issues/ISSUE-0006.md) (pthread storage of foreign tasks).
 
+## Resuming
+
+The owner plans to continue with this project next. Suggested reading: [roadmap](../docs/roadmap.md), [OpenAL findings](../docs/openal-findings.md), [C++ in resident libraries](../docs/cxx-resident-libraries.md). Decisions that are open:
+
+1. Whether R1 starts, which depended on the community's answer.
+2. Whether the C++ life cycle becomes a gate of its own. It doesn't depend on R1.
+3. Whether ISSUE-0006 is corrected on its own before R5.
+
+First experiments, if approved: the C++ reproducer on another GCC version and architecture; the six questions in the C++ analysis; the retained-library case with the base that fails traced. The OpenAL port keeps its own copies of the workarounds and can serve as a regression reference ([its resume point](https://github.com/JJDSNT/aros-openal/blob/claude/openal-1.24.3/docs/resume.md)).
+
 Infrastructure notes, separate from the CRT findings:
 
 - Hosted guests stall on large files in an overlay: [ISSUE-0004](issues/ISSUE-0004.md).

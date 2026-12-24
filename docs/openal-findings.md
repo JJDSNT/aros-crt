@@ -38,6 +38,8 @@ A library with one global object and the ordinary automatic opening of the C run
 
 The first OpenAL prototype opened `posixc` in its loader's task. The loader's `umask 123` appeared in later programs. The second one opened it in a process owned by the library, and later programs kept `022`. Audio was identical in both. [Log in aros-openal](https://github.com/JJDSNT/aros-openal/blob/claude/spatial-architecture/docs/evidence/2026-12-24-library-lifetime.log).
 
+The finished library was tested again in the same way: `022` after a loader with `123`, in 3 of 3 runs ([log](https://github.com/JJDSNT/aros-openal/blob/claude/openal-1.24.3/docs/evidence/openal-1.24.3/loader-state.log)).
+
 This is Inference's `src/runtime/crt.c` reused with almost no change. It is a second consumer of candidate C in [architecture](architecture.md), and shows that the technique isn't specific to Inference. It costs a process and its stack for each library, and has to orphan the process before it opens anything. **It remains a workaround in the consumer**: two ports now carry the same file.
 
 ## F3. Identity of a program
@@ -73,6 +75,10 @@ Directions to compare, none selected: release at task end through the existing t
 1. **C++ in resident libraries** (F5 to F7, F10, F11): [analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md). It does not depend on R1's answer.
 2. **pthread storage of foreign tasks** (F8, F9): [ISSUE-0006](../AI_context/issues/ISSUE-0006.md). It fits R5, but F8 and F9 are small and could be separate corrections before it.
 3. **An identity that libraries can read** (F3): a requirement to add to R1, not a separate front.
+
+## Not a CRT finding
+
+The port also found a [race in ahi.device](https://github.com/JJDSNT/aros-openal/blob/claude/openal-1.24.3/docs/ahi-default-mode-race.md). It is recorded there and is outside this project's scope.
 
 ## Corrections to earlier statements
 

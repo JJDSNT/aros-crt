@@ -1,5 +1,5 @@
 diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
-index a7f00f5..9149c92 100644
+index 0c2dbe1..21a93e4 100644
 --- a/compiler/pthread/pthread.c
 +++ b/compiler/pthread/pthread.c
 @@ -41,6 +41,9 @@
@@ -12,7 +12,7 @@ index a7f00f5..9149c92 100644
  #endif
  
  
-@@ -58,16 +61,25 @@ struct SignalSemaphore tls_sem;
+@@ -58,16 +61,28 @@ struct SignalSemaphore tls_sem;
  volatile BOOL __pthread_exiting;
  
  #if defined(__AROS__)
@@ -32,7 +32,7 @@ index a7f00f5..9149c92 100644
 +    struct MinNode node;
 +    struct Task *task;
 +    pthread_t id;
-+    TLSValue values[PTHREAD_KEYS_MAX];
++    void *values[PTHREAD_KEYS_MAX];
 +} ForeignTask;
 +
  static struct Library *tlstaskres;
@@ -44,10 +44,13 @@ index a7f00f5..9149c92 100644
 +static struct MinList foreigntasks;
 +static struct Hook foreignhook;
 +static BOOL foreignhooked;
++// For adding the hook. Not tls_sem: the hook obtains that one while
++// task.resource holds its own semaphore.
++static struct SignalSemaphore foreignhook_sem;
  static pthread_t foreignids;
  #endif
  
-@@ -104,6 +116,101 @@ ThreadInfo *GetThreadInfo(pthread_t thread)
+@@ -104,6 +119,105 @@ ThreadInfo *GetThreadInfo(pthread_t thread)
      return 0;
  }
  
@@ -65,7 +68,7 @@ index a7f00f5..9149c92 100644
 +}
 +
 +// A task ends: runs in the context of the caller of RemTask().
-+AROS_UFH3(static void, ForeignTaskEnds,
++AROS_UFH3S(void, ForeignTaskEnds,
 +    AROS_UFHA(struct Hook *, hook, A0),
 +    AROS_UFHA(struct Task *, task, A2),
 +    AROS_UFHA(struct TaskNotifyMsg *, msg, A1))
@@ -93,23 +96,36 @@ index a7f00f5..9149c92 100644
 +{
 +    struct Library *TaskResBase;
 +    ForeignTask *ft;
-+    BOOL addhook = FALSE;
++    LONG slot = __atomic_load_n(&foreignslot, __ATOMIC_ACQUIRE);
 +
-+    if (foreignslot)
++    if (slot)
 +    {
 +        TaskResBase = tlstaskres;
-+        if ((ft = (ForeignTask *)GetTaskStorageSlot(foreignslot)))
++        if ((ft = (ForeignTask *)GetTaskStorageSlot(slot)))
 +            return ft;
 +    }
 +    if (!create)
 +        return NULL;
 +
-+    ObtainSemaphore(&tls_sem);
++    // The hook comes before the first record: a task that ended unnoticed would
++    // leave its record to the next task at the same address.
++    ObtainSemaphore(&foreignhook_sem);
 +    if (!tlstaskres)
 +        tlstaskres = OpenResource("task.resource");
 +    TaskResBase = tlstaskres;
-+    if (TaskResBase && !foreignslot)
-+        foreignslot = AllocTaskStorageSlot();
++    if (TaskResBase && !foreignhooked)
++    {
++        foreignhook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(ForeignTaskEnds);
++        AddTaskNotifyHook(&foreignhook);
++        foreignhooked = TRUE;
++    }
++    ReleaseSemaphore(&foreignhook_sem);
++    if (!TaskResBase)
++        return NULL;
++
++    ObtainSemaphore(&tls_sem);
++    if (!foreignslot)
++        __atomic_store_n(&foreignslot, AllocTaskStorageSlot(), __ATOMIC_RELEASE);
 +    if (!foreignslot)
 +    {
 +        ReleaseSemaphore(&tls_sem);
@@ -131,16 +147,7 @@ index a7f00f5..9149c92 100644
 +        FreeVec(ft);
 +        ft = NULL;
 +    }
-+    if (ft && !foreignhooked)
-+        addhook = foreignhooked = TRUE;
 +    ReleaseSemaphore(&tls_sem);
-+
-+    // not under tls_sem: the hook obtains it under task.resource's semaphore
-+    if (addhook)
-+    {
-+        foreignhook.h_Entry = (HOOKFUNC)AROS_ASMSYMNAME(ForeignTaskEnds);
-+        AddTaskNotifyHook(&foreignhook);
-+    }
 +
 +    return ft;
 +}
@@ -148,13 +155,13 @@ index a7f00f5..9149c92 100644
 +
  // The calling task's thread-specific values; NULL if it has none yet and
  // create is FALSE, or if they cannot be allocated.
- TLSValue *GetTLSValues(BOOL create)
-@@ -116,33 +223,9 @@ TLSValue *GetTLSValues(BOOL create)
+ void **GetTLSValues(BOOL create)
+@@ -116,33 +230,9 @@ void **GetTLSValues(BOOL create)
  
  #if defined(__AROS__)
      {
 -        struct Library *TaskResBase;
--        TLSValue *values = NULL;
+-        void **values = NULL;
 -
 -        if (!tlsslot)
 -        {
@@ -170,10 +177,10 @@ index a7f00f5..9149c92 100644
 +        ForeignTask *ft = GetForeignTask(task, create);
  
 -        TaskResBase = tlstaskres;
--        values = (TLSValue *)GetTaskStorageSlot(tlsslot);
+-        values = (void **)GetTaskStorageSlot(tlsslot);
 -        if (!values && create)
 -        {
--            values = AllocVec(PTHREAD_KEYS_MAX * sizeof(TLSValue), MEMF_ANY | MEMF_CLEAR);
+-            values = AllocVec(PTHREAD_KEYS_MAX * sizeof(void *), MEMF_ANY | MEMF_CLEAR);
 -            if (values && !SetTaskStorageSlot(tlsslot, (IPTR)values))
 -            {
 -                FreeVec(values);
@@ -185,7 +192,7 @@ index a7f00f5..9149c92 100644
      }
  #else
      return GetThreadInfo(0)->tlsvalues;
-@@ -164,35 +247,9 @@ ThreadInfo *GetSelfInfo(void)
+@@ -164,35 +254,9 @@ ThreadInfo *GetSelfInfo(void)
  pthread_t GetForeignThreadId(void)
  {
  #if defined(__AROS__)
@@ -223,17 +230,18 @@ index a7f00f5..9149c92 100644
  #else
      return 0;
  #endif
-@@ -2748,6 +2805,9 @@ int __pthread_Init_Func(void)
+@@ -2748,6 +2812,10 @@ int __pthread_Init_Func(void)
  
      InitSemaphore(&thread_sem);
      InitSemaphore(&tls_sem);
 +#ifdef __AROS__
 +    NEWLIST(&foreigntasks);
++    InitSemaphore(&foreignhook_sem);
 +#endif
  
      // reserve ID 0 for the main thread
      ThreadInfo *inf = &mainthread;
-@@ -2804,28 +2864,36 @@ void __pthread_Exit_Func(void)
+@@ -2804,28 +2872,36 @@ void __pthread_Exit_Func(void)
      ReleaseSemaphore(&thread_sem);
  
  #if defined(__AROS__)

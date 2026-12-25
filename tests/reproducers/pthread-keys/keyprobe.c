@@ -18,6 +18,7 @@
 #include <pthread.h>
 #include <stdio.h>
 #include <string.h>
+#include "anycpu.h"
 
 struct Library *KeyProbeBase;
 static struct Task *parent, *child;
@@ -164,6 +165,7 @@ static void reload(void)
 int main(int argc, char **argv)
 {
     parent = FindTask(NULL);
+    run_on_any_cpu();
     if (argc < 2) return 20;
     if (!strcmp(argv[1], "threads")) reuse(1);
     else if (!strcmp(argv[1], "foreign")) reuse(0);

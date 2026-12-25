@@ -1,6 +1,6 @@
 # ISSUE-0006 — pthread storage: reused keys and tasks that pthreads did not create
 
-Status: open; causes confirmed and a candidate tested on hosted x86_64, 2026-12-24. Nothing submitted. Fits R5, but goes ahead of it by the owner's decision.
+Status: open; causes confirmed, 2026-12-24; reworked candidate without a known regression on one-CPU x86_64 and AArch64 SMP (QEMU), **inconclusive on m68k**, 2026-12-25. Not qualified. Nothing submitted. Fits R5, but goes ahead of it by the owner's decision.
 
 1. A key created after `pthread_key_delete()` returns the deleted key's value, **also in pthreads and the initial task**, and its destructor is called with that value. Contrary to POSIX.
 2. Each foreign task that stores a value loses its table, 528 bytes.
@@ -9,4 +9,22 @@ Status: open; causes confirmed and a candidate tested on hosted x86_64, 2026-12-
 
 No upstream change or open PR corrects 1 to 3 (checked at `8ccf1f6826`). Analysis, results, patches and limitations: [pthread keys](../../docs/pthread-keys.md).
 
-Next: removal by another task, SMP, m68k and upstream's pthread tests; then, with the owner's authorization, propose patch 0001 alone and ask about `FreeTaskStorageSlot()`.
+## Rework, 2026-12-25
+
+The first patches are superseded: 0001 doubled every value table, 0002 used up a slot number per load of the library and could hold up `RemTask()` for as long as another thread's destructor ran (1980 ms measured on x86_64 with one CPU; 0 ms unchanged and reworked). The [rework](../../patches/pthread-keys/rework) keeps foreign tasks in a list of its own and clears a key's values when the key is created.
+
+| | hosted x86_64, one CPU | raspi-aarch64 SMP (QEMU) | m68k (Amiberry) |
+| --- | --- | --- | --- |
+| keys, values, end of tasks, `RemTask()` during a destructor | pass, 2 rounds | pass, 1 to 2 rounds | pass, 1 round; the two reload cases: see below |
+| `unload`: wrong values / bytes / slots lost | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0, 2 of 2, only with #2904's libraries |
+| unchanged libpthread, `unload` | 11 / 1582 / 0 | 11 wrong values | 11 / 792 / 0 with #2904's libraries |
+| upstream's pthread tests | pass, 2 rounds, also with the C libraries of `5e0716c030` | `fd_concurrent`: see below | not run |
+
+- Upstream's `vfork` and `mempool` tests trap with the pair's C libraries, whatever the libpthread; with those of `5e0716c030` both pass, unchanged and reworked. `mempool` needs a quiet system: it compares `AvailMem()`.
+- `fd_concurrent` failed and hung on raspi because of [ISSUE-0009](ISSUE-0009.md), a fault of dos.library that the unchanged libpthread meets too. With `PIPE:` started before, 12 of 12.
+- On m68k `unload` never ended in any variant, nor did it unchanged; with the per-task libraries built with PR #2904 it ends (4 of 4). This confirms that [ISSUE-0008](ISSUE-0008.md) stopped it.
+- `RemTask()` during a destructor on raspi: 23 of 24 at 0 ms and one at 20 ms (one clock tick) with the unchanged library, and the same with the first reworked patch, run side by side. An earlier single 60 ms with the reworked patch did not come back.
+- **Inconclusive, m68k reloads** (`keyprobe reload value` and `self`): without #2904 the guest stopped in 3 of 8 runs with the rework and 1 of 10 with the unchanged library; with #2904 in 0 of 4 each. The traps are in the loader daemon, as in ISSUE-0008. The difference may be chance or a higher frequency caused by the rework. Set in advance: 20 reloads of each library without #2904. Similar rates close the question; a clearly worse rework suspends the m68k qualification until #2904 is merged.
+- Open: cost and contention on SMP; upstream's `pthreadtest` on m68k; hardware with a weak memory order; whether a foreign task counts as a thread for POSIX.
+
+Log: [results](../../docs/evidence/pthread-keys-rework/results.log). Contracts: [crt-contracts](../../docs/crt-contracts.md). Not qualified; nothing is submitted without the owner's authorization.

@@ -1,5 +1,7 @@
 # Thread-specific keys in libpthread
 
+**Superseded in part, 2026-12-25:** the patches described here were replaced by a [rework](../AI_context/issues/ISSUE-0006.md#rework-2026-12-25). The analysis of the faults stands.
+
 Investigation of [ISSUE-0006](../AI_context/issues/ISSUE-0006.md), 2026-12-24. The candidate patches are experiments: not submitted, not qualified beyond what is listed here.
 
 Baseline: hosted x86_64, one CPU, guest of pair `2026-12-22-d02e9b6ff6-gcc10.5`; `compiler/pthread` from upstream `8ccf1f6826`, GCC 10.5. [Reproducer](../tests/reproducers/pthread-keys/README.md), [log](evidence/pthread-keys/results.log).
@@ -43,7 +45,7 @@ Alternatives:
 
 | Alternative | Assessment |
 | --- | --- |
-| Clear the values of all threads when a key is created | writes into other threads' tables, a race on SMP |
+| Clear the values of all threads when a key is created | writes into other threads' tables, a race on SMP. **Revised 2026-12-25:** the rework does this under the exclusive key semaphore; no fault seen on SMP in QEMU |
 | `FreeTaskStorageSlot()` clears the slot in all tasks | **the general correction for K3 and K4**, for all slot users. Changes task.resource's cost and locking, and has to cover saved copies. To be proposed as a question upstream; 0002 would then give the number back |
 | Run destructors for foreign tasks | would run library code in the context of whoever removes the task. Not attempted; the documented limitation stays |
 
@@ -61,8 +63,4 @@ If R1 restores task storage around `RunCommand()`, a record created during a com
 
 ## Next
 
-1. Test removal by another task, SMP and m68k; run upstream's pthread tests.
-2. Then propose 0001 alone: small, independent of 0002, #2855 and R1.
-3. Ask upstream about `FreeTaskStorageSlot()` before proposing 0002.
-
-Each publication needs the owner's authorization.
+The list that stood here (test, then propose 0001 alone) is withdrawn. Results of the first patches on m68k and AArch64: [log](evidence/pthread-keys/results-m68k-raspi.log). State of the rework: [ISSUE-0006](../AI_context/issues/ISSUE-0006.md).

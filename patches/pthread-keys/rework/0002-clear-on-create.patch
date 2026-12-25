@@ -1,0 +1,103 @@
+diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+index 42a5932..61c1317 100644
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -231,6 +231,32 @@ void **GetTLSValues(BOOL create)
+ #endif
+ }
+ 
++// No thread has a value for a key that is created. Called with tls_sem held
++// exclusively, so no destructor runs. Only values that are set are written:
++// the memory belongs to other threads, which use it on other CPUs.
++void ClearTLSValues(pthread_key_t key)
++{
++    pthread_t i, used = __atomic_load_n(&threads_used, __ATOMIC_ACQUIRE);
++
++    // records are not freed before the runtime ends: no need for thread_sem
++    for (i = 0; i < used; i++)
++        if (threads[i]->tlsvalues[key])
++            threads[i]->tlsvalues[key] = NULL;
++
++#if defined(__AROS__)
++    {
++        ForeignTask *ft;
++
++        // keeps the values of a task that ends meanwhile
++        ObtainSemaphore(&foreign_sem);
++        for (ft = foreigntasks; ft; ft = ft->next)
++            if (ft->values && ft->values[key])
++                ft->values[key] = NULL;
++        ReleaseSemaphore(&foreign_sem);
++    }
++#endif
++}
++
+ // The record the calling task works on: its own, or the initial task's if
+ // it is not a pthread.
+ ThreadInfo *GetSelfInfo(void)
+diff --git a/compiler/pthread/pthread_getspecific.c b/compiler/pthread/pthread_getspecific.c
+index 9a6d21e..bea783e 100644
+--- a/compiler/pthread/pthread_getspecific.c
++++ b/compiler/pthread/pthread_getspecific.c
+@@ -51,9 +51,8 @@
+         that application.
+ 
+     BUGS
+-        The call does not check whether an in-range key is allocated. Deleting
+-        or recreating a key does not clear old slot contents, so it can return
+-        a stale pointer.
++        The call does not check whether an in-range key is allocated. A deleted
++        key returns the old pointer until the key is created again.
+ 
+     SEE ALSO
+         pthread_key_create(),
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index ac315f7..f51edfc 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -140,6 +140,7 @@ extern pthread_t GetThreadId(struct Task *task);
+ extern ThreadInfo *GetSelfInfo(void);
+ extern pthread_t GetForeignThreadId(void);
+ extern void **GetTLSValues(BOOL create);
++extern void ClearTLSValues(pthread_key_t key);
+ 
+ /* .c */
+ extern int _pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const struct timespec *abstime, BOOL relative);
+diff --git a/compiler/pthread/pthread_key_create.c b/compiler/pthread/pthread_key_create.c
+index b924a53..359e5be 100644
+--- a/compiler/pthread/pthread_key_create.c
++++ b/compiler/pthread/pthread_key_create.c
+@@ -59,10 +59,6 @@
+         destructor are not freed. Program-wide teardown skips destructors.
+ 
+     BUGS
+-        Reusing a deleted key does not clear old per-thread values. A thread
+-        can read a stale pointer, and the new destructor can receive it. Avoid
+-        reuse while any surviving thread may retain a value for that slot.
+-
+         Destructors execute under the shared TLS semaphore. Key creation and
+         deletion require exclusive acquisition; do not rely on those operations
+         from a destructor. Initial-task exit does not use the worker destructor
+@@ -97,6 +93,8 @@
+         return EAGAIN;
+     }
+ 
++    ClearTLSValues(i);
++
+     tls = &tlskeys[i];
+     tls->used = TRUE;
+     tls->destructor = destructor;
+diff --git a/compiler/pthread/pthread_setspecific.c b/compiler/pthread/pthread_setspecific.c
+index 59af4a3..4cd4d2e 100644
+--- a/compiler/pthread/pthread_setspecific.c
++++ b/compiler/pthread/pthread_setspecific.c
+@@ -59,8 +59,7 @@
+ 
+     BUGS
+         The TLS semaphore is released before the slot is written; concurrent
+-        key deletion/reuse is not excluded. Recreated keys retain stale values
+-        in surviving threads. Program-wide teardown does not guarantee
++        key deletion/reuse is not excluded. Program-wide teardown does not guarantee
+         execution of worker TLS destructors.
+ 
+     SEE ALSO

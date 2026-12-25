@@ -1,0 +1,40 @@
+# Record of how the runs were made (.work layout of 2026-12-25); not a maintained tool.
+
+### camp7.sh
+#!/bin/bash
+# camp7.sh OUT TARGET REP JOBS "VARIANTS" "GROUPS"
+cd ~/aros-crt/.work/pthread-keys; o=$1 t=$2 rep=$3 jobs=$4 vs=$5 gs=$6; mkdir -p $o
+P=~/aros-crt/tests/reproducers/pthread-keys; N=~/aros-crt/.work/aarch64-nightly
+export TARGET=$t SYSTEM=$(ls -d $N/57350/sys/AROS*) CARD=$N/lean.img LINES_SHOWN=14
+case $t in raspi) R=$P/run-raspi.sh w= l=${L:-240};; m68k) R=$P/run.sh w="'Wait 40'" l=${L:-400};; *) R=$P/run.sh w="'Wait 8'" l=${L:-110};; esac
+q() { local n=$1 d=$2 a=; shift 2; case " $gs " in *" $n "*) ;; *) return;; esac; for c in "$@"; do a+=" '$c'"; done; printf '%s\0' "$R $o/$t-$v-$n-$rep $l $d $w $a > $o/$t-$v-$n-$rep.res 2>&1"; }
+{ for v in $vs; do d=x/$t-$v s=x/s-$t-$v u=x/$t-$v-up
+q keys $d "keyprobe basic" "keyprobe threads" "keyprobe foreign" "keyprobe leak" "keyprobe reload none"
+q end $d "keystress end" "keystress remove" "keystress process" "keystress mix 15"
+q value $d "keyprobe reload value"; q self $d "keyprobe reload self"; q unload $d "keystress unload 10"
+q stall $d "keystress stall"; q cost $d "keystress cost"; q race $d "keystress race 15"
+q cross $d:$s "slotprobe cross bz2.library 1"; q pthread $d:$s "slotprobe pthread"
+q upa $u pthreadcondexit pthreadselftest pthreadspintest fd_concurrent open_errno pipe_no_reader remove_errno stdio_closed errno_task; q upt $u pthreadtest
+done; } | xargs -0 -P $jobs -I{} bash -c '{}'
+
+### c2904.sh
+#!/bin/bash
+cd ~/aros-crt/.work/pthread-keys; mkdir -p u29; export TARGET=m68k LINES_SHOWN=14; R=~/aros-crt/tests/reproducers/pthread-keys/run.sh
+j() { printf '%s\0' "$R u29/$1 $2 $3 'Wait 40' '$4' > u29/$1.res 2>&1"; }
+{ j closed-with 400 q/n-m68k-stock:q/sc-m68k:x/l2904 "slotprobe closed"
+j stock-with-1 400 q/n-m68k-stock:x/l2904 "keystress unload 10"
+j stock-without-1 400 q/n-m68k-stock "keystress unload 10"
+j both2-with-1 400 x/m68k-both2:x/l2904 "keystress unload 10"
+j both2-without-1 400 x/m68k-both2 "keystress unload 10"
+j stock-with-2 400 q/n-m68k-stock:x/l2904 "keystress unload 10"
+j both2-with-2 400 x/m68k-both2:x/l2904 "keystress unload 10"
+} | xargs -0 -P 4 -I{} bash -c '{}'
+tail -n 6 u29/*.res
+
+### c-ctl.sh
+#!/bin/bash
+# value and self without PR 2904's libraries, equal counts for both libraries; starts when s4 has ended
+cd ~/aros-crt/.work/pthread-keys; mkdir -p s5; export TARGET=m68k LINES_SHOWN=20; R=~/aros-crt/tests/reproducers/pthread-keys/run.sh
+while pgrep -f "run.sh s[34]/" > /dev/null; do sleep 3; done
+for k in 1 2 3; do for t in value self; do for v in q/n-m68k-stock x/m68k-both2; do n=$(basename $v); printf '%s\0' "$R s5/$n-$t-$k 240 $v 'Wait 40' 'keyprobe reload $t' > s5/$n-$t-$k.res 2>&1"; done; done; done | xargs -0 -P 5 -I{} bash -c '{}'
+for f in s5/*.res; do echo "$f: $(tail -n 1 $f)"; done

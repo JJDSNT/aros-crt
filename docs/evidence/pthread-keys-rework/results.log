@@ -1,0 +1,1025 @@
+# Experimental, not qualified. stock: unchanged. rec: first 0002 (slots). rec2: new 0002 (list). both2: rec2 + new 0001.
+# up: hosted x86_64 one CPU; raspi: AArch64 SMP in QEMU; m68k: Amiberry 68030
+== up-both2-cross-1
+[up-both2-cross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== up-both2-end-1
+[up-both2-end-1] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[up-both2-end-1] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[up-both2-end-1] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[up-both2-end-1] keystress mix 15: rc 0
+    mix: 1899 pthreads, 1878 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+== up-both2-keys-1
+[up-both2-keys-1] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[up-both2-keys-1] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[up-both2-keys-1] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[up-both2-keys-1] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[up-both2-keys-1] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-both2-pthread-1
+[up-both2-pthread-1] slotprobe pthread: rc 0
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    its key reads 0x0
+    survived
+== up-both2-race-1
+[up-both2-race-1] keystress race 15: rc 0
+    race: 16 keys created, 0 with an old value, 92481400 uses by 8 tasks, CPUs seen 0x1, errors 0x0
+== up-both2-self-1
+[up-both2-self-1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-both2-stall-1
+[up-both2-stall-1] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== up-both2-stall-2
+[up-both2-stall-2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== up-both2-unload-1
+[up-both2-unload-1] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== up-both2-unload-2
+[up-both2-unload-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== up-both2-upa-1
+[up-both2-upa-1] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[up-both2-upa-1] pthreadselftest: rc 0
+    ok: a subtask reads the same value twice
+    ok: a subtask differs from the program's task
+    ok: a subtask differs from the pthread
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: a subtask reads the same value twice
+    ok: a subtask differs from the program's task
+    ok: a subtask differs from the pthread
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[up-both2-upa-1] pthreadspintest: rc 0
+    pthread spinlock test passed
+[up-both2-upa-1] fd_concurrent: rc 0
+    Test passed in crt/posixc/fd_concurrent.c, line 157.
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test passed in crt/posixc/fd_concurrent.c, line 175.
+[up-both2-upa-1] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 54.
+    Test passed in crt/posixc/open_errno.c, line 56.
+    Test passed in crt/posixc/open_errno.c, line 58.
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[up-both2-upa-1] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 61.
+    Test passed in crt/posixc/pipe_no_reader.c, line 62.
+    Test passed in crt/posixc/pipe_no_reader.c, line 63.
+    Test passed in crt/posixc/pipe_no_reader.c, line 64.
+    Test passed in crt/posixc/pipe_no_reader.c, line 66.
+    Test passed in crt/posixc/pipe_no_reader.c, line 67.
+    Test passed in crt/posixc/pipe_no_reader.c, line 68.
+    Test passed in crt/posixc/pipe_no_reader.c, line 69.
+    Test passed in crt/posixc/pipe_no_reader.c, line 74.
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[up-both2-upa-1] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 49.
+    Test passed in crt/posixc/remove_errno.c, line 52.
+    Test passed in crt/posixc/remove_errno.c, line 53.
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[up-both2-upa-1] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    closed_mask=7 create=0 join=0 worker=0 preserved=1
+    Test passed in crt/posixc/stdio_closed.c, line 96.
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[up-both2-upa-1] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 87.
+    Test passed in crt/stdc/errno_task.c, line 91.
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== up-both2-value-1
+[up-both2-value-1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-both2-value-2
+[up-both2-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-rec-stall-2
+[up-rec-stall-2] keystress stall: rc 0
+    stall: RemTask() took 1980 ms, destructor over
+== up-rec-unload-2
+[up-rec-unload-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle -40, slot numbers used up 10
+== up-rec-value-2
+[up-rec-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-rec2-cross-1
+[up-rec2-cross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== up-rec2-end-1
+[up-rec2-end-1] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[up-rec2-end-1] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[up-rec2-end-1] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[up-rec2-end-1] keystress mix 15: rc 0
+    mix: 1860 pthreads, 1810 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 12399, bytes lost 0
+== up-rec2-keys-1
+[up-rec2-keys-1] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[up-rec2-keys-1] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[up-rec2-keys-1] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[up-rec2-keys-1] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[up-rec2-keys-1] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-rec2-pthread-1
+[up-rec2-pthread-1] slotprobe pthread: rc 0
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    its key reads 0x0
+    survived
+== up-rec2-race-1
+[up-rec2-race-1] keystress race 15: rc 0
+    race: 12 keys created, 8 with an old value, 56091737 uses by 8 tasks, CPUs seen 0x1, errors 0x0
+== up-rec2-self-1
+[up-rec2-self-1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-rec2-stall-1
+[up-rec2-stall-1] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== up-rec2-stall-2
+[up-rec2-stall-2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== up-rec2-unload-1
+[up-rec2-unload-1] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== up-rec2-unload-2
+[up-rec2-unload-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== up-rec2-upa-1
+[up-rec2-upa-1] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[up-rec2-upa-1] pthreadselftest: rc 0
+    ok: a subtask reads the same value twice
+    ok: a subtask differs from the program's task
+    ok: a subtask differs from the pthread
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: a subtask reads the same value twice
+    ok: a subtask differs from the program's task
+    ok: a subtask differs from the pthread
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[up-rec2-upa-1] pthreadspintest: rc 0
+    pthread spinlock test passed
+[up-rec2-upa-1] fd_concurrent: rc 0
+    Test passed in crt/posixc/fd_concurrent.c, line 157.
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test passed in crt/posixc/fd_concurrent.c, line 175.
+[up-rec2-upa-1] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 54.
+    Test passed in crt/posixc/open_errno.c, line 56.
+    Test passed in crt/posixc/open_errno.c, line 58.
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[up-rec2-upa-1] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 61.
+    Test passed in crt/posixc/pipe_no_reader.c, line 62.
+    Test passed in crt/posixc/pipe_no_reader.c, line 63.
+    Test passed in crt/posixc/pipe_no_reader.c, line 64.
+    Test passed in crt/posixc/pipe_no_reader.c, line 66.
+    Test passed in crt/posixc/pipe_no_reader.c, line 67.
+    Test passed in crt/posixc/pipe_no_reader.c, line 68.
+    Test passed in crt/posixc/pipe_no_reader.c, line 69.
+    Test passed in crt/posixc/pipe_no_reader.c, line 74.
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[up-rec2-upa-1] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 49.
+    Test passed in crt/posixc/remove_errno.c, line 52.
+    Test passed in crt/posixc/remove_errno.c, line 53.
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[up-rec2-upa-1] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    closed_mask=7 create=0 join=0 worker=0 preserved=1
+    Test passed in crt/posixc/stdio_closed.c, line 96.
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[up-rec2-upa-1] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 87.
+    Test passed in crt/stdc/errno_task.c, line 91.
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== up-rec2-value-1
+[up-rec2-value-1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-rec2-value-2
+[up-rec2-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== up-stock-stall-2
+[up-stock-stall-2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== up-stock-unload-2
+[up-stock-unload-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1582, slot numbers used up 0
+== up-stock-value-2
+[up-stock-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+== raspi-both2-end-1
+[raspi-both2-end-1] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[raspi-both2-end-1] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[raspi-both2-end-1] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[raspi-both2-end-1] keystress mix 15: rc 0
+    mix: 1011 pthreads, 784 foreign tasks, CPUs seen 0xf, errors 0x0, new keys with an old value 0, bytes lost 0
+== raspi-both2-end-2
+[raspi-both2-end-2] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[raspi-both2-end-2] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[raspi-both2-end-2] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[raspi-both2-end-2] keystress mix 15: rc 0
+    mix: 807 pthreads, 644 foreign tasks, CPUs seen 0xf, errors 0x0, new keys with an old value 0, bytes lost 0
+== raspi-both2-keys-1
+[raspi-both2-keys-1] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[raspi-both2-keys-1] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[raspi-both2-keys-1] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[raspi-both2-keys-1] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[raspi-both2-keys-1] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== raspi-both2-self-2
+[raspi-both2-self-2] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== raspi-both2-stall-1
+[raspi-both2-stall-1] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== raspi-both2-stall-2
+[raspi-both2-stall-2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== raspi-both2-unload-2
+[raspi-both2-unload-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== raspi-both2-upa-1
+[raspi-both2-upa-1] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[raspi-both2-upa-1] pthreadselftest: rc 0
+    ok: a subtask reads the same value twice
+    ok: a subtask differs from the program's task
+    ok: a subtask differs from the pthread
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: a subtask reads the same value twice
+    ok: a subtask differs from the program's task
+    ok: a subtask differs from the pthread
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[raspi-both2-upa-1] pthreadspintest: rc 0
+    pthread spinlock test passed
+[raspi-both2-upa-1] fd_concurrent: rc 5
+    Test passed in crt/posixc/fd_concurrent.c, line 157.
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 1 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test FAILED in crt/posixc/fd_concurrent.c, line 175.
+[raspi-both2-upa-1] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 54.
+    Test passed in crt/posixc/open_errno.c, line 56.
+    Test passed in crt/posixc/open_errno.c, line 58.
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[raspi-both2-upa-1] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 61.
+    Test passed in crt/posixc/pipe_no_reader.c, line 62.
+    Test passed in crt/posixc/pipe_no_reader.c, line 63.
+    Test passed in crt/posixc/pipe_no_reader.c, line 64.
+    Test passed in crt/posixc/pipe_no_reader.c, line 66.
+    Test passed in crt/posixc/pipe_no_reader.c, line 67.
+    Test passed in crt/posixc/pipe_no_reader.c, line 68.
+    Test passed in crt/posixc/pipe_no_reader.c, line 69.
+    Test passed in crt/posixc/pipe_no_reader.c, line 74.
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[raspi-both2-upa-1] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 49.
+    Test passed in crt/posixc/remove_errno.c, line 52.
+    Test passed in crt/posixc/remove_errno.c, line 53.
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[raspi-both2-upa-1] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    Test passed in crt/posixc/stdio_closed.c, line 78.
+    closed_mask=7 create=0 join=0 worker=0 preserved=1
+    Test passed in crt/posixc/stdio_closed.c, line 96.
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[raspi-both2-upa-1] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 87.
+    Test passed in crt/stdc/errno_task.c, line 94.
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== raspi-both2-value-2
+[raspi-both2-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== raspi-rec2-end-2
+[raspi-rec2-end-2] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[raspi-rec2-end-2] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[raspi-rec2-end-2] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[raspi-rec2-end-2] keystress mix 15: rc 0
+    mix: 837 pthreads, 649 foreign tasks, CPUs seen 0xf, errors 0x0, new keys with an old value 5579, bytes lost 0
+== raspi-rec2-self-2
+[raspi-rec2-self-2] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== raspi-rec2-stall-2
+[raspi-rec2-stall-2] keystress stall: rc 0
+    stall: RemTask() took 60 ms, destructor still running
+== raspi-rec2-unload-2
+[raspi-rec2-unload-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== raspi-rec2-value-2
+[raspi-rec2-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+== stall-raspi-both2
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-both2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== stall-raspi-rec2
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 20 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[stall-raspi-rec2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+
+# m68k unload, with and without the per-task libraries built with PR #2904 (.work/wt-m68k-2904, 5728b2fb7e)
+== both2-with-1
+[both2-with-1] Wait 40: rc 0
+[both2-with-1] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+== both2-with-2
+[both2-with-2] Wait 40: rc 0
+[both2-with-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle -2, slot numbers used up 0
+== both2-without-1
+== closed-with
+[closed-with] Wait 40: rc 0
+[closed-with] slotprobe closed: rc 0
+    closed by another task; the task opens it again
+    survived, second open ok
+== stock-with-1
+[stock-with-1] Wait 40: rc 0
+[stock-with-1] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 792, slot numbers used up 0
+== stock-with-2
+[stock-with-2] Wait 40: rc 0
+[stock-with-2] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 792, slot numbers used up 0
+== stock-without-1
+[stock-without-1] Wait 40: rc 0
+[stock-without-1] keystress unload 10: DID NOT END
+    RUN INCOMPLETE
+
+# Upstream's tests on hosted x86_64, one CPU. pair: libraries of d02e9b6ff6; new: C libraries of 5e0716c030. The first mempool runs started while the desktop was loading: their byte count is not valid; mp2-* waited.
+== both2-mempool-new
+[both2-mempool-new] mempool: rc 5
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 1245792 bytes
+    Test FAILED in crt/posixc/mempool.c, line 83.
+== both2-mempool-pair
+[both2-mempool-pair] mempool: rc 5
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 732400 bytes
+    Test FAILED in crt/posixc/mempool.c, line 83.
+== both2-rest-new
+[both2-rest-new] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[both2-rest-new] pthreadselftest: rc 0
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[both2-rest-new] pthreadspintest: rc 0
+    pthread spinlock test passed
+[both2-rest-new] fd_concurrent: rc 0
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test passed in crt/posixc/fd_concurrent.c, line 175.
+[both2-rest-new] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[both2-rest-new] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[both2-rest-new] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[both2-rest-new] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[both2-rest-new] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== both2-rest-pair
+[both2-rest-pair] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[both2-rest-pair] pthreadselftest: rc 0
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[both2-rest-pair] pthreadspintest: rc 0
+    pthread spinlock test passed
+[both2-rest-pair] fd_concurrent: rc 0
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test passed in crt/posixc/fd_concurrent.c, line 175.
+[both2-rest-pair] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[both2-rest-pair] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[both2-rest-pair] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[both2-rest-pair] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[both2-rest-pair] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== mp2-both2-new
+[mp2-both2-new] Wait 15: rc 0
+[mp2-both2-new] mempool: rc 0
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 64 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    Test passed in crt/posixc/mempool.c, line 91.
+    Test passed in crt/posixc/mempool.c, line 93.
+[mp2-both2-new] mempool: rc 0
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 64 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    Test passed in crt/posixc/mempool.c, line 91.
+    Test passed in crt/posixc/mempool.c, line 93.
+[mp2-both2-new] mempool: rc 0
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 64 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    Test passed in crt/posixc/mempool.c, line 91.
+    Test passed in crt/posixc/mempool.c, line 93.
+== mp2-both2-pair
+[mp2-both2-pair] Wait 15: rc 0
+[mp2-both2-pair] mempool: DID NOT END
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 64 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    TRAP:
+        RSP=00000000429a2e98  RBP=00000000429a2ed0  RIP=0000000000000000
+        RAX=000000004263a200  RBX=00000000426cb390  RCX=00007feaac69e8fc  RDX=000000004211a900
+    Task : 0x00000000426CF500 - mempool
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+== mp2-stock-new
+[mp2-stock-new] Wait 15: rc 0
+[mp2-stock-new] mempool: rc 0
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 32 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    Test passed in crt/posixc/mempool.c, line 91.
+    Test passed in crt/posixc/mempool.c, line 93.
+[mp2-stock-new] mempool: rc 0
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 48 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    Test passed in crt/posixc/mempool.c, line 91.
+    Test passed in crt/posixc/mempool.c, line 93.
+[mp2-stock-new] mempool: rc 0
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 48 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    Test passed in crt/posixc/mempool.c, line 91.
+    Test passed in crt/posixc/mempool.c, line 93.
+== mp2-stock-pair
+[mp2-stock-pair] Wait 15: rc 0
+[mp2-stock-pair] mempool: DID NOT END
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 32 bytes
+    Test passed in crt/posixc/mempool.c, line 83.
+    TRAP:
+        RSP=0000000041c699f8  RBP=0000000041c69a30  RIP=0000000000000000
+        RAX=0000000041905020  RBX=0000000041992590  RCX=00007147b869e8fc  RDX=00000000413e1900
+    Task : 0x00000000419C12E0 - mempool
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+== stock-mempool-new
+[stock-mempool-new] mempool: rc 5
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 1206464 bytes
+    Test FAILED in crt/posixc/mempool.c, line 83.
+== stock-mempool-pair
+[stock-mempool-pair] mempool: rc 5
+    Test passed in crt/posixc/mempool.c, line 73.
+    Test passed in crt/posixc/mempool.c, line 77.
+    10 threads used 1254640 bytes
+    Test FAILED in crt/posixc/mempool.c, line 83.
+== stock-rest-new
+[stock-rest-new] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[stock-rest-new] pthreadselftest: rc 0
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[stock-rest-new] pthreadspintest: rc 0
+    pthread spinlock test passed
+[stock-rest-new] fd_concurrent: rc 0
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test passed in crt/posixc/fd_concurrent.c, line 175.
+[stock-rest-new] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[stock-rest-new] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[stock-rest-new] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[stock-rest-new] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[stock-rest-new] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== stock-rest-pair
+[stock-rest-pair] pthreadcondexit: rc 0
+    3 threads wait on one condition; returning
+[stock-rest-pair] pthreadselftest: rc 0
+    ok: pthread_join() on a subtask's identifier is ESRCH
+    ok: pthread_setcancelstate() in a subtask
+    ok: two subtasks differ
+    ok: two subtasks differ
+    pthreadselftest: passed
+[stock-rest-pair] pthreadspintest: rc 0
+    pthread spinlock test passed
+[stock-rest-pair] fd_concurrent: rc 0
+    Test passed in crt/posixc/fd_concurrent.c, line 159.
+    Test passed in crt/posixc/fd_concurrent.c, line 171.
+    4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+    Test passed in crt/posixc/fd_concurrent.c, line 174.
+    Test passed in crt/posixc/fd_concurrent.c, line 175.
+[stock-rest-pair] open_errno: rc 0
+    Test passed in crt/posixc/open_errno.c, line 59.
+    Test passed in crt/posixc/open_errno.c, line 60.
+    Test passed in crt/posixc/open_errno.c, line 63.
+    Test passed in crt/posixc/open_errno.c, line 64.
+    Test passed in crt/posixc/open_errno.c, line 65.
+[stock-rest-pair] pipe_no_reader: rc 0
+    Test passed in crt/posixc/pipe_no_reader.c, line 75.
+    Test passed in crt/posixc/pipe_no_reader.c, line 77.
+    Test passed in crt/posixc/pipe_no_reader.c, line 78.
+    Test passed in crt/posixc/pipe_no_reader.c, line 79.
+    Test passed in crt/posixc/pipe_no_reader.c, line 80.
+[stock-rest-pair] remove_errno: rc 0
+    Test passed in crt/posixc/remove_errno.c, line 54.
+    Test passed in crt/posixc/remove_errno.c, line 55.
+    Test passed in crt/posixc/remove_errno.c, line 58.
+    Test passed in crt/posixc/remove_errno.c, line 59.
+    Test passed in crt/posixc/remove_errno.c, line 60.
+[stock-rest-pair] stdio_closed: rc 0
+    Test passed in crt/posixc/stdio_closed.c, line 97.
+    Test passed in crt/posixc/stdio_closed.c, line 98.
+    Test passed in crt/posixc/stdio_closed.c, line 99.
+    Test passed in crt/posixc/stdio_closed.c, line 101.
+    Test passed in crt/posixc/stdio_closed.c, line 102.
+[stock-rest-pair] errno_task: rc 0
+    Test passed in crt/stdc/errno_task.c, line 101.
+    Test passed in crt/stdc/errno_task.c, line 102.
+    Test passed in crt/stdc/errno_task.c, line 103.
+    Test passed in crt/stdc/errno_task.c, line 106.
+    Test passed in crt/stdc/errno_task.c, line 110.
+== vfork-O0-new
+[vfork-O0-new] vfork-O0: rc 0
+    I'm parent, I have a child with pid 30
+    I'm the child of a child
+    I'm child, I have my child with pid2 33
+    I'm parent, I have a first child with pid 32
+    I'm second child
+    I'm parent, I have a second child with pid 34
+== vfork-O0-pair
+[vfork-O0-pair] vfork-O0: DID NOT END
+    I'm child
+    TRAP:
+    Task : 0x0000000042DDC2C0 - vfork-O0
+    Error: 0x01000008 - Semaphore in an illegal state
+    PC   : 0x00000000407E5388
+    Module kernel Segment 1 .text (0x00000000407D1000) Offset 0x0000000000014388
+    Function InternalObtainSemaphore (0x00000000407E5340) Offset 0x0000000000000048
+    RUN INCOMPLETE
+== vfork-O2-new
+[vfork-O2-new] vfork-O2: rc 0
+    I'm parent, I have a child with pid 30
+    I'm the child of a child
+    I'm child, I have my child with pid2 33
+    I'm parent, I have a first child with pid 32
+    I'm second child
+    I'm parent, I have a second child with pid 34
+== vfork-O2-pair
+[vfork-O2-pair] vfork-O2: DID NOT END
+    I'm child
+    TRAP:
+        RSP=0000000043706c88  RBP=0000000043706cc0  RIP=0000000000000000
+        RAX=000000004332d200  RBX=0000000043605f60  RCX=00007f1d9029e8fc  RDX=0000000042e0d900
+    Task : 0x00000000433C2500 - vfork-O2
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+
+# m68k, 2026-12-25. s3: reworked library (its keys-1 guest never started: no X display). s4: with, s5: without the per-task libraries built with PR #2904; n-m68k-stock is the unchanged library.
+== s3/m68k-both2-end-1
+[m68k-both2-end-1] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[m68k-both2-end-1] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[m68k-both2-end-1] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[m68k-both2-end-1] keystress mix 15: rc 0
+    mix: 138 pthreads, 137 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost -48
+== s3/m68k-both2-keys-1
+bash: line 28:   110 Aborted                 (core dumped) SDL_VIDEODRIVER=x11 "$emu/AppRun" --log -G -r "$image/boot/amiga/aros-rom.bin" -K "$image/boot/amiga/aros-ext.bin" --model A3000 -s cpu_type=68030 -s cpu_model=68030 -s fpu_model=0 -s cpu_speed=max -s cpu_compatible=false -s chipmem_size=4 -s z3mem_size=64 -s sound_output=none -s serial_port=TCP://127.0.0.1:17400 -s "filesystem2=rw,DH0:System:$run/merged,10" > "$run/emulator.log" 2>&1
+[m68k-both2-keys-1] Wait 40: DID NOT END
+[m68k-both2-keys-1] keyprobe basic: DID NOT END
+[m68k-both2-keys-1] keyprobe threads: DID NOT END
+[m68k-both2-keys-1] keyprobe foreign: DID NOT END
+[m68k-both2-keys-1] keyprobe leak: DID NOT END
+[m68k-both2-keys-1] keyprobe reload none: DID NOT END
+    RUN INCOMPLETE
+== s3/m68k-both2-keys-2
+[m68k-both2-keys-2] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[m68k-both2-keys-2] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 00000000, other 00000000; new destructor ran 0 time(s), value 00000000
+[m68k-both2-keys-2] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 00000000, other 00000000; new destructor ran 0 time(s), value 00000000
+[m68k-both2-keys-2] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[m68k-both2-keys-2] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s3/m68k-both2-self-1
+[m68k-both2-self-1] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    RUN INCOMPLETE
+#                  Task : 0x0783FAA8 - Lib & Dev Loader Daemon                 #
+PC   : 0x00F89E56
+== s3/m68k-both2-stall-1
+[m68k-both2-stall-1] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== s3/m68k-both2-stall-2
+[m68k-both2-stall-2] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+== s3/m68k-both2-value-1
+[m68k-both2-value-1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    RUN INCOMPLETE
+#                  Task : 0x0783EFB8 - Lib & Dev Loader Daemon                 #
+PC   : 0x07BEF4BA
+== s4/both2-keys-with
+[both2-keys-with] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[both2-keys-with] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 00000000, other 00000000; new destructor ran 0 time(s), value 00000000
+[both2-keys-with] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 00000000, other 00000000; new destructor ran 0 time(s), value 00000000
+[both2-keys-with] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[both2-keys-with] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s4/m68k-both2-self-with-1
+[m68k-both2-self-with-1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s4/m68k-both2-self-with-2
+[m68k-both2-self-with-2] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s4/m68k-both2-value-with-1
+[m68k-both2-value-with-1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s4/m68k-both2-value-with-2
+[m68k-both2-value-with-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s4/n-m68k-stock-self-with-1
+[n-m68k-stock-self-with-1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== s4/n-m68k-stock-self-with-2
+[n-m68k-stock-self-with-2] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== s4/n-m68k-stock-value-with-1
+[n-m68k-stock-value-with-1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== s4/n-m68k-stock-value-with-2
+[n-m68k-stock-value-with-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== s5/m68k-both2-self-1
+[m68k-both2-self-1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s5/m68k-both2-self-2
+[m68k-both2-self-2] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s5/m68k-both2-self-3
+[m68k-both2-self-3] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s5/m68k-both2-value-1
+[m68k-both2-value-1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s5/m68k-both2-value-2
+[m68k-both2-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== s5/m68k-both2-value-3
+[m68k-both2-value-3] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783FAA8 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07BECD52
+    Module posixc.library Segment 1 .text (0x07BE8FC8) Offset 0x00003D8A
+    Function __init_fd (0x07BECC62) Offset 0x000000F0
+    PC: 07BECD52
+    RUN INCOMPLETE
+#                  Task : 0x0783FAA8 - Lib & Dev Loader Daemon                 #
+PC   : 0x07BECD52
+== s5/n-m68k-stock-self-1
+[n-m68k-stock-self-1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== s5/n-m68k-stock-self-2
+[n-m68k-stock-self-2] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== s5/n-m68k-stock-self-3
+[n-m68k-stock-self-3] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== s5/n-m68k-stock-value-1
+[n-m68k-stock-value-1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== s5/n-m68k-stock-value-2
+[n-m68k-stock-value-2] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== s5/n-m68k-stock-value-3
+[n-m68k-stock-value-3] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777

@@ -47,7 +47,9 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | `RemTask()` once took 60 ms on AArch64 | Did not come back; 23 of 24 at 0 ms and one at 20 ms in both libraries | nothing planned |
 | Upstream's `pthreadtest` on m68k | Did not end in 3000 s, unchanged or patched | a faster target or a shorter test |
 | AArch64 guest trapped once in the system's boot | "Stack extends out of range" on CPU 1, before any test | nothing planned |
-| Does a retained base leave the Shell in the program's directory, and change the directory of the process that closes it? | Predicted from the source (`__exit_chdir()`), not run. Restoring slots would not affect it ([review](../docs/foundation-review.md#31-a-cleanup-acts-on-the-process-that-runs-it)) | a run; none is planned |
+| Does a retained base leave the Shell in the program's directory, and change the directory of the process that closes it? | Predicted from the source (`__exit_chdir()`), not run. It would contradict the autodoc of `chdir()` ([guarantees](../docs/crt-uses-and-guarantees.md#21-promised-and-where-it-is-carried-out)). Restoring slots would not affect it ([review](../docs/foundation-review.md#31-a-cleanup-acts-on-the-process-that-runs-it)) | a run; none is planned |
+| Does a file lock outlive a program whose posixc base is retained? | Predicted: `flock()` promises release at the program's exit, the code releases at the last close ([guarantees](../docs/crt-uses-and-guarantees.md#21-promised-and-where-it-is-carried-out)). Not run | a run; none is planned |
+| Do programs or libraries outside the AROS tree rely on a base left by an ended program? | None found in the tree or its tests ([survey](../docs/crt-uses-and-guarantees.md#3-legitimate-behaviour-that-depends-on-sharing)) | third-party software, not examined |
 | Does a foreign task count as a thread for POSIX? | The text does not say; destructors do not run for them | a decision, not a test |
 
 ## 5. Pending and suspended

@@ -17,7 +17,8 @@
 - Upstream PR #2904 (2026-12-24) changes the per-task base code of genmodule: see the [audit](../docs/upstream-audit.md#update-2026-12-24).
 
 - **[Architectural foundation](../docs/ownership-lifetime-foundation.md)**, 2026-12-25, at the owner's request: inventory, diagnosis, invariants, 16 entries of earlier propositions confronted, conditions C1 to C11 for a contract, gaps G1 to G13. Analysis only: it changes no plan, starts no experiment and chooses no mechanism. 
-- **[Second-order review](../docs/foundation-review.md)** of it, 2026-12-25: five determining questions, what can wait, what we cannot formulate yet. By reading only; plan unchanged. Next: the owner's assessment.
+- **[Second-order review](../docs/foundation-review.md)** of it, 2026-12-25: five determining questions, what can wait, what we cannot formulate yet. By reading only; plan unchanged.
+- **[Uses and guarantees](../docs/crt-uses-and-guarantees.md)**, 2026-12-25, two surveys by reading only: 28 of 49 resident modules need no CRT state; promises "at program exit" are partly carried out at "last close"; legitimate sharing found lies within one run. Question 3 to be reworded, questions 6 and 7 added. Plan unchanged. Next: the owner's assessment.
 
 ## Resuming
 

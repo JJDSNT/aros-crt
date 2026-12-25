@@ -18,6 +18,8 @@ Date: 2026-12-25. Source read at upstream `5e0716c030`, hosted experiments from 
 
 **Words.** A *run* is one execution of a program, from its entry to its return or `Exit()`. A *holder* is whoever keeps an object alive. To *find* an object is to obtain its address, which is not the same as holding it.
 
+> **Later:** V1, V8, V9, C6 and C7 are narrowed by the survey of [uses and guarantees](crt-uses-and-guarantees.md#5-consequences-for-our-foundation).
+
 ## Summary
 
 1. The current model uses one counter and one slot for three different things: **finding** an object, **holding** it, and knowing **when that ends**. A slot can only do the first. Most of the faults observed fall between these three (I, from section 2).

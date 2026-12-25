@@ -1,0 +1,1784 @@
+# slotprobe, relprog and plainprog. up: hosted x86_64, one CPU; smp: project owner's hosted port (supporting evidence only); raspi: upstream nightly 57350, AArch64 SMP in QEMU; m68k: Amiberry 68030, AROS 5728b2fb7e.
+# stock: unchanged libpthread; rec, both: superseded first patches; s1, rec2 and both2: rework. A command without rc did not end.
+== r/slot-a.res
+[slot-a] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[slot-a] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 48)
+[slot-a] slotprobe numbers z1.library 10: rc 0
+    numbers: z1.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 60)
+[slot-a] slotprobe numbers expat.library 10: rc 0
+    numbers: expat.library, 10 loads, not expunged 0, slot numbers used up 0 (highest 62)
+[slot-a] slotprobe numbers usergroup.library 10: rc 0
+    numbers: usergroup.library, 10 loads, not expunged 12, slot numbers used up 0 (highest 64)
+[slot-a] slotprobe numbers keyprobe.library 10: rc 0
+    numbers: keyprobe.library, 10 loads, not expunged 0, slot numbers used up 2 (highest 66)
+== r/slot-b1.res
+[slot-b1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[slot-b1] slotprobe victim lzma.library clean: rc 0
+    lzma.library loaded; the other task (slots cleared) opens it
+    survived
+[slot-b1] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[slot-b1] slotprobe victim expat.library: rc 0
+    expat.library loaded; the other task (leftovers in its slots) opens it
+    survived
+== r/slot-b2.res
+[slot-b2] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000420e3da0  RBP=00000000420e3df0  RIP=00000000423de5a6
+        RAX=00000000423d6520  RBX=00000000423c10c0  RCX=00000000423f064c  RDX=0000000000000000
+    Task : 0x00000000423D6520 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000423DE5A6
+    Module bz2.library Segment 1 .text (0x00000000423DE020) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x00000000423DE520) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r/slot-b3.res
+[slot-b3] slotprobe victim lzma.library: DID NOT END
+    lzma.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042d58da0  RBP=0000000042d58df0  RIP=0000000043053a76
+        RAX=0000000042c2bb00  RBX=0000000042c8d600  RCX=00000000430845fc  RDX=0000000000000000
+    Task : 0x0000000042C2BB00 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043053A76
+    Module lzma.library Segment 1 .text (0x0000000043053600) Offset 0x0000000000000476
+    Function XZ_1_XZ_OpenLib (0x00000000430539F0) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r/slot-b4.res
+[slot-b4] slotprobe pthread: rc 0
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    its key reads 0x0
+    survived
+== r/slot-b5.res
+[slot-b5] slotprobe pthread: rc 0
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    its key reads 0x0
+    survived
+== r/slot-b6.res
+[slot-b6] slotprobe victim zstd.library: DID NOT END
+    zstd.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000041bf8200  RBP=0000000041bf8250  RIP=000000004208b366
+        RAX=0000000041d82d60  RBX=0000000041f3f1d0  RCX=00000000421362ec  RDX=0000000000000000
+    Task : 0x0000000041D82D60 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004208B366
+    Module zstd.library Segment 1 .text (0x000000004208AEC0) Offset 0x00000000000004A6
+    Function ZSTD_1_ZSTD_OpenLib (0x000000004208B2E0) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r/slotp-both-1.res
+[slotp-both-1] slotprobe pthread : DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000417ef0c0  RBP=00000000417ef0d0  RIP=00000000418b8ee9
+        RAX=0000000000000804  RBX=0000000000000000  RCX=0000000000000000  RDX=0000000000000001
+    Task : 0x00000000416ED110 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000418B8EE9
+    Module keyprobe.library Segment 1 .text (0x00000000418B8CA0) Offset 0x0000000000000249
+    Function pthread_getspecific (0x00000000418B8EC0) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r/slotp-both-2.res
+[slotp-both-2] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+== r/slotp-num.res
+[slotp-num] slotprobe numbers keyprobe.library 20: rc 0
+    numbers: keyprobe.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 36)
+[slotp-num] slotprobe numbers keyprobe.library 20: rc 0
+    numbers: keyprobe.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 36)
+[slotp-num] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 22 (highest 60)
+== r/slotp-stock-1.res
+[slotp-stock-1] slotprobe pthread : DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000041e56e50  RBP=0000000041e56e60  RIP=0000000041f20c7c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041f83f40  RDX=0000000041f2b5c0
+    Task : 0x0000000041F83F40 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041F20C7C
+    Module keyprobe.library Segment 1 .text (0x0000000041F20A40) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000041F20C60) Offset 0x000000000000001C
+    RUN INCOMPLETE
+== r/slotp-stock-2.res
+[slotp-stock-2] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+== r2/slot-smp-both-pthread.res
+[slot-smp-both-pthread] RunOn ANY slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000430f0850  RBP=00000000430f0860  RIP=00000000431cf869
+        RAX=0000000000000804  RBX=0000000000000000  RCX=0000000000000000  RDX=0000000000000001
+    Task : 0x0000000042FEEAF0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000431CF869
+    Module keyprobe.library Segment 1 .text (0x00000000431CF620) Offset 0x0000000000000249
+    Function pthread_getspecific (0x00000000431CF840) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r2/slot-smp-both-pthread_clean.res
+[slot-smp-both-pthread_clean] RunOn ANY slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+== r2/slot-smp-rel.res
+[slot-smp-rel] slotprobe highest: rc 0
+    highest slot number: 38
+[slot-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot-smp-rel] slotprobe highest: rc 0
+    highest slot number: 38
+[slot-smp-rel] plainprog: rc 0
+    ran
+[slot-smp-rel] plainprog: rc 0
+    ran
+[slot-smp-rel] plainprog: rc 0
+    ran
+[slot-smp-rel] plainprog: rc 0
+    ran
+[slot-smp-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot-smp-rel] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[slot-smp-rel] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 60)
+== r2/slot-smp-stock-pthread.res
+[slot-smp-stock-pthread] RunOn ANY slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042f5cee0  RBP=0000000042f5cef0  RIP=000000004303bb9c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000043264a60  RDX=0000000000000001
+    Task : 0x0000000043264A60 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004303BB9C
+    Module keyprobe.library Segment 1 .text (0x000000004303B960) Offset 0x000000000000023C
+    Function pthread_getspecific (0x000000004303BB80) Offset 0x000000000000001C
+    RUN INCOMPLETE
+== r2/slot-smp-stock-victim_bz2.library.res
+[slot-smp-stock-victim_bz2.library] RunOn ANY slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042442d80  RBP=0000000042442dd0  RIP=00000000427529c6
+        RAX=0000000042a26730  RBX=00000000429d7810  RCX=0000000042764dec  RDX=0000000000000001
+    Task : 0x0000000042A26730 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000427529C6
+    Module bz2.library Segment 1 .text (0x0000000042752440) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000042752940) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r2/slot-smp-stock-victim_bz2.library_clean.res
+[slot-smp-stock-victim_bz2.library_clean] RunOn ANY slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+== r2/slot-up-rel.res
+[slot-up-rel] slotprobe highest: rc 0
+    highest slot number: 38
+[slot-up-rel] relprog: rc 0
+    relprog: object not found
+[slot-up-rel] relprog: rc 0
+    relprog: object not found
+[slot-up-rel] relprog: rc 0
+    relprog: object not found
+[slot-up-rel] relprog: rc 0
+    relprog: object not found
+[slot-up-rel] slotprobe highest: rc 0
+    highest slot number: 38
+[slot-up-rel] plainprog: rc 0
+    ran
+[slot-up-rel] plainprog: rc 0
+    ran
+[slot-up-rel] plainprog: rc 0
+    ran
+[slot-up-rel] plainprog: rc 0
+    ran
+[slot-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot-up-rel] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[slot-up-rel] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 60)
+== r2/slot2-smp-cross0-both.res
+[slot2-smp-cross0-both] slotprobe cross bz2.library 0: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-smp-cross0-stock.res
+[slot2-smp-cross0-stock] slotprobe cross bz2.library 0: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-smp-cross1-both.res
+[slot2-smp-cross1-both] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-smp-cross1-stock.res
+[slot2-smp-cross1-stock] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-smp-rel.res
+[slot2-smp-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot2-smp-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot2-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot2-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot2-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot2-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot2-smp-rel] relprog: rc 0
+    relprog: object not found
+[slot2-smp-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot2-smp-rel] plainprog: rc 0
+    ran
+[slot2-smp-rel] plainprog: rc 0
+    ran
+[slot2-smp-rel] plainprog: rc 0
+    ran
+[slot2-smp-rel] plainprog: rc 0
+    ran
+[slot2-smp-rel] plainprog: rc 0
+    ran
+[slot2-smp-rel] slotprobe highest: rc 0
+    highest slot number: 40
+== r2/slot2-up-cross0-both.res
+[slot2-up-cross0-both] slotprobe cross bz2.library 0: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-up-cross0-stock.res
+[slot2-up-cross0-stock] slotprobe cross bz2.library 0: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-up-cross1-both.res
+[slot2-up-cross1-both] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-up-cross1-stock.res
+[slot2-up-cross1-stock] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot2-up-rel.res
+[slot2-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot2-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot2-up-rel] relprog: rc 0
+    relprog: object not found
+[slot2-up-rel] relprog: rc 0
+    relprog: object not found
+[slot2-up-rel] relprog: rc 0
+    relprog: object not found
+[slot2-up-rel] relprog: rc 0
+    relprog: object not found
+[slot2-up-rel] relprog: rc 0
+    relprog: object not found
+[slot2-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot2-up-rel] plainprog: rc 0
+    ran
+[slot2-up-rel] plainprog: rc 0
+    ran
+[slot2-up-rel] plainprog: rc 0
+    ran
+[slot2-up-rel] plainprog: rc 0
+    ran
+[slot2-up-rel] plainprog: rc 0
+    ran
+[slot2-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+== r2/slot3-up-cross2-stock.res
+[slot3-up-cross2-stock] slotprobe cross bz2.library 2: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot3-up-cross3-stock.res
+[slot3-up-cross3-stock] slotprobe cross bz2.library 3: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot3-up-cross4-stock.res
+[slot3-up-cross4-stock] slotprobe cross bz2.library 4: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot3-up-cross5-stock.res
+[slot3-up-cross5-stock] slotprobe cross bz2.library 5: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot3-up-cross6-stock.res
+[slot3-up-cross6-stock] slotprobe cross bz2.library 6: rc 0
+    pthread_self() was 0x7e4; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot3-up-rel.res
+[slot3-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot3-up-rel] slotprobe highest: rc 0
+    highest slot number: 40
+[slot3-up-rel] relprog: rc 0
+    ran
+[slot3-up-rel] relprog: rc 0
+    ran
+[slot3-up-rel] relprog: rc 0
+    ran
+[slot3-up-rel] relprog: rc 0
+    ran
+[slot3-up-rel] relprog: rc 0
+    ran
+[slot3-up-rel] slotprobe highest: rc 0
+    highest slot number: 45
+[slot3-up-rel] plainprog: rc 0
+    ran
+[slot3-up-rel] plainprog: rc 0
+    ran
+[slot3-up-rel] plainprog: rc 0
+    ran
+[slot3-up-rel] plainprog: rc 0
+    ran
+[slot3-up-rel] plainprog: rc 0
+    ran
+[slot3-up-rel] slotprobe highest: rc 0
+    highest slot number: 45
+== r2/slot4-up-cross0-both.res
+[slot4-up-cross0-both] slotprobe cross bz2.library : rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot4-up-cross0-stock.res
+[slot4-up-cross0-stock] slotprobe cross bz2.library : rc 0
+    slot 17 was not given back
+== r2/slot4-up-cross1-both.res
+[slot4-up-cross1-both] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot4-up-cross1-stock.res
+[slot4-up-cross1-stock] slotprobe cross bz2.library 1: rc 0
+    slot 17 was not given back
+== r2/slot5-smp-cross0-both.res
+[slot5-smp-cross0-both] slotprobe cross bz2.library : rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot5-smp-cross0-stock.res
+[slot5-smp-cross0-stock] slotprobe cross bz2.library : rc 0
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot5-smp-cross1-both.res
+[slot5-smp-cross1-both] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot5-smp-cross1-stock.res
+[slot5-smp-cross1-stock] slotprobe cross bz2.library 1: DID NOT END
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    TRAP:
+        RSP=0000000042ff0d10  RBP=0000000042ff0d60  RIP=0000000042fb99a6
+        RAX=0000000042fb9060  RBX=0000000042e964a0  RCX=0000000042fcbdcc  RDX=0000000000000001
+    Task : 0x0000000042FB9060 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042FB99A6
+    Module bz2.library Segment 1 .text (0x0000000042FB9420) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000042FB9920) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r2/slot5-up-cross0-both.res
+[slot5-up-cross0-both] slotprobe cross bz2.library : rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot5-up-cross0-stock.res
+[slot5-up-cross0-stock] slotprobe cross bz2.library : rc 0
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot5-up-cross1-both.res
+[slot5-up-cross1-both] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r2/slot5-up-cross1-stock.res
+[slot5-up-cross1-stock] slotprobe cross bz2.library 1: DID NOT END
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    TRAP:
+        RSP=0000000043342b80  RBP=0000000043342bd0  RIP=0000000042e635c6
+        RAX=00000000431aeca0  RBX=00000000431b20e0  RCX=0000000042e7566c  RDX=0000000000000000
+    Task : 0x00000000431AECA0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042E635C6
+    Module bz2.library Segment 1 .text (0x0000000042E63040) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000042E63540) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r4/up-both-scross-1.res
+[up-both-scross-1] slotprobe cross bz2.library 1: DID NOT END
+    TRAP:
+    Task : 0x00000000422D3570 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x000000004236CFA4
+    Module slotprobe Segment 1 .text (0x0000000042369EA0) Offset 0x0000000000003104
+    Function main (0x000000004236CE50) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-both-spthread-1.res
+[up-both-spthread-1] slotprobe pthread: DID NOT END
+    TRAP:
+    Task : 0x00000000433AF500 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x00000000435F2384
+    Module slotprobe Segment 1 .text (0x00000000435EF280) Offset 0x0000000000003104
+    Function main (0x00000000435F2230) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-both-sslot-1.res
+[up-both-sslot-1] slotprobe contract: DID NOT END
+[up-both-sslot-1] slotprobe highest: DID NOT END
+[up-both-sslot-1] relprog: DID NOT END
+[up-both-sslot-1] relprog: DID NOT END
+[up-both-sslot-1] relprog: DID NOT END
+[up-both-sslot-1] relprog: DID NOT END
+[up-both-sslot-1] relprog: DID NOT END
+[up-both-sslot-1] slotprobe highest: DID NOT END
+[up-both-sslot-1] plainprog: DID NOT END
+[up-both-sslot-1] plainprog: DID NOT END
+[up-both-sslot-1] plainprog: DID NOT END
+[up-both-sslot-1] plainprog: DID NOT END
+[up-both-sslot-1] plainprog: DID NOT END
+[up-both-sslot-1] slotprobe highest: DID NOT END
+[up-both-sslot-1] slotprobe numbers bz2.library 20: DID NOT END
+[up-both-sslot-1] slotprobe numbers expat.library 20: DID NOT END
+[up-both-sslot-1] slotprobe victim bz2.library clean: DID NOT END
+[up-both-sslot-1] slotprobe pthread clean: DID NOT END
+[up-both-sslot-1] slotprobe cross bz2.library: DID NOT END
+    TRAP:
+    Task : 0x0000000042DF73C0 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x0000000042E90EA4
+    Module slotprobe Segment 1 .text (0x0000000042E8DDA0) Offset 0x0000000000003104
+    Function main (0x0000000042E90D50) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-both-svictim-1.res
+[up-both-svictim-1] slotprobe victim bz2.library: DID NOT END
+    TRAP:
+    Task : 0x000000004329E3D0 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x00000000433247C4
+    Module slotprobe Segment 1 .text (0x00000000433216C0) Offset 0x0000000000003104
+    Function main (0x0000000043324670) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-stock-scross-1.res
+[up-stock-scross-1] slotprobe cross bz2.library 1: DID NOT END
+    TRAP:
+    Task : 0x0000000042623500 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x0000000042865F84
+    Module slotprobe Segment 1 .text (0x0000000042862E80) Offset 0x0000000000003104
+    Function main (0x0000000042865E30) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-stock-spthread-1.res
+[up-stock-spthread-1] slotprobe pthread: DID NOT END
+    TRAP:
+    Task : 0x0000000042E10A00 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x0000000043036164
+    Module slotprobe Segment 1 .text (0x0000000043033060) Offset 0x0000000000003104
+    Function main (0x0000000043036010) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-stock-sslot-1.res
+[up-stock-sslot-1] slotprobe contract: DID NOT END
+[up-stock-sslot-1] slotprobe highest: DID NOT END
+[up-stock-sslot-1] relprog: DID NOT END
+[up-stock-sslot-1] relprog: DID NOT END
+[up-stock-sslot-1] relprog: DID NOT END
+[up-stock-sslot-1] relprog: DID NOT END
+[up-stock-sslot-1] relprog: DID NOT END
+[up-stock-sslot-1] slotprobe highest: DID NOT END
+[up-stock-sslot-1] plainprog: DID NOT END
+[up-stock-sslot-1] plainprog: DID NOT END
+[up-stock-sslot-1] plainprog: DID NOT END
+[up-stock-sslot-1] plainprog: DID NOT END
+[up-stock-sslot-1] plainprog: DID NOT END
+[up-stock-sslot-1] slotprobe highest: DID NOT END
+[up-stock-sslot-1] slotprobe numbers bz2.library 20: DID NOT END
+[up-stock-sslot-1] slotprobe numbers expat.library 20: DID NOT END
+[up-stock-sslot-1] slotprobe victim bz2.library clean: DID NOT END
+[up-stock-sslot-1] slotprobe pthread clean: DID NOT END
+[up-stock-sslot-1] slotprobe cross bz2.library: DID NOT END
+    TRAP:
+    Task : 0x000000004262F020 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x0000000042877FA4
+    Module slotprobe Segment 1 .text (0x0000000042874EA0) Offset 0x0000000000003104
+    Function main (0x0000000042877E50) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r4/up-stock-svictim-1.res
+[up-stock-svictim-1] slotprobe victim bz2.library: DID NOT END
+    TRAP:
+    Task : 0x0000000041A5F3E0 - slotprobe
+    Error: 0x00000000 - Unknown CPU error
+    PC   : 0x0000000041AE2B84
+    Module slotprobe Segment 1 .text (0x0000000041ADFA80) Offset 0x0000000000003104
+    Function main (0x0000000041AE2A30) Offset 0x0000000000000154
+    RUN INCOMPLETE
+== r5/smp-both-scross-1.res
+[smp-both-scross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/smp-both-scross-2.res
+[smp-both-scross-2] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/smp-both-scross-3.res
+[smp-both-scross-3] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/smp-both-spthread-1.res
+[smp-both-spthread-1] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042ea8970  RBP=0000000042ea8980  RIP=0000000042f883e9
+        RAX=0000000000000804  RBX=0000000000000000  RCX=0000000000000000  RDX=0000000000000001
+    Task : 0x0000000042DDBDB0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042F883E9
+    Module keyprobe.library Segment 1 .text (0x0000000042F881A0) Offset 0x0000000000000249
+    Function pthread_getspecific (0x0000000042F883C0) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r5/smp-both-spthread-2.res
+[smp-both-spthread-2] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042b9fb20  RBP=0000000042b9fb30  RIP=0000000042c7f5a9
+        RAX=0000000000000804  RBX=0000000000000000  RCX=0000000000000000  RDX=0000000000000001
+    Task : 0x0000000042B8D990 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042C7F5A9
+    Module keyprobe.library Segment 1 .text (0x0000000042C7F360) Offset 0x0000000000000249
+    Function pthread_getspecific (0x0000000042C7F580) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r5/smp-both-spthread-3.res
+[smp-both-spthread-3] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000416a0770  RBP=00000000416a0780  RIP=00000000416a0bc9
+        RAX=0000000000000804  RBX=0000000000000000  RCX=0000000000000000  RDX=0000000000000001
+    Task : 0x0000000041690520 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000416A0BC9
+    Module keyprobe.library Segment 1 .text (0x00000000416A0980) Offset 0x0000000000000249
+    Function pthread_getspecific (0x00000000416A0BA0) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r5/smp-both-sslot-1.res
+[smp-both-sslot-1] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[smp-both-sslot-1] slotprobe highest: rc 0
+    highest slot number: 38
+[smp-both-sslot-1] relprog: rc 0
+    ran
+[smp-both-sslot-1] relprog: rc 0
+    ran
+[smp-both-sslot-1] relprog: rc 0
+    ran
+[smp-both-sslot-1] relprog: rc 0
+    ran
+[smp-both-sslot-1] relprog: rc 0
+    ran
+[smp-both-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-both-sslot-1] plainprog: rc 0
+    ran
+[smp-both-sslot-1] plainprog: rc 0
+    ran
+[smp-both-sslot-1] plainprog: rc 0
+    ran
+[smp-both-sslot-1] plainprog: rc 0
+    ran
+[smp-both-sslot-1] plainprog: rc 0
+    ran
+[smp-both-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-both-sslot-1] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[smp-both-sslot-1] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[smp-both-sslot-1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[smp-both-sslot-1] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[smp-both-sslot-1] slotprobe cross bz2.library: DID NOT END
+    no slot of the task holds the identifier
+    TRAP:
+        RSP=0000000042455a48  RBP=0000000042455b30  RIP=00000000420f6ab9
+        RAX=00000000420f6a90  RBX=000000004204bb10  RCX=0000000042455a58  RDX=0000000041d71a10
+    Task : 0x000000004218D420 - slotprobe
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000420F6AB9
+    Module posixc.library Segment 1 .text (0x00000000420C6260) Offset 0x0000000000030859
+    Function ____vcformat_StdCBase_relwrapper (0x00000000420F6A90) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r5/smp-both-sslot-2.res
+[smp-both-sslot-2] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[smp-both-sslot-2] slotprobe highest: rc 0
+    highest slot number: 38
+[smp-both-sslot-2] relprog: rc 0
+    ran
+[smp-both-sslot-2] relprog: rc 0
+    ran
+[smp-both-sslot-2] relprog: rc 0
+    ran
+[smp-both-sslot-2] relprog: rc 0
+    ran
+[smp-both-sslot-2] relprog: rc 0
+    ran
+[smp-both-sslot-2] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-both-sslot-2] plainprog: rc 0
+    ran
+[smp-both-sslot-2] plainprog: rc 0
+    ran
+[smp-both-sslot-2] plainprog: rc 0
+    ran
+[smp-both-sslot-2] plainprog: rc 0
+    ran
+[smp-both-sslot-2] plainprog: rc 0
+    ran
+[smp-both-sslot-2] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-both-sslot-2] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[smp-both-sslot-2] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[smp-both-sslot-2] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[smp-both-sslot-2] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[smp-both-sslot-2] slotprobe cross bz2.library: DID NOT END
+    no slot of the task holds the identifier
+    TRAP:
+        RSP=00000000426e5128  RBP=00000000426e5210  RIP=00000000429dce88
+        RAX=00000000423866b0  RBX=00000000422da120  RCX=00000000426e5138  RDX=0000000041ec2a60
+    Task : 0x00000000425D76B0 - slotprobe
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000429DCE88
+    RUN INCOMPLETE
+== r5/smp-both-sslot-3.res
+[smp-both-sslot-3] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[smp-both-sslot-3] slotprobe highest: rc 0
+    highest slot number: 38
+[smp-both-sslot-3] relprog: rc 0
+    ran
+[smp-both-sslot-3] relprog: rc 0
+    ran
+[smp-both-sslot-3] relprog: rc 0
+    ran
+[smp-both-sslot-3] relprog: rc 0
+    ran
+[smp-both-sslot-3] relprog: rc 0
+    ran
+[smp-both-sslot-3] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-both-sslot-3] plainprog: rc 0
+    ran
+[smp-both-sslot-3] plainprog: rc 0
+    ran
+[smp-both-sslot-3] plainprog: rc 0
+    ran
+[smp-both-sslot-3] plainprog: rc 0
+    ran
+[smp-both-sslot-3] plainprog: rc 0
+    ran
+[smp-both-sslot-3] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-both-sslot-3] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[smp-both-sslot-3] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[smp-both-sslot-3] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[smp-both-sslot-3] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[smp-both-sslot-3] slotprobe cross bz2.library: DID NOT END
+    no slot of the task holds the identifier
+    TRAP:
+        RSP=0000000041a70fb0  RBP=0000000041a70fe0  RIP=0000000041356f72
+        RAX=f3d3ff4100000000  RBX=0000000041a71028  RCX=0000000041a71028  RDX=0000000041309220
+    Task : 0x0000000041803760 - slotprobe
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041356F72
+    Module stdc.library Segment 1 .text (0x0000000041308640) Offset 0x000000000004E932
+    Function mbrtowc (0x0000000041356EF0) Offset 0x0000000000000082
+    RUN INCOMPLETE
+== r5/smp-both-svictim-1.res
+[smp-both-svictim-1] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000418f5790  RBP=00000000418f57e0  RIP=0000000041c05e86
+        RAX=00000000417f3b00  RBX=0000000041c7e200  RCX=0000000041c1829c  RDX=0000000000000001
+    Task : 0x00000000417F3B00 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041C05E86
+    Module bz2.library Segment 1 .text (0x0000000041C05900) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000041C05E00) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-both-svictim-2.res
+[smp-both-svictim-2] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000041f4fc10  RBP=0000000041f4fc60  RIP=000000004225fc06
+        RAX=0000000041f3fa00  RBX=00000000422a9af0  RCX=000000004227201c  RDX=0000000000000001
+    Task : 0x0000000041F3FA00 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004225FC06
+    Module bz2.library Segment 1 .text (0x000000004225F680) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x000000004225FB80) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-both-svictim-3.res
+[smp-both-svictim-3] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000043155800  RBP=0000000043155850  RIP=0000000043465b46
+        RAX=0000000043438430  RBX=00000000434a8320  RCX=0000000043477f6c  RDX=0000000000000001
+    Task : 0x0000000043438430 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043465B46
+    Module bz2.library Segment 1 .text (0x00000000434655C0) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000043465AC0) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-stock-scross-1.res
+[smp-stock-scross-1] slotprobe cross bz2.library 1: DID NOT END
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    TRAP:
+        RSP=0000000042dab2e0  RBP=0000000042dab330  RIP=00000000428b5fa6
+        RAX=0000000042d73440  RBX=0000000042c228d0  RCX=00000000428c83bc  RDX=0000000000000001
+    Task : 0x0000000042D73440 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000428B5FA6
+    Module bz2.library Segment 1 .text (0x00000000428B5A20) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x00000000428B5F20) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-stock-scross-2.res
+[smp-stock-scross-2] slotprobe cross bz2.library 1: DID NOT END
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    TRAP:
+        RSP=000000004287b4a0  RBP=000000004287b4f0  RIP=0000000042387e26
+        RAX=0000000042843810  RBX=0000000042728c00  RCX=000000004239a24c  RDX=0000000000000001
+    Task : 0x0000000042843810 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042387E26
+    Module bz2.library Segment 1 .text (0x00000000423878A0) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000042387DA0) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-stock-scross-3.res
+[smp-stock-scross-3] slotprobe cross bz2.library 1: DID NOT END
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    TRAP:
+        RSP=00000000424a4140  RBP=00000000424a4190  RIP=000000004246cde6
+        RAX=000000004246c490  RBX=0000000042319990  RCX=000000004247f1fc  RDX=0000000000000001
+    Task : 0x000000004246C490 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004246CDE6
+    Module bz2.library Segment 1 .text (0x000000004246C860) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x000000004246CD60) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-stock-spthread-1.res
+[smp-stock-spthread-1] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042289560  RBP=0000000042289570  RIP=0000000042368f7c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=000000004261a870  RDX=0000000000000001
+    Task : 0x000000004261A870 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042368F7C
+    Module keyprobe.library Segment 1 .text (0x0000000042368D40) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042368F60) Offset 0x000000000000001C
+    RUN INCOMPLETE
+== r5/smp-stock-spthread-2.res
+[smp-stock-spthread-2] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000434a7840  RBP=00000000434a7850  RIP=000000004358685c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=00000000433a5ae0  RDX=0000000000000001
+    Task : 0x00000000433A5AE0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004358685C
+    Module keyprobe.library Segment 1 .text (0x0000000043586620) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000043586840) Offset 0x000000000000001C
+    RUN INCOMPLETE
+== r5/smp-stock-spthread-3.res
+[smp-stock-spthread-3] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042b64910  RBP=0000000042b64920  RIP=0000000042c4369c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000042a341b0  RDX=0000000000000001
+    Task : 0x0000000042A341B0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042C4369C
+    Module keyprobe.library Segment 1 .text (0x0000000042C43460) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042C43680) Offset 0x000000000000001C
+    RUN INCOMPLETE
+== r5/smp-stock-sslot-1.res
+[smp-stock-sslot-1] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[smp-stock-sslot-1] slotprobe highest: rc 0
+    highest slot number: 38
+[smp-stock-sslot-1] relprog: rc 0
+    ran
+[smp-stock-sslot-1] relprog: rc 0
+    ran
+[smp-stock-sslot-1] relprog: rc 0
+    ran
+[smp-stock-sslot-1] relprog: rc 0
+    ran
+[smp-stock-sslot-1] relprog: rc 0
+    ran
+[smp-stock-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-stock-sslot-1] plainprog: rc 0
+    ran
+[smp-stock-sslot-1] plainprog: rc 0
+    ran
+[smp-stock-sslot-1] plainprog: rc 0
+    ran
+[smp-stock-sslot-1] plainprog: rc 0
+    ran
+[smp-stock-sslot-1] plainprog: rc 0
+    ran
+[smp-stock-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-stock-sslot-1] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[smp-stock-sslot-1] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[smp-stock-sslot-1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[smp-stock-sslot-1] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[smp-stock-sslot-1] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 45; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/smp-stock-sslot-2.res
+[smp-stock-sslot-2] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[smp-stock-sslot-2] slotprobe highest: rc 0
+    highest slot number: 38
+[smp-stock-sslot-2] relprog: rc 0
+    ran
+[smp-stock-sslot-2] relprog: rc 0
+    ran
+[smp-stock-sslot-2] relprog: rc 0
+    ran
+[smp-stock-sslot-2] relprog: rc 0
+    ran
+[smp-stock-sslot-2] relprog: rc 0
+    ran
+[smp-stock-sslot-2] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-stock-sslot-2] plainprog: rc 0
+    ran
+[smp-stock-sslot-2] plainprog: rc 0
+    ran
+[smp-stock-sslot-2] plainprog: rc 0
+    ran
+[smp-stock-sslot-2] plainprog: rc 0
+    ran
+[smp-stock-sslot-2] plainprog: rc 0
+    ran
+[smp-stock-sslot-2] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-stock-sslot-2] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[smp-stock-sslot-2] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[smp-stock-sslot-2] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[smp-stock-sslot-2] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[smp-stock-sslot-2] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 45; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/smp-stock-sslot-3.res
+[smp-stock-sslot-3] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[smp-stock-sslot-3] slotprobe highest: rc 0
+    highest slot number: 38
+[smp-stock-sslot-3] relprog: rc 0
+    ran
+[smp-stock-sslot-3] relprog: rc 0
+    ran
+[smp-stock-sslot-3] relprog: rc 0
+    ran
+[smp-stock-sslot-3] relprog: rc 0
+    ran
+[smp-stock-sslot-3] relprog: rc 0
+    ran
+[smp-stock-sslot-3] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-stock-sslot-3] plainprog: rc 0
+    ran
+[smp-stock-sslot-3] plainprog: rc 0
+    ran
+[smp-stock-sslot-3] plainprog: rc 0
+    ran
+[smp-stock-sslot-3] plainprog: rc 0
+    ran
+[smp-stock-sslot-3] plainprog: rc 0
+    ran
+[smp-stock-sslot-3] slotprobe highest: rc 0
+    highest slot number: 45
+[smp-stock-sslot-3] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[smp-stock-sslot-3] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[smp-stock-sslot-3] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[smp-stock-sslot-3] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[smp-stock-sslot-3] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 45; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/smp-stock-svictim-1.res
+[smp-stock-svictim-1] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000041582750  RBP=00000000415827a0  RIP=00000000418928c6
+        RAX=00000000414c3060  RBX=00000000418deed0  RCX=00000000418a4cec  RDX=0000000000000001
+    Task : 0x00000000414C3060 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000418928C6
+    Module bz2.library Segment 1 .text (0x0000000041892340) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000041892840) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-stock-svictim-2.res
+[smp-stock-svictim-2] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000043097790  RBP=00000000430977e0  RIP=00000000433a7b06
+        RAX=0000000042f95b00  RBX=0000000043422210  RCX=00000000433b9f1c  RDX=0000000000000001
+    Task : 0x0000000042F95B00 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000433A7B06
+    Module bz2.library Segment 1 .text (0x00000000433A7580) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x00000000433A7A80) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/smp-stock-svictim-3.res
+[smp-stock-svictim-3] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000432f2640  RBP=00000000432f2690  RIP=0000000043603906
+        RAX=0000000043468d90  RBX=00000000436505d0  RCX=0000000043615d2c  RDX=0000000000000001
+    Task : 0x0000000043468D90 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043603906
+    Module bz2.library Segment 1 .text (0x0000000043603380) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000043603880) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/up-both-scross-1.res
+[up-both-scross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r5/up-both-spthread-1.res
+[up-both-spthread-1] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000428aee50  RBP=00000000428aee60  RIP=0000000042978c89
+        RAX=0000000000000804  RBX=0000000000000000  RCX=0000000000000000  RDX=0000000000000001
+    Task : 0x0000000042C22020 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042978C89
+    Module keyprobe.library Segment 1 .text (0x0000000042978A40) Offset 0x0000000000000249
+    Function pthread_getspecific (0x0000000042978C60) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r5/up-both-sslot-1.res
+[up-both-sslot-1] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[up-both-sslot-1] slotprobe highest: rc 0
+    highest slot number: 38
+[up-both-sslot-1] relprog: rc 0
+    ran
+[up-both-sslot-1] relprog: rc 0
+    ran
+[up-both-sslot-1] relprog: rc 0
+    ran
+[up-both-sslot-1] relprog: rc 0
+    ran
+[up-both-sslot-1] relprog: rc 0
+    ran
+[up-both-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[up-both-sslot-1] plainprog: rc 0
+    ran
+[up-both-sslot-1] plainprog: rc 0
+    ran
+[up-both-sslot-1] plainprog: rc 0
+    ran
+[up-both-sslot-1] plainprog: rc 0
+    ran
+[up-both-sslot-1] plainprog: rc 0
+    ran
+[up-both-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[up-both-sslot-1] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[up-both-sslot-1] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[up-both-sslot-1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[up-both-sslot-1] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[up-both-sslot-1] slotprobe cross bz2.library: DID NOT END
+    no slot of the task holds the identifier
+    TRAP:
+        RSP=0000000042c40940  RBP=0000000042c40970  RIP=000000004253ce72
+        RAX=5e5a5958415941d3  RBX=0000000042c409b8  RCX=0000000042c409b8  RDX=00000000424fa870
+    Task : 0x0000000042975500 - slotprobe
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004253CE72
+    Module stdc.library Segment 1 .text (0x00000000424FA160) Offset 0x0000000000042D12
+    Function mbrtowc (0x000000004253CDF0) Offset 0x0000000000000082
+    RUN INCOMPLETE
+== r5/up-both-svictim-1.res
+[up-both-svictim-1] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000041fd7da0  RBP=0000000041fd7df0  RIP=00000000422d25a6
+        RAX=00000000422ca520  RBX=0000000041ed5cb0  RCX=00000000422e464c  RDX=0000000000000000
+    Task : 0x00000000422CA520 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000422D25A6
+    Module bz2.library Segment 1 .text (0x00000000422D2020) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x00000000422D2520) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/up-stock-scross-1.res
+[up-stock-scross-1] slotprobe cross bz2.library 1: DID NOT END
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    TRAP:
+        RSP=0000000041b77370  RBP=0000000041b773c0  RIP=000000004169aac6
+        RAX=0000000041b3fbc0  RBX=0000000041a1cae0  RCX=00000000416acb6c  RDX=0000000000000000
+    Task : 0x0000000041B3FBC0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004169AAC6
+    Module bz2.library Segment 1 .text (0x000000004169A540) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x000000004169AA40) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r5/up-stock-spthread-1.res
+[up-stock-spthread-1] slotprobe pthread: DID NOT END
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=00000000423fde50  RBP=00000000423fde60  RIP=00000000424c7c7c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=000000004255e7a0  RDX=00000000424d25c0
+    Task : 0x000000004255E7A0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000424C7C7C
+    Module keyprobe.library Segment 1 .text (0x00000000424C7A40) Offset 0x000000000000023C
+    Function pthread_getspecific (0x00000000424C7C60) Offset 0x000000000000001C
+    RUN INCOMPLETE
+== r5/up-stock-sslot-1.res
+[up-stock-sslot-1] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[up-stock-sslot-1] slotprobe highest: rc 0
+    highest slot number: 38
+[up-stock-sslot-1] relprog: rc 0
+    ran
+[up-stock-sslot-1] relprog: rc 0
+    ran
+[up-stock-sslot-1] relprog: rc 0
+    ran
+[up-stock-sslot-1] relprog: rc 0
+    ran
+[up-stock-sslot-1] relprog: rc 0
+    ran
+[up-stock-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[up-stock-sslot-1] plainprog: rc 0
+    ran
+[up-stock-sslot-1] plainprog: rc 0
+    ran
+[up-stock-sslot-1] plainprog: rc 0
+    ran
+[up-stock-sslot-1] plainprog: rc 0
+    ran
+[up-stock-sslot-1] plainprog: rc 0
+    ran
+[up-stock-sslot-1] slotprobe highest: rc 0
+    highest slot number: 45
+[up-stock-sslot-1] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[up-stock-sslot-1] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[up-stock-sslot-1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[up-stock-sslot-1] slotprobe pthread clean: rc 0
+    keyprobe.library loaded; the other task (slots cleared) opens it
+    its key reads 0x0
+    survived
+[up-stock-sslot-1] slotprobe cross bz2.library: DID NOT END
+    TRAP:
+        RSP=00000000421e5b18  RBP=00000000421e5c00  RIP=0000000041df81ed
+        RAX=0000000041e87e90  RBX=00000000004212c0  RCX=00000000421e5b28  RDX=0000000041df6720
+    Task : 0x0000000041F15020 - slotprobe
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041DF81ED
+    RUN INCOMPLETE
+== r5/up-stock-svictim-1.res
+[up-stock-svictim-1] slotprobe victim bz2.library: DID NOT END
+    bz2.library loaded; the other task (leftovers in its slots) opens it
+    TRAP:
+        RSP=0000000042819da0  RBP=0000000042819df0  RIP=0000000042b143e6
+        RAX=0000000042b8c9a0  RBX=0000000042b605c0  RCX=0000000042b2647c  RDX=0000000000000000
+    Task : 0x0000000042B8C9A0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042B143E6
+    Module bz2.library Segment 1 .text (0x0000000042B13E60) Offset 0x0000000000000586
+    Function BZ2_1_BZ2_OpenLib (0x0000000042B14360) Offset 0x0000000000000086
+    RUN INCOMPLETE
+== r6/contract.res
+[contract] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[contract] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 19; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/num.res
+[num] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 60)
+[num] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 39; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/nvpx.res
+[nvpx] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 60)
+[nvpx] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 60)
+[nvpx] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[nvpx] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[nvpx] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 40; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/nx.res
+[nx] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 60)
+[nx] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 60)
+[nx] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 39; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/pth.res
+[pth] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[pth] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 8; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/rel.res
+[rel] relprog: rc 0
+    ran
+[rel] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 20; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/rnvpx.res
+[rnvpx] relprog: rc 0
+    ran
+[rnvpx] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 61)
+[rnvpx] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[rnvpx] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[rnvpx] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 41; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/rnx.res
+[rnx] relprog: rc 0
+    ran
+[rnx] relprog: rc 0
+    ran
+[rnx] relprog: rc 0
+    ran
+[rnx] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 63)
+[rnx] slotprobe numbers expat.library 20: 
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 63)
+[rnx] slotprobe cross bz2.library: DID NOT END
+    TRAP:
+        RSP=00000000433a3e00  RBP=00000000433a3ef0  RIP=00000000410d94b2
+        RAX=0000000000000021  RBX=00000000433a3ea8  RCX=000079969bb1c484  RDX=000079969bc04563
+        RSP=00000000433a3b00  RBP=00000000433a3bf0  RIP=00000000410d94b2
+        RAX=0000000000000002  RBX=0000000042b67210  RCX=0000000043359940  RDX=00000000410ee0f4
+    RUN INCOMPLETE
+== r6/rvpx.res
+[rvpx] relprog: rc 0
+    ran
+[rvpx] relprog: rc 0
+    ran
+[rvpx] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[rvpx] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[rvpx] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 6; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/twice.res
+[twice] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 19; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+[twice] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 6; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/vic.res
+[vic] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[vic] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 8; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r6/vpx.res
+[vpx] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[vpx] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[vpx] slotprobe cross bz2.library: DID NOT END
+    TRAP:
+        RSP=00000000436891e8  RBP=00000000436892d0  RIP=0000000043331ed9
+        RAX=0000000043331eb0  RBX=0000000042f40470  RCX=00000000436891f8  RDX=0000000042fba940
+    Task : 0x00000000434213F0 - slotprobe
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043331ED9
+    Module posixc.library Segment 1 .text (0x0000000043309C60) Offset 0x0000000000028279
+    Function ____vcformat_StdCBase_relwrapper (0x0000000043331EB0) Offset 0x0000000000000029
+    RUN INCOMPLETE
+== r8/a1.res
+[a1] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/a2.res
+[a2] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/b1.res
+[b1] slotprobe numbers bz2.library 5: rc 0
+    numbers: bz2.library, 5 loads, not expunged 0, slot numbers used up 5 (highest 45)
+[b1] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/b2.res
+[b2] slotprobe numbers bz2.library 5: rc 0
+    numbers: bz2.library, 5 loads, not expunged 0, slot numbers used up 5 (highest 45)
+[b2] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/c1.res
+[c1] slotprobe numbers bz2.library 30: rc 0
+    numbers: bz2.library, 30 loads, not expunged 0, slot numbers used up 30 (highest 70)
+[c1] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/c2.res
+[c2] slotprobe numbers bz2.library 30: rc 0
+    numbers: bz2.library, 30 loads, not expunged 0, slot numbers used up 30 (highest 70)
+[c2] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/seq-both-1.res
+[seq-both-1] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[seq-both-1] slotprobe highest: rc 0
+    highest slot number: 40
+[seq-both-1] relprog: rc 0
+    ran
+[seq-both-1] relprog: rc 0
+    ran
+[seq-both-1] relprog: rc 0
+    ran
+[seq-both-1] relprog: rc 0
+    ran
+[seq-both-1] relprog: rc 0
+    ran
+[seq-both-1] slotprobe highest: rc 0
+    highest slot number: 45
+[seq-both-1] plainprog: rc 0
+    ran
+[seq-both-1] plainprog: rc 0
+    ran
+[seq-both-1] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[seq-both-1] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[seq-both-1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[seq-both-1] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[seq-both-1] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e5, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/seq-both-2.res
+[seq-both-2] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[seq-both-2] slotprobe highest: rc 0
+    highest slot number: 40
+[seq-both-2] relprog: rc 0
+    ran
+[seq-both-2] relprog: rc 0
+    ran
+[seq-both-2] relprog: rc 0
+    ran
+[seq-both-2] relprog: rc 0
+    ran
+[seq-both-2] relprog: rc 0
+    ran
+[seq-both-2] slotprobe highest: rc 0
+    highest slot number: 45
+[seq-both-2] plainprog: rc 0
+    ran
+[seq-both-2] plainprog: rc 0
+    ran
+[seq-both-2] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[seq-both-2] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[seq-both-2] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[seq-both-2] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[seq-both-2] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e5, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/seq-both-3.res
+[seq-both-3] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[seq-both-3] slotprobe highest: rc 0
+    highest slot number: 40
+[seq-both-3] relprog: rc 0
+    ran
+[seq-both-3] relprog: rc 0
+    ran
+[seq-both-3] relprog: rc 0
+    ran
+[seq-both-3] relprog: rc 0
+    ran
+[seq-both-3] relprog: rc 0
+    ran
+[seq-both-3] slotprobe highest: rc 0
+    highest slot number: 45
+[seq-both-3] plainprog: rc 0
+    ran
+[seq-both-3] plainprog: rc 0
+    ran
+[seq-both-3] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[seq-both-3] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[seq-both-3] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[seq-both-3] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[seq-both-3] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e5, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/seq-stock-1.res
+[seq-stock-1] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[seq-stock-1] slotprobe highest: rc 0
+    highest slot number: 40
+[seq-stock-1] relprog: rc 0
+    ran
+[seq-stock-1] relprog: rc 0
+    ran
+[seq-stock-1] relprog: rc 0
+    ran
+[seq-stock-1] relprog: rc 0
+    ran
+[seq-stock-1] relprog: rc 0
+    ran
+[seq-stock-1] slotprobe highest: rc 0
+    highest slot number: 45
+[seq-stock-1] plainprog: rc 0
+    ran
+[seq-stock-1] plainprog: rc 0
+    ran
+[seq-stock-1] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[seq-stock-1] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[seq-stock-1] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[seq-stock-1] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[seq-stock-1] slotprobe cross bz2.library: DID NOT END
+    TRAP:
+        RSP=0000000041ca4288  RBP=0000000041ca4370  RIP=0000000041cb5e11
+        RAX=0000000041949070  RBX=00000000498fc010  RCX=0000000041ca4298  RDX=0000000041542340
+    Task : 0x0000000041A3BD40 - slotprobe
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041CB5E11
+    Module bz2.library Segment 1 .text (0x0000000041CB5680) Offset 0x0000000000000791
+    Function BZ2_1_BZ2_OpenLib (0x0000000041CB5B80) Offset 0x0000000000000291
+    RUN INCOMPLETE
+== r8/seq-stock-2.res
+[seq-stock-2] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[seq-stock-2] slotprobe highest: rc 0
+    highest slot number: 40
+[seq-stock-2] relprog: rc 0
+    ran
+[seq-stock-2] relprog: rc 0
+    ran
+[seq-stock-2] relprog: rc 0
+    ran
+[seq-stock-2] relprog: rc 0
+    ran
+[seq-stock-2] relprog: rc 0
+    ran
+[seq-stock-2] slotprobe highest: rc 0
+    highest slot number: 45
+[seq-stock-2] plainprog: rc 0
+    ran
+[seq-stock-2] plainprog: rc 0
+    ran
+[seq-stock-2] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[seq-stock-2] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[seq-stock-2] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[seq-stock-2] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[seq-stock-2] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 45; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r8/seq-stock-3.res
+[seq-stock-3] slotprobe contract: rc 0
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+[seq-stock-3] slotprobe highest: rc 0
+    highest slot number: 40
+[seq-stock-3] relprog: rc 0
+    ran
+[seq-stock-3] relprog: rc 0
+    ran
+[seq-stock-3] relprog: rc 0
+    ran
+[seq-stock-3] relprog: rc 0
+    ran
+[seq-stock-3] relprog: rc 0
+    ran
+[seq-stock-3] slotprobe highest: rc 0
+    highest slot number: 45
+[seq-stock-3] plainprog: rc 0
+    ran
+[seq-stock-3] plainprog: rc 0
+    ran
+[seq-stock-3] slotprobe numbers bz2.library 20: rc 0
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 65)
+[seq-stock-3] slotprobe numbers expat.library 20: rc 0
+    numbers: expat.library, 20 loads, not expunged 0, slot numbers used up 0 (highest 65)
+[seq-stock-3] slotprobe victim bz2.library clean: rc 0
+    bz2.library loaded; the other task (slots cleared) opens it
+    survived
+[seq-stock-3] slotprobe pthread clean: rc 0
+    its key reads 0x0
+    survived
+[seq-stock-3] slotprobe cross bz2.library: rc 0
+    pthread_self() was 0x7e4, in slot 45; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r9/both-cross-1.res
+[both-cross-1] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[both-cross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r9/both-rel-1.res
+[both-rel-1] slotprobe highest: rc 0
+    highest slot number: 38
+[both-rel-1] relprog: rc 0
+    ran
+[both-rel-1] relprog: rc 0
+    ran
+[both-rel-1] relprog: rc 0
+    ran
+[both-rel-1] relprog: rc 0
+    ran
+[both-rel-1] relprog: rc 0
+    ran
+[both-rel-1] slotprobe highest: rc 0
+    highest slot number: 43
+[both-rel-1] plainprog: rc 0
+    ran
+[both-rel-1] plainprog: rc 0
+    ran
+[both-rel-1] plainprog: rc 0
+    ran
+[both-rel-1] plainprog: rc 0
+    ran
+[both-rel-1] plainprog: rc 0
+    ran
+[both-rel-1] slotprobe highest: rc 0
+    highest slot number: 43
+[both-rel-1] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 53)
+== r9/stock-cross-1.res
+[stock-cross-1] slotprobe contract: rc 0
+    contract: number 15 given back, new number 15; it reads 0x1234 here and 0x4321 in another task
+[stock-cross-1] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4, in slot 17; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== r9/stock-rel-1.res
+[stock-rel-1] slotprobe highest: rc 0
+    highest slot number: 38
+[stock-rel-1] relprog: rc 0
+    ran
+[stock-rel-1] relprog: rc 0
+    ran
+[stock-rel-1] relprog: rc 0
+    ran
+[stock-rel-1] relprog: rc 0
+    ran
+[stock-rel-1] relprog: rc 0
+    ran
+[stock-rel-1] slotprobe highest: rc 0
+    highest slot number: 43
+[stock-rel-1] plainprog: rc 0
+    ran
+[stock-rel-1] plainprog: rc 0
+    ran
+[stock-rel-1] plainprog: rc 0
+    ran
+[stock-rel-1] plainprog: rc 0
+    ran
+[stock-rel-1] plainprog: rc 0
+    ran
+[stock-rel-1] slotprobe highest: rc 0
+    highest slot number: 43
+[stock-rel-1] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 53)
+== ra3/both-cross-1.res
+[both-cross-1] slotprobe contract: rc 0
+    contract: number 9 given back, new number 9; it reads 0x1234 here and 0x4321 in another task
+[both-cross-1] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 44)
+[both-cross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== ra3/both-cross-2.res
+[both-cross-2] slotprobe contract: rc 0
+    contract: number 9 given back, new number 9; it reads 0x1234 here and 0x4321 in another task
+[both-cross-2] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 44)
+[both-cross-2] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== ra3/both-cross-3.res
+[both-cross-3] slotprobe contract: rc 0
+    contract: number 9 given back, new number 9; it reads 0x1234 here and 0x4321 in another task
+[both-cross-3] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 44)
+[both-cross-3] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== ra3/stock-cross-1.res
+[stock-cross-1] slotprobe contract: rc 0
+    contract: number 9 given back, new number 9; it reads 0x1234 here and 0x4321 in another task
+[stock-cross-1] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 44)
+[stock-cross-1] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4, in slot 23; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== ra3/stock-cross-2.res
+[stock-cross-2] slotprobe contract: rc 0
+    contract: number 9 given back, new number 9; it reads 0x1234 here and 0x4321 in another task
+[stock-cross-2] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 44)
+[stock-cross-2] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4, in slot 23; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== ra3/stock-cross-3.res
+[stock-cross-3] slotprobe contract: rc 0
+    contract: number 9 given back, new number 9; it reads 0x1234 here and 0x4321 in another task
+[stock-cross-3] slotprobe numbers bz2.library 10: rc 0
+    numbers: bz2.library, 10 loads, not expunged 0, slot numbers used up 10 (highest 44)
+[stock-cross-3] slotprobe cross bz2.library 1: rc 0
+    pthread_self() was 0x7e4, in slot 23; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== rc/raspi-other-1.res
+[raspi-other-1] slotprobe closed: rc 0
+    closed by another task; the task opens it again
+    survived, second open ok
+== rc/raspi-own-1.res
+[raspi-own-1] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== rc/up-other-1.res
+[up-other-1] slotprobe closed: rc 0
+    closed by another task; the task opens it again
+    survived, second open ok
+== rc/up-other-2.res
+[up-other-2] slotprobe closed: rc 0
+    closed by another task; the task opens it again
+    survived, second open ok
+== rc/up-own-1.res
+[up-own-1] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== rc/up-own-2.res
+[up-own-2] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== rd/m68k-other-1.res
+[m68k-other-1] Wait 30: DID NOT END
+[m68k-other-1] slotprobe closed: DID NOT END
+    RUN INCOMPLETE
+== rd/m68k-other-2.res
+[m68k-other-2] Wait 30: DID NOT END
+[m68k-other-2] slotprobe closed: DID NOT END
+    RUN INCOMPLETE
+== rd/m68k-own-1.res
+[m68k-own-1] Wait 30: DID NOT END
+[m68k-own-1] slotprobe closed own: DID NOT END
+    RUN INCOMPLETE
+== rd/m68k-own-2.res
+[m68k-own-2] Wait 30: DID NOT END
+[m68k-own-2] slotprobe closed own: DID NOT END
+    RUN INCOMPLETE
+== rd/raspi-other-1.res
+[raspi-other-1] slotprobe closed: DID NOT END
+    closed by another task; the task opens it again
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0x5858585858585b00 PC=0x00000000f801d5c4
+    Task : 0x00000000003EDCA0 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000F801D5C4
+    RUN INCOMPLETE
+== rd/raspi-own-1.res
+[raspi-own-1] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== rd/up-other-1.res
+[up-other-1] slotprobe closed: DID NOT END
+    closed by another task; the task opens it again
+    TRAP:
+        RSP=00000000428a5140  RBP=00000000428a5160  RIP=00000000406c1260
+        RAX=0000000000000000  RBX=0000000042009900  RCX=0000000042009900  RDX=0000000042009900
+    Task : 0x000000004210EC40 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000406C1260
+    Module kernel Segment 1 .text (0x00000000406AD000) Offset 0x0000000000014260
+    Function CheckSemaphore (0x00000000406C1230) Offset 0x0000000000000030
+    RUN INCOMPLETE
+== rd/up-other-2.res
+[up-other-2] slotprobe closed: DID NOT END
+    closed by another task; the task opens it again
+    TRAP:
+        RSP=0000000041f6bdd0  RBP=0000000041f6bdf0  RIP=00000000506e2260
+        RAX=0000000000000000  RBX=00000000416d0900  RCX=00000000416d0900  RDX=00000000416d0900
+    Task : 0x00000000417D5C40 - slotprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000506E2260
+    Module kernel Segment 1 .text (0x00000000506CE000) Offset 0x0000000000014260
+    Function CheckSemaphore (0x00000000506E2230) Offset 0x0000000000000030
+    RUN INCOMPLETE
+== rd/up-own-1.res
+[up-own-1] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== rd/up-own-2.res
+[up-own-2] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== re/m68k-other-1.res
+[m68k-other-1] slotprobe closed: DID NOT END
+    closed by another task; the task opens it again
+    RUN INCOMPLETE
+== re/m68k-other-2.res
+[m68k-other-2] slotprobe closed: DID NOT END
+    closed by another task; the task opens it again
+    RUN INCOMPLETE
+== re/m68k-own-1.res
+[m68k-own-1] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== re/m68k-own-2.res
+[m68k-own-2] slotprobe closed own: rc 0
+    closed by its opener; the task opens it again
+    survived, second open ok
+== s1/up-both2-cross-1.res
+[up-both2-cross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== s1/up-both2-pthread-1.res
+[up-both2-pthread-1] slotprobe pthread: rc 0
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    its key reads 0x0
+    survived
+== s1/up-rec2-cross-1.res
+[up-rec2-cross-1] slotprobe cross bz2.library 1: rc 0
+    no slot of the task holds the identifier
+    pthread_self() was 0x7e4, in slot 64; keyprobe.library is gone, bz2.library loaded; the task opens it
+    survived
+== s1/up-rec2-pthread-1.res
+[up-rec2-pthread-1] slotprobe pthread: rc 0
+    keyprobe.library loaded; the other task (leftovers in its slots) opens it
+    its key reads 0x0
+    survived
+== u29/closed-with.res
+[closed-with] slotprobe closed: rc 0
+    closed by another task; the task opens it again
+    survived, second open ok

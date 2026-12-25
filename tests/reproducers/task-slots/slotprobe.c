@@ -1,0 +1,218 @@
+/* What a task storage slot number that was given back leaves behind.
+ *
+ *   slotprobe contract            a new slot number reads an old value, in the
+ *                                 task that frees it and in another one
+ *   slotprobe victim LIBRARY [clean]
+ *                                 another task keeps an integer in a slot whose
+ *                                 number the freshly loaded LIBRARY then gets;
+ *                                 the task opens and closes the library.
+ *                                 "clean": it clears the slot first (control)
+ *   slotprobe pthread [clean]     the same with keyprobe.library (libpthread)
+ *   slotprobe cross LIBRARY       nothing artificial: a task asks for its
+ *                                 pthread_self() in keyprobe.library, which is
+ *                                 expunged; LIBRARY is loaded and the same task
+ *                                 opens it. The value is libpthread's own; only
+ *                                 which number LIBRARY gets is arranged: its
+ *                                 first new one, or with "1" its second
+ *   slotprobe highest             the highest slot number in use
+ *   slotprobe closed [own]        a task opens posixc.library, another one closes
+ *                                 that base and reuses its memory, and the task
+ *                                 opens the library again; "own": the task
+ *                                 closes the base itself (control)
+ *   slotprobe numbers LIBRARY N   slot numbers used up by N loads and expunges
+ *
+ * "victim", "pthread", "cross" and "closed" can crash the guest: one per run. */
+#include <dos/dostags.h>
+#include <exec/memory.h>
+#include <proto/dos.h>
+#include <proto/exec.h>
+#include <proto/task.h>
+#include <proto/keyprobe.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../pthread-keys/anycpu.h"
+
+#define LEFTOVER 0x7e4      /* what libpthread leaves: an identifier */
+#define SLOTS 4
+APTR TaskResBase;
+struct Library *KeyProbeBase;
+static struct Task *parent;
+static LONG slots[SLOTS];
+static const char *library;
+static int clean, use_keys;
+static IPTR seen;
+
+static struct Task *child(void (*entry)(void))
+{
+    return (struct Task *)CreateNewProcTags(NP_Entry, (IPTR)entry, NP_Name, (IPTR)"slotprobe survivor", NP_StackSize, 65536, TAG_DONE);
+}
+static void done(void) { Forbid(); Signal(parent, SIGBREAKF_CTRL_E); }
+
+static void other(void)
+{
+    SetTaskStorageSlot(slots[0], 0x4321);
+    Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
+    seen = GetTaskStorageSlot(slots[0]);
+    done();
+}
+static void contract(void)
+{
+    LONG old;
+    struct Task *t;
+    slots[0] = AllocTaskStorageSlot();
+    SetTaskStorageSlot(slots[0], 0x1234);
+    t = child(other); Wait(SIGBREAKF_CTRL_E);
+    old = slots[0];
+    FreeTaskStorageSlot(old);
+    slots[0] = AllocTaskStorageSlot();
+    Signal(t, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E);
+    printf("contract: number %ld given back, new number %ld; it reads 0x%lx here and 0x%lx in another task\n",
+        (long)old, (long)slots[0], (unsigned long)GetTaskStorageSlot(slots[0]), (unsigned long)seen);
+    SetTaskStorageSlot(slots[0], 0); FreeTaskStorageSlot(slots[0]);
+}
+
+static void flush(void) { FreeVec(AllocVec(~0UL >> 2, MEMF_ANY)); }
+static int present(const char *name)
+{
+    int p;
+    Forbid(); p = FindName(&SysBase->LibList, name) != NULL; Permit();
+    return p;
+}
+/* Not the task that loaded the library: that one is libpthread's initial thread */
+static void first_user(void) { KeySet((APTR)1); done(); }
+static void survivor(void)
+{
+    struct Library *b;
+    int i;
+    for (i = 0; i < SLOTS; i++) SetTaskStorageSlot(slots[i], LEFTOVER);
+    if (clean) for (i = 0; i < SLOTS; i++) SetTaskStorageSlot(slots[i], 0);
+    Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
+    b = OpenLibrary(library, 0);
+    if (b && use_keys) seen = (IPTR)KeyGet();
+    if (b) CloseLibrary(b);
+    done();
+}
+static void victim(void)
+{
+    struct Library *b;
+    struct Task *t;
+    int i;
+    /* load once, so that what the library itself needs is in memory */
+    if (!(b = OpenLibrary(library, 0))) { printf("no %s\n", library); return; }
+    CloseLibrary(b); flush();
+    if (present(library)) { printf("%s was not expunged: case not reached\n", library); return; }
+    for (i = 0; i < SLOTS; i++) slots[i] = AllocTaskStorageSlot();
+    t = child(survivor); Wait(SIGBREAKF_CTRL_E);
+    for (i = 0; i < SLOTS; i++) FreeTaskStorageSlot(slots[i]);
+    KeyProbeBase = b = OpenLibrary(library, 0);
+    if (use_keys) { child(first_user); Wait(SIGBREAKF_CTRL_E); }
+    printf("%s loaded; the other task (%s) opens it\n", library, clean ? "slots cleared" : "leftovers in its slots"); fflush(stdout);
+    Signal(t, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E);
+    if (use_keys) printf("its key reads 0x%lx\n", (unsigned long)seen);
+    printf("survived\n");
+    CloseLibrary(b);
+}
+
+static LONG found;
+static void self_then_open(void)
+{
+    struct Library *b = OpenLibrary("keyprobe.library", 0);
+    seen = (IPTR)KeySelf();
+    CloseLibrary(b);
+    for (found = 1; found < 64 && GetTaskStorageSlot(found) != seen; found++);
+    Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
+    if ((b = OpenLibrary(library, 0))) CloseLibrary(b);
+    done();
+}
+static void cross(int second)
+{
+    LONG n, spare;
+    int i;
+    struct Library *b;
+    struct Task *t;
+    if (!(b = OpenLibrary(library, 0))) { printf("no %s\n", library); return; }
+    CloseLibrary(b);
+    KeyProbeBase = OpenLibrary("keyprobe.library", 0);
+    t = child(self_then_open); Wait(SIGBREAKF_CTRL_E);
+    CloseLibrary(KeyProbeBase); flush();
+    if (present(library) || present("keyprobe.library")) { printf("not expunged: case not reached\n"); return; }
+    if (found == 64) printf("no slot of the task holds the identifier\n");
+    n = AllocTaskStorageSlot(); spare = n == found ? AllocTaskStorageSlot() : n;
+    for (i = 0; i < 64 && n != found; i++) n = AllocTaskStorageSlot();
+    if (n != found) { printf("slot %ld was not given back\n", (long)found); return; }
+    /* handed out last-freed first */
+    FreeTaskStorageSlot(found);
+    if (second) FreeTaskStorageSlot(spare);
+    b = OpenLibrary(library, 0);
+    printf("pthread_self() was 0x%lx, in slot %ld; keyprobe.library is gone, %s loaded; the task opens it\n", (unsigned long)seen, (long)found, library); fflush(stdout);
+    Signal(t, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E);
+    printf("survived\n");
+    CloseLibrary(b);
+}
+
+static LONG highest(void)
+{
+    LONG s[24], last = 0;
+    int k;
+    for (k = 0; k < 24; k++) if ((s[k] = AllocTaskStorageSlot()) > last) last = s[k];
+    while (k--) FreeTaskStorageSlot(s[k]);
+    return last;
+}
+static void numbers(int n)
+{
+    struct Library *b;
+    LONG first = 0;
+    int i, stuck = 0;
+    for (i = -2; i < n; i++) {
+        if (!i) first = highest();
+        if (!(b = OpenLibrary(library, 0))) { printf("no %s\n", library); return; }
+        CloseLibrary(b); flush(); stuck += present(library);
+    }
+    printf("numbers: %s, %d loads, not expunged %d, slot numbers used up %ld (highest %ld)\n", library, n, stuck, (long)(highest() - first), (long)highest());
+}
+
+/* closed */
+static struct Library *volatile opened;
+static void opener(void)
+{
+    opened = OpenLibrary("posixc.library", 0);
+    if (clean) CloseLibrary(opened);
+    Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
+    opened = OpenLibrary("posixc.library", 0);
+    if (opened) CloseLibrary(opened);
+    done();
+}
+static void closed(void)
+{
+    struct Task *t = child(opener);
+    ULONG size;
+    Wait(SIGBREAKF_CTRL_E);
+    if (!opened) { printf("no library\n"); return; }
+    if (!clean) CloseLibrary(opened);
+    /* Other owners take the memory; it is never given back */
+    for (size = 64; size <= 8192; size += 32) {
+        int i;
+        for (i = 0; i < 4; i++) { APTR m = AllocMem(size, MEMF_ANY); if (m) memset(m, 0x58, size); }
+    }
+    printf("closed by %s; the task opens it again\n", clean ? "its opener" : "another task"); fflush(stdout);
+    Delay(25);
+    Signal(t, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E);
+    printf("survived, second open %s\n", opened ? "ok" : "failed");
+}
+
+int main(int argc, char **argv)
+{
+    parent = FindTask(NULL);
+    run_on_any_cpu();
+    TaskResBase = OpenResource("task.resource");
+    if (argc < 2) return 20;
+    if (!strcmp(argv[1], "contract")) contract();
+    else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross(argc > 3 ? atoi(argv[3]) : 0); }
+    else if (!strcmp(argv[1], "closed")) { clean = argc > 2; closed(); }
+    else if (!strcmp(argv[1], "highest")) printf("highest slot number: %ld\n", (long)highest());
+    else if (!strcmp(argv[1], "victim") && argc > 2) { library = argv[2]; clean = argc > 3; victim(); }
+    else if (!strcmp(argv[1], "pthread")) { library = "keyprobe.library"; use_keys = 1; clean = argc > 2; victim(); }
+    else if (!strcmp(argv[1], "numbers") && argc > 3) { library = argv[2]; numbers(atoi(argv[3])); }
+    return 0;
+}

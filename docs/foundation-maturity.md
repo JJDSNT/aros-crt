@@ -1,16 +1,14 @@
 # Is the foundation mature enough?
 
-Date: 2026-12-25, at the project owner's request, after the [external survey](external-software-survey.md) and the work on [state and ownership](state-ownership.md). An assessment, with criteria for judging it again. It closes nothing and starts nothing: the [roadmap](roadmap.md) and all suspensions stay as they are.
-
-> **Later the same day:** [what the workarounds say](workaround-patterns.md) was one more round of investigation. It widened condition 2, added a group of modules as owner, and showed that a run must be able to hand state over. Criterion 4 therefore stays unmet. G-compat now has a concrete list of software to try; G-libexit has evidence; G-run gains the case of a program that leaves a driver behind.
+Date: 2026-12-25, at the project owner's request. **Second version**, the same day, after the [adversarial review](adversarial-review.md) and the [principles for unusual contexts](ownership-principles.md). The first version is in the history (`8298dd6`). It closes nothing and starts nothing: the [roadmap](roadmap.md) and all suspensions stay as they are.
 
 ## Result
 
-1. **Mature enough to state the problem as a working basis.** Which kinds of state fail, whose they are, and which conditions a solution must meet depends on no open gap in detail. It does depend on three premises, of which only one has been tested from outside. So the statement is usable, not final.
-2. **Not mature enough to choose a mechanism.** Four gaps can change that choice.
-3. **"Foundation finished" is the wrong question.** Different decisions need different knowledge. We judge readiness **per decision**.
-4. Of eight criteria, **three are met, four partly, one not** (section 4).
-5. **Most open gaps do not block anything.** Pursuing all of them would delay without changing a conclusion.
+1. **The problem can be stated, and owners assigned to the 15 settled kinds.** These statements have now met cases that were not chosen by us, and stood with corrections.
+2. **What a run is can be proposed as a rule**, for the owner's decision. It no longer waits for further investigation.
+3. **A mechanism still cannot be chosen.** Three gaps block it.
+4. **The first set of criteria was flawed**, and is replaced (section 4). It counted quiet rounds and fulfilled items, neither of which measures understanding.
+5. **What remains uncertain has changed in nature.** No open question threatens the statement of the problem in what we know. Those that remain are decisions, or concern particular mechanisms. The exception is software without source, which we cannot examine.
 
 ## 1. When does a gap block?
 
@@ -24,17 +22,17 @@ Otherwise it refines. A gap can block one decision and only refine another.
 
 ## 2. Decisions and what they need
 
-| Decision | Can be sustained now? | Blocked by |
-| --- | --- | --- |
-| **A. State the problem:** faults, responsibilities, conditions, limits | **yes, as a working basis**, with its premises named | to call it final: criterion 2 |
-| **B. Assign owners** to the 15 settled kinds | **yes**, for those that C or POSIX settle | nothing |
-| **B2. Assign owners** to the seven open kinds | **no**, each separately | G-env, G-libexit; the others can stay open without harm |
-| **C. Say what a run is** and who begins and ends it | **as a definition, yes; as a rule, no** | G-run |
-| **D. Choose a mechanism** | **no** | G-run, G-compat, G-feasible, G-arch |
-| **E. Say what upstream should guarantee, and to whom** | we can prepare it, not decide it | upstream |
-| **F. Treat single defects** that need no contract (a wrong pool, two kinds of `FILE`) | possible in principle, each with its own qualification | per defect; not started |
+| Decision | Now | Before | Still missing |
+| --- | --- | --- | --- |
+| **A. State the problem:** causes, conditions, limits | **can be sustained** | working basis | nothing that blocks. Premise: documented promises bind |
+| **B. Assign owners** to the 15 settled kinds | **can be sustained** | yes | nothing |
+| **B2. Assign owners** to the seven open kinds | **each separately.** For a library's exit functions the *time* now follows (disuse) | no | environment: a decision between two claims |
+| **C. Say what a run is,** who begins and ends it | **can be proposed** as a rule, by the [four questions](ownership-principles.md#4-from-principles-to-coverage) | definition only | the owner's decision; three contexts it does not settle |
+| **D. Choose a mechanism** | **no** | no | G-feasible, G-compat, G-arch |
+| **E. Say what upstream should guarantee** | can be prepared | the same | upstream |
+| **F. Treat single defects** that need no contract | possible in principle | the same | each its own qualification; not started |
 
-A and B do not depend on D. The reverse is not true.
+"Can be sustained" means: with evidence, named premises, and known ways in which it could be wrong. It does not mean final.
 
 ## 3. The gaps
 
@@ -42,12 +40,12 @@ A and B do not depend on D. The reverse is not true.
 
 | Gap | Why we need to know | What depends on it | What holds without it | How it could close |
 | --- | --- | --- | --- | --- |
-| **G-run** Who marks the beginning and end of a run that `RunCommand()` does not bound: moved, hosted, handler, plain worker processes | mechanisms that attach to `RunCommand()` leave these cases to other means | C as a rule; D; the value of restoration, slots per run and run identifier | A, B; every statement about ordinary commands | reading and analysis: decide case by case whether it must be covered |
+| **G-run** (reduced) Three contexts that the principles do not settle: a group of modules, a program that continues in silence, and whether opening without closing counts as handing on | a mechanism has to do *something* in these cases | details of C; a requirement on D | A, B, and C for all other contexts | decisions; no further reading is needed to take them |
 | **G-compat** Do existing binaries rely on present behaviour, knowingly or not? | a change could break software whose source nobody has | D; question 5 | A, B, C. Sources searched so far show no deliberate reliance | **not completely.** Becomes an assumption: "no reliance known", with trial on real software before adoption |
 | **G-feasible** Can functions be separated from state, or state be created on first use, within the binary interface? | without this two families of solutions can be neither chosen nor rejected | the comparison in D | everything else | reading of genmodule and the interface |
 | **G-arch** Do the mechanisms hold with several CPUs, on native systems and on m68k? | a mechanism right on one CPU may be wrong elsewhere | D only | the conditions, which do not mention a processor | experiments, **after** a mechanism is a candidate |
 | **G-env** May `setenv()` in a program change the Shell? | both answers are in use | owner of the environment; how clean "clean at the end" is | the other 21 kinds | a decision; evidence on both sides is collected |
-| **G-libexit** When do a library's exit functions and C++ destructors run? | today never, unless the library acts | B2 for libraries; the C++ guidance | programs | a decision, prepared by reading how other systems do it |
+| **G-libexit** When do a library's exit functions and C++ destructors run? | today never, unless the library acts. The [principles](ownership-principles.md#2-principles) suggest disuse as the time | B2 for libraries; the C++ guidance | programs | a decision, prepared by reading how other systems do it |
 
 ### 3.2 Gaps that refine
 
@@ -66,52 +64,68 @@ A and B do not depend on D. The reverse is not true.
 
 ### 3.3 Premises that could bring the foundation down
 
-These are not gaps in detail. If one fails, much has to be redone.
-
-| Premise | If false | Support | Exposed to refutation? |
+| Premise | If false | Exposed to refutation? | Result |
 | --- | --- | --- | --- |
-| **State of a program is private to its run** | conditions 1 to 3 lose their subject | C and POSIX; AROS tree; external sources | **yes**, twice; still open for binaries |
-| **Documented promises bind** | condition 3 shrinks to what C and POSIX demand. It does not vanish: clean streams, memory and errno come from there | texts; upstream's own corrections follow them | partly; only upstream can confirm it for AROS's own texts |
-| **Sharing, duration and need are separate responsibilities** | the order of work would change, not the faults | a case for each that fails alone | **once, by us**, on cases that we had chosen; the external cases fitted, with one remainder (section 4, criterion 3) |
+| **State of a program is private to its run** | conditions 1 to 3 lose their subject | three times | **stands, corrected**: unless the run hands it on |
+| **Documented promises bind** | condition 3 shrinks to what C and POSIX demand; it does not vanish | no; only upstream can confirm it for AROS's own texts | an **assumption**, named as such |
+| **The responsibilities are separate** | the order of work would change, not the faults | once on cases chosen by rule | **stands, corrected**: need is taken out, beginning and initial contents are added |
 
-## 4. Criteria of sufficiency
+## 4. Criteria of sufficiency, revised
 
-Meant to be checked by somebody else. **For decision D all must be met, or the exception must be stated and accepted by the owner.** For A and B to be final, criteria 1, 2 and 6 suffice.
+### 4.1 What was wrong with the first set
 
-| | Criterion | How to check | Now |
+| Flaw | Consequence |
+| --- | --- |
+| **"The last round changed no condition"** | a quiet round may only mean weak questions. The first external survey was quiet about beginnings because nobody asked. And a round that refines counts against us, though it shows that the search works |
+| **Fulfilled items were counted** (three met, four partly) | eight unequal things added up. One contradicted premise outweighs seven fulfilled items |
+| **"Every fault falls under a responsibility"** | can always be met by adding a responsibility |
+| **Nothing asked for predictions** | explaining known cases is cheap |
+| **The authors judged themselves** | noted then, not remedied |
+
+### 4.2 Three kinds of finding
+
+| Level | A finding that | What follows | Examples |
 | --- | --- | --- | --- |
-| **1** | Every known kind of state has a row with owner, source, place, way and end; open ones say what would settle them | the [table](state-ownership.md#1-the-kinds-of-state) against the fields of the three bases and the CRT's own variables | **met** for the CRT libraries; pthread values not included |
-| **2** | Every premise of 3.3 was exposed to a search whose counterexample was fixed beforehand | the record of the search | **partly**: one of three |
-| **3** | Every known fault and external case falls under a responsibility, or is listed as a remainder | go through the cases | **met**, with one remainder: two forms of `FILE` are a matter of representation, neither of ownership nor of time |
-| **4** | The last round of investigation changed no condition and brought no new kind of consumer | compare before and after | **not met**: this round extended two conditions, redefined the run and added at least two kinds of consumer |
-| **5** | Every condition has at least one measured violation | results of R0 and R1 | **partly**: 1, 3, 4 and 5 (a flush in a foreign process) measured; 2 only read |
-| **6** | Every conclusion names its premises, and says what remains if they fail | 3.3 and the limits of each text | **met** |
-| **7** | Every gap is classified by decision, and no blocking gap that reading could close is left | section 3 | **partly**: G-run and G-feasible can still be advanced by reading |
-| **8** | Somebody who did not write it has tried to refute it | a recorded review | **partly**: the owner's reviews have changed it several times; no technical reader from outside |
+| **1** | **contradicts a premise** | stop; decisions built on it are reopened | none so far among the premises of 3.3. Of our earlier hypotheses, "one missing contract" and "a run is what `RunCommand()` executes" fell this way |
+| **2** | **changes the wording of a condition or a principle** | check which decisions used the old wording | hand-over by a run; beginning of state; initial contents; the common cause reworded |
+| **3** | **adds a case, number or detail** | record it | more libraries of the same kind; the open file as owner |
 
-- **To be final, A and B wait only for criterion 2:** the premise about separate responsibilities needs one hostile search. The premise about promises can be stated as an assumption.
-- **Criterion 4 has a limit.** New details are always found. It asks only whether *conditions* or *kinds of consumer* change. One quiet round is enough.
-- **Criterion 8 does not require upstream.** It must not become a hidden dependence on it.
+What counts is the level and **whether a decision would have been different**. For decisions A and B no finding of the last three rounds would have reversed what they say; some would have made them incomplete. For D, two would have mattered: a rule "everything ends with the run" would have broken IntelGMA, and a list of living objects without the beginning would have missed seven cases. **That is a reason to have waited with D, and no reason to wait with A.**
 
-### When to stop, and when to go back
+### 4.3 The criteria
 
-- **Enough** for a decision: its blocking gaps are closed or turned into accepted assumptions, and its criteria are met. Other gaps may stay open.
-- **Go back** if a premise of 3.3 is contradicted, a condition fails in a real case, or a consumer appears that no row covers. That is a reason to reopen, not a failure of the method.
-- **Not a reason to continue:** more examples of the same kind, better counts, or the wish for certainty.
+| | Question | Test | Now |
+| --- | --- | --- | --- |
+| **Explanatory power** | Does it explain cases that it was not made from, without new parts? | cases chosen by rule, with predictions fixed beforehand; count what fits, what needs a new part, what stays outside | **good for faults, with a new part.** 34 of 41 new cases fitted, 5 showed the missing beginning, 2 were indivisible. The new part has not been tested in its turn |
+| **Consistency** | Can all conditions hold together, and with the system's rules? | look for a case in which meeting one breaks another | **one conflict found and resolved** (3 against handing on). One open: ending at the event and `Exit()`, which skips every act |
+| **Resistance** | What did we try in order to refute it, and what fell? | the record; a search counts only if it could have failed | **real**: two of six predictions refuted, one partly; a cause reworded; a condition added. The conditions themselves were not contradicted |
+| **Nature of the uncertainty** | Could what is still open change the *statement*, or only decisions and mechanisms? | for each gap: name the answer that would change the statement | **mostly decisions and mechanisms.** The exception is unknown binaries |
+| **Independence** | Has somebody judged it who did not write it? | a recorded review | **weak**: the owner's reviews changed it repeatedly; no other technical reader. The cases are published so that this is possible |
+
+**No sum is formed.** For a decision, ask whether a weakness touches *that* decision. For A and B, none does decisively. For D, the first, third and fifth do.
+
+### 4.4 Going on, stopping, going back
+
+- **Enough for a decision:** no open question whose plausible answers would lead to a different decision; premises named; at least one serious attempt at refutation.
+- **Going back:** a finding of level 1, or one of level 2 that touches a decision already taken.
+- **Neither a quiet round nor a fruitful one says anything by itself.** Ask what was tried and what level the findings had.
 
 ## 5. What we still need to understand
 
-In order of value for the next decision. No work is started by this list.
+No work is started by this list.
 
-1. **A hostile test of "separate responsibilities"** (criterion 2). Look for a fault that needs two of them at once and cannot be divided. By reading.
-2. **G-run**, case by case: which of the unusual runs must a contract cover, and what does it cost to leave one out? By analysis.
-3. **G-feasible**: what the binary interface allows. By reading. Needed for a fair comparison, not to prefer these solutions.
-4. **G-env and G-libexit**: prepare both sides as decisions for the owner, and later for upstream.
-
-After 1 and 2, if neither changes a condition, decisions A to C would be ready by our own criteria. D would still need G-feasible, the accepted assumption on G-compat, and experiments with a named candidate, which need the owner's authorization.
+| | Blocks | By |
+| --- | --- | --- |
+| **G-feasible:** what the binary interface allows: functions apart from state, state on first use, a separate end of *findable* | D | reading |
+| **The three unsettled contexts and the environment** | details of C, requirements for D | decisions of the owner, later upstream |
+| **G-compat:** present software | D | an assumption, then trial with real software; the [workarounds](workaround-patterns.md#5-our-foundation-in-this-light) give the first list |
+| **G-arch:** several CPUs, native systems, m68k | D | experiments with a named candidate, which need the owner's authorization |
+| Test of the order *ready, findable, gone* on cases from another year | nothing; strengthens A | reading |
+| A reader from outside | nothing formally; the weakest point of all | the owner's choice |
 
 ## 6. Limits of this assessment
 
 - The criteria were written by those whose work they judge, after the work. They may favour what we have.
 - "Met" means met by our reading, not checked by others.
 - The number of gaps says nothing. One contradicted premise weighs more than all of 3.2.
+- The revised criteria come from the same hand as the first. Their use here is their first use.

@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Works out question 2 of the [architectural basis](architectural-basis.md#5-determining-questions), with evidence from AROS (`5e0716c030`) and from [external software](external-software-survey.md). By reading; marks as there. It says what is, and what the texts require. It proposes no mechanism.
 
+> **See also** the [principles](ownership-principles.md): owner, creator, beneficiary, context and end can all differ; an open file is an owner too.
+
 > **Revised later the same day** after [what the workarounds say](workaround-patterns.md): the exit point of a library is open too, a group of modules can own state, and a library's memory does *not* work across modules.
 
 ## Result

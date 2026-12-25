@@ -1,0 +1,70 @@
+case	class	seen before	reason for the class	how the correction finds the owner
+5b334a663a	O	no	posixc set the errno of the base that it holds, not of the calling thread	calling thread
+7b8960692b	O	no	stdcio set the errno of the program's base, not of the thread	calling thread
+a819b99a68 (1)	O	no	stdcio set the errno of its private base	program's base
+b0f152d67e	O	no	tasks unknown to pthread shared the first task's thread values	calling task
+5de5491d25	O	no	tasks sharing a base shared one path buffer	calling task
+62d6104376	O	no	a file lock belonged to the task, not to the open file; its end was missing as a result	the open file itself
+d6d8a2d823	O	no	the leaving thread closed the base found in the slot, which was its creator's	recorded when opened
+d649ad4cd3 (1)	O	no	a descriptor was freed to another pool than it came from	recorded when allocated
+d649ad4cd3 (2)	O	no	the vfork launcher process had no stdcio base and no handles	given by the creator
+966097d4c0	O	yes	pthread workers had no base	calling task
+956444232f	O	yes	errno belonged to a base	calling thread
+c7deeb0682	O	yes	pthread_self() took unknown tasks for the first task	calling task
+5e23fd2970	O	yes	memory belonged to each base	program, through slot and return address
+75ad41e574 (3)	O	yes	the vfork redirection applied to other tasks than the caller	calling task
+ab51eebe38	O	yes	the root base of a library held a program's base	the module's configuration
+#1699	O	yes	a library's streams are those of its first opener	open
+#2100	O	yes	a later program gets the base of another	open
+419ab80da2	E	no	hook entries were not freed with the task
+27865beb26	E	no	a file and a node were not released on error
+c31d3294fb	E	no	threads were not ended at the program's exit; detach and join raced
+b3951a2e03	E	no	the exit code took a join away from another thread
+4d9c50bf86	E	no	a mutex stayed locked when the exit code ended its holder
+6e771d4f6e	E	no	expunge stopped half way
+a98880a0a7	E	no	a library could be unloaded while its first open was running
+8186b52d69	E	no	a thread's errno was freed twice
+a20cd74ed3	E	no	unread arguments of a program were run by the Shell as the next command
+e574e01059	E	no	a temporary priority was not always taken back
+a2ff6390c8	E	yes	slot storage was not freed when a task removed itself
+0fe97d9b7c	E	yes	streams replaced by a process were not closed, the old ones twice
+7c52cd0353	E	yes	posixc and usergroup kept each other open
+75ad41e574 (1)	E	yes	inherited descriptors became invalid when the child ended
+728230df6f	E	yes	static destructors ran in the wrong order
+5e554cad35	R	no	a child's number was read after its record was freed
+f83161c21e	R	yes	a slot named a base that another task had freed
+aeecca86f6	R	yes	flags were written through a handle that was gone
+2204990a5e (1)	R	yes	a list pointed into a stack frame that had ended
+2204990a5e (2)	R	yes	the exit point lay in a function that had returned
+79f9976d5b	R	yes	storage was freed through an old pointer while the task ran
+#2052	R	yes	a child signalled a parent that was gone
+a819b99a68 (2)	X	no	exit() from another task jumped onto the program's stack
+2019d01939	X	no	two tasks could get the same descriptor
+dadc348f46	X	no	the descriptor table was used without a lock
+f70ea3aa5e	X	no	task lists and slots were used without a lock
+d62046e69d	X	no	a start signal could end somebody else's wait
+97a5359165	X	no	a library load took the program's startup message
+28f08102aa	X	no	a flush by RunCommand() replaced the program's IoErr()
+3210ea1235	X	no	creating a process made other libraries expunge
+75ad41e574 (2)	X	yes	the I/O lock was taken only to count references
+321b7aae11	X	yes	a number was picked but not reserved
+71e4c1f507	X	yes	one task's lock released another iterator
+da9bbd01b5	X	yes	closing restored flags that belong to the Shell
+#2016	X	yes	vfork and descriptor use at the same time
+b46e7c4c9d	V	no	a new task took the affinity of the creating processor, not of its parent
+7d724426ab	V	no	exec lost the user ids
+397b5dde5f	V	no	closed standard descriptors were not passed on as closed
+d649ad4cd3 (3)	V	no	the copy of the environment was not renewed
+82a2f0a406	V	no	the access mode was missing from the answer
+21c0d9dc9a	V	no	realloc() used a wrong size
+2bcbac322e	none	no	the exit function used a semaphore that initialization had not reached
+557dddb477	none	no	startup called memset() before stdc was open
+8dfbb66a89	none	no	errno was set before the base was published
+da83a4b7ec	none	no	a worker's lock was used before it was initialized
+5f000fd9a1	none	no	a port was used before it was initialized
+d37cc41d9d	none	yes	hooks were removed that had not been installed; published too early
+1f01ff6df6	none	yes	a thread's record was visible before it was cleared
+063b1cb4d0	M	no	owner changes, closing and use of sockets in one correction
+c6b414e515	M	no	owner of a lock and use of a port in one correction
+240d16aa2f	M	yes	bindings after vfork, random state and path storage
+db5ca25612	M	yes	eight corrections in one commit

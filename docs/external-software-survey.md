@@ -62,6 +62,8 @@ The last case deserves detail (D-src, and its authors' test notes). The library 
 
 **Consequence (I).** A better definition than "what `RunCommand()` executes" is: *one execution of a program's main code between its startup and its end, in whatever processes it uses and whoever hosts it.* Processes, tasks and commands coincide with it often, not always.
 
+> **Corrected later:** the documentation of `__posixc_nixmain()` says that it "must not be nested". The need shown by `openzfs.library` is real, its use is outside the contract ([principles](ownership-principles.md#3-four-kinds-of-behaviour)).
+
 ## 4. What else was found
 
 ### 4.1 Faults met by others

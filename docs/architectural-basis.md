@@ -5,6 +5,8 @@ Date: 2026-12-25. Written at the project owner's request after the [survey of us
 **Read this first.** The [foundation](ownership-lifetime-foundation.md), its [review](foundation-review.md) and the survey remain as they were written, with their details and evidence. Where they differ from this text, this text holds.
 
 > **Later the same day:** three texts refine this one and hold where they differ. [External software](external-software-survey.md): no reliance on left-over state found in 37 chosen repositories; a run can span processes, be hosted by a library or leave its command. [State and ownership](state-ownership.md): question 2 worked out for 22 kinds; section 5 there lists what changes here. [Maturity](foundation-maturity.md): which gaps block which decision. A fourth, [what the workarounds say](workaround-patterns.md), proposes a common cause for four families of workaround: the owner of state is inferred from circumstances and cannot be stated.
+>
+> **Most recent, and valid where they differ:** the [adversarial review](adversarial-review.md) rewords that cause and three conditions, adds a sixth (initial contents), takes *need* out of the list of responsibilities, and separates *findable* from *existing*. The [principles](ownership-principles.md) treat runs and unusual contexts. Section 4.2 below shows the older wording.
 
 **By analysis only.** Source at upstream `5e0716c030`; upstream's later commits up to 2026-12-25 change nothing used here. No experiment was run, no solution is preferred, the [roadmap](roadmap.md) is unchanged.
 

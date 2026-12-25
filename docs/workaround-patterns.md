@@ -4,6 +4,8 @@ Date: 2026-12-25, at the project owner's request. By reading; nothing new was ru
 
 The rule followed, now [principle 10](../AGENTS.md#principle-of-investigation-and-development): a workaround does not remove a defect. Where its causal link is shown, it is further evidence of the defect. Software that works because it compensates says nothing about the absence of the problem.
 
+> **Revised the same day** by the [adversarial review](adversarial-review.md): the common cause of section 3 does not hold as worded. Taking the owner from the context is right for threads and processes; what is missing is a rule, for each kind of state, from what the owner follows. The families, their evidence and their costs stand.
+
 ## Result
 
 1. **Five families of workaround recur**, in AROS itself, in contrib and outside, between 2003 and 2026 (section 2).
@@ -186,7 +188,7 @@ The last row is the clearest history: one deficiency was corrected, the workarou
 
 **On existing software (G-compat):** workarounds rest on private names and on today's behaviour. A correction could break them. They are the first concrete list of what a trial has to include: Mesa's modules, IntelGMA, Regina, SDL, the four `norootrellibs` libraries, Inference and OpenAL.
 
-**On maturity:** this round again changed a condition and found a new kind of owner. By our own [criterion 4](foundation-maturity.md#4-criteria-of-sufficiency) the foundation is still moving. It moved by adding, not by contradiction, with one exception: the hand-over.
+**On maturity:** this round again changed a condition and found a new kind of owner. By our criteria of that time the foundation was still moving; that criterion has since been [withdrawn as flawed](foundation-maturity.md#41-what-was-wrong-with-the-first-set). It moved by adding, not by contradiction, with one exception: the hand-over.
 
 ## 6. What is not evidence
 

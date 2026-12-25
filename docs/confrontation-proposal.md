@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. **A proposal for deliberation. No judgement has been made**, and no result is predicted here. Subject: the [compositions](compositions.md) AC1 to AC6, after decision of [S1 to S10](composition-review.md#2-substantive-changes-for-deliberation), under the [variants](contract-variants.md) CV1 to CV4. Documents and source only.
 
+> **Accepted by the owner with precisions;** [protocol of the first phase](evidence/confrontation-1/protocol.md) and [results](confrontation-results.md). The second phase is not authorized yet.
+
 ## 1. First what happens, then what it is worth
 
 An evaluator answers two questions, separately and in this order:

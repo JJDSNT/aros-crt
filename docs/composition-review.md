@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. On paper only. **No verdicts, no ranking.** Two reviewers, separately: [Codex](evidence/composition-review/results/codex/review.md) (48 findings) and [Claude](evidence/composition-review/results/claude/review.md) (47), by one [protocol](evidence/composition-review/protocol.md). [Answer to every finding](evidence/composition-review/answers.md). Reviewed text: [as it was](evidence/composition-review/package/COMPOSITIONS.md); [now](compositions.md).
 
+> **Afterwards:** the owner decided S1 to S10, S4 and S10 with changes ([record](evidence/composition-review/changes.md)). A short [second reading](evidence/composition-review/answers-2.md) followed, then the [first phase of the confrontation](confrontation-results.md). The text below is as it was laid before the owner.
+
 ## Result
 
 1. **The definitions were not fit to be judged.** Both reviewers say so independently. The rows were filled, but *events* were not: who notices, who acts, what happens on ways out that skip the end.

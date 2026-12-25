@@ -2,6 +2,8 @@
 
 Date: 2026-12-25, at the project owner's request, after the [external survey](external-software-survey.md) and the work on [state and ownership](state-ownership.md). An assessment, with criteria for judging it again. It closes nothing and starts nothing: the [roadmap](roadmap.md) and all suspensions stay as they are.
 
+> **Later the same day:** [what the workarounds say](workaround-patterns.md) was one more round of investigation. It widened condition 2, added a group of modules as owner, and showed that a run must be able to hand state over. Criterion 4 therefore stays unmet. G-compat now has a concrete list of software to try; G-libexit has evidence; G-run gains the case of a program that leaves a driver behind.
+
 ## Result
 
 1. **Mature enough to state the problem as a working basis.** Which kinds of state fail, whose they are, and which conditions a solution must meet depends on no open gap in detail. It does depend on three premises, of which only one has been tested from outside. So the statement is usable, not final.
@@ -25,8 +27,8 @@ Otherwise it refines. A gap can block one decision and only refine another.
 | Decision | Can be sustained now? | Blocked by |
 | --- | --- | --- |
 | **A. State the problem:** faults, responsibilities, conditions, limits | **yes, as a working basis**, with its premises named | to call it final: criterion 2 |
-| **B. Assign owners** to the 16 settled kinds | **yes**, for those that C or POSIX settle | nothing |
-| **B2. Assign owners** to the six open kinds | **no**, each separately | G-env, G-libexit; the other four can stay open without harm |
+| **B. Assign owners** to the 15 settled kinds | **yes**, for those that C or POSIX settle | nothing |
+| **B2. Assign owners** to the seven open kinds | **no**, each separately | G-env, G-libexit; the others can stay open without harm |
 | **C. Say what a run is** and who begins and ends it | **as a definition, yes; as a rule, no** | G-run |
 | **D. Choose a mechanism** | **no** | G-run, G-compat, G-feasible, G-arch |
 | **E. Say what upstream should guarantee, and to whom** | we can prepare it, not decide it | upstream |

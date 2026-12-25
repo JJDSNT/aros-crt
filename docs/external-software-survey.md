@@ -4,6 +4,8 @@ Date: 2026-12-25, at the project owner's request. By reading only; nothing was b
 
 The hypothesis under test, from our [survey of AROS itself](crt-uses-and-guarantees.md#3-legitimate-behaviour-that-depends-on-sharing): *legitimate sharing of C runtime state stays within one run of a program.*
 
+> **Later:** the workarounds seen here, with those in AROS's own tree, are examined in [what the workarounds say](workaround-patterns.md).
+
 ## Result
 
 1. **No program was found that relies on C runtime state left by an earlier run.** This is an absence in a chosen sample, not a proof (section 5).

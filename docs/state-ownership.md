@@ -2,9 +2,11 @@
 
 Date: 2026-12-25. Works out question 2 of the [architectural basis](architectural-basis.md#5-determining-questions), with evidence from AROS (`5e0716c030`) and from [external software](external-software-survey.md). By reading; marks as there. It says what is, and what the texts require. It proposes no mechanism.
 
+> **Revised later the same day** after [what the workarounds say](workaround-patterns.md): the exit point of a library is open too, a group of modules can own state, and a library's memory does *not* work across modules.
+
 ## Result
 
-1. **For 16 of 22 kinds a text settles the owner. For six it does not,** or the texts disagree: environment, current directory, unwritten output, exit functions of libraries, path mode, and the variables of the link library.
+1. **For 15 of 22 kinds a text settles the owner. For seven it does not,** or the texts disagree: environment, current directory, unwritten output, exit functions and exit point of libraries, path mode, and the variables of the link library.
 2. **There are six ways to reach state, and one call can use several.** So "the caller's context" is not one thing.
 3. **The end is the weakest point.** Most kinds that belong to a program end with a base, not with the program.
 4. **Environment and current directory are the hard cases.** POSIX gives them to the program, AROS to each DOS process, and there is software that uses the AROS behaviour.
@@ -32,7 +34,7 @@ Date: 2026-12-25. Works out question 2 of the [architectural basis](architectura
 | 14 | signal handlers | program (C) | stdc base; a library's own base has its own table | last close | **no** across a library's own base |
 | 15 | signal mask | thread (POSIX) | posixc base | last close | partly |
 | 16 | exit functions | program (C); for a library **open** | stdc base | program's end code; in a library's own base **never** | open for libraries |
-| 17 | exit point and status | program | stdc base | program's end code | yes for programs; a hosted run must restore them itself |
+| 17 | exit point and status | program; for a library **open** | stdc base | program's end code | yes for programs; undefined for libraries; a hosted run must restore them itself |
 | 18 | `rand()`, `random()`, `strtok()`, start of `clock()` | program (C) | base | last close | yes; a library with a base of its own does not disturb its client |
 | 19 | results in fixed storage (`asctime()`, `localeconv()`, `strerror()`, `getpwnam()`) | valid until the next such call (C) | base | last close | yes, if the base lives long enough |
 | 20 | path mode (`/RAM/x` or `RAM:x`) | **open**, AROS only | posixc base | last close | open |
@@ -59,7 +61,7 @@ Outside AROS four more are in use: a pointer given by the client, operations giv
 
 **One call, several owners.** A worker started by `CreateNewProc()` that calls through the program's base uses the program's streams, its own errno, and its own directory and environment. For errno and streams this is right. For the directory and the environment it differs from POSIX.
 
-## 3. The six open kinds
+## 3. The open kinds
 
 | Kind | What speaks for each side | Settled by |
 | --- | --- | --- |
@@ -69,8 +71,9 @@ Outside AROS four more are in use: a pointer given by the client, operations giv
 | **Exit functions of a library** | C knows only programs. In shared objects elsewhere they run when the object is unloaded. AROS: never, unless the library does it itself | a decision; C++ destructors depend on it |
 | **Path mode** | a library follows its client only because they share a base | whether this was intended (Q) |
 | **Link library variables** | POSIX knows one per program. Here a library that sets the time zone does not change the program's variables | little evidence of need; no case found |
+| **Exit point in a library** | `abort()` is documented as unusable there. Mesa ends the calling task, today's source raises a fatal alert | a decision ([evidence](workaround-patterns.md#24-a-librarys-end-is-invented)) |
 
-**None of the six is needed to settle the others.** The 16 settled kinds can be worked on without them. That is the main practical result (I).
+**None of the seven is needed to settle the others.** The 15 settled kinds can be worked on without them. That is the main practical result (I).
 
 ## 4. For whom is the CRT?
 
@@ -87,7 +90,7 @@ We had written that only upstream can answer. **That is withdrawn.** The questio
 | **A program** | yes | state clean at the start, ended at the end; sees what it inherits | only if nobody retains its base |
 | **A program with workers** | yes, pthread and plain processes | common memory, descriptors, streams; errno per thread | mostly. Plain processes work through the program's base, unknown to the CRT |
 | **A library acting for its caller** | yes (bz2, z1, png) | the caller's contents, at each call | through a common base; not in every form of `FILE` |
-| **A library acting for itself** | yes, common | state that outlives its clients; an end for its exit functions | memory works, but in the pool of the program that loaded it; exit functions do not run |
+| **A library acting for itself** | yes, common | state that outlives its clients; an end for its exit functions | memory works inside one module, in the pool of the program that loaded it, but not across modules; exit functions do not run |
 | **A library needing only functions** | yes | functions that work | yes, at the cost of holding state |
 | **A host of a run inside a library** | one case | to begin and end a run | no; done by hand with private functions |
 | **A handler or service** | yes | as a program, without a command | as a program |

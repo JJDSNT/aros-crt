@@ -1,5 +1,7 @@
 # Second-order review of the ownership and lifetime foundation
 
+> **Consolidated on 2026-12-25** in the [architectural basis](architectural-basis.md), which holds where the two differ. This text is kept as written.
+
 > **Later:** the two surveys proposed at the end were made on 2026-12-25: [needs of resident libraries and guarantees to programs](crt-uses-and-guarantees.md). They reword question 3 and add two. The text below is unchanged.
 
 Date: 2026-12-25. Subject: the [architectural foundation](ownership-lifetime-foundation.md), its conditions C1 to C11, propositions P1 to P16 and gaps G1 to G13. Source read at upstream `5e0716c030`. **By reading and reasoning only:** nothing was run, no mechanism is chosen, and the [roadmap](roadmap.md) is unchanged.

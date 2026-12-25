@@ -1,0 +1,128 @@
+module	functions defined in the module
+Classes/Bluetooth/btaudio.class	memcpy memmove memset snprintf strcmp strlen
+Classes/Bluetooth/btgatt.class	strncpy
+Classes/Bluetooth/bthid.class	memcmp snprintf strcpy strlen strncpy
+Classes/Bluetooth/btmidi.class	memcmp
+Classes/Bluetooth/btpan.class	strncpy
+Classes/Bluetooth/btsdp.class	strncpy
+Classes/Bluetooth/btserial.class	strlen
+Classes/DataTypes/amigaguide.datatype	memset strchr strcpy strlen strncpy
+Classes/DataTypes/animation.datatype	sprintf strchr strlen
+Classes/DataTypes/font.datatype	qsort strcpy strlen strncpy
+Classes/DataTypes/html.datatype	snprintf strcmp strlen
+Classes/DataTypes/picture.datatype	memcpy memmove memset qsort strlen
+Classes/DataTypes/sound.datatype	memset
+Classes/DataTypes/text.datatype	strchr strcpy strlen
+Classes/DataTypes/wave.datatype	memcpy memmove memset
+Classes/Gadgets/arosmutualexclude.gadget	strlen
+Classes/Gadgets/button.gadget	strlen
+Classes/Gadgets/chooser.gadget	strlen
+Classes/Gadgets/clicktab.gadget	strlen
+Classes/Gadgets/fuelgauge.gadget	strlen
+Classes/Gadgets/getfile.gadget	strlen
+Classes/Gadgets/getfont.gadget	snprintf strlen
+Classes/Gadgets/getscreenmode.gadget	snprintf strlen
+Classes/Gadgets/listbrowser.gadget	strlen
+Classes/Gadgets/radiobutton.gadget	strlen
+Classes/Gadgets/slider.gadget	strlen
+Classes/Gadgets/speedbar.gadget	strlen
+Classes/Images/bevel.image	strlen
+Classes/Images/label.image	strlen
+Classes/Zune/AboutWindow.mcc	strcpy strlen
+Classes/Zune/Aboutbox.mcc	snprintf strlen
+Classes/Zune/Aboutmui.mui	snprintf strlen
+Classes/Zune/BetterString.mcc	memcpy memmove memset snprintf strcmp strlen
+Classes/Zune/BetterString.mcp	strlen
+Classes/Zune/Calendar.mcc	sprintf strlen
+Classes/Zune/Curve.mcc	memcpy memmove
+Classes/Zune/Dirlist.mui	snprintf strcpy strlen
+Classes/Zune/Dtpic.mui	strcmp
+Classes/Zune/Floattext.mui	memset strcpy strlen
+Classes/Zune/Graph.mcc	memcpy memmove memset strlen
+Classes/Zune/HotkeyString.mcc	strlen
+Classes/Zune/IconDrawerList.mui	strcpy strlen
+Classes/Zune/IconList.mui	memset sprintf strcmp strcpy strlen strncpy
+Classes/Zune/IconVolumeList.mui	sprintf strchr strcmp strcpy strlen strncpy
+Classes/Zune/Listtree.mcc	sprintf strchr strlen strtoul
+Classes/Zune/NBitmap.mcc	strlen
+Classes/Zune/NFloattext.mcc	strlen
+Classes/Zune/NList.mcc	memcpy memmove qsort snprintf strchr strcmp strlen strtol strtoul
+Classes/Zune/NListtree.mcc	atoi memcpy memmove memset snprintf strcmp strlen strncpy strtol strtoul
+Classes/Zune/NListtree.mcp	atoi snprintf strlen strtol strtoul
+Classes/Zune/NListviews.mcp	strchr strcpy strlen
+Classes/Zune/Pixmap.mui	memcpy memmove memset
+Classes/Zune/Popasl.mui	snprintf strcpy strlen strncpy
+Classes/Zune/PrefsEditor.mcc	sprintf strlen
+Classes/Zune/Stepper.mcc	snprintf strcmp strlen
+Classes/Zune/SystemPrefsWindow.mcc	strcpy strlen
+Classes/Zune/TextEditor.mcc	memcpy memmove snprintf strchr strcpy strlen
+Classes/Zune/TextEditor.mcp	snprintf strlen
+Classes/Zune/Volumelist.mui	snprintf strlen strncpy
+Devs/AHI/emu10kx.audio	memset strcmp strcpy strlen
+Devs/Drivers/gfx.hidd	memcpy memmove memset snprintf strlen
+Devs/Drivers/hiddclass.hidd	strcmp strlen
+Devs/Drivers/x11gfx.hidd	memcpy memmove strlen
+Devs/Networks/cxgb.device	memcmp memcpy memmove memset snprintf strlen strtoul
+Devs/Networks/e1000.device	memcmp memcpy memmove memset sprintf strlen
+Devs/Networks/lpe32002.device	memcmp sprintf strlen
+Devs/Networks/ppp.device	memcpy memmove strlen
+Devs/Networks/rtl8139.device	sprintf strlen
+Devs/Networks/rtl816x.device	sprintf strlen
+Devs/Networks/sis900.device	sprintf strlen
+Devs/ahi.device	memset snprintf strcpy strlen
+Devs/bootloader.resource	strlen
+Devs/console.device	memcpy memmove strlen
+Devs/dosboot.resource	atoi memcmp memset strlen strtol strtoul
+Devs/hostdisk.device	strcpy strlen
+Devs/ipp.device	memcpy memmove strchr strcmp strcpy strlen strncpy
+Devs/lddemon.resource	strchr strcpy strlen
+Devs/narrator.device	memcmp memcpy memmove memset strcmp strlen
+Devs/netinfo.device	strcmp strlen strncpy
+Devs/parallel.device	strlen
+Devs/printer.device	memset strlen strncpy
+Devs/printspool.device	memcpy memmove strchr strcmp strcpy strlen strncpy
+Devs/ramdrive.device	strlen
+Devs/serial.device	strlen
+Devs/speech.device	memcmp memcpy memmove memset strchr strcmp strlen
+Libs/application.library	memcmp memcpy memmove memset strchr strcmp strcpy strlen strncpy
+Libs/asl.library	memcpy memmove qsort sprintf strchr strcmp strcpy strlen strncpy
+Libs/bluetooth.library	memcmp memcpy memmove memset snprintf strcmp strcpy strlen strncpy
+Libs/codesets.library	atoi memcmp memcpy memmove memset qsort strchr strcmp strlen strtol strtoul
+Libs/commodities.library	memcpy memmove strlen strncpy
+Libs/coolimages.library	strlen
+Libs/datatypes.library	strcpy strlen
+Libs/diskfont.library	memcpy memmove strcmp strcpy strlen
+Libs/dos.library	memcpy memmove strchr strcmp strcpy strlen strncpy
+Libs/dosrelative.library	strchr strcmp strlen
+Libs/gadtools.library	strchr strcpy strlen strncpy
+Libs/gl.library	sprintf strlen
+Libs/graphics.library	memcpy memmove memset snprintf strcmp strcpy strlen strncpy
+Libs/icon.library	memcpy memmove memset snprintf sprintf strchr strcpy strlen strncpy
+Libs/identify.library	memcpy memmove snprintf sprintf strchr strlen
+Libs/intuition.library	memcpy memmove strcmp strcpy strlen strtol strtoul
+Libs/kms.library	strlen
+Libs/locale.library	snprintf sprintf strchr strcmp strcpy strlen strncpy
+Libs/m68kjit.library	memcmp memcpy memmove memset
+Libs/muiscreen.library	strcmp
+Libs/nonvolatile.library	strchr
+Libs/oop.library	strcmp strcpy strlen
+Libs/openurl.library	memcpy memmove snprintf strchr strcpy strlen strncpy
+Libs/partition.library	strcmp strncpy
+Libs/popupmenu.library	strcpy strlen
+Libs/ptedit.library	strlen strncpy
+Libs/reqtools.library	memcpy memmove memset strcpy strlen
+Libs/rexxsupport.library	atoi sprintf strcmp strcpy strlen strtol strtoul
+Libs/rexxsyslib.library	sprintf strlen
+Libs/translator.library	memcmp memcpy memmove strcmp strlen
+Libs/utility.library	memset
+Libs/uuid.library	snprintf strlen
+Libs/vulkan.library	memcpy memmove strcmp strlen
+Libs/workbench.library	memcpy memmove strchr strcpy strlen strncpy
+Storage/AHI/device.audio	memcpy memmove
+Storage/AHI/filesave.audio	strlen strncpy
+Storage/Networks/rtl8139_debug.device	sprintf strlen
+Storage/Networks/rtl816x_debug.device	sprintf strlen
+boot/linux/Devs/Drivers/unixio.hidd	strcmp strlen strncpy
+boot/linux/Devs/timer.device	atoi strtol strtoul
+boot/linux/Libs/debug.library	qsort sprintf strlen
+boot/linux/Libs/expansion.library	memset strlen

@@ -1,5 +1,7 @@
 # What resident libraries need from the CRT, and what the CRT promises to programs
 
+> **Consolidated on 2026-12-25** in the [architectural basis](architectural-basis.md), which holds where the two differ. This text is kept as written. Two statements below are corrected there: of the 28 modules "without state", 7 do touch some; and "no case needs the same base object" is true of interfaces, not of today's code.
+
 Date: 2026-12-25. Two surveys asked for by the project owner after the [second-order review](foundation-review.md), which had found that our investigation knew the failures of the present model better than its legitimate uses.
 
 **By reading only.** Source at upstream `5e0716c030`; symbol tables of the reference guest `d02e9b6ff6` ([data and script](evidence/crt-use-survey/README.md)); sources of the ported libraries as AROS fetches them. Nothing was run, no mechanism is chosen, the [roadmap](roadmap.md) is unchanged.

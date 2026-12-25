@@ -49,7 +49,8 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | AArch64 guest trapped once in the system's boot | "Stack extends out of range" on CPU 1, before any test | nothing planned |
 | Does a retained base leave the Shell in the program's directory, and change the directory of the process that closes it? | Predicted from the source (`__exit_chdir()`), not run. It would contradict the autodoc of `chdir()` ([guarantees](../docs/crt-uses-and-guarantees.md#21-promised-and-where-it-is-carried-out)). Restoring slots would not affect it ([review](../docs/foundation-review.md#31-a-cleanup-acts-on-the-process-that-runs-it)) | a run; none is planned |
 | Does a file lock outlive a program whose posixc base is retained? | Predicted: `flock()` promises release at the program's exit, the code releases at the last close ([guarantees](../docs/crt-uses-and-guarantees.md#21-promised-and-where-it-is-carried-out)). Not run | a run; none is planned |
-| Do programs or libraries outside the AROS tree rely on a base left by an ended program? | None found in the tree or its tests ([survey](../docs/crt-uses-and-guarantees.md#3-legitimate-behaviour-that-depends-on-sharing)) | third-party software, not examined |
+| Do programs or libraries outside the AROS tree rely on a base left by an ended program? | None found in the tree or its tests ([survey](../docs/crt-uses-and-guarantees.md#3-legitimate-behaviour-that-depends-on-sharing)) | third-party software, not examined. **Could overturn** "legitimate sharing stays within one run" ([basis](../docs/architectural-basis.md#6-gaps-and-limits-of-the-evidence)) |
+| Does a stream opened through one posixc base and closed through another damage a pool? | By source: `fclose()` frees into the pool of the calling base; #1809 leaves it open ([basis](../docs/architectural-basis.md#12-sharing-contents-or-object)). Not run | a run; none is planned |
 | Does a foreign task count as a thread for POSIX? | The text does not say; destructors do not run for them | a decision, not a test |
 
 ## 5. Pending and suspended
@@ -86,6 +87,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Per-opener CRT bases give a resident library streams of its own | deadwood2's line, which has them, needed a workaround for exactly this (`cc7496c858`) |
 | Converting the CRT to per-opener bases | Not pursued, owner 2026-12-25: aligned with the maintainer, who prefers to define ownership and lifetime in the current model |
 | Slots per run can release whatever a run leaves behind | Not derivable: an open count does not tell the program's opens from a library's ([foundation](../docs/ownership-lifetime-foundation.md), P5). The other parts of the idea stay open |
+| One missing contract, or one root cause, explains all faults | Each of the three distinctions fails alone in at least one case; they share a place, not a cause ([basis](../docs/architectural-basis.md#2-one-problem-or-three)) |
 | Restoration in `RunCommand()` alone as the solution | Side effects, see R1 results. Still a possible part of one |
 | Restoring the slots returns to a tested state | Seven of eight slot users were written after it was removed in 2023 |
 | ISSUE-0006 is independent of R1 | Lost value tables become a cost of restoration |

@@ -1,0 +1,157 @@
+AROS hosted x86_64, one CPU, guest of pair 2026-12-22-d02e9b6ff6-gcc10.5; libpthread.a from upstream 8ccf1f6826, GCC 10.5.0 -O2; 2026-12-24
+stock: unchanged. gen: patch 0001. both: patches 0001 and 0002. Three runs each.
+=== stock keys
+keys-v3-stock-keys-1 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+keys-v3-stock-keys-2 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+keys-v3-stock-keys-3 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+=== stock reload-none
+keys-v3-stock-reload-none-1 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-stock-reload-none-2 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-stock-reload-none-3 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+=== stock reload-value
+keys-v3-stock-reload-value-1 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000007777
+keys-v3-stock-reload-value-2 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000007777
+keys-v3-stock-reload-value-3 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000007777
+=== stock reload-self
+keys-v3-stock-reload-self-1 INCOMPLETE
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+keys-v3-stock-reload-self-2 INCOMPLETE
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+keys-v3-stock-reload-self-3 INCOMPLETE
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+=== gen keys
+keys-v3-gen-keys-1 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 1056; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+keys-v3-gen-keys-2 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 1056; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+keys-v3-gen-keys-3 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 1056; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+=== gen reload-none
+keys-v3-gen-reload-none-1 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-gen-reload-none-2 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-gen-reload-none-3 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+=== gen reload-value
+keys-v3-gen-reload-value-1 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000007777
+keys-v3-gen-reload-value-2 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000007777
+keys-v3-gen-reload-value-3 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000007777
+=== gen reload-self
+keys-v3-gen-reload-self-1 INCOMPLETE
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+keys-v3-gen-reload-self-2 INCOMPLETE
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+keys-v3-gen-reload-self-3 INCOMPLETE
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+=== both keys
+keys-v3-both-keys-1 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+keys-v3-both-keys-2 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+keys-v3-both-keys-3 complete
+basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+=== both reload-none
+keys-v3-both-reload-none-1 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-both-reload-none-2 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-both-reload-none-3 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+=== both reload-value
+keys-v3-both-reload-value-1 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-both-reload-value-2 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-both-reload-value-3 complete
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+=== both reload-self
+keys-v3-both-reload-self-1 complete
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-both-reload-self-2 complete
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+keys-v3-both-reload-self-3 complete
+survivor's first pthread_self(): 00000000000007e4
+library still in memory after the flush: 0
+survivor reads from the reloaded library: 0000000000000000
+
+== serial log of keys-v3-stock-reload-self-1
+[KRN] Trap signal 11, SysBase 000000004178d900, KernelBase 000000004178efb8
+    RSP=00000000420539d0  RBP=00000000420539e0  RIP=0000000041cd697c
+    RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041f4a570  RDX=0000000041ce12e0
+    RDI=000000000000000f  RSI=00000000417e8668  RFLAGS=0000000000010206
+    R8 =00000000000007e4  R9 =0000000000000008  R10=0000000000000001  R11=0000000041d6d890
+    R12=0000000041d6d890  R13=0000000041f535c0  R14=0000000000000000  R15=0000000041f4a570
+[UserAlert] Program failed
+Task : 0x0000000041F4A570 - keyprobe survivor
+Error: 0x80000002 - Hardware bus fault/address error
+PC   : 0x0000000041CD697C
+Module keyprobe.library Segment 1 .text (0x0000000041CD6740) Offset 0x000000000000023C
+Function pthread_getspecific (0x0000000041CD6960) Offset 0x000000000000001C

@@ -1,0 +1,195 @@
+diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+index 0c2dbe1..a7f00f5 100644
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -106,7 +106,7 @@ ThreadInfo *GetThreadInfo(pthread_t thread)
+ 
+ // The calling task's thread-specific values; NULL if it has none yet and
+ // create is FALSE, or if they cannot be allocated.
+-void **GetTLSValues(BOOL create)
++TLSValue *GetTLSValues(BOOL create)
+ {
+     struct Task *task = GET_THIS_TASK;
+     pthread_t thread = GetThreadId(task);
+@@ -117,7 +117,7 @@ void **GetTLSValues(BOOL create)
+ #if defined(__AROS__)
+     {
+         struct Library *TaskResBase;
+-        void **values = NULL;
++        TLSValue *values = NULL;
+ 
+         if (!tlsslot)
+         {
+@@ -132,10 +132,10 @@ void **GetTLSValues(BOOL create)
+         }
+ 
+         TaskResBase = tlstaskres;
+-        values = (void **)GetTaskStorageSlot(tlsslot);
++        values = (TLSValue *)GetTaskStorageSlot(tlsslot);
+         if (!values && create)
+         {
+-            values = AllocVec(PTHREAD_KEYS_MAX * sizeof(void *), MEMF_ANY | MEMF_CLEAR);
++            values = AllocVec(PTHREAD_KEYS_MAX * sizeof(TLSValue), MEMF_ANY | MEMF_CLEAR);
+             if (values && !SetTaskStorageSlot(tlsslot, (IPTR)values))
+             {
+                 FreeVec(values);
+diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
+index f2132c7..07946ed 100644
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -197,10 +197,11 @@ static void StarterFunc(void)
+         foundkey = FALSE;
+         for (i = 0; i < PTHREAD_KEYS_MAX; i++)
+         {
+-            if (tlskeys[i].used && tlskeys[i].destructor && inf->tlsvalues[i])
++            if (tlskeys[i].used && tlskeys[i].destructor && inf->tlsvalues[i].value
++                && inf->tlsvalues[i].generation == tlskeys[i].generation)
+             {
+-                void *oldvalue = inf->tlsvalues[i];
+-                inf->tlsvalues[i] = NULL;
++                void *oldvalue = inf->tlsvalues[i].value;
++                inf->tlsvalues[i].value = NULL;
+                 tlskeys[i].destructor(oldvalue);
+                 foundkey = TRUE;
+             }
+diff --git a/compiler/pthread/pthread_getspecific.c b/compiler/pthread/pthread_getspecific.c
+index 9a6d21e..1459576 100644
+--- a/compiler/pthread/pthread_getspecific.c
++++ b/compiler/pthread/pthread_getspecific.c
+@@ -51,9 +51,8 @@
+         that application.
+ 
+     BUGS
+-        The call does not check whether an in-range key is allocated. Deleting
+-        or recreating a key does not clear old slot contents, so it can return
+-        a stale pointer.
++        The call does not check whether an in-range key is allocated: a deleted
++        key returns the old pointer until the key is created again.
+ 
+     SEE ALSO
+         pthread_key_create(),
+@@ -62,7 +61,7 @@
+ 
+ *****************************************************************************/
+ {
+-    void **values;
++    TLSValue *values;
+ 
+     D(bug("%s(%u)\n", __FUNCTION__, key));
+ 
+@@ -71,5 +70,6 @@
+ 
+     values = GetTLSValues(FALSE);
+ 
+-    return values ? values[key] : NULL;
++    return values && values[key].generation == tlskeys[key].generation
++        ? values[key].value : NULL;
+ }
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index ac315f7..1f604d8 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -95,8 +95,17 @@ typedef struct
+ {
+     void (*destructor)(void *);
+     BOOL used;
++    ULONG generation;   /* changes whenever the key is created again */
+ } TLSKey;
+ 
++// A value counts only if its key has not been created again since. Creating
++// a key therefore needs no access to the values of other threads.
++typedef struct
++{
++    void *value;
++    ULONG generation;   /* of the key when stored; 0: never stored */
++} TLSValue;
++
+ typedef struct
+ {
+     struct MinNode node;
+@@ -115,7 +124,7 @@ typedef struct
+     void *ret;
+     jmp_buf jmp;
+     pthread_attr_t attr;
+-    void *tlsvalues[PTHREAD_KEYS_MAX];
++    TLSValue tlsvalues[PTHREAD_KEYS_MAX];
+     struct MinList cleanup;
+     int cancelstate;
+     int canceltype;
+@@ -139,7 +148,7 @@ extern ThreadInfo *GetThreadInfo(pthread_t thread);
+ extern pthread_t GetThreadId(struct Task *task);
+ extern ThreadInfo *GetSelfInfo(void);
+ extern pthread_t GetForeignThreadId(void);
+-extern void **GetTLSValues(BOOL create);
++extern TLSValue *GetTLSValues(BOOL create);
+ 
+ /* .c */
+ extern int _pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const struct timespec *abstime, BOOL relative);
+diff --git a/compiler/pthread/pthread_key_create.c b/compiler/pthread/pthread_key_create.c
+index b924a53..c12108b 100644
+--- a/compiler/pthread/pthread_key_create.c
++++ b/compiler/pthread/pthread_key_create.c
+@@ -59,10 +59,6 @@
+         destructor are not freed. Program-wide teardown skips destructors.
+ 
+     BUGS
+-        Reusing a deleted key does not clear old per-thread values. A thread
+-        can read a stale pointer, and the new destructor can receive it. Avoid
+-        reuse while any surviving thread may retain a value for that slot.
+-
+         Destructors execute under the shared TLS semaphore. Key creation and
+         deletion require exclusive acquisition; do not rely on those operations
+         from a destructor. Initial-task exit does not use the worker destructor
+@@ -100,6 +96,9 @@
+     tls = &tlskeys[i];
+     tls->used = TRUE;
+     tls->destructor = destructor;
++    // no thread has a value for the new key
++    if (++tls->generation == 0)
++        tls->generation = 1;
+ 
+     ReleaseSemaphore(&tls_sem);
+ 
+diff --git a/compiler/pthread/pthread_setspecific.c b/compiler/pthread/pthread_setspecific.c
+index 59af4a3..cd7425f 100644
+--- a/compiler/pthread/pthread_setspecific.c
++++ b/compiler/pthread/pthread_setspecific.c
+@@ -59,9 +59,8 @@
+ 
+     BUGS
+         The TLS semaphore is released before the slot is written; concurrent
+-        key deletion/reuse is not excluded. Recreated keys retain stale values
+-        in surviving threads. Program-wide teardown does not guarantee
+-        execution of worker TLS destructors.
++        key deletion/reuse is not excluded. Program-wide teardown does not
++        guarantee execution of worker TLS destructors.
+ 
+     SEE ALSO
+         pthread_key_create(),
+@@ -70,8 +69,9 @@
+ 
+ *****************************************************************************/
+ {
+-    void **values;
++    TLSValue *values;
+     TLSKey *tls;
++    ULONG generation;
+ 
+     D(bug("%s(%u)\n", __FUNCTION__, key));
+ 
+@@ -88,11 +88,14 @@
+         return EINVAL;
+     }
+ 
++    generation = tls->generation;
++
+     ReleaseSemaphore(&tls_sem);
+ 
+     if (!(values = GetTLSValues(TRUE)))
+         return ENOMEM;
+-    values[key] = (void *)value;
++    values[key].value = (void *)value;
++    values[key].generation = generation;
+ 
+     return 0;
+ }

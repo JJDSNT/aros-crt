@@ -18,6 +18,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - [Scope and the Inference workaround](docs/scope.md)
 - [R0 results: before and after](docs/r0-results.md)
 - [Upstream audit](docs/upstream-audit.md)
+- [Thread-specific keys in libpthread](docs/pthread-keys.md)
 - [Task storage restoration: history and evaluation](docs/task-storage-restoration.md)
 - [Architecture and alternatives](docs/architecture.md)
 - [Execution contexts](docs/execution-contexts.md)

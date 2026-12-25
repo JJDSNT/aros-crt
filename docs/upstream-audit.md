@@ -66,3 +66,17 @@ Not for aros-crt: pthread initialisation, descriptor tables, vfork, `kill()`, or
 - Take the design question to #2100 before writing a patch, and involve tomaszstaniak, bsek and Kalamatee, whose work it touches.
 - Prefer small separate changes: restoration, late close, ownership.
 - Submit finished, tested PRs; drafts are not reviewed upstream.
+
+## Update 2026-12-24
+
+Upstream master `8ccf1f6826`; the 85 open PRs by title and changed files, and the diffs of #2904 and #2855. Nothing was built.
+
+| Item | Content | Relation |
+| --- | --- | --- |
+| [#2904](https://github.com/aros-development-team/AROS/pull/2904) (metaneutrons), open | genmodule keeps a list of open per-task bases, and looks a slot's pointer up there before using it. A base inherited from the parent task is no longer written into the child's slot | **overlap, complementary.** By reading, R0's faults stay: a retained base is still open, with the same task and return address; `CloseLib` still replaces the slot when another base is current. It would catch a restored slot that names a closed base, one of the risks listed for R1. Rebase R1 on it |
+| [#2812](https://github.com/aros-development-team/AROS/pull/2812), [#2855](https://github.com/aros-development-team/AROS/pull/2855), [#2856](https://github.com/aros-development-team/AROS/pull/2856), [#2857](https://github.com/aros-development-team/AROS/pull/2857) (bsek), open | static initialisation, thread index, timer, timedlock | none corrects [ISSUE-0006](pthread-keys.md); #2855 touches neighbouring code |
+| [#2898](https://github.com/aros-development-team/AROS/pull/2898), [#2892](https://github.com/aros-development-team/AROS/pull/2892) (metaneutrons), open | printf results and typed output | none |
+
+`RunCommand()`, the disabled `NewStackSwap()` wrapper and the reuse check are unchanged on master. `RunCommand()` has two ways to run a command, `NewStackSwap()` and `RunHunk()` for 68k programs: a restoration has to enclose both.
+
+**PomAROS** ([pomaros/aros-core](https://github.com/pomaros/aros-core) `09c4333db4`, a public fork of upstream) also compares `pr_CIS`, `pr_COS` and `pr_CES` before it reuses a base. Its comment describes the fault seen in R0. Consecutive commands with the same handles still match. Its `RunCommand()` does not restore the slots and its `CloseLib` has the same missing check. Read, not run.

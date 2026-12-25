@@ -9,13 +9,18 @@
 
 - **New evidence from the OpenAL port**, 2026-12-24: [findings](../docs/openal-findings.md) and [C++ in resident libraries](../docs/cxx-resident-libraries.md). Recorded for the resumption; nothing was implemented. New issues: [ISSUE-0005](issues/ISSUE-0005.md) (C++ life cycle), [ISSUE-0006](issues/ISSUE-0006.md) (pthread storage of foreign tasks).
 
+- **ISSUE-0006 in progress**, 2026-12-24: [pthread keys](../docs/pthread-keys.md). Three faults confirmed, one of them a crash after a library is reloaded; two candidate patches tested on hosted x86_64. Nothing submitted.
+- **R1:** a comment for upstream #2100 is drafted, not published. It is only on the owner's machine, in `.work/drafts/issue-2100-comment.md`, because it paraphrases private messages.
+- **ISSUE-0005 (C++)** is an independent front in the roadmap, not started.
+- Upstream PR #2904 (2026-12-24) changes the per-task base code of genmodule: see the [audit](../docs/upstream-audit.md#update-2026-12-24).
+
 ## Resuming
 
 The owner plans to continue with this project next. Suggested reading: [roadmap](../docs/roadmap.md), [OpenAL findings](../docs/openal-findings.md), [C++ in resident libraries](../docs/cxx-resident-libraries.md). Decisions that are open:
 
 1. Whether R1 starts, which depended on the community's answer.
-2. Whether the C++ life cycle becomes a gate of its own. It doesn't depend on R1.
-3. Whether ISSUE-0006 is corrected on its own before R5.
+2. Whether and when to publish the #2100 comment, and the consent of the PomAROS developer it cites.
+3. Whether to propose pthread patch 0001 upstream after its remaining tests.
 
 First experiments, if approved: the C++ reproducer on another GCC version and architecture; the six questions in the C++ analysis; the retained-library case with the base that fails traced. The OpenAL port keeps its own copies of the workarounds and can serve as a regression reference ([its resume point](https://github.com/JJDSNT/aros-openal/blob/claude/openal-1.24.3/docs/resume.md)).
 

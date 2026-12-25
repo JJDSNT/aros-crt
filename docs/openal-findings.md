@@ -70,6 +70,8 @@ POSIX requires a new key to read as NULL in every thread, so F9 is a defect and 
 
 Directions to compare, none selected: release at task end through the existing task-exit hooks of `task.resource` or exec; a generation number for each key, stored beside the value; allocation of only the slots in use.
 
+**Update, 2026-12-24:** continued in [pthread keys](pthread-keys.md), with more faults and candidate patches.
+
 ## New fronts
 
 1. **C++ in resident libraries** (F5 to F7, F10, F11): [analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md). It does not depend on R1's answer.

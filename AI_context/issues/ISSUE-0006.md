@@ -1,11 +1,12 @@
-# ISSUE-0006 — pthread storage of tasks that pthreads did not create
+# ISSUE-0006 — pthread storage: reused keys and tasks that pthreads did not create
 
-Status: open; recorded, no implementation. Belongs to R5.
+Status: open; causes confirmed and a candidate tested on hosted x86_64, 2026-12-24. Nothing submitted. Fits R5, but goes ahead of it by the owner's decision.
 
-1. Each such task that stores a value loses its table: 528 bytes measured, hosted x86_64.
-2. A key created after `pthread_key_delete()` returns the deleted key's value in tasks that had one. Known in the function's BUGS section; contrary to POSIX.
-3. Destructors do not run for these tasks. Documented.
+1. A key created after `pthread_key_delete()` returns the deleted key's value, **also in pthreads and the initial task**, and its destructor is called with that value. Contrary to POSIX.
+2. Each foreign task that stores a value loses its table, 528 bytes.
+3. After a library with libpthread is expunged and loaded again, a surviving task reads its old value or, if it had only called `pthread_self()`, **crashes** the guest.
+4. Destructors do not run for foreign tasks. Documented; unchanged.
 
-Evidence and directions: [F8, F9](../../docs/openal-findings.md#f8-f9-pthread-and-tasks-it-did-not-create). Reproducer: `ctxprobe tls` in [tests/reproducers/openal](../../tests/reproducers/openal/README.md).
+No upstream change or open PR corrects 1 to 3 (checked at `8ccf1f6826`). Analysis, results, patches and limitations: [pthread keys](../../docs/pthread-keys.md).
 
-Next, when resumed: check upstream for work since `d02e9b6ff6`; confirm 2 for threads that pthreads did create, which was not tested; find which existing task-end hook can free the table safely.
+Next: removal by another task, SMP, m68k and upstream's pthread tests; then, with the owner's authorization, propose patch 0001 alone and ask about `FreeTaskStorageSlot()`.

@@ -11,6 +11,9 @@ The initial objective is an upstream-compatible demonstrated correction of the i
 | R4 | Resident CRT ownership | Demonstrate owner lifetime, safe streams/allocations and effective scope across CRT wrappers; compare service process vs explicit owner context | Planned |
 | R5 | pthread/TLS integration | Correct worker transfer, teardown and allocation scope; test synchronization and SMP; review related upstream PRs | Planned |
 | R6 | Qualification/upstream delivery | Inference, Mesa/FreeType probes, targeted regression suite, architecture/endian matrix, licensing and small reviewable upstream patches | Planned |
+| CXX | C++ life cycle in resident libraries: [analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md). **Independent front**: does not wait for R1 to R5 and does not block them | The [acceptance list](cxx-resident-libraries.md#acceptance-for-a-future-correction) of the analysis, after its six questions are answered | Independent by the owner's decision, 2026-12-24; not started |
+
+ISSUE-0006 was taken out of R5's order on 2026-12-24 and is being investigated while R1 waits: [pthread keys](pthread-keys.md).
 
 ## Input recorded since R0
 
@@ -22,8 +25,6 @@ The [OpenAL findings](openal-findings.md) (2026-12-24) add evidence without chan
 | R2 | The same minimal library is a candidate acceptance test; it is intermittent, so it needs repeated runs |
 | R3 | For C++, the analysis points to `libautoinit` rather than to genmodule's generator |
 | R4 | The owner-process technique works in a second library; `getenv()` shows that input and returned storage can have different owners |
-| R5 | Storage of foreign tasks leaks, and reused keys show old values ([ISSUE-0006](../AI_context/issues/ISSUE-0006.md)) |
-
-Proposed new front, not started and without a gate until the owner decides: **C++ life cycle in resident libraries** ([analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md)). It can proceed independently of R1.
+| R5 | Storage of foreign tasks leaks, and reused keys show old values, and slots keep values after a library is unloaded ([ISSUE-0006](../AI_context/issues/ISSUE-0006.md), [results](pthread-keys.md)) |
 
 R1–R5 are investigation subjects, not predetermined implementation dependencies. Split independent fixes when supported by evidence. R0 may reduce scope after existing upstream changes are applied. Stop at architectural decision points for maintainers/owner review; record accepted/rejected alternatives in ADRs.

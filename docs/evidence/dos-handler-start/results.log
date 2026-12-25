@@ -1,0 +1,314 @@
+# raspi: nightly 57350 (8ccf1f6826), SMP, QEMU raspi3b, 4 CPUs, TCG. up: hosted x86_64 pair of aros-sdk (d02e9b6ff6), one CPU.
+# devrace: one guest per block; see tests/reproducers/dos-handler-start
+== dr-raspi-cold: devrace 12 4
+[dr-raspi-cold] devrace 12 4: rc 5
+      device 6 task 0: Open to write 0, to read 205
+      device 6 task 1: Open to write 0, to read 205
+    device 6: 2 handlers for 4 tasks, 0 without one, 2 with a failed Open()
+      device 9 task 0: Open to write 0, to read 205
+      device 9 task 1: Open to write 0, to read 205
+    device 9: 2 handlers for 4 tasks, 0 without one, 2 with a failed Open()
+      device 10 task 0: Open to write 0, to read 205
+      device 10 task 1: Open to write 0, to read 205
+      device 10 task 2: Open to write 0, to read 205
+    device 10: 2 handlers for 4 tasks, 0 without one, 3 with a failed Open()
+    devrace: 3 of 12 devices without exactly one handler, 7 tasks with a failed Open()
+== dr-raspi-warm: devrace 12 4 warm
+[dr-raspi-warm] devrace 12 4 warm: rc 0
+    devrace: 0 of 12 devices without exactly one handler, 0 tasks with a failed Open()
+== dr-up-cold: devrace 12 4
+[dr-up-cold] devrace 12 4: rc 5
+      device 1 task 0: Open to write 0, to read 205
+    device 1: 2 handlers for 4 tasks, 0 without one, 1 with a failed Open()
+      device 3 task 0: Open to write 0, to read 205
+      device 3 task 1: Open to write 0, to read 205
+      device 3 task 2: Open to write 0, to read 205
+    device 3: 2 handlers for 4 tasks, 0 without one, 3 with a failed Open()
+      device 7 task 0: Open to write 0, to read 205
+    device 7: 2 handlers for 4 tasks, 0 without one, 1 with a failed Open()
+      device 8 task 0: Open to write 0, to read 205
+    device 8: 2 handlers for 4 tasks, 0 without one, 1 with a failed Open()
+    devrace: 4 of 12 devices without exactly one handler, 6 tasks with a failed Open()
+== dr-up-warm: devrace 12 4 warm
+[dr-up-warm] devrace 12 4 warm: rc 0
+    devrace: 0 of 12 devices without exactly one handler, 0 tasks with a failed Open()
+== dr8-raspi-1: devrace 25 8
+[dr8-raspi-1] devrace 25 8: rc 5
+      device 3 task 0: Open to write 0, to read 205
+      device 3 task 1: Open to write 0, to read 205
+      device 3 task 2: Open to write 0, to read 205
+      device 3 task 3: Open to write 0, to read 205
+      device 3 task 4: Open to write 0, to read 205
+    device 3: 2 handlers for 8 tasks, 0 without one, 5 with a failed Open()
+    devrace: 1 of 25 devices without exactly one handler, 5 tasks with a failed Open()
+== dr8-raspi-2: devrace 25 8
+[dr8-raspi-2] devrace 25 8: rc 5
+      device 4 task 0: Open to write 0, to read 205
+    device 4: 2 handlers for 8 tasks, 0 without one, 1 with a failed Open()
+      device 7 task 0: Open to write 0, to read 205
+      device 7 task 1: Open to write 0, to read 205
+    device 7: 2 handlers for 8 tasks, 0 without one, 2 with a failed Open()
+      device 12 task 0: Open to write 0, to read 205
+      device 12 task 1: Open to write 0, to read 205
+      device 12 task 2: Open to write 0, to read 205
+      device 12 task 3: Open to write 0, to read 205
+      device 12 task 4: Open to write 0, to read 205
+      device 12 task 5: Open to write 0, to read 205
+    device 12: 2 handlers for 8 tasks, 0 without one, 6 with a failed Open()
+    devrace: 3 of 25 devices without exactly one handler, 9 tasks with a failed Open()
+== dr8-up-1: devrace 40 8
+[dr8-up-1] devrace 40 8: rc 5
+    device 14: 2 handlers for 8 tasks, 0 without one, 6 with a failed Open()
+      device 15 task 0: Open to write 0, to read 205
+      device 15 task 1: Open to write 0, to read 205
+      device 15 task 2: Open to write 0, to read 205
+      device 15 task 3: Open to write 0, to read 205
+      device 15 task 5: Open to write 0, to read 205
+    device 15: 3 handlers for 8 tasks, 0 without one, 5 with a failed Open()
+      device 18 task 0: Open to write 0, to read 205
+      device 18 task 1: Open to write 0, to read 205
+      device 18 task 2: Open to write 0, to read 205
+      device 18 task 3: Open to write 0, to read 205
+      device 18 task 4: Open to write 0, to read 205
+      device 18 task 5: Open to write 0, to read 205
+      device 18 task 6: Open to write 0, to read 205
+    device 18: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 19 task 0: Open to write 0, to read 205
+      device 19 task 1: Open to write 0, to read 205
+      device 19 task 2: Open to write 0, to read 205
+      device 19 task 3: Open to write 0, to read 205
+      device 19 task 4: Open to write 0, to read 205
+      device 19 task 5: Open to write 0, to read 205
+      device 19 task 6: Open to write 0, to read 205
+    device 19: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 20 task 0: Open to write 0, to read 205
+      device 20 task 1: Open to write 0, to read 205
+    device 20: 2 handlers for 8 tasks, 0 without one, 2 with a failed Open()
+      device 23 task 0: Open to write 0, to read 205
+    device 23: 2 handlers for 8 tasks, 0 without one, 1 with a failed Open()
+      device 24 task 0: Open to write 0, to read 205
+      device 24 task 1: Open to write 0, to read 205
+      device 24 task 2: Open to write 0, to read 205
+      device 24 task 3: Open to write 0, to read 205
+      device 24 task 4: Open to write 0, to read 205
+      device 24 task 5: Open to write 0, to read 205
+      device 24 task 6: Open to write 0, to read 205
+    device 24: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 25 task 0: Open to write 0, to read 205
+      device 25 task 1: Open to write 0, to read 205
+      device 25 task 2: Open to write 0, to read 205
+      device 25 task 3: Open to write 0, to read 205
+      device 25 task 4: Open to write 0, to read 205
+    device 25: 2 handlers for 8 tasks, 0 without one, 5 with a failed Open()
+      device 26 task 0: Open to write 0, to read 205
+      device 26 task 2: Open to write 0, to read 205
+      device 26 task 3: Open to write 0, to read 205
+      device 26 task 4: Open to write 0, to read 205
+      device 26 task 5: Open to write 0, to read 205
+    device 26: 3 handlers for 8 tasks, 0 without one, 5 with a failed Open()
+      device 35 task 0: Open to write 0, to read 205
+      device 35 task 1: Open to write 0, to read 205
+      device 35 task 2: Open to write 0, to read 205
+      device 35 task 3: Open to write 0, to read 205
+      device 35 task 4: Open to write 0, to read 205
+      device 35 task 5: Open to write 0, to read 205
+      device 35 task 6: Open to write 0, to read 205
+    device 35: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 38 task 0: Open to write 0, to read 205
+      device 38 task 1: Open to write 0, to read 205
+      device 38 task 2: Open to write 0, to read 205
+      device 38 task 3: Open to write 0, to read 205
+      device 38 task 4: Open to write 0, to read 205
+      device 38 task 5: Open to write 0, to read 205
+      device 38 task 6: Open to write 0, to read 205
+    device 38: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+    devrace: 18 of 40 devices without exactly one handler, 87 tasks with a failed Open()
+== dr8-up-2: devrace 40 8
+[dr8-up-2] devrace 40 8: rc 5
+      device 11 task 0: Open to write 0, to read 205
+    device 11: 2 handlers for 8 tasks, 0 without one, 1 with a failed Open()
+      device 12 task 0: Open to write 0, to read 205
+      device 12 task 1: Open to write 0, to read 205
+      device 12 task 2: Open to write 0, to read 205
+      device 12 task 3: Open to write 0, to read 205
+      device 12 task 4: Open to write 0, to read 205
+      device 12 task 5: Open to write 0, to read 205
+      device 12 task 6: Open to write 0, to read 205
+    device 12: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 18 task 0: Open to write 0, to read 205
+    device 18: 2 handlers for 8 tasks, 0 without one, 1 with a failed Open()
+      device 20 task 0: Open to write 0, to read 205
+      device 20 task 1: Open to write 0, to read 205
+      device 20 task 2: Open to write 0, to read 205
+      device 20 task 3: Open to write 0, to read 205
+      device 20 task 4: Open to write 0, to read 205
+      device 20 task 5: Open to write 0, to read 205
+      device 20 task 6: Open to write 0, to read 205
+    device 20: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 23 task 0: Open to write 0, to read 205
+      device 23 task 1: Open to write 0, to read 205
+      device 23 task 2: Open to write 0, to read 205
+      device 23 task 3: Open to write 0, to read 205
+      device 23 task 4: Open to write 0, to read 205
+      device 23 task 5: Open to write 0, to read 205
+    device 23: 2 handlers for 8 tasks, 0 without one, 6 with a failed Open()
+      device 24 task 0: Open to write 0, to read 205
+      device 24 task 1: Open to write 0, to read 205
+      device 24 task 2: Open to write 0, to read 205
+      device 24 task 3: Open to write 0, to read 205
+      device 24 task 4: Open to write 0, to read 205
+      device 24 task 5: Open to write 0, to read 205
+    device 24: 2 handlers for 8 tasks, 0 without one, 6 with a failed Open()
+      device 27 task 0: Open to write 0, to read 205
+      device 27 task 1: Open to write 0, to read 205
+      device 27 task 2: Open to write 0, to read 205
+      device 27 task 3: Open to write 0, to read 205
+      device 27 task 4: Open to write 0, to read 205
+      device 27 task 5: Open to write 0, to read 205
+      device 27 task 6: Open to write 0, to read 205
+    device 27: 2 handlers for 8 tasks, 0 without one, 7 with a failed Open()
+      device 31 task 0: Open to write 0, to read 205
+      device 31 task 1: Open to write 0, to read 205
+    device 31: 2 handlers for 8 tasks, 0 without one, 2 with a failed Open()
+      device 32 task 0: Open to write 0, to read 205
+      device 32 task 1: Open to write 0, to read 205
+    device 32: 2 handlers for 8 tasks, 0 without one, 2 with a failed Open()
+      device 37 task 0: Open to write 0, to read 205
+      device 37 task 1: Open to write 0, to read 205
+      device 37 task 2: Open to write 0, to read 205
+      device 37 task 3: Open to write 0, to read 205
+      device 37 task 4: Open to write 0, to read 205
+      device 37 task 5: Open to write 0, to read 205
+    device 37: 2 handlers for 8 tasks, 0 without one, 6 with a failed Open()
+      device 39 task 0: Open to write 0, to read 205
+      device 39 task 1: Open to write 0, to read 205
+      device 39 task 2: Open to write 0, to read 205
+    device 39: 2 handlers for 8 tasks, 0 without one, 3 with a failed Open()
+    devrace: 16 of 40 devices without exactly one handler, 66 tasks with a failed Open()
+== dl-raspi-1: devrace 25 4 loaded
+[dl-raspi-1] devrace 25 4 loaded: rc 0
+    devrace: 0 of 25 devices without exactly one handler, 0 tasks with a failed Open()
+== dl-raspi-2: devrace 25 4 loaded
+[dl-raspi-2] devrace 25 4 loaded: DID NOT END
+      device 18 task 0: Open to write 0, to read 205
+    device 18: 2 handlers for 4 tasks, 0 without one, 1 with a failed Open()
+      task 0 is at step 4, its port 0000000000922310 HOLDS A PACKET NOBODY TAKES
+      task 1 is at step 5, its port 0000000000921a60 is empty
+      task 2 is at step 5, its port 0000000000921a60 is empty
+      task 3 is at step 5, its port 0000000000921a60 is empty
+    devrace: STUCK at device 18
+    RUN INCOMPLETE
+== dl-up-1: devrace 25 4 loaded
+[dl-up-1] devrace 25 4 loaded: rc 0
+    devrace: 0 of 25 devices without exactly one handler, 0 tasks with a failed Open()
+== dl-up-2: devrace 25 4 loaded
+[dl-up-2] devrace 25 4 loaded: rc 0
+    devrace: 0 of 25 devices without exactly one handler, 0 tasks with a failed Open()
+== dl-up-warm: devrace 40 8 warm
+[dl-up-warm] devrace 40 8 warm: rc 0
+    devrace: 0 of 40 devices without exactly one handler, 0 tasks with a failed Open()
+== fd_concurrent on raspi, PIPE: not started before (fdc)
+stock-1     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-1     4 threads, 1500 rounds: 0 numbers given out twice, 1 failed calls
+stock-2     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-2     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-3     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-3     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-4     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-4     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-5     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-5     4 threads, 1500 rounds: 0 numbers given out twice, 1 failed calls
+stock-6     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-6     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-7     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-7     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-8     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-8     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-9     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-9     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-10     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-10     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-11     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-11     4 threads, 1500 rounds: 0 numbers given out twice, 1 failed calls
+stock-12 [stock-12] fd_concurrent: DID NOT END
+both2-12 [both2-12] fd_concurrent: DID NOT END
+both2-12     #                Error: 0x8100000E - Stack extends out of range                #
+== fd_concurrent on raspi, PIPE: started before (fdw)
+stock-1     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-1     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-2     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-2     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-3     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-3     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-4     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-4     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-5     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-5     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-6     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-6     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-7     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-7     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-8     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-8     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-9     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-9     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-10     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-10     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-11     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-11     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+stock-12     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+both2-12     4 threads, 1500 rounds: 0 numbers given out twice, 0 failed calls
+== fdtrace 1 40 q|fdp 8 on raspi, first use in the guest, unchanged libpthread (fdh; guests cut off by the campaign's end left out)
+fdp-2 [fdp-2] fdtrace 1 40 fdp 8: DID NOT END
+fdp-2       thread 3 round 2 pipe: got -1, wanted 0, errno 0, IoErr 0
+fdp-2       thread 0 round 39 of 40 at end
+fdp-2       thread 1 round 39 of 40 at end
+fdp-2       thread 2 round 0 of 40 at pipe: task 00000000003f38a0 state 4 waits 00000100 has 00010000, port 00000000003f3950 sigbit 8 empty
+fdp-2       thread 3 round 39 of 40 at end
+fdp-2       thread 4 round 39 of 40 at end
+fdp-2       thread 5 round 39 of 40 at end
+fdp-2       thread 6 round 39 of 40 at end
+fdp-2       thread 7 round 1 of 40 at close pipe 1: task 000000000073c460 state 4 waits 00000100 has 00000000, port 000000000073c510 sigbit 8 empty
+fdp-2     fdtrace fdp: STUCK in run 1
+fdp-4 [fdp-4] fdtrace 1 40 fdp 8: DID NOT END
+fdp-4       thread 0 round 2 pipe: got -1, wanted 0, errno 0, IoErr 0
+fdp-4       thread 0 round 39 of 40 at end
+fdp-4       thread 1 round 39 of 40 at end
+fdp-4       thread 2 round 0 of 40 at pipe: task 00000000003f3880 state 4 waits 00000100 has 00010000, port 00000000003f3930 sigbit 8 empty
+fdp-4       thread 3 round 39 of 40 at end
+fdp-4       thread 4 round 39 of 40 at end
+fdp-4       thread 5 round 39 of 40 at end
+fdp-4       thread 6 round 39 of 40 at end
+fdp-4       thread 7 round 1 of 40 at close pipe 1: task 000000000073cdf0 state 4 waits 00000100 has 00000000, port 000000000073cea0 sigbit 8 empty
+fdp-4     fdtrace fdp: STUCK in run 1
+fdp-6 [fdp-6] fdtrace 1 40 fdp 8: DID NOT END
+fdp-6       thread 3 round 2 pipe: got -1, wanted 0, errno 0, IoErr 0
+fdp-6       thread 6 round 2 pipe: got -1, wanted 0, errno 0, IoErr 0
+fdp-6       thread 0 round 39 of 40 at end
+fdp-6       thread 1 round 39 of 40 at end
+fdp-6       thread 2 round 0 of 40 at close pipe 1: task 00000000003f3890 state 4 waits 00000100 has 00010000, port 00000000003f3940 sigbit 8 empty
+fdp-6       thread 3 round 39 of 40 at end
+fdp-6       thread 4 round 39 of 40 at end
+fdp-6       thread 5 round 39 of 40 at end
+fdp-6       thread 6 round 39 of 40 at end
+fdp-6       thread 7 round 1 of 40 at close pipe 1: task 000000000073c410 state 4 waits 00000100 has 00000000, port 000000000073c4c0 sigbit 8 empty
+fdp-6     fdtrace fdp: STUCK in run 1
+fdp-8 [fdp-8] fdtrace 1 40 fdp 8: DID NOT END
+fdp-8       thread 0 round 39 of 40 at end
+fdp-8       thread 1 round 39 of 40 at end
+fdp-8       thread 2 round 0 of 40 at pipe: task 00000000003f38d0 state 4 waits 00000100 has 00010000, port 00000000003f3980 sigbit 8 empty
+fdp-8       thread 3 round 39 of 40 at end
+fdp-8       thread 4 round 39 of 40 at end
+fdp-8       thread 5 round 39 of 40 at end
+fdp-8       thread 6 round 39 of 40 at end
+fdp-8       thread 7 round 1 of 40 at close pipe 1: task 000000000073ce40 state 4 waits 00000100 has 00000000, port 000000000073cef0 sigbit 8 empty
+fdp-8     fdtrace fdp: STUCK in run 1
+q-1     fdtrace q: 0 of 1 runs with a failure, 0 failures
+q-13     fdtrace q: 0 of 1 runs with a failure, 0 failures
+q-3     fdtrace q: 0 of 1 runs with a failure, 0 failures
+q-5     fdtrace q: 0 of 1 runs with a failure, 0 failures
+q-7       thread 6 round 1 Open for reading: got 0, wanted 1, errno 0, IoErr 205
+q-7       thread 6 round 3 Open for reading: got 0, wanted 1, errno 0, IoErr 205
+q-7     fdtrace q: 1 of 1 runs with a failure, 2 failures
+q-9       thread 6 round 5 Open for reading: got 0, wanted 1, errno 0, IoErr 205
+q-9     fdtrace q: 1 of 1 runs with a failure, 1 failures

@@ -2,6 +2,8 @@
 
 Date: 2026-12-25, at the project owner's request, after the [binary interface](binary-interface.md) and the [quality attributes](quality-attributes.md). It continues the [assessment of maturity](foundation-maturity.md) and uses its test for a gap. It starts nothing; the [roadmap](roadmap.md) and all suspensions stay.
 
+> **Done the same day:** [alternatives](alternatives.md) and their [confrontation](alternatives-confrontation.md). It shortens the list of section 3.3 to four decisions.
+
 ## Answer
 
 1. **Yes: alternatives can be formulated and confronted on paper.** No gap that we know prevents that.

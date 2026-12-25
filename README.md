@@ -38,6 +38,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - **[What the workarounds say about the CRT](docs/workaround-patterns.md)**: five recurring families, the deficiency behind them, their cost, and what is not evidence
 - **[Architectural test-driven development](docs/architectural-tdd.md)**: the method; with the [review of every expectation](docs/evidence/expectation-review/README.md) and of the [contract](docs/contract-review.md)
 - **[Can we begin to formulate alternatives?](docs/readiness.md)**: the current assessment; with [the binary interface](docs/binary-interface.md) and [quality attributes](docs/quality-attributes.md)
+- **[Architectural alternatives](docs/alternatives.md)** and their **[confrontation](docs/alternatives-confrontation.md)**: two references and four designs, on paper; none is chosen
 - **[Architectural qualification](docs/qualification-suite.md)**: what any solution must achieve, as 100 traced scenarios and 21 open questions. A design; nothing implemented
 - **[Adversarial review](docs/adversarial-review.md)** of the common cause and the responsibilities, with the present wording of the six conditions; **[principles for unusual runs](docs/ownership-principles.md)**
 - **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract; and its [second-order review](docs/foundation-review.md): what decides the contract, what can wait, what escapes us

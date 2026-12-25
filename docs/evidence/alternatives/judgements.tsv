@@ -1,0 +1,104 @@
+id	class	today	REF-0	REF-1	RUN	DECLARED	OPENER	PROCESS	remark
+QA-001	mandatory	failed	on condition (S)	by design (S)	by design (S)	on condition (P)	by design (S)	by design (S)	REF-0: only if every library complies. REF-1: 0 of 99 in R1. DECLARED: libraries opened before the announcement
+QA-002	mandatory	failed	on condition (S)	by design (S)	by design (S)	on condition (P)	by design (S)	by design (S)	as 001
+QA-003	mandatory	predicted	on condition (S)	by design (S)	by design (S)	on condition (P)	by design (S)	by design (S)	as 001
+QA-004	mandatory	predicted	on condition (S)	contradicts (S)	by design (P)	on condition (P)	by design (P)	by design (P)	REF-1: the end is the last close, and a library may still hold the base
+QA-005	mandatory	predicted	on condition (S)	contradicts (S)	by design (P)	on condition (P)	by design (P)	by design (P)	as 004
+QA-006	mandatory	predicted	on condition (S)	contradicts (S)	by design (P)	on condition (P)	by design (P)	by design (P)	as 004
+QA-007	mandatory	failed	on condition (S)	by design (P)	on condition (P)	on condition (P)	by design (P)	by design (P)	RUN, DECLARED: only if ended memory is not kept for silent modules, see 053
+QA-008	mandatory	failed	contradicts (S)	by design (S)	by design (S)	on condition (P)	by design (S)	by design (S)	DECLARED: a new announcement gives a clean start; nested see 010
+QA-009	mandatory	failed	contradicts (S)	by design (S)	by design (S)	on condition (P)	by design (S)	by design (S)	
+QA-010	mandatory	failed	contradicts (S)	by design (S)	by design (S)	contradicts (S)	by design (P)	contradicts (S)	DECLARED: after Exit() of the inner program nobody says that the outer one is current. PROCESS: RunCommand() runs in the caller's process by its text
+QA-011	mandatory	failed	contradicts (S)	by design (P)	by design (P)	on condition (P)	by design (P)	on condition (P)	REF-1: 0 of 10 in R1 with all corrections
+QA-012	mandatory	failed	contradicts (S)	on condition (P)	by design (P)	on condition (P)	on condition (P)	on condition (P)	R1: 30 of 30 with every measure so far. OPENER: a library's base takes the streams of the process that opens it
+QA-013	proposed	predicted	unchanged (S)	on condition (P)	on condition (P)	on condition (P)	on condition (P)	by design (P)	
+QA-014	unresolved	predicted	unchanged (S)	on condition (P)	by design (P)	on condition (P)	by design (P)	by design (P)	what the task itself may still do is open in every alternative
+QA-015	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	on condition (S)	
+QA-016	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	contradicts (S)	a command in another process has another CLI, directory and variables
+QA-017	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	by design (S)	
+QA-018	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	PROCESS: no change reaches the Shell
+QA-019	mandatory	unknown	unchanged (S)	unchanged (S)	on condition (P)	on condition (P)	on condition (P)	on condition (P)	OPENER: nothing is found, so what is inherited needs another way
+QA-020	mandatory	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	by design (P)	by design (P)	
+QA-021	mandatory	unknown	unchanged (S)	unchanged (S)	on condition (H)	on condition (H)	on condition (H)	on condition (H)	the child before exec() is neither a run of its own nor an ordinary worker
+QA-022	mandatory	held	unchanged (S)	unchanged (S)	on condition (P)	on condition (P)	on condition (P)	on condition (P)	
+QA-023	mandatory	reported	unchanged (S)	on condition (P)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	single fault
+QA-024	unresolved	failed	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-025	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-026	mandatory	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	on condition (P)	contradicts (S)	PROCESS: a pthread is a DOS process of its own. Common state needs a group of processes, which is a run
+QA-027	mandatory	held	unchanged (S)	unchanged (S)	by design (P)	by design (P)	on condition (P)	on condition (P)	
+QA-028	mandatory	predicted	contradicts (P)	on condition (P)	by design (P)	by design (P)	on condition (P)	contradicts (S)	as 026
+QA-029	mandatory	predicted	contradicts (P)	on condition (P)	by design (P)	by design (P)	on condition (P)	contradicts (S)	as 026
+QA-030	mandatory	predicted	contradicts (P)	on condition (P)	by design (P)	by design (P)	on condition (P)	contradicts (S)	as 026
+QA-031	mandatory	predicted	contradicts (P)	on condition (P)	by design (P)	by design (P)	on condition (P)	contradicts (S)	as 026
+QA-032	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	
+QA-033	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	
+QA-034	preserve	unknown	unchanged (S)	unchanged (S)	by design (P)	on condition (P)	on condition (P)	contradicts (S)	RUN: by the creator. DECLARED: by the door that it uses
+QA-035	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	
+QA-036	mandatory	unknown	unchanged (S)	unchanged (S)	undetermined (U)	undetermined (U)	undetermined (U)	undetermined (U)	
+QA-037	mandatory	failed	contradicts (S)	on condition (P)	on condition (P)	on condition (P)	on condition (P)	on condition (P)	needs the thread key correction everywhere
+QA-038	mandatory	failed	contradicts (S)	on condition (P)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	single fault
+QA-039	unresolved	failed	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-040	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-041	conditional	predicted	contradicts (P)	on condition (P)	by design (P)	by design (P)	on condition (P)	contradicts (S)	
+QA-042	preserve	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	contradicts (S)	by design (P)	OPENER: a posixc FILE holds a number, looked up in the table of the base that is called
+QA-043	mandatory	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	contradicts (S)	by design (P)	OPENER: as 042. Needs an interface that carries more than the number
+QA-044	preserve	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	on condition (P)	by design (P)	OPENER: only if a block knows where it came from
+QA-045	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-046	proposed	reported	unchanged (S)	on condition (P)	by design (P)	contradicts (S)	contradicts (S)	by design (P)	DECLARED, OPENER: a module with one base has one door for all clients
+QA-047	proposed	failed	contradicts (S)	on condition (P)	by design (P)	contradicts (S)	contradicts (S)	by design (P)	as 046
+QA-048	unresolved	unknown	open question: free (S)	open question: free (S)	open question: forced (S)	open question: forced (S)	open question: forced (S)	open question: forced (S)	RUN, PROCESS: the caller's. DECLARED: the program at the door. OPENER: the library's own
+QA-049	unresolved	unknown	open question: free (S)	open question: free (S)	open question: forced (S)	open question: forced (S)	open question: forced (S)	open question: forced (S)	as 048
+QA-050	proposed	predicted	unchanged (S)	on condition (P)	by design (P)	on condition (P)	on condition (P)	contradicts (S)	
+QA-051	mandatory	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	on condition (P)	by design (P)	
+QA-052	unresolved	failed	open question: free (S)	open question: free (S)	open question: forced (S)	open question: forced (S)	open question: forced (S)	open question: forced (S)	separate for each responsible of the design
+QA-053	proposed	unknown	unchanged (S)	unchanged (S)	on condition (S)	on condition (P)	by design (S)	on condition (S)	RUN, PROCESS: a silent module's memory ends with the client that happened to call. Today it is kept because the base is retained
+QA-054	unresolved	predicted	unchanged (S)	unchanged (S)	on condition (S)	on condition (P)	by design (S)	on condition (S)	as 053
+QA-055	proposed	failed	contradicts (S)	on condition (P)	by design (P)	on condition (P)	on condition (P)	on condition (P)	OPENER: umask is fresh, streams are not
+QA-056	proposed	unknown	unchanged (S)	unchanged (S)	on condition (P)	on condition (P)	by design (P)	on condition (P)	
+QA-057	unresolved	failed	open question: free (S)	open question: free (S)	open question: forced (P)	open question: free (S)	open question: forced (S)	open question: free (S)	RUN: with the library's own execution. OPENER: at the library's close
+QA-058	proposed	failed	contradicts (S)	on condition (P)	on condition (P)	on condition (P)	by design (P)	on condition (P)	
+QA-059	conditional	failed	unchanged (S)	on condition (P)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	single fault
+QA-060	proposed	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	by design (P)	by design (P)	
+QA-061	mandatory	failed	contradicts (S)	contradicts (S)	on condition (P)	on condition (P)	by design (P)	by design (P)	RUN, DECLARED: conflicts with 053 for silent modules
+QA-062	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-063	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-064	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-065	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-066	unresolved	predicted	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	open question: free (S)	open question: free (S)	DECLARED: a named group
+QA-067	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	open question: free (S)	open question: free (S)	as 066
+QA-068	preserve	unknown	unchanged (S)	unchanged (S)	on condition (P)	on condition (P)	by design (S)	contradicts (P)	RUN, DECLARED: only with a hand-over
+QA-069	mandatory	unknown	unchanged (S)	unchanged (S)	by design (S)	by design (S)	by design (S)	by design (S)	detach.c acts before any library is opened, so all state arises in the new process
+QA-070	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-071	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	
+QA-072	proposed	unknown	unchanged (S)	unchanged (S)	by design (P)	by design (P)	by design (P)	by design (P)	
+QA-073	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: forced (S)	
+QA-074	mandatory	unknown	unchanged (S)	unchanged (S)	by design (S)	by design (S)	by design (S)	by design (S)	
+QA-075	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	on condition (P)	
+QA-076	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	on condition (P)	unchanged (S)	unchanged (S)	
+QA-077	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-078	mandatory	unknown	unchanged (S)	unchanged (S)	by design (S)	on condition (S)	by design (S)	by design (S)	DECLARED: constructors run before the announcement
+QA-079	mandatory	failed	contradicts (S)	on condition (P)	on condition (P)	on condition (P)	unchanged (S)	on condition (P)	state at first use adds cases
+QA-080	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-081	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	on condition (P)	unchanged (S)	
+QA-082	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-083	proposed	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	on condition (P)	PROCESS: asking another process needs signals and messages of the caller
+QA-084	proposed	unknown	unchanged (S)	unchanged (S)	on condition (P)	on condition (P)	unchanged (S)	unchanged (S)	
+QA-085	proposed	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-086	mandatory	reported	unchanged (S)	on condition (P)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	single fault
+QA-087	mandatory	failed	contradicts (S)	on condition (P)	unchanged (S)	unchanged (S)	by design (P)	unchanged (S)	
+QA-088	preserve	unknown	unchanged (S)	unchanged (S)	on condition (H)	on condition (H)	on condition (H)	contradicts (S)	
+QA-089	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	on condition (P)	contradicts (S)	PROCESS: the text of RunCommand()
+QA-090	mandatory	unknown	unchanged (S)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	only by running them
+QA-092	trial	unknown	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	
+QA-093	trial	unknown	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	
+QA-094	trial	failed	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	
+QA-095	trial	unknown	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	
+QA-096	trial	unknown	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	
+QA-097	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-098	unresolved	unknown	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	open question: free (S)	
+QA-099	quality	unknown	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	
+QA-100	mandatory	unknown	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	unchanged (S)	
+QA-101	proposed	predicted	contradicts (P)	on condition (P)	on condition (P)	on condition (P)	by design (P)	on condition (P)	RUN: also has to change back when a library calls its client
+QA-102	mandatory	unknown	unchanged (S)	unchanged (S)	by design (S)	by design (S)	by design (S)	by design (S)	
+QA-103	preserve	unknown	unchanged (S)	unchanged (S)	by design (S)	on condition (S)	by design (S)	by design (S)	DECLARED: the announced end comes before the destructors
+QA-104	quality	unknown	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	undetermined (H)	

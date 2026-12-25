@@ -67,6 +67,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Front | State | Resume with |
 | --- | --- | --- |
 | **R1, isolation between commands** ([ISSUE-0002](issues/ISSUE-0002.md)) | Experiment done; **waits for the owner's decision on the direction** and the discussion on #2100 | [alternatives](../docs/r1-alternatives.md), its smallest next experiment |
+| **Architectural alternatives** RUN, DECLARED, and their combination | Formulated and confronted on paper; the combination not yet examined | four [contract decisions](../docs/alternatives-confrontation.md#5-what-follows), an independent reader |
 | R2 late close, R4 resident ownership ([ISSUE-0003](issues/ISSUE-0003.md)) | Late close: check tested, waits for #2904. Ownership: nothing built | [assessment of the gates](../docs/roadmap-assessment.md) |
 | pthread rework | **Investigation closed 2026-12-25**, both measurements done. Not accepted and not qualified; m68k qualification suspended | the two m68k questions in class 4 |
 | Slot numbers ([ISSUE-0007](issues/ISSUE-0007.md)) | Suspended by the owner, 2026-12-25; related to R1 through the missing contract for slots | the contract question, [options A to E](../docs/task-storage-slots.md#where-to-correct-it) |
@@ -99,6 +100,9 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Counts of linked functions show what modules need | They show what is used. Mesa and radeonsi need streams and environment and avoid the CRT ([workarounds](../docs/workaround-patterns.md#5-our-foundation-in-this-light)) |
 | Condition 3 has to be widened for state that ends too early | The gap lies in condition 1; the wording would need two exceptions ([review](../docs/contract-review.md#1-condition-3)) |
 | The binary interface can tell for whom a library acts (AQ-07, AQ-08) | It shows the module for some calls, the purpose for none ([reading](../docs/binary-interface.md#2-what-a-call-brings-with-it)) |
+| A process for each command, or for each owner of state | Breaks commands that change their Shell and the text of `RunCommand()`; separates a program from its own threads ([confrontation](../docs/alternatives-confrontation.md#16-process)). A process owned by a *library* stays a usable means |
+| The present announcements of a program enclose its use of the C library | Libraries are opened and constructors run before, destructors after ([confrontation](../docs/alternatives-confrontation.md#14-declared-the-one-who-says-so)) |
+| Minimal corrections alone can be the final state | Promises at a program's end still wait for the last close ([confrontation](../docs/alternatives-confrontation.md#12-ref-1-minimal-corrections)); by analysis, not run |
 | The base is an object of the library that can be common to all programs if functions have no state | Existing programs write into it ([reading](../docs/binary-interface.md#1-what-is-inside-an-existing-program)) |
 | POSIX and C11 support a `vfork()` child that closes files, `signal()` with threads, `strtok(NULL)` first | They leave it undefined ([review](../docs/evidence/expectation-review/README.md#what-was-wrong)) |
 | The owner of CRT state must be declared, or: inferring it from context is the common cause | Right for threads and processes; none of 9 new corrections needed a declaration ([review](../docs/adversarial-review.md)) |

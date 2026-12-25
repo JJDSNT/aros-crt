@@ -1,0 +1,12 @@
+programs that open a C library at start: 215
+of these with the code that announces the program (__stdc_startup): 215
+of these with another library opened before the first C library: 15
+   3 BZ2Base
+   2 RexxSysBase
+   2 IdentifyBase
+   2 Z1Base
+   2 MUIScreenBase
+   1 UserGroupBase
+   1 FreeType2Base
+   1 NIPCBase
+   1 UUIDBase

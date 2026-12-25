@@ -52,7 +52,7 @@ I would be glad to hear from people who know this infrastructure and its history
 - @Kalamatee, you have worked on task storage and the runtime around it for a long time. How do you see the contract of the slots: what were they designed to guarantee, what should their users be able to assume, and where do you see this going, now that more of the runtime relies on them? The idea behind the `NewStackSwap()` wrapper in task.resource would also be useful to know.
 - @deadwood2, your line of AROS saves and restores the slots in `RunCommand()`, and in 2021 moved the C library from per-task to per-opener bases, so that code that needs a base of its own opens and manages it explicitly. What do you rely on the slots for today, and what led you to that model?
 
-The results suggest one direction: the system knows which slots belong to a program run, and can invalidate or clean them up. I have neither built nor tested that. An explicit identifier for each run, which jonx also raised, may be the better answer.
+The results suggest one direction: the system knows which slots belong to a program run, and can invalidate or clean them up. I have neither built nor tested that. An explicit identifier for each run, which jonx also raised, or per-opener bases may be better answers.
 
 **Limits**
 

@@ -41,8 +41,8 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 
 | Question | What we know | What would decide it |
 | --- | --- | --- |
-| Does the pthread rework make the m68k reload crash more frequent? | Without #2904: stopped in 3 of 8 reloads with the rework, 1 of 10 unchanged. With #2904: 0 of 4 each. The traps are in the loader daemon, as in ISSUE-0008 | 20 reloads of each library without #2904, same load. Similar: closed, attributed to ISSUE-0008. Rework clearly worse: m68k qualification waits for #2904 |
-| Is the pthread rework slower or contended on SMP? | Not measured: the host was never quiet | `keystress cost` and `race` on a quiet host, unchanged against rework |
+| Does the pthread rework make the m68k reload crash more frequent? | Without #2904: stopped in 3 of 8 reloads with the rework, 1 of 10 unchanged. With #2904: 0 of 4 each. The traps are in the loader daemon, as in ISSUE-0008 | 20 reloads of each library without #2904, same load. Similar: closed. Rework worse: m68k qualification suspended, and the **change in frequency stays an open question of its own**, whatever the origin of the traps |
+| Is the pthread rework slower or contended on SMP? | Measured in QEMU: creating a key costs 60 to 90 % more, reading and writing the same, no contention fault ([table](../docs/pthread-keys.md#cost-on-smp-2026-12-25)) | hardware with a weak memory order |
 | `RemTask()` once took 60 ms on AArch64 | Did not come back; 23 of 24 at 0 ms and one at 20 ms in both libraries | nothing planned |
 | Upstream's `pthreadtest` on m68k | Did not end in 3000 s, unchanged or patched | a faster target or a shorter test |
 | AArch64 guest trapped once in the system's boot | "Stack extends out of range" on CPU 1, before any test | nothing planned |

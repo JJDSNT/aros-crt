@@ -16,3 +16,7 @@ Written on 2026-12-25, before any reviewer was asked. A review of definitions: *
 4. Then a *proposal* for the confrontation. No judgement is started.
 
 **Limits.** The author writes the task, selects the material and answers the findings. One reviewer is of the author's model family, and its environment may show it the project's instructions.
+
+## Second reading
+
+Added on 2026-12-25, before it was asked for. [Task](second-reading/REVIEW-2.md), same two readers, limited to what changed. Codex runs in a session that keeps nothing, so it gets its own first report as material; the Claude agent is continued with its memory of the first reading. Each finding is answered as before; a substantive one goes to the owner and stops only the judgements that depend on it.

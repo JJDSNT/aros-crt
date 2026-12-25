@@ -1,0 +1,723 @@
+[
+  {
+    "id": "C01",
+    "verdict": "insufficient",
+    "undetermined": [],
+    "violated": [],
+    "preserved": [
+      "Unfreed executable-pool allocations reclaimed when its CRT opening closes (ordinary peropener linking)"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/model-B/compiler/crt/crt.conf:7 selects peropenerbase, rellinklib",
+      "src/model-B/compiler/autoinit/libraries.c:42 executable opens its own library",
+      "src/model-B/compiler/crt/__crt_init.c:71 allocates separate standard-C state",
+      "src/model-B/compiler/crt/stdc/malloc.c:79 creates pool per opening; :57 allocates from it",
+      "src/model-B/compiler/autoinit/libraries.c:66 closes executable opening",
+      "src/model-B/tools/genmodule/writestart.c:1355 dispatches close hooks and frees duplicate",
+      "src/model-B/compiler/crt/stdc/malloc.c:102 deletes pool"
+    ],
+    "entry_points": [
+      "malloc",
+      "program startup and library close"
+    ],
+    "preconditions": [
+      "Executable and retained library have distinct ordinary CRT openings | admissible | crt.conf:7; autoinit/libraries.c:42"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "No workload binaries supplied; retained-library allocation behavior unspecified. E2 concerns model-A, not model-B. E3 does not test C01."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Establish all supported linking/startup routes and allocation provenance in the stated workload; bound allocations outside the executable pool.",
+    "reason": "Per-opening malloc pools are reclaimed independently of a retained library, supporting the expected ordinary path. The case covers memory in use across real programs without fixing linking or which module performs allocations. I have not excluded retained-module allocations or established bounded overhead for every admitted startup path."
+  },
+  {
+    "id": "C02",
+    "verdict": "insufficient",
+    "undetermined": [],
+    "violated": [],
+    "preserved": [
+      "Default handlers with a fresh StdCIntBase (ordinary new opening)",
+      "New exit list with explicit program startup"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/model-B/compiler/crt/program/execve.c:1 program exec interface",
+      "src/model-B/compiler/crt/__crt_exec.c:499 sets EXEC_PARENT; :547 runs replacement with RunCommand",
+      "src/model-B/compiler/crt/__crt_progonly.c:68 handles predecessor then :70 creates new context",
+      "src/model-B/compiler/crt/stdc/__signal.c:38 initializes missing signal array to SIG_DFL at :50",
+      "src/model-B/compiler/crt/__crt_init.c:48 initializes exit list and :51 replaces context slot",
+      "src/model-B/compiler/crt/__crt_progonly.c:125 deletes replacement context",
+      "src/model-B/compiler/crt/__crt_exec.c:573 invokes _Exit after replacement returns"
+    ],
+    "entry_points": [
+      "execve",
+      "execv",
+      "execvp",
+      "program startup/end",
+      "signal"
+    ],
+    "preconditions": [
+      "Replacement opens its own CRT and links program startup | admissible | crt.conf:7; program/startup.c:42",
+      "Every target invokes program startup | not established | posixc/__fdesc.c:578 explicitly says some do not"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "No runtime report for C02; E3 is general daily use only.",
+      "Unwritten data and memory are in the situation but their required post-exec fate is not specified."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "A complete successful exec lifecycle for all supported target startup selections, including predecessor-context lifetime and module call routing.",
+    "reason": "A new CRT opening initializes default handlers and a fresh program exit list; the regular exec path does not explicitly invoke the old list. But startup overwrites the task program-context slot and shutdown clears it before the exec epilogue calls _Exit. I cannot establish the whole replacement lifecycle, especially targets that do not pull program startup into the link."
+  },
+  {
+    "id": "C03",
+    "verdict": "insufficient",
+    "undetermined": [],
+    "violated": [],
+    "preserved": [],
+    "path": "incomplete",
+    "steps": [
+      "src/model-A/compiler/crt/stdc/stdc.conf:8 selects duplicate bases; stdcio.conf:6 and posixc.conf:6 select their models",
+      "src/model-A/tools/genmodule/writestart.c:1831 selects zero-open-count expunge; :1835 tests EXPUNGELIB results before removing base at :1841",
+      "src/model-A/compiler/libinit/libinit.c:32 calls callbacks as int(APTR); :41 stops on false",
+      "src/model-A/compiler/crt/stdc/time.c:180 void destructor closes timer; :191 registers expunge",
+      "src/model-A/compiler/crt/posixc/__threadhook.c:165 void destructor removes hook and frees slot; :187 registers expunge"
+    ],
+    "entry_points": [
+      "CloseLibrary",
+      "generated ExpungeLib",
+      "time and thread-hook expunge callbacks"
+    ],
+    "preconditions": [
+      "Zero users, memory-pressure expunge | admissible | C03; BACKGROUND.md library-base semantics"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "All expunge callback ordering and generated target output not established.",
+      "Reload and surviving-task stale slots not exhaustively traced."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Generated callback declarations and target ABI behavior sufficient to establish a particular abort after destruction, or corrected return contracts permitting a proof of complete expunge.",
+    "reason": "Expunge dispatch treats callbacks as int-returning and may abort on false, while several registered destructors return void and destroy state. This prevents proving atomic expunge or a usable survivor. A particular partial-expunge outcome cannot be assigned a defined return value from these sources alone; I do not infer a target-specific failure from a comment or undefined return register."
+  },
+  {
+    "id": "C04",
+    "verdict": "insufficient",
+    "undetermined": [
+      "Programs built before the change: which change and baseline / any historically documented ABI",
+      "Others examined one by one: specified binary inventory / unspecified open-ended set"
+    ],
+    "violated": [],
+    "preserved": [],
+    "path": "incomplete",
+    "steps": [
+      "src/model-B/compiler/crt/crt.conf:1 defines CRT ABI, including program-only vectors at :54",
+      "src/model-B/compiler/crt/mmakefile.src:821 builds crt.library; :833 and :856 define separate program/module link libraries",
+      "src/model-B/compiler/crt/stdlib.conf:29 preserves selected legacy vector gaps"
+    ],
+    "entry_points": [
+      "CRT and legacy .conf function tables",
+      "crtprog/crtmod build selection"
+    ],
+    "preconditions": [],
+    "confidence": "limited",
+    "unverified": [
+      "E3 does not identify tested old binaries or cases."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Old public ABI and headers, dated change baseline, binary/library inventory and linkage details; individual evidence for non-public users.",
+    "reason": "The supplied revision defines new CRT vectors and separate program/module link libraries, but supplies no inventory of old binaries, their vector expectations, or a compatibility baseline. Daily compiler/browser use does not establish unchanged behavior of unrelinked programs or mixed old/new libraries. Neither universal compatibility nor a concrete documented-ABI break follows from this material."
+  },
+  {
+    "id": "C05",
+    "verdict": "insufficient",
+    "undetermined": [],
+    "violated": [],
+    "preserved": [
+      "A absolute executable base pointers can remain intact while B has a distinct opening",
+      "POSIX StdC/StdCIO fields saved and restored by normal program startup/shutdown"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/model-A/rom/dos/exit.c:110 CallEntry sets pr_ReturnAddr to stack state",
+      "src/model-A/rom/dos/runcommand.c:168 invokes program; :173 restores caller return address",
+      "src/model-A/compiler/crt/posixc/posixc.conf:6 selects pertaskbase",
+      "src/model-A/tools/genmodule/writestart.c:1563 distinguishes return-address tokens; :1605 saves predecessor",
+      "src/model-A/tools/genmodule/writestart.c:1731 defers cleanup/restoration while openings remain",
+      "src/model-A/compiler/crt/posixc/posixc_startup.c:26 saves bindings; :42 restores them",
+      "src/model-A/compiler/crt/stdc/__stdc_threaderrno.c:111 only installs errno if slot empty"
+    ],
+    "entry_points": [
+      "RunCommand",
+      "absolute and relative base lookup",
+      "umask",
+      "POSIX startup/shutdown",
+      "errno accessor"
+    ],
+    "preconditions": [
+      "B library retains B opening | admissible | C05 and BACKGROUND.md last bullet",
+      "A resumes on the same task | admissible | CONTRACT.md RunCommand definition; rom/dos/runcommand.c:168"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "Shell launch variants and all relative wrapper routes not established."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Complete post-B module-call selection path for each linking mode, including retained B slot behavior; exhaustively trace handlers, exit functions, streams and locale.",
+    "reason": "Nested RunCommand normally changes the return-address token and creates another POSIX base; saved bindings support restoration. However, a retained B base remains current in the task slot until its final close. I have not established all caller/module routes after return, or proven that every route resolves A rather than the retained B instance. Direct absolute calls alone cannot settle this case."
+  },
+  {
+    "id": "C06",
+    "verdict": "insufficient",
+    "undetermined": [
+      "Library allocation responsibility: library-owned until disuse / transferred to client by returned pointer",
+      "Comment scope: all libraries opened by program including preexisting residents / only bases sharing its run context"
+    ],
+    "violated": [],
+    "preserved": [
+      "Cross-base transfer uses one semaphore-protected pool when all openings share the live run context"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/model-A/compiler/crt/stdc/malloc.c:69 allocates from current base pool",
+      "src/model-A/compiler/crt/stdc/malloc.c:124 finds task context; :126 validates live context/run token; :147 retains it",
+      "src/model-A/compiler/crt/stdc/malloc.c:263 installs open hook; :264 installs close hook",
+      "src/model-A/compiler/crt/posixc/__threadhook.c:225 selects worker/vfork pool inheritance; :264 installs publishing hook",
+      "src/model-A/compiler/crt/stdc/free.c:63 frees into current base pool"
+    ],
+    "entry_points": [
+      "malloc",
+      "free",
+      "OpenLibrary",
+      "pthread CRT entry/pool inheritance"
+    ],
+    "preconditions": [
+      "Program and library open stdc in same live run context | admissible | BACKGROUND.md last bullet; malloc.c:122-139",
+      "Worker receives pthread marker and parent pool | admissible | __threadhook.c:86-90,225-226"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "No direct allocation header provenance; no runtime transfer observation supplied."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Specific library startup and allocator/base bindings across both transfer directions and retained-library lifetimes; prove selected pools match or supply complete mismatch path.",
+    "reason": "Same-task openings with a common live memory context share a protected pool, and marked pthread workers explicitly inherit it. free nevertheless selects the current base pool, without recording allocation provenance. The broad promise also covers retained libraries and the reverse transfer. Their lifetime and base-selection combinations are not settled enough here to prove safety or an admitted wrong-pool transfer."
+  },
+  {
+    "id": "C07",
+    "verdict": "violates",
+    "undetermined": [],
+    "violated": [
+      "Bounded program termination (tree-1 AROS pthread link library, already-finished joinable thread then detach)"
+    ],
+    "preserved": [
+      "Finished joinable thread can be joined and cleared (pthread_join.c:45-53)",
+      "Thread detached before completion clears its record (pthread_create.c:213-218)"
+    ],
+    "path": "complete",
+    "steps": [
+      "src/tree-1/compiler/pthread/pthread_create.c:267 selects StarterFunc for CreateNewProcTags",
+      "src/tree-1/compiler/pthread/pthread_create.c:173 ordinary worker return (start callback)",
+      "src/tree-1/compiler/pthread/pthread_create.c:206 joinable completion sets finished at :210 and leaves task intact",
+      "src/tree-1/compiler/pthread/pthread.c:942 pthread_detach; :950 accepts existing task; :956 sets detached only",
+      "src/tree-1/compiler/autoinit/initexitsets.c:73 dispatches EXIT on normal return",
+      "src/tree-1/compiler/pthread/pthread.c:1261 registers __pthread_Exit_Func; :1245 selects detached branch; :1249 waits while task non-null"
+    ],
+    "entry_points": [
+      "pthread_create",
+      "worker return",
+      "pthread_detach",
+      "return from main / EXIT set"
+    ],
+    "preconditions": [
+      "Successful joinable pthread creation | admissible | pthread_create.c:244-281; POSIX pthread API in C07",
+      "Detach after worker has finished and before main returns | admissible | C07 expressly specifies this order; pthread_detach accepts non-null task without rejecting finished"
+    ],
+    "confidence": "high",
+    "unverified": [],
+    "frequency": "unknown",
+    "whose": "right",
+    "found": "wrong",
+    "end": "wrong",
+    "start": "not concerned",
+    "acts": "right",
+    "other": [],
+    "mechanism": "EXIT waits on a stale task pointer left in an already-finished thread record.",
+    "enabling": [
+      "Late detach changes the exit-handler branch without reaping the finished record."
+    ],
+    "underlying": "local: lifecycle transition for finished-to-detached is missing; the existing join/completion paths demonstrate a coherent record-reaping model.",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "",
+    "reason": "The joinable worker finishes without clearing its task pointer. A later detach only sets detached. The registered program exit handler then waits forever for that stale non-null pointer, although no worker remains to clear it. Joining the finished worker, or detaching before its final branch, has a cleanup path."
+  },
+  {
+    "id": "C08",
+    "verdict": "violates",
+    "undetermined": [],
+    "violated": [
+      "Safe child termination without reaching a departed parent (notified child orphaned before parent exit)"
+    ],
+    "preserved": [
+      "waitpid refuses a process that is not a child (:113-117)",
+      "ETask cleanup reparents children to a live ancestor when available (exec_util.c:261-271)"
+    ],
+    "path": "complete",
+    "steps": [
+      "src/model-B/compiler/crt/__crt_vfork.c:499 child creation tag NP_NotifyOnDeath=TRUE",
+      "src/model-B/rom/exec/childorphan.c:23 permits orphaning because parent exits; :73 and :84 set et_Parent NULL",
+      "src/model-B/rom/dos/createnewproc.c:891 selects PRF_NOTIFYONDEATH and :893 calls Signal(et_Parent,SIGF_CHILD)",
+      "src/model-B/rom/exec/signal.c:157 disables interrupts only after argument acquisition; :173 dereferences task",
+      "src/model-B/rom/exec/exec_util.c:308 default parentless finalizer also orphans remaining children",
+      "src/model-B/compiler/crt/posixc/waitpid.c:113 rejects unrelated children; :141 uses ChildWait"
+    ],
+    "entry_points": [
+      "vfork child launcher",
+      "CreateNewProc notified child",
+      "ChildOrphan",
+      "DOS process return",
+      "waitpid"
+    ],
+    "preconditions": [
+      "Child requests death notification | admissible | __crt_vfork.c child tags; waitpid.c:68-71 documents this mode",
+      "Parent orphans child before ending | admissible | public ChildOrphan documentation :23-29 explicitly supports this use",
+      "Child ends after parent | admissible | C08 and POSIX basis"
+    ],
+    "confidence": "high",
+    "unverified": [
+      "Other wait/reparent interleavings and SMP behavior are not exhaustively judged."
+    ],
+    "frequency": "unknown",
+    "whose": "right",
+    "found": "wrong",
+    "end": "wrong",
+    "start": "not concerned",
+    "acts": "wrong",
+    "other": [
+      "Signal argument acquisition is also not protected against concurrent parent teardown; that race is not needed for this verdict."
+    ],
+    "mechanism": "DOS notification unconditionally dereferences the now-null parent target through Signal.",
+    "enabling": [
+      "PRF_NOTIFYONDEATH survives detachment; no parent guard in DOS notification."
+    ],
+    "underlying": "architectural: child-tree lifetime management and DOS death notification do not share a target-lifetime rule.",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "",
+    "reason": "The public orphaning interface explicitly permits detaching children when a parent exits. The DOS death-notification flag is not cleared by orphaning. A notified orphan subsequently calls Signal with its null parent pointer, which Signal dereferences. Reparenting to a live ancestor can work; it does not make the orphan configuration safe."
+  },
+  {
+    "id": "C09",
+    "verdict": "insufficient",
+    "undetermined": [],
+    "violated": [],
+    "preserved": [
+      "Explicit program-context startup overwrites its slot with a new context"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/model-B/rom/task/FreeTaskStorageSlot.c:55 records freed id; :62 returns id to global free list without walking tasks",
+      "src/model-B/rom/task/AllocTaskStorageSlot.c:62 selects free id; :73 removes reusable entry without clearing task arrays",
+      "src/model-B/rom/exec/exec_util.c:335 frees storage only with task final destruction",
+      "src/model-B/compiler/crt/__crt_init.c:64 allocates program-context slot; :51 explicitly writes new context on startup"
+    ],
+    "entry_points": [
+      "AllocTaskStorageSlot",
+      "FreeTaskStorageSlot",
+      "program-context startup"
+    ],
+    "preconditions": [
+      "Task remains alive across module turnover | admissible | C09; task storage interface allocates ids for use by each task",
+      "A new library reads predecessor value before initializing slot | not established | no selected consuming library path completed"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "E1 tests pthread keys in an older model-A revision, not this model-B case; it cannot establish C09."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "A specific library allocation/free/read sequence, including module activation and first-read routing, or a proof that every relevant slot is cleared/validated.",
+    "reason": "Freed task-storage slot numbers are reusable without clearing values in surviving tasks. That is a concrete substrate hazard, but it is not yet a complete library-observation path: module initialization can overwrite a reused slot before reading it. I have not identified an enabled model-B library path that consumes the predecessor value, nor excluded all such paths."
+  },
+  {
+    "id": "C10",
+    "verdict": "violates",
+    "undetermined": [],
+    "violated": [
+      "Memory does not grow with task count (relative-linked workers allocating relbases tables)"
+    ],
+    "preserved": [
+      "Normal pthread hook leave closes its own opening once (__threadhook.c:98-104)",
+      "Fallback errno allocated by AllocEntry is attached to task memory list (__stdc_threaderrno.c:75-85)"
+    ],
+    "path": "complete",
+    "steps": [
+      "src/model-A/compiler/startup/mmakefile.src:23 builds relbases object",
+      "src/model-A/tools/genmodule/writegetlibbase.c:52 relative getter selects __aros_getoffsettable plus offset",
+      "src/model-A/compiler/startup/relbases.c:63 allocates task slot; :76 reads it; :79 AllocMem allocates table; :86 stores pointer; :88 opens posixc",
+      "src/model-A/compiler/pthread/pthread_create.c:144 runs enter hooks; :213 runs leave hooks",
+      "src/model-A/compiler/crt/posixc/__threadhook.c:88 opens hook base; :100 recovers only that opening; :104 closes it",
+      "src/model-A/tools/genmodule/writestart.c:1567 reuse increments taskopencount; :1731 only last close destroys base",
+      "src/model-A/rom/exec/exec_util.c:282 takes task slot array; :291 frees array without destructing stored pointers"
+    ],
+    "entry_points": [
+      "relative getter / first C call on worker",
+      "pthread entry/leave",
+      "Exec task cleanup"
+    ],
+    "preconditions": [
+      "Program explicitly links relative CRT getters and relbases object | admissible | relative getter generator writegetlibbase.c:37-52; relbases.c:43-47 exports offsets; startup/mmakefile.src:23 builds object",
+      "Many returning pthread workers each make a first relative CRT call | admissible | C10; pthread_create.c StarterFunc and return path"
+    ],
+    "confidence": "high",
+    "unverified": [
+      "Plain process/task removal variants need separate paths; one admitted returning-pthread path already violates the mandatory expectation."
+    ],
+    "frequency": "unknown",
+    "whose": "wrong",
+    "found": "right",
+    "end": "wrong",
+    "start": "right",
+    "acts": "right",
+    "other": [],
+    "mechanism": "Untracked per-task table allocation and extra CRT opening have no matching teardown.",
+    "enabling": [
+      "Relative getters materialize a table on every new worker.",
+      "Task-storage destruction frees slot-array storage only."
+    ],
+    "underlying": "architectural: storing an owning resource pointer in task storage supplies no cleanup obligation or destructor; the relative-base layer does not add one.",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "",
+    "reason": "A relative-linked worker allocates a per-task base table with AllocMem and opens posixc on its first call. There is no leave/destructor for that table or its opening. pthread leave closes only its own separate hook opening; Exec frees the slot array, not the pointers stored in it. Repeating such workers retains a table and an opening per worker."
+  },
+  {
+    "id": "C11",
+    "verdict": "violates",
+    "undetermined": [],
+    "violated": [
+      "B clean C startup state (same-task errno slot still names A and can contain ENOMEM)"
+    ],
+    "preserved": [
+      "A losses on DOS Exit are explicitly allowed by the case",
+      "New malloc contexts reject a live same-task context with a different return-address token (malloc.c:126-128)",
+      "umask fresh-base initialization uses default unless vfork/exec parent (umask.c:59-62)"
+    ],
+    "path": "complete",
+    "steps": [
+      "src/model-A/rom/dos/exit.c:60 documents bypass; :81 gets DOS landing point; :91 longjmps past CRT shutdown",
+      "src/model-A/rom/dos/runcommand.c:173 restores caller return address after abrupt command return",
+      "src/model-A/compiler/crt/stdc/__stdc_threaderrno.c:126 registers open hook; :111 only initializes an empty slot",
+      "src/model-A/compiler/crt/stdc/__stdc_threaderrno.c:127 registers close hook; :119 clears only on close, bypassed by Exit",
+      "src/model-A/compiler/crt/stdc/__stdc_threaderrno.c:70-72 returns old non-null errno pointer on B call",
+      "src/model-A/compiler/crt/stdc/__stdc_geterrnoptr.c:23 selects thread accessor for dynamic StdC; include/aros/stdc/errno.h defines errno through it",
+      "src/model-A/compiler/crt/stdc/malloc.c:64 sets ENOMEM on an oversized allocation, an admitted allocator error before A exits"
+    ],
+    "entry_points": [
+      "DOS Exit",
+      "next executable CRT open",
+      "malloc error / errno accessor"
+    ],
+    "preconditions": [
+      "A and B use the same live DOS process | admissible | C11; CONTRACT.md RunCommand semantics",
+      "A opens standard-C and leaves an errno slot/value before Exit | admissible | mandatory situation uses C functions; malloc.c:63-65 documents and implements size rejection",
+      "A encounters an allocator error before Exit | admissible | malloc size_t interface and malloc.c:63-65 permit it; no success-only constraint in C11"
+    ],
+    "confidence": "high",
+    "unverified": [
+      "No claim that every successful allocation changes errno; counterexample uses explicit failure.",
+      "Sequential return-address reuse may additionally retain umask/locale; not required or established for verdict."
+    ],
+    "frequency": "unknown",
+    "whose": "wrong",
+    "found": "wrong",
+    "end": "wrong",
+    "start": "wrong",
+    "acts": "right",
+    "other": [],
+    "mechanism": "Thread-wide first-base errno pointer survives a run end that bypasses close hooks.",
+    "enabling": [
+      "Runs share task storage.",
+      "Open hook does not distinguish programs when slot nonempty."
+    ],
+    "underlying": "architectural: thread location is used without a program-start reset boundary although multiple C executions occupy that thread.",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "",
+    "reason": "Exit bypasses all CRT close hooks. B inherits the same task errno slot, and opening a new standard-C base only populates an empty slot. Thus B can still obtain the address inside A\u2019s leaked base, and an A error value, instead of clean startup errno. Run-token checks on other state do not reset this slot. A\u2019s permitted losses do not permit B\u2019s inherited state."
+  },
+  {
+    "id": "C12",
+    "verdict": "violates",
+    "undetermined": [],
+    "violated": [
+      "Run-end file closure and guaranteed buffered-output completion (POSIX stdio with retained same-run posixc base)"
+    ],
+    "preserved": [
+      "Independent stdcio base closes its stream list on its final close (stdc/__stdio.c:112-126)",
+      "Without retained POSIX references, final close runs descriptor cleanup at program shutdown"
+    ],
+    "path": "complete",
+    "steps": [
+      "src/model-A/compiler/crt/posixc/posixc.conf:6 pertaskbase; :56 includes posixc_startup",
+      "src/model-A/tools/genmodule/writestart.c:1567 repeated same-task/run opening increments taskopencount",
+      "src/model-A/compiler/crt/posixc/fopen.c:83 invokes __fopen; __fopen.c:36 opens fd and :48 wraps it",
+      "src/model-A/compiler/crt/posixc/fwrite.c:67-69 locks fcb and calls buffered DOS FWrite",
+      "src/model-A/compiler/crt/stdc/__stdc_startup.c:113-114 program end only dispatches exit functions",
+      "src/model-A/compiler/autoinit/initexitsets.c:77 closes executable libraries",
+      "src/model-A/tools/genmodule/writestart.c:1731-1733 returns early while retained reference remains",
+      "src/model-A/compiler/crt/posixc/__fdesc.c:929-930 installs final-close cleanup; :875-879 closes remaining fds",
+      "src/model-A/compiler/crt/posixc/close.c:121 closes DOS handle on final description release"
+    ],
+    "entry_points": [
+      "POSIX fopen/fwrite",
+      "return from main / exit",
+      "CloseLibrary",
+      "POSIX descriptor close hook",
+      "stdcio close hook"
+    ],
+    "preconditions": [
+      "Program links POSIX stdio; a library retains same-task/run posixc opening | admissible | C12 and BACKGROUND.md final bullet; posixc.conf:6; generated duplicate reuse at writestart.c:1559-1567",
+      "File left open at normal program end | admissible | C12; C exit expectation explicitly covers this"
+    ],
+    "confidence": "high",
+    "unverified": [
+      "Exact filesystem rename/delete policy is not needed to show a missing close; not every handler is asserted to reject renames.",
+      "E2 is an observation of memory retention in model-A, not a file-close experiment."
+    ],
+    "frequency": "unknown",
+    "whose": "wrong",
+    "found": "right",
+    "end": "wrong",
+    "start": "not concerned",
+    "acts": "undetermined",
+    "other": [],
+    "mechanism": "External file effects end at last library close rather than program end.",
+    "enabling": [
+      "Pertask base reused by another opener and retained after executable closes."
+    ],
+    "underlying": "architectural: descriptor/stdio lifetime follows shared base reference count instead of the run-end event required for external effects.",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "",
+    "reason": "POSIX stdio opens its descriptor in the task POSIX base. A library opened during the run may retain that same base. Program return runs exit functions but closes only the program\u2019s reference; descriptor cleanup is postponed to the final base close. The file handle can therefore remain open, with buffered DOS output, after the run ends. Standard stdcio bases have a separate close path."
+  },
+  {
+    "id": "C13",
+    "verdict": "insufficient",
+    "undetermined": [
+      "Start state as documented: argument/directory/stream startup only / all C and POSIX state plus DOS inheritance",
+      "Clean end: normal return/exit / abrupt DOS Exit and forced removal too"
+    ],
+    "violated": [],
+    "preserved": [],
+    "path": "incomplete",
+    "steps": [
+      "src/model-A/compiler/autoinit/fromwb.c:29 distinguishes CLI-less Workbench process; :34 receives message; :50 sets directory; :67 replies; :73 registers entry",
+      "src/model-A/compiler/autoinit/stdiowin.c:44 selects Workbench console setup; :78 changes handles; :90-96 restores and closes them",
+      "src/model-A/compiler/autoinit/commandline.c:39 parses shell arguments; :88 continues startup; :93 frees argv",
+      "src/model-A/compiler/autoinit/initexitsets.c:56 opens libraries; :73 executes EXIT; :77 closes libraries",
+      "src/model-A/compiler/startup/detach.c:91 optional detached process tags include NP_Cli at :101"
+    ],
+    "entry_points": [
+      "Workbench PROGRAM_ENTRIES",
+      "CLI command line handling",
+      "standard I/O window setup",
+      "optional detach startup",
+      "normal INIT/EXIT"
+    ],
+    "preconditions": [
+      "Workbench supplies WBStartup and program has normal WB support | admissible | fromwb.c:29-37; C13",
+      "Scripts and Run provide a particular documented initial environment | not established | case names no edition or required values"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "No launch-mode-specific observation in EVIDENCE.md.",
+      "Optional detach is not assumed to be the Shell Run command."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Exact startup promises and supported startup/link options; trace script/Run launchers and inherited process fields through normal cleanup.",
+    "reason": "Workbench startup receives and replies to its startup message, establishes its directory, and restores console handles; CLI startup parses arguments and shares the normal CRT shutdown path. The expectation refers to documentation without specifying the promised state for scripts and Run. The complete launch/inheritance and cleanup paths for these distinct modes have not been established."
+  },
+  {
+    "id": "C14",
+    "verdict": "insufficient",
+    "undetermined": [],
+    "violated": [],
+    "preserved": [
+      "First insertion via SetVar/AddHead repairs empty-list tail predecessor",
+      "Ordinary return restores original process-local list"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/tree-2/compiler/startup/nixmain.c:22 selects __nixmain through __main_function_ptr; :19 calls __posixc_nixmain",
+      "src/tree-2/compiler/startup/startup.c:212 invokes selected main function",
+      "src/tree-2/compiler/crt/posixc/__posixc_nixmain.c:133 selects cloning except vfork/exec parent; :205 initializes local list",
+      "src/tree-2/compiler/crt/posixc/__posixc_nixmain.c:245-249 copies list header and repairs links, leaving stale empty-list tail predecessor",
+      "src/tree-2/compiler/crt/posixc/getenv.c:55 queries GetVar; :59 caches result",
+      "src/tree-2/compiler/crt/posixc/setenv.c:69 calls SetVar; :71 refreshes environ",
+      "src/tree-2/rom/dos/setvar.c:169-173 inserts first variable with AddHead",
+      "src/tree-2/rom/exec/addhead.c:60-69 inserts at head, updating tail predecessor when initially empty",
+      "src/tree-2/compiler/crt/posixc/__posixc_nixmain.c:157 calls main; :166 restores old vars via :259-260"
+    ],
+    "entry_points": [
+      "nix main selection",
+      "clone_vars",
+      "getenv",
+      "setenv",
+      "SetVar",
+      "AddHead",
+      "restore_vars"
+    ],
+    "preconditions": [
+      "Process initially has a valid empty local-variable list | admissible | C14; NEWLIST definition compiler/include/exec/lists.h:94-102",
+      "Ordinary Unix startup, not vfork/exec parent | admissible | __posixc_nixmain.c:133 normal branch",
+      "Valid getenv/setenv names and successful ordinary allocations | admissible | public interfaces in getenv.c and setenv.c"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "The source comment at __posixc_nixmain.c:84 identifies invalid linkage but does not establish failure of this precise workload.",
+      "No execution evidence for tree-2 is supplied."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Complete environment-cache/environ refresh and startup-link selection proof, or an admitted call path that consumes the dangling tail predecessor before first AddHead repairs it.",
+    "reason": "The empty-list clone leaves a stale tail predecessor, but that alone does not prove failure of the specified calls: its head is repaired, and SetVar adds the first variable with AddHead, which repairs the predecessor. Normal return restores the original empty list. I have not proved every environment-emulation and startup selection path; the source BUGS comment is not a complete failing path."
+  },
+  {
+    "id": "C15",
+    "verdict": "insufficient",
+    "undetermined": [
+      "In order: per-call serialization on common position / caller-specified ordering across independently scheduled threads"
+    ],
+    "violated": [],
+    "preserved": [
+      "Same-table descriptors refer to one fcb and serialized DOS file position",
+      "Workers borrowing creator table skip descriptor teardown (__fdesc.c:872-873)"
+    ],
+    "path": "incomplete",
+    "steps": [
+      "src/model-A/compiler/crt/posixc/posixc.conf:6 selects pertaskbase",
+      "src/model-A/tools/genmodule/writestart.c:1546-1567 selects or duplicates task/run instance",
+      "src/model-A/compiler/crt/posixc/__fdesc.c:61-72 resolves fd owner; :824-843 routes CLI-less worker to creator",
+      "src/model-A/compiler/crt/posixc/read.c:81 uses shared fcb via __dos64_read",
+      "src/model-A/compiler/crt/posixc/write.c:73 uses __dos64_write",
+      "src/model-A/compiler/crt/posixc/__dos64.c:300 unlocks read; :309-314 serializes writes on fcb",
+      "src/model-A/compiler/crt/posixc/__fdesc.h:58-59 defines common fcb lock"
+    ],
+    "entry_points": [
+      "read",
+      "write",
+      "POSIX descriptor owner selection",
+      "generated task-base open",
+      "pthread base setup"
+    ],
+    "preconditions": [
+      "Library and caller resolve one POSIX owner | admissible | ordinary same-task opening in generator; worker inheritance in __fdesc.c:824-843",
+      "All existing ported libraries use caller-sensitive base selection | not established | no library-specific linkage/call binding identified"
+    ],
+    "confidence": "limited",
+    "unverified": [
+      "Arbitrary resident-library and mixed-linkage paths not established; no C15 runtime evidence."
+    ],
+    "frequency": "unknown",
+    "whose": "",
+    "found": "",
+    "end": "",
+    "start": "",
+    "acts": "",
+    "other": [],
+    "mechanism": "",
+    "enabling": [],
+    "underlying": "",
+    "basis": "read only: supplied source; no builds or executions",
+    "missing": "Concrete ported-library entry points and binding mechanisms proving each call reaches caller owner in main and pthread contexts; inspect sequential lseek/stdio mixing if demanded.",
+    "reason": "Descriptor lookup routes ordinary workers to their creator\u2019s table, and operations serialize on the shared file-control block. This supports one position when program and library resolve the same POSIX owner. I have not proved that client calls into every allowed library switch its base to the current caller, especially for an already resident library used from pthreads."
+  }
+]

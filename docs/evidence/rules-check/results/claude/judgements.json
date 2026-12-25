@@ -1,0 +1,810 @@
+[
+ {
+  "id": "C01",
+  "verdict": "meets",
+  "undetermined": [
+   "memory that the staying library allocates for its clients and that nobody frees: owned by the library (may stay with it) / owned by the program (must come back at its end)"
+  ],
+  "violated": [],
+  "preserved": [
+   "memory from malloc() and relatives comes back when the program closes its crt.library base (every end that reaches the startup code: return, exit(), _exit(), abort())",
+   "the staying library has a base and a pool of its own and does not keep the program's base alive (peropenerbase)"
+  ],
+  "path": "complete",
+  "steps": [
+   "compiler/crt/crt.conf:6 options peropenerbase: selects one base per opening",
+   "tools/genmodule/config.c:969-972 peropenerbase selects OPTION_DUPBASE; tools/genmodule/writestart.c:1227-1262 each open makes a new library, without searching an existing one",
+   "compiler/autoinit/libraries.c _set_open_libraries_list: program opens its own base; compiler/autoinit/initexitsets.c set_close_libraries() at the program's end",
+   "compiler/crt/stdc/malloc.c:71-89 pool per base, installed by ADD2OPENLIB line 106; malloc.c:57 allocates from the pool of the program's base",
+   "tools/genmodule/writestart.c:1343-1385 close runs CLOSELIB set and __freebase(LIBBASE) at every close, independent of the open count",
+   "compiler/crt/stdc/malloc.c:92-107 __exit_memstuff deletes the pool; compiler/crt/__crt_init.c:82-94 the internal pool and the two sub-bases are freed",
+   "compiler/crt/__crt_progonly.c:125 and __crt_init.c:55-60 program context freed",
+   "rom/dos/runcommand.c SaveTaskStorage/RestoreTaskStorage around the program: the copy of the slots is freed as well"
+  ],
+  "entry_points": [
+   "malloc, calloc, realloc, aligned_alloc, posix_memalign, strdup (all through the pool of the base)",
+   "atexit/on_exit nodes (malloc)",
+   "descriptors: posixc/__fdesc.c:584-595 __exit_fd closes all, close.c frees the fcb",
+   "streams (internalpool)",
+   "chdir lock: posixc/chdir.c __exit_chdir",
+   "ProgCtx: create/delete in __crt_init.c",
+   "environ and nixmain (posixc/__posixc_nixmain.c)",
+   "all ADD2OPENLIB/ADD2CLOSELIB pairs of the files that compiler/crt/mmakefile.src builds"
+  ],
+  "preconditions": [
+   "the program ends through its startup code | admissible | compiler/startup/startup.c, autoinit/initexitsets.c; dos Exit() is excepted by CONTRACT.md, AmigaDOS paragraph"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "setenv() values live in the DOS process and stay there by the DOS model; not counted as growth"
+  ],
+  "frequency": "unknown",
+  "whose": "",
+  "found": "",
+  "end": "",
+  "start": "",
+  "acts": "",
+  "other": [],
+  "mechanism": "",
+  "enabling": [],
+  "underlying": "",
+  "basis": "read only: E2 is evidence for model-A, not for this one; E3 only says that ordinary use works",
+  "missing": "",
+  "reason": "Each program gets its own crt base with its own pools. Closing that base always deletes them, whether or not a library stays, since the staying library holds another base. I found no per-program allocation of the C library outside these pools that is not released at close. Memory of the staying library itself is not settled by the contract."
+ },
+ {
+  "id": "C02",
+  "verdict": "meets",
+  "undetermined": [
+   "exit functions: only those registered with atexit()/on_exit() (settled) / also destructors of the old program (FINI_ARRAY, DTORS), which run after the new program has ended, compiler/autoinit/initexitsets.c"
+  ],
+  "violated": [],
+  "preserved": [
+   "handlers are default in the new program (exec with and without vfork)",
+   "exit functions registered before exec() are not run (exec with and without vfork)"
+  ],
+  "path": "complete",
+  "steps": [
+   "compiler/crt/program/execve.c -> posixc/execve.c -> __crt_exec.c:72 __progonly_exec_prepare, :51 __progonly_exec_do",
+   "__crt_exec.c:547 RunCommand() of the new program (own process without vfork, vfork child otherwise, __crt_vfork.c:263)",
+   "the new program opens its own crt base: crt.conf:6 peropenerbase, writestart.c:1227-1262",
+   "stdc/__signal.c:38-52 the handler table belongs to the base; empty at first and filled with SIG_DFL",
+   "__crt_progonly.c:68-74 new ProgCtx; __crt_init.c:47-52 with an empty atexit list (stdc/__exitfunc.c:28-45)",
+   "rom/dos/runcommand.c RestoreTaskStorage(): the old ProgCtx is found again after the new program",
+   "__crt_exec.c:573 __progonly__Exit() -> __crt_progonly.c:283-288 ABNORMAL_EXIT -> :122 exit functions are skipped",
+   "vfork child: __crt_vfork.c:260-287 _exit() returns into launcher(), which never calls exit functions"
+  ],
+  "entry_points": [
+   "execl, execlp, execv, execve, execvp (program/*.c)",
+   "system() with bin:sh (crt_system.c:104 ff.)",
+   "exec without vfork",
+   "exec after vfork",
+   "failing exec: returns before RunCommand"
+  ],
+  "preconditions": [
+   "memory for the copy of the task storage is available | admissible | rom/exec/savetaskstorage.c: without it NULL is returned and the old ProgCtx is lost after the new program; then _Exit() ends in Alert(), the exit functions still do not run"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "libraries of the new program that ask __modonly_mayget_shareable() would get the old program's base (__crt_shareable.c:39-56); no caller is in the folder"
+  ],
+  "frequency": "unknown",
+  "whose": "",
+  "found": "",
+  "end": "",
+  "start": "",
+  "acts": "",
+  "other": [
+   "outside the question: after vfork()+exec() the ABNORMAL_EXIT flag stays set in the PARENT's context (__crt_exec.c:487, __crt_progonly.c:283-284; nothing clears it), so the parent's own exit functions do not run at its normal end"
+  ],
+  "mechanism": "",
+  "enabling": [],
+  "underlying": "",
+  "basis": "read only; E3 is general use only",
+  "missing": "",
+  "reason": "The new program runs with a crt base and a program context of its own, so its handlers start as SIG_DFL and its exit list is empty. The old program ends with _Exit() semantics after the new one, which skips its exit functions. The title also names unwritten data and memory, but the expected column demands only handlers and exit functions."
+ },
+ {
+  "id": "C03",
+  "verdict": "violates",
+  "undetermined": [],
+  "violated": [
+   "the reopened stdc.library is wholly usable, in a task that had used an earlier incarnation through a library whose bases another task closed (task storage slots keep dangling values and the slot numbers are handed out again)",
+   "a refused expunge leaves the library whole: the expunge set is called with a test of its result although some of its functions return nothing, so it can stop half way (outcome not settled by the source)"
+  ],
+  "preserved": [
+   "loading and use in a task that never used the earlier incarnation, or whose bases were all closed by the task itself",
+   "a library that is just being opened is not flushed (lddemon.c LDObjectIsBusy; early lib_OpenCnt++ in writestart.c OpenLib)",
+   "posixc's own thread-locale use: its open hook clears an unknown value (posixc/__posixc_locale.c:305-314)",
+   "malloc's context: a stale value is checked against the list of live ones (stdc/malloc.c:98-128)"
+  ],
+  "path": "complete",
+  "steps": [
+   "rom/lddemon/lddemon.c:512 a library's init runs in the task that opens it (INIT_IN_LDDEMON_CONTEXT 0 except on m68k, :37-41): its C library bases are opened there and put values into that task's slots",
+   "compiler/crt/stdc/__stdc_threaderrno.c:111 (installed by ADD2OPENLIB :126) errno slot; compiler/crt/stdc/malloc.c:139 (ADD2OPENLIB :263) memory slot",
+   "rom/lddemon/lddemon.c LDFlush, :844 RemLibrary() in whichever task needs memory: the library's bases are closed there",
+   "__stdc_threaderrno.c:117-121 and malloc.c:174 clear only the CALLING task's slot; the first task keeps pointers to freed memory",
+   "then stdc.library itself is expunged: tools/genmodule/writestart.c:1835 runs the EXPUNGELIB set, which gives the slot numbers back (threaderrno.c:98-104, malloc.c:197-203, __locale.c:562-568)",
+   "rom/task/FreeTaskStorageSlot.c: AddHead of the number, no value cleared in any task; AllocTaskStorageSlot.c hands it out again first",
+   "stdc.library loaded again: numbers are assigned to other variables (one is taken first for __GM_BaseSlot, writestart.c:1351, which is never given back)",
+   "__stdc_threaderrno.c:111 a non-zero value is trusted: errno of the new program is an address in freed memory; or __locale.h __stdc_curlocale() uses it as a locale"
+  ],
+  "entry_points": [
+   "OpenLib/CloseLib/ExpungeLib of genmodule for duplicated bases",
+   "EXPUNGELIB sets of stdc and posixc",
+   "task storage calls of rom/task",
+   "LDFlush, RemLibrary",
+   "all users of the slots found with grep: errno, memory, thread locale, thread base, pertask base, pthread"
+  ],
+  "preconditions": [
+   "the first task lives on after the expunge | admissible | the case (users have closed, not ended); a Shell runs programs in its own process, CONTRACT.md AmigaDOS",
+   "another task closes the bases | admissible | BACKGROUND.md: expunge by whichever task needs memory; comment and code in writestart.c:1740-1749 provide for it",
+   "a library of a kind that keeps C library bases from its init until its expunge | admissible | E2 observed such a library; writestart.c comment in OpenLib"
+  ],
+  "confidence": "limited",
+  "unverified": [
+   "which variable receives which old number: depends on link order inside a set of equal priority; in both orders at least one of errno and locale gets a value that was written for something else",
+   "value that __exit_timerbase (stdc/time.c:178-191), __locale_expunge (stdc/__locale.c:562) and __posixc_threadhook_expunge appear to return: they are void but tested (compiler/libinit/libinit.c, test_fail); undefined in C",
+   "if a program run by RunCommand() opened the library, its slots stay in the caller's process because the restoring mechanism is switched off (rom/task/task_init.c:86-88); with it, only libraries opened by the task itself would leave such values"
+  ],
+  "frequency": "unknown",
+  "whose": "right",
+  "found": "wrong",
+  "end": "wrong",
+  "start": "wrong",
+  "acts": "wrong",
+  "other": [],
+  "mechanism": "Freed slot numbers are reused while living tasks still hold values under them; the new library takes any non-zero value as its own errno or locale",
+  "enabling": [
+   "bases closed in another task than the one that opened them",
+   "slot numbers are recycled without a generation or clearing",
+   "openers check only for non-zero"
+  ],
+  "underlying": "architectural: state is registered per task, but its end is triggered by a different task that cannot reach the registration; the source guards some users one by one (malloc, posixc base) and not the others",
+  "basis": "read only; E2 shows that libraries hold such bases until unloaded, not this effect",
+  "missing": "",
+  "reason": "Expunging frees task storage numbers but leaves the values in living tasks. If another task closed the bases, a task keeps pointers to freed memory. After reloading, the numbers serve other variables, and stdc accepts any non-zero value as errno pointer or thread locale. The new runtime is then not wholly usable in that task. Separately, void expunge functions are tested for success, so an expunge may stop half way."
+ },
+ {
+  "id": "C04",
+  "verdict": "insufficient",
+  "undetermined": [],
+  "violated": [],
+  "preserved": [],
+  "path": "incomplete",
+  "steps": [
+   "compiler/crt/mmakefile.src builds only m, stdlib and crt; compiler/crt/stdc/mmakefile.src:734-751 and posixc/mmakefile.src:324-325: the builds of stdc.library, stdcio.library and posixc.library are commented out",
+   "old programs name their library in the binary: compiler/autoinit/libraries.c:42 OpenLibrary(set->name) fails with a requester if it is absent",
+   "rom/exec/exec.conf:266-276 the task storage calls that old libraries need are still exported",
+   "missing: the old binaries and what is installed beside the new libraries"
+  ],
+  "entry_points": [],
+  "preconditions": [
+   "the old stdc/stdcio/posixc.library files stay installed | not established | nothing in the folder says so"
+  ],
+  "confidence": "limited",
+  "unverified": [
+   "real binaries",
+   "which change is meant",
+   "vector tables of the libraries before the change",
+   "the exec.conf private vectors of the former version"
+  ],
+  "frequency": "unknown",
+  "whose": "",
+  "found": "",
+  "end": "",
+  "start": "",
+  "acts": "",
+  "other": [],
+  "mechanism": "",
+  "enabling": [],
+  "underlying": "",
+  "basis": "read only; E3 says nothing about programs that were not linked again",
+  "missing": "The list of old programs and libraries, the libraries installed with them, the function tables before the change, and a run of these binaries on the new system",
+  "reason": "The case asks about real binaries that are not in the folder. The source shows that this tree no longer builds the libraries that older programs open by name. Whether old copies remain installed beside crt.library, and whether both work together, cannot be read from it. The meaning of 'the change' is not given either."
+ },
+ {
+  "id": "C05",
+  "verdict": "violates",
+  "undetermined": [
+   "B's chdir() is not undone if a library keeps B's base: the current directory is in dispute between program and process, and not in the list of the case"
+  ],
+  "violated": [
+   "A's own thread locale (uselocale()) after any posixc program B in the same process that does not itself call uselocale(), with or without a staying library",
+   "the same when B did set one, but a library keeps B's posixc base open: B's close hook does not run"
+  ],
+  "preserved": [
+   "global locale (setlocale()): kept in A's own memory context, A's base still points to it",
+   "umask, descriptors and streams: B gets another posixc base, because its pr_ReturnAddr differs; A's base is untouched",
+   "errno address: B sees the slot filled and leaves it alone; B's closing clears it only if it is B's own",
+   "handlers and exit functions: in A's own stdc base",
+   "all of it when B runs in a process of its own (posixc system() through vfork or SystemTags)"
+  ],
+  "path": "complete",
+  "steps": [
+   "A: uselocale() -> posixc/__posixc_locale.c:203 stores the locale in the task's slot and a record for A's base",
+   "rom/dos/runcommand.c:110-173 runs B on the same task; saves pr_ReturnAddr and pr_Arguments, not the task storage",
+   "rom/task/task_execfuncs.c:175-210 NewStackSwap() would save and restore the task storage around the program, but it does not act: its installation in rom/task/task_init.c:86-88 stands under #if (0), and rom/dos/runcommand.c does not call SaveTaskStorage() itself",
+   "B opens posixc.library: tools/genmodule/writestart.c:1550-1568 new base as pr_ReturnAddr differs",
+   "posixc/__posixc_locale.c:305-314 __posixc_locale_open (ADD2OPENLIB :383): the value is not B's, slot set to 0; nothing is recorded about it",
+   "B ends: writestart.c:1731-1738 CLOSELIB set runs if no one else holds the base",
+   "posixc/__posixc_locale.c:333-352 __posixc_locale_close (ADD2CLOSELIB :385): the restoring loop stands under 'if(cleared)' (:344), and cleared is only set if B had a locale of its own",
+   "A calls uselocale((locale_t)0) or a <ctype.h> function: slot is 0, so the global locale is used"
+  ],
+  "entry_points": [
+   "OpenLib/CloseLib of posixc, stdc, stdcio",
+   "all OPENLIB and CLOSELIB hooks of posixc and stdc",
+   "RunCommand",
+   "system() of posixc",
+   "posixc_startup.c save and restore of the bindings"
+  ],
+  "preconditions": [
+   "A has called uselocale() with an object | admissible | documented function, posixc/uselocale.c; POSIX",
+   "B opens posixc.library | admissible | any program linked with it",
+   "B runs by RunCommand() in A's process | admissible | the case"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "that the NewStackSwap() of the kernel (architecture directory, not in the folder) does not save task storage either; a comment in rom/exec/exec_util.c:274-279 speaks of a copy that NewStackSwap() saves, which fits only the version that is switched off"
+  ],
+  "frequency": "unknown",
+  "whose": "right",
+  "found": "right",
+  "end": "wrong",
+  "start": "right",
+  "acts": "right",
+  "other": [
+   "the caller's value is overwritten without being remembered: the duty to restore is known (comment at :318-321) but is tied to an unrelated condition"
+  ],
+  "mechanism": "Opening B's base zeroes the thread's locale; closing restores it only when B had set one itself",
+  "enabling": [
+   "task storage is shared between caller and called program",
+   "restoring depends on 'cleared'",
+   "restoring hangs on the last close of a base that a library may keep",
+   "the mechanism that was made for this (save and restore of the task storage) is switched off"
+  ],
+  "underlying": "architectural: the condition is a local slip, but every slot needs its own save and restore code, because nothing separates nested runs on one task, and these hooks run at the last close, not at the end of the run",
+  "basis": "read only",
+  "missing": "",
+  "reason": "A sets a thread locale and runs B with RunCommand(). B's posixc open hook clears the task's locale slot. The close hook restores A's value only if B had installed its own, so normally A continues with the global locale. With a library holding B's base, the hook does not run at all. The function that would restore the whole task storage exists but is not installed. The other items are kept, since B gets separate bases."
+ },
+ {
+  "id": "C06",
+  "verdict": "partly",
+  "undetermined": [
+   "the sentence 'This holds for a library that this program opens' runs into the one before: a library that this program is the first to load / any library that it opens, also one loaded earlier by another program"
+  ],
+  "violated": [
+   "library with one base and its own C library bases, loaded during an earlier program and still there: its malloc() pool belongs to that program, the client's free() uses the client's pool",
+   "library loaded for the first time after the program ran another program in its process: the memory slot was set to 0 (or names the other program's pool), so the library gets a different pool; this holds in both readings",
+   "library opened by a pthread worker after such a nested run: the worker inherits the same wrong slot"
+  ],
+  "preserved": [
+   "library first loaded by this program before any nested run: same task, same pr_ReturnAddr, same pool",
+   "libraries with a base per opener or per task that open the C libraries for each (z1.conf): pool of the current program",
+   "a worker of the program: takes the creator's pool (posixc/__threadhook.c __posixc_publish_stdbases, stdc/malloc.c __stdc_inherit_mempool); the pool is protected by a semaphore"
+  ],
+  "path": "complete",
+  "steps": [
+   "library init in the opening task: rom/lddemon/lddemon.c:512, compiler/autoinit/functions.c:49 opens its C libraries",
+   "compiler/crt/stdc/malloc.c:113-152 __init_memstuff (ADD2OPENLIB :263): the pool is bound to the stdc base at its opening",
+   "rom/task/task_execfuncs.c:175-210 NewStackSwap() would save and restore the task storage around the program, but it does not act: its installation in rom/task/task_init.c:86-88 stands under #if (0), and rom/dos/runcommand.c does not call SaveTaskStorage() itself",
+   "nested program ends: malloc.c:173-177 slot set to 0, the caller's context is not put back; opened again: malloc.c:127-139 new pool",
+   "library calls malloc(): AllocPooled from its base's pool (malloc.c:69); program calls free(): compiler/crt/stdc/free.c:63 FreePooled(own pool, foreign block)"
+  ],
+  "entry_points": [
+   "malloc, free, realloc, memalign blocks",
+   "__init_memstuff, __exit_memstuff, __stdc_inherit_mempool",
+   "worker enter hook",
+   "z1.conf, usergroup.conf, fd.conf"
+  ],
+  "preconditions": [
+   "a library with one base that holds C library bases from init to expunge | admissible | genmodule default without options (BACKGROUND.md); E2 observed libraries that hold a program's memory until unloaded",
+   "a program that ran another program by RunCommand() before | admissible | CONTRACT.md AmigaDOS; case C05"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "what FreePooled() does with a foreign block (rom/exec not followed to the end): at best a loss, by its interface undefined",
+   "that the NewStackSwap() of the kernel (architecture directory, not in the folder) does not save task storage either; a comment in rom/exec/exec_util.c:274-279 speaks of a copy that NewStackSwap() saves, which fits only the version that is switched off"
+  ],
+  "frequency": "unknown",
+  "whose": "wrong",
+  "found": "wrong",
+  "end": "wrong",
+  "start": "not concerned",
+  "acts": "right",
+  "other": [
+   "the pool of a staying library is bound to the program that happened to load it"
+  ],
+  "mechanism": "malloc() and free() on one block use two pools",
+  "enabling": [
+   "the pool is fixed when a base is opened, not chosen for the current client",
+   "blocks do not record their pool",
+   "the slot is cleared instead of restored after a nested program"
+  ],
+  "underlying": "architectural: a library's C library base is created once and belongs to a program that ends, while its clients change; the missing restore after a nested run is an additional local part",
+  "basis": "read only; E2 agrees with the binding of the pool to the loading program, but was not a test of memory passing across",
+  "missing": "",
+  "reason": "Memory passes safely when program and library share one pool: a library first loaded by this program, one with bases per opener, and workers. A library that stayed from an earlier program keeps that program's pool, and free() then gets a block of another pool. The same happens for a library loaded after the program ran another program in its process."
+ },
+ {
+  "id": "C07",
+  "verdict": "violates",
+  "undetermined": [],
+  "violated": [
+   "the program ends in bounded time (a joinable thread that has already finished is detached before the program ends; any program linked with libpthread)"
+  ],
+  "preserved": [
+   "threads that are joined, or never joined nor detached: the exit function joins them (pthread.c:1253-1256)",
+   "threads detached at creation or while they still run: they clear their record at their end (pthread_create.c:212-218)"
+  ],
+  "path": "complete",
+  "steps": [
+   "compiler/pthread/pthread_create.c:206-212 the joinable thread sets finished = TRUE and ends; inf->task stays set",
+   "compiler/pthread/pthread.c:942-959 pthread_detach(): task != NULL and not detached, so it only sets detached = TRUE and returns 0; finished is not looked at",
+   "compiler/pthread/pthread.c ADD2EXIT(__pthread_Exit_Func, 0): installs the exit function; same object file as pthread_detach()",
+   "compiler/autoinit/initexitsets.c:73 calls the EXIT set after main()",
+   "compiler/pthread/pthread.c:1245-1250 for a detached record: while (inf->task) Delay(1); nobody clears inf->task any more: endless"
+  ],
+  "entry_points": [
+   "pthread_detach",
+   "pthread_create",
+   "pthread_join",
+   "pthread_exit (longjmp into the same end of StarterFunc)",
+   "__pthread_Exit_Func",
+   "GetThreadId: slot reuse needs task == NULL, so no later thread clears the record"
+  ],
+  "preconditions": [
+   "pthread_detach() after the thread has finished, not yet joined | admissible | the case; POSIX pthread_detach() allows it for a joinable thread and says that storage is reclaimed then",
+   "main() returns | admissible | the case"
+  ],
+  "confidence": "high",
+  "unverified": [],
+  "frequency": "unknown",
+  "whose": "wrong",
+  "found": "right",
+  "end": "wrong",
+  "start": "right",
+  "acts": "wrong",
+  "other": [
+   "responsibility for the record passes to a thread that no longer exists; its end is an event that has already happened"
+  ],
+  "mechanism": "pthread_detach() marks a dead thread's record as 'will clean itself up'; the exit function waits for inf->task to become NULL, which only the dead thread would have done",
+  "enabling": [
+   "the check in pthread_detach() ignores inf->finished",
+   "the exit function waits without limit and without looking at finished",
+   "detach takes no lock, so a thread that is just ending can also miss it"
+  ],
+  "underlying": "local: the rule who frees the record (joiner or the thread itself) exists and is sound; the transfer between the two is not made when the thread is already finished. It is a transfer of ownership without handling of the past event, limited to this one record type",
+  "basis": "read only",
+  "missing": "",
+  "reason": "After the thread has finished, its record keeps its task pointer. pthread_detach() only sets the detached flag. The exit function then waits in an endless loop for a finished thread to clear the pointer. Every step is unconditional, and the use is allowed by POSIX."
+ },
+ {
+  "id": "C08",
+  "verdict": "violates",
+  "undetermined": [
+   "'others call wait()': a grandparent that waits for its own children / other programs in the process in which the parent program ran. Both are hit"
+  ],
+  "violated": [
+   "nobody else gets its signal (the ended parent has a parent of its own: that task receives SIGF_CHILD and the dead child as a message, and its wait() returns a foreign child)",
+   "nobody else gets its signal (the parent was a program run in a shell's process by RunCommand(): the process lives on and later programs in it get the child)",
+   "no stray access (the ended parent had no parent: the child signals the NULL task)"
+  ],
+  "preserved": [
+   "no access to the ended parent's task: its children are given to its parent or set to NULL (rom/exec/exec_util.c:261-279, 309-310)",
+   "after the hand-over the child does not touch the parent's C library base or context: it copies names, arguments and descriptors before (compiler/crt/__crt_vfork.c:205-251)"
+  ],
+  "path": "complete",
+  "steps": [
+   "compiler/crt/__crt_vfork.c:499 NP_NotifyOnDeath TRUE for each vfork() child",
+   "rom/dos/createnewproc.c:427 sets PRF_NOTIFYONDEATH",
+   "rom/exec/exec_util.c:254-279 the parent ends: child->et_Parent = parent's parent, child added to its list",
+   "rom/dos/createnewproc.c:891-893 the child ends: Signal(GetETask(me)->et_Parent, SIGF_CHILD)",
+   "rom/exec/exec_util.c:293-300 PutMsg() of the child's ETask to the new parent",
+   "rom/exec/childwait.c:100-120 ChildWait(0) returns the first message, whoever created the child; compiler/crt/posixc/wait.c hands it on",
+   "rom/exec/signal.c Signal() uses the task pointer without a check"
+  ],
+  "entry_points": [
+   "vfork() without exec, with exec",
+   "wait, waitpid(-1)",
+   "CleanupETask",
+   "DosEntry end",
+   "ChildWait, ChildFree, ChildOrphan"
+  ],
+  "preconditions": [
+   "the parent ends without waiting | admissible | the case; POSIX in the basis column",
+   "the parent was itself created by a task that lives on | admissible | Exec_InitETask sets et_Parent to the creator (exec_util.c:150)"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "how the platform reacts to a write near address 0 in the NULL case"
+  ],
+  "frequency": "unknown",
+  "whose": "wrong",
+  "found": "wrong",
+  "end": "wrong",
+  "start": "not concerned",
+  "acts": "right",
+  "other": [
+   "the relation is kept between tasks, but the parent in the sense of POSIX is a program run; several runs share one task",
+   "a small window: launcher() evaluates udata->child_signal (__crt_vfork.c:249) after telling the parent that it no longer uses udata (:245-246); the parent may already have freed it (:474)",
+   "descriptors with _FCB_DONTCLOSE_FH shared by the child keep using handles that belong to the parent's shell"
+  ],
+  "mechanism": "the death notice of an orphan is delivered to the parent's parent (or to the process in which the parent program ran), without its having asked for it",
+  "enabling": [
+   "automatic adoption by the grandparent in CleanupETask",
+   "NP_NotifyOnDeath is a fixed property of the child, not a wish of the present parent",
+   "wait() accepts any message in the task's port",
+   "nothing at the end of a program lets go of its children (ChildOrphan() exists and is not called by crt)"
+  ],
+  "underlying": "architectural: children are attached to a task, while the responsible is the program run; neither the end of the run nor the change of the parent changes who is to be notified",
+  "basis": "read only; E3 does not speak about orphans",
+  "missing": "",
+  "reason": "The ended parent itself is not touched, but the child is passed to the grandparent, which is then signalled and receives the dead child as a message although it never created it. Its wait() returns it. A parent program that ran inside a shell process leaves its children to that process in the same way."
+ },
+ {
+  "id": "C09",
+  "verdict": "insufficient",
+  "undetermined": [],
+  "violated": [],
+  "preserved": [
+   "crt.library: its only slot is taken once at loading and never given back, so a reloaded crt.library gets a number that no task has used through it (compiler/crt/__crt_init.c:62-65)",
+   "generated library code keeps the base in a register and uses no task storage (tools/genmodule/Makefile:20, writestart.c:297-309)"
+  ],
+  "path": "incomplete",
+  "steps": [
+   "rom/exec/freetaskstorageslot.c: the number goes to the free list; the values in living tasks are not cleared",
+   "rom/exec/alloctaskstorageslot.c: the next caller gets this number first",
+   "rom/exec/gettaskstorageslot.c: returns the old value to the new owner",
+   "compiler/crt/__crt_init.c:62-65 crt.library takes such a number when loaded; :40-43 reads it",
+   "compiler/crt/posixc/__fdesc.c __handle_exec_parent_scenario(), called by __crt_progonly.c:68 before the slot is set: would read vforkflags through the old value",
+   "missing: a module in use that sets a slot, gives it back and leaves the value"
+  ],
+  "entry_points": [
+   "all callers of the slot functions in the folder: only __crt_init.c; writestart.c:316-326 and 1022-1028 are not compiled in (LIBBASE_IN_REG)",
+   "crt open/close/expunge",
+   "__crt_shareable.c",
+   "pthread keys (static in each module, no slots)"
+  ],
+  "preconditions": [
+   "a module calls FreeTaskStorageSlot() while a living task still holds its value | not established | the function is public (rom/exec/exec.conf:268) and its autodoc has no warning, but no caller is in the folder"
+  ],
+  "confidence": "limited",
+  "unverified": [
+   "all modules outside the folder that use task storage slots",
+   "clients of __modonly_mayget_shareable(): the list keyed by task can hold a base of a program that did not withdraw it"
+  ],
+  "frequency": "unknown",
+  "whose": "",
+  "found": "",
+  "end": "",
+  "start": "",
+  "acts": "",
+  "other": [],
+  "mechanism": "",
+  "enabling": [],
+  "underlying": "",
+  "basis": "read only; E1 is evidence for model-A and for thread keys, not for this",
+  "missing": "A search for users of AllocTaskStorageSlot()/FreeTaskStorageSlot() in the whole system of this revision, or a run with a module that frees a used slot before crt.library is loaded",
+  "reason": "Neither crt.library nor the generated code of this tree gives slots back, so among the shown modules no value is inherited. The system function that gives slots back leaves the values in place, and the next library would read them. Whether any module in use does this is not in the folder. So the absence of a breaking path cannot be shown, nor a complete breaking path named."
+ },
+ {
+  "id": "C10",
+  "verdict": "violates",
+  "undetermined": [
+   "memory that a task allocated with malloc() and did not free stays until the program ends: that is the program's (C), not counted"
+  ],
+  "violated": [
+   "plain processes and plain tasks that call pthread_setspecific(): the value table of each stays allocated after its end",
+   "plain tasks and processes that use path functions of a program with Unix paths enabled: one conversion buffer per task address remains until the program's posixc base closes"
+  ],
+  "preserved": [
+   "pthread workers that return or call pthread_exit(): own posixc base closed by the leave hook, record reused, value destructors run; memory comes from the program's pool",
+   "errno of a plain task: attached to tc_MemEntry, freed by exec, also after RemTask() (stdc/__stdc_threaderrno.c:76-85)",
+   "the slot array itself: rom/exec/exec_util.c:274-290",
+   "no double freeing found"
+  ],
+  "path": "complete",
+  "steps": [
+   "a task made with CreateTask or CreateNewProc() calls pthread_setspecific(): compiler/pthread/pthread_setspecific.c:93 GetTLSValues(TRUE)",
+   "compiler/pthread/pthread.c:113-116 not a pthread, so the table in task storage is used",
+   "pthread.c:138-139 AllocVec(PTHREAD_KEYS_MAX * sizeof(void *)) and SetTaskStorageSlot()",
+   "the task ends: rom/exec/exec_util.c:274-290 frees the slot array, not what its values point to; no exit hook is registered by libpthread",
+   "pthread.c:2809-2819 __pthread_Exit_Func (ADD2EXIT) frees only the table of the main task",
+   "second: posixc/__upath.c:45-70 a node per task in upath_others; freed only by __posixc_close (posixc/__posixc_init.c, ADD2CLOSELIB -50)"
+  ],
+  "entry_points": [
+   "pthread_create/StarterFunc",
+   "__threadhook.c enter and leave",
+   "GetTLSValues, GetForeignThreadId",
+   "__stdc_threaderrnoptr",
+   "__upath_buf",
+   "relbases.c"
+  ],
+  "preconditions": [
+   "thread values used from a task that is no pthread | admissible | pthread.c:105-108 and :129-147 provide for exactly this",
+   "Unix path conversion on | admissible | posixc/__upath.c: PosixCBase->doupath, nix programs"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "programs linked with the relative libraries: compiler/startup/relbases.c:79-88 allocates a table and opens posixc.library for each task and never undoes either; a worker's base would then stay open after the leave hook. When this file is linked is not shown in the folder",
+   "pthread_cleanup_push() without pop before a plain return leaves its node until the program ends (documented in pthread_create.c)",
+   "for the path buffers: a new task at the address of an ended one reuses the node, so sequential tasks may not add up"
+  ],
+  "frequency": "unknown",
+  "whose": "right",
+  "found": "right",
+  "end": "wrong",
+  "start": "right",
+  "acts": "wrong",
+  "other": [],
+  "mechanism": "Per-task tables are allocated on first use, and nothing acts when the task ends",
+  "enabling": [
+   "only pthread workers run enter and leave hooks",
+   "task storage values have no destructor"
+  ],
+  "underlying": "architectural: C library state of plain tasks is keyed by the task, but no event of the task's end reaches the C libraries; errno escaped this by a different means (tc_MemEntry)",
+  "basis": "read only; E1 concerns another question (reused keys) and an earlier state",
+  "missing": "",
+  "reason": "Workers made with pthread_create() clean up. Plain tasks and processes have no such hook. Each one that sets a thread-specific value gets a table by AllocVec() which only a pointer in its task storage names; exec frees the storage, not the table, and libpthread frees only the main task's. So memory grows with the number of such tasks, even after the program has ended."
+ },
+ {
+  "id": "C11",
+  "verdict": "violates",
+  "undetermined": [
+   "current directory left by A's chdir(): in dispute between program and process"
+  ],
+  "violated": [
+   "errno: B starts with the value that A left, in every case where A leaves through Exit()",
+   "umask, descriptors and global locale: B gets A's if both have the same pr_ReturnAddr, that is, the same stack address and size"
+  ],
+  "preserved": [
+   "exit functions, handlers, stdc streams: B opens new stdc and stdcio bases",
+   "umask, descriptors, global locale if B's pr_ReturnAddr differs from A's",
+   "thread locale: cleared by the open hook if it is not B's (posixc/__posixc_locale.c:305-314)",
+   "B in a new process"
+  ],
+  "path": "complete",
+  "steps": [
+   "A leaves: rom/dos/exit.c:91 longjmp to CallEntry(); no library is closed, no CLOSELIB hook runs",
+   "rom/task/task_execfuncs.c:175-210 NewStackSwap() would save and restore the task storage around the program, but it does not act: its installation in rom/task/task_init.c:86-88 stands under #if (0), and rom/dos/runcommand.c does not call SaveTaskStorage() itself",
+   "errno: compiler/crt/stdc/__stdc_threaderrno.c:111 the task's slot still names the errno in A's base, which is never freed; B's open hook (ADD2OPENLIB :126) leaves a filled slot alone and nothing sets it to 0",
+   "umask: rom/dos/runcommand.c:197 frees A's stack, :128 allocates B's; rom/dos/exit.c:110 pr_ReturnAddr is an address on that stack",
+   "same address: tools/genmodule/writestart.c:1550-1567 task, name and retaddr agree: A's posixc base is handed out, no OPENLIB hook runs, so umask.c:47-65 and __init_fd do not either",
+   "same address: compiler/crt/stdc/malloc.c:123-150 A's context is reused; compiler/crt/stdc/__locale.c:591 lc_ready is set, so the locale is not put to C"
+  ],
+  "entry_points": [
+   "Exit(), CallEntry(), RunCommand()",
+   "OpenLib of posixc (per task), stdc and stdcio (per opener)",
+   "all OPENLIB hooks of stdc and posixc",
+   "__stdc_program_startup"
+  ],
+  "preconditions": [
+   "A left errno non-zero | admissible | any failing call; C lets library functions set it",
+   "B's stack gets the address of A's | admissible | runcommand.c frees and allocates the same size with AllocMem(); nothing excludes equal addresses; how often is unknown"
+  ],
+  "confidence": "high",
+  "unverified": [
+   "whether the allocator usually returns the same block",
+   "that the NewStackSwap() of the kernel (architecture directory, not in the folder) does not save task storage either; a comment in rom/exec/exec_util.c:274-279 speaks of a copy that NewStackSwap() saves, which fits only the version that is switched off"
+  ],
+  "frequency": "unknown",
+  "whose": "wrong",
+  "found": "wrong",
+  "end": "wrong",
+  "start": "wrong",
+  "acts": "not concerned",
+  "other": [],
+  "mechanism": "State of the ended run is found again through the task and taken for B's own",
+  "enabling": [
+   "a run is recognised by a stack address, which can recur",
+   "Exit() runs no hooks, and nothing resets the task storage after a program (the mechanism for it is switched off)",
+   "openers do not initialise what they find"
+  ],
+  "underlying": "architectural: a run has no identity of its own, and its end by Exit() is not announced to anyone who holds its state",
+  "basis": "read only",
+  "missing": "",
+  "reason": "After Exit() A's bases stay open and the task's slots still point to them. stdc's open hook keeps a filled errno slot, so B begins with A's last errno, though C demands zero. If B's stack lies at the same address, B is also taken for A: it gets A's posixc base with umask and descriptors, and A's memory context with its locale."
+ },
+ {
+  "id": "C12",
+  "verdict": "violates",
+  "undetermined": [],
+  "violated": [
+   "file written with posixc's stdio and not closed, when a library that stays was loaded by this program and holds posixc.library: data left in the DOS buffer is not written, the file stays open and cannot be deleted"
+  ],
+  "preserved": [
+   "no staying library, or one that opens posixc.library per opener or per task and is closed by the program (z1.conf): __exit_fd closes all descriptors",
+   "programs that use only stdc/stdcio: their stdcio base is their own and closes its files at the end (stdc/__stdio.c __close_stdio)",
+   "a staying library loaded by an earlier program: it holds that program's base, not this one",
+   "standard streams: the handles belong to the Shell"
+  ],
+  "path": "complete",
+  "steps": [
+   "compiler/autoinit/initexitsets.c set_open_libraries(): A opens posixc.library, a base for its task",
+   "A opens library L: rom/lddemon/lddemon.c:512 its init runs in A's process; compiler/autoinit/functions.c:49 opens posixc.library for L",
+   "tools/genmodule/writestart.c:1558-1567 same task and pr_ReturnAddr: the same base, taskopencount = 2",
+   "posixc/fwrite.c:68 FWrite() into the buffer of the DOS handle",
+   "A ends: initexitsets.c:77 set_close_libraries(); writestart.c:1731-1733 taskopencount becomes 1, return before the CLOSELIB set",
+   "posixc/__fdesc.c:866-880 __exit_fd (ADD2CLOSELIB :930) is thus not called; it is the only place that closes the descriptors at the end",
+   "L closed by A stays loaded, its posixc opening lasts until it is expunged"
+  ],
+  "entry_points": [
+   "return from main, exit(): __stdc_program_end -> exit functions only",
+   "posixc_startup.c EXIT hook: only restores two pointers",
+   "all CLOSELIB hooks of posixc",
+   "grep for fflush(NULL) and __exit_fd: no other caller at the end of a program (only __vfork.c:400)"
+  ],
+  "preconditions": [
+   "L has one base and holds posixc.library from init to expunge | admissible | genmodule default; compiler/crt/posixc/posixc_startup.c:16 states that a library can retain the task base after the program",
+   "A is the program during which L is loaded | admissible | the case: uses a library that stays"
+  ],
+  "confidence": "high",
+  "unverified": [],
+  "frequency": "unknown",
+  "whose": "wrong",
+  "found": "right",
+  "end": "wrong",
+  "start": "not concerned",
+  "acts": "undetermined",
+  "other": [
+   "when L is expunged later, any task may close the descriptors: a DOS handle is then closed by another process"
+  ],
+  "mechanism": "Closing of files hangs on the last close of a base that A shares with the library",
+  "enabling": [
+   "program and library share one base because task and return address agree",
+   "no separate hook for the end of the program in posixc"
+  ],
+  "underlying": "architectural: state that must end by an event (the end of the run) is tied to a count of users (principles 3 and 5 of the contract)",
+  "basis": "read only; E2 shows the same dependence for memory, not for files",
+  "missing": "",
+  "reason": "posixc closes files only in the close hook of its per-task base. A library loaded by A opens posixc in A's process and gets the same base with a higher count. At A's end the count does not reach zero, the hook does not run, and nothing else flushes or closes. The buffered rest is not written and the file stays open until the library is expunged."
+ },
+ {
+  "id": "C13",
+  "verdict": "insufficient",
+  "undetermined": [],
+  "violated": [],
+  "preserved": [],
+  "path": "incomplete",
+  "steps": [
+   "Shell, script, Run: a process with a CLI; compiler/autoinit/commandline.c makes argc/argv; posixc/__fdesc.c:848-861 own standard files",
+   "Workbench: compiler/autoinit/fromwb.c:17-73 (PROGRAM_ENTRIES -50) waits for the message, sets argc 0 and argv, takes the drawer as current directory, replies under Forbid() at the end",
+   "compiler/autoinit/stdiowin.c (PROGRAM_ENTRIES -20): window for standard files if there is a message, closed at the end; if it cannot be opened, the program does not run and RETURN_FAIL results",
+   "possible break: a Workbench process has no CLI; posixc/__fdesc.c:823-843 takes any process without CLI whose CREATOR has a posixc base for a worker: it uses the creator's descriptor table, and __exit_fd closes nothing at its end",
+   "missing step: which process creates the program for Workbench, and whether it has a posixc base in its slot"
+  ],
+  "entry_points": [
+   "startup.c, fromwb.c, stdiowin.c, commandline.c, _programname.c, initexitsets.c, detach.c",
+   "__init_fd, __init_stdfiles, __umask_init",
+   "RunCommand; CreateNewProc"
+  ],
+  "preconditions": [
+   "the creating process holds a posixc base (own, or by a library loaded in it) | not established | workbench.library and the desktop program are not in the folder",
+   "the window is opened before the C libraries | not established | initexitsets.c:82 and stdiowin.c:101 have the same priority -20, link order decides; otherwise standard files are fixed before the window exists"
+  ],
+  "confidence": "limited",
+  "unverified": [
+   "link order of the autoinit library",
+   "Workbench side of the start",
+   "C:Run and the Shell's script handling"
+  ],
+  "frequency": "unknown",
+  "whose": "",
+  "found": "",
+  "end": "",
+  "start": "",
+  "acts": "",
+  "other": [],
+  "mechanism": "",
+  "enabling": [],
+  "underlying": "",
+  "basis": "read only",
+  "missing": "The code that creates processes for Workbench and its open libraries; the order of the entries in a linked program; the documentation meant by 'as documented'; a run of one program in each way",
+  "reason": "The start code covers the ways of starting, and with a CLI I found no break. For Workbench, a process without CLI is treated as a thread of its creator if that one has a posixc base; then it would use the creator's descriptors and leave files open. Whether the creator has one cannot be seen here, nor the order of window and library opening."
+ },
+ {
+  "id": "C14",
+  "verdict": "insufficient",
+  "undetermined": [],
+  "violated": [],
+  "preserved": [
+   "getenv() before the first setenv(): the forward chain of the cloned empty list ends properly if the statements act in the written order",
+   "setenv() into the empty list repairs the header (rom/dos/setvar.c:169-174, rom/exec/addhead.c)",
+   "the process's own list is saved and put back unchanged at the same address (__posixc_nixmain.c:245, 255-261)"
+  ],
+  "path": "incomplete",
+  "steps": [
+   "compiler/startup/nixmain.c:20-25 __nixmain -> __posixc_nixmain()",
+   "compiler/crt/posixc/__posixc_nixmain.c:205 list l on the stack is empty; :246 its header is copied into the process: mlh_Head and mlh_TailPred point into the stack frame of clone_vars()",
+   ":248 l.mlh_Head->mln_Pred is l.mlh_TailPred itself and becomes &pr_LocalVars.mlh_Head; :249 l.mlh_TailPred, if read again, is then that address and pr_LocalVars.mlh_Head becomes &pr_LocalVars.mlh_Tail: correct",
+   "only pr_LocalVars.mlh_TailPred stays wrong, until the first AddHead(); no reader of it was found",
+   "missing for a failure: that the compiler uses the old value of l.mlh_TailPred at :249. Then mlh_Head keeps pointing to the dead frame and FindVar() (rom/dos/findvar.c:96-98) walks through it"
+  ],
+  "entry_points": [
+   "getenv -> GetVar -> FindVar",
+   "update_PATH -> setenv",
+   "setenv -> FindVar, SetVar",
+   "unsetenv",
+   "CreateNewProc copyVars (forward only)",
+   "__exec.c:423-457",
+   "return from main, exit() through the installed jump"
+  ],
+  "preconditions": [
+   "the process has no local variables | admissible | the case; rom/dos/createnewproc.c:248",
+   "the compiler may take l.mlh_TailPred and l.mlh_Head->mln_Pred for different objects | not established | depends on the alias options of the build, which are not in the folder"
+  ],
+  "confidence": "limited",
+  "unverified": [
+   "compiler flags and object code",
+   "programs that use the tail of pr_LocalVars themselves"
+  ],
+  "frequency": "unknown",
+  "whose": "",
+  "found": "",
+  "end": "",
+  "start": "",
+  "acts": "",
+  "other": [],
+  "mechanism": "",
+  "enabling": [],
+  "underlying": "",
+  "basis": "read only",
+  "missing": "The alias options (or the object code of clone_vars()), or a run in a process without variables",
+  "reason": "With no variables the cloned header points into a dead stack frame. Followed literally, the two repair statements accidentally restore the forward chain; only the tail pointer stays wrong, and the first setenv() repairs it. If the compiler treats the overlapping fields as distinct, the chain leads into the dead frame and the calls fail. The folder does not show which holds. The function's own BUGS note mentions only the tail link."
+ },
+ {
+  "id": "C15",
+  "verdict": "violates",
+  "undetermined": [],
+  "violated": [
+   "library with one base that was loaded by an earlier program and stayed: it looks up the descriptor in that program's table, for calls from the main task and from a pthread"
+  ],
+  "preserved": [
+   "libraries with a base per task or per opener, such as the ported zlib (z1.conf): same posixc base, same table, one DOS handle and so one position",
+   "library first loaded by this program: shares its posixc base",
+   "calls from a pthread through the program's library base; a worker's own posixc base leads to the creator's table (posixc/__fdesc.c:842)",
+   "descriptors of other subsystems: process-independent registry in workbench/libs/fd"
+  ],
+  "path": "complete",
+  "steps": [
+   "library loaded while program 1 runs: rom/lddemon/lddemon.c:512, compiler/autoinit/functions.c:49 opens posixc.library: base of program 1's run",
+   "writestart.c:1731-1733 the library's opening keeps that base after program 1",
+   "program 2 opens the library: same single base, no new opening of posixc.library; program 2 has another posixc base (writestart.c:1558-1565 retaddr) or runs in another process",
+   "library calls read(fd)/lseek(fd): its stub sets its own posixc base as current; posixc/__fdesc.c __getfdesc looks into the table of that base",
+   "result: no entry (EBADF), or the entry of program 1 with the same number"
+  ],
+  "entry_points": [
+   "__getfdesc, __getfdhooks, __fd_owner, __init_fd",
+   "z1.conf, fd.conf, usergroup.conf",
+   "OpenLib for the three kinds of bases",
+   "worker enter hook"
+  ],
+  "preconditions": [
+   "a library that works on descriptors is built with one base and opens posixc.library itself | admissible | genmodule default (BACKGROUND.md); posixc/posixc_startup.c:16 speaks of libraries that retain the base",
+   "it was loaded by an earlier program and has not been expunged | admissible | Exec: libraries stay until memory is needed"
+  ],
+  "confidence": "limited",
+  "unverified": [
+   "no ported library of this build that takes descriptors is in the folder; the only one there (zlib) is of the good kind",
+   "read-ahead inside zlib's gz functions belongs to its interface and was not counted"
+  ],
+  "frequency": "unknown",
+  "whose": "wrong",
+  "found": "wrong",
+  "end": "wrong",
+  "start": "not concerned",
+  "acts": "right",
+  "other": [],
+  "mechanism": "The descriptor number is looked up in the table of the program that loaded the library",
+  "enabling": [
+   "the C library base of such a library is opened once",
+   "descriptor tables belong to bases, not to the calling program"
+  ],
+  "underlying": "architectural: nothing tells the C library for which client a library acts; it depends on how each library is built",
+  "basis": "read only",
+  "missing": "",
+  "reason": "zlib, built with a base per task, and libraries first loaded by the program share its descriptor table, also for pthreads, so there is one position. A library with a single base that an earlier program loaded keeps that program's posixc base. It then resolves the number in a foreign table: an error or another file. That way of building is the generator's default, though no such ported library is in the folder."
+ }
+]

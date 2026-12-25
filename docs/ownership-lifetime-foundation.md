@@ -4,6 +4,8 @@ Date: 2026-12-25. Source read at upstream `5e0716c030`, hosted experiments from 
 
 **What this is.** The project owner's direction, in line with the maintainer's, is to keep the current model and define who owns the library bases and how long they live. This text prepares that definition. It chooses no mechanism, proposes no patch and changes neither the [roadmap](roadmap.md) nor the plan. Its conclusions stay open to revision. Converting the CRT to per-opener bases is not pursued; the [record of the discussion](community/issue-2100-discussion.md) covers it.
 
+> **Reviewed on 2026-12-25: read together with the [second-order review](foundation-review.md).** The text below is kept as written. Main corrections: only four of C1 to C11 are necessary without further assumptions; C6 is needed to release a shared base, not for every cleanup; restoration separates only state reached through slots, not process state such as the current directory; `norootrellibs`, the way of not holding a base at all, was left out; in P1, "no third choice" is wrong.
+
 **Marks.**
 
 | Mark | Meaning |

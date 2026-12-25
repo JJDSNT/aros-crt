@@ -22,7 +22,7 @@ Results that later work may build on. **No implementation is in this class.**
 | Reused pthread keys, records of foreign tasks | Three faults, one a crash after a reload | [ISSUE-0006](issues/ISSUE-0006.md) |
 | Reused storage slot numbers keep old values | Crash in an unrelated library, value left by libpthread | [ISSUE-0007](issues/ISSUE-0007.md) |
 | A closed per-task base is used as parent | Crash on three targets; PR #2904 (not ours) ends it on m68k: `unload` ended 0 of 10 without it, 4 of 4 with it | [ISSUE-0008](issues/ISSUE-0008.md) |
-| No contract for values in storage slots | Nobody defines owner or validity; isolation is a by-product of complete cleanup, and fails after `Exit()` without any library | [slot ownership](../docs/slot-ownership.md); analysis of the conditions for a contract, **not a design and not agreed upstream**: [foundation](../docs/ownership-lifetime-foundation.md) |
+| No contract for values in storage slots | Nobody defines owner or validity; isolation is a by-product of complete cleanup, and fails after `Exit()` without any library | [slot ownership](../docs/slot-ownership.md); analysis of the conditions for a contract, **not a design and not agreed upstream**: [foundation](../docs/ownership-lifetime-foundation.md), [review](../docs/foundation-review.md) |
 | `AllocAbs()` can create a free block of size 0 | 12 guests, source; independent of the CRT, suspended | [ISSUE-0010](issues/ISSUE-0010.md) |
 | Two handlers started for one DOS device | Failed opens on one CPU and SMP, endless wait on SMP | [ISSUE-0009](issues/ISSUE-0009.md) |
 | `vfork()` without exec trapped | Corrected upstream between `d02e9b6ff6` and `5e0716c030`; upstream's `vfork` and `mempool` tests pass with the new C libraries | [ISSUE-0006](issues/ISSUE-0006.md), log |
@@ -47,6 +47,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | `RemTask()` once took 60 ms on AArch64 | Did not come back; 23 of 24 at 0 ms and one at 20 ms in both libraries | nothing planned |
 | Upstream's `pthreadtest` on m68k | Did not end in 3000 s, unchanged or patched | a faster target or a shorter test |
 | AArch64 guest trapped once in the system's boot | "Stack extends out of range" on CPU 1, before any test | nothing planned |
+| Does a retained base leave the Shell in the program's directory, and change the directory of the process that closes it? | Predicted from the source (`__exit_chdir()`), not run. Restoring slots would not affect it ([review](../docs/foundation-review.md#31-a-cleanup-acts-on-the-process-that-runs-it)) | a run; none is planned |
 | Does a foreign task count as a thread for POSIX? | The text does not say; destructors do not run for them | a decision, not a test |
 
 ## 5. Pending and suspended

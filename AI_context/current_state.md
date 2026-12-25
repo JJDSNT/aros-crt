@@ -16,7 +16,8 @@
 - **ISSUE-0005 (C++)** is an independent front in the roadmap, not started.
 - Upstream PR #2904 (2026-12-24) changes the per-task base code of genmodule: see the [audit](../docs/upstream-audit.md#update-2026-12-24).
 
-- **[Architectural foundation](../docs/ownership-lifetime-foundation.md)**, 2026-12-25, at the owner's request: inventory, diagnosis, invariants, 16 entries of earlier propositions confronted, conditions C1 to C11 for a contract, gaps G1 to G13. Analysis only: it changes no plan, starts no experiment and chooses no mechanism. Next: the owner's review.
+- **[Architectural foundation](../docs/ownership-lifetime-foundation.md)**, 2026-12-25, at the owner's request: inventory, diagnosis, invariants, 16 entries of earlier propositions confronted, conditions C1 to C11 for a contract, gaps G1 to G13. Analysis only: it changes no plan, starts no experiment and chooses no mechanism. 
+- **[Second-order review](../docs/foundation-review.md)** of it, 2026-12-25: five determining questions, what can wait, what we cannot formulate yet. By reading only; plan unchanged. Next: the owner's assessment.
 
 ## Resuming
 

@@ -33,7 +33,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - [Reproducers from the OpenAL port](tests/reproducers/openal/README.md)
 - [Original test plan](tests/reproducers/README.md)
 - **[R1 results](docs/r1-results.md)**: restoring the storage slots, alone and combined; [who owns what a slot names](docs/slot-ownership.md); [alternatives compared](docs/r1-alternatives.md)
-- **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract
+- **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract; and its [second-order review](docs/foundation-review.md): what decides the contract, what can wait, what escapes us
 - Proposals for the owner: [roadmap assessment](docs/roadmap-assessment.md), [roles of the architectures](docs/architecture-roles.md)
 - [Contracts by layer](docs/crt-contracts.md) and [reused storage slots](docs/task-storage-slots.md)
 - **[Register: qualified, experimental, inconclusive, suspended, refuted](AI_context/register.md)**

@@ -53,14 +53,13 @@ The first two have one cause, "the slot was the last reference", and the next tw
 
 ## Assessment
 
-1. **The place is right.** `RunCommand()` is where a run begins and ends, for all callers and for m68k programs under emulation. Only A, B and D cover all users of slots at once; C and H leave most of them out.
+1. **`RunCommand()` is a natural boundary.** It is where a run begins and ends, for all callers and for m68k programs under emulation. Only A, B and D cover all users of slots at once; C and H leave most of them out.
 2. **The mechanism is not sufficient as it was.** Restoration alone ends the faults we started from and creates two new ones. As a final solution, **we do not recommend A alone**.
 3. **No alternative is preferred at present** (owner's decision, 2026-12-25: first the discussion on #2100). By reading, B would cover requirements 1, 2, 4 and 5 for all slot users, and A is a part of it. It is **not built**: that it satisfies 4 and 5 is derived from the source, not shown.
 4. C is better at requirement 3 and does not depend on copies. It speaks for C if upstream wants a run identifier anyway, or if invalidation in B needs locks that cost too much. B and C can also be combined.
 5. G is needed **as well**, whatever is chosen for the run. It is not an alternative to it.
-6. Our conclusion agrees with jonx on the order and the place. It goes further on one point: his first stage needs two rules more to be safe.
-
-7. **I was missing from the first version of this comparison** and was added on 2026-12-25. It answers the ownership question directly instead of repairing its consequences, and it is in use. It has been read only, and its costs for upstream are not studied. 
+6. Our conclusion agrees with jonx on the order and the place. It adds one point: restoration as a first stage has side effects that need an answer.
+7. **I was missing from the first version of this comparison** and was added on 2026-12-25. It answers the ownership question directly instead of repairing its consequences, and it is in use. It has been read only, and its costs for upstream are not studied.
 
 What would change this assessment: a program that relies on slot changes surviving a command; an invalidation that cannot be made safe on SMP; or upstream preferring an identifier.
 

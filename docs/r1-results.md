@@ -107,7 +107,7 @@ Evidence: [evidence/r1](evidence/r1) (R0 verdicts, a summary and the complete ou
 
 ## Recommendation
 
-1. Do not propose R alone. It is the right place and a necessary part, and it exchanges faults if it comes without the rest.
+1. Do not propose R alone. It brings isolation back, and exchanges faults if nothing else changes. Whether it is part of the solution is open.
 2. Bring to #2100 the **finding**, not a patch: what restoration cures, what it costs with today's slot users, and the question what a slot value is meant to belong to, the task or the run. The answer decides between the [alternatives](r1-alternatives.md).
 3. Support #2904 as it stands, with our results, and mention the check in `CloseLib`.
 4. Build nothing more until the owner has decided on the direction.

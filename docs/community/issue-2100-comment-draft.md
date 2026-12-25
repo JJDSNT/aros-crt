@@ -1,6 +1,6 @@
-# Draft comment for upstream issue #2100
+# Comment on upstream issue #2100
 
-**Status: final version for the owner's authorization, not published.** Written 2026-12-25 for [AROS#2100](https://github.com/aros-development-team/AROS/issues/2100). Replaces the [draft of 2026-12-24](issue-2100-comment-draft-2026-12-24.md), written before R1. Publication needs the owner's explicit authorization.
+**Status: [published](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976) on 2026-12-25 with the owner's explicit authorization.** Written 2026-12-25 for [AROS#2100](https://github.com/aros-development-team/AROS/issues/2100). Replaces the [draft of 2026-12-24](issue-2100-comment-draft-2026-12-24.md), written before R1. Any further comment needs a new authorization.
 
 Text between the lines:
 
@@ -63,7 +63,7 @@ I would be glad to hear from people who know this infrastructure and its history
 
 **Limits**
 
-Hosted x86_64 with one CPU only, on a system built from d02e9b6ff6 with the C libraries and dos.library of 5e0716c030. No SMP, m68k or native test. The libraries kept resident were freetype2 and expat, not gl.library. The tests provoke the conditions on purpose and do not show how often they occur. Statements about the time before 2023, and about other lines of AROS, come from reading the source. The errno row counts the runs that reached that test: of 20 in each column, two with restoration alone had already crashed on a closed parent base, and the others missing were stopped by a side effect of my own test program.
+The results in this comment are from hosted x86_64 with one CPU, on a system built from d02e9b6ff6 with the C libraries and dos.library of 5e0716c030. I also ran related tests of libpthread on AArch64 SMP (QEMU) and m68k, and of #2904 on m68k, but not the cases shown here. The libraries kept resident were freetype2 and expat, not gl.library. The tests provoke the conditions on purpose and do not show how often they occur. Statements about the time before 2023, and about other lines of AROS, come from reading the source. The errno row counts the runs that reached that test: of 20 in each column, two with restoration alone had already crashed on a closed parent base, and the others missing were stopped by a side effect of my own test program.
 
 Details: [results](https://github.com/JJDSNT/aros-crt/blob/e1eff289a83663fbd7901d9a490e0fa5b11c66f5/docs/r1-results.md), [slot users and history](https://github.com/JJDSNT/aros-crt/blob/e1eff289a83663fbd7901d9a490e0fa5b11c66f5/docs/slot-ownership.md), [alternatives compared](https://github.com/JJDSNT/aros-crt/blob/e1eff289a83663fbd7901d9a490e0fa5b11c66f5/docs/r1-alternatives.md), [test programs](https://github.com/JJDSNT/aros-crt/tree/e1eff289a83663fbd7901d9a490e0fa5b11c66f5/tests/reproducers/r1). I can run the same cases against other approaches.
 

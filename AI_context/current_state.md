@@ -12,7 +12,7 @@
 - **ISSUE-0006 in progress**, 2026-12-25: the first patches are superseded by a [rework](issues/ISSUE-0006.md), experimental and not qualified. The order of submission is suspended; no pull request is authorized.
 - **[Contracts by layer](../docs/crt-contracts.md)**, 2026-12-25: what Exec, task.resource, genmodule, pthread, posixc and dos.library each guarantee, assume or lack. No layer is chosen yet. Retention became more harmful with upstream `5e0716c030`: a retained base now flushes foreign files and gives wrong permissions to other programs' files.
 - **New:** [ISSUE-0007](issues/ISSUE-0007.md) (reused storage slots), [ISSUE-0008](issues/ISSUE-0008.md) (stale parent base; #2904 confirmed on m68k), [ISSUE-0009](issues/ISSUE-0009.md) (two handlers for one device; explains `fd_concurrent` on AArch64).
-- **R1:** a comment for upstream #2100 is [drafted](../docs/community/issue-2100-comment-draft.md), not published; it needs the owner's authorization. It takes up the [assessment by jonx of PomAROS](../docs/community/jonx-pomaros-2026-12-24.md), who agrees with the direction and recommends starting with `RunCommand()`.
+- **R1:** our findings and the question about the contract of slots were [published on #2100](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976) on 2026-12-25, with the owner's authorization. **Waiting for the discussion.** Until the owner decides: no new implementation, no R2, no change of the gates, no further upstream comment.
 - **ISSUE-0005 (C++)** is an independent front in the roadmap, not started.
 - Upstream PR #2904 (2026-12-24) changes the per-task base code of genmodule: see the [audit](../docs/upstream-audit.md#update-2026-12-24).
 
@@ -26,7 +26,7 @@ Decided by the owner on 2026-12-25: close the pthread front with two measurement
 
 The formal revision of the [roadmap](../docs/roadmap.md) waits for the discussion on #2100 (owner, 2026-12-25): do not redefine the gates and do not start R2. Reflection and recording knowledge go on.
 
-Waiting for the owner: the direction for program runs; the text for #2100; the [roles of the architectures](../docs/architecture-roles.md).
+Waiting for the discussion on #2100, then for the owner: the direction for program runs; the [roles of the architectures](../docs/architecture-roles.md).
 
 Rules for a new finding (proposed by us, in use): it enters the critical path only if it blocks the correction, invalidates its validation or changes the choice between alternatives; prediction, refutation and limit are written before the experiments; a fault shown to lie outside a patch, and not made worse by it, stops blocking it.
 

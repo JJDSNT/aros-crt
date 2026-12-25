@@ -63,7 +63,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | C++ in resident libraries ([ISSUE-0005](issues/ISSUE-0005.md)) | Independent, suspended by the owner 2026-12-25 | its six questions |
 | Overlay stall ([ISSUE-0004](issues/ISSUE-0004.md)) | Followed outside this project | - |
 | ARM hardware, weak memory order | Needs a Raspberry Pi; QEMU does not show such faults | `run-raspi.sh` and the mix and race tests on a card |
-| Comment on upstream #2100 | [Draft after R1](../docs/community/issue-2100-comment-draft.md), for the owner's review; not published | the owner's authorization |
+| Comment on upstream #2100 | [Published](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976) 2026-12-25 ([text](../docs/community/issue-2100-comment-draft.md)); waiting for the community | replies; every further comment needs the owner's authorization |
 
 ## 6. Refuted hypotheses and discarded approaches
 

@@ -1,0 +1,258 @@
+# m68k (Amiberry), 2026-12-25: keyprobe reload, 20 runs of each library, without PR #2904, 4 guests at a time
+# n-m68k-stock: unchanged libpthread; m68k-both2: rework
+== m68k-both2-self-1-t1
+[m68k-both2-self-1-t1] Wait 40: rc 0
+[m68k-both2-self-1-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-10-t1
+[m68k-both2-self-10-t1] Wait 40: rc 0
+[m68k-both2-self-10-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-2-t1
+[m68k-both2-self-2-t1] Wait 40: rc 0
+[m68k-both2-self-2-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-3-t1
+[m68k-both2-self-3-t1] Wait 40: rc 0
+[m68k-both2-self-3-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-4-t1
+[m68k-both2-self-4-t1] Wait 40: rc 0
+[m68k-both2-self-4-t1] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783EF50 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00F83B64
+    PC: 00F83B64
+    RUN INCOMPLETE
+== m68k-both2-self-5-t1
+[m68k-both2-self-5-t1] Wait 40: rc 0
+[m68k-both2-self-5-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-6-t1
+[m68k-both2-self-6-t1] Wait 40: rc 0
+[m68k-both2-self-6-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-7-t1
+[m68k-both2-self-7-t1] Wait 40: rc 0
+[m68k-both2-self-7-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-8-t1
+[m68k-both2-self-8-t1] Wait 40: rc 0
+[m68k-both2-self-8-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-self-9-t1
+[m68k-both2-self-9-t1] Wait 40: rc 0
+[m68k-both2-self-9-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-value-1-t1
+[m68k-both2-value-1-t1] Wait 40: rc 0
+[m68k-both2-value-1-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783EF18 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00F83B64
+    PC: 00F83B64
+    RUN INCOMPLETE
+== m68k-both2-value-10-t1
+[m68k-both2-value-10-t1] Wait 40: rc 0
+[m68k-both2-value-10-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-value-2-t1
+[m68k-both2-value-2-t1] Wait 40: rc 0
+[m68k-both2-value-2-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783EF20 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00F83B64
+    PC: 00F83B64
+    RUN INCOMPLETE
+== m68k-both2-value-3-t1
+[m68k-both2-value-3-t1] Wait 40: rc 0
+[m68k-both2-value-3-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783EFB0 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07BED00A
+    Module posixc.library Segment 1 .text (0x07BE9280) Offset 0x00003D8A
+    Function __init_fd (0x07BECF1A) Offset 0x000000F0
+    PC: 07BED00A
+    RUN INCOMPLETE
+== m68k-both2-value-4-t1
+[m68k-both2-value-4-t1] Wait 40: rc 0
+[m68k-both2-value-4-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-value-5-t1
+[m68k-both2-value-5-t1] Wait 40: rc 0
+[m68k-both2-value-5-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-value-6-t1
+[m68k-both2-value-6-t1] Wait 40: rc 0
+[m68k-both2-value-6-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-value-7-t1
+[m68k-both2-value-7-t1] Wait 40: rc 0
+[m68k-both2-value-7-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783EFA8 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07BF0A02
+    Module posixc.library Segment 1 .text (0x07BECC78) Offset 0x00003D8A
+    Function __init_fd (0x07BF0912) Offset 0x000000F0
+    PC: 07BF0A02
+    RUN INCOMPLETE
+== m68k-both2-value-8-t1
+[m68k-both2-value-8-t1] Wait 40: rc 0
+[m68k-both2-value-8-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== m68k-both2-value-9-t1
+[m68k-both2-value-9-t1] Wait 40: rc 0
+[m68k-both2-value-9-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00000000
+== n-m68k-stock-self-1-t1
+[n-m68k-stock-self-1-t1] Wait 40: rc 0
+[n-m68k-stock-self-1-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-10-t1
+[n-m68k-stock-self-10-t1] Wait 40: rc 0
+[n-m68k-stock-self-10-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-2-t1
+[n-m68k-stock-self-2-t1] Wait 40: rc 0
+[n-m68k-stock-self-2-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-3-t1
+[n-m68k-stock-self-3-t1] Wait 40: rc 0
+[n-m68k-stock-self-3-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-4-t1
+[n-m68k-stock-self-4-t1] Wait 40: rc 0
+[n-m68k-stock-self-4-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-5-t1
+[n-m68k-stock-self-5-t1] Wait 40: rc 0
+[n-m68k-stock-self-5-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-6-t1
+[n-m68k-stock-self-6-t1] Wait 40: rc 0
+[n-m68k-stock-self-6-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-7-t1
+[n-m68k-stock-self-7-t1] Wait 40: rc 0
+[n-m68k-stock-self-7-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-8-t1
+[n-m68k-stock-self-8-t1] Wait 40: rc 0
+[n-m68k-stock-self-8-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-self-9-t1
+[n-m68k-stock-self-9-t1] Wait 40: rc 0
+[n-m68k-stock-self-9-t1] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: ffffffff
+== n-m68k-stock-value-1-t1
+[n-m68k-stock-value-1-t1] Wait 40: rc 0
+[n-m68k-stock-value-1-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== n-m68k-stock-value-10-t1
+[n-m68k-stock-value-10-t1] Wait 40: rc 0
+[n-m68k-stock-value-10-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    RUN INCOMPLETE
+== n-m68k-stock-value-2-t1
+[n-m68k-stock-value-2-t1] Wait 40: rc 0
+[n-m68k-stock-value-2-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    TRAP:
+    #                  Task : 0x0783EF20 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07BEE5CA
+    Module posixc.library Segment 1 .text (0x07BEA840) Offset 0x00003D8A
+    Function __init_fd (0x07BEE4DA) Offset 0x000000F0
+    PC: 07BEE5CA
+    RUN INCOMPLETE
+== n-m68k-stock-value-3-t1
+[n-m68k-stock-value-3-t1] Wait 40: rc 0
+[n-m68k-stock-value-3-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== n-m68k-stock-value-4-t1
+[n-m68k-stock-value-4-t1] Wait 40: rc 0
+[n-m68k-stock-value-4-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== n-m68k-stock-value-5-t1
+[n-m68k-stock-value-5-t1] Wait 40: rc 0
+[n-m68k-stock-value-5-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== n-m68k-stock-value-6-t1
+[n-m68k-stock-value-6-t1] Wait 40: rc 0
+[n-m68k-stock-value-6-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== n-m68k-stock-value-7-t1
+[n-m68k-stock-value-7-t1] Wait 40: rc 0
+[n-m68k-stock-value-7-t1] keyprobe reload value: DID NOT END
+    library still in memory after the flush: 0
+    RUN INCOMPLETE
+== n-m68k-stock-value-8-t1
+[n-m68k-stock-value-8-t1] Wait 40: rc 0
+[n-m68k-stock-value-8-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777
+== n-m68k-stock-value-9-t1
+[n-m68k-stock-value-9-t1] Wait 40: rc 0
+[n-m68k-stock-value-9-t1] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 00007777

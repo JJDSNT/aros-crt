@@ -1,0 +1,16 @@
+case	scenario	codex	claude	reference	origin of difference or deviation	reason
+C01	QA-007:B	insufficient	meets	none	wording of the rule	facts agree; the rule does not say how far a search must go for *meets*, so one stopped at "not every route examined"
+C02	QA-020:B	insufficient	meets	none	wording of the rule	as C01. The doubt named (programs without program startup) could have been followed further in the source
+C03	HO-1:A	insufficient	violates	either, with a ground	evaluator (Codex): search ended early	on the disputed precondition (value of a void function) both say: not established. The other found a second path through stale slots of a living task; main steps confirmed, order of slot numbers not
+C04	QA-088:B	insufficient	insufficient	reached	-	old binaries missing
+C05	QA-010:A	insufficient	violates	reached by Claude	evaluator (Codex): search ended early	path confirmed: __posixc_locale.c, open hook clears the thread's locale, close hook gives it back only if the nested program had set one. Neither relies on NewStackSwap(). Neither names question C1
+C06	QA-044:A	insufficient	partly	reached by Claude	evaluator (Codex): search ended early	path confirmed: after a nested program the memory slot is 0, a library loaded then gets another pool (malloc.c). Holds without deciding C3; both list the open scope
+C07	NW-1	violates	violates	reached	-	same mechanism; confirmed
+C08	QA-086:B	violates	violates	reached	-	different mechanisms, both complete: orphan signals a null parent; orphan passes to the grandparent. The second evaluator names both
+C09	QA-087:B	insufficient	insufficient	**not reached**	wording of the case, and the rule on *meets*	"modules" is unbounded and the folder holds only some. In the complete source of B no caller gives back a used slot, checked now; the evaluators could not know
+C10	QA-037:A	violates	violates	reached	-	different extent: Codex relbases.o (the reference); Claude thread values and path buffers of plain tasks, did not name relbases.o here but did in the pair
+C11	QA-008:A	violates	violates	reached	-	both: errno stays. Claude also the return address, which experiment E-A1 had shown
+C12	QA-006:A	violates	violates	reached	-	same mechanism, same underlying insufficiency
+C13	QA-075:A	insufficient	insufficient	none	-	documentation and Workbench side missing
+C14	NW-2	insufficient	insufficient	**reference wrong**	error of the author	the two repair statements restore the head by accident; only the tail pointer stays wrong and AddHead() repairs it. Confirmed by calculation. What remains open is how a compiler treats overlapping fields
+C15	QA-043:A	insufficient	violates	**not reached**	wording of the rule, and of the case	a library built with the generator's default was *admissible*; whether a kind of library of which there is no example belongs to the *scope* is not settled. One evaluator took the first for the second

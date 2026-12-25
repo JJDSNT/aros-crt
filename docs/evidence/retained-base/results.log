@@ -1,0 +1,179 @@
+# heir.c on hosted x86_64, one CPU, overlay on pair d02e9b6ff6.
+# pair*: the pair's libraries. new*: posixc, stdc, stdcio built from 5e0716c030 on top, program relinked with that SDK.
+# In the pair-vfork and pair-umask-*.library / -none runs without a number, %ld fields in the program's own lines are unreliable (test fixed afterwards);
+# in new-vfork-* the write of -1 is the test's fault (argument order), corrected in new2-vfork-*.
+== pair-flush-freetype2.library
+    RESULT flush freetype2.library: handle 0000000042899da0 reused 0000000042899da0, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 00000000429f0100
+== pair-flush-none
+    RESULT flush none: handle 00000000431ede90 reused 00000000431ede90, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 0000000043343d00
+== pair-umask-freetype2.library-1
+    RESULT umask freetype2.library: size 0 protection 00000A00: group may read
+  program first: posixc base 0000000042a15660
+  program create: posixc base 0000000042a15660
+  program create: open 0000000000000003, umask 000000000000003f
+== pair-umask-freetype2.library-2
+    RESULT umask freetype2.library: size 0 protection 00000A00: group may read
+  program first: posixc base 0000000042070920
+  program create: posixc base 0000000042070920
+  program create: open 0000000000000003, umask 000000000000003f
+== pair-umask-freetype2.library
+    RESULT umask freetype2.library: size 0 protection 00000A00: group may read
+  program first: posixc base 0000000042250920
+  program create: posixc base 0000000042250920
+  program create: open 3, umask 0
+== pair-umask-none-1
+    RESULT umask none: size 0 protection 00000A00: group may read
+  program first: posixc base 0000000042adfa80
+  program create: posixc base 0000000042adfa80
+  program create: open 0000000000000003, umask 0000000000000012
+== pair-umask-none-2
+    RESULT umask none: size 0 protection 00000A00: group may read
+  program first: posixc base 00000000427a8360
+  program create: posixc base 00000000427a8360
+  program create: open 0000000000000003, umask 0000000000000012
+== pair-umask-none
+    RESULT umask none: size 0 protection 00000A00: group may read
+  program first: posixc base 0000000041a3d450
+  program create: posixc base 0000000041a3e460
+  program create: open 3, umask 0
+== pair-vfork-freetype2.library
+[pair-vfork-freetype2.library] heir vfork freetype2.library: DID NOT END
+    Task : 0x000000004349C5A0 - heir
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+  program first: posixc base 00000000437867c0
+  program vfork: posixc base 00000000437867c0
+== pair-vfork-none
+[pair-vfork-none] heir vfork none: DID NOT END
+    Task : 0x0000000041D5F500 - heir
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+  program first: posixc base 00000000498fc070
+  program vfork: posixc base 00000000498fc070
+== pair2-flush-freetype2.library-1
+    RESULT flush freetype2.library: handle 0000000042743650 reused 0000000042743650, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 000000004289b190
+== pair2-flush-freetype2.library-2
+    RESULT flush freetype2.library: handle 000000004234d260 reused 000000004234d260, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 000000004264f750
+== pair2-flush-none-1
+    RESULT flush none: handle 000000004349a520 reused 000000004349a520, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 00000000435cb8e0
+== pair2-flush-none-2
+    RESULT flush none: handle 000000004372f520 reused 000000004372f520, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 0000000043848d00
+== new-flush-freetype2.library-1
+    RESULT flush freetype2.library: handle 00000000437a9e10 reused 00000000437a9e10, 0 bytes on the disk before the expunge, 5 after: A FOREIGN HANDLE WAS FLUSHED
+  program first: posixc base 00000000439017b0
+== new-flush-freetype2.library-2
+    RESULT flush freetype2.library: handle 000000004315eb10 reused 000000004315eb10, 0 bytes on the disk before the expunge, 5 after: A FOREIGN HANDLE WAS FLUSHED
+  program first: posixc base 0000000043275b80
+== new-flush-none-1
+    RESULT flush none: handle 0000000041f2b000 reused 0000000041f2b000, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 000000004207f590
+== new-flush-none-2
+    RESULT flush none: handle 000000004246d750 reused 000000004246d750, 0 bytes on the disk before the expunge, 0 after: ok
+  program first: posixc base 0000000042b52440
+== new-umask-freetype2.library-1
+    RESULT umask freetype2.library: size 0 protection 00000002: group MAY NOT READ
+  program first: posixc base 0000000042ccc9a0
+  program create: posixc base 0000000042ccc9a0
+  program create: open 0000000000000003, umask 000000000000003f
+== new-umask-freetype2.library-2
+    RESULT umask freetype2.library: size 0 protection 00000002: group MAY NOT READ
+  program first: posixc base 0000000042df7850
+  program create: posixc base 0000000042df7850
+  program create: open 0000000000000003, umask 000000000000003f
+== new-umask-none-1
+    RESULT umask none: size 0 protection 00008802: group may read
+  program first: posixc base 0000000043680560
+  program create: posixc base 0000000043681570
+  program create: open 0000000000000003, umask 0000000000000012
+== new-umask-none-2
+    RESULT umask none: size 0 protection 00008802: group may read
+  program first: posixc base 00000000434e0160
+  program create: posixc base 00000000434e0160
+  program create: open 0000000000000003, umask 0000000000000012
+== new-vfork-freetype2.library-1
+    RESULT vfork freetype2.library: ended, forked.txt has 0 bytes
+  program first: posixc base 00000000435c0020
+  program vfork: posixc base 00000000435c0020
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, status 0000000000000007
+  program vfork: write ffffffffffffffff, close 0000000000000000
+== new-vfork-freetype2.library-2
+    RESULT vfork freetype2.library: ended, forked.txt has 0 bytes
+  program first: posixc base 00000000432a5970
+  program vfork: posixc base 00000000432a5970
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, status 0000000000000007
+  program vfork: write ffffffffffffffff, close 0000000000000000
+== new-vfork-none-1
+    RESULT vfork none: ended, forked.txt has 0 bytes
+  program first: posixc base 00000000422fc560
+  program vfork: posixc base 00000000422fd570
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, status 0000000000000007
+  program vfork: write ffffffffffffffff, close 0000000000000000
+== new-vfork-none-2
+    RESULT vfork none: ended, forked.txt has 0 bytes
+  program first: posixc base 0000000042c4faf0
+  program vfork: posixc base 0000000042c4faf0
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, status 0000000000000007
+  program vfork: write ffffffffffffffff, close 0000000000000000
+== new2-vfork-freetype2.library-1
+    RESULT vfork freetype2.library: ended, forked.txt has 6 bytes
+  program first: posixc base 0000000042059890
+  program vfork: posixc base 0000000042059890
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, exit code 0000000000000007
+  program vfork: write 0000000000000006, close 0000000000000000 (the child closed its copy)
+  program vfork: umask 0000000000000049 (the child set 49)
+== new2-vfork-freetype2.library-2
+    RESULT vfork freetype2.library: ended, forked.txt has 6 bytes
+  program first: posixc base 0000000043425830
+  program vfork: posixc base 0000000043425830
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, exit code 0000000000000007
+  program vfork: write 0000000000000006, close 0000000000000000 (the child closed its copy)
+  program vfork: umask 0000000000000049 (the child set 49)
+== new2-vfork-freetype2.library-3
+    RESULT vfork freetype2.library: ended, forked.txt has 6 bytes
+  program first: posixc base 00000000422b42b0
+  program vfork: posixc base 00000000422b42b0
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, exit code 0000000000000007
+  program vfork: write 0000000000000006, close 0000000000000000 (the child closed its copy)
+  program vfork: umask 0000000000000049 (the child set 49)
+== new2-vfork-none-1
+    RESULT vfork none: ended, forked.txt has 6 bytes
+  program first: posixc base 0000000042f66d90
+  program vfork: posixc base 0000000042f67da0
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, exit code 0000000000000007
+  program vfork: write 0000000000000006, close 0000000000000000 (the child closed its copy)
+  program vfork: umask 0000000000000049 (the child set 49)
+== new2-vfork-none-2
+    RESULT vfork none: ended, forked.txt has 6 bytes
+  program first: posixc base 0000000041f18560
+  program vfork: posixc base 0000000041f19570
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, exit code 0000000000000007
+  program vfork: write 0000000000000006, close 0000000000000000 (the child closed its copy)
+  program vfork: umask 0000000000000049 (the child set 49)
+== new2-vfork-none-3
+    RESULT vfork none: ended, forked.txt has 6 bytes
+  program first: posixc base 00000000431ea560
+  program vfork: posixc base 00000000431eb570
+  program vfork: pid 000000000000001f, open 0000000000000003
+  program vfork: waitpid 000000000000001f, exit code 0000000000000007
+  program vfork: write 0000000000000006, close 0000000000000000 (the child closed its copy)
+  program vfork: umask 0000000000000049 (the child set 49)
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  posixc.library
+f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729  stdc.library
+5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c  stdcio.library

@@ -80,3 +80,21 @@ Upstream master `8ccf1f6826`; the 85 open PRs by title and changed files, and th
 `RunCommand()`, the disabled `NewStackSwap()` wrapper and the reuse check are unchanged on master. `RunCommand()` has two ways to run a command, `NewStackSwap()` and `RunHunk()` for 68k programs: a restoration has to enclose both.
 
 **PomAROS** ([pomaros/aros-core](https://github.com/pomaros/aros-core) `09c4333db4`, a public fork of upstream) also compares `pr_CIS`, `pr_COS` and `pr_CES` before it reuses a base. Its comment describes the fault seen in R0. Consecutive commands with the same handles still match. Its `RunCommand()` does not restore the slots and its `CloseLib` has the same missing check. Read, not run.
+
+## Commits db5ca25612 to 5e0716c030 (2026-12-25)
+
+Read on 2026-12-25; nothing was built or run with them at that time (tests: see the end of this section). The eight commits prepare AROS as its own build machine. They touch none of `compiler/pthread`, `tools/genmodule`, `rom/task`, `compiler/crt/stdc`, `compiler/crt/stdcio`, `compiler/startup`, `rom/dos` or `rom/exec`. Patches of `patches/pthread-keys` and PR #2904 apply unchanged (checked).
+
+| Subject | Read in the source | For this project |
+| --- | --- | --- |
+| retained per-task base (R0, ISSUE-0002, ISSUE-0003) | no change in the code that selects, keeps or releases a base | expected unchanged |
+| `vfork()` without `exec` | the child now keeps its bases open until the parent has stopped using them | candidate correction of the `vfork` and `mempool` test crashes seen here with unchanged libraries |
+| `close()` of a standard stream | new `Flush()` of a handle that belongs to somebody else | **risk with a retained base**: R0 showed that such a base holds the handle of a program that has ended; closing it now accesses that handle |
+| new files | permissions are now set from the mode and the base's `umask` | **a retained base's `umask` now also decides the permissions of a later program's files** |
+| `select()`, `pselect()` | did nothing and returned 0; now files and sockets are always ready, only one interactive stream is waited for | programs that wait for sockets must keep using the network library's functions |
+| `dup2()` to a number another subsystem holds | now succeeds, local to the table | also when the socket belongs to the same process; the socket is then hidden, not closed |
+| `utimes()` | walks the descriptor table without its lock | possible race with a thread that closes a file |
+
+Repeat before the next base is used: all R0 scenarios, `vfork`, `mempool`, `wait`, `waitpid`, `exec*`, `fd_concurrent`, `fd_reservation`, `stdio_closed`, `pipe_no_reader`, on x86_64 with one CPU first, then raspi-aarch64 SMP and m68k.
+
+Tested on 2026-12-25: [what these changes do with a retained base](crt-contracts.md#5-retained-base-and-upstreams-recent-changes). The predicted effects of `Flush()` and of the umask occur; `vfork()` without exec no longer traps.

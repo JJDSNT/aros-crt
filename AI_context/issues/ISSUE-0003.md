@@ -5,3 +5,5 @@ Status: open; waits for the community's answer on direction. R0 evidence: one re
 Derive owner/caller/worker contracts for resident C/C++ modules. Compare explicit owner contexts, service-process isolation and existing per-opener mechanisms. Include constructors, memory ownership, streams, descriptors, callbacks, TLS, quiescence and expunge. Use Inference, Mesa and FreeType as representative consumers. Requires evidence of residual failure and a reviewed choice; do not introduce an application-specific runtime as default.
 
 2026-12-24: more evidence in the [OpenAL findings](../../docs/openal-findings.md), F2 (second library with its own runtime process) and F4 (owner of returned storage).
+
+2026-12-25: with upstream `5e0716c030` a retained base, when it is closed at last, flushes the `FileHandle` of its ended program, whose memory may belong to another file by then ([evidence](../../docs/crt-contracts.md#5-retained-base-and-upstreams-recent-changes)).

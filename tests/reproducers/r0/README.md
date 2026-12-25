@@ -22,6 +22,8 @@
 | `control-growth-asl` | the same series with a resident library that does not use the C runtime |
 | `method-original`, `method-silent`, `late-close-shared` | do the adapted scenarios measure the same thing (below) |
 
+`heir.c` is separate from these scenarios: what a retained base does to files that are not its own (`heir flush|umask|vfork LIBRARY`, `none` for the control). Run it with [run.sh](../pthread-keys/run.sh); results in the [contract analysis](../../../docs/crt-contracts.md#5-retained-base-and-upstreams-recent-changes).
+
 ## Two methods, kept apart
 
 **Original.** Each program's output is redirected to its own file, which is closed when the program ends, as the Shell does. A later program that was given the retained base writes to the closed handle, so these runs show stdio corruption and crashes, and usually crash before a long series ends.

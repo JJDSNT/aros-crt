@@ -1,0 +1,2969 @@
+{
+ "control-growth-asl": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "N/A": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "PASS": 5
+   },
+   "recovered": {}
+  },
+  "notes": {},
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -30
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250371
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -30
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250363
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -30
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250371
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -30
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250364
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -30
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250364
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   }
+  }
+ },
+ "control-growth-not-retained": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "N/A": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "PASS": 5
+   },
+   "recovered": {}
+  },
+  "notes": {},
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -216
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250363
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -216
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250363
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -216
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250363
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -216
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250343
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      -216
+     ],
+     [
+      "B1",
+      -30
+     ],
+     [
+      "B2",
+      -30
+     ],
+     [
+      "B3",
+      -30
+     ],
+     [
+      "B4",
+      -30
+     ],
+     [
+      "B5",
+      -30
+     ],
+     [
+      "B6",
+      -30
+     ],
+     [
+      "B7",
+      -30
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250343
+    },
+    "shortfall_kib": {
+     "after_last_command": -273,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   }
+  }
+ },
+ "control-no-crt-library": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {},
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "control-other-process": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {},
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "growth-expat": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "N/A": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "FAIL": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "FAIL": 5
+   },
+   "recovered": {
+    "PASS": 5
+   }
+  },
+  "notes": {
+   "B1 was given A's posixc base": 5,
+   "B2 was given A's posixc base": 5,
+   "B3 was given A's posixc base": 5,
+   "B4 was given A's posixc base": 5,
+   "B5 was given A's posixc base": 5,
+   "B6 was given A's posixc base": 5,
+   "B7 was given A's posixc base": 5,
+   "B8 was given A's posixc base": 5,
+   "bindings: A/hold A/leak": 5,
+   "memory kept after the end of: A B1 B2 B3 B4 B5 B6 B7 B8": 5
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 9877,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 9877,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 9877,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250352
+    },
+    "shortfall_kib": {
+     "after_last_command": 9877,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "4/35/9",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 9877,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   }
+  }
+ },
+ "growth-freetype2": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "N/A": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "FAIL": 5
+   },
+   "recovered": {
+    "PASS": 5
+   }
+  },
+  "notes": {
+   "B1 was given A's posixc base": 5,
+   "B2 was given A's posixc base": 5,
+   "B3 was given A's posixc base": 5,
+   "B4 was given A's posixc base": 5,
+   "B5 was given A's posixc base": 5,
+   "B6 was given A's posixc base": 5,
+   "B7 was given A's posixc base": 5,
+   "B8 was given A's posixc base": 5,
+   "memory kept after the end of: A B1 B2 B3 B4 B5 B6 B7 B8": 5
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250344
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250343
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250343
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250343
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250344
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   }
+  }
+ },
+ "hold-expat": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "CRASH": 2,
+    "PASS": 3
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "FAIL": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "FAIL": 2,
+    "PASS": 3
+   },
+   "bindings": {
+    "FAIL": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "Trap signal 4": 2,
+   "B1 was given A's posixc base": 5,
+   "inherited umask: B1": 2,
+   "fd1: B1/start": 2,
+   "bindings: A/hold": 5,
+   "B2 was given A's posixc base": 3,
+   "inherited umask: B1 B2": 3
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "hold-freetype": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "CRASH": 3,
+    "PASS": 2
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "FAIL": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "FAIL": 3,
+    "PASS": 2
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "Trap signal 4": 3,
+   "B1 was given A's posixc base": 5,
+   "B2 was given A's posixc base": 3,
+   "inherited umask: B1 B2": 3,
+   "fd1: B2/start": 1,
+   "inherited umask: B1": 2,
+   "fd1: B1/start": 2
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "late-close": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "FAIL": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "stable: B1/flush": 5
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "late-close-shared": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "N/A": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "FAIL": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "stable: B1/flush": 5
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "leak-expat": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "CRASH": 1,
+    "PASS": 4
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 4,
+    "FAIL": 1
+   },
+   "fd1": {
+    "FAIL": 2,
+    "PASS": 3
+   },
+   "bindings": {
+    "FAIL": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "FAIL": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "Trap signal 4": 1,
+   "B1 was given A's posixc base": 5,
+   "fd1: B1/start": 1,
+   "bindings: A/hold A/leak": 5,
+   "memory kept after the end of: A": 1,
+   "B2 was given A's posixc base": 4,
+   "memory kept after the end of: A B1 B2": 4,
+   "printf line lost or misplaced: B2->nowhere": 1,
+   "fd1: B2/start B2/leak": 1
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      1133
+     ],
+     [
+      "P1",
+      -238
+     ],
+     [
+      "A",
+      4241
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/27/5",
+     "3/26/5",
+     "4/30/7"
+    ]
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      814
+     ],
+     [
+      "P1",
+      81
+     ],
+     [
+      "A",
+      4241
+     ],
+     [
+      "B1",
+      4330
+     ],
+     [
+      "B2",
+      4314
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/30/7",
+     "4/30/7",
+     "4/30/7"
+    ]
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      105
+     ],
+     [
+      "P1",
+      787
+     ],
+     [
+      "A",
+      4246
+     ],
+     [
+      "B1",
+      4324
+     ],
+     [
+      "B2",
+      4320
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/30/7",
+     "4/30/7",
+     "4/30/7"
+    ]
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      666
+     ],
+     [
+      "P1",
+      230
+     ],
+     [
+      "A",
+      4241
+     ],
+     [
+      "B1",
+      4330
+     ],
+     [
+      "B2",
+      4318
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/30/7",
+     "4/30/7",
+     "4/30/7"
+    ]
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      84
+     ],
+     [
+      "P1",
+      812
+     ],
+     [
+      "A",
+      4245
+     ],
+     [
+      "B1",
+      4329
+     ],
+     [
+      "B2",
+      4314
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/30/7",
+     "4/30/7",
+     "4/30/7"
+    ]
+   }
+  }
+ },
+ "leak-freetype": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "CRASH": 2,
+    "PASS": 3
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "FAIL": 2,
+    "PASS": 3
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "FAIL": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "Trap signal 4": 2,
+   "B1 was given A's posixc base": 5,
+   "B2 was given A's posixc base": 4,
+   "fd1: B2/start": 1,
+   "memory kept after the end of: A B1": 1,
+   "memory kept after the end of: A B1 B2": 3,
+   "fd1: B1/start": 1,
+   "memory kept after the end of: A": 1
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      814
+     ],
+     [
+      "P1",
+      82
+     ],
+     [
+      "A",
+      4241
+     ],
+     [
+      "B1",
+      4330
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/31/6",
+     "4/31/6"
+    ]
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      997
+     ],
+     [
+      "P1",
+      -101
+     ],
+     [
+      "A",
+      4241
+     ],
+     [
+      "B1",
+      4330
+     ],
+     [
+      "B2",
+      4314
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/31/6",
+     "4/31/6",
+     "4/31/6"
+    ]
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      1039
+     ],
+     [
+      "P1",
+      -143
+     ],
+     [
+      "A",
+      4241
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/31/6"
+    ]
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      814
+     ],
+     [
+      "P1",
+      81
+     ],
+     [
+      "A",
+      4241
+     ],
+     [
+      "B1",
+      4330
+     ],
+     [
+      "B2",
+      4314
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/31/6",
+     "4/31/6",
+     "4/31/6"
+    ]
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      1039
+     ],
+     [
+      "P1",
+      -143
+     ],
+     [
+      "A",
+      4241
+     ],
+     [
+      "B1",
+      4330
+     ],
+     [
+      "B2",
+      4314
+     ]
+    ],
+    "opens": [
+     "3/26/5",
+     "3/26/5",
+     "3/26/5",
+     "4/31/6",
+     "4/31/6",
+     "4/31/6"
+    ]
+   }
+  }
+ },
+ "method-original": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "CRASH": 5
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "FAIL": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "FAIL": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "Trap signal 4": 5,
+   "B1 was given A's posixc base": 5,
+   "fd1: B1/start": 1,
+   "memory kept after the end of: A": 1,
+   "B2 was given A's posixc base": 4,
+   "B3 was given A's posixc base": 2,
+   "B4 was given A's posixc base": 2,
+   "B5 was given A's posixc base": 2,
+   "fd1: B5/start": 1,
+   "memory kept after the end of: A B1 B2 B3 B4": 1,
+   "fd1: B2/start": 2,
+   "memory kept after the end of: A B1": 2,
+   "B6 was given A's posixc base": 1,
+   "B7 was given A's posixc base": 1,
+   "fd1: B7/start": 1,
+   "memory kept after the end of: A B1 B2 B3 B4 B5 B6": 1
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      977
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8"
+    ]
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      977
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8"
+    ]
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      977
+     ],
+     [
+      "B1",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8"
+    ]
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      977
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8"
+    ]
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      977
+     ],
+     [
+      "B1",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8"
+    ]
+   }
+  }
+ },
+ "method-silent": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "N/A": 5
+   },
+   "fd1": {
+    "FAIL": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "FAIL": 5
+   },
+   "recovered": {
+    "PASS": 5
+   }
+  },
+  "notes": {
+   "B1 was given A's posixc base": 5,
+   "B2 was given A's posixc base": 5,
+   "B3 was given A's posixc base": 5,
+   "B4 was given A's posixc base": 5,
+   "B5 was given A's posixc base": 5,
+   "B6 was given A's posixc base": 5,
+   "B7 was given A's posixc base": 5,
+   "B8 was given A's posixc base": 4,
+   "fd1: B6/start B6/leak B7/start B7/leak B8/start B8/leak": 1,
+   "memory kept after the end of: A B1 B2 B3 B4 B5 B6 B7 B8": 4,
+   "fd1: B2/start B2/leak B3/start B3/leak B4/start B4/leak B5/start B5/leak B6/start B6/leak B7/start B7/leak B8/start B8/leak": 2,
+   "fd1: B7/start B7/leak B8/start B8/leak": 1,
+   "fd1: B7/start B7/leak": 1,
+   "memory kept after the end of: A B1 B2 B3 B4 B5 B6 B7": 1
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "2": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "3": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "4": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      1058
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 10444,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   },
+   "5": {
+    "kept_kib": [
+     [
+      "P0",
+      -30
+     ],
+     [
+      "A",
+      981
+     ],
+     [
+      "B1",
+      1058
+     ],
+     [
+      "B2",
+      1058
+     ],
+     [
+      "B3",
+      1058
+     ],
+     [
+      "B4",
+      1058
+     ],
+     [
+      "B5",
+      1058
+     ],
+     [
+      "B6",
+      1058
+     ],
+     [
+      "B7",
+      1058
+     ],
+     [
+      "B8",
+      -30
+     ]
+    ],
+    "opens": [
+     "3/31/7",
+     "3/31/7",
+     "3/31/7",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "4/36/8",
+     "3/31/7",
+     "3/31/7"
+    ],
+    "free_kib": {
+     "before_retention": 250351
+    },
+    "shortfall_kib": {
+     "after_last_command": 9356,
+     "after_flush": -273,
+     "after_settle": -273
+    }
+   }
+  }
+ },
+ "parent-binding": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 4,
+    "CRASH": 1
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "FAIL": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "PASS": 4,
+    "FAIL": 1
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "FAIL": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "B1 was given A's posixc base": 5,
+   "inherited umask: B1": 5,
+   "stable: D/nest D/nest": 4,
+   "Trap signal 4": 1,
+   "fd1: B1/start": 1,
+   "stable: D/nest": 1
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "shell": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 5
+   },
+   "isolation": {
+    "N/A": 5
+   },
+   "umask": {
+    "PASS": 5
+   },
+   "stdout": {
+    "PASS": 5
+   },
+   "fd1": {
+    "PASS": 5
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {},
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ },
+ "stack-size": {
+  "runs": 5,
+  "checks": {
+   "completed": {
+    "PASS": 3,
+    "HANG": 2
+   },
+   "isolation": {
+    "FAIL": 5
+   },
+   "umask": {
+    "FAIL": 5
+   },
+   "stdout": {
+    "FAIL": 2,
+    "PASS": 3
+   },
+   "fd1": {
+    "FAIL": 4,
+    "PASS": 1
+   },
+   "bindings": {
+    "PASS": 5
+   },
+   "stable": {
+    "PASS": 5
+   },
+   "memory": {
+    "N/A": 5
+   },
+   "recovered": {}
+  },
+  "notes": {
+   "B2 was given A's posixc base": 5,
+   "inherited umask: B2": 5,
+   "printf line lost or misplaced: B2->nowhere": 2,
+   "fd1: B2/start B2/mark": 2,
+   "no crash report before the timeout": 2,
+   "fd1: B2/start": 2
+  },
+  "metrics": {
+   "1": {
+    "kept_kib": []
+   },
+   "2": {
+    "kept_kib": []
+   },
+   "3": {
+    "kept_kib": []
+   },
+   "4": {
+    "kept_kib": []
+   },
+   "5": {
+    "kept_kib": []
+   }
+  }
+ }
+}

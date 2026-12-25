@@ -1,0 +1,598 @@
+[
+  {
+    "scenario": "CS9",
+    "compositions": [
+      "AC1",
+      "AC4",
+      "AC6"
+    ],
+    "course": "Loading: generated library start code selects L; a C++ constructor allocates in L. Later B reaches retained L memory. During an ordinary call the record/effective party is A; A returns and its memory ends (AC4 at its second end, with no remaining member here); B retains only the old address. A base per client does not change these ordinary-call steps. Adapted: AC1 selects for myself or hands the block over; AC4 moves the block; AC6 marks the allocating function keeps.",
+    "rows": [
+      "AC1/1",
+      "AC1/2",
+      "AC1/6",
+      "AC4/1",
+      "AC4/2",
+      "AC4/6",
+      "AC6/1",
+      "AC6/2",
+      "AC6/6"
+    ],
+    "open": "AC6 policy for concurrent calls at end is postponed; no such call is specified here.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "At loading and in calls, L allocates through its own door. A closes its program door; L retains its door and allocation. A base per client creates separate openings: closing the filling client opening may reclaim a common table while another opening remains. Adapted attribution to one lasting shared door would need a defined common-module/group mechanism.",
+    "rows": [
+      "AC2/1",
+      "AC2/4",
+      "AC2/6",
+      "AC2/9",
+      "AC2",
+      "limits"
+    ],
+    "open": "The lifetime of each client base in CS9.3 is not specified; AQ-09 groups are postponed.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": [
+      "AC3"
+    ],
+    "course": "Loading selects L alone. A later call allocates in pair (A,L); A ends, L remains and holds the pair. Thin bases identify the loaded module, including with bases per client after relinking, so closing one client base is not the end of L. Adapted: no source change for this memory.",
+    "rows": [
+      "AC3/1",
+      "AC3/4",
+      "AC3/5",
+      "AC3/6",
+      "AC3/9"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "Each library opening has an account. Loading and later malloc through L allocate there; A ending does not close a lasting L opening. With bases per client, a common table can be attached to the filling opening and reclaimed when that opening closes. Adapted: no single-block transfer is offered. The special posixc result allocators would instead use A, but this scenario uses an ordinary memory table.",
+    "rows": [
+      "AC5/1",
+      "AC5/2",
+      "AC5/6",
+      "AC5/9"
+    ],
+    "open": "CS9.3 does not say when the client openings close.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": [
+      "AC1",
+      "AC4",
+      "AC6"
+    ],
+    "course": "L ordinary call allocates in A. A free reaches the block account through its header. If A forgets it, return ends the account (AC4 has no survivor here). Adapted: no change is needed for these two courses.",
+    "rows": [
+      "AC1/1",
+      "AC1/4",
+      "AC1/9",
+      "AC4/1",
+      "AC4/4",
+      "AC4/9",
+      "AC6/1",
+      "AC6/4",
+      "AC6/9"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "L allocates through L door. A free through A door is undefined. If A forgets the string, L door retains it while L remains. Adapted: a library built with a client base can name A door and allocate there; a single shared base cannot store all client doors by the stated mechanism.",
+    "rows": [
+      "AC2/1",
+      "AC2/2",
+      "AC2/4",
+      "AC2/6",
+      "AC2",
+      "limits"
+    ],
+    "open": "The alternative door-argument versus section syntax is postponed; changing the base organization is necessary in the stated shared-base case.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": [
+      "AC3",
+      "AC5"
+    ],
+    "course": "L allocates in pair (A,L) or its opening account respectively. A free uses the account in the header. A forgotten string remains while L or its opening remains. Adapted: AC3 gives a returned block to A alone. AC5 offers no statement for individual blocks.",
+    "rows": [
+      "AC3/1",
+      "AC3/2",
+      "AC3/4",
+      "AC3/9",
+      "AC5/1",
+      "AC5/2",
+      "AC5/4",
+      "AC5/9"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": [
+      "AC1",
+      "AC4",
+      "AC6"
+    ],
+    "course": "The same call allocates both string and table in A. A return reclaims both, apart from AC4 members absent in this case. Adapted: AC1/AC4 can hand only the table to L, leaving the result in A. AC6 keeps applies to the entire function: both move to L. Splitting the function into differently marked operations is the stated further adaptation.",
+    "rows": [
+      "AC1/1",
+      "AC1/2",
+      "AC4/1",
+      "AC4/2",
+      "AC6/1",
+      "AC6/2",
+      "AC6",
+      "limits"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": [
+      "AC2",
+      "AC3",
+      "AC5"
+    ],
+    "course": "Both objects are initially retained: through L door, a pair, or L opening. A return does not release the forgotten result. Adapted: AC2 must distinguish allocations using client door and own door, and change the single-base organization. AC3 transfers the string alone to A. AC5 has no block-level split.",
+    "rows": [
+      "AC2/1",
+      "AC2/2",
+      "AC2",
+      "limits",
+      "AC3/1",
+      "AC3/2",
+      "AC5/1",
+      "AC5/2"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS12",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6"
+    ],
+    "course": "Ordinary B call selects B settings and B stderr through the relinked accessor; A redirection is not the source. During A call an own file silently enters A table; A return closes it. B can later give the old number n a new meaning in B table, including by dup2; L lookup on B reaches that meaning. A missing local number can also be dispatched to socket hooks. Adapted: AC1 for myself and AC5 private base select an L table. AC6 keeps selects L files, speaks selects L settings. AC3/AC4 can keep an object, but their ordinary-call beneficiary stays B; no alternate number-lookup selector follows merely from keeping a file.",
+    "rows": [
+      "AC1/1",
+      "AC1/2",
+      "AC1/3",
+      "AC1/4",
+      "AC3/1",
+      "AC3/2",
+      "AC3/3",
+      "AC3/4",
+      "AC4/2",
+      "AC4/3",
+      "AC5/2",
+      "AC5/4",
+      "AC6/1",
+      "AC6/2",
+      "AC6/3",
+      "common-numbers"
+    ],
+    "open": "Library ids remain postponed. A file kept by object transfer and a number looked up in B table are different references.",
+    "present": "Read only: posixc/__fdesc.c:131-163 (local table and subsystem owner), :247-355 (reservation and explicit number); dup2.c:91-155 installs explicit mappings; read.c:55-81 selects local descriptor or socket hooks. The definitions change table selection, not these number semantics.",
+    "property": "The creating party decides the file end; a client may instead lend its file without transferring ownership.",
+    "permission": "An integer alone neither names its lender nor grants permission to act for a later client.",
+    "validity": "Closing invalidates the reference to the old file; reusing a bare number supplies no generation or notification to L. FILE pointers after reclamation have no promise.",
+    "resolution": "Numbers use the beneficiary table selected by the composition. Defined streams name their own table. This is separate from ownership and permission."
+  },
+  {
+    "scenario": "CS12",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "L speaks and creates files through L door, initially stderr on NIL and umask 022, not A inherited settings. L file and its number/FILE remain behind that door after A ends. For a number supplied by A, L still searches L door: it can get EBADF or a different L file if explicit number allocation made a collision. A calls again through L after B: no automatic return to A door occurs. Adapted: change to client bases and explicitly name A door for borrowed descriptors; keep L door for L files.",
+    "rows": [
+      "AC2/1",
+      "AC2/2",
+      "AC2/3",
+      "AC2/4",
+      "AC2/6",
+      "AC2/11"
+    ],
+    "open": "Whether keeping client integers after their owner ends is legitimate is unresolved; the door API has postponed syntax.",
+    "present": "Read only: own-door selection is defined, not implemented. Existing explicit dup2 mapping and socket dispatch demonstrate why a number alone does not identify its owner.",
+    "property": "The creating party decides the file end; a client may instead lend its file without transferring ownership.",
+    "permission": "An integer alone neither names its lender nor grants permission to act for a later client.",
+    "validity": "Closing invalidates the reference to the old file; reusing a bare number supplies no generation or notification to L. FILE pointers after reclamation have no promise.",
+    "resolution": "Numbers use the beneficiary table selected by the composition. Defined streams name their own table. This is separate from ownership and permission."
+  },
+  {
+    "scenario": "CS12",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6"
+    ],
+    "course": "For FILE the definition says that a stream names its table. A-owned stream closes at A end; a retained pointer has no promise after reclamation and cannot be treated as a checked number. In AC4 even if run memory is retained, first-end F closure is separate. Adapted: retain an L-owned stream via transfer (AC1/AC3/AC4), private base (AC5), or keeps (AC6); its named table is then L, independent of B. Merely retaining its numeric fd does not do this.",
+    "rows": [
+      "common-retired",
+      "AC1/4",
+      "AC3/4",
+      "AC4/4",
+      "AC4/7",
+      "AC5/4",
+      "AC6/4"
+    ],
+    "open": "Post-reclamation pointer effects are undefined; no bounded or foreign-file-specific result follows. AQ-17 cross-form FILE remains postponed.",
+    "present": "Read only: present posixc/fread.c:61 searches stream->fd in the current base; it does not install the proposed table-bearing FILE. The latter is credited only to the paper definition.",
+    "property": "The creating party decides the file end; a client may instead lend its file without transferring ownership.",
+    "permission": "An integer alone neither names its lender nor grants permission to act for a later client.",
+    "validity": "Closing invalidates the reference to the old file; reusing a bare number supplies no generation or notification to L. FILE pointers after reclamation have no promise.",
+    "resolution": "Numbers use the beneficiary table selected by the composition. Defined streams name their own table. This is separate from ownership and permission."
+  },
+  {
+    "scenario": "CS12",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6"
+    ],
+    "course": "While A lives, a borrowed number used in A call resolves in A table. An intervening B call in a different process resolves in B and does not overwrite A table. When A returns, its table ends; a later B run in the same Shell process has a fresh table. The retained integer can now name B file n if n has been reused or explicitly installed. Adapted: ownership for an L file is offered in several forms, but no composition supplies a generation-bearing reference for a borrowed number after A ends. L must stop using expired client references.",
+    "rows": [
+      "AC1/3",
+      "AC1/4",
+      "AC3/3",
+      "AC4/3",
+      "AC5/3",
+      "AC6/3",
+      "common-numbers"
+    ],
+    "open": "Retention of a client number and its use after A ends have unresolved contract scope; immediate passed-number use is settled.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only.",
+    "property": "The creating party decides the file end; a client may instead lend its file without transferring ownership.",
+    "permission": "An integer alone neither names its lender nor grants permission to act for a later client.",
+    "validity": "Closing invalidates the reference to the old file; reusing a bare number supplies no generation or notification to L. FILE pointers after reclamation have no promise.",
+    "resolution": "Numbers use the beneficiary table selected by the composition. Defined streams name their own table. This is separate from ownership and permission."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": [
+      "AC1",
+      "AC3"
+    ],
+    "course": "A ordinary return retires A run, restores outer record, and B starts a fresh record. A plain surviving process retains an ended record and its new C calls return errors; raw retained pointers have no promise. A no-process driver gets no memory retention just from kept code. AC3 pairs hold library allocations, not A program allocations. Adapted: state that A goes on in a named process, or without a process hand the necessary memory/account to a library record; the named-process-only statement is not the same as a no-process driver handover. Effects outside and borrowed 0-2 require separate replacement/ownership.",
+    "rows": [
+      "AC1/2",
+      "AC1/5",
+      "AC1/6",
+      "AC1/7",
+      "AC3/1",
+      "AC3/2",
+      "AC3/6"
+    ],
+    "open": "For a no-process driver the scenario does not identify an independent loaded library record to receive state; continuing-main statement requires an existing process. Keeping code alone supplies none.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "A start code closes A door at normal return; B opens a fresh door. Surviving code using the old door has undefined operations. A different process or retained Shell code alone does not appoint a new keeper. Adapted: A explicitly names a keeper before closing would end the door. That keeper holds memory and files until it closes, but borrowed program handles 0-2 expire on return unless replaced first.",
+    "rows": [
+      "AC2/2",
+      "AC2/4",
+      "AC2/6",
+      "AC2/7",
+      "AC2/8",
+      "AC2",
+      "policy"
+    ],
+    "open": "The capability of a stated surviving keeper is defined; arbitrary calls through the already closed door are undefined.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": [
+      "AC4"
+    ],
+    "course": "At A first end, F closes; M and S stay for a process member or kept code read at program end. Kept code without an owning process is a member without end. A program process owns the code in the other case and memory lasts until that member ends. B gets its own record, not the members record. After first end survivors have an empty F table without 0-2. No memory statement is required; object handover can preserve an owned file separately.",
+    "rows": [
+      "AC4/1",
+      "AC4/2",
+      "AC4/5",
+      "AC4/6",
+      "AC4/7",
+      "AC4/8",
+      "AC4/9",
+      "N2"
+    ],
+    "open": "Late DOS closing at second end has postponed failure handling. Existing file handles must not be confused with newly opened member files.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "A marked-base closure ends A number; B gets empty slots and a fresh checked number. A own memory lasts only while its counted openings remain; a raw process that uses A base has no counted opening. Driver kept code alone counts for nothing. Adapted: say once that A stays, naming a process, or naming none for permanent M retention. F and X still end; private library state can preserve separate owned files, not make expired borrowed 0-2 live.",
+    "rows": [
+      "AC5/2",
+      "AC5/5",
+      "AC5/6",
+      "AC5/7",
+      "AC5/9",
+      "AC5",
+      "policy",
+      "N3"
+    ],
+    "open": "Direct task/process openings are unknown-kind under N3. Raw calls through freed pointers are outside the checked-number guarantee.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "A last code retires its run; N4 drops its marks and RunCommand gives B empty marks/slots, restoring the outer ones later. Surviving task keeps its creation party and does not inherit B fresh run; a driver raw pointer has no promise after reclaiming. Adapted: the stay option names a continuing process as in AC1; memory handover of a no-process driver is not explicitly offered. Other-task memory at end is postponed: waiting, retention or undefined.",
+    "rows": [
+      "AC6/2",
+      "AC6/5",
+      "AC6/6",
+      "AC6/7",
+      "AC6",
+      "policy",
+      "N4"
+    ],
+    "open": "The running-call policy and no-process handover cannot be completed. No wrapper or mark records the continuing client of an arbitrary function pointer.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC6"
+    ],
+    "course": "An A process that never ends keeps a stated continuing run until its end, forever in this case; without statement A ends on main return, with AC6 concurrent memory policy postponed. A worker created during A call inherits A record/effective party. A main return retires that identity (AC3 pair memory can still be held by L); a waiting worker does not itself state a continuing run. AC1 memory already inside C delays release until leaving or task end. Retired identity records can remain per worker. With one survivor per program, retained records and any kept whole accounts grow per program.",
+    "rows": [
+      "AC1/5",
+      "AC1/6",
+      "AC1/7",
+      "AC1",
+      "policy",
+      "AC3/1",
+      "AC3/6",
+      "AC6/1",
+      "AC6/5",
+      "AC6",
+      "policy"
+    ],
+    "open": "No numerical size, workload frequency or AC6 concurrency choice is supplied.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "A process without transfer gets a closed door on normal main return. If keeper is explicitly transferred to a never-ending process, the entire door and its M/F/S stay indefinitely; effects outside remain too until explicitly ended. N3 makes an L pthread worker share L door, whether made during A call or at loading; it retains L state, not automatically each A door. Raw process openings remain unknown-kind.",
+    "rows": [
+      "AC2/6",
+      "AC2/8",
+      "AC2/9",
+      "N3"
+    ],
+    "open": "Full door size and how often a process adopts another door are unknown. Keeping per-program doors gives growth per adopted door.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": [
+      "AC4"
+    ],
+    "course": "A never-ending program process is a member: first end closes old files but all A M/S remain until second end, which never occurs. Kept code without a process has the same indefinite memory end. A worker whose entry lies in L code belongs to L, even if created during A call; it does not hold A membership. Entry in A code makes it A member. One lasting A member per run retains one whole account per run; L workers instead retain L state and their own task/list costs.",
+    "rows": [
+      "AC4/5",
+      "AC4/6",
+      "AC4/7",
+      "AC4/9",
+      "AC4/10"
+    ],
+    "open": "Entry-address ownership is an assumption; late cleanup process failure is postponed. Byte amounts and workload are unknown.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "An explicitly staying A process keeps M until that process ends (or forever without a named process). F/X end on main return. Without statement a raw A process has no counted opening protection. N3 charges a library pthread opening to L opening; inherited slots still name A, which retires on return. An empty retired base can remain while referenced. Per-program stay statements retain accounts per program; shared L openings retain their own allocations across clients.",
+    "rows": [
+      "AC5/2",
+      "AC5/5",
+      "AC5/6",
+      "AC5/9",
+      "AC5",
+      "policy",
+      "N3"
+    ],
+    "open": "Unknown-kind direct tasks and processes remain outside N3; no numeric size follows.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS15",
+    "compositions": [
+      "AC1",
+      "AC4",
+      "AC6"
+    ],
+    "course": "Opening and closing C for each use does not itself end A run or L loaded module. A returned string allocated during its ordinary call stays in A account until A end. L table made in that call is also A-owned and ends there (AC4 second end with no survivor); L remaining loaded does not retain it. Adapted: hand the table to L (AC1/AC4) or keeps on its separate allocating function (AC6).",
+    "rows": [
+      "AC1/1",
+      "AC1/6",
+      "AC1/9",
+      "AC4/1",
+      "AC4/6",
+      "AC6/1",
+      "AC6/6"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS15",
+    "compositions": [
+      "AC2",
+      "AC5"
+    ],
+    "course": "Opening establishes the door/account that owns both string and own table. Closing it between uses reclaims both before A later reads its string, even if L code remains loaded. Adapted: AC2 allocates result through explicitly named A door after changing shared-base organization; keeping a persistent L door for a table changes the per-use closing pattern. AC5 offers no single-block transfer or persistent module account independent of its opening.",
+    "rows": [
+      "AC2/1",
+      "AC2/2",
+      "AC2/6",
+      "AC2/9",
+      "AC5/1",
+      "AC5/2",
+      "AC5/9"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS15",
+    "compositions": [
+      "AC3"
+    ],
+    "course": "Thin C bases identify the loaded module, not the duration of a C opening. The pair (A,L) survives a temporary C close and survives either A or L alone ending; it ends after both. Thus A later reads the string, and B reads L table after A ends while L stays. Adapted: returned blocks can be given to A alone to avoid retaining forgotten results.",
+    "rows": [
+      "AC3/1",
+      "AC3/2",
+      "AC3/5",
+      "AC3/6",
+      "AC3/9"
+    ],
+    "open": "",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS16",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC6"
+    ],
+    "course": "A worker started while loading inherits L party. Calling an A function pointer installs no A client context: allocations and printing follow the worker party; errno stays the worker thread cell. A worker started during A call instead inherits A, and later B service does not change that creation identity. If A ended the identity is retired, with AC3 allowing L-alone state on ended-run tasks and AC6 running-call policy postponed. Adapted: AC1 can leave an explicit own section before a synchronous callback but does not offer an arbitrary client switch for a persistent worker. AC6 wrapper for callbacks inside keeps does not supply a missing current client on a worker.",
+    "rows": [
+      "AC1/3",
+      "AC1/5",
+      "AC1",
+      "limits",
+      "AC3/1",
+      "AC3/5",
+      "AC6/1",
+      "AC6/5",
+      "AC6",
+      "limits"
+    ],
+    "open": "Callback invocation through an unmarked function pointer does not identify the client. How an arbitrary background callback receives a live client context is not specified.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS16",
+    "compositions": [
+      "AC2",
+      "AC4"
+    ],
+    "course": "AC2 N3 gives a relinked library pthread L door, at either creation time. AC4 entry in L code makes the worker L member, at either creation time. A/B callback code does not change door or membership; errno is the worker thread state. Adapted: AC2 can explicitly use a passed client door after changing the library base organization and keeping the client live. AC4 offers object ownership transfer, not a current-client beneficiary selector.",
+    "rows": [
+      "AC2/1",
+      "AC2/3",
+      "AC2/5",
+      "N3",
+      "AC4/1",
+      "AC4/3",
+      "AC4/5"
+    ],
+    "open": "N3 excludes direct CreateNewProc/NewAddTask openings, which remain unknown-kind.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS16",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "N3 charges L pthread opening to L account. F/S follow the run number copied into slots at creation: loading may have A number, or the constructor begins that number on empty slots. Later serving B retains the original number, never automatically B. A code callback can allocate via its own program base; per-thread opening versus module base selection is not fully specified for all linking forms. errno follows thread and run number. Adapted: a private base selects L, not A/B; no defined per-request client switch is offered.",
+    "rows": [
+      "AC5/1",
+      "AC5/3",
+      "AC5/5",
+      "AC5/T",
+      "N3"
+    ],
+    "open": "At-loading number initialization and callback base selection must be settled to answer the entire CS16.1 conjunction. CS16.2 already has a distinct stale run number.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS17",
+    "compositions": [
+      "AC1",
+      "AC4",
+      "AC6"
+    ],
+    "course": "An ordinary A call registers X under A. (a) earlier L unloading invokes/removes L functions before code goes; (b) A normal end invokes them while L remains. AC1 identifies module by function address. Executor is A task at normal end or unloading task at earlier unloading; A registration remains run-attributed unless explicitly moved to L. Adapted: AC1 for myself or AC6 keeps puts X at L end; AC4 loading/own-worker policy differs from ordinary A registration. After Exit no call is made.",
+    "rows": [
+      "AC1/X",
+      "AC1/10",
+      "AC4/X",
+      "AC4/10",
+      "AC6/X",
+      "AC6/10"
+    ],
+    "open": "AC4/AC6 earlier-unload wording specifies scheduling, not a concrete module-index implementation; conceptual paths only. Ordering among destructors, recursive registration and callback internals is unspecified.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  },
+  {
+    "scenario": "CS17",
+    "compositions": [
+      "AC2",
+      "AC3",
+      "AC5"
+    ],
+    "course": "Library X belongs to L door, L module, or L opening. (a) when L unloads its own end runs X before its code goes; (b) A return does not run it, and L end later does. Executor is the closer/unloader; effective owner is L, not the first client. Adapted: AC2 can explicitly register for a live client door, requiring the door/base adaptation; no such X transfer is supplied by AC3 or AC5.",
+    "rows": [
+      "AC2/X",
+      "AC2/10",
+      "AC3/X",
+      "AC3/10",
+      "AC5/X",
+      "AC5/10"
+    ],
+    "open": "Unloading where waiting is forbidden constrains what callbacks may do; arbitrary callback resource use and ordering are not specified.",
+    "present": "Read only. Conceptual changes have no implementation; the source is evidence for present behaviour only."
+  }
+]

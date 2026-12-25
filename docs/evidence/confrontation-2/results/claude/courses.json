@@ -1,0 +1,282 @@
+[
+  {
+    "scenario": "CS9",
+    "compositions": ["AC1", "AC4"],
+    "course": "CS9.1: A opens L; L is loaded. The library's own start code runs its init functions and C++ constructors; during loading the attribution is the library, so the table lies in the library's account. A ends: A's record and account end. B calls L and reads the table in the library's account, which lasts until unloading. CS9.2: L is called by A and fills the table silently; the task carries A's record (AC4: is a member of A's run), so the table lies in A's account. A ends and has no part that goes on: A's account is reclaimed (AC4: first and second end coincide). B calls L; L's pointer names memory that was given back. CS9.3: the same as CS9.2, because the number of bases of L plays no part in attribution. Adapted: AC1 puts 'for myself' and 'end' around the filling, AC4 says 'this belongs to the library' for each block; the table then lies in the library's account until unloading.",
+    "rows": ["AC1/1", "AC1/2", "AC1/5", "AC1/6", "AC1/9", "AC4/1", "AC4/2", "AC4/6", "AC4/9"],
+    "open": "AC1: the library names itself by its base; for a library with a base for each client it is not said that every such base names the same record. AC4: if A leaves a living part or kept code, its account stays longer than A.",
+    "present": "One memory pool is shared by all stdc bases opened on a program's task (malloc.c:81-157). Constructors and init functions of a library run inside InitLib (writestart.c:1122-1127)."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": ["AC2"],
+    "course": "CS9.1: L is loaded; its plain calls, also those of constructors, go through its own door; the table lies behind that door. A ends and closes A's door. L's door stays, since its keeper is L. B calls L, the table is there. CS9.2: the same; the client of the moment plays no part. CS9.3: L has a base for each client. A plain call goes through L's own door. If L has one door from loading to unloading, the table stays as in CS9.2. If each base of L opens the C library for itself, the table lies behind the door of A's base and goes when A closes L.",
+    "rows": ["AC2/1", "AC2/3", "AC2/6", "AC2/9", "section 2, start content of a library"],
+    "open": "CS9.3: whether a library with a base for each client has one door of its own or one for each base. Section 2 says that the party exists from loading to unloading and is the door; AC2/6 says that a door lasts from opening to closing, and the idea says that each opening is a party.",
+    "present": "Today a library with a base for each opener opens its rel-libraries for each base and closes them with that base (writestart.c:1611, 1738); in addition the root base has openings of its own until unloading (config.h:94-101); ordinary libraries are opened once at loading (writestart.c:1113)."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": ["AC3"],
+    "course": "CS9.1: during loading the library alone is the holder; the table stays until unloading. CS9.2: L creates the table while it works in A's run; it lies in the account of the pair A and L. A ends; the pair is held by L until L is unloaded. B calls L and finds the table; a pair's memory may be used by every client. CS9.3: the library is the loaded module, whatever number of bases it has; linked again, each module has its thin base, so the pair is the same as in CS9.2.",
+    "rows": ["AC3/1", "AC3/5", "AC3/6", "AC3/7", "AC3/9", "AC3/12"],
+    "open": "Nothing for these cases. A library with a base for each client that is not linked again is a weaker state, stated in the limits, and not this scenario.",
+    "present": "Thin bases and pairs do not exist."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": ["AC5"],
+    "course": "CS9.1 and CS9.2: L's calls to malloc() go through L's own opening of stdc, which has an account of its own. A ends: the program's account ends, L's does not. B calls L and finds what malloc() gave. What L got from getline(), realpath() or getcwd() of posixc belongs to the running program A and goes with A. CS9.3: an account for each opening. If L opens the C library once, the table stays. If each base of L opens it, the table filled in A's call lies in the account of the opening of A's base, and goes when A closes L and that base closes its opening.",
+    "rows": ["AC5/1", "AC5/6", "AC5/9", "AC5 Limits"],
+    "open": "CS9.3: the text does not say how often a library with a base for each client opens the C library; the way it is linked decides.",
+    "present": "Rel-libraries are opened and closed with each base of such a library (writestart.c:1611, 1738), ordinary ones once at loading (writestart.c:1113)."
+  },
+  {
+    "scenario": "CS9",
+    "compositions": ["AC6"],
+    "course": "CS9.1: loading is a marked phase; the effective party is the library, also for constructors; the table stays until unloading. CS9.2 and CS9.3: the function has a mark but no word in the description, so the party of the caller is passed on: A. The table lies in A's account and goes at A's event. B calls L; the pointer names memory that was given back. Adapted: the function that fills the table is described as 'keeps'; the table is the library's until unloading.",
+    "rows": ["AC6 Effective party", "AC6/1", "AC6/2", "AC6/6", "AC6/9"],
+    "open": "Nothing for these cases.",
+    "present": "Marks do not exist. Constructors run inside InitLib (writestart.c:1122-1127)."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": ["AC1", "AC4", "AC6"],
+    "course": "CS10.1: L calls malloc() silently in A's call; the block lies in the account of A's run (AC6: of the party passed on, A). A calls free(); the header names the account and the block goes back to it. CS10.2: a client forgets the string and ends; the block lies in its run's account and is given back at the event (AC4: at the second end, which coincides with the first if the client leaves no part). L stays and keeps nothing of it.",
+    "rows": ["AC1/1", "AC1/4", "AC1/9", "AC4/1", "AC4/4", "AC4/6", "AC4/9", "AC6/1", "AC6/4", "AC6/9"],
+    "open": "AC4: a client that leaves a part keeps its account as long as the part lives. AC6: the policy for other tasks of the client inside the C library is postponed.",
+    "present": "Today the header of a block has only the size, and free() returns it to the pool of the calling base (malloc.c:69-72, free.c:49-63)."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": ["AC2"],
+    "course": "CS10.1: L calls malloc() through its own door; the block lies behind it. A calls free() through A's door. Releasing through another door is undefined, as today between separate pools. CS10.2: a client that forgets the string ends and closes its own door; the block lies behind L's door and stays until L closes it. Each further client adds its blocks. Adapted: L names the client's door when it allocates; then free() by A reaches the same door, and a forgotten block goes when A's door is closed. A library with one base for all clients cannot keep doors, so it has to be built with a base for each client before.",
+    "rows": ["AC2/1", "AC2/2", "AC2/4", "AC2/9", "AC2 Limits"],
+    "open": "The form in which a door is named is postponed.",
+    "present": "FreePooled() with the pool of the calling base (free.c:63)."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": ["AC3"],
+    "course": "CS10.1: the string lies in the account of the pair A and L. A calls free(); the header names the account, and the block goes back to it. CS10.2: the client ends without free(); the pair stays because L stays; the block is given back when L is unloaded. Each further client adds its own pair with its forgotten blocks. Adapted: L gives the block to the run alone; then it goes with the run.",
+    "rows": ["AC3/1", "AC3/2", "AC3/4", "AC3/6", "AC3/9", "AC3 Limits"],
+    "open": "Nothing for these cases.",
+    "present": "No counterpart."
+  },
+  {
+    "scenario": "CS10",
+    "compositions": ["AC5"],
+    "course": "CS10.1: malloc() goes through L's opening; the block lies in L's account and its header names that account. A calls free(); the block goes back to L's account. CS10.2: the client ends without free(); its own account ends, the block in L's account stays until L closes its opening. Each further client adds its blocks. There is no statement for single blocks.",
+    "rows": ["AC5/1", "AC5/2", "AC5/4", "AC5/9"],
+    "open": "Nothing for these cases.",
+    "present": "Today L's and A's bases opened on A's task share one pool (malloc.c:81-157)."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": ["AC1", "AC4"],
+    "course": "In one call by A the string and the table are both created silently and both lie in A's account. A ends; the account is reclaimed: the forgotten string comes back, and the table goes with it. B calls L; the pointer to the table names memory that was given back. Adapted: AC1 puts 'for myself' only around the filling of the table inside the function; AC4 states ownership for the table's blocks. The string stays A's, the table is the library's.",
+    "rows": ["AC1/1", "AC1/2", "AC1/9", "AC4/1", "AC4/2", "AC4/9"],
+    "open": "Nothing for this case.",
+    "present": "As CS9 and CS10."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": ["AC2"],
+    "course": "String and table lie behind L's door. A ends; A's door is closed, L's stays. The table is there for B. The forgotten string stays behind L's door until L closes it. Adapted: L, built with a base for each client, names A's door for the string only.",
+    "rows": ["AC2/1", "AC2/2", "AC2/9", "AC2 Limits"],
+    "open": "The form in which a door is named.",
+    "present": "As CS10."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": ["AC3"],
+    "course": "String and table lie in the account of the pair A and L. A ends; the pair stays with L. The table is there for B, and the forgotten string stays until unloading. Adapted: L gives the string to the run alone; it goes with A, the table stays.",
+    "rows": ["AC3/1", "AC3/2", "AC3/6", "AC3/9"],
+    "open": "Nothing for this case.",
+    "present": "No counterpart."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": ["AC5"],
+    "course": "String and table, both from malloc(), lie in L's account. A ends; both stay. Parts of the table that posixc allocated for its caller (getline(), realpath(), getcwd()) lie in A's account and go with A. There is no statement for single blocks.",
+    "rows": ["AC5/1", "AC5/2", "AC5/9", "AC5 Limits"],
+    "open": "Nothing for this case.",
+    "present": "As CS10."
+  },
+  {
+    "scenario": "CS11",
+    "compositions": ["AC6"],
+    "course": "Silent: the caller's party is passed on, so string and table are A's; both go at A's event. With the word 'keeps' for the whole function both are the library's: the table stays, and the forgotten string stays too. After the function is divided into one that returns and one that 'keeps', the string is A's and the table the library's.",
+    "rows": ["AC6 Effective party", "AC6/2", "AC6/9", "AC6 Limits"],
+    "open": "Nothing for this case.",
+    "present": "Marks do not exist."
+  },
+  {
+    "scenario": "CS12",
+    "compositions": ["AC1", "AC3", "AC4", "AC5", "AC6"],
+    "course": "CS12.1: in B's call the changed function in L's module gives the stream of the party of the moment: B's stderr on B's handles. A's streams ended with A. CS12.2: umask is that of the running party A, 077; the new file gets it. CS12.3: L calls open() in A's call; the descriptor enters A's table and the number is reserved in the system-wide register. A ends; the table is closed, the number is released. B opens files; the first free number may be the same one. In B's call L uses the number; it is looked up in B's table: B's file, or EBADF if it is in no table and no socket, or a socket that has the number. CS12.4: L calls fopen() in A's call; the stream belongs to A's run and is closed and reclaimed with it. L's pointer then names memory that was given back; nothing is promised about it; B's C library can have put a stream of B there. CS12.5: L's file is closed since A ended. CS12.6: L uses the number in calls by A only; it is looked up in A's table, which A's task selects; B's call in between selects B's table. CS12.7: A has ended, its number is released; in B's call the kept number is looked up in B's table, as in CS12.3.",
+    "rows": ["AC1/1", "AC1/3", "AC1/4", "AC1/7", "AC3/1", "AC3/3", "AC3/4", "AC4/1", "AC4/3", "AC4/4", "AC4/7", "AC5/1", "AC5/3", "AC5/4", "AC5/8", "AC6 Effective party", "AC6/1", "AC6/3", "AC6/4", "section 2, Numbers", "section 1, Retired"],
+    "open": "AC5: a client that never opened a C library has no number of a running program; what holds for a silent library then is postponed. AC4: with a living part of A the memory of a stream stays until the second end, while its table is empty.",
+    "present": "A number is looked up in the table of the calling base (__fdesc.c:131-164); the lowest free number is taken (230-245); closing the last reference releases it in the register (194-228, fd_alloc.c:248-251). A posixc stream holds a number, and each operation looks it up anew (fwrite.c:56); a stdcio stream holds a DOS handle (stdc/fclose.c:75). stderr is a field of the base (__posixc_stdstreams.c:19-21). umask 022 (umask.c:62).",
+    "property": "All files opened in the course belong to the run of the moment: L's own file is A's property, because L opened it silently in A's call. A's event decides about its end, not L.",
+    "permission": "In B's call L acts for B and may use whatever B's table has. Nothing distinguishes a use for B from a use for L itself.",
+    "validity": "A number means the file until the event of the run that has it; a pointer until the stream is reclaimed. Nothing tells L that this has happened. A number becomes free and can be given out again.",
+    "resolution": "The table of the running party, chosen by the calling task at the moment of use (AC1, AC3, AC4 record; AC5 slots; AC6 effective party). A stream names its own table, so a pointer is not resolved by the caller."
+  },
+  {
+    "scenario": "CS12",
+    "compositions": ["AC2"],
+    "course": "CS12.1: L writes through its own door; its field stderr is the one of its own base, on NIL: from the start content of a library. CS12.2: L creates the file with the umask of its own door, 022. CS12.3 and CS12.4: L opens through its own door; descriptor, number and stream belong to that door, which L keeps. A ends; nothing of it is closed. The number stays reserved in the register, so that B is not given it by open(). In B's call the number is looked up behind L's door: L's file. CS12.5: the file is open until L closes it or its door. CS12.6: A passes a number of A's door; L looks it up behind its own door; it is unknown there: EBADF, in the first call and in the later one. A socket is reached through its own subsystem, whatever door is used. CS12.7: the number of A is unknown behind L's door: EBADF, unless L itself has been given this number since, or a socket has it.",
+    "rows": ["AC2/1", "AC2/3", "AC2/4", "AC2/6", "AC2/8", "AC2 Limits", "section 2, Numbers", "section 2, start content of a library"],
+    "open": "The form in which a door is named. What the socket subsystem does with a number of another party is not in the material.",
+    "present": "For a number not found locally, read(), write() and close() hand the call to the owner registered for the number, with the owner's data and without a check of the caller (read.c:57-73, close.c:54-74, __fdesc.c:166-192).",
+    "property": "L's own file is L's: its door has it and L is the keeper. A's file is A's.",
+    "permission": "L acts for itself unless it names a door. It has no permission for A's descriptor as long as it does not name A's door.",
+    "validity": "L's number and pointer mean L's file until L closes it or its door. A's number means nothing behind L's door at any time.",
+    "resolution": "The table behind the door that the call names, L's own if it names none. The task plays no part, except for a vfork() child in a program."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": ["AC1", "AC3"],
+    "course": "A returns from main(). The event of A's run is due when RunCommand() returns: streams 0 to 2 were on the Shell's handles, files are closed, the account is given back (while another task that carries the record is inside a C function it stays until that one leaves). The starter puts back the outer record; B gets a new record of its own with the start content. Silent driver without a process: its memory is gone; when it is called on B's task, its C calls belong to B's run, and pointers it kept name memory that was given back. Silent process: it carries A's ended record; its C calls fail with an error; its memory is gone. With the statement 'I go on in that process': it names a process and takes effect when that process exists; A's run then ends when that process ends; memory and streams that A opened stay until then. A driver without a process has no process to name; the course is that of the silent driver. Streams 0 to 2 rest on the Shell's handles, valid only until control goes back, unless the program replaced them before.",
+    "rows": ["AC1/2", "AC1/6", "AC1/7", "AC1/9", "AC1/Policy", "AC3/2", "AC3/6", "section 2, start content of a program", "section 1, Retired"],
+    "open": "How a driver without a process can use the statement: the adaptations name drivers that stay, the statement names a process only.",
+    "present": "detach.c clears cli_Module before the split (detach.c:77-78)."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": ["AC2"],
+    "course": "A returns; A's start code ends its pthreads, runs the destructors and closes the program's door: files written and closed, memory gone. B's start code opens a door of its own with the start content. Silent driver or silent process: it goes on calling through A's closed door; such a call is undefined. Its memory is gone. With another keeper named before the end: A's start code does not end the door; memory and own files stay behind it until the new keeper closes it, and calls of driver or process that go through this door reach only its state. Streams 0 to 2 are on the Shell's handles, valid only until control goes back, unless replaced.",
+    "rows": ["AC2/5", "AC2/6", "AC2/7", "AC2/8", "AC2/9", "AC2/Policy", "section 2, start content of a program"],
+    "open": "Who can be a keeper, and in which form it is named; whether code without a process can be one is not excluded and not said.",
+    "present": "No counterpart."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": ["AC4"],
+    "course": "A returns: first end. Files and streams are closed, exit functions run. The program's end code reads that the code was taken from the Shell. Process with A's own code: it is a member; memory and settings of A's run stay, its table begins again empty and without 0 to 2; the second end is due when the process ends. Driver without a process: the kept code counts as a member and has no end; the memory stays for ever. B gets a new record; nobody else finds A's. When the driver is called on B's task, the calling task is a member of B's run: its new C calls belong to B, and a number that the driver kept is looked up in B's table. No statement is needed or offered for memory; streams opened before the end are closed in every case.",
+    "rows": ["AC4/3", "AC4/5", "AC4/6", "AC4/7", "AC4/8", "AC4/9", "AC4 Limits"],
+    "open": "Resident commands and programs without a Shell, whose code stays without the sign.",
+    "present": "cli_Module is the field that the Shell and detach.c use (detach.c:77-78, 114)."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": ["AC5"],
+    "course": "A returns; its start code closes the marked stdc base: event. The number leaves the list, files are written and closed. The program's account ends when the openings of its threads are closed too; a plain process that uses the program's base has no opening. RunCommand() gives B empty slots; B's first opening begins its number. Silent driver without a process: memory gone; called on B's task, its calls for files and settings reach B's state through B's slots. Silent process: it carries A's number, which is no longer in the list; memory gone. With the statement: the program says once that it stays and names a process or none; the memory stays until that process ends, or for ever; files and exit functions end all the same.",
+    "rows": ["AC5/2", "AC5/3", "AC5/5", "AC5/6", "AC5/7", "AC5/8", "AC5/9", "AC5/Policy"],
+    "open": "N3: a process made directly that opens a C library itself is an opening of an unknown kind.",
+    "present": "Slots exist per task; a stale base is recognized by task and return address (writestart.c:1559-1566)."
+  },
+  {
+    "scenario": "CS13",
+    "compositions": ["AC6"],
+    "course": "A returns; its last code drops all marks of the run and ends the number: files written and closed, account given back. RunCommand() puts back the outer slots and marks and gives B empty ones; B's first code begins its number. Silent driver without a process: called through hooks, which are not marked, it acts for the party of the caller, B; its memory is gone. Silent process: its lowest mark is A's ended number; calls fail; memory is gone. With 'I go on in that process' in the start options the effect is that of AC1: memory and own streams stay until that process ends. A driver without a process has nothing to name.",
+    "rows": ["AC6/2", "AC6/5", "AC6/6", "AC6/7", "AC6/9", "AC6/Policy", "N4"],
+    "open": "Policy for other tasks inside the C library at the end: wait, leave the memory, undefined. How a word in the start options names a process that is created later.",
+    "present": "No counterpart."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": ["AC1", "AC3"],
+    "course": "Process of A that never ends, silent: at A's event files are closed and the account is given back; if the process is inside a C function at that moment, the whole account stays until it leaves, for ever if it never does. The ended record, a small one, stays as long as the process carries it. With the statement: A's whole run (memory, files, locks, settings) stays for ever. Worker that L started during A's call: it carries A's record, so the same holds: the record always, A's account as long as the worker is inside a C function. AC3 in addition: memory that L created during A's run stays with the pair until L is unloaded, independently of the process.",
+    "rows": ["AC1/2", "AC1/5", "AC1/7", "AC1/Policy", "AC3/5", "AC3/6", "AC3/Policy"],
+    "open": "Which functions of the thread library or of dos.library count as being inside a C function.",
+    "present": "Grows: by one record for each program that leaves such a part or in whose call a library starts one; by its account where the part waits inside a C function. AC3: also by what each client's calls made L create and nobody freed."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": ["AC2"],
+    "course": "Process of A that never ends, silent: A's door is closed by the start code; nothing of it is kept; the process's calls through it are undefined. With another keeper: the whole door, memory and files, stays until that keeper closes it, for ever if it never does. Worker that L started during A's call: it uses L's door, whoever's call it was; nothing of A is kept for it. A cell for errno stays for each living thread. After Exit() of a program its door stays while the Shell's process lives.",
+    "rows": ["AC2/1", "AC2/6", "AC2/7", "AC2/T", "AC2 Limits"],
+    "open": "Nothing beyond the form of naming a keeper.",
+    "present": "Grows: with programs that name a keeper that never closes, and with programs that end by Exit() in a Shell that stays. With a worker of L it does not grow with the number of clients."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": ["AC4"],
+    "course": "Process of A with A's code that never ends: a member. Files of A are closed at the first end; all memory and settings of A's run stay as long as it lives, here for ever, also what forgotten strings of libraries left there. Files that the process opens later stay open as long. Worker that L started during A's call: its entry lies in L's code, so it belongs to the library; nothing of A's is kept for it. If L starts a process whose entry is a function of A, it is a member of A's run and keeps A's memory.",
+    "rows": ["AC4/1", "AC4/5", "AC4/6", "AC4/7", "AC4/8", "AC4 Limits"],
+    "open": "Nothing for the two named cases.",
+    "present": "Grows: by the whole memory of each program that leaves a permanent process or kept code. A pthread's entry is StarterFunc of the thread library that is linked into the module which creates it (pthread_create.c:368)."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": ["AC5"],
+    "course": "Plain process of A that never ends, silent: it has no opening; at the event number and files end; the program's account ends; the empty base stays as long as somebody points to it. If the process is inside an operation on a file of A at that moment, the closing waits for the operation, and with it the end of A. A pthread of A that never ends has an opening that counts: the account stays as long. With the statement: the memory stays, for ever if no process is named. Worker that L started during A's call: it carries A's number; the number ends with A; memory that L's code allocates on it lies in L's account and stays until L closes its opening.",
+    "rows": ["AC5/1", "AC5/2", "AC5/5", "AC5/8", "AC5/9", "AC5/Policy", "AC5 Limits"],
+    "open": "A process that opens a C library itself: unknown kind (N3).",
+    "present": "Closing the last descriptor takes the lock of running operations and so waits for a blocked read (close.c:82-84). Grows: by an empty base for each program that somebody still points to; by the account of each program that says it stays or leaves a thread with an opening."
+  },
+  {
+    "scenario": "CS14",
+    "compositions": ["AC6"],
+    "course": "Process of A that never ends, silent: at the event the number and its files end and the account is given back; for a task inside the C library at that moment the policy is postponed: A's end waits for it, for ever here; or the memory is left, for ever here; or it is undefined and nothing is kept. With the word in the start options: the whole run stays for ever. Worker that L started during A's call in an unmarked function: its lowest mark is A's number; the same holds. In a function that 'keeps' or at loading: it is the library's and nothing of A is kept.",
+    "rows": ["AC6/1", "AC6/2", "AC6/5", "AC6/9", "AC6/Policy"],
+    "open": "The policy at the end.",
+    "present": "Grows: with the postponed answer 'leave the memory' by the account of each program that leaves such a task; with the others by the marks in the start block of each task only."
+  },
+  {
+    "scenario": "CS15",
+    "compositions": ["AC1", "AC4", "AC6"],
+    "course": "CS15.1: L opens the C library, makes the string, closes the library. Attribution follows the run of the task (AC6: the effective party), not the opening; the string lies in A's account and stays until A's event or free(). CS15.2: the table lies in A's account for the same reason; A ends, the account goes; B calls L and the pointer names memory that was given back. Adapted: 'for myself' (AC1), 'belongs to the library' (AC4), 'keeps' (AC6): the table lies in the library's account, which lasts from loading to unloading and not from opening to closing.",
+    "rows": ["AC1/1", "AC1/2", "AC1/9", "AC4/1", "AC4/2", "AC4/9", "AC6 Effective party", "AC6/2", "AC6/9"],
+    "open": "Nothing for this case.",
+    "present": "Today the pool goes with the last base that shares it (malloc.c:81-84, 172-178); A's own bases hold it."
+  },
+  {
+    "scenario": "CS15",
+    "compositions": ["AC3"],
+    "course": "CS15.1: L is known by its opening of the C library as the loaded module; the string lies in the pair of A and L. L closes the C library; that is neither the end of the run nor of the library. The string stays. CS15.2: the table lies in the pair as well; A ends; L is still loaded and holds the pair. B finds the table.",
+    "rows": ["AC3/1", "AC3/5", "AC3/6", "AC3/9"],
+    "open": "Nothing for this case.",
+    "present": "No counterpart."
+  },
+  {
+    "scenario": "CS15",
+    "compositions": ["AC2", "AC5"],
+    "course": "CS15.1: L's opening is a party (AC2: a door; AC5: an account of its own). The string lies there. L closes its opening; account and string are given back. A uses the pointer later; it names memory that was given back. In AC5 a string that posixc allocated for its caller belongs to the running program A and stays. CS15.2: the table lies in the same opening and goes at the same moment, before A ends. In AC5 what posixc allocated for its caller goes with A. Adapted, AC2: L, built with a base for each client, names A's door for the string. AC5 has no statement for single blocks.",
+    "rows": ["AC2/1", "AC2/2", "AC2/6", "AC2/9", "AC5/1", "AC5/2", "AC5/9", "AC5 Limits"],
+    "open": "The form in which a door is named.",
+    "present": "An opening of stdc on A's task shares A's pool today (malloc.c:81-157)."
+  },
+  {
+    "scenario": "CS16",
+    "compositions": ["AC1", "AC3", "AC4", "AC6"],
+    "course": "CS16.1: L is being loaded; its start code creates the worker. The worker receives the party that holds then: the library (AC1 record of the creator; AC4 entry in the library's code; AC6 lowest mark). Later the worker calls a function of A. The function runs on the worker: memory goes to the worker's party, settings are its, streams 0 to 2 those of its start content. errno is a cell of the thread. CS16.2: L starts the worker in A's call. AC1 and AC3: it receives A's record. AC6: its lowest mark is A. AC4: its entry lies in L's code, it is the library's. When it calls a function of B, the function acts for A (AC1, AC3, AC6) or for the library (AC4). After A's end the number or record is retired, and calls fail with an error.",
+    "rows": ["AC1/3", "AC1/5", "AC1 Limits", "AC3/3", "AC3/5", "AC4/5", "AC4 Limits", "AC6/1", "AC6/5", "AC6 Limits"],
+    "open": "AC3: which record a process carries that is created during loading: section row 1 makes the library alone the holder, row 5 speaks of records of runs only. If it is A's record, a client that did not load L is still not the one named. AC3: 'M by a program: its run' does not say which run is meant on a foreign worker.",
+    "present": "A pthread runs from StarterFunc, linked into the creating module (pthread_create.c:368); its C library base is opened by a hook on the thread (__threadhook.c:80-91)."
+  },
+  {
+    "scenario": "CS16",
+    "compositions": ["AC2"],
+    "course": "CS16.1 and CS16.2: the worker is L's. The function that it calls is code of the program and calls the C library through the program's door; on which task it runs plays no part. Memory, streams and settings are those of the program whose function it is. errno is the worker thread's cell. The program's door is ready as long as the program has not ended.",
+    "rows": ["AC2/1", "AC2/5", "AC2/T"],
+    "open": "A program linked with a base for each thread looks its base up by task; on L's worker its first call opens one there. N3 speaks of the opening made by the thread library's function only.",
+    "present": "relbases.c:69-102 opens posixc for a task that has no table yet."
+  },
+  {
+    "scenario": "CS16",
+    "compositions": ["AC5"],
+    "course": "CS16.1: the worker receives at creation the slots of its creator, that is, the number of the program on whose task L was loaded. It calls a function of A. A's code allocates through A's own opening: A's account. Streams and settings are those of the running program named by the worker's slots: A, if A loaded L; the loader, if another program did; after the loader's end the number is not in the list. errno is a cell for thread and number. CS16.2: the worker carries A's number. A function of B allocates in B's account; streams and settings are A's; after A's end the number is retired.",
+    "rows": ["AC5/1", "AC5/3", "AC5/5", "AC5/7", "AC5/T", "AC5 Limits"],
+    "open": "A worker of a library with a private posixc base: its own calls are covered, those of the client's function are not described.",
+    "present": "GetParentTaskStorageSlot() is used today to find the creator's state when a thread opens its base (malloc.c:253)."
+  },
+  {
+    "scenario": "CS17",
+    "compositions": ["AC1", "AC4", "AC6"],
+    "course": "L registers an exit function silently in A's call; it is entered with A's run (AC6: the effective party A). (a) L is unloaded before A ends: the function is called at unloading, before the code goes, and is no longer in A's list. (b) A ends first: the function is called at A's end (AC4: first end), while L is loaded; nothing is left for unloading. When and in whose context: in (a) on the task that unloads; in (b) in A's end, on A's task, while L may go on serving B. After Exit() the function is not called at all. With 'for myself' or 'keeps': at unloading, on the task that unloads.",
+    "rows": ["AC1/X", "AC1/10", "AC4/X", "AC4/10", "AC6/X", "AC6/10", "W8"],
+    "open": "AC4 and AC6 do not say by what the functions of a module are found in the lists of runs; AC1 says by the function's address. The policy is assumed; AQ-04 is not settled.",
+    "present": "Today the function enters the list of the calling stdc base and nothing names its module (__exitfunc.c:11-19)."
+  },
+  {
+    "scenario": "CS17",
+    "compositions": ["AC2", "AC3", "AC5"],
+    "course": "L registers an exit function in A's call; it is entered with the library (AC2: L's door; AC3: the library; AC5: L's opening). (a) L is unloaded before A ends: the function is called at unloading (AC5: when L closes its opening, before its code goes). A's end finds nothing of it. (b) A ends first: A's end does not touch it; it is called later at unloading. When and in whose context: always at unloading, on the task that unloads, which may be a task that is no client, and where switching of tasks may be forbidden.",
+    "rows": ["AC2/X", "AC3/X", "AC5/X", "AC5/10", "W8", "section 2, Unloading"],
+    "open": "The policy is assumed; AQ-04 is not settled. AC5 with a library that opens the C library for each use: the function is called when that opening is closed.",
+    "present": "As above."
+  }
+]

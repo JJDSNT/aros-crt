@@ -45,9 +45,10 @@ No column can be derived from another. Each pair differs in at least one row. In
 | A group has no visible members and no common count | **limits 1 and 3.** For Mesa nobody can tell today when the group ends |
 | `Exit()` skips every act of the program | principle 4 still applies, if ending *findable* does not depend on the program's cooperation. Principle 5 does **not** hold for it: locks remain |
 | A program that continues without telling anybody (FileX) | its *C state* is not harmed, as it links the functions statically. With a shared CRT, principle 2 would treat it as ended. **It breaks** |
+| `malloc()` in a library, for itself or for its client | **limits 2**: neither the state's nature nor its creation tells which. Found by [designing tests](qualification-suite.md#41-contradictions-and-gaps) |
 | Environment changes meant for the Shell | principle 1 does not settle it: program and process both have a claim |
 
-The last two rows are the real limits: a hand-over that nobody can see, and state with two legitimate claims.
+The last three rows are the real limits: a hand-over that nobody can see, a creation that does not say for whom, and state with two legitimate claims.
 
 ## 3. Four kinds of behaviour
 

@@ -135,6 +135,8 @@ The middle row agrees with the experiments: restoration removes only *findable*.
 
 None was contradicted. We still do not claim that they suffice.
 
+> **Later the same day:** the [design of the qualification suite](qualification-suite.md#4-what-the-design-showed-about-the-foundation) shows that condition 3 speaks only of an end that comes too late. A wording that also excludes one that comes too early is proposed there, not adopted.
+
 ## 4. Limits
 
 - **One reader** formed the hypotheses, wrote the protocol and assigned the classes, from the authors' descriptions. A protocol fixed beforehand limits the choice of cases, not the judgement.

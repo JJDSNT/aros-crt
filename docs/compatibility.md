@@ -1,5 +1,7 @@
 # Compatibility and qualification
 
+> The matrix below is carried on, scenario by scenario, in the [design of the qualification suite](qualification-suite.md). The constraints stay valid here.
+
 ## Constraints
 
 - Existing public library vector offsets, calling conventions and public structures remain compatible unless a deliberate, reviewed ABI change is required.

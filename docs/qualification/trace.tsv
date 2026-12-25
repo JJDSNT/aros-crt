@@ -1,0 +1,205 @@
+source	item	scenarios	reason
+conditions	condition 1	QA-001 QA-002 QA-007 QA-014 QA-016 QA-017 QA-018 QA-021 QA-022 QA-023 QA-025 QA-026 QA-027 QA-028 QA-029 QA-030 QA-031 QA-032 QA-033 QA-034 QA-037 QA-039 QA-040 QA-041 QA-044 QA-047 QA-050 QA-052 QA-053 QA-054 QA-055 QA-056 QA-057 QA-058 QA-061 QA-062 QA-065 QA-066 QA-067 QA-068 QA-069 QA-070 QA-072 QA-073 QA-074 QA-075 QA-084 QA-088 QA-092 QA-093 QA-094 QA-096 QA-098 QA-100	
+conditions	condition 2	QA-010 QA-025 QA-026 QA-029 QA-031 QA-032 QA-033 QA-034 QA-041 QA-042 QA-043 QA-044 QA-045 QA-046 QA-047 QA-048 QA-049 QA-050 QA-051 QA-076 QA-092 QA-094 QA-095 QA-097 QA-100	
+conditions	condition 3	QA-001 QA-002 QA-003 QA-004 QA-005 QA-006 QA-007 QA-008 QA-009 QA-010 QA-011 QA-017 QA-027 QA-028 QA-030 QA-036 QA-061 QA-068 QA-069 QA-071 QA-072 QA-085 QA-092 QA-093	
+conditions	condition 4	QA-009 QA-012 QA-014 QA-022 QA-037 QA-038 QA-047 QA-052 QA-054 QA-056 QA-059 QA-060 QA-064 QA-078 QA-079 QA-080 QA-085 QA-086 QA-087	
+conditions	condition 5	QA-011 QA-012 QA-013 QA-035 QA-036 QA-039 QA-057 QA-058 QA-063 QA-071 QA-076 QA-077 QA-079 QA-080 QA-081 QA-082 QA-083 QA-084	
+conditions	condition 6	QA-002 QA-003 QA-015 QA-019 QA-020 QA-021 QA-024 QA-038 QA-055 QA-060 QA-075 QA-087	
+principles	1 one responsible	QA-026 QA-044 QA-053 QA-066	
+principles	2 follows from nature, creation or an act	QA-028 QA-029 QA-041 QA-068 QA-069	
+principles	3 kind decides the end	QA-057 QA-058 QA-065 QA-067	
+principles	4 two ends	QA-008 QA-009 QA-068 QA-080	
+principles	5 what acts outside ends at the event	QA-004 QA-005 QA-006 QA-084	
+principles	6 running is not owning	QA-011 QA-012 QA-013 QA-083	
+kinds of state	1 malloc memory	QA-007 QA-027 QA-044 QA-053 QA-066 QA-082	
+kinds of state	2 errno	QA-025 QA-045	
+kinds of state	3 global locale	QA-003 QA-031	
+kinds of state	4 locale of a thread	QA-031	
+kinds of state	5 descriptors	QA-021 QA-026 QA-043 QA-081	
+kinds of state	6 file locks	QA-005	
+kinds of state	7 streams	QA-001 QA-006 QA-028 QA-042 QA-054	
+kinds of state	8 output not yet written	QA-012 QA-077	
+kinds of state	9 standard streams	QA-001 QA-047 QA-048	
+kinds of state	10 umask, user ids	QA-002 QA-019 QA-029 QA-055	
+kinds of state	11 current directory	QA-004 QA-013 QA-015 QA-032	
+kinds of state	12 environment	QA-017 QA-018 QA-033	
+kinds of state	13 results of getenv()	QA-052	
+kinds of state	14 signal handlers	QA-003 QA-020 QA-031	
+kinds of state	15 signal mask	QA-100	
+kinds of state	16 exit functions	QA-003 QA-030 QA-057	
+kinds of state	17 exit point and status	QA-035 QA-063 QA-071	
+kinds of state	18 random, strtok, clock	QA-003 QA-031	
+kinds of state	19 results in fixed storage	QA-052	
+kinds of state	20 path mode	QA-049	
+kinds of state	21 link library variables	QA-098	
+kinds of state	22 tables, loaded locales	QA-060 QA-080	
+documented promises	exit functions run at normal end	QA-030 QA-057	
+documented promises	environment changes stay below (nix=yes)	QA-017	
+documented promises	bindings of a retained base return	QA-001 QA-060	
+documented promises	directory changed back	QA-004	
+documented promises	memory freed at exit	QA-007 QA-061	
+documented promises	lock released at exit	QA-005	
+documented promises	files closed, streams flushed	QA-006	
+documented promises	start state of C	QA-003	
+documented promises	descriptors 0 to 2 are this command's	QA-001 QA-015	
+documented promises	workers use the creator's descriptors	QA-026	
+documented promises	errno of the thread	QA-025	
+documented promises	memory crosses between a program's bases	QA-027 QA-044	
+documented promises	vfork() child gets copies	QA-021 QA-022 QA-024	
+documented promises	getpwnam() valid until the end	QA-052	
+documented promises	library variable common to program and libraries	QA-051	
+documented promises	library follows the path mode	QA-049	
+documented promises	nothing is promised after Exit()	QA-008	
+documented promises	library's umask and directory changes affect the client		Side effect of sharing, probably never intended. A test would make it a requirement
+consumers	program	QA-001 QA-002 QA-003 QA-004 QA-005 QA-006 QA-007 QA-015	
+consumers	program with workers	QA-025 QA-026 QA-027 QA-028 QA-029 QA-034 QA-035 QA-036	
+consumers	library for its caller	QA-042 QA-043 QA-044 QA-045 QA-046	
+consumers	library for itself	QA-053 QA-054 QA-055 QA-056 QA-057	
+consumers	library needing functions only	QA-061	
+consumers	host of a run	QA-071	
+consumers	handler or service	QA-072	
+consumers	language runtime	QA-025 QA-088	
+consumers	driver without a client	QA-062	
+consumers	group of modules	QA-066 QA-067	
+workarounds	FreeType, Regina, SDL, thread.library, pthread hook: owner given by hand	QA-050 QA-095	
+workarounds	ACPICA: base installed for a reset handler	QA-062	relative bases of genmodule, no C state
+workarounds	Mesa, Nouveau, IntelGMA, radeonsi: escape from the first client	QA-047 QA-048 QA-054 QA-062 QA-068 QA-092	
+workarounds	norootrellibs in four libraries	QA-061 QA-093	
+workarounds	Inference, OpenAL: process of their own	QA-055 QA-056 QA-094	
+workarounds	arospkg: does not open a library	QA-096	
+workarounds	Mesa: common allocator	QA-066 QA-092	
+workarounds	vc4, AmiSSL: errno passed by hand	QA-045	
+workarounds	SDL2: client performs the operation	QA-097	
+workarounds	Mesa, EGL, Regina, OpenAL: end invented	QA-057 QA-058 QA-092	
+workarounds	Mesa: own abort()	QA-063	
+workarounds	openzfs: exit point by hand	QA-071	
+workarounds	posixc and usergroup: cycle	QA-065	
+workarounds	sshd, Unvanquished: isolation	QA-073 QA-096	
+contexts	library initialization and expunge	QA-011 QA-013 QA-078	
+contexts	driver called from any task	QA-062	
+contexts	detached program	QA-069	
+contexts	task that outlives its command	QA-014	
+contexts	client's FILE in a library	QA-042	
+contexts	Shell's output lent to a command	QA-077 QA-084	
+contexts	resident driver	QA-068	
+contexts	hosted program	QA-071	
+contexts	group of modules	QA-066 QA-067	
+contexts	continuing in silence	QA-070	
+contexts	opening without closing	QA-009 QA-068	
+contexts	clearing cli_Module	QA-069 QA-070	
+contexts	exit() from a plain process	QA-035	
+contexts	setenv() that changes the Shell	QA-018	
+contexts	abort() in a library	QA-063	
+contexts	left by Exit()	QA-008	
+adversarial review	5b334a663a	QA-025	
+adversarial review	7b8960692b	QA-025	
+adversarial review	a819b99a68 (1)	QA-025	
+adversarial review	b0f152d67e	QA-040	
+adversarial review	5de5491d25	QA-025	
+adversarial review	62d6104376	QA-005	
+adversarial review	d6d8a2d823	QA-026 QA-041	
+adversarial review	d649ad4cd3 (1)	QA-081	
+adversarial review	d649ad4cd3 (2)	QA-021	
+adversarial review	966097d4c0	QA-041 QA-078	
+adversarial review	956444232f	QA-025	
+adversarial review	c7deeb0682	QA-040	
+adversarial review	5e23fd2970	QA-027 QA-044	
+adversarial review	75ad41e574 (3)	QA-021	
+adversarial review	ab51eebe38	QA-061 QA-093	
+adversarial review	#1699	QA-046 QA-047	
+adversarial review	#2100	QA-001 QA-047	
+adversarial review	419ab80da2	QA-037	
+adversarial review	27865beb26	QA-064	
+adversarial review	c31d3294fb	QA-036	
+adversarial review	b3951a2e03	QA-035 QA-036	
+adversarial review	4d9c50bf86	QA-036	
+adversarial review	6e771d4f6e	QA-080	
+adversarial review	a98880a0a7	QA-079 QA-080	
+adversarial review	8186b52d69	QA-037	
+adversarial review	a20cd74ed3	QA-076	
+adversarial review	e574e01059	QA-084	
+adversarial review	a2ff6390c8	QA-037	
+adversarial review	0fe97d9b7c	QA-084	
+adversarial review	7c52cd0353	QA-065	
+adversarial review	75ad41e574 (1)	QA-021	
+adversarial review	728230df6f	QA-058	
+adversarial review	5e554cad35	QA-086	
+adversarial review	f83161c21e	QA-087	
+adversarial review	aeecca86f6	QA-084 QA-086	
+adversarial review	2204990a5e (1)	QA-086	
+adversarial review	2204990a5e (2)	QA-022	
+adversarial review	79f9976d5b	QA-085	
+adversarial review	#2052	QA-086	
+adversarial review	a819b99a68 (2)	QA-035	
+adversarial review	2019d01939	QA-081	
+adversarial review	dadc348f46	QA-081	
+adversarial review	f70ea3aa5e	QA-079	
+adversarial review	d62046e69d	QA-083	
+adversarial review	97a5359165	QA-083	
+adversarial review	28f08102aa	QA-083	
+adversarial review	3210ea1235		dos woke the low-memory handlers while it looked for memory; no C state. Its general side is QA-083
+adversarial review	75ad41e574 (2)	QA-081	
+adversarial review	321b7aae11	QA-081	
+adversarial review	71e4c1f507		Internal lock of the task list in task.resource
+adversarial review	da9bbd01b5	QA-084	
+adversarial review	#2016	QA-081	
+adversarial review	b46e7c4c9d		Processor affinity of tasks; not state of the CRT
+adversarial review	7d724426ab	QA-019	
+adversarial review	397b5dde5f	QA-019	
+adversarial review	d649ad4cd3 (3)	QA-019	
+adversarial review	82a2f0a406	QA-019	
+adversarial review	21c0d9dc9a		Coding slip: a wrong size
+adversarial review	2bcbac322e	QA-064 QA-078	
+adversarial review	557dddb477	QA-078	
+adversarial review	8dfbb66a89	QA-078	
+adversarial review	da83a4b7ec	QA-079	
+adversarial review	5f000fd9a1	QA-078	
+adversarial review	d37cc41d9d	QA-064	
+adversarial review	1f01ff6df6	QA-079	
+adversarial review	063b1cb4d0	QA-043 QA-081	
+adversarial review	c6b414e515		Life of the boot Shell; no C state
+adversarial review	240d16aa2f	QA-001 QA-060	
+adversarial review	db5ca25612	QA-021 QA-081	
+experiments	R0 hold, leak, shell, stack-size	QA-001 QA-007	
+experiments	R0 parent-binding	QA-010	
+experiments	R0 late-close	QA-011	
+experiments	R0 growth	QA-007 QA-061	
+experiments	R0 controls		Validates the method, not a solution
+experiments	R0 method, late-close-shared		Validates the method, not a solution
+experiments	R0 output layer	QA-001	
+experiments	heir flush, umask, vfork	QA-012 QA-002 QA-022 QA-024	
+experiments	R1 sequence, nested, latenested	QA-002 QA-010 QA-011	
+experiments	R1 orphan, expunge, expungecrt	QA-011 QA-013	
+experiments	R1 pool, exitmany	QA-007 QA-008	
+experiments	R1 exit, exitonly, unclosed	QA-008 QA-009	
+experiments	R1 keys	QA-037	
+experiments	keyprobe	QA-038 QA-039 QA-037	
+experiments	keystress	QA-037 QA-038 QA-056 QA-099	
+experiments	slotprobe, relprog	QA-087	
+experiments	openal probes	QA-047 QA-052 QA-057 QA-058 QA-059	
+experiments	inference-0029	QA-047 QA-094	
+experiments	fdtrace	QA-081	
+experiments	devrace	QA-079	
+issues	ISSUE-0001 retained context	QA-001 QA-047	
+issues	ISSUE-0002 run identity	QA-001 QA-010 QA-011	
+issues	ISSUE-0003 resident ownership	QA-053 QA-054 QA-055	
+issues	ISSUE-0004 hosted overlay stalls		Host layer, not the CRT
+issues	ISSUE-0005 C++ life cycle	QA-057 QA-058 QA-059	
+issues	ISSUE-0006 pthread keys	QA-037 QA-038 QA-039	
+issues	ISSUE-0007 slot numbers	QA-087	
+issues	ISSUE-0008 closed base as parent	QA-014 QA-087	
+issues	ISSUE-0009 two handlers	QA-079	a fault of dos.library; only the use through C functions is meant
+issues	ISSUE-0010 AllocAbs()		Exec, independent of the CRT
+issues	#1993, #2337	QA-022 QA-023	
+issues	#587		Cause not established
+issues	OpenAL F10, F11		Toolchain
+compatibility matrix	identity	QA-001 QA-010 QA-074	
+compatibility matrix	ownership	QA-046 QA-047 QA-053	
+compatibility matrix	CRT state	QA-002 QA-003 QA-031	
+compatibility matrix	threads	QA-025 QA-036 QA-079	
+compatibility matrix	DOS	QA-015 QA-016 QA-075 QA-076	
+compatibility matrix	stress	QA-007 QA-080 QA-082	
+compatibility matrix	V11 targets, processors, binaries	QA-088 QA-089 QA-090 QA-091	
+this work	state per thread in programs linked with relbases.o	QA-028 QA-029 QA-030 QA-031 QA-041	
+this work	cost named by no condition	QA-099 QA-007 QA-037	
+this work	several clients at once	QA-046	

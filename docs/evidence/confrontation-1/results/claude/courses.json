@@ -1,0 +1,550 @@
+[
+ {
+  "scenario": "CS1a",
+  "compositions": [
+   "AC1",
+   "AC3"
+  ],
+  "course": "1. RunCommand() creates record B with start content before B's first instruction; the task's pointer goes from record A to record B. 2. B, and the library's code called from B, change umask, locale, handlers, exit functions, streams: all of it is in record B (exit functions and memory: see difference). 3. errno: B has its own cell in record B; A's cell stays at its address with its value. 4. B ends: by return its own code writes its streams; by Exit() B's code does nothing, RunCommand() is reached all the same, and the starter writes the streams and closes the files of record B. 5. The starter ends record B and puts record A back. 6. A goes on with record A, which was not written to between 1 and 5. Second configuration: the Shell is one more nested start, records are put back in reverse order. Difference: in AC3 what the library allocates belongs to the pair (B, library) and the library's exit functions to the library; in AC1 both are B's, unless the library says 'for myself'.",
+  "rows": [
+   "AC1/1",
+   "AC1/5",
+   "AC1/6",
+   "AC1/7",
+   "AC1/8",
+   "AC1/T",
+   "AC3/1",
+   "AC3/5",
+   "AC3/6",
+   "AC3/7",
+   "AC3/T"
+  ],
+  "open": "",
+  "present": "RunCommand() allocates a new stack and calls the program through NewStackSwap/CallEntry; return and Exit() both come back into it (rom/dos/runcommand.c:128,168; rom/dos/exit.c)."
+ },
+ {
+  "scenario": "CS1a",
+  "compositions": [
+   "AC2"
+  ],
+  "course": "1. A holds door A. RunCommand() does nothing about C. B's start code opens door B with start content. 2. B sets its values behind door B; the library that stays sets its own behind its own door. 3. errno: one cell for the thread, the same for A and B; B's start code saves the value. 4. B returns: door B is closed after the destructors, the value of errno is put back. 4'. B leaves by Exit(): door B is not closed; it stays with its memory and files until the DOS process ends; errno holds B's last value, at the same address. 5. A goes on through door A.",
+  "rows": [
+   "AC2/1",
+   "AC2/5",
+   "AC2/6",
+   "AC2/T",
+   "AC2/X"
+  ],
+  "open": "",
+  "present": "RunCommand() allocates a new stack and calls the program through NewStackSwap/CallEntry; return and Exit() both come back into it (rom/dos/runcommand.c:128,168; rom/dos/exit.c)."
+ },
+ {
+  "scenario": "CS1a",
+  "compositions": [
+   "AC4"
+  ],
+  "course": "1. As AC1, a record for B begins in RunCommand(). The task is a member of run B while it runs B's main code; it is also still the task that runs A's main code. 2. B's changes go to run B. 3. errno: a cell for each member in each record. 4. B's main code ends in either way: first end (streams, files, exit functions; after Exit() by the starter). With no other member the second end follows at once. 5. The task's membership in B is over; its membership in A remains, and A's state is found again.",
+  "rows": [
+   "AC4/1",
+   "AC4/5",
+   "AC4/6",
+   "AC4/7",
+   "AC4/10",
+   "AC4/T"
+  ],
+  "open": "Which run is meant while the task is a member of both is not said in a row of its own; it follows from 'the task that runs the main code' and from 'begins as in AC1'.",
+  "present": "RunCommand() allocates a new stack and calls the program through NewStackSwap/CallEntry; return and Exit() both come back into it (rom/dos/runcommand.c:128,168; rom/dos/exit.c)."
+ },
+ {
+  "scenario": "CS1a",
+  "compositions": [
+   "AC5"
+  ],
+  "course": "1. RunCommand() saves A's registered slots and gives B empty ones. 2. B opens its C libraries: a new number, new state for F, S and errno. 3. B and the library that stays (no private base) act on the state of B's number. 4. B returns: the marked stdc base is closed, B's number ends. 4'. Exit(): RunCommand() hands the left-over slots to the registered cleanup function, which writes and closes. 5. RunCommand() puts A's slots back: A's number, errno address and value.",
+  "rows": [
+   "AC5/1",
+   "AC5/5",
+   "AC5/6",
+   "AC5/7",
+   "AC5/8",
+   "AC5/T"
+  ],
+  "open": "",
+  "present": "RunCommand() allocates a new stack and calls the program through NewStackSwap/CallEntry; return and Exit() both come back into it (rom/dos/runcommand.c:128,168; rom/dos/exit.c)."
+ },
+ {
+  "scenario": "CS1a",
+  "compositions": [
+   "AC6"
+  ],
+  "course": "1. B's first code gives run B a number; slots as in AC5. 2. B's calls into the library that stays are marked entries; B's party is passed on. 3. The stack of marks belongs to the task, which A and B share; every mark notes a stack address, and marks below the current position are dropped at the next marked entry. B runs on another stack than A. 4. B returns from main(), no call into a library being open: no mark is left. 4'. B leaves by exit() or Exit() from a client function that a marked library function called: the mark of that entry was not taken off by its own exit. 5. RunCommand() puts back the slots; A goes on. A's direct calls to the C libraries are unmarked and use the mark that is on top, if there is one, otherwise the run.",
+  "rows": [
+   "AC6/Effective party",
+   "AC6/1",
+   "AC6/5",
+   "AC6/6",
+   "AC6/T",
+   "AC6 Presupposes",
+   "AC6 Limits"
+  ],
+  "open": "Whether the stack of marks is set aside and put back by RunCommand() together with the slots, and what a direct (unmarked) C call does with a mark that an interrupted call left, is not said. Nor what applies if A calls RunCommand() while a mark of A is open.",
+  "present": "RunCommand() allocates a new stack and calls the program through NewStackSwap/CallEntry; return and Exit() both come back into it (rom/dos/runcommand.c:128,168; rom/dos/exit.c)."
+ },
+ {
+  "scenario": "CS1b",
+  "compositions": [
+   "AC1",
+   "AC3",
+   "AC4"
+  ],
+  "course": "1. A's record is ended when RunCommand() gets control back, by return or by Exit(). The Shell's outer record, or none, is put back. 2. RunCommand() creates a new record for B with start content: umask 022, ids of the process, locale \"C\", default handlers, no exit functions, errno 0, strtok() empty. 3. What the library that stays took from A's time is in the ended run (AC1), the pair (memory) or library (exit functions) (AC3), or the ended run (AC4); B's record does not refer to it. Difference: in AC4 a remaining member of A would keep A's settings for itself; nobody else finds them.",
+  "rows": [
+   "AC1/6",
+   "AC1/7",
+   "AC3/6",
+   "AC4/6",
+   "AC4/7",
+   "section 2 start content"
+  ],
+  "open": "",
+  "present": "ids: setuid() writes the C library's own fields, not the process (posixc/setuid.c, __usergrp.c), so 'ids of the process' does not contain A's change."
+ },
+ {
+  "scenario": "CS1b",
+  "compositions": [
+   "AC2"
+  ],
+  "course": "1. Return: door A is closed. Exit(): door A stays open until the Shell's process ends. 2. B's start code opens a new door with a program's start content, errno 0 included. 3. B's calls name door B; door A is not looked for by task or process. 4. The library that stays goes on with its own door.",
+  "rows": [
+   "AC2/3",
+   "AC2/5",
+   "AC2/6",
+   "AC2/11",
+   "AC2/T"
+  ],
+  "open": "",
+  "present": "ids as above."
+ },
+ {
+  "scenario": "CS1b",
+  "compositions": [
+   "AC5"
+  ],
+  "course": "1. Return: the marked base is closed, the number leaves the list, RunCommand() puts back the slots from before A. Exit(): left-over slots go to the cleanup function, then the same. 2. B finds empty slots: new number, start content. 3. The library's shared posixc base is an empty base; its state is looked up by the running program's number, now B's.",
+  "rows": [
+   "AC5/5",
+   "AC5/6",
+   "AC5/7",
+   "AC5/9",
+   "AC5/11"
+  ],
+  "open": "",
+  "present": "ids as above."
+ },
+ {
+  "scenario": "CS1b",
+  "compositions": [
+   "AC6"
+  ],
+  "course": "1. Return: A's last code ends the run; Exit(): the slot service does. 2. B's first code gives a new number with start content. 3. If A's way out was exit() or Exit() from inside a client function called by a marked library function, the mark of that entry is still in the task's stack of marks; it is dropped at a next marked entry if its address lies below the position then. Until then B's direct C calls are made with that mark on top.",
+  "rows": [
+   "AC6/Effective party",
+   "AC6/5",
+   "AC6/6",
+   "AC6/7",
+   "AC6 Limits"
+  ],
+  "open": "As CS1a: whether the marks go with the slots, or are cleared when a run begins or ends, is not said.",
+  "present": "RunCommand() allocates a new stack and calls the program through NewStackSwap/CallEntry; return and Exit() both come back into it (rom/dos/runcommand.c:128,168; rom/dos/exit.c). ids as above."
+ },
+ {
+  "scenario": "CS2",
+  "compositions": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6"
+  ],
+  "course": "As the situation is written: 1. main() returns; exit functions run. 2. A's exit code asks the threads to end one after the other. The thread on the condition ends. The thread on the mutex ends only if the mutex is released. The thread in read() on the empty pipe ends only if data or an end of file arrives; the write end is A's own and is closed only by A's end. 3. A's exit code goes on waiting. 4. The event of the composition (starter, last code, closing of door or marked base, first end) is not reached: the stdio file stays open with its buffer unwritten, the flock() stays held. Same mechanism for all: it lies before anything that a composition does.",
+  "rows": [
+   "section 2, present behaviour: pthreads",
+   "AC1/6",
+   "AC2/6",
+   "AC2 Policy",
+   "AC3/6",
+   "AC4/6",
+   "AC5/6",
+   "AC6/6"
+  ],
+  "open": "",
+  "present": "At return the pthread exit function runs in the EXIT set, before the C libraries are closed and before RunCommand() gets control (autoinit/initexitsets.c; pthread/pthread.c, __pthread_Exit_Func). It cancels each thread and loops 'while (inf->task && !inf->finished) Delay(1)' (pthread.c:2796). A thread in a condition wait wakes from the signal and leaves (pthread_cond_timedwait.c). A thread in pthread_mutex_lock() is in ObtainSemaphore() without a cancellation check (pthread_mutex_lock.c:84). A thread in read() waits for the packet in a loop that only the packet ends (posixc/read.c:81; dos/dopkt.c:135; dos/waitpkt.c)."
+ },
+ {
+  "scenario": "CS2",
+  "compositions": [
+   "AC1",
+   "AC3",
+   "AC4"
+  ],
+  "course": "If the threads can be ended (no thread in read() or on a held mutex): 1. program code writes the streams, starter closes what is left; the file's last descriptor goes, its flock() lock with it. 2. The run's table is retired; files that the library opened silently for A are in it and closed too. 3. Later the library is unloaded: the generated code sets the library as the party; its streams 0 to 2 are on NIL:, its table has its own files only. A's table is gone, the other program's table is its own run's. Difference: AC3 frees the pair's memory then; AC4 had the second end with the last thread.",
+  "rows": [
+   "AC1/1",
+   "AC1/7",
+   "AC1/8",
+   "AC1/10",
+   "AC3/8",
+   "AC3/10",
+   "AC4/6",
+   "AC4/8",
+   "section 2 start content of a library"
+  ],
+  "open": "Library not linked again: its stdout field stays on what it was at loading (same limit in AC1, AC3, AC4, AC5, AC6).",
+  "present": "close() writes and closes, then releases the lock with the last descriptor (posixc/close.c:82-142, flock.c)."
+ },
+ {
+  "scenario": "CS2",
+  "compositions": [
+   "AC2"
+  ],
+  "course": "If the threads can be ended: the start code closes door A after the destructors: written, closed, unlocked. The library has worked behind its own door all the time and never had A's handles. At unloading its own door closes; streams 0 to 2 of it are on NIL:.",
+  "rows": [
+   "AC2/1",
+   "AC2/7",
+   "AC2/8",
+   "AC2 Policy",
+   "section 2 start content of a library"
+  ],
+  "open": "",
+  "present": "close() as above."
+ },
+ {
+  "scenario": "CS2",
+  "compositions": [
+   "AC5"
+  ],
+  "course": "If the threads can be ended: posixc and stdcio files of A's number are written and closed when the marked base closes. The shared posixc base that the library holds stays as an empty base. At unloading the library closes its openings: its own account goes, its exit functions run before; no file belongs to it unless it has a private base. If the library's own exit code writes to stdout, that is the running program's of the task that unloads.",
+  "rows": [
+   "AC5/1",
+   "AC5/3",
+   "AC5/7",
+   "AC5/8",
+   "AC5/9",
+   "AC5/10",
+   "AC5/X"
+  ],
+  "open": "What a library's C calls at unloading reach on a task without running program: [P], not covered.",
+  "present": ""
+ },
+ {
+  "scenario": "CS2",
+  "compositions": [
+   "AC6"
+  ],
+  "course": "If the threads can be ended: the program's last code writes and closes the run's files. Unloading is a marked phase: the party is the library, streams 0 to 2 on NIL:. A's table is retired, the other program's is not the effective party's.",
+  "rows": [
+   "AC6/Effective party",
+   "AC6/7",
+   "AC6/8",
+   "AC6/10"
+  ],
+  "open": "The policy for calls of other tasks is [P]; here the threads have ended before.",
+  "present": ""
+ },
+ {
+  "scenario": "CS3",
+  "compositions": [
+   "AC1",
+   "AC3",
+   "AC4"
+  ],
+  "course": "1. Each program has its own record and account. 2. Return: the starter gives the account back; the ending task's own unfinished call (qsort() left by exit()) counts as over because the starter has control. 3. What the library that stays allocated in the first run: AC1 with that run; AC3 one pair until unloading; AC4 with the run's second end, here at once. 4. Part 3: the large memory was allocated by the program's code, so it lies in the run's account; the library, which allocates nothing, has no account that names it. Difference in means: AC1 and AC3 look at other tasks inside C functions, AC4 at living members; here there are none.",
+  "rows": [
+   "AC1/1",
+   "AC1/9",
+   "AC1 Policy",
+   "AC3/1",
+   "AC3/9",
+   "AC3 Costs",
+   "AC4/6",
+   "AC4/9",
+   "AC4 Policy"
+  ],
+  "open": "",
+  "present": "qsort() allocates nothing and calls the comparison function directly (stdc/qsort.c, __qsort.h); exit() jumps to the start code on the program's task (__stdc_startup.c)."
+ },
+ {
+  "scenario": "CS3",
+  "compositions": [
+   "AC2"
+  ],
+  "course": "1. Each program's door has its account. 2. return and exit() both come to the start code, which closes the door; nothing is counted. 3. The library has one door of its own, opened once. 4. The large memory is behind the program's door and goes with it.",
+  "rows": [
+   "AC2/1",
+   "AC2/6",
+   "AC2/9",
+   "AC2 Policy"
+  ],
+  "open": "",
+  "present": "as above"
+ },
+ {
+  "scenario": "CS3",
+  "compositions": [
+   "AC5"
+  ],
+  "course": "1. A program's account is for its openings and those of its threads. 2. return and exit() both come to the start code, which closes the marked base; the account ends. 3. The library's opening has an account of its own and is not counted for the program's. The empty base that the library holds from the first program stays, one for all programs.",
+  "rows": [
+   "AC5/1",
+   "AC5/6",
+   "AC5/9",
+   "AC5 Policy"
+  ],
+  "open": "",
+  "present": "as above"
+ },
+ {
+  "scenario": "CS3",
+  "compositions": [
+   "AC6"
+  ],
+  "course": "1. M is the effective party's, the run for a program's own code. 2. The last code ends the run; the ending task is outside the C library then, also after exit() from qsort(), since the C libraries carry no marks. 3. The library allocates nothing in part 3; the large account is the run's. 4. If the first program left by exit() from a client function called by the library that stays (marked), its mark is on the process's task when the next program allocates by direct C calls.",
+  "rows": [
+   "AC6/1",
+   "AC6/6",
+   "AC6/9",
+   "AC6 Policy",
+   "AC6/Effective party"
+  ],
+  "open": "Policy for other tasks inside: [P], no other task here. The left mark: as CS1a.",
+  "present": "as above"
+ },
+ {
+  "scenario": "CS4",
+  "compositions": [
+   "AC1",
+   "AC3",
+   "AC4",
+   "AC6"
+  ],
+  "course": "1. The pthread carries its creator's run (AC1, AC3 record; AC4 member, its entry is in the program; AC6 lowest mark). 2. The block's header names the run's account; the stream is in the run's table. 3. The thread ends: only its errno cell (AC4: membership) goes. 4. Main resizes, frees, writes, closes: found by header and table. fflush(NULL) and exit() go through the run's streams. The reverse is the same. 5. Each account and table has a lock. The way of linking plays no part, as the party is not found through the base. Difference: in AC3 a base without start call could count as a module; the blocks of a thread would then be a pair's, which lasts at least as long as the run; streams are the run's anyway.",
+  "rows": [
+   "AC1/1",
+   "AC1/4",
+   "AC1/5",
+   "AC1/12",
+   "AC3/1",
+   "AC3/4",
+   "AC3/5",
+   "AC3/12",
+   "AC4/1",
+   "AC4/5",
+   "AC4/12",
+   "AC6/1",
+   "AC6/4",
+   "AC6/5",
+   "AC6/12"
+  ],
+  "open": "AC3: how the base of a program's thread is told from a module's is not said; the course for block and stream is the same in both cases.",
+  "present": "The code in which a pthread starts is in the link library, so in the program (pthread/pthread_create.c, StarterFunc; mmakefile.src LINKLIBFILES)."
+ },
+ {
+  "scenario": "CS4",
+  "compositions": [
+   "AC2"
+  ],
+  "course": "Linked in the ordinary way: 1. program and threads call through the program's door. 2. Block and stream are behind it and outlive the thread; release and close go through the same door; one lock for each account and table. With a base for each thread: 3. relbases.c opens the C library in each task. By 'a party is an opening' and row 6 that is a door which closes with the thread; by row 5 the program's threads use the program's door. Under the first the block and the stream end with the thread, under the second they stay.",
+  "rows": [
+   "AC2/1",
+   "AC2/4",
+   "AC2/5",
+   "AC2/6",
+   "AC2/12"
+  ],
+  "open": "How the opening of a program's thread leads to the program's door, when the program is linked with a base for each thread.",
+  "present": "startup/relbases.c opens posixc.library for each task at its first call."
+ },
+ {
+  "scenario": "CS4",
+  "compositions": [
+   "AC5"
+  ],
+  "course": "Linked in the ordinary way only: 1. the thread has the creator's slots, so the program's number; its calls go through the program's base. 2. Block: program's account; stream: running program's table. 3. The thread ends; its opening closes, the account goes on because the marked base is open. 4. Main uses, frees, closes. 5. One lock for each account and table; a library's opening has another account.",
+  "rows": [
+   "AC5/1",
+   "AC5/4",
+   "AC5/5",
+   "AC5/12",
+   "AC5 Policy"
+  ],
+  "open": "N3: base for each thread, not judged.",
+  "present": "posixc/__threadhook.c opens a base for each worker; the plain stubs of the program name the program's base (relbases.c, comment)."
+ },
+ {
+  "scenario": "CS5",
+  "compositions": [
+   "AC1",
+   "AC3",
+   "AC4",
+   "AC5"
+  ],
+  "course": "1. The program (or its pthread) calls the library on its own task. 2. The library calls read(), write() or fdopen() with the number: searched in the table of the run of the task (AC5: running program, the library having no private posixc base). 3. The same descriptor, so the same open file and one position; after the return the program goes on from there. 4. Number 1: the entry 1 of the same table. 5. A C function fails: errno is the thread's cell in its run, the one that the caller reads. Limits: a library inside 'for myself' (AC1) or with a private base (AC5) finds EBADF there and must take the other way for the client's number.",
+  "rows": [
+   "AC1/3",
+   "AC1/4",
+   "AC1/T",
+   "AC3/3",
+   "AC3/4",
+   "AC3/T",
+   "AC4/3",
+   "AC4/4",
+   "AC4/T",
+   "AC5/3",
+   "AC5/4",
+   "AC5/T"
+  ],
+  "open": "",
+  "present": "Operations on one open file are serialized by its lock (posixc/__fdesc.h io_lock)."
+ },
+ {
+  "scenario": "CS5",
+  "compositions": [
+   "AC2"
+  ],
+  "course": "1. The library has one base for all clients: it has its own door and cannot keep its clients' doors. 2. read(n) or write(n) through its own door: n is unknown there, EBADF; nothing is read or written. 3. Number 1: known in its door, but on NIL:, so the output goes nowhere and the call reports success. 4. A pthread of the program makes no difference. 5. errno is one cell for the thread, whatever the door: the caller reads the value.",
+  "rows": [
+   "AC2/1",
+   "AC2/3",
+   "AC2/4",
+   "AC2/T",
+   "AC2 Limits",
+   "section 2 start content of a library"
+  ],
+  "open": "",
+  "present": ""
+ },
+ {
+  "scenario": "CS5",
+  "compositions": [
+   "AC6"
+  ],
+  "course": "1. The entry into the library is marked; in a function without the word 'keeps' the caller's party is passed on, so its table is searched. 2. Same open file, one position; number 1 likewise. 3. In a function that 'keeps' the number is not found (EBADF); a function that does both has to be divided. 4. A pthread's lowest mark is the program's run. 5. errno: thread and run's number, not the effective party.",
+  "rows": [
+   "AC6/Effective party",
+   "AC6/2",
+   "AC6/3",
+   "AC6/5",
+   "AC6/T",
+   "AC6 Limits"
+  ],
+  "open": "",
+  "present": "io_lock as above."
+ },
+ {
+  "scenario": "CS6",
+  "compositions": [
+   "AC1",
+   "AC2",
+   "AC3",
+   "AC4",
+   "AC5",
+   "AC6"
+  ],
+  "course": "First situation: 1. a new number is chosen and reserved under the table's lock and in the system's register, so two threads do not get the same. 2. dup(n), read(n), write(n) look the descriptor up under the lock and go on without holding it. 3. Another thread closes n in between: descriptor and open file are freed. 4. The first thread goes on with the freed memory: dup() copies the pointer to the open file and counts it up afterwards. If the memory has become another open file meanwhile, the new number, or the data, goes to that one. Second situation: 1. the first close(n) empties the entry in the program's table and gives the number back. 2. Another program gets n in its own table. 3. The second close(n) searches the first program's table (AC2: its door): empty, EBADF. If the other program's n is a socket, the call is given to the socket subsystem.",
+  "rows": [
+   "section 2, present behaviour: numbers; from number to file",
+   "AC1/4",
+   "AC1/12",
+   "AC2/4",
+   "AC2/12",
+   "AC3/4",
+   "AC4/4",
+   "AC5/4",
+   "AC6/4"
+  ],
+  "open": "The gap between look-up and operation: 'no composition defines an answer'. What the socket subsystem does with another program's number is not in the material.",
+  "present": "posixc/__fdesc.c __getfdslot_from() (reservation), __getfdesc() (look-up; owner posixc and no local entry gives NULL), __getfdhooks(); dup2.c:96,139,153; read.c:55,81; close.c:82,142,146."
+ },
+ {
+  "scenario": "CS7",
+  "compositions": [
+   "AC1",
+   "AC3",
+   "AC4"
+  ],
+  "course": "1. vfork(): the C library makes a record for the child and lets the parent's task carry it: copies of the descriptors on the same open files, copies of umask, ids, signal mask. 2. The child closes and duplicates in its own table. 3. exec(): the child's record ends as by Exit(): descriptors that are not handed on close, streams are not written out, exit functions are not called, handlers go. The task carries the parent's record again. The new program gets a record by RunCommand(); the C library hands over ids, umask, directory, variables, descriptors without close-on-exec, ignored signals; the rest is start content. 4. The pipe: parent, child and new program have their own descriptors on the two ends; the last one that goes ends it. 5. _exit(7): the child's descriptors end, the status goes to the child's identity, the parent's record returns with its errno. 6. exec() without vfork(): the same for the program's own record; when control comes back into the old code, its party has ended. Difference: AC4 names the child by the C library and leaves other members of the old run alive.",
+  "rows": [
+   "section 2 common semantics",
+   "AC1/5",
+   "AC1/6",
+   "AC3/5",
+   "AC4/5",
+   "AC4/6",
+   "AC1/X",
+   "AC3/X",
+   "AC4/X"
+  ],
+  "open": "Postponed: the table that a stream uses in the child; memory of the child before exec(); a child's change of umask as seen by the parent. By which way the C library reaches the record that RunCommand() creates is not said.",
+  "present": "The parent's task plays the child until exec() or _exit(), bound to this one task (posixc/__vfork.c parent_enterpretendchild, __fdesc.c __fd_owner); the parent reads the child's status (__vfork.c)."
+ },
+ {
+  "scenario": "CS7",
+  "compositions": [
+   "AC5",
+   "AC6"
+  ],
+  "course": "1. vfork(): the C library puts the child's number into the task's slots; table and settings are copies. 2.-6. as in the other group; the new program begins with a new number, at its first opening (AC5) or in its first code (AC6), and the C library hands the inherited values to it. exit functions: not after an end like Exit(). Difference: AC6 reads the party from the mark on top of the task's marks, if there is one, and from the run only without any mark.",
+  "rows": [
+   "section 2 common semantics",
+   "AC5/5",
+   "AC5/6",
+   "AC5/X",
+   "AC6/Effective party",
+   "AC6/5",
+   "AC6/6",
+   "AC6/X"
+  ],
+  "open": "Postponed as above. How the values pass RunCommand(), which gives empty slots, is not said. AC6: how the number in the slots and a mark already on the task (vfork() in a pthread, whose lowest mark is the parent's run) go together is not said.",
+  "present": "as above"
+ },
+ {
+  "scenario": "CS8",
+  "compositions": [
+   "AC1",
+   "AC3"
+  ],
+  "course": "1. RunCommand() begins the program's record in the Shell's process, before the first instruction, with start content: streams 0 to 2 on the current handles of that process, the Shell's. 2. detach.c creates the second process, which receives the record, and states 'I go on in that process'. 3. The first process returns; the run goes on, the Shell's outer record comes back; the Shell starts other programs with records of their own. 4. The handles of streams 0 to 2 are the Shell's and valid only until control went back; the part that goes on has to replace them before. Neither detach.c nor the start code is said to do so. Without it output of the program, and the writing out of 1 and 2 at its end, go to the Shell's handles, beside the programs that use them, and after the Shell's end to handles that are gone. 5. The program returns: the second process comes back to its first code, which ends the record, files and memory. Difference: AC3 leaves pairs with libraries that stay.",
+  "rows": [
+   "AC1/2",
+   "AC1/5",
+   "AC1/6",
+   "AC1/7",
+   "AC3/2",
+   "AC3/6",
+   "section 2 start content of a program, limit"
+  ],
+  "open": "Who replaces streams 0 to 2 of a detached program, beyond 'parts that go on have to'.",
+  "present": "detach.c splits at -100, before the libraries are opened at -20 (startup/detach.c, autoinit/initexitsets.c) and closes the second process's own Input/Output before the program starts (detach.c:195-198). close() writes out a handle that is not its own (close.c:135)."
+ },
+ {
+  "scenario": "CS8",
+  "compositions": [
+   "AC2",
+   "AC5",
+   "AC6"
+  ],
+  "course": "1. The split is before anything of C begins. 2. In the second process the start code opens the door (AC2), the first opening gives a number on empty slots (AC5), the first code gives a number (AC6). Streams 0 to 2 are on the current handles of the second process, which are none, and stderr on its own. 3. The Shell runs other programs, each with its own party, and ends; nothing of the detached program refers to it. 4. The program returns: door, number or run ends by its start code in the second process, with files and memory. Difference: AC6 gives the second process the effective party of its creator as lowest mark.",
+  "rows": [
+   "AC2/6",
+   "AC5/2",
+   "AC5/5",
+   "AC5/6",
+   "AC6/5",
+   "AC6/6",
+   "section 2 start content of a program"
+  ],
+  "open": "AC6: what the lowest mark means once the program's first code has given a number. A program that calls Detach() itself, later: the handles taken at the opening are closed under it (all compositions).",
+  "present": "detach.c as above; pr_CES is NIL: for a process created without NP_Error (dos/createnewproc.c); Flush() and Close() accept an empty handle (dos/flush.c, close.c)."
+ }
+]

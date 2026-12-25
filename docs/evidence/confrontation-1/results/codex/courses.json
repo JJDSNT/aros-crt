@@ -1,0 +1,607 @@
+[
+  {
+    "scenario": "CS1a",
+    "compositions": [
+      "AC1",
+      "AC3"
+    ],
+    "course": "A keeps its record. RunCommand saves it, installs B's fresh party and thread cell, including when reached through an intervening Shell. B's silent calls use B's state; AC3 alone puts library allocations in pairs. Return runs B's termination code; Exit jumps to the starter and omits B's exit functions. The event restores A's party and its original errno cell/address; A continues with its earlier S, F and X. AC4 retains M/S for any remaining B members; this does not select them for A.",
+    "rows": [
+      "AC1/5",
+      "AC1/6",
+      "AC1/7",
+      "AC1/T",
+      "AC3/1",
+      "AC3/5",
+      "AC3/6",
+      "AC3/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1a",
+    "compositions": [
+      "AC4"
+    ],
+    "course": "A keeps its membership record. RunCommand saves it, installs B's fresh party and thread cell, including when reached through an intervening Shell. B's silent calls use B's state; AC3 alone puts library allocations in pairs. Return runs B's termination code; Exit jumps to the starter and omits B's exit functions. The event restores A's party and its original errno cell/address; A continues with its earlier S, F and X. AC4 retains M/S for any remaining B members; this does not select them for A.",
+    "rows": [
+      "AC4/1",
+      "AC4/5",
+      "AC4/6",
+      "AC4/7",
+      "AC4/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1a",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "A keeps its registered slots and number. RunCommand saves it, installs B's fresh party and thread cell, including when reached through an intervening Shell. B's silent calls use B's state; AC3 alone puts library allocations in pairs. Return runs B's termination code; Exit jumps to the starter and omits B's exit functions. The event restores A's party and its original errno cell/address; A continues with its earlier S, F and X. AC4 retains M/S for any remaining B members; this does not select them for A.",
+    "rows": [
+      "AC5/1",
+      "AC5/5",
+      "AC5/6",
+      "AC5/7",
+      "AC5/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1a",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "A keeps its slots, run number and boundary marks. RunCommand saves it, installs B's fresh party and thread cell, including when reached through an intervening Shell. B's silent calls use B's state; AC3 alone puts library allocations in pairs. Return runs B's termination code; Exit jumps to the starter and omits B's exit functions. The event restores A's party and its original errno cell/address; A continues with its earlier S, F and X. AC4 retains M/S for any remaining B members; this does not select them for A.",
+    "rows": [
+      "AC6/1",
+      "AC6/5",
+      "AC6/6",
+      "AC6/7",
+      "AC6/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1a",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "A and B open different program doors. The staying library uses its own door. Normal nested startup saves the single thread errno value and normal termination restores it, at the same address. Exit skips that restoration and leaves B's errno value at the same address; B's door remains until the DOS process ends. A's door, its settings, stream list and exit list remain its own. An intervening Shell does not change the door rule.",
+    "rows": [
+      "AC2/1",
+      "AC2/4",
+      "AC2/5",
+      "AC2/6",
+      "AC2/11",
+      "AC2/T",
+      "section2/start-content"
+    ],
+    "open": "CS1a asks for errno address, not restoration of its numerical value. Old programs not linked again have several doors and constructors outside startup; the text does not specify a full nested-start save protocol for them.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode."
+  },
+  {
+    "scenario": "CS1b",
+    "compositions": [
+      "AC1",
+      "AC3"
+    ],
+    "course": "A starts with a record. On return its event retires its state; after Exit the starter/registered cleanup handles the event. B receives a new party, table, settings, exit list and errno cell with section 2 start content. AC3 keeps library-pair memory; AC4 keeps state for remaining members; AC5 keeps library-opening accounts; AC6 keeps library-effective state. These are separate from B's new party.",
+    "rows": [
+      "AC1/5",
+      "AC1/6",
+      "AC1/7",
+      "AC1/T",
+      "AC3/1",
+      "AC3/5",
+      "AC3/6",
+      "AC3/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1b",
+    "compositions": [
+      "AC4"
+    ],
+    "course": "A starts with a membership record. On return its event retires its state; after Exit the starter/registered cleanup handles the event. B receives a new party, table, settings, exit list and errno cell with section 2 start content. AC3 keeps library-pair memory; AC4 keeps state for remaining members; AC5 keeps library-opening accounts; AC6 keeps library-effective state. These are separate from B's new party.",
+    "rows": [
+      "AC4/1",
+      "AC4/5",
+      "AC4/6",
+      "AC4/7",
+      "AC4/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1b",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "A starts with a registered slots and number. On return its event retires its state; after Exit the starter/registered cleanup handles the event. B receives a new party, table, settings, exit list and errno cell with section 2 start content. AC3 keeps library-pair memory; AC4 keeps state for remaining members; AC5 keeps library-opening accounts; AC6 keeps library-effective state. These are separate from B's new party.",
+    "rows": [
+      "AC5/1",
+      "AC5/5",
+      "AC5/6",
+      "AC5/7",
+      "AC5/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1b",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "A starts with a slots, run number and boundary marks. On return its event retires its state; after Exit the starter/registered cleanup handles the event. B receives a new party, table, settings, exit list and errno cell with section 2 start content. AC3 keeps library-pair memory; AC4 keeps state for remaining members; AC5 keeps library-opening accounts; AC6 keeps library-effective state. These are separate from B's new party.",
+    "rows": [
+      "AC6/1",
+      "AC6/5",
+      "AC6/6",
+      "AC6/7",
+      "AC6/T",
+      "section2/start-content"
+    ],
+    "open": "AC6 end policy for other tasks is postponed; these scenarios do not posit such tasks. AC3 library X remains library-owned. Old module standard-stream getters require relinking where current-party streams are wanted.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes."
+  },
+  {
+    "scenario": "CS1b",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "A opens a program door and the library its own. Return closes A's door after destructors. Exit leaves it until process end. B opens a different door with fresh program content, including startup errno 0; the single thread errno address is reused. Old A doors can remain, but B's calls use B's door.",
+    "rows": [
+      "AC2/1",
+      "AC2/4",
+      "AC2/5",
+      "AC2/6",
+      "AC2/11",
+      "AC2/T",
+      "section2/start-content"
+    ],
+    "open": "CS1a asks for errno address, not restoration of its numerical value. Old programs not linked again have several doors and constructors outside startup; the text does not specify a full nested-start save protocol for them.",
+    "present": "src/model-A/rom/dos/exit.c:Exit/CallEntry; rom/dos/runcommand.c:RunCommand/NewStackSwap; rom/dos/createnewproc.c:CallEntry followed by pr_ExitCode."
+  },
+  {
+    "scenario": "CS2",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4"
+    ],
+    "course": "Return enters existing pthread exit processing before the composition event. It requests cancellation one worker at a time and waits without a bound. A worker blocked on a mutex whose owner is waiting for shutdown can remain there; later event cleanup is then not reached. If the event is reached, program output is written and descriptors close; another task's active I/O closes later. AC3 library X is retained until unload, unlike silent X in AC1/AC4. Run tables retire, while AC4 gives surviving members a new empty table.",
+    "rows": [
+      "AC1/7",
+      "AC1/8",
+      "AC1/policy",
+      "AC3/7",
+      "AC3/8",
+      "AC3/policy",
+      "AC4/7",
+      "AC4/8",
+      "AC4/policy",
+      "section2/present-behaviour"
+    ],
+    "open": "Stream-in-use flushing at the AC1-family event is postponed; AC6 concurrent end policy is postponed. Unrebuilt staying modules still have base-local stream fields; withdrawal through numbers does not itself specify invalidation of those pointers.",
+    "present": "src/model-A/compiler/pthread/pthread.c:__pthread_Exit_Func, registered by ADD2EXIT(...,0), cancels each worker then loops Delay(1) until finished; pthread_cancel.c:pthread_cancel only flags/signals; pthread_mutex_lock.c:pthread_mutex_lock waits in ObtainSemaphore without cancellation check. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes. src/model-A/compiler/crt/posixc/close.c:__fcb_release and __fcb_lock then __flock_release; flock.c:flock/__flock_release; __fdesc.h:fcb reference/operation locks."
+  },
+  {
+    "scenario": "CS2",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "Return enters existing pthread exit processing before the composition event. It requests cancellation one worker at a time and waits without a bound. A worker blocked on a mutex whose owner is waiting for shutdown can remain there; later event cleanup is then not reached. If closing is reached, the program door flushes and closes; the library door stays distinct. Its own initial streams are NIL, for new code that declares a library opening. Closing presupposes no users inside.",
+    "rows": [
+      "AC2/6",
+      "AC2/8",
+      "AC2/11",
+      "AC2/policy",
+      "section2/present-behaviour"
+    ],
+    "open": "Stream-in-use flushing at the AC1-family event is postponed; AC6 concurrent end policy is postponed. Unrebuilt staying modules still have base-local stream fields; withdrawal through numbers does not itself specify invalidation of those pointers.",
+    "present": "src/model-A/compiler/pthread/pthread.c:__pthread_Exit_Func, registered by ADD2EXIT(...,0), cancels each worker then loops Delay(1) until finished; pthread_cancel.c:pthread_cancel only flags/signals; pthread_mutex_lock.c:pthread_mutex_lock waits in ObtainSemaphore without cancellation check. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes. src/model-A/compiler/crt/posixc/close.c:__fcb_release and __fcb_lock then __flock_release; flock.c:flock/__flock_release; __fdesc.h:fcb reference/operation locks."
+  },
+  {
+    "scenario": "CS2",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "Return enters existing pthread exit processing before the composition event. It requests cancellation one worker at a time and waits without a bound. A worker blocked on a mutex whose owner is waiting for shutdown can remain there; later event cleanup is then not reached. If the marked-base event is reached, its number is removed and both stream implementations close. Library accounts persist separately. Last-descriptor close waits for active I/O. The stated startup adaptation orders posixc before the marked stdc close.",
+    "rows": [
+      "AC5/6",
+      "AC5/7",
+      "AC5/8",
+      "AC5/policy",
+      "section2/present-behaviour"
+    ],
+    "open": "Stream-in-use flushing at the AC1-family event is postponed; AC6 concurrent end policy is postponed. Unrebuilt staying modules still have base-local stream fields; withdrawal through numbers does not itself specify invalidation of those pointers.",
+    "present": "src/model-A/compiler/pthread/pthread.c:__pthread_Exit_Func, registered by ADD2EXIT(...,0), cancels each worker then loops Delay(1) until finished; pthread_cancel.c:pthread_cancel only flags/signals; pthread_mutex_lock.c:pthread_mutex_lock waits in ObtainSemaphore without cancellation check. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes. src/model-A/compiler/crt/posixc/close.c:__fcb_release and __fcb_lock then __flock_release; flock.c:flock/__flock_release; __fdesc.h:fcb reference/operation locks."
+  },
+  {
+    "scenario": "CS2",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "Return enters existing pthread exit processing before the composition event. It requests cancellation one worker at a time and waits without a bound. A worker blocked on a mutex whose owner is waiting for shutdown can remain there; later event cleanup is then not reached. If the event is reached, run files are written and closed and run state withdrawn. Library-effective objects remain to unload. The treatment of other tasks still inside C is postponed.",
+    "rows": [
+      "AC6/6",
+      "AC6/7",
+      "AC6/8",
+      "AC6/policy",
+      "section2/present-behaviour"
+    ],
+    "open": "Stream-in-use flushing at the AC1-family event is postponed; AC6 concurrent end policy is postponed. Unrebuilt staying modules still have base-local stream fields; withdrawal through numbers does not itself specify invalidation of those pointers.",
+    "present": "src/model-A/compiler/pthread/pthread.c:__pthread_Exit_Func, registered by ADD2EXIT(...,0), cancels each worker then loops Delay(1) until finished; pthread_cancel.c:pthread_cancel only flags/signals; pthread_mutex_lock.c:pthread_mutex_lock waits in ObtainSemaphore without cancellation check. src/model-A/compiler/crt/stdc/__stdcio_stdstreams.c and compiler/crt/posixc/__posixc_stdstreams.c: getters read module-base fields; compiler/crt/stdc/__stdio.c:ADD2OPENLIB(__init_stdio,0) caches process handles, ADD2CLOSELIB(__close_stdio,0) closes listed streams and conditionally restores handle buffering modes. src/model-A/compiler/crt/posixc/close.c:__fcb_release and __fcb_lock then __flock_release; flock.c:flock/__flock_release; __fdesc.h:fcb reference/operation locks."
+  },
+  {
+    "scenario": "CS3",
+    "compositions": [
+      "AC1",
+      "AC3"
+    ],
+    "course": "Program allocations enter the run account. Returning, or exit from a qsort comparator, reaches the starter's event with that task's abandoned C calls treated as over; the run account is returned. AC3 additionally retains pairs only for allocations made by a library, so string-only use does not put the program's allocations in a pair.",
+    "rows": [
+      "AC1/1",
+      "AC1/6",
+      "AC1/9",
+      "AC1/policy",
+      "AC3/1",
+      "AC3/9",
+      "AC3/policy"
+    ],
+    "open": "Additional surviving tasks and kept code are not posited here. AC6 other-task policy remains postponed.",
+    "present": "src/model-A/compiler/crt/stdc/qsort.c:QSORT_CMP invokes the program comparator; exit.c and _exit.c implement C termination. No workload was executed."
+  },
+  {
+    "scenario": "CS3",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "Program allocations enter its door. Return or exit from the comparator closes that door after destructors; its account is returned. The library's door remains separately; string calls add no ownership of the program door.",
+    "rows": [
+      "AC2/1",
+      "AC2/6",
+      "AC2/9",
+      "AC2/policy"
+    ],
+    "open": "Additional surviving tasks and kept code are not posited here. AC6 other-task policy remains postponed.",
+    "present": "src/model-A/compiler/crt/stdc/qsort.c:QSORT_CMP invokes the program comparator; exit.c and _exit.c implement C termination. No workload was executed."
+  },
+  {
+    "scenario": "CS3",
+    "compositions": [
+      "AC4"
+    ],
+    "course": "Program allocations enter the run. Main return, including exit from the comparator, is the first end. With no remaining tasks or kept code the last member also ends and the account is returned. A library that stays is not itself a program member.",
+    "rows": [
+      "AC4/1",
+      "AC4/5",
+      "AC4/6",
+      "AC4/9",
+      "AC4/policy"
+    ],
+    "open": "Additional surviving tasks and kept code are not posited here. AC6 other-task policy remains postponed.",
+    "present": "src/model-A/compiler/crt/stdc/qsort.c:QSORT_CMP invokes the program comparator; exit.c and _exit.c implement C termination. No workload was executed."
+  },
+  {
+    "scenario": "CS3",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "Own program code allocates in its program-opening account. Return or comparator exit closes the marked base after the required startup reordering; with thread openings closed the account ends. Library openings do not hold it, including a string-only library.",
+    "rows": [
+      "AC5/1",
+      "AC5/6",
+      "AC5/9",
+      "AC5/policy"
+    ],
+    "open": "Additional surviving tasks and kept code are not posited here. AC6 other-task policy remains postponed.",
+    "present": "src/model-A/compiler/crt/stdc/qsort.c:QSORT_CMP invokes the program comparator; exit.c and _exit.c implement C termination. No workload was executed."
+  },
+  {
+    "scenario": "CS3",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "Own program allocations use the run account. Return or exit from the comparator reaches the last startup code; the ending task itself is outside for end policy, and the account is reclaimed. A string-only library does not acquire this account.",
+    "rows": [
+      "AC6/1",
+      "AC6/6",
+      "AC6/9",
+      "AC6/policy"
+    ],
+    "open": "Additional surviving tasks and kept code are not posited here. AC6 other-task policy remains postponed.",
+    "present": "src/model-A/compiler/crt/stdc/qsort.c:QSORT_CMP invokes the program comparator; exit.c and _exit.c implement C termination. No workload was executed."
+  },
+  {
+    "scenario": "CS4",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4"
+    ],
+    "course": "The program's pthread uses the run record (AC4: membership); a program allocation stays in the run account after worker end. Header routing takes realloc/free back to that account in either direction. fopen records the stream in the run's F and names its table; worker end frees T, not program F. The same routing applies with separate physical thread bases. Account/table locks serialize state changes. AC3 pairs concern allocations by modules, not this worker's own code.",
+    "rows": [
+      "AC1/4",
+      "AC1/5",
+      "AC1/12",
+      "AC1/T",
+      "AC3/1",
+      "AC3/4",
+      "AC3/12",
+      "AC4/4",
+      "AC4/5",
+      "AC4/12"
+    ],
+    "open": "AC5 separate-thread-base configuration is not examined, N3. For all: no cross-conversion of posixc FILE and stdcio FILE is posited; AQ-17 remains postponed.",
+    "present": ""
+  },
+  {
+    "scenario": "CS4",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "All program C libraries and threads use its one door, also when the linkage supplies separate bases. Allocations and streams remain behind this door after worker termination; the main thread uses the same door for realloc/free/stream operations and traversal by fflush(NULL) or exit. Door account/table locks serialize access. A separate library door is not used in this scenario.",
+    "rows": [
+      "AC2/4",
+      "AC2/5",
+      "AC2/6",
+      "AC2/12"
+    ],
+    "open": "AC5 separate-thread-base configuration is not examined, N3. For all: no cross-conversion of posixc FILE and stdcio FILE is posited; AQ-17 remains postponed.",
+    "present": ""
+  },
+  {
+    "scenario": "CS4",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "For ordinary linking only, worker and main use program openings/account and the run F table; worker end does not close the program's marked base. Headers route both directions, the stream names its table, and account/table locks serialize access.",
+    "rows": [
+      "AC5/1",
+      "AC5/4",
+      "AC5/6",
+      "AC5/12"
+    ],
+    "open": "AC5 separate-thread-base configuration is not examined, N3. For all: no cross-conversion of posixc FILE and stdcio FILE is posited; AQ-17 remains postponed.",
+    "present": ""
+  },
+  {
+    "scenario": "CS4",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "The pthread inherits the run as effective party. Its own allocation and fopen remain run-owned after the worker ends. Headers and stream-owned table route main-thread use in either direction; account/table locks serialize access. Thread bases do not supply the identity.",
+    "rows": [
+      "AC6/1",
+      "AC6/4",
+      "AC6/5",
+      "AC6/12"
+    ],
+    "open": "AC5 separate-thread-base configuration is not examined, N3. For all: no cross-conversion of posixc FILE and stdcio FILE is posited; AQ-17 remains postponed.",
+    "present": ""
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4"
+    ],
+    "course": "The library's plain call on the program task (or its pthread) uses that program's run table. Explicit descriptor 1 is looked up there, not through the stdout macro. Both callers reach the same fcb and its position. errno uses the calling thread's cell in that run. AC1 for-myself and AC3 explicit file ownership can instead select a library file/table; AC4 moving an individual object does not switch the beneficiary.",
+    "rows": [
+      "AC1/1",
+      "AC1/3",
+      "AC1/4",
+      "AC1/T",
+      "AC3/1",
+      "AC3/3",
+      "AC3/4",
+      "AC3/T",
+      "AC4/1",
+      "AC4/3",
+      "AC4/4",
+      "AC4/T"
+    ],
+    "open": "The scenario does not specify library declarations/private bases. These alternatives are written into the definitions; no door/table-bridging mechanism is implicit.",
+    "present": "src/model-A/compiler/crt/posixc/read.c:__getfdesc then __dos64_read; __dos64.c:__dos64_read/__dos64_write serialize on fcb io_lock. Number 1 is distinct from a module's stdout getter."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "The one-base staying library cannot keep client doors; its plain C calls use its own door. A passed ordinary program descriptor is absent there, or has a different explicit local meaning. Descriptor 1 means its own NIL stream for a newly declared library door. Thread errno is nevertheless shared across doors.",
+    "rows": [
+      "AC2/1",
+      "AC2/2",
+      "AC2/3",
+      "AC2/4",
+      "AC2/T",
+      "section2/start-content"
+    ],
+    "open": "The scenario does not specify library declarations/private bases. These alternatives are written into the definitions; no door/table-bridging mechanism is implicit.",
+    "present": "src/model-A/compiler/crt/posixc/read.c:__getfdesc then __dos64_read; __dos64.c:__dos64_read/__dos64_write serialize on fcb io_lock. Number 1 is distinct from a module's stdout getter."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "A library using the shared posixc base selects the running program's table, including number 1. With a private posixc base it selects its private table: a program descriptor is absent and 1 is its own NIL. In either case errno uses the current thread and program number.",
+    "rows": [
+      "AC5/2",
+      "AC5/3",
+      "AC5/4",
+      "AC5/T",
+      "section2/start-content"
+    ],
+    "open": "The scenario does not specify library declarations/private bases. These alternatives are written into the definitions; no door/table-bridging mechanism is implicit.",
+    "present": "src/model-A/compiler/crt/posixc/read.c:__getfdesc then __dos64_read; __dos64.c:__dos64_read/__dos64_write serialize on fcb io_lock. Number 1 is distinct from a module's stdout getter."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "An ordinary entry passes the caller's effective party, selecting its table. An entry marked keeps selects library M/F/X; a passed client number is absent there and 1 is the library's NIL. Speaks changes S and standard-stream getters. errno follows thread and run number through either marked entry.",
+    "rows": [
+      "AC6/1",
+      "AC6/2",
+      "AC6/3",
+      "AC6/4",
+      "AC6/T",
+      "section2/start-content"
+    ],
+    "open": "The scenario does not specify library declarations/private bases. These alternatives are written into the definitions; no door/table-bridging mechanism is implicit.",
+    "present": "src/model-A/compiler/crt/posixc/read.c:__getfdesc then __dos64_read; __dos64.c:__dos64_read/__dos64_write serialize on fcb io_lock. Number 1 is distinct from a module's stdout getter."
+  },
+  {
+    "scenario": "CS6",
+    "compositions": [
+      "AC1",
+      "AC2",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6"
+    ],
+    "course": "Each composition supplies an account/table lock but leaves the present descriptor lookup-to-operation gap unchanged. Reservation under table/global locks serializes fresh numbers. A duplicate first obtains oldfdesc; another thread can close/free it before duplicate_fd retains its fcb; a subsequent open can reuse that descriptor storage. The pending duplicate can then copy a different file's fcb. Separately, A closes n, B obtains n for an ordinary posixc file, and A's next lookup has no local entry: global POSIXC ownership does not retrieve B's file. For a registered non-posixc owner the fallback instead consults subsystem hooks.",
+    "rows": [
+      "AC1/12",
+      "AC2/12",
+      "AC3/12",
+      "AC4/12",
+      "AC5/12",
+      "AC6/12",
+      "section2/present-behaviour"
+    ],
+    "open": "Whether subsystem hooks isolate foreign sockets cannot be decided from the supplied fd registry alone. CS6.2 catalogue origin is thread-oriented; the scenario explicitly makes program isolation mandatory.",
+    "present": "src/model-A/compiler/crt/posixc/__fdesc.c:__getfdesc unlocks before returning a raw pointer; __getfdslot/__getfreefdslot reserve slots; read.c:read uses that pointer later; dup2.c:duplicate_fd reads oldfdesc then allocates/reserves before retaining its fcb; close.c:close releases/frees fcb and descriptor. workbench/libs/fd/fd_alloc.c:FD_Alloc/FD_Reserve serialize global reservations."
+  },
+  {
+    "scenario": "CS7",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4"
+    ],
+    "course": "The C library selects the child record on this task, later restoring the parent's record. From vfork the child has its own copied descriptor table on shared open files; close/dup modify only its table. A successful exec first performs the old party's Exit-style end without flushing streams or calling exit functions, then starts a new party with non-CLOEXEC descriptors, credentials, directory, variables, signal mask and ignored signals handed in. Caught handlers reset. Parent-owned memory is not reclaimed as child memory. Child _exit closes child descriptors and transfers status 7; the parent resumes with its table. Direct exec applies the same old-end/new-start rule. AC3 pair memory and AC4 surviving members can outlive the old end.",
+    "rows": [
+      "AC1/5",
+      "AC1/6",
+      "AC3/5",
+      "AC3/6",
+      "AC4/5",
+      "AC4/6",
+      "section2/vfork-exec",
+      "section2/start-content"
+    ],
+    "open": "Child allocation, pre-exec changes visible to parent, and the table used by child FILE are postponed; numbered-descriptor cases and inherited signal mask here are explicitly decided. AC6 other-task end policy is postponed for concurrent users, not the stated descriptor/status transfer.",
+    "present": ""
+  },
+  {
+    "scenario": "CS7",
+    "compositions": [
+      "AC5",
+      "AC6"
+    ],
+    "course": "The C library selects the child number in this task's slots, later restoring the parent's slots. From vfork the child has its own copied descriptor table on shared open files; close/dup modify only its table. A successful exec first performs the old party's Exit-style end without flushing streams or calling exit functions, then starts a new party with non-CLOEXEC descriptors, credentials, directory, variables, signal mask and ignored signals handed in. Caught handlers reset. Parent-owned memory is not reclaimed as child memory. Child _exit closes child descriptors and transfers status 7; the parent resumes with its table. Direct exec applies the same old-end/new-start rule. AC3 pair memory and AC4 surviving members can outlive the old end.",
+    "rows": [
+      "AC5/5",
+      "AC5/6",
+      "AC6/5",
+      "AC6/6",
+      "section2/vfork-exec",
+      "section2/start-content"
+    ],
+    "open": "Child allocation, pre-exec changes visible to parent, and the table used by child FILE are postponed; numbered-descriptor cases and inherited signal mask here are explicitly decided. AC6 other-task end policy is postponed for concurrent users, not the stated descriptor/status transfer.",
+    "present": ""
+  },
+  {
+    "scenario": "CS8",
+    "compositions": [
+      "AC1",
+      "AC3"
+    ],
+    "course": "Adapted detach.c states that the run continues in the second process once it exists. The return to the Shell restores the lender's context and directory without ending the continued run; the chosen process's end is its event. Independent startup handles replace the borrowed 0 to 2. Other programs receive their own records. AC3 additionally retains library-pair memory, not the program's own account.",
+    "rows": [
+      "AC1/2",
+      "AC1/6",
+      "AC1/7",
+      "AC1/9",
+      "AC3/2",
+      "AC3/6",
+      "AC3/9",
+      "section2/start-content"
+    ],
+    "open": "AC6 other-task end policy remains postponed. Borrowed-handle replacements are required for continued parts.",
+    "present": "src/model-A/compiler/startup/detach.c:ADD2SET(__startup_detach,PROGRAM_ENTRIES,-100) selects early splitting; clears cli_Module, CreateNewProc with duplicated input/output, trampoline and __Detach handshake. compiler/autoinit/detach.c is a separate supplied startup route, not executed."
+  },
+  {
+    "scenario": "CS8",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "detach splits before program startup opens its door in the second process. The Shell's later commands use other doors. Its keeper closes the detached program's door after destructors when it finally returns. The staying library has its own door.",
+    "rows": [
+      "AC2/5",
+      "AC2/6",
+      "AC2/8",
+      "AC2/9",
+      "section2/start-content"
+    ],
+    "open": "AC6 other-task end policy remains postponed. Borrowed-handle replacements are required for continued parts.",
+    "present": "src/model-A/compiler/startup/detach.c:ADD2SET(__startup_detach,PROGRAM_ENTRIES,-100) selects early splitting; clears cli_Module, CreateNewProc with duplicated input/output, trampoline and __Detach handshake. compiler/autoinit/detach.c is a separate supplied startup route, not executed."
+  },
+  {
+    "scenario": "CS8",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "detach splits before the first C opening. The second process starts its own number and marked program base; subsequent Shell commands have different saved/restored slots. The marked-base event at the second process's final return retires run F/S and returns the program account once its thread openings close.",
+    "rows": [
+      "AC5/2",
+      "AC5/5",
+      "AC5/6",
+      "AC5/7",
+      "AC5/9",
+      "section2/start-content"
+    ],
+    "open": "AC6 other-task end policy remains postponed. Borrowed-handle replacements are required for continued parts.",
+    "present": "src/model-A/compiler/startup/detach.c:ADD2SET(__startup_detach,PROGRAM_ENTRIES,-100) selects early splitting; clears cli_Module, CreateNewProc with duplicated input/output, trampoline and __Detach handshake. compiler/autoinit/detach.c is a separate supplied startup route, not executed."
+  },
+  {
+    "scenario": "CS8",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "detach splits before first program code and before C openings. The second process receives its program number; last startup code there ends it. The slot service separates later Shell commands. Start options can also state continued execution as in AC1. With no other active users its own memory ends at that event; library-effective state remains separate.",
+    "rows": [
+      "AC6/2",
+      "AC6/5",
+      "AC6/6",
+      "AC6/9",
+      "section2/start-content"
+    ],
+    "open": "AC6 other-task end policy remains postponed. Borrowed-handle replacements are required for continued parts.",
+    "present": "src/model-A/compiler/startup/detach.c:ADD2SET(__startup_detach,PROGRAM_ENTRIES,-100) selects early splitting; clears cli_Module, CreateNewProc with duplicated input/output, trampoline and __Detach handshake. compiler/autoinit/detach.c is a separate supplied startup route, not executed."
+  }
+]

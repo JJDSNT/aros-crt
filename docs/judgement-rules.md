@@ -13,10 +13,18 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 | **R7** | Equal structure of weaknesses, equal judgement, unless a relevant difference is founded explicitly | accepted | **consolidated, not qualified** |
 | **R8** | No alternative gets credit for what depends on a mechanism that its definition does not have. Every extension, further assumption or complementary mechanism that a guarantee needs is named | accepted with changes | **consolidated, not qualified** |
 | **R9** | Two separate judgements, if possible by different model families | accepted | a precaution; nothing to qualify |
+| **D1** | Scope of the guarantee, coverage of the investigation and reach of the judgement are three things. *Meets* needs a positive foundation and a reason why the coverage suffices; partial coverage gives a partial result. *Insufficient* names a concrete question, and whether it is prudence, incomplete investigation or lacking evidence | accepted with changes | in use; observed in the second delivery |
+| **D2** | A possible configuration is not thereby in the mandatory scope; the lack of known examples does not exclude it. The scope follows from expectation, contract, interfaces and evidence, or is recorded as undetermined | accepted with a precision | the same |
 
-**Wording of R1 to R6:** [RULES.md of the check](evidence/rules-check/package/RULES.md). It is the only valid one.
+**Valid wording of all rules:** [RULES.md](evidence/alternatives-2/package/RULES.md), since the owner's decision on D1 and D2 of 2026-12-25. The [earlier wording](evidence/rules-check/package/RULES.md) is kept as the one that was checked.
 
-**Open, waiting for the owner:** the deficiencies [D1 and D2](rules-check.md#4-deficiencies-laid-before-the-project-owner). The wording is unchanged until then.
+## State of the method
+
+**The meta-qualification is concluded for one purpose: exploring and confronting alternatives conceptually** (owner's decision, 2026-12-25). There is no further round of it.
+
+- The method is **not** fully qualified, and **not** founded well enough for a definitive choice of architecture.
+- Known limits stay on record: one of six criteria of the [check](rules-check.md) was not met; a reference was wrong (C14); independence is limited; *meets* was the weak side.
+- The origins assigned to the differences in C03, C05 and C06 are **not final** and stay open to review.
 
 **R7 and R8** concern conceptual alternatives, so they can only be tried in the second delivery. R8 deliberately does **not** treat every completion as a combination of architectures, and does not make our present division into principles final: the nature of the alternatives is itself a subject of the second delivery.
 

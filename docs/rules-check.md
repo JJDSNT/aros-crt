@@ -2,6 +2,8 @@
 
 2026-12-25, by reading only, one round, [protocol](evidence/rules-check/protocol.md) published before (`25c7357`). Two fresh evaluators, Codex and Claude, 15 cases and one pair each. Contract, catalogue, roadmap and rules are unchanged.
 
+> **Decided afterwards by the project owner:** results accepted, with the criterion that was not met. D1 and D2 are [accepted with changes](judgement-rules.md); the wording proposed in section 4 is *not* the one adopted. The origins of the differences in C03, C05 and C06 are not final. No further round.
+
 ## 1. Result
 
 **The rules did not pass as a whole: five of six criteria hold, one does not.** They improve what they were made for. They leave one gap that matters for the second delivery: **what *meets* requires, and what belongs to the scope.** It is not repaired here.

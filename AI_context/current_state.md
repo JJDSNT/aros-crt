@@ -5,7 +5,7 @@
 - [R0 results](../docs/r0-results.md): the defect is present in upstream `d02e9b6ff6`, with #2587 and relinked programs, and does not come from the hosted file layers.
 - [Upstream audit](../docs/upstream-audit.md); [history and evaluation of task storage restoration](../docs/task-storage-restoration.md).
 - The new SDK pair `2026-12-22-d02e9b6ff6-gcc10.5` is `current` in aros-sdk since 2026-12-22.
-- **R1 is on hold.** The owner consults the AROS community first, on the diagnosis and the direction. No fix has been implemented.
+- **R1:** experiment done on 2026-12-25, see below. No solution chosen or implemented.
 
 - **New evidence from the OpenAL port**, 2026-12-24: [findings](../docs/openal-findings.md) and [C++ in resident libraries](../docs/cxx-resident-libraries.md). Recorded for the resumption; nothing was implemented. New issues: [ISSUE-0005](issues/ISSUE-0005.md) (C++ life cycle), [ISSUE-0006](issues/ISSUE-0006.md) (pthread storage of foreign tasks).
 
@@ -20,14 +20,13 @@
 
 Start with the [register](register.md): every item with its maturity. Then the [roadmap](../docs/roadmap.md) and [ISSUE-0002](issues/ISSUE-0002.md).
 
-**Assessment, 2026-12-25.** The findings since R0 reinforce the original diagnosis and complete it: isolation between programs and ownership by resident libraries are two contracts. None of the recent work has improved a row of the R0 matrix yet. The pthread, slot and DOS handler faults are real but do not cause the retention.
+**R1 experiment done, 2026-12-25.** Read in this order: [results](../docs/r1-results.md), [slot ownership](../docs/slot-ownership.md), [alternatives](../docs/r1-alternatives.md), [roadmap assessment](../docs/roadmap-assessment.md).
 
-Proposed to the owner, **not decided**:
+Decided by the owner on 2026-12-25: close the pthread front with two measurements; suspend ISSUE-0005, 0007 and 0009; run R1 locally; next goal is enough confidence to contribute to #2100 again, naming jonx. No implementation, pull request or comment before a joint decision.
 
-1. Close the pthread front with two bounded measurements (m68k sample, SMP cost).
-2. Suspend ISSUE-0005, 0007 and 0009 with their evidence.
-3. Resume R1 with the local experiment in ISSUE-0002, without waiting for the community for that part.
-4. Rules for a new finding: it enters the critical path only if it blocks the correction, invalidates its validation or changes the choice between alternatives; prediction, refutation and limit are written before the experiments; a fault shown to lie outside a patch, and not made worse by it, stops blocking it; at each gate, ask which row of the R0 matrix improved.
+Waiting for the owner: the direction for program runs; the text for #2100; whether the gates are reorganised; the [roles of the architectures](../docs/architecture-roles.md).
+
+Rules for a new finding (proposed by us, in use): it enters the critical path only if it blocks the correction, invalidates its validation or changes the choice between alternatives; prediction, refutation and limit are written before the experiments; a fault shown to lie outside a patch, and not made worse by it, stops blocking it.
 
 The owner's guidance behind this (2026-12-25): relate each finding causally to the original problems; do not assume every fault must be corrected now; define when an investigation ends; keep independent problems resumable; review regularly whether the work approaches the original goal.
 

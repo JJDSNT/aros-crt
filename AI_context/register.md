@@ -11,6 +11,7 @@ Results that later work may build on. **No implementation is in this class.**
 | Item | What is established | Where |
 | --- | --- | --- |
 | Retention of the CRT base (R0) | A later command receives an ended program's base; a parent loses its base; a late close changes another program's base; memory stays until the expunge. Closed by the owner, 2026-12-22 | [R0 results](../docs/r0-results.md) |
+| What restoring the slots around `RunCommand()` does (R1) | Ends contamination, loss of the caller's state and memory growth; does not touch late close or library ownership; costs four side effects. Experimental result, **not** an accepted solution | [R1 results](../docs/r1-results.md) |
 | The original hang was not reproduced | R0 shows the mechanism, not that hang | [ISSUE-0001](issues/ISSUE-0001.md) |
 
 ## 2. Demonstrated causes, no solution of ours
@@ -21,6 +22,8 @@ Results that later work may build on. **No implementation is in this class.**
 | Reused pthread keys, records of foreign tasks | Three faults, one a crash after a reload | [ISSUE-0006](issues/ISSUE-0006.md) |
 | Reused storage slot numbers keep old values | Crash in an unrelated library, value left by libpthread | [ISSUE-0007](issues/ISSUE-0007.md) |
 | A closed per-task base is used as parent | Crash on three targets; PR #2904 (not ours) ends it on m68k: `unload` ended 0 of 10 without it, 4 of 4 with it | [ISSUE-0008](issues/ISSUE-0008.md) |
+| No contract for values in storage slots | Nobody defines owner or validity; isolation is a by-product of complete cleanup, and fails after `Exit()` without any library | [slot ownership](../docs/slot-ownership.md) |
+| `AllocAbs()` can create a free block of size 0 | 12 guests, source; independent of the CRT, suspended | [ISSUE-0010](issues/ISSUE-0010.md) |
 | Two handlers started for one DOS device | Failed opens on one CPU and SMP, endless wait on SMP | [ISSUE-0009](issues/ISSUE-0009.md) |
 | `vfork()` without exec trapped | Corrected upstream between `d02e9b6ff6` and `5e0716c030`; upstream's `vfork` and `mempool` tests pass with the new C libraries | [ISSUE-0006](issues/ISSUE-0006.md), log |
 
@@ -31,7 +34,8 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | Item | State | What is missing |
 | --- | --- | --- |
 | [pthread rework 0001 and 0002](../patches/pthread-keys/rework) | No regression found on one-CPU x86_64 (primary reference) and AArch64 SMP in QEMU | See class 4 for m68k; cost on SMP; hardware with a weak memory order |
-| AArch64 pair with GCC 16.2 | Toolchain built, system build in progress on 2026-12-25; not in this repository | image, qualification, the owner's approval |
+| [Restoration in `RunCommand()`](../patches/r1) and the late-close check | Experiment only. The first **has regressions of its own** | errno, `Exit()`; a decision between the [alternatives](../docs/r1-alternatives.md); SMP, m68k |
+| AArch64 pair with GCC 16.2 | Toolchain built; system build stopped in the ports on 2026-12-25, can be continued; not in this repository | image, qualification, the owner's approval |
 
 ## 4. Investigated, result inconclusive
 
@@ -50,12 +54,12 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 
 | Front | State | Resume with |
 | --- | --- | --- |
-| **R1, isolation between commands** ([ISSUE-0002](issues/ISSUE-0002.md)) | Critical path; proposed next step, waiting for the owner's decision | the experiment and predictions in ISSUE-0002 |
-| R2 late close, R4 resident ownership ([ISSUE-0003](issues/ISSUE-0003.md)) | Critical path, after R1 | R1's result |
-| pthread rework | Proposed: only the two measurements in class 4, then close | class 4 |
-| Slot numbers ([ISSUE-0007](issues/ISSUE-0007.md)) | Proposed for suspension; becomes a dependency if R1's solution saves slots | the contract question, [options A to E](../docs/task-storage-slots.md#where-to-correct-it) |
-| DOS handlers ([ISSUE-0009](issues/ISSUE-0009.md)) | Proposed for suspension; independent of the CRT | the design points listed there |
-| C++ in resident libraries ([ISSUE-0005](issues/ISSUE-0005.md)) | Independent, not started | its six questions |
+| **R1, isolation between commands** ([ISSUE-0002](issues/ISSUE-0002.md)) | Experiment done; **waits for the owner's decision on the direction** and the discussion on #2100 | [alternatives](../docs/r1-alternatives.md), its smallest next experiment |
+| R2 late close, R4 resident ownership ([ISSUE-0003](issues/ISSUE-0003.md)) | Late close: check tested, waits for #2904. Ownership: nothing built | [assessment of the gates](../docs/roadmap-assessment.md) |
+| pthread rework | Two measurements in class 4, then the investigation closes, which does not accept the patches | class 4 |
+| Slot numbers ([ISSUE-0007](issues/ISSUE-0007.md)) | Suspended by the owner, 2026-12-25; related to R1 through the missing contract for slots | the contract question, [options A to E](../docs/task-storage-slots.md#where-to-correct-it) |
+| DOS handlers ([ISSUE-0009](issues/ISSUE-0009.md)) | Suspended by the owner, 2026-12-25; independent of the CRT | the design points listed there |
+| C++ in resident libraries ([ISSUE-0005](issues/ISSUE-0005.md)) | Independent, suspended by the owner 2026-12-25 | its six questions |
 | Overlay stall ([ISSUE-0004](issues/ISSUE-0004.md)) | Followed outside this project | - |
 | ARM hardware, weak memory order | Needs a Raspberry Pi; QEMU does not show such faults | `run-raspi.sh` and the mix and race tests on a card |
 | Comment on upstream #2100 | [Draft](../docs/community/issue-2100-comment-draft.md), not published; needs the owner's authorization | refresh it, or wait for R1's result |
@@ -73,4 +77,10 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | `fd_concurrent` fails on AArch64 because of the pthread patches | The unchanged library fails and hangs too; cause in dos.library. With `PIPE:` started before, 24 of 24 pass |
 | `mempool` shows a leak of 120 KiB per thread | The desktop was still loading; 32 to 64 bytes in all when the system is quiet |
 | The `vfork()` trap comes from the retention | It happens without retention as well |
+| Contamination needs a resident library | A program that ends by `Exit()` or leaves a base open does the same, 30 of 30 |
+| Correct library ownership alone would be enough | The same cases |
+| Restoration in `RunCommand()` alone as the solution | Side effects, see R1 results. Still a possible part of one |
+| Restoring the slots returns to a tested state | Seven of eight slot users were written after it was removed in 2023 |
+| ISSUE-0006 is independent of R1 | Lost value tables become a cost of restoration |
+| First errno test of R1 | It also failed on the unchanged system; replaced |
 | Upstream's `Flush()` and umask changes are wrong | They are right for a live program; the retained base is what makes them harmful |

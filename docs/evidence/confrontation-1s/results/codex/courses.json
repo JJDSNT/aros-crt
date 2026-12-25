@@ -1,0 +1,351 @@
+[
+  {
+    "scenario": "CS1a",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "A has a run number, cells and marks. RunCommand saves its registered slots including the mark pointer, empties them, and B starts its own run before opening C. A Shell nested in A receives this same boundary when it runs B. B ordinary entries pass B on; keeps/loading entries select the library. On normal completion B drops its marks, retires its run and returns; on Exit the slot cleanup retires B. RunCommand restores A slots and marks; A reaches its original cells and state.",
+    "rows": [
+      "AC6/1",
+      "AC6/3",
+      "AC6/5",
+      "AC6/6",
+      "AC6/T",
+      "N4"
+    ],
+    "open": "Within-program stack changes, longjmp and explicit callbacks have their original limits.",
+    "present": "rom/dos/runcommand.c:25,164 calls a program on a replacement stack; rom/dos/exit.c uses the process return address. Registered-slot and mark operations are proposed, not present."
+  },
+  {
+    "scenario": "CS1b",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "A ordinary calls use A; keeps and phase calls use the library. A normal last code drops its marks and retires A; Exit invokes registered cleanup. On the next RunCommand B gets empty slots and marks and fresh start content. A retained library can still have its own contents; ordinary B entries select B.",
+    "rows": [
+      "AC6/1",
+      "AC6/5",
+      "AC6/6",
+      "AC6/7",
+      "AC6/11",
+      "N4"
+    ],
+    "open": "Unmarked callbacks and functions that speak for themselves keep their stated selection rules.",
+    "present": ""
+  },
+  {
+    "scenario": "CS3",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "Each program starts a new number. Its own unmarked allocations enter that run account. At normal last code the ending task is outside its C calls; that account is reclaimed and its number retired. The retained library keeps its separately attributed allocations, not each program own account.",
+    "rows": [
+      "AC6/1",
+      "AC6/4",
+      "AC6/6",
+      "AC6/9",
+      "AC6/Policy",
+      "N4"
+    ],
+    "open": "The policy for other tasks still inside C remains postponed; no such task is needed for the described sequential allocations.",
+    "present": ""
+  },
+  {
+    "scenario": "CS2F",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4"
+    ],
+    "course": "The program opens a stream and a locked file in its run. Normal exit writes streams; the starter closes run descriptors at the event (AC4 first end). There are no other tasks or child descriptor copies in this scenario. Last descriptor closure releases the flock. AC3 may retain pair memory; AC4 memory can last until its last member.",
+    "rows": [
+      "AC1/4",
+      "AC1/6",
+      "AC1/8",
+      "AC1/Policy",
+      "AC3/8",
+      "AC4/8"
+    ],
+    "open": "Streams in use by other tasks and AC4 later file closing are outside this no-other-tasks course.",
+    "present": "compiler/crt/posixc/close.c:76-146 locks the last fcb, closes it and invokes __flock_release; flock.c:414-424 drops the lock."
+  },
+  {
+    "scenario": "CS2F",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "The program uses the program door. Normal start-code completion, after destructors, closes it. Its streams are written, files closed and locks released. The retained library door stays separate.",
+    "rows": [
+      "AC2/1",
+      "AC2/5",
+      "AC2/6",
+      "AC2/8"
+    ],
+    "open": "After Exit its door instead waits for DOS process termination, a different course.",
+    "present": "compiler/crt/posixc/close.c:76-146 supplies the unchanged last-open-file closure."
+  },
+  {
+    "scenario": "CS2F",
+    "compositions": [
+      "AC5",
+      "AC6"
+    ],
+    "course": "Program stream and descriptor calls reach the run table (AC6 ordinary entries). Normal program closure or last code retires the run, writes its streams and closes its descriptors. Last descriptor closure drops the flock. Library accounts can remain.",
+    "rows": [
+      "AC5/6",
+      "AC5/7",
+      "AC5/8",
+      "AC6/6",
+      "AC6/7",
+      "AC6/8"
+    ],
+    "open": "AC6 policy for other tasks is postponed; CS2F expressly has none.",
+    "present": "compiler/crt/posixc/close.c:76-146; flock.c:414-424."
+  },
+  {
+    "scenario": "CS2U.R",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6"
+    ],
+    "course": "A ends; its run files are written/closed and the run is retired (AC4 first end). The relinked module uses the defined state selector rather than a fixed client standard-stream field. At unloading phase selection uses library state (AC5 its own opening/private state); A old run is not selected. Other live runs keep their own tables. Retained pair or library memory is reclaimed according to its separate lifetime.",
+    "rows": [
+      "AC1/1",
+      "AC1/7",
+      "AC3/1",
+      "AC3/7",
+      "AC4/1",
+      "AC4/7",
+      "AC5/3",
+      "AC5/7",
+      "AC6/1",
+      "AC6/7"
+    ],
+    "open": "No concurrency, in-flight operations or illicit saved raw FILE pointers are added to this course.",
+    "present": "compiler/crt/stdc/__stdio.c:22,125 installs standard fields at opening; the relinked selectors here are proposals."
+  },
+  {
+    "scenario": "CS2U.R",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "A start code closes A door on normal return; on Exit it remains until its opening process ends. The relinked library has its own door with NIL standard streams. On unload it closes its own door, not another program door; the library does not borrow A redirected handles.",
+    "rows": [
+      "AC2/1",
+      "AC2/6",
+      "AC2/8",
+      "AC2/11"
+    ],
+    "open": "A retained program door after Exit remains an independent lifetime issue.",
+    "present": ""
+  },
+  {
+    "scenario": "CS2U.N",
+    "compositions": [
+      "AC1",
+      "AC2",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6"
+    ],
+    "course": "An unchanged one-base library keeps the standard-stream field installed when opened in A. Consider a library finalizer which invokes fflush(stdout) at unloading: its unchanged accessor reads that field. After A redirected handle has closed it can still select the earlier FILE/handle; if the saved object was reclaimed, the raw pointer is instead outside the retirement promise. A reused DOS handle address can now identify another program file. AC2 explicitly gives an old opening program start content; the other definitions list unchanged standard-stream access as a limit.",
+    "rows": [
+      "section2/present",
+      "section2/start",
+      "section4/binaries",
+      "AC2/11"
+    ],
+    "open": "The definitions give no common rebinding, invalidation or safe legacy cleanup rule for these fields. Actual effects depend on which old finalizer uses them.",
+    "present": "compiler/crt/stdc/__stdio.c:22-61 captures Input/Output; :125-126 installs open/close hooks; fflush.c:70-80 Flush(stream->fh). __close_stdio:87-111 also restores saved mode bits when cached handle equals current handle; none of these paths creates current-client selection."
+  },
+  {
+    "scenario": "CS4T",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "Relinked pthread_create records the creating program module door. The worker opening aliases that door; leaving closes no door. Worker malloc and fopen therefore create objects behind the same door the main thread uses. Main uses/reallocates/frees the block and writes/closes the stream there; reverse block exchange follows the same door. All-stream flushing and program closing act on that door F. Modified program start code closes the door even with relbases.",
+    "rows": [
+      "AC2/1",
+      "AC2/4",
+      "AC2/5",
+      "AC2/6",
+      "N3"
+    ],
+    "open": "If pthread_create is called in a library, N3 records that library module door instead. Directly created tasks/processes and old modules retain unknown opening classification.",
+    "present": "compiler/pthread/pthread_create.c:143 runs RunCRTThreadHooks(TRUE); posixc/__threadhook.c:posixc_thread_enter/leave opens and closes the worker base; ADD2INITLIB installs registration. relbases.c:__relbases_stdc_startup calls program_end, but presently has no base-closing destructor."
+  },
+  {
+    "scenario": "CS4T",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "Relinked pthread_create in the program classifies its worker opening as a program opening. malloc uses the program account and headers find it from either thread. fopen uses the number in slots and names its table. Worker closure leaves the program opening/account; the main thread can use the block and stream. All-stream flushing and exit act on run F. Main relbases openings remain at end; RunCommand passes them to registered cleanup as specified by N3.",
+    "rows": [
+      "AC5/1",
+      "AC5/4",
+      "AC5/5",
+      "AC5/6",
+      "AC5/Policy",
+      "N3"
+    ],
+    "open": "A library-created worker receives the library opening account; direct tasks/processes and non-relinked creators have no resolved classification.",
+    "present": "compiler/startup/relbases.c:__aros_getoffsettable opens/adopts bases; __relbases_stdc_startup has no CloseLibrary. posixc/__threadhook.c installs worker open/close hooks."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC1"
+    ],
+    "course": "Ordinary program and pthread calls carry the program record; an ordinary library call searches that run table. Inside for myself it searches the library table instead. A client number above 2 not entered there gives EBADF (or an explicitly duplicated number names that table own file). Descriptor 1 is the library NIL output, not program output. Ending the self section selects the program again.",
+    "rows": [
+      "AC1/1",
+      "AC1/2",
+      "AC1/3",
+      "AC1/4"
+    ],
+    "open": "Whether a particular combined client/private operation must occur in a self section depends on library responsibilities; no implicit descriptor transfer is specified.",
+    "present": "posixc/__fdesc.c:131 locks and reads selected FD_ARRAY only; read.c:55-81 looks up then operates; fd register supplies no foreign table route."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "A plain call uses the library own door. The stipulated one-base library cannot retain different client doors; generated passing of a door alone does not change its C calls. A client fresh number above 2 is absent there and yields EBADF; number 1 denotes its own NIL output. This applies also to calls from a program pthread. A rebuilt per-client library that explicitly names the client door instead uses that client table.",
+    "rows": [
+      "AC2/1",
+      "AC2/2",
+      "AC2/3",
+      "AC2/4",
+      "AC2/limits"
+    ],
+    "open": "Choice of explicit door argument versus section is postponed, but a plain own-door lookup has the stated behavior.",
+    "present": "posixc/__fdesc.c:131 selects a table, not a global file by number; read.c:55-81."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC5"
+    ],
+    "course": "Shared-base library C calls use the program number copied to pthread slots and search its table. A private posixc base instead selects the library table: a fresh client number above 2 yields EBADF; descriptor 1 denotes library NIL output. Program calls continue through their original table.",
+    "rows": [
+      "AC5/2",
+      "AC5/3",
+      "AC5/4",
+      "AC5/5",
+      "AC5/limits"
+    ],
+    "open": "No rule automatically chooses the shared base on a client descriptor operation inside work that also uses private state.",
+    "present": "posixc/__fdesc.c:131; read.c:55-81. Global number reservation is not table lookup."
+  },
+  {
+    "scenario": "CS5",
+    "compositions": [
+      "AC6"
+    ],
+    "course": "An ordinary marked entry forwards the caller party, including a program pthread caller. A keeps entry selects library M,F,X; its C read/write searches that table. A fresh client number above 2 yields EBADF; descriptor 1 names the library NIL output. Speaks changes S/standard streams as stated, not the numeric descriptor table unless keeps also applies. On leaving, the caller party resumes.",
+    "rows": [
+      "AC6/1",
+      "AC6/2",
+      "AC6/3",
+      "AC6/4",
+      "N4"
+    ],
+    "open": "A whole function combining client descriptor work and private retention cannot assign its two operations different parties. Hook callbacks remain unmarked.",
+    "present": "posixc/__fdesc.c:131; read.c:55-81."
+  },
+  {
+    "scenario": "CS7",
+    "compositions": [
+      "AC1",
+      "AC3",
+      "AC4"
+    ],
+    "course": "vfork makes a child party with copied descriptors sharing open-file descriptions. Only the calling task carries its record; parent other threads keep theirs. Child close/dup changes the child table. exec marks hand-over; the starter creates the target record, calls C to copy inherited values and non-CLOEXEC descriptors, then ends old party before target code, including targets without C. Caught signals reset; X is discarded, not called; streams are discarded without writing. Target runs and returns; exec later leaves by _Exit. _exit(7) without exec closes child descriptors, transfers status, and restores the parent task record. Direct exec uses the same hand-over.",
+    "rows": [
+      "section2/vfork",
+      "AC1/6",
+      "AC3/6",
+      "AC4/6",
+      "N1b"
+    ],
+    "open": "AC3 retained pairs and AC4 remaining members keep the expressly retained memory; child stream table and pre-exec allocations remain postponed.",
+    "present": "posixc/__exec.c:566,617 calls RunCommand then _Exit; __vfork.c:parent_enterpretendchild and :378-406 transfer child_error to et_Result1 and restore parent. Proposed records/handover replace existing base selection."
+  },
+  {
+    "scenario": "CS7",
+    "compositions": [
+      "AC2"
+    ],
+    "course": "N1 redirects only this task calls through the program door to the child door; other threads stay on the program door. Child table is copied, memory remains program door. exec leaves a process note. The first program-start door copies inheritance then C closes the old door; caught handlers and X follow the common exec table. _exit closes child door under C keepership and transfers 7. A called library still uses its own door. A target opening no C door takes nothing over; old door closes only when RunCommand returns.",
+    "rows": [
+      "section2/vfork",
+      "AC2/4",
+      "AC2/6",
+      "N1",
+      "N1b"
+    ],
+    "open": "How nested program starts before the target first door interact with the process note, and how a failed start removes the note, are not specified. No-C targets have process handles/directory/variables but no new C table.",
+    "present": "posixc/__vfork.c already redirects the pretending task; __exec.c:566,617 starts on same task and exits afterward. The process note and child-door keepership are proposed."
+  },
+  {
+    "scenario": "CS7",
+    "compositions": [
+      "AC5",
+      "AC6"
+    ],
+    "course": "vfork switches this task number to a child number and later restores the parent; copied tables share open-file descriptions. exec puts the old number in the special non-emptied handover slot. AC5 first C opening takes values, clears that slot and ends old number; AC6 first program code or marked entry does so. The target otherwise starts fresh, with common exec exceptions. _exit closes child descriptors, sends status 7 and restores parent. A no-C target takes nothing over; process handles/directory/variables remain and old number ends when RunCommand returns.",
+    "rows": [
+      "section2/vfork",
+      "AC5/5",
+      "AC5/6",
+      "AC6/5",
+      "AC6/6",
+      "N1b",
+      "N4"
+    ],
+    "open": "The extra handover slot has no explicit save/restore or failure-cancellation protocol. AC6 passing marks refer to the temporary child number under N4. No-C targets do not acquire the C descriptor copies.",
+    "present": "posixc/__exec.c:566,617; __vfork.c:378-406. General slot and handover slot services are proposals."
+  },
+  {
+    "scenario": "CS8",
+    "compositions": [
+      "AC1",
+      "AC3"
+    ],
+    "course": "The Shell starter creates a record. While the first process waits, detach.c states that execution continues in the second. That return does not end the run; the Shell outer record resumes. N5 fills run 0..2 only at first C opening in the second process. Early detach has no handles and uses NIL; managed Detach first uses its own opened handles then replaces 0..2 with NIL before closing them. At second-process end the run closes its own files and reclaims its account (AC3 pair accounts wait for both ends).",
+    "rows": [
+      "AC1/2",
+      "AC1/5",
+      "AC1/6",
+      "AC3/2",
+      "AC3/6",
+      "AC3/9",
+      "N5"
+    ],
+    "open": "Any actual library/run pair allocations remain until library unload. Scope of library memory at a run end is not settled in CONTRACT.md.",
+    "present": "compiler/startup/detach.c:77-119 creates process and waits; :138 registers early startup; :142-175 runs Detach before startup continuation in early form; :185-205 closes second-process handles."
+  },
+  {
+    "scenario": "CS8",
+    "compositions": [
+      "AC4"
+    ],
+    "course": "While the first process waits detach.c states to the record where main continues. First-process return is not the first end. The second process owns the retained program code, so it is not an additional permanent kept-code member. N5 gives second-process standard handles, or NIL after/at detach. Main completion in that process causes first end; its task termination removes its membership and causes second end if no other member remains. First end closes run files; second end reclaims memory.",
+    "rows": [
+      "AC4/5",
+      "AC4/6",
+      "AC4/7",
+      "AC4/9",
+      "AC4/10",
+      "N2",
+      "N5"
+    ],
+    "open": "Other remaining members delay second end; files opened after first end need task-end handoff with its postponed failure behavior.",
+    "present": "compiler/startup/detach.c:77 clears cli_Module, :97-104 transfers seglist to new process, :142-175 continues startup there; createnewproc.c:904-932 runs exit callback in process context."
+  }
+]

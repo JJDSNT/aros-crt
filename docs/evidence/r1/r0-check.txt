@@ -1,0 +1,175 @@
+85
+control-growth-asl (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: PASS 5
+  STDIO   stdout: N/A 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+    run 1: KiB kept P0=-30 A=-30 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 2: KiB kept P0=-30 A=-30 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 3: KiB kept P0=-30 A=-30 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 4: KiB kept P0=-30 A=-30 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 5: KiB kept P0=-30 A=-30 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+control-growth-not-retained (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: PASS 5
+  STDIO   stdout: N/A 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+    run 1: KiB kept P0=-30 A=-217 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 2: KiB kept P0=-30 A=-217 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 3: KiB kept P0=-30 A=-217 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 4: KiB kept P0=-30 A=-217 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+    run 5: KiB kept P0=-30 A=-217 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': -273, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7 3/31/7
+control-no-crt-library (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+control-other-process (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+growth-expat (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: FAIL 5; recovered: PASS 5
+  STDIO   stdout: N/A 5; fd1: PASS 5
+  BASES   bindings: FAIL 5; stable: PASS 5
+    [5x] bindings: A/hold A/leak
+    [5x] memory kept after the end of: A
+    run 1: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1173, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 3/31/7 3/31/7
+    run 2: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1173, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 3/31/7 3/31/7
+    run 3: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1173, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 3/31/7 3/31/7
+    run 4: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1173, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 3/31/7 3/31/7
+    run 5: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1173, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 4/35/9 3/31/7 3/31/7
+growth-freetype2 (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: FAIL 5; recovered: PASS 5
+  STDIO   stdout: N/A 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+    [5x] memory kept after the end of: A
+    run 1: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 2: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 3: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 4: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 5: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+hold-expat (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: FAIL 5; stable: PASS 5
+    [5x] bindings: A/hold
+hold-freetype (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+late-close (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+late-close-shared (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: N/A 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+leak-expat (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: FAIL 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: FAIL 5; stable: PASS 5
+    [5x] bindings: A/hold A/leak
+    [5x] memory kept after the end of: A
+    run 1: KiB kept P0=814 P1=82 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/30/7 4/30/7 4/30/7
+    run 2: KiB kept P0=625 P1=271 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/30/7 4/30/7 4/30/7
+    run 3: KiB kept P0=814 P1=82 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/30/7 4/30/7 4/30/7
+    run 4: KiB kept P0=633 P1=262 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/30/7 4/30/7 4/30/7
+    run 5: KiB kept P0=1039 P1=-143 A=4241 B1=-23 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/30/7 4/30/7 4/30/7
+leak-freetype (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: FAIL 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+    [5x] memory kept after the end of: A
+    run 1: KiB kept P0=814 P1=81 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/31/6 4/31/6 4/31/6
+    run 2: KiB kept P0=814 P1=82 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/31/6 4/31/6 4/31/6
+    run 3: KiB kept P0=997 P1=-102 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/31/6 4/31/6 4/31/6
+    run 4: KiB kept P0=814 P1=81 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/31/6 4/31/6 4/31/6
+    run 5: KiB kept P0=633 P1=262 A=4241 B1=-22 B2=-38
+      opens posixc/stdc/stdcio: 3/26/5 3/26/5 3/26/5 4/31/6 4/31/6 4/31/6
+method-original (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: FAIL 5; recovered: PASS 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+    [5x] memory kept after the end of: A
+    run 1: KiB kept P0=-30 A=977 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 2: KiB kept P0=-30 A=977 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 3: KiB kept P0=-18 A=968 B1=-184 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1579, 'after_flush': -434, 'after_settle': -434}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 4: KiB kept P0=-30 A=977 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 5: KiB kept P0=-30 A=977 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+method-silent (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: FAIL 5; recovered: PASS 5
+  STDIO   stdout: N/A 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+    [5x] memory kept after the end of: A
+    run 1: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 2: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 3: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 4: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+    run 5: KiB kept P0=-30 A=981 B1=-30 B2=-30 B3=-30 B4=-30 B5=-30 B6=-30 B7=-30 B8=-30; shortfall {'after_last_command': 1740, 'after_flush': -273, 'after_settle': -273}
+      opens posixc/stdc/stdcio: 3/31/7 3/31/7 3/31/7 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 4/36/8 3/31/7 3/31/7
+parent-binding (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+shell (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: N/A 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5
+stack-size (5 runs)
+  CRASH   completed: PASS 5
+  CONTEXT isolation: PASS 5; umask: PASS 5; memory: N/A 5
+  STDIO   stdout: PASS 5; fd1: PASS 5
+  BASES   bindings: PASS 5; stable: PASS 5

@@ -1,0 +1,13 @@
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -1799,7 +1799,9 @@
+                     "       task closes this dup (an expunge sweep, typically) its own slot\n"
+                     "       must be left alone; the owner's slot keeps pointing here, and\n"
+                     "       OpenLib rejects it because it is no longer in the list. */\n"
+-                    "    if (dupbase->task == FindTask(NULL))\n"
++                    "    /* and only while the slot still names this base: after a late\n"
++                    "       close it belongs to the program that runs now. */\n"
++                    "    if (dupbase->task == FindTask(NULL) && __GM_GetPerTaskBase() == LIBBASE)\n"
+                     "        __GM_SetPerTaskBase(__GM_CheckOpenBase(dupbase->oldpertaskbase, dupbase->task));\n"
+                     "    __GM_RemOpenBase(LIBBASE);\n"
+             );

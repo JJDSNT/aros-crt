@@ -10,3 +10,12 @@ Experiments, stored to be reproducible. **None is qualified or accepted**, none 
 | [rework/0002](pthread-keys/rework/0002-clear-on-create.patch) | rework/0001 | creating a key clears its values in all tasks, tables do not grow | experimental, qualification not finished |
 
 Rationale, results and limitations: [pthread keys](../docs/pthread-keys.md) for the superseded patches, [ISSUE-0006](../AI_context/issues/ISSUE-0006.md) for the rework. The patches change libpthread and stay under its license, stated at the top of `compiler/pthread/pthread.c`.
+
+## r1: experiment, not a proposed solution
+
+| Patch | Applies to | State |
+| --- | --- | --- |
+| [r1/0001](r1/0001-runcommand-restore-slots.patch) | upstream `5e0716c030` | ends contamination between programs; **has regressions of its own** (errno in foreign memory after an expunge, more memory lost at `Exit()` and in libraries with libpthread). Reads a private field of the task |
+| [r1/0002](r1/0002-closelib-late-close-check.patch) | the same plus PR #2904 | corrects the late close in the cases tested |
+
+Results: [R1](../docs/r1-results.md).

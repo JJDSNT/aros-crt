@@ -1,0 +1,116 @@
+exit
+  base                       runs 5, ended 5, umask 5
+  base-2904                  runs 5, ended 5, umask 5
+  base-2904check             runs 5, ended 5, umask 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5
+exitmany
+  base                       runs 5, ended 5, value 12753 4, value 12754 1
+  base-2904                  runs 5, ended 5, value 12753 4, value 12754 1
+  base-2904check             runs 5, ended 5, value 12754 2, value 12753 3
+  restore                    runs 5, ended 5, value 124945 4, value 124944 1
+  restore-2904               runs 5, ended 5, value 124944 1, value 124945 4
+  restore-2904check          runs 5, ended 5, value 124946 1, value 124945 3, value 124947 1
+exitonly
+  base                       runs 5, ended 5, umask 5
+  base-2904                  runs 5, ended 5, umask 5
+  base-2904check             runs 5, ended 5, umask 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5
+expunge
+  base                       runs 10, ended 9, trap kernel 1, errnook 9
+  base-2904                  runs 10, ended 10, errnook 10
+  base-2904check             runs 10, ended 10, errnook 10
+  restore                    runs 10, ended 7, errnofree 7, stale 10, trap posixc.library 2, trap kernel 1
+  restore-2904               runs 10, ended 10, errnofree 10, stale 10
+  restore-2904check          runs 10, ended 10, errnofree 10, stale 10
+expungecrt
+  base                       runs 10, ended 8, otherbase 10, errnook 8, trap kernel 2
+  base-2904                  runs 10, ended 10, otherbase 10, errnook 10
+  base-2904check             runs 10, ended 9, trap kernel 1, errnook 9
+  restore                    runs 10, ended 10, otherbase 10, errnofree 10, stale 10
+  restore-2904               runs 10, ended 10, otherbase 10, errnofree 10, stale 10
+  restore-2904check          runs 10, ended 9, errnofree 9, stale 10, trap kernel 1
+heirflush
+  base                       runs 5, ended 5, foreignflush 5
+  base-2904                  runs 5, ended 5, foreignflush 5
+  base-2904check             runs 5, ended 5, foreignflush 5
+  restore                    runs 5, ended 5, foreignflush 5
+  restore-2904               runs 5, ended 5, foreignflush 5
+  restore-2904check          runs 5, ended 5, foreignflush 5
+heirumask
+  base                       runs 5, ended 5, maynot 5
+  base-2904                  runs 5, ended 5, maynot 5
+  base-2904check             runs 5, ended 5, maynot 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5
+heirvfork
+  base                       runs 5, ended 5
+  base-2904                  runs 5, ended 5
+  base-2904check             runs 5, ended 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5
+keys
+  base                       runs 3, ended 3, value 0 3
+  base-2904                  runs 3, ended 3, value 171798692 1, value 0 2
+  base-2904-pthread          runs 3, ended 3, value 0 3
+  base-2904check             runs 3, ended 3, value 0 3
+  base-pthread               runs 3, ended 3, value 0 3
+  restore                    runs 3, ended 3, value 528 3
+  restore-2904               runs 3, ended 3, value 528 3
+  restore-2904-pthread       runs 3, ended 3, value 0 3
+  restore-2904check          runs 3, ended 3, value 528 3
+  restore-pthread            runs 3, ended 3, value 0 3
+latenested
+  base                       runs 5, ended 5, umask 5
+  base-2904                  runs 5, ended 5, umask 5
+  base-2904check             runs 5, ended 5, umask 5
+  restore                    runs 5, ended 5, otherbase 5
+  restore-2904               runs 5, ended 5, otherbase 5
+  restore-2904check          runs 5, ended 5
+nested
+  base                       runs 5, ended 5, otherbase 5
+  base-2904                  runs 5, ended 5, otherbase 5
+  base-2904check             runs 5, ended 5, otherbase 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5
+orphan
+  base                       runs 10, ended 8, otherbase 10, trap posixc.library 2
+  base-2904                  runs 10, ended 10, otherbase 10
+  base-2904check             runs 10, ended 10, otherbase 10
+  restore                    runs 10, ended 8, otherbase 8, trap posixc.library 2
+  restore-2904               runs 10, ended 10, otherbase 10
+  restore-2904check          runs 10, ended 10
+pool
+  base                       runs 5, ended 5, value 4K 5, first..last 2013..7457K 5
+  base-2904                  runs 5, ended 5, value 4K 5, first..last 2013..7457K 5
+  base-2904check             runs 5, ended 5, value 4K 5, first..last 2013..7457K 5
+  restore                    runs 5, ended 5, value 4K 5, first..last 2013..2017K 5
+  restore-2904               runs 5, ended 5, value 4K 5, first..last 2013..2017K 5
+  restore-2904check          runs 5, ended 5, value 4K 5, first..last 2013..2017K 5
+poolnone
+  base                       runs 5, ended 5, value 4K 5, first..last 0..4K 5
+  base-2904                  runs 5, ended 5, value 4K 5, first..last 0..4K 5
+  base-2904check             runs 5, ended 5, value 4K 5, first..last 0..4K 5
+  restore                    runs 5, ended 5, value 4K 5, first..last 0..4K 5
+  restore-2904               runs 5, ended 5, value 4K 5, first..last 0..4K 5
+  restore-2904check          runs 5, ended 5, value 4K 5, first..last 0..4K 4, first..last 0..3K 1
+sequence
+  base                       runs 5, ended 5, umask 5
+  base-2904                  runs 5, ended 5, umask 5
+  base-2904check             runs 5, ended 5, umask 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5
+unclosed
+  base                       runs 5, ended 5, umask 5
+  base-2904                  runs 5, ended 5, umask 5
+  base-2904check             runs 5, ended 5, umask 5
+  restore                    runs 5, ended 5
+  restore-2904               runs 5, ended 5
+  restore-2904check          runs 5, ended 5

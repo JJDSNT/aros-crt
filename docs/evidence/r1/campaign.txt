@@ -1,0 +1,54 @@
+# Record of how the R1 runs were made (.work layout of 2026-12-25); not maintained tools.
+
+### camp.sh
+#!/bin/bash
+# usage: camp.sh OUT REPEAT JOBS "ARMS" "CASES"  one guest per case; arms are the directories in A/
+cd ~/aros-crt/.work/r1; out=$1 rep=$2 jobs=$3; mkdir -p $out; export LINES_SHOWN=60; R=~/aros-crt/tests/reproducers/pthread-keys/run.sh F=freetype2.library
+for k in $(seq $rep); do for a in $4; do for c in $5; do w="'Wait 8'"; case $c in
+ keys) x="'Run r1driver serve keyprobe.library' 'Wait 3' 'r1driver keys 100'";; exitmany) x="'r1driver exitmany 50'";;
+ exitonly|unclosed) x="'r1driver $c none'";; poolnone) x="'r1driver pool none'";; heir*) x="'heir ${c#heir} $F'";; *) x="'r1driver $c $F'";; esac
+ [ -e $out/$a-$c-$k ] || printf '%s\0' "$R $out/$a-$c-$k 90 A/$a $w $x > $out/$a-$c-$k.res 2>&1"; done; done; done | xargs -0 -P $jobs -I{} bash -c '{}'
+
+### sum.py
+import glob,re,sys,collections,os
+d=collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+for o in sys.argv[1:]:
+  for f in glob.glob(o+'/*.res'):
+    m=re.match(r'(.+?)-(\w+)-(\d+)\.res',os.path.basename(f)); a,c=m[1],m[2]; t=open(f,errors='replace').read(); n=d[c][a]
+    n['runs']+=1; n['ended']+=bool(re.search('driver ends|RESULT',t)); 
+    if 'NOT STARTED' in t or not re.search('Wait 8: rc 0',t): n['NOTSTARTED']+=1
+    if os.path.exists(f[:-4]+'/trap'): n['trap '+(re.search(r'Module (\S+).*?Offset 0x0*(\w+)',t) or ['','?','?'])[1]]+=1
+    for k,p in dict(umask='umask WRONG',otherbase='ANOTHER',errnofree="DRIVER'S MEMORY",errnook='errno test: ok',errnoNA='errno test: N.A',stale='STILL NAMES',foreignflush='FOREIGN HANDLE',maynot='MAY NOT READ').items():
+        n[k]+=bool(re.search(p,t))
+    for v in re.findall(r'(\d+) bytes lost per command|after the expunge: (\d+) KiB',t): n['value '+(v[0] or v[1]+'K')]+=1
+    p=re.findall(r'after (?:a later one|the first): (\d+) KiB',t)
+    if p: n['first..last '+p[0]+'..'+p[-1]+'K']+=1
+for c in sorted(d):
+    print(c)
+    for a in sorted(d[c]): print('  %-26s'%a,', '.join(f'{k} {v}' for k,v in d[c][a].items() if v))
+
+### checksums
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  A/base-2904-pthread/Libs/dos.library
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  A/base-2904/Libs/dos.library
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  A/base-2904check-pthread/Libs/dos.library
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  A/base-2904check/Libs/dos.library
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  A/base-pthread/Libs/dos.library
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  A/base/Libs/dos.library
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  A/restore-2904-pthread/Libs/dos.library
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  A/restore-2904/Libs/dos.library
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  A/restore-2904check-pthread/Libs/dos.library
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  A/restore-2904check/Libs/dos.library
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  A/restore-pthread/Libs/dos.library
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  A/restore/Libs/dos.library
+45af89b79efd06c20a1510f53ca334edefb564cd7277275988efd2b0ccef739d  A/base-2904-pthread/Libs/posixc.library
+45af89b79efd06c20a1510f53ca334edefb564cd7277275988efd2b0ccef739d  A/base-2904/Libs/posixc.library
+0cdea30f6265e441d20324bc47465811f50ac08b19edd76acf27c90e1e7a234c  A/base-2904check-pthread/Libs/posixc.library
+0cdea30f6265e441d20324bc47465811f50ac08b19edd76acf27c90e1e7a234c  A/base-2904check/Libs/posixc.library
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  A/base-pthread/Libs/posixc.library
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  A/base/Libs/posixc.library
+45af89b79efd06c20a1510f53ca334edefb564cd7277275988efd2b0ccef739d  A/restore-2904-pthread/Libs/posixc.library
+45af89b79efd06c20a1510f53ca334edefb564cd7277275988efd2b0ccef739d  A/restore-2904/Libs/posixc.library
+0cdea30f6265e441d20324bc47465811f50ac08b19edd76acf27c90e1e7a234c  A/restore-2904check-pthread/Libs/posixc.library
+0cdea30f6265e441d20324bc47465811f50ac08b19edd76acf27c90e1e7a234c  A/restore-2904check/Libs/posixc.library
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  A/restore-pthread/Libs/posixc.library
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  A/restore/Libs/posixc.library

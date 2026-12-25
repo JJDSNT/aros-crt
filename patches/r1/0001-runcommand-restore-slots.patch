@@ -1,0 +1,70 @@
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index f66b31cacb..48c39b7d52 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -10,6 +10,7 @@
+ #include <proto/dos.h>
+ #define __M68KEMU_NOLIBBASE__
+ #include <proto/m68kemu.h>
++#include <proto/task.h>
+ 
+ #include <exec/memory.h>
+ #include <utility/tagitem.h>
+@@ -94,6 +95,9 @@
+     D(BOOL injected;)
+     APTR seccookie = NULL;
+     struct Library *M68KEmuBase = NULL;
++    /* The kernel starts task.resource before dos.library */
++    APTR TaskResBase = OpenResource("task.resource");
++    APTR storage;
+ 
+     ASSERT_VALID_PROCESS(me);
+ 
+@@ -134,6 +138,26 @@
+         sss.stk_Pointer = sss.stk_Upper;
+     }
+ 
++    /*
++     * The command runs in the caller's task. What it leaves in the task's
++     * storage slots, such as per-task library bases that a resident library
++     * keeps open, must not reach the caller or the next command. Until then it
++     * sees the caller's values. NULL from SaveTaskStorage() means "no slots
++     * yet", which RestoreTaskStorage() restores by freeing the command's slots,
++     * or "no memory", where that would lose the caller's.
++     */
++    storage = TaskResBase ? SaveTaskStorage() : NULL;
++    if (TaskResBase && !storage && GetETask(&me->pr_Task)->et_Reserved[1 /* ETASK_RSVD_SLOTID, rom/exec/etask.h */])
++    {
++        if (stack)
++            FreeMem(stack, stacksize);
++#if !defined(__mc68000__)
++        if (M68KEmuBase)
++            CloseLibrary(M68KEmuBase);
++#endif
++        return -1;
++    }
++
+     oldargs=me->pr_Arguments;
+     me->pr_Arguments=(STRPTR)argptr;
+ 
+@@ -161,12 +185,19 @@
+     if (M68KEmuBase)
+     {
+         ret = RunHunk(segList, stacksize, argptr, argsize);
+-        CloseLibrary(M68KEmuBase);
+     }
+     else
+ #endif
+     ret = NewStackSwap(&sss, CallEntry, &args);
+ 
++    if (TaskResBase)
++        RestoreTaskStorage(storage);
++
++#if !defined(__mc68000__)
++    if (M68KEmuBase)
++        CloseLibrary(M68KEmuBase);
++#endif
++
+     if (seccookie)
+         secSetUIDEnd(seccookie);
+ 

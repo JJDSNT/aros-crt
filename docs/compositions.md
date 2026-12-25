@@ -4,6 +4,8 @@ Date: 2026-12-25. On paper only. **Nothing is judged, ranked or chosen here**, a
 
 > **Fourth state,** after the owner's decisions on S1 to S10 and a short [second reading](evidence/composition-review/answers-2.md). [Origin of every change](evidence/composition-review/changes.md). **Three points wait for the owner** and are marked **N1** to **N3**; what depends on them is not judged. Earlier: [first](evidence/composition-review/package/COMPOSITIONS.md), [second](evidence/composition-review/second-state.md) state. Accepting a definition is no acceptance of its architecture.
 
+> **Afterwards:** N1 to N3, and two further points, are answered in the [modified compositions](compositions-modified.md). The definitions below are the ones judged in the [first phase](confrontation-results.md) and are kept unchanged.
+
 ## Overview
 
 | | Idea | Where the missing knowledge comes from |

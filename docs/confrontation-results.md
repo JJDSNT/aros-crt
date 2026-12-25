@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Six [compositions](compositions.md), mandatory guarantees only. Documents and source; **nothing was executed, so nothing here is *Red* or *Green***. No architecture is chosen or ranked, and staying in the investigation is no approval. [Protocol](evidence/confrontation-1/protocol.md), [scenarios](evidence/confrontation-1/package/SCENARIOS.md), [Codex](evidence/confrontation-1/results/codex/report.md), [Claude](evidence/confrontation-1/results/claude/report.md). The verdicts are frozen; what is said *about* them here is the author's reading.
 
+> **Afterwards:** the owner kept AC2, decided N1 to N5, and did *not* accept the rule suggested in section 6. The [supplement](confrontation-supplement.md) judges the modified compositions. The text below stays as it was.
+
 ## Result
 
 1. **The mandatory guarantees hardly separate the six.** Both evaluators give the same verdict in 126 of 149 cases: 100 *meets*, 26 *violates*. Of the 26, **24 have the same cause in all six** and come from the present system.

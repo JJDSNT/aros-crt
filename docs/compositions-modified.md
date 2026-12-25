@@ -13,6 +13,8 @@ Origin: the owner's decisions of 2026-12-25 on the open answers N1 to N5. **O**:
 | **AC5′** | | x | | x | | |
 | **AC6′** | | x | | | x | |
 
+> **Judged** in the [supplement](confrontation-supplement.md), which found a contradiction in N1b. Not repaired here.
+
 ## Facts used
 
 Read at `5e0716c030`; they describe the present system and are no merit of a composition.

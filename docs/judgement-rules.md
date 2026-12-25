@@ -16,7 +16,27 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 | **D1** | Scope of the guarantee, coverage of the investigation and reach of the judgement are three things. *Meets* needs a positive foundation and a reason why the coverage suffices; partial coverage gives a partial result. *Insufficient* names a concrete question, and whether it is prudence, incomplete investigation or lacking evidence | accepted with changes | in use; observed in the second delivery |
 | **D2** | A possible configuration is not thereby in the mandatory scope; the lack of known examples does not exclude it. The scope follows from expectation, contract, interfaces and evidence, or is recorded as undetermined | accepted with a precision | the same |
 
-**Valid wording of all rules:** [RULES.md](evidence/alternatives-2/package/RULES.md), since the owner's decision on D1 and D2 of 2026-12-25. The [earlier wording](evidence/rules-check/package/RULES.md) is kept as the one that was checked.
+**Valid wording of all rules:** [RULES.md](evidence/alternatives-2/package/RULES.md), since the owner's decision on D1 and D2 of 2026-12-25, **together with M1 and M2 below**. The [earlier wording](evidence/rules-check/package/RULES.md) is kept as the one that was checked.
+
+## M1 and M2
+
+Accepted by the owner on 2026-12-25 after the [second delivery](evidence/alternatives-2/results/comparison.md), M1 with a precision. Consolidated, **not yet used**. Earlier judgements keep their words.
+
+**M1. Complete definitions.** A composition answers each of the [thirteen questions](responsibility-space.md#1-the-questions) explicitly, for each kind of state where the answers differ. Every answer is one of:
+
+| | Meaning | States |
+| --- | --- | --- |
+| **defined** | the composition says what holds | the answer |
+| **postponed** | open on purpose | the possible answers known so far |
+| **not applicable** | the responsibility does not arise here | why not |
+| **dependent** | follows from another decision | which one, and what follows from each answer |
+
+- An open question does **not** prevent a judgement on properties that do not depend on it. It **does** prevent a conclusive judgement on those that do: *insufficient*, naming the question. If all possible answers give the same result, the property does not depend on it.
+- **Evaluators do not complete a definition, not even with what is obviously meant.** A question without any answer is a fault of the definition: it goes back to its author, and is not judged.
+
+**M2. A word for what is not mandatory.** ***Not fulfilled:*** an expectation that is not mandatory is not satisfied. *Violates* stays reserved for mandatory guarantees. *Partly* stays as it is.
+
+**Left open by M2:** when a part counts as fulfilled. One evaluator said *partly* because some access modes do not show the fault, the other did not. Our suggestion, to count only a part that the expectation itself *names*, was not decided.
 
 ## State of the method
 
@@ -26,7 +46,7 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 - Known limits stay on record: one of six criteria of the [check](rules-check.md) was not met; a reference was wrong (C14); independence is limited; *meets* was the weak side.
 - The origins assigned to the differences in C03, C05 and C06 are **not final** and stay open to review.
 
-**Gap found in use:** no word for a failed expectation that is not mandatory ([M2](confrontation-questions.md#6-what-a-confrontation-needs-besides)). Waits for the owner.
+**Gap found in use,** no word for a failed expectation that is not mandatory: closed by M2 below.
 
 **R7 and R8** concern conceptual alternatives. R8 deliberately does **not** treat every completion as a combination of architectures, and does not make our present division into principles final: the nature of the alternatives is itself a subject of the second delivery.
 

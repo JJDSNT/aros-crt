@@ -30,7 +30,7 @@ It was built three times: a [draft of the author](evidence/alternatives-2/result
 | **12 Access** | who else may use it, how protected? | two threads extend one table | all |
 | **13 Readiness and failure** | what if state is not complete, or no answer can be had? | without a storage slot, ownership silently changes | **evaluators only** |
 
-**Across all of them:** *what is promised to binaries that are not linked again?* (Claude as a question, Codex as a decision). It is no mechanism. It limits every answer.
+**Across all of them:** *what is promised to binaries that are not linked again?* (Claude as a question, Codex as a decision). It is no mechanism. **By the owner's later decision it is not a requirement either:** what existing binaries need is [recorded for each composition](contract-variants.md#5-existing-binaries), and excludes none.
 
 This division is not proved to be minimal, nor complete. 5 and 6 could be one; 7 to 9 were one in the author's draft, and the evaluators are right to separate them: a file must be unlocked while its memory still waits.
 
@@ -127,7 +127,7 @@ Sketches, to show the breadth. **Not judged; the order means nothing.** "Adds" l
 
 1. a run as owner, and the last close as its only end;
 2. announcement as the only notice, and a promise that covers `Exit()` or `RemTask()`;
-3. unchanged binaries, libraries that do both, and always the right attribution;
+3. calls that do not say for whom, libraries that do both, and always the right attribution (first worded for "unchanged binaries"; linking again does not change it);
 4. the task alone as identity, and several programs on one task;
 5. the command's return as unconditional end, and silent survivors that keep working;
 6. immediate reclamation, unknown remaining users, and safety;

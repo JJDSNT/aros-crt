@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Second delivery, step 3, on paper only. Based on [the space](responsibility-space.md), the [open questions](qualification/questions.md) and two evaluators. **Nothing is decided here**, and no answer is recommended.
 
+> **Decided by the owner, 2026-12-25:** V1 and V2 are carried as variants, not decided. **V3 is withdrawn as a variant and as a precondition:** compatibility without linking again was never set as a requirement. M1 (with a precision) and M2 are accepted: [wording](judgement-rules.md#m1-and-m2). The variants are worked out in [Variants of the contract](contract-variants.md), which also corrects two statements below: *silent* is not the same as *not linked again*, and the known survivors do give a sign. The text is kept as delivered.
+
 **Test for "first":** without an answer, the same composition both passes and fails, whatever is found out about it. A question that only changes the *price* can stay open and be carried along.
 
 ## 1. To be decided before a confrontation

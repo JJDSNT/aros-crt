@@ -1,73 +1,68 @@
 # Draft comment for upstream issue #2100
 
-> **Outdated since 2026-12-25.** R1 was run: "not implemented or tested" is no longer true, and restoration alone is no longer what we would propose. To be rewritten together with the owner from the [R1 results](../r1-results.md). Kept as a record.
-
-**Status: draft, not published.** Prepared 2026-12-24 for [aros-development-team/AROS#2100](https://github.com/aros-development-team/AROS/issues/2100). Only the owner decides on publication.
-
-Before publishing:
-
-1. The owner's explicit authorization. (jonx's messages are not confidential, as the owner stated on 2026-12-25; see [the messages](jonx-pomaros-2026-12-24.md).)
-2. **Refresh** the state of #2904 and of upstream master (checked here at `8ccf1f6826`). Since then #2904 was tested here on m68k: [ISSUE-0008](../../AI_context/issues/ISSUE-0008.md).
-3. The text says that restoration is **not implemented or tested**. Update it if R1 has started.
+**Status: draft for the owner's review, not published.** Written 2026-12-25 for [AROS#2100](https://github.com/aros-development-team/AROS/issues/2100). Replaces the [draft of 2026-12-24](issue-2100-comment-draft-2026-12-24.md), written before R1. Publication needs the owner's explicit authorization.
 
 Text between the lines:
 
 ---
 
-I reproduced this on current master, including #2587 and with relinked programs, and would like to ask about the direction before anyone writes a patch.
+I looked into why a program can get the C library state of one that ended before it in the same Shell. These are findings and a question, **not a proposed patch**: the most direct correction works for this symptom, but has side effects that deserve discussion first.
 
-**Results**
+**Where it comes from**
 
-Hosted x86_64, one CPU, master `d02e9b6ff6`, unmodified `freetype2.library` and `expat.library` as the libraries that stay loaded. 17 scenarios, 10 runs each. The scenarios load the programs in advance so that `pr_ReturnAddr` repeats reliably; they show what happens then, not how often it happens in daily use.
+I did not find a single root cause. Three things of different age come together:
 
-| | Runs in which it happened |
-| --- | --- |
-| The next command gets the ended program's posixc base | 19/19 of the runs where the return address repeated |
-| A parent loses its own base after a nested command | 10/10 |
-| Expunging the library from a later command changes that command's base | 20/20 |
-| Memory of every later command stays allocated until the library is expunged (about 1 MiB each here) | 20/20 |
-| Four controls (no CRT library, library loaded by another process, library not retained, library without CRT) | 0/40 |
+- **Since 2011/2012:** a task storage slot is a plain value. I found nothing that says who owns the object it points to, or how long it stays valid.
+- **Since 2023:** `RunCommand()` no longer saves and restores the slots around a command (added in c8079094cf, gone with the move to task.resource in 09c971dcac). This had kept the state of consecutive commands apart.
+- **Since August 2026:** errno, malloc, locale, pthreads and others use slots too. Before, only genmodule's per-task bases did. The newer users have never run together with the restoration.
 
-Results before #2587 were the same for these rows. The wrong output handle does not depend on the hosted file system: it also happens with output to `RAM:`, and direct `Write()` calls to `Output()` always arrived in the right file.
+A resident library is not required. A program that ends with dos `Exit()`, or leaves a library open, affects the next one in the same way.
 
-**What I think is happening**
+**What I measured**
 
-These look like three separate problems:
+@jonx from PomAROS found the same problem independently and suggested three lines of work: restore the slots in `RunCommand()`, correct the life cycle in genmodule, and separate what a resident library owns from what its client owns. That gave the experiments their structure. I tested the first, and for the second #2904 together with a check jonx suggested: `CloseLib` changes the slot only if it still names the base being closed. The third is not built.
 
-1. **Isolation between commands.** `OpenLib` recognises a program by task and `pr_ReturnAddr`. That separates nested commands, but not consecutive ones, whose stack can land at the same address. Until 2023 `RunCommand()` also saved the task storage slots before a command and restored them afterwards (c8079094cf, 2012), so an ended command's base was no longer in the slot. 09c971dcac moved the slots to task.resource and removed those calls. The replacement, a `NewStackSwap()` wrapper, was added in the same commit but its installation is inside `#if (0)`.
-2. **Late close.** The generated `CloseLib` checks that the closing task owns the base, but not that the base is still the one in the slot. It then writes the older value over the binding of the command that is running.
-3. **Ownership.** A single-base library that stays loaded keeps using the CRT base of its first client (#1699). `norootrellibs` cannot be used for these.
+| Failures / runs | Unchanged | Restoration | Restoration, #2904 and check |
+| --- | --- | --- | --- |
+| Next command gets an ended program's base | 50/50 | 0/99 | 0/50 |
+| Next command inherits the umask, with no resident library involved | 10/10 | 0/10 | 0/10 |
+| Caller loses its own base after a nested command | 5/5 | 0/5 | 0/5 |
+| Late close changes another program's binding | 10/10 | 20/20 | 0/10 |
+| After an expunge during a command, errno is written to memory that is no longer the program's | 0/17 | **17/17** | **19/19** |
+| Resident library flushes a file of an ended program | 5/5 | 5/5 | 5/5 |
+| Memory kept by each later command until the expunge | about 1 MiB | 0 | 0 |
+| Memory lost per program that ends with `Exit()` | 12.7 KB | **125 KB** | **125 KB** |
+| Memory lost per command, in a library with its own libpthread | 0 | **528 bytes** | **528 bytes** |
 
-*(PomAROS)* A PomAROS developer reached the same diagnosis independently. Their [genmodule](https://github.com/pomaros/aros-core/blob/09c4333db4118d80b75833556e08bed699981538/tools/genmodule/writestart.c#L1579-L1590) also compares `pr_CIS`, `pr_COS` and `pr_CES`, which they consider a partial workaround, because consecutive commands can share their handles too. They also pointed out the missing check in `CloseLib`, and recommend starting with the restoration in `RunCommand()` rather than in `NewStackSwap()`, since a stack swap does not always mean a new program.
+- **Restoration** brings isolation back, but **is not sufficient by itself**. A restored slot can point to something closed in the meantime, and dropping a slot can drop the last reference to what it named.
+- **#2904** ended the crashes from closed parent bases in these tests, and I saw no side effect. It is useful whatever is decided here. It does not address isolation, and is not meant to.
+- **The check** corrected the late close.
+- **Ownership by resident libraries** (#1699) is still needed, but would not cover the `Exit()` case.
+- **pthreads:** the 528 bytes are an existing leak, once per foreign task, that restoration turns into once per command. An experimental change to libpthread removes it.
 
-**Proposal**
+**The question: what is the contract of a slot?**
 
-Restore the first part alone and measure it: save and restore the slots in `RunCommand()`, leaving the `NewStackSwap()` wrapper disabled. From the source I expect this to fix the first two rows of the table and stop the memory growth. I do not expect it to fix the late close or the library's own use of its first client's base; those would be separate changes. None of this has been implemented or tested yet.
+Users of slots seem to assume different things. pthread values follow the task. errno and the malloc context belong to a program's C library base. Some check a value before use, others do not. So:
 
-One detail has to be solved first: `SaveTaskStorage()` returns NULL both when there are no slots and when there is no memory, and `RestoreTaskStorage(NULL)` clears the slots.
+1. What may a slot user rely on: whose state is it, how long is it valid, and who releases it? Can the answer differ between users, and should they then be able to say which one they need?
+2. What should the system guarantee when a command ends, and what remains each user's responsibility? By convention, what a program leaves behind at `Exit()` is its own problem, but the effect on the next program seems a different matter.
+3. @Kalamatee: was dropping the save and restore in `RunCommand()` intended, and is there a reason why the `NewStackSwap()` wrapper from the same commit is disabled?
 
-#2904 changes the same generated code. From reading it, it complements this: its list of open bases would also catch a restored slot that names a base closed in the meantime. It does not seem to cover the cases above, because the retained base is still open, belongs to the same task and has the same return address, and `CloseLib` still replaces the slot when another base is current. I have not tested it with these scenarios.
+The results suggest one direction: the system knows which slots belong to a program run, and can invalidate or clean them up. I have neither built nor tested that. An explicit identifier for each run, which jonx also raised, may be the better answer.
 
-**Questions**
+**Limits**
 
-1. @Kalamatee: was it intended that `RunCommand()` no longer restores the slots, and is there a known reason why the `NewStackSwap()` wrapper stayed disabled?
-2. Would a PR that restores them in `RunCommand()` be acceptable as a first step, with the late close and the ownership question handled separately?
-3. @metaneutrons: would you prefer the late-close check (only change the slot if it still names the base being closed) as part of #2904, or as a separate change after it?
-4. In the longer term, should AROS have an explicit identifier for each program run, instead of deriving it from the return address? #1968 asks for something similar.
+Hosted x86_64 with one CPU only, C libraries and dos.library from 5e0716c030; no SMP, m68k or native test. The libraries kept resident were freetype2 and expat, not gl.library. The tests provoke the conditions on purpose and do not show how often they occur. What I say about the time before 2023 comes from reading the source. The errno row counts the runs that reached that test: of 20 in each column, two with restoration alone had already crashed on a closed parent base, and the others missing were stopped by a side effect of my own test program.
 
-The [test programs and scenarios](https://github.com/JJDSNT/aros-crt/tree/main/tests/reproducers/r0), [full results and limitations](https://github.com/JJDSNT/aros-crt/blob/main/docs/r0-results.md) and the [history of the mechanism](https://github.com/JJDSNT/aros-crt/blob/main/docs/task-storage-restoration.md) are public. Other architectures, SMP and native AROS were not tested. I can run the scenarios against a candidate patch.
+Details: [results](https://github.com/JJDSNT/aros-crt/blob/main/docs/r1-results.md), [slot users and history](https://github.com/JJDSNT/aros-crt/blob/main/docs/slot-ownership.md), [alternatives compared](https://github.com/JJDSNT/aros-crt/blob/main/docs/r1-alternatives.md), [test programs](https://github.com/JJDSNT/aros-crt/tree/main/tests/reproducers/r1). I can run the same cases against other approaches.
 
 ---
 
-## Sources of the claims
+## Notes for the review
 
-| Claim | Basis |
-| --- | --- |
-| Counts | "After" column of docs/r0-results.md: hold-freetype 10/10 + hold-expat 9/9; parent-binding 10/10; late-close and late-close-shared 20/20; growth 20/20 |
-| Slot history | docs/task-storage-restoration.md |
-| `CloseLib` | `tools/genmodule/writestart.c` at `8ccf1f6826`, `writecloselib()`; the same in PomAROS |
-| #2904 | read as of 2026-12-24, not built |
-| PomAROS code | `pomaros/aros-core` `09c4333db4`. Its `RunCommand()` does not restore the slots either |
-| PomAROS opinion | two messages from jonx, forwarded by the owner on 2026-12-24 |
-
-Left out of the comment: jonx's note that these resources must stay correct when a task moves between CPUs, which belongs to R1's SMP tests, and ISSUE-0006, which is a separate defect.
+- **Before publishing:** check #2904 and upstream master again. On 2026-12-25 master was `5e0716c030`, and the genmodule part of #2904 was the one tested. Pin the links to a commit.
+- **Numbers:** each column is one variant, so errno shows 17 and 19 runs here; [the results](../r1-results.md) pool variants (56 of 56 against 0 of 56). Rows 1 and 4 are from the R0 matrix, the others from the cases.
+- **errno:** the first version of that test could not tell a fault from legitimate reuse of the memory. It was replaced and its results are not used. Not in the comment, because nothing was published from it.
+- **Mentions:** `jonx` is the account that commits to PomAROS. The statements attributed to jonx are in [the messages](jonx-pomaros-2026-12-24.md). Kalamatee is the author of `09c971dcac`. All mentions notify people.
+- **Left out:** who first thought of restoration; the `AllocAbs()` defect ([ISSUE-0010](../../AI_context/issues/ISSUE-0010.md)), which is a separate subject; our roadmap.
+- **First contact:** a search finds no earlier comment by this account on #2100.

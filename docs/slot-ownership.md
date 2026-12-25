@@ -113,6 +113,6 @@ Not covered, and to be said wherever the results are used: SMP, other targets, a
 
 ## Open questions
 
-1. Is a value in a slot meant to belong to the task or to the run? pthread treats it as the task's, errno and malloc as the program's. Both are reasonable; the interface cannot express the difference. (For upstream.)
+1. What is the contract of a slot, and is it the same for all? pthread treats a value as the task's, errno and malloc as the program's. Both are reasonable, so there need not be one answer; the interface cannot express the difference. How should users state what they need, and what should the system then guarantee? (For upstream, and for our own work.)
 2. Must the system release what a program leaves behind at `Exit()`? By convention no. Is losing ten times more than today acceptable?
 3. Does any program rely on slot changes that survive a command? None known. (H)

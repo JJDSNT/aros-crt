@@ -1,0 +1,115 @@
+# raspi-aarch64 SMP, QEMU, 2026-12-25, one guest at a time. stock: unchanged; both2: rework
+== raspi-both2-cost-1
+[raspi-both2-cost-1] keystress cost: rc 0
+      create and delete a key                7342 ns
+      getspecific                             407 ns
+      setspecific                            2620 ns
+      pthread_self                            507 ns
+    cost: 32 other pthreads and foreign tasks; initial task:
+      create and delete a key                8150 ns
+      getspecific                             425 ns
+      setspecific                            2666 ns
+      pthread_self                            339 ns
+     foreign task:
+      create and delete a key                8129 ns
+      getspecific                             717 ns
+      setspecific                            3048 ns
+      pthread_self                            862 ns
+== raspi-both2-cost-2
+[raspi-both2-cost-2] keystress cost: rc 0
+      create and delete a key               14840 ns
+      getspecific                             456 ns
+      setspecific                            2806 ns
+      pthread_self                            545 ns
+    cost: 32 other pthreads and foreign tasks; initial task:
+      create and delete a key               19347 ns
+      getspecific                             377 ns
+      setspecific                            2709 ns
+      pthread_self                            277 ns
+     foreign task:
+      create and delete a key                8230 ns
+      getspecific                             701 ns
+      setspecific                            3010 ns
+      pthread_self                            859 ns
+== raspi-both2-cost-3
+[raspi-both2-cost-3] keystress cost: rc 0
+      create and delete a key                9784 ns
+      getspecific                             433 ns
+      setspecific                            2729 ns
+      pthread_self                            536 ns
+    cost: 32 other pthreads and foreign tasks; initial task:
+      create and delete a key                8402 ns
+      getspecific                             304 ns
+      setspecific                            2899 ns
+      pthread_self                            277 ns
+     foreign task:
+      create and delete a key                9117 ns
+      getspecific                             745 ns
+      setspecific                            3296 ns
+      pthread_self                            941 ns
+== raspi-both2-race-1
+[raspi-both2-race-1] keystress race 15: rc 0
+    race: 36 keys created, 0 with an old value, 8675705 uses by 8 tasks, CPUs seen 0xf, errors 0x0
+== raspi-both2-race-2
+[raspi-both2-race-2] keystress race 15: rc 0
+    race: 36 keys created, 0 with an old value, 8503956 uses by 8 tasks, CPUs seen 0xf, errors 0x0
+== raspi-both2-race-3
+[raspi-both2-race-3] keystress race 15: rc 0
+    race: 36 keys created, 0 with an old value, 8800888 uses by 8 tasks, CPUs seen 0xf, errors 0x0
+== raspi-stock-cost-1
+[raspi-stock-cost-1] keystress cost: rc 0
+      create and delete a key                4530 ns
+      getspecific                             424 ns
+      setspecific                            2556 ns
+      pthread_self                            423 ns
+    cost: 32 other pthreads and foreign tasks; initial task:
+      create and delete a key                7793 ns
+      getspecific                             298 ns
+      setspecific                            3016 ns
+      pthread_self                            299 ns
+     foreign task:
+      create and delete a key                6243 ns
+      getspecific                            1027 ns
+      setspecific                            3843 ns
+      pthread_self                           1210 ns
+== raspi-stock-cost-2
+[raspi-stock-cost-2] keystress cost: rc 0
+      create and delete a key               10447 ns
+      getspecific                             492 ns
+      setspecific                            2897 ns
+      pthread_self                            454 ns
+    cost: 32 other pthreads and foreign tasks; initial task:
+      create and delete a key                5015 ns
+      getspecific                             301 ns
+      setspecific                            2947 ns
+      pthread_self                            263 ns
+     foreign task:
+      create and delete a key                5146 ns
+      getspecific                            2365 ns
+      setspecific                            3558 ns
+      pthread_self                            824 ns
+== raspi-stock-cost-3
+[raspi-stock-cost-3] keystress cost: rc 0
+      create and delete a key                5163 ns
+      getspecific                             450 ns
+      setspecific                            2819 ns
+      pthread_self                            434 ns
+    cost: 32 other pthreads and foreign tasks; initial task:
+      create and delete a key                5062 ns
+      getspecific                             315 ns
+      setspecific                            3805 ns
+      pthread_self                            300 ns
+     foreign task:
+      create and delete a key                5153 ns
+      getspecific                             788 ns
+      setspecific                            3177 ns
+      pthread_self                            838 ns
+== raspi-stock-race-1
+[raspi-stock-race-1] keystress race 15: rc 0
+    race: 36 keys created, 32 with an old value, 8259166 uses by 8 tasks, CPUs seen 0xf, errors 0x0
+== raspi-stock-race-2
+[raspi-stock-race-2] keystress race 15: rc 0
+    race: 36 keys created, 32 with an old value, 6798426 uses by 8 tasks, CPUs seen 0xf, errors 0x0
+== raspi-stock-race-3
+[raspi-stock-race-3] keystress race 15: rc 0
+    race: 32 keys created, 28 with an old value, 8571044 uses by 8 tasks, CPUs seen 0xf, errors 0x0

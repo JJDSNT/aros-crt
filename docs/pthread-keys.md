@@ -61,6 +61,26 @@ If R1 restores task storage around `RunCommand()`, a record created during a com
 - Concurrent delete, create and use of a key stays undefined, as in POSIX.
 - The first test round linked the SDK's library in all variants and is counted only as baseline.
 
+## Cost on SMP (2026-12-25)
+
+[Rework](../patches/pthread-keys/rework) against the unchanged library, raspi-aarch64 in QEMU with four CPUs, one guest at a time on a quiet host, 3 runs each. Median in ns, range in brackets.
+
+| | Unchanged | Rework |
+| --- | --- | --- |
+| create and delete a key, nothing else running | 5163 (4530 to 10447) | 9784 (7342 to 14840) |
+| the same with 32 other pthreads and foreign tasks | 5062 (5015 to 7793) | 8402 (8150 to 19347) |
+| the same, called by a foreign task | 5153 (5146 to 6243) | 8230 (8129 to 9117) |
+| `pthread_getspecific()`, initial task | 450 | 433 |
+| `pthread_setspecific()`, initial task | 2819 | 2729 |
+| `pthread_self()`, initial task | 434 (423 to 454) | 536 (507 to 545) |
+| `pthread_getspecific()`, foreign task | 1027 (788 to 2365) | 717 (701 to 745) |
+
+- Creating a key costs about 60 to 90 % more. It is the rare operation and now clears the key's old values. It did not grow with 32 other tasks. The ranges overlap in one pair of runs.
+- Reading and writing values: no slowdown seen. `pthread_self()` is about 0.1 microseconds slower in the first group, not in the others.
+- `race`, 8 tasks on all four CPUs while keys are created: a new key showed an old value for 32 of 36, 32 of 36 and 28 of 32 keys unchanged, and 0 of 36 in each of 3 runs with the rework. 8.5 to 8.8 million uses against 6.8 to 8.6 million. No error.
+
+These are times in an emulator, valid for the comparison only. They say nothing about hardware with a weak memory order. [Log](evidence/pthread-keys-rework/smp-cost.log).
+
 ## Next
 
 The list that stood here (test, then propose 0001 alone) is withdrawn. Results of the first patches on m68k and AArch64: [log](evidence/pthread-keys/results-m68k-raspi.log). State of the rework: [ISSUE-0006](../AI_context/issues/ISSUE-0006.md).

@@ -60,7 +60,7 @@ The first two have one cause, "the slot was the last reference", and the next tw
 
 What would change this assessment: a program that relies on slot changes surviving a command; an invalidation that cannot be made safe on SMP; or upstream preferring an identifier.
 
-B also rests on an answer that we do not have: that a slot value belongs to the run. pthread treats its values as the task's. If upstream sees it that way, C or a second kind of slot is closer to the design.
+B also rests on an answer that we do not have. It treats every slot value as belonging to the run, while pthread treats its values as the task's. Slots may need **different contracts for different users**, which each user would have to be able to state; B, C and a second kind of slot are all possible forms of that. B is a direction suggested by the evidence, not a validated solution.
 
 ## Smallest next experiment, not started and not authorized
 

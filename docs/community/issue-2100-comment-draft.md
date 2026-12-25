@@ -1,5 +1,7 @@
 # Draft comment for upstream issue #2100
 
+> **Outdated since 2026-12-25.** R1 was run: "not implemented or tested" is no longer true, and restoration alone is no longer what we would propose. To be rewritten together with the owner from the [R1 results](../r1-results.md). Kept as a record.
+
 **Status: draft, not published.** Prepared 2026-12-24 for [aros-development-team/AROS#2100](https://github.com/aros-development-team/AROS/issues/2100). Only the owner decides on publication.
 
 Before publishing:

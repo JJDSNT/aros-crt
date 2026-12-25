@@ -1,5 +1,7 @@
 # Task storage restoration around RunCommand()
 
+> The experiment proposed here was run on 2026-12-25: [results](r1-results.md). The predictions in "Relation to the R0 defects" held. The risks "slots that own memory" and "saved copy naming a freed base" are real, and there are two more: errno and `Exit()`.
+
 Date: 2026-12-22. Source read at upstream master `d02e9b6ff6`. Nothing here was built or run: every statement about the effect of restoring the mechanism is a prediction for R1. Each section separates verified facts, hypotheses and open questions.
 
 ## Summary

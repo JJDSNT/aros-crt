@@ -6,7 +6,9 @@ Audit DOS/RunCommand, task.resource, genmodule, startup and related wrappers. Id
 
 2026-12-24: more evidence in the [OpenAL findings](../../docs/openal-findings.md), F1 (minimal consumer of the defect) and F3 (a library that needs the caller's program).
 
-## Proposed next experiment (2026-12-25, not started, waits for the owner's decision)
+**Result, 2026-12-25: all five predictions below held.** Restoration also has costs that we had not all foreseen: [R1 results](../../docs/r1-results.md). No solution chosen.
+
+## The experiment (as proposed and run on 2026-12-25)
 
 Local only: restore the task storage slots around `RunCommand()`, with the `NewStackSwap()` wrapper left disabled, then repeat R0 and `heir`. Use the libraries of #2904, because a restored slot may name a base that was closed meanwhile. Details and known risks: [task storage restoration](../../docs/task-storage-restoration.md).
 

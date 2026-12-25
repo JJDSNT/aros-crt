@@ -17,3 +17,5 @@ Hypothesis: most guests that crashed while a test forced expunges, also with unc
 Independent of the pthread patches ([ISSUE-0006](ISSUE-0006.md)) and of reused slot numbers ([ISSUE-0007](ISSUE-0007.md)): here the number stays the same and the base is gone.
 
 Next: with the owner's authorization, offer these results on #2904, whose author tested pc-x86_64 only.
+
+2026-12-25, R1 on x86_64: the same trap, in `__init_fd()`, in 2 of 27 runs of the unchanged system and 4 of 29 with restored slots; 0 of 59 with PR #2904 and restored slots ([results](../../docs/r1-results.md)).

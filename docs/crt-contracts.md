@@ -80,7 +80,7 @@ For slot reuse:
 | Never reuse numbers | trivial | arrays grow for ever with load/expunge cycles |
 | Each user validates (genmodule, pthread) | no change below | each user repeats it, and a test that reads the old object is itself a fault |
 
-For the program's identity, the first to test is the one AROS had: save and restore the slots around `RunCommand()` (dos.library and task.resource; both ways it runs a command). Others: a counter that `RunCommand()` advances and restores (dos.library), a slot the CRT startup sets and restores (CRT), or detaching a base from the task's slot at the program's end whatever its open count (startup + genmodule). The counter also covers programs that do not use the CRT; the last changes no lower layer. Not evaluated yet.
+For the program's identity, the first to test is the one AROS had: save and restore the slots around `RunCommand()` (dos.library and task.resource; both ways it runs a command). Others: a counter that `RunCommand()` advances and restores (dos.library), a slot the CRT startup sets and restores (CRT), or detaching a base from the task's slot at the program's end whatever its open count (startup + genmodule). The counter also covers programs that do not use the CRT; the last changes no lower layer. Evaluated since: [R1 results](r1-results.md), [alternatives](r1-alternatives.md), [who owns what a slot names](slot-ownership.md).
 
 ## 5. Retained base and upstream's recent changes
 

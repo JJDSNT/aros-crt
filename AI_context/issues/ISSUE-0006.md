@@ -28,3 +28,5 @@ The first patches are superseded: 0001 doubled every value table, 0002 used up a
 - Open: cost and contention on SMP; upstream's `pthreadtest` on m68k; hardware with a weak memory order; whether a foreign task counts as a thread for POSIX.
 
 Log: [results](../../docs/evidence/pthread-keys-rework/results.log). Contracts: [crt-contracts](../../docs/crt-contracts.md). Not qualified; nothing is submitted without the owner's authorization.
+
+2026-12-25, R1: if the storage slots are restored around `RunCommand()`, the unchanged libpthread in a resident library loses a value table (528 bytes) with **every command**; with the rework 0. This front is therefore a dependency of that approach ([results](../../docs/r1-results.md)).

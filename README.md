@@ -10,7 +10,7 @@ The aim is to resolve the underlying ownership and lifetime contracts in AROS, n
 
 ## Status
 
-Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, including the already merged CRT fixes ([results](docs/r0-results.md)). No fix has been implemented. The architecture below is a hypothesis to qualify, not an accepted ABI or design; the AROS community is consulted before R1 starts.
+Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, including the already merged CRT fixes ([results](docs/r0-results.md)). No fix for it has been implemented. Candidate patches for separate faults in libpthread are experimental and not qualified. Nothing has been submitted upstream. The architecture below is a hypothesis to qualify, not an accepted ABI or design; the AROS community is consulted before R1 starts.
 
 ## Documentation
 
@@ -27,10 +27,13 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - [Findings from the OpenAL port](docs/openal-findings.md)
 - [C++ in resident libraries](docs/cxx-resident-libraries.md)
 - [Roadmap](docs/roadmap.md)
+- [Assessment by jonx of PomAROS](docs/community/jonx-pomaros-2026-12-24.md) and the [unpublished draft for upstream #2100](docs/community/issue-2100-comment-draft.md)
 - [Research decisions](docs/adr/0001-research-before-design.md)
 - [R0 reproducers](tests/reproducers/r0/README.md) and [output layer test](tests/reproducers/r0/output-layer/README.md)
 - [Reproducers from the OpenAL port](tests/reproducers/openal/README.md)
 - [Original test plan](tests/reproducers/README.md)
+- [Contracts by layer](docs/crt-contracts.md) and [reused storage slots](docs/task-storage-slots.md)
+- **[Register: qualified, experimental, inconclusive, suspended, refuted](AI_context/register.md)**
 - [Current state and issues](AI_context/current_state.md)
 
 ## Scope

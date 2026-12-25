@@ -13,7 +13,7 @@ The initial objective is an upstream-compatible demonstrated correction of the i
 | R6 | Qualification/upstream delivery | Inference, Mesa/FreeType probes, targeted regression suite, architecture/endian matrix, licensing and small reviewable upstream patches | Planned |
 | CXX | C++ life cycle in resident libraries: [analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md). **Independent front**: does not wait for R1 to R5 and does not block them | The [acceptance list](cxx-resident-libraries.md#acceptance-for-a-future-correction) of the analysis, after its six questions are answered | Independent by the owner's decision, 2026-12-24; not started |
 
-ISSUE-0006 was taken out of R5's order on 2026-12-24 and is being investigated while R1 waits: [pthread keys](pthread-keys.md).
+ISSUE-0006 was taken out of R5's order on 2026-12-24 and is being investigated while R1 waits: [pthread keys](pthread-keys.md). The [contracts by layer](crt-contracts.md) (2026-12-25) are input for R1 to R4: they do not choose a layer.
 
 ## Input recorded since R0
 

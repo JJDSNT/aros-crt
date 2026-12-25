@@ -1,0 +1,76 @@
+# Register of work and its maturity
+
+Updated 2026-12-25. One line per item, in exactly one class. An item changes class only with evidence or a decision of the project owner; the reason stays recorded. Details are in the linked documents.
+
+**No solution for the original defect exists yet.** No pull request or comment has been made upstream.
+
+## 1. Qualified and accepted
+
+Results that later work may build on. **No implementation is in this class.**
+
+| Item | What is established | Where |
+| --- | --- | --- |
+| Retention of the CRT base (R0) | A later command receives an ended program's base; a parent loses its base; a late close changes another program's base; memory stays until the expunge. Closed by the owner, 2026-12-22 | [R0 results](../docs/r0-results.md) |
+| The original hang was not reproduced | R0 shows the mechanism, not that hang | [ISSUE-0001](issues/ISSUE-0001.md) |
+
+## 2. Demonstrated causes, no solution of ours
+
+| Item | Demonstrated | Where |
+| --- | --- | --- |
+| Retention does more harm with upstream `5e0716c030` | A retained base flushes a foreign file's buffer and decides another program's file permissions; one-CPU x86_64 | [contracts, section 5](../docs/crt-contracts.md#5-retained-base-and-upstreams-recent-changes) |
+| Reused pthread keys, records of foreign tasks | Three faults, one a crash after a reload | [ISSUE-0006](issues/ISSUE-0006.md) |
+| Reused storage slot numbers keep old values | Crash in an unrelated library, value left by libpthread | [ISSUE-0007](issues/ISSUE-0007.md) |
+| A closed per-task base is used as parent | Crash on three targets; PR #2904 (not ours) ends it on m68k: `unload` ended 0 of 10 without it, 4 of 4 with it | [ISSUE-0008](issues/ISSUE-0008.md) |
+| Two handlers started for one DOS device | Failed opens on one CPU and SMP, endless wait on SMP | [ISSUE-0009](issues/ISSUE-0009.md) |
+| `vfork()` without exec trapped | Corrected upstream between `d02e9b6ff6` and `5e0716c030`; upstream's `vfork` and `mempool` tests pass with the new C libraries | [ISSUE-0006](issues/ISSUE-0006.md), log |
+
+## 3. Experimental or candidate implementations
+
+Kept as patch files. They are records, not part of a product, and none is qualified.
+
+| Item | State | What is missing |
+| --- | --- | --- |
+| [pthread rework 0001 and 0002](../patches/pthread-keys/rework) | No regression found on one-CPU x86_64 (primary reference) and AArch64 SMP in QEMU | See class 4 for m68k; cost on SMP; hardware with a weak memory order |
+| AArch64 pair with GCC 16.2 | Toolchain built, system build in progress on 2026-12-25; not in this repository | image, qualification, the owner's approval |
+
+## 4. Investigated, result inconclusive
+
+| Question | What we know | What would decide it |
+| --- | --- | --- |
+| Does the pthread rework make the m68k reload crash more frequent? | Without #2904: stopped in 3 of 8 reloads with the rework, 1 of 10 unchanged. With #2904: 0 of 4 each. The traps are in the loader daemon, as in ISSUE-0008 | 20 reloads of each library without #2904, same load. Similar: closed, attributed to ISSUE-0008. Rework clearly worse: m68k qualification waits for #2904 |
+| Is the pthread rework slower or contended on SMP? | Not measured: the host was never quiet | `keystress cost` and `race` on a quiet host, unchanged against rework |
+| `RemTask()` once took 60 ms on AArch64 | Did not come back; 23 of 24 at 0 ms and one at 20 ms in both libraries | nothing planned |
+| Upstream's `pthreadtest` on m68k | Did not end in 3000 s, unchanged or patched | a faster target or a shorter test |
+| AArch64 guest trapped once in the system's boot | "Stack extends out of range" on CPU 1, before any test | nothing planned |
+| Does a foreign task count as a thread for POSIX? | The text does not say; destructors do not run for them | a decision, not a test |
+
+## 5. Pending and suspended
+
+Suspension is a decision about priority. The knowledge stays valid and each entry says how to resume.
+
+| Front | State | Resume with |
+| --- | --- | --- |
+| **R1, isolation between commands** ([ISSUE-0002](issues/ISSUE-0002.md)) | Critical path; proposed next step, waiting for the owner's decision | the experiment and predictions in ISSUE-0002 |
+| R2 late close, R4 resident ownership ([ISSUE-0003](issues/ISSUE-0003.md)) | Critical path, after R1 | R1's result |
+| pthread rework | Proposed: only the two measurements in class 4, then close | class 4 |
+| Slot numbers ([ISSUE-0007](issues/ISSUE-0007.md)) | Proposed for suspension; becomes a dependency if R1's solution saves slots | the contract question, [options A to E](../docs/task-storage-slots.md#where-to-correct-it) |
+| DOS handlers ([ISSUE-0009](issues/ISSUE-0009.md)) | Proposed for suspension; independent of the CRT | the design points listed there |
+| C++ in resident libraries ([ISSUE-0005](issues/ISSUE-0005.md)) | Independent, not started | its six questions |
+| Overlay stall ([ISSUE-0004](issues/ISSUE-0004.md)) | Followed outside this project | - |
+| ARM hardware, weak memory order | Needs a Raspberry Pi; QEMU does not show such faults | `run-raspi.sh` and the mix and race tests on a card |
+| Comment on upstream #2100 | [Draft](../docs/community/issue-2100-comment-draft.md), not published; needs the owner's authorization | refresh it, or wait for R1's result |
+
+## 6. Refuted hypotheses and discarded approaches
+
+| Hypothesis or approach | Why it was dropped |
+| --- | --- |
+| #2587 already corrects the retention | R0 is the same before and after it, also with relinked programs |
+| The faults come from the hosted overlay file layer | The same with output to `RAM:` and with controls ([R0](../docs/r0-results.md)) |
+| pthread patch 0001, a generation number per key | Correct, but doubles every value table (528 to 1056 bytes lost per foreign task while records leaked). Replaced by clearing values when a key is created |
+| pthread patch 0002, records in a storage slot | Used up one slot number per load, and a slow destructor held up `RemTask()` of other tasks (1980 ms measured). Replaced by a list of libpthread's own |
+| Proposing patch 0001 upstream first, alone | Recommended before its memory cost was weighed; withdrawn |
+| "Clearing other threads' values on key creation is a race on SMP" | Reason for rejecting that approach on 2026-12-24. With the exclusive key semaphore, tables that live until exit, and writes only to values that are set, no fault was seen on AArch64 SMP in QEMU; the design is the rework's. Weak memory order is still to be tested |
+| `fd_concurrent` fails on AArch64 because of the pthread patches | The unchanged library fails and hangs too; cause in dos.library. With `PIPE:` started before, 24 of 24 pass |
+| `mempool` shows a leak of 120 KiB per thread | The desktop was still loading; 32 to 64 bytes in all when the system is quiet |
+| The `vfork()` trap comes from the retention | It happens without retention as well |
+| Upstream's `Flush()` and umask changes are wrong | They are right for a live program; the retained base is what makes them harmful |

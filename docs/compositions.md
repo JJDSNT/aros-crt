@@ -2,7 +2,7 @@
 
 Date: 2026-12-25. On paper only. **Nothing is judged, ranked or chosen here**, and nothing is implemented. Contract, catalogue and roadmap are unchanged. A composition says *how* guarantees could be provided; the [variants](contract-variants.md) say *what* is guaranteed. Form: the [thirteen questions](responsibility-space.md#1-the-questions), by [M1](judgement-rules.md#m1-and-m2). Source read at upstream `5e0716c030`.
 
-> **Third state.** The owner's decisions on S1 to S10 are worked in; the eight shared answers of the first state are dissolved. [Every change and its origin](evidence/composition-review/changes.md). Earlier: [first](evidence/composition-review/package/COMPOSITIONS.md), [second](evidence/composition-review/second-state.md) state. Accepting a definition is no acceptance of its architecture.
+> **Fourth state,** after the owner's decisions on S1 to S10 and a short [second reading](evidence/composition-review/answers-2.md). [Origin of every change](evidence/composition-review/changes.md). **Three points wait for the owner** and are marked **N1** to **N3**; what depends on them is not judged. Earlier: [first](evidence/composition-review/package/COMPOSITIONS.md), [second](evidence/composition-review/second-state.md) state. Accepting a definition is no acceptance of its architecture.
 
 ## Overview
 
@@ -35,7 +35,7 @@ Nothing in this section is a mechanism that a composition receives. The first st
 | --- | --- | --- | --- | --- |
 | **W1** way to memory | release reaches the block's account where blocks pass (QA-027; QA-044 *preserve*) | how many accounts there are | header, list, region, common heap | - |
 | **W2** way to files | a program's number means its own file (QA-021, 026, 043) | one table for each party, or shared | table, register, door | a way into other parties' tables: **removed** |
-| **W3** thread state | errno for each thread; the outer program's address and value stay (QA-010, 025, 045) | cell for each run, or one that is saved | slot, record, base | initial signal mask |
+| **W3** thread state | errno for each thread; the outer program's address stays (QA-010, 025, 045) | cell for each run, or one that is saved | slot, record, base | initial signal mask |
 | **W4** start content | clean start of a program; inheritance at `exec()` (QA-002, 003, 019, 020) | - | copying, fixed values | a library's start values depend on the variant (CV4) |
 | **W5** access | no damage by simultaneous use (QA-079, 081, 082) | what one lock covers | kind of lock | "only what was passed" cannot be checked by anybody |
 | **W6** failure | a failed opening leaves nothing (QA-064) | - | order of building and undoing | calls that cannot report an error |
@@ -46,32 +46,38 @@ Nothing in this section is a mechanism that a composition receives. The first st
 
 Read in the source; it is no merit of any composition, and its limits are the same for all:
 
-- **Numbers** of descriptors are given out so that none is given twice; a register for the whole system knows which are taken. It opens no way to a file. Sockets are reached through their own subsystem. A number that is neither in the table searched nor a socket gives `EBADF`.
+- **Numbers.** 0 to 2 belong to each table. A fresh number above 2 is reserved in a register for the whole system, so that it is free everywhere. The same number can still stand in two tables: inherited by a child, or named explicitly in `dup2()`; then it has a meaning in each. The register opens no way to a file. Sockets are reached through their own subsystem, which also closes them. A number that is neither in the table searched nor a socket gives `EBADF`.
+- **From number to file.** The look-up protects the table only while it reads. *Nothing holds the descriptor between look-up and operation* (`read.c`): a `close()` by another thread in between is not excluded. No composition defines an answer.
 - **One open file** has a count of its descriptors and a lock for running operations. Closing the last descriptor waits for an operation that is still running. A `flock()` lock goes when the last descriptor is closed.
-- **pthreads** at a normal end: the program's exit code cancels each and *waits for it without a limit of time*. After `Exit()` nobody cancels them.
+- **pthreads** at a normal end: before anything of the composition happens, the program's exit code goes through them one after the other, asks each to cancel, and *waits for it without a limit of time*. The request is a flag and a signal; a thread notices it only at certain points. After `Exit()` nobody asks them. Where a composition says that its end "does not wait", this earlier waiting is not meant.
 - **`Exit()`** jumps back to whoever started the program: into `RunCommand()`, or into the first code of the process.
 - **`stdin`, `stdout`, `stderr`** are read by code *inside each module* from a field of the module's own base. For a module with one base for all clients this field does not change with the client. A composition that wants the current party there needs a changed function in that module, so the module is linked again. *Until then the limit is the same in every composition that has it.*
 - Unloading can happen where task switching is forbidden.
 
 ### Common semantics of `vfork()` and `exec()`
 
-Decided for all; how a party is set differs. The child is a **new party from `vfork()` on**, although the parent's task runs its code until `exec()` or `_exit()`; the C library sets the child's party on that task and takes it back.
+Decided for all; how a party is set differs. The child is a **new party from `vfork()` on**, although the parent's task runs its code until `exec()` or `_exit()`.
+
+- **AC1, AC3, AC4:** the task carries the child's record for that time, then the parent's again. **AC5, AC6:** the same with the number in its slots. The C library changes it. Only this task is concerned, not the parent's other threads.
+- **AC2: open, N1.** Its party is a door that all threads use, and the task plays no part; how one task alone becomes the child is not defined.
+- **A successful `exec()` is an end of the old program** as the composition defines it for `Exit()`: what it ends there, ends here, by the C library and before the new program runs. What the composition keeps for others beyond that end (a pair's memory, remaining members, what was handed on) stays. When control comes back later into the old program's code, its party has ended.
+- **The new program** is a program of its own, begun as the composition begins one. The table below goes before the general start content. The C library hands the inherited values to the new party.
 
 | | At `vfork()` | At a successful `exec()` | At `_exit()` of the child |
 | --- | --- | --- | --- |
-| **inherited** | copies of the descriptors on the same open files; umask, ids, signal mask, path mode | descriptors without close-on-exec; umask, ids, signal mask, directory, variables; ignored signals | - |
+| **inherited** | copies of the descriptors on the same open files; umask, ids, signal mask, path mode | path mode is *not* inherited, but as linked. Descriptors without close-on-exec; umask, ids, signal mask, directory, variables; ignored signals | - |
 | **shared for the time** | the parent's memory | - | - |
 | **transferred** | - | the child's identity towards its parent (whom it waits for) | status |
 | **ends** | - | the old run: its memory (of a child: none, it is the parent's), other descriptors, streams *without* writing out, exit functions *without* calling them, handlers | the child's descriptors |
 | **not touched** | parent's S, X, F | processes that the old run started; they are parts that go on | the parent |
 
-A failed `exec()` changes nothing. **[P]** a child's change of umask or variables before `exec()` as seen by the parent (AQ-21, no contract); what a child allocates before `exec()`.
+A failed `exec()` changes nothing. **[P]** a child's change of umask or variables before `exec()` as seen by the parent (AQ-21, no contract); what a child allocates before `exec()`; the table that a *stream* uses in the child (the parent's; the child's). Calls with numbers use the child's.
 
 ### Postponed in every composition
 
 | | Known answers |
 | --- | --- |
-| **AQ-01, 02** directory and variables: run or DOS process | *defined all the same*, being common to both: whoever ends the run restores the lender's directory, and the variables of a program with `nix=yes` |
+| **AQ-01, 02** directory and variables: run or DOS process | *defined all the same*, being common to both: whoever gives control back to the lender restores its directory at that moment, also if parts of the run go on; and the variables of a program with `nix=yes` |
 | **AQ-04, QA-057** when a library's exit functions run | each composition assumes a policy; **that does not settle the contract** |
 | **AQ-09** groups of modules that share state | not offered; or a statement that names group and end |
 | **AQ-11** a library that hosts a program | not offered; or a party that the host begins and ends |
@@ -80,14 +86,15 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | **AQ-22** `RemTask()` | not covered; or found by the hook for ended tasks |
 | initial signal mask of a program | empty; the caller's |
 | calls that cannot report a lack of memory | alert; no effect |
+| failure in the middle of creating a party, beyond what row 13 says | who undoes what; what others can already see |
 | signal handlers whose library is unloaded | not solved; or removed with the module |
 | `at_quick_exit()`, keys of threads, waiting children, terminal mode, variables of the link library | as today; no difference known |
 
 ### Start content
 
-**A program**, in every composition, as far as its party begins: umask 022, ids of the process, locale "C", path mode as linked, default handlers, random sequence as today, `strtok()` empty, no exit functions, errno 0, streams 0 to 2 on the current handles of its process. These handles stay the lender's: not closed, valid until the program's end. 022 is today's value, a choice.
+**A program**, in every composition, as far as its party begins: umask 022, ids of the process, locale "C", path mode as linked, default handlers, random sequence as today, `strtok()` empty, no exit functions, errno 0, a thread's locale the global one, streams 0 to 2 on the current handles of its process. These handles stay the lender's: not closed by the program, and valid only until control goes back to the lender. *Limit:* parts that go on after that have to replace 0 to 2 before. 022 is today's value, a choice.
 
-**A library**, in compositions that know it as a party: umask 022, locale "C", default handlers, no exit functions; **streams 0 to 2 on `NIL:`**, not on any client's handles. **[P]** its ids: those of the system; those of the caller. Its party exists from loading to unloading; *single states can end earlier*, by an act of the library.
+**A library**, in compositions that know it as a party: umask 022, locale "C", default handlers, no exit functions; **streams 0 to 2 on `NIL:`**, not on any client's handles. Path mode, random sequence and `strtok()` as for a program. **[P]** its ids: those of the system; those of the caller. Its party exists from loading to unloading (AC2, AC5: the door or private base of the library); *single states can end earlier*, by an act of the library. What it alone owns ends at unloading, by whoever unloads; if waiting is forbidden there, the library must have closed its files before.
 
 ## 3. The compositions
 
@@ -101,7 +108,7 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | --- | --- |
 | **1 Attribution** | M, F, S, X: the run whose record the task carries, also for what a library creates silently. During loading and unloading: the library, because the generated start code of a library sets its record |
 | **2 Deviation** | a library says "for myself" and "end"; in between everything is its own. It names itself by its base. A block, file or whole account can be handed to a library's record. A program says "I go on in that process"; `detach.c` says it. It takes effect when that process exists |
-| **3 Beneficiary** | the run of the task; inside "for myself" the library, which must end this before it calls its client's functions. Streams 0 to 2: by the changed function in the module |
+| **3 Beneficiary** | the run of the task; inside "for myself" the library, which must end this before it calls its client's functions. Streams 0 to 2: by the changed function in the module. errno follows the thread in its run, never "for myself" |
 | **4 Way** | M: the header of each block names its account, and the account keeps a list, *because* blocks can be handed over. F: the table of the beneficiary; a stream names its own table |
 | **5 Identity** | a record with a number that is never used again; the task carries a pointer to it. New processes and pthreads receive their creator's record at creation |
 | **6 Extent** | begins before the first instruction: in `RunCommand()`, or with a process that is created with the mark "new program" (Workbench, handlers). Ends when `RunCommand()` returns in any way, or when the marked process comes back to its first code. After "I go on": when *that* process ends. An unmarked process belongs to its creator |
@@ -114,11 +121,11 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | **13 Failure** | without a record the program is not started. A record is entered in the list only when complete |
 | **T** | in the record, for each thread: a nested program has its own cell, the outer one's stays at its address with its value. Freed at the run's end, or when a task ends (hook of the system) |
 | **X** | silent: with the run; if the module is unloaded earlier, then. "For myself": at unloading. After `Exit()`: not called. The module is found by the function's address |
-| **Policy at the end** | *the event is the starter's, so the ending task's own calls are known to be over, however it left.* The end does not wait for other tasks. Locks by `flock()` are given back at the event. A file on which another task's operation runs is closed by that task when the operation returns; its unwritten output is written by the starter only if nobody uses the stream. Memory: while another task that carries the record is inside a C function, the account stays, and the last one leaving gives it back |
+| **Policy at the end** | *the event is the starter's, so the ending task's own calls are known to be over, however it left.* The end does not wait for other tasks. The event closes the run's descriptors; a `flock()` lock goes with the last descriptor of its file, which may be a child's. A file on which another task's operation runs is closed by that task when the operation returns; the starter writes the output of streams that nobody uses. **[P]** a stream in use at that moment: written by the last one leaving; lost. Memory: while another task that carries the record is inside a C function, the account stays, and the last one leaving gives it back |
 
 - **Depends on:** dos.library and process creation knowing a run and calling a cleanup function; that function's code must stay loaded while a record needs it.
 - **Presupposes:** that every program is started in one of the two ways; that a library knows when it works for itself.
-- **Limits:** a silent cache is lost with its client. "For myself" is not ended by a `longjmp()` past its end, and does not reach other libraries called inside. A client's function on a library's own worker acts for the wrong party. A plain process of the program that goes on without the statement loses the memory. An entry left by `longjmp()` in *another* task delays reclaiming until that task ends.
+- **Limits:** a silent cache is lost with its client. Inside "for myself" a client's number is unknown (`EBADF`), and 0 to 2 are the library's. "For myself" is not ended by a `longjmp()` past its end, and does not reach other libraries called inside. A client's function on a library's own worker acts for the wrong party. A plain process of the program that goes on without the statement loses the memory. An entry left by `longjmp()` in *another* task delays reclaiming until that task ends.
 - **Costs:** a record for every program, also without C; changes in dos.library in two places; a note at entry and exit of C functions; a list link for each block.
 - **Adaptations:** libraries that keep something; drivers that stay; creators of independent processes. Linking again: libraries, for loading and for streams 0 to 2; `detach.c`.
 
@@ -138,7 +145,7 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | **8 Effects outside** | at closing: written, closed, unlocked. After `Exit()` only when the process ends |
 | **9 Reclamation** | at closing |
 | **10 Executor** | the keeper; after `Exit()` the process's first code, which can call DOS |
-| **11 Content** | section 2. A door knows by the opening call whether it is a program's or a library's. Openings by old code count as a program's if made by the start code of a program, otherwise as a library's |
+| **11 Content** | section 2. A door knows by the opening call whether it is a program's or a library's. Old code does not say so; its doors get the program's start content, as today. For `vfork()` and `exec()`: N1 |
 | **12 Access** | one lock for each account and table behind a door. Whoever has the door may use it |
 | **13 Failure** | the opening fails and leaves nothing |
 | **T** | one cell for each *thread*, whatever the door, so that a caller sees errno after a library's call. The start code of a nested program saves the value and puts it back at its normal end; **the address never changes**. After `Exit()` the value is the nested program's last. A thread's cell is freed at its end (hook of the system) |
@@ -192,11 +199,11 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | **3 Beneficiary** | the run; for a library's worker and at loading the library. Streams 0 to 2: by the changed function in the module |
 | **4 Way** | M: the header names the account, which keeps a list, *because* single blocks can move to a library. F: the table of the beneficiary; a stream names its own table |
 | **5 Identity** | a record with a number that is never used again, and a list of members: the task that runs the main code, while it does; each process or task created by a member whose entry lies in the *program's* code; the program's *kept code*. Entry in a library's code: the library. Entry elsewhere: the creator's run. For processes that the C library creates (`vfork()`, `popen()`), the C library names the party |
-| **6 Extent** | begins as in AC1. **First end:** the main code ends, by any way. With `detach.c` the main code is that in the second process. **Second end:** the last member is gone. *Kept code* is code taken from the Shell (`cli_Module` cleared, read by the program's end code; after `Exit()` by the starter). It counts as a member **only if no process of the program owns it**, and then has no end. A nested program can go on only through a process |
+| **6 Extent** | begins as in AC1. **First end:** the main code ends, by any way. With `detach.c` the main code is that in the second process; **open, N2:** how the starter learns this. **Second end:** the last member is gone. *Kept code* is code taken from the Shell (`cli_Module` cleared, read by the program's end code; after `Exit()` by the starter). It counts as a member **only if no process of the program owns it**, and then has no end. A nested program can go on only through a process |
 | **7 Withdrawal** | first end: F and X. For the remaining members M and S stay; F begins again with an empty table without 0 to 2; X accepts nothing more. Nobody else finds any of it. Second end: everything |
 | **8 Effects outside** | at the first end, as in AC1. Files that members open later: at the second end |
 | **9 Reclamation** | at the second end, tables and buffers after the last file is closed |
-| **10 Executor** | first end: program and starter, as AC1. Second end: the notice of a task's end; DOS cannot be called there, so open files are handed to a process that closes them |
+| **10 Executor** | first end: program and starter, as AC1. Second end: the notice of a task's end; DOS cannot be called there, so open files are handed to a process that closes them. **[P]** if this fails: they stay open; a process kept ready beforehand |
 | **11 Content** | section 2 |
 | **12 Access** | one lock for each account, table and member list. All members may use the run's state |
 | **13 Failure** | without a record the program is not started. If a member cannot be entered, process creation fails; for a plain task without DOS it cannot be refused, and the task is no member |
@@ -218,7 +225,7 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 
 | Question | Answer |
 | --- | --- |
-| **1 Attribution** | M: a program's account for all of its openings and those of its threads; an account of its own for each opening by a library. F, S: the running program. X: the opener. *Exception:* memory that `posixc` allocates for its caller (`getline()`, `realpath()`, `getcwd()`) belongs to the running program |
+| **1 Attribution** | M: a program's account for all of its openings and those of its threads; an account of its own for each opening by a library. Bases that a C library opens for its own work belong to the party of the base that they serve. **Open, N3:** how the opening of a program's *thread* is told from a library's, when a program is linked with a base for each thread. F, S: the running program. X: the opener. *Exception:* memory that `posixc` allocates for its caller (`getline()`, `realpath()`, `getcwd()`) belongs to the running program |
 | **2 Deviation** | a library opens a private `posixc` base: then F and S are its own. No statement for single blocks. A program that stays says so once and names a process: M stays until that one ends, or for ever if none is named; F and X end. `detach.c`: **[N]**, it splits before the first opening, so the second process is a program of its own |
 | **3 Beneficiary** | the running program; with a private base the library. Streams 0 to 2: a private base has the right field; otherwise by the changed function in the module |
 | **4 Way** | M: the header names the account, *because* this composition separates the memory of program and library that share a pool today. F: the running program's table, or the private one; a stream names its own table |
@@ -231,17 +238,17 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | **11 Content** | section 2, also for a private base |
 | **12 Access** | one lock for each account and table |
 | **13 Failure** | without a slot the opening fails; today it silently uses a separate pool |
-| **T** | for each thread and number, reached through a slot; put back with the slots, so the outer address and value stay. Freed with the number, or at the task's end |
+| **T** | for each thread and number, reached through a slot; put back with the slots. The number is always the running program's, also with a private base. So the outer address and value stay. Freed with the number, or at the task's end |
 | **X** | program: at its end, not after `Exit()`. Library: when it closes its opening, before its code goes |
 | **Policy at the end** | *an account lasts as long as the openings it was made for.* The program's account ends when the marked base **and** those of its threads are closed; a library's opening does not count. A plain process that only uses the program's base has no opening and is not protected: its running call is undefined. Files are closed at the event; the closing waits for a running operation, as today |
 
 - **Depends on:** a general service for registered slots in `RunCommand()` and process creation.
-- **Presupposes:** that a program opens its C libraries before anything else on that task does; that the marked base is closed after `posixc` and after the destructors.
+- **Presupposes:** that a program opens its C libraries before anything else on that task does; that the marked base is closed after the destructors, which is so today. **Needs a change of the program's start code:** that it is also closed after `posixc`; today libraries are closed in the order in which they were opened. Part of N3 for a program with a base for each thread, where the start code closes nothing.
 - **Not covered:** a library without running program and without private base **[P]** (refuse; a state for the shared base). Work of a library's constructor that opens C before the program's mark, on empty slots: it begins the program's number.
-- **Limits:** a library opened by its client for each use loses its memory with that opening. A library's memory from the three functions of `posixc` ends with the client. A process that a library creates during a call carries the client's number. The closing at the end waits as long as a running operation.
-- **Costs:** W1's header for *ordinary* exchange, a need that this composition creates; saving slots at every start; one more step from base to state.
+- **Limits:** a library with a private `posixc` base does not find a client's number in it (`EBADF`), and its 0 to 2 are its own; for the client's it needs the shared base. A library opened by its client for each use loses its memory with that opening. A library's memory from the three functions of `posixc` ends with the client. A process that a library creates during a call carries the client's number. The closing at the end waits as long as a running operation.
+- **Costs:** a header with the account for *ordinary* exchange, a need that this composition creates; saving slots at every start; one more step from base to state.
 - **Known from our experiments:** restoring slots alone left stale pointers (up to 60 of 60 runs) and lost memory after `Exit()` ([R1](r1-results.md)). Checked number and cleanup are meant to answer this; **untried**.
-- **Adaptations:** source: libraries with files or settings of their own; drivers. Linking again: for streams 0 to 2.
+- **Adaptations:** source: libraries with files or settings of their own; drivers. Linking again: programs, for the order of closing; libraries for streams 0 to 2.
 
 ### AC6 Boundary
 
@@ -251,10 +258,10 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 
 | Question | Answer |
 | --- | --- |
-| **1 Attribution** | M, F, X: the effective party. S: the caller's in "keeps", the library's at loading, unloading and in "speaks". A library's own tasks: the library |
+| **1 Attribution** | M, F, X: the effective party. S: the caller's in "keeps", the library's at loading, unloading and in "speaks". A new task: the party that was effective when it was created. So a library's worker is the library's only if it was started at loading or in a function that "keeps" |
 | **2 Deviation** | words in the interface description, for whole functions. *"Keeps"*: M, F, X are the library's. *"Speaks for itself"*: S and streams 0 to 2 are the library's; what is created stays the caller's. Both can be given. A program says "I go on in that process" in its start options, with the effect of AC1/2 |
-| **3 Beneficiary** | descriptors and settings of the effective party, with row 1 for S. **A number passed by the client into a function that "keeps" is looked up in the client's table first**, since the mark notes both. Streams 0 to 2: by the changed function in the module |
-| **4 Way** | M: the header names the account, *because* "keeps" and loading create blocks of another party. F: as row 3; a stream names its own table |
+| **3 Beneficiary** | descriptors and settings of the effective party, with row 1 for S. So in a function that "keeps" a number passed by the client is not found (`EBADF`): such a function does two things at once, see limits. Streams 0 to 2: by the changed function in the module |
+| **4 Way** | M: the header names the account, *because* "keeps" and loading create blocks of another party. F: the table of the effective party; a stream names its own table |
 | **5 Identity** | a run has a number that is never used again, given by the first code of the program, or at the first marked entry on empty slots. A stack of marks for each task; each notes the stack address, and marks below the current position are dropped at the next entry. A new task receives the effective party of the moment as its lowest mark |
 | **6 Extent** | run: from the program's first code, after a split by `detach.c` and before every opening, to its last, after all destructors. `Exit()`, and programs without that code: the slot service of AC5. Library: from loading to unloading |
 | **7 Withdrawal** | at the event |
@@ -264,13 +271,13 @@ A failed `exec()` changes nothing. **[P]** a child's change of umask or variable
 | **11 Content** | section 2 |
 | **12 Access** | one lock for each account and table; marks belong to one task |
 | **13 Failure** | the first marks of a task lie in its start block. If no more can be added, the library function is not entered and fails like a lack of memory; **[P]** if it cannot report an error |
-| **T** | for each thread and number, as AC5 |
+| **T** | for each thread and *run's* number, as AC5; it does not change with the effective party |
 | **X** | the effective party's: with the run, or earlier at unloading; "keeps" and loading: at unloading. After `Exit()`: not called |
 | **Policy at the end** | **[P]**, *because marks show who is inside a library, not who is inside the C library.* The ending task itself is outside when the program's last code runs. For other tasks: wait for them; leave the memory; undefined |
 
 - **Depends on:** genmodule for all libraries that use C; the slot service of AC5, also at process creation.
 - **Presupposes:** that a *function* keeps or does not; one stack for each task, or that marks are not compared across a change of stack.
-- **Limits:** a function that returns a result **and** fills a cache in the same call is not solved: one of the two belongs to the wrong party. A cache filled during an unmarked call is lost with the client. A library that is not built again has no marks: all it creates belongs to its caller's party. Hooks and tables of functions are not marked. Calls of client functions from *inside* a function that "keeps" need a generated wrapper that the author must use. After a change of stack a mark can wrongly be taken for left or for valid. A client's function on a library's worker acts for the library.
+- **Limits:** a function that returns a result **and** fills a cache in the same call is not solved: one of the two belongs to the wrong party. The same for a function that works on the client's descriptor **and** keeps something. A cache filled during an unmarked call is lost with the client. A library that is not built again has no marks: all it creates belongs to its caller's party. Hooks and tables of functions are not marked. Calls of client functions from *inside* a function that "keeps" need a generated wrapper that the author must use. After a change of stack a mark can wrongly be taken for left or for valid. A client's function on a library's worker acts for the worker's party.
 - **Costs:** a few instructions at every entry of the libraries concerned; one mark for each nesting.
 - **Adaptations:** building again without change of source, for the phases and streams 0 to 2; a word in the description; dividing functions that do both.
 
@@ -306,7 +313,7 @@ The owner's four kinds, each with a test, so that the class does not depend on s
 | AC2 | programs: several doors, constructors outside; no exchange of objects with libraries of their own door | programs, most libraries | who works on objects of clients |
 | AC3 | programs, libraries; those with a base for each client count as one library for each | those | who keeps files |
 | AC4 | programs; libraries: loading as AC1 | libraries | who keeps something |
-| AC5 | programs, libraries | - | who needs own files or settings |
+| AC5 | programs, libraries, but for the order of closing | programs; libraries for streams 0 to 2 | who needs own files or settings |
 | AC6 | programs: constructors not covered; libraries as silent | programs, all libraries that use C | functions that do both |
 
 ## 5. Side by side
@@ -321,7 +328,7 @@ The owner's four kinds, each with a test, so that the class does not depend on s
 | **who notices `Exit()`** | starter | end of the process | starter | starter | slot service | slot service |
 | **parts that go on** | statement | another keeper | statement | seen | statement | statement |
 | **running calls at the end** | end does not wait; memory held by tasks inside | duty of the keeper | as AC1; pair held by the library | being alive holds | openings hold; files wait | postponed |
-| **way to a passed object** | run's table; header | the client's door | run's table; header | run's table; header | run's table; header | client's table; header |
+| **way to a passed object** | run's table; header | the client's door | run's table; header | run's table; header | run's table; header | effective party's table; header |
 | **what is new and largest** | record in DOS | passing doors | pairs, thin bases | membership | state apart from base | generated marks |
 
 **Where a composition was aimed** (intention, no result): AC1 and AC6 at CV1; AC3 and AC5 at CV2; AC4 at CV3; AC2 at CV4. Each is to be confronted with **all four**. Nothing was added to make a composition fit a second variant.
@@ -337,10 +344,20 @@ The owner's four kinds, each with a test, so that the class does not depend on s
 | today's system with single corrections | is the point of comparison, not a composition; AC5 is its consequent form |
 | **mixtures**, such as AC5 with the record of AC1 | possible and perhaps better than any pure form. First the pure ones, so that an effect can be attributed. Section 5 shows where they can be exchanged: noticing the end is nearly independent of attribution |
 
+## 6a. Open for the owner
+
+Answers that would *add* something. **Not assumed; what depends on them is not judged.**
+
+| | Missing | Known answers | Holds up |
+| --- | --- | --- | --- |
+| **N1** AC2 | how one task becomes the `vfork()` child, and how a new program's door gets what it inherits | the C library directs *this task's* calls to the child's door for the time (then the task does play a part); the child must name its door; `exec()` passes values when the new door opens | CS7 for AC2 |
+| **N2** AC4 | how the starter learns that a detached program's main code runs in the second process | `detach.c` states it, as in AC1; the starter reads the sign that the code was taken from the Shell | CS8 for AC4 |
+| **N3** AC5 | how a thread's opening is told from a library's, and who closes at the end, with a base for each thread | the thread library's hook marks the opening; an opening counts for the module that calls | CS4 for AC5, only with a base for each thread |
+
 ## 7. Limits
 
-- **One author.** The division into six, the shared answers and the fit to variants come from the author of the earlier designs. AC3 contains the author's own idea.
-- **M1 was used by its author, and not well:** two foreign readers found 95 points in the first state.
+- **One author.** The division into six and the fit to variants come from the author of the earlier designs. AC3 contains the author's own idea.
+- **M1 was used by its author, and not well:** two foreign readers found 95 points in the first state, and 31 in the third.
 - **No integral qualification:** groups of modules and the other postponed points stay outside what a confrontation of these definitions can show.
 - Costs are predictions without measurement. Nothing was tried on UP, SMP or m68k. The definitions assume no byte order, word size or atomic operation, but no proof of that is given.
-- *Not verified:* whether every way of starting a program passes through `RunCommand()` or process creation; whether all generated entries of libraries can carry a mark on m68k; whether the end of a process can be noticed in a context that may call DOS.
+- *Not verified:* whether every way of starting a program passes through `RunCommand()` or process creation; whether all generated entries of libraries can carry a mark on m68k. The end of a process can be noticed where DOS can be called after return and `Exit()` (read in `createnewproc.c`), not after `RemTask()`.

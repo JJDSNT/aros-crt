@@ -57,6 +57,9 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | Do threads of a program linked with `relbases.o` lose the program's umask, streams and exit functions? | Predicted from the source (`relbases.c`, `umask.c`, `__stdio.c`, `__exitfunc.c`); no such program found; not run ([design of the suite](../docs/qualification-suite.md#42-a-group-of-faults-that-we-had-not-seen-d-src-nothing-run)) | a run; none is planned |
 | Is memory that a library allocates the library's or its client's? | The call does not show it ([AQ-07](../docs/qualification/questions.md)) | reading of the binary interface, then a decision |
 | Must everything of a run end with it? | No: IntelGMA keeps its bases on purpose for the driver that stays ([workarounds](../docs/workaround-patterns.md#5-our-foundation-in-this-light)). How a hand-over is recognized is open | a decision |
+| Can stdc or posixc stay half unloaded? | By source yes: three expunge functions return no value, but it is tested ([observations](../docs/meta-qualification.md#6-new-observations)). Not run | the compiled code, then a run; none is planned |
+| Can a process that outlives its program use the next program's descriptors? | By source yes, if it has no CLI and opens posixc only then (same place). Not run | a run; none is planned |
+| Does a program end if one of its pthreads was removed with `RemTask()`? | By source no, it waits without limit (same place). Not run | a run; none is planned |
 | Does a stream opened through one posixc base and closed through another damage a pool? | By source: `fclose()` frees into the pool of the calling base; #1809 leaves it open ([basis](../docs/architectural-basis.md#12-sharing-contents-or-object)). Not run | a run; none is planned |
 | Does a foreign task count as a thread for POSIX? | The text does not say; destructors do not run for them | a decision, not a test |
 
@@ -68,6 +71,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | --- | --- | --- |
 | **R1, isolation between commands** ([ISSUE-0002](issues/ISSUE-0002.md)) | Experiment done; **waits for the owner's decision on the direction** and the discussion on #2100 | [alternatives](../docs/r1-alternatives.md), its smallest next experiment |
 | **Architectural alternatives** RUN, DECLARED, and their combination | Formulated and confronted on paper; the combination not yet examined | four [contract decisions](../docs/alternatives-confrontation.md#5-what-follows), an independent reader |
+| **Method of qualification** | Tested on two real models by two evaluators; discriminates; [revised rules](../docs/meta-qualification.md#7-limitations-and-proposed-revisions) proposed, not applied | the owner's assessment; a reader outside this model family |
 | R2 late close, R4 resident ownership ([ISSUE-0003](issues/ISSUE-0003.md)) | Late close: check tested, waits for #2904. Ownership: nothing built | [assessment of the gates](../docs/roadmap-assessment.md) |
 | pthread rework | **Investigation closed 2026-12-25**, both measurements done. Not accepted and not qualified; m68k qualification suspended | the two m68k questions in class 4 |
 | Slot numbers ([ISSUE-0007](issues/ISSUE-0007.md)) | Suspended by the owner, 2026-12-25; related to R1 through the missing contract for slots | the contract question, [options A to E](../docs/task-storage-slots.md#where-to-correct-it) |

@@ -4,6 +4,8 @@ Date: 2026-12-25, at the project owner's request. The [descriptions](alternative
 
 **On paper only.** Nothing was built or run, so there is no Red and no Green here. No alternative is chosen, and none is recommended. Upstream at `5e0716c030`. Certainty: **S** static analysis or logic, **P** predicted, **H** needs an experiment, **U** undetermined.
 
+> **Examined later the same day:** the marks treat one weakness unequally, in favour of RUN ([circularity](circularity.md#4-unequal-treatment-in-the-first-confrontation)), and "by design" is weaker than it sounds ([meta-qualification](meta-qualification.md#8-do-these-limitations-stop-the-confrontation)). Text and judgements below are as first published.
+
 ## Result
 
 1. **The alternatives fall into two families.** State is found either through *who is running* (RUN, PROCESS) or through *the door that is used* (DECLARED, OPENER; today a mixture). Each family fails exactly where the other works: libraries that one program loads and others use (section 2).

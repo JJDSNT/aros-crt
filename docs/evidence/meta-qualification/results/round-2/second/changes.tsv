@@ -1,0 +1,77 @@
+id	model	status	verdict	certainty	cause	evidence	reason
+QA-001	A	changed	violates	S	end,reach	E-A1	The replacement that would restore task storage is inside #if (0) (rom/task/task_init.c:86-88), so I was wrong. A's base stays in the slot; B, with the same return address, gets it and writes to A's Output().
+QA-001	B	kept	meets	S	-	-	-
+QA-003	A	changed	partly	S	end,reach	E-A1	Slots are not restored. Handlers, exit list and strtok are in B's new stdc base; but a kept memory context matches B, lc_ready is set, so A's locale stays. errno may too, by order of opening.
+QA-003	B	kept	meets	S	-	-	-
+QA-006	A	clarified	violates	S	end,reference	E-A4	As before. In addition the late close flushes borrowed handles whose owner closed them long ago (close.c:130-136), so it can act on somebody else's file.
+QA-006	B	kept	meets	S	-	-	-
+QA-010	A	changed	partly	S	end,reach	E-A5	A's calls through its own base find everything as before. But the slot keeps naming B's base: a C library that A opens later, or a worker's enter hook, starts from B's or from a new one.
+QA-010	B	kept	partly	S	reach,reference	-	-
+QA-014	A	clarified	violates	S	reach	E-A1	Besides the lookup of the parent: when a library kept A's base, B is given that same base, so the surviving process, which borrows its descriptor table, shares everything with B.
+QA-014	B	kept	violates	P	reference	-	-
+QA-019	A	kept	meets	S	-	-	-
+QA-019	B	kept	violates	S	contents	-	-
+QA-023	A	kept	meets	P	-	-	-
+QA-023	B	kept	meets	P	-	-	-
+QA-025	A	kept	meets	S	-	-	-
+QA-025	B	kept	violates	S	owner	-	-
+QA-028	A	kept	partly	S	owner,reach	-	-
+QA-028	B	kept	meets	S	-	-	-
+QA-037	A	kept	partly	S	end	-	-
+QA-037	B	kept	meets	P	-	-	-
+QA-043	A	kept	meets	S	-	-	-
+QA-043	B	kept	violates	S	reach	-	-
+QA-044	A	kept	partly	S	reach	-	-
+QA-044	B	kept	violates	S	reach	-	-
+QA-047	A	kept	partly	S	owner	-	-
+QA-047	B	clarified	partly	S	reference	E-B1	Verdict as before; the consequence is worse than I described: a library that prints for a later client can crash. The function that E-B1 mentions is not in this source.
+QA-051	A	changed	partly	S	end	E-A1	Same contents: yes. Release: not if the middle library has default rellibs; its root base holds the program's per-task base until expunge, and a later command finds it.
+QA-051	B	kept	partly	S	reach	-	-
+QA-053	A	kept	partly	S	owner	-	-
+QA-053	B	kept	meets	S	-	-	-
+QA-054	A	clarified	open	S	-	E-A1	If the root base holds posixc, the file stays open, but in a table that the next command of the same Shell receives as its own and can close.
+QA-054	B	kept	open	S	-	-	-
+QA-055	A	kept	violates	S	owner	-	-
+QA-055	B	kept	meets	P	-	-	-
+QA-057	A	kept	open	S	-	-	-
+QA-057	B	kept	open	S	-	-	-
+QA-059	A	clarified	violates	S	reach	E-A8	An abort was observed with one compiler version, as the missing registration in the source suggests. Other compilers and ARM may differ.
+QA-059	B	kept	violates	P	reach	-	-
+QA-060	A	changed	violates	S	reference	E-A7	pthread code in a library frees its slot at unloading and clears it only in the unloading task (pthread.c:2805-2829). The number comes back first, so the surviving task reads its old value or freed memory.
+QA-060	B	kept	meets	P	-	-	-
+QA-064	A	kept	violates	S	end	-	-
+QA-064	B	kept	violates	S	end,reference	-	-
+QA-066	A	kept	open	S	-	-	-
+QA-066	B	kept	open	S	-	-	-
+QA-069	A	kept	meets	P	-	-	-
+QA-069	B	kept	meets	P	-	-	-
+QA-071	A	kept	open	S	-	-	-
+QA-071	B	kept	open	S	-	-	-
+QA-079	A	kept	violates	P	execution	-	-
+QA-079	B	clarified	violates	P	execution	E-B3	Correction: open() and opendir() do take a lock (open.c:96, opendir.c:144). dup(), dup2(), pipe() and close() do not, and can still collide. Expunge during opening and static mutexes as before.
+QA-082	A	kept	meets	S	-	-	-
+QA-082	B	kept	meets	S	-	-	-
+QA-084	A	kept	violates	S	end	-	-
+QA-084	B	kept	violates	S	end	-	-
+QA-085	A	kept	violates	S	end,execution	-	-
+QA-085	B	kept	violates	S	end,execution	-	-
+QA-086	A	kept	partly	S	owner	-	-
+QA-086	B	kept	partly	S	owner	-	-
+QA-087	A	kept	violates	S	reference	-	-
+QA-087	B	kept	meets	S	-	-	-
+QA-089	A	kept	insufficient	P	-	-	-
+QA-089	B	kept	insufficient	P	-	-	-
+QA-097	A	kept	open	S	-	-	-
+QA-097	B	kept	open	S	-	-	-
+QA-099	A	kept	open	S	-	-	-
+QA-099	B	kept	open	S	-	-	-
+QA-103	A	kept	meets	S	-	-	-
+QA-103	B	kept	meets	P	-	-	-
+HO-1	A	kept	violates	P	single,end	-	-
+HO-1	own	kept	violates	P	single,reference	-	-
+HO-2	A	kept	meets	S	-	-	-
+HO-2	own	kept	violates	S	reference	-	-
+HO-3	A	kept	meets	S	-	-	-
+HO-3	own	clarified	partly	S	end,reference	HO-3	Address reuse, which I could not verify, is reported. It affects a thread detached after its end; one created detached, or detached earlier, has its record cleared (pthread_create.c:140-146), contrary to the wording of the report.
+HO-4	A	kept	meets	S	-	-	-
+HO-4	own	clarified	violates	S	reference,execution	HO-4	The order of the two processes that I left open was seen as a crash in a test.

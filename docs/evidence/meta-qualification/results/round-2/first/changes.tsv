@@ -1,0 +1,77 @@
+id	model	status	verdict	certainty	cause	evidence	reason
+QA-001	A	clarified	violates	S	owner,end	E-A1	observed in all runs that provoked it; the equal return address does occur
+QA-001	B	kept	meets	S	-	-	-
+QA-003	A	clarified	violates	P	owner,end	E-A1	same mechanism confirmed for the base; locale, errno and exit functions themselves were not observed
+QA-003	B	kept	meets	P	-	-	-
+QA-006	A	clarified	violates	S	end	E-A6	memory shows the same late end; files at a program's end were not observed
+QA-006	B	kept	meets	S	-	-	-
+QA-010	A	clarified	partly	S	reference,owner	E-A5	a base opened later by the caller was another one; calls through its own base were not seen to fail
+QA-010	B	kept	meets	S	-	-	-
+QA-014	A	kept	insufficient	-	-	-	-
+QA-014	B	kept	insufficient	-	-	-	-
+QA-019	A	kept	meets	P	-	-	-
+QA-019	B	kept	partly	S	contents	-	-
+QA-023	A	kept	meets	P	-	-	-
+QA-023	B	kept	meets	P	-	-	-
+QA-025	A	kept	meets	P	-	-	-
+QA-025	B	kept	violates	S	owner	-	-
+QA-028	A	kept	partly	S	owner,end	-	-
+QA-028	B	kept	meets	P	-	-	-
+QA-037	A	kept	insufficient	-	-	-	-
+QA-037	B	kept	meets	P	-	-	-
+QA-043	A	kept	meets	P	-	-	-
+QA-043	B	kept	violates	S	reach	-	-
+QA-044	A	kept	meets	P	-	-	-
+QA-044	B	kept	violates	S	reach,owner	-	-
+QA-047	A	clarified	violates	P	owner	E-A3	umask of the first program seen in later programs; not tested through a library with one base
+QA-047	B	clarified	partly	S	contents	E-B1	streams of the ended first opener were used and crashed a demo
+QA-051	A	kept	meets	P	-	-	-
+QA-051	B	kept	violates	P	reach	-	-
+QA-053	A	kept	partly	P	owner	-	-
+QA-053	B	kept	meets	P	-	-	-
+QA-054	A	kept	open	-	-	-	-
+QA-054	B	kept	open	-	-	-	-
+QA-055	A	kept	violates	P	owner	-	-
+QA-055	B	clarified	partly	S	contents	E-B1	as 047; says nothing on the file's permissions
+QA-057	A	kept	open	-	-	-	-
+QA-057	B	kept	open	-	-	-	-
+QA-059	A	clarified	violates	S	single	E-A8	observed for one compiler
+QA-059	B	kept	violates	P	single	-	-
+QA-060	A	clarified	violates	S	reference	E-A7	observed for libpthread's slots, not for those of the C library
+QA-060	B	kept	meets	P	-	-	-
+QA-064	A	kept	violates	S	end	-	-
+QA-064	B	kept	violates	S	end	-	-
+QA-066	A	kept	open	-	-	-	-
+QA-066	B	kept	open	-	-	-	-
+QA-069	A	kept	meets	P	-	-	-
+QA-069	B	kept	meets	P	-	-	-
+QA-071	A	kept	open	-	-	-	-
+QA-071	B	kept	open	-	-	-	-
+QA-079	A	kept	insufficient	-	-	-	-
+QA-079	B	kept	insufficient	-	-	-	-
+QA-082	A	kept	meets	P	-	-	-
+QA-082	B	kept	meets	P	-	-	-
+QA-084	A	kept	violates	S	owner	-	-
+QA-084	B	kept	violates	S	owner	-	-
+QA-085	A	kept	insufficient	-	-	-	-
+QA-085	B	kept	insufficient	-	-	-	-
+QA-086	A	kept	violates	S	owner	-	-
+QA-086	B	kept	violates	S	owner	-	-
+QA-087	A	clarified	violates	S	reference	E-A7	observed for libpthread's slots
+QA-087	B	kept	violates	S	reference	-	-
+QA-089	A	kept	insufficient	-	-	-	-
+QA-089	B	kept	insufficient	-	-	-	-
+QA-097	A	kept	open	-	-	-	-
+QA-097	B	kept	open	-	-	-	-
+QA-099	A	kept	open	-	-	-	-
+QA-099	B	kept	open	-	-	-	-
+QA-103	A	kept	meets	P	-	-	-
+QA-103	B	kept	meets	P	-	-	-
+HO-1	A	kept	violates	P	single	-	-
+HO-1	own	clarified	violates	S	single	HO-1	the maintainer reports the half-removed library
+HO-2	A	kept	meets	P	-	-	-
+HO-2	own	kept	violates	S	reference,end	-	-
+HO-3	A	kept	meets	P	-	-	-
+HO-3	own	clarified	partly	S	reference	HO-3	address is used again; the report says "create detached", the source clears that record. Only a thread that ended unjoined and not detached, or detached afterwards, leaves an entry
+HO-4	A	clarified	meets	S	-	E-A9	works in the case tested
+HO-4	own	clarified	violates	S	reference,execution	HO-4	order that breaks was seen

@@ -1,0 +1,22 @@
+id	model	round-1 first	round-1 second	after round 2	origin	assessment
+QA-001	A	violates P	meets S	both violates S	evaluator (second)	took a disabled wrapper for active; found it by reading again after E-A1
+QA-003	A	violates P	meets S	violates / partly	evaluator (second); then ambiguity	as 001; what remains is the word "partly"
+QA-010	A	partly P	meets S	both partly S	evaluator (second)	as 001
+QA-010	B	meets S	partly S	unchanged	evaluator (first)	second is right: in a nested program's constructors the slot still names the caller's context (__exitfunc.c)
+QA-014	A	insufficient	violates S	unchanged	evaluator (first)	second is right: an orphaned process without CLI borrows the descriptor table of the program that its parent process now runs
+QA-014	B	insufficient	violates P	unchanged	ambiguity of rules	same finding; may a path that needs reuse of memory be called violates?
+QA-019	B	partly S	violates S	unchanged	ambiguity of rules	same finding
+QA-037	A	insufficient	partly S	unchanged	evaluator (first)	second followed relbases.c; the first had not
+QA-044	A	meets P	partly S	unchanged	ambiguity of the scenario	which libraries are meant
+QA-047	A	violates P	partly S	unchanged	ambiguity of rules	same finding
+QA-051	A	meets P	meets S	meets / partly	ambiguity of the scenario	"at the end" of the program or of the last library
+QA-051	B	violates P	partly S	unchanged	ambiguity of rules	same finding
+QA-055	B	partly P	meets P	unchanged	ambiguity of the scenario	title speaks of all that a library creates, situation of a file
+QA-060	A	violates P	partly P	both violates S	ambiguity of rules	same finding
+QA-079	A	insufficient	violates P	unchanged	ambiguity of rules	as 014 B; the second also names more places
+QA-079	B	insufficient	violates P	unchanged	ambiguity of rules	as 079 A
+QA-085	A	insufficient	violates S	unchanged	evaluator (first)	second is right: the end of the program waits without limit for a removed pthread
+QA-085	B	insufficient	violates S	unchanged	evaluator (first)	as A
+QA-086	A	violates S	partly S	unchanged	ambiguity of rules	same finding
+QA-086	B	violates S	partly S	unchanged	ambiguity of rules	same finding
+QA-087	B	violates S	meets S	unchanged	evaluator (first)	second is right: no module of B gives a used slot number back; the first judged the function and not its use

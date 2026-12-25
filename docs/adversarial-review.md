@@ -135,7 +135,7 @@ The middle row agrees with the experiments: restoration removes only *findable*.
 
 None was contradicted. We still do not claim that they suffice.
 
-> **Later the same day:** the [design of the qualification suite](qualification-suite.md#4-what-the-design-showed-about-the-foundation) shows that condition 3 speaks only of an end that comes too late. A wording that also excludes one that comes too early is proposed there, not adopted.
+> **Later the same day:** the [design of the qualification suite](qualification-suite.md#4-what-the-design-showed-about-the-foundation) shows that condition 3 speaks only of an end that comes too late. A wording that also excludes one that comes too early was proposed there. The [review of the contract](contract-review.md#1-condition-3) advises against it and proposes an addition to condition 1. Nothing is adopted.
 
 ## 4. Limits
 

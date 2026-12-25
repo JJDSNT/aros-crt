@@ -32,7 +32,7 @@ Otherwise it refines. A gap can block one decision and only refine another.
 | **E. Say what upstream should guarantee** | can be prepared | the same | upstream |
 | **F. Treat single defects** that need no contract | possible in principle | the same | each its own qualification; not started |
 
-> **After the [design of the qualification suite](qualification-suite.md):** A stands, with a proposed change to condition 3. B stands for state that a *program* creates; what a library allocates, writes or reads is open (AQ-07, AQ-08). For D, a catalogue of requirements now exists, its derived expectations not yet approved. It adds cost as a missing criterion.
+> **After the [design of the qualification suite](qualification-suite.md):** A stands; an addition to condition 1 is [proposed](contract-review.md#13-where-the-gap-lies), condition 3 stays. B stands for state that a *program* creates; what a library allocates, writes or reads is open (AQ-07, AQ-08). For D, a catalogue of requirements now exists, 53 of its expectations are grounded, 21 are assumptions, 25 open ([review](evidence/expectation-review/README.md)). It adds cost as a missing criterion.
 
 "Can be sustained" means: with evidence, named premises, and known ways in which it could be wrong. It does not mean final.
 

@@ -1,0 +1,101 @@
+id	before	kind	authority	reach	current	strength	outcome	behaviour_class	reason
+QA-001	text	N,S	binding	full	yes	strong	grounded		C names three streams at program startup, whoever ran before. C calls what is started a program, which fits a command
+QA-002	derived	N,C	indicative	full	yes	medium	narrowed		POSIX: inherited from the parent *process*. Two commands share one process, so the text does not fit exactly. What remains: not the values of A. The default value itself is a choice of the implementation
+QA-003	text	N	binding	full	yes	strong	narrowed		**Wrong in one point:** strtok(NULL) as a first call is undefined in C, so nothing can be expected of it. The rest is stated by C for every program start
+QA-004	text	D	binding	full	yes	strong	grounded		The text names the program's exit
+QA-005	text	D	binding	full	yes	strong	grounded		The text of 2026 names the program's exit
+QA-006	text	N,D	binding	full	yes	strong	grounded		C: exit() flushes and closes all streams. The autodoc of _exit() says the same of open handles
+QA-007	text	D	binding	full	yes	strong	grounded		"Will be freed for you when the application exits". Limit: memory that a program hands on (QA-068)
+QA-008	text	N,D	binding	full	yes	strong	grounded		C describes B's start without a condition on what ran before. The documentation of Exit() concerns A only
+QA-009	derived	N	binding	full	yes	strong	grounded		Was derived from our condition. Not needed: C describes B's start, as in QA-008
+QA-010	derived	N,C	binding	part	yes	medium	grounded		C and POSIX: no library function calls setlocale() or signal(); what a command changes is not reflected in its caller (system()). Other ways of running a command are covered only by the purpose of the mechanism of 2012
+QA-011	derived	N,C	indicative	full	yes	medium	grounded		As QA-010 for the locale and handlers. Upstream treats it as a fault (#2904)
+QA-012	derived	C	indicative	full	yes	medium	narrowed		"Only when its owner does so" says too much; who may write out a buffer is AQ-03. What remains: a closed handle is not used
+QA-013	derived	V	ours	part	yes	weak	assumption		Plausible, but only our condition 5 says it. The text on chdir() speaks of the directory at the *program's* start, not of a foreign process
+QA-014	open						open		Unchanged. Whether the task still belongs to the program is AQ-12
+QA-015	text	D,S	binding	part	yes	medium	grounded		The text on SystemTagList() names streams, directory and path. For the Shell itself we have no text, only general use
+QA-016	text	D	binding	full	yes	strong	grounded		The text on chdir() names CurrentDir() as the way to a lasting change
+QA-017	text	C	indicative	full	yes	medium	grounded		**Not a promise:** a comment ("we do not want that") and the code. POSIX says the same of system()
+QA-018	open						open		Unchanged. New evidence for one side: POSIX says of system() that changes to environment and directory do not reach the caller
+QA-019	text	N	binding	full	yes	strong	grounded		POSIX lists ids, umask, directory and descriptors
+QA-020	text	N	binding	full	yes	strong	grounded		POSIX: exit functions are no longer registered, caught signals return to default
+QA-021	text	D	binding	full	yes	strong	grounded		**POSIX does not support it:** there the child may only exit or exec, and the current edition has no vfork(). AROS promises copies of the descriptors itself
+QA-022	text	D,N	binding	full	yes	strong	grounded		POSIX.1-2001 and the autodoc allow exactly this
+QA-023	text	D,N	binding	full	yes	strong	grounded		As QA-021, and close()
+QA-024	open						open		Unchanged. AROS: "behaviour for other resources ... may not be relied on"
+QA-025	text	N,C	binding	full	yes	strong	grounded		POSIX, not C11: the reference of stdc.library is C99, which has no threads. For other tasks: upstream's comment, "on AROS, the task"
+QA-026	text	N	binding	full	yes	strong	grounded		POSIX: a thread's end releases no descriptor
+QA-027	text	N,C	binding	full	yes	strong	grounded		As QA-026, and upstream: "all bases of one program share one pool"
+QA-028	text	N	binding	full	contradicted	medium	grounded		POSIX: a thread's end releases no resource of the process. Against it stands the note of 2000 that fopen() is not for threaded programs, which upstream's own work on threads has overtaken
+QA-029	text	N	binding	full	contradicted	medium	grounded		POSIX: the mask of the *process*. Against it: the autodoc says that umask is not used, which is out of date
+QA-030	text	N	binding	full	yes	strong	grounded		POSIX says it literally: a thread's end does not call atexit() routines
+QA-031	text	N	binding	part	yes	medium	narrowed		**Partly wrong:** in C, signal() in a program with threads is undefined. rand() and setlocale() are common, but not safe against simultaneous use
+QA-032	open						open		Unchanged
+QA-033	open						open		Unchanged
+QA-034	baseline	B,C	indicative	part	yes	weak	assumption	convention	Historical convention with many users. Upstream documents errno and descriptors for such tasks, nothing else. "As today" is no expectation. **Weak by the rule of the protocol, therefore only an assumption**
+QA-035	open						open		Unchanged. New: the autodoc excludes exit() in threaded programs altogether
+QA-036	text	N	binding	full	yes	strong	narrowed		C and POSIX: return from main() ends the process. What a lock inside the program is worth afterwards cannot be observed
+QA-037	derived	C	indicative	full	yes	medium	grounded		Three corrections of upstream and the comment on errno ("until it exits"). Not only our condition
+QA-038	text	N,D	binding	part	yes	medium	narrowed		Strong for threads: AROS's own text lists the violation under BUGS. For tasks that pthread does not know it depends on AQ-12
+QA-039	open						open		Unchanged
+QA-040	text	D	binding	full	yes	strong	narrowed		The text promises it "in this pthread runtime". A library may contain a second one
+QA-041	derived	N	binding	full	contradicted	medium	narrowed	conditional	Follows from QA-028 to 031, which stand without our conditions. Against it: relbases.c describes its own stdio for each thread as an aim. Limited to what a standard gives to the program
+QA-042	text	I,C	indicative	full	contradicted	weak	assumption		**No standard.** The interface makes no sense without it, and C:bzip2 uses it. The autodoc still says that fopen() is not for libraries. **Weak by the rule of the protocol, therefore only an assumption**
+QA-043	text	I	indicative	full	yes	medium	grounded		As QA-042
+QA-044	text	C	indicative	part	yes	weak	assumption		Upstream's text and test speak of the bases of *one program*. For a library that another program loaded nothing is said. **Weak by the rule of the protocol, therefore only an assumption**
+QA-045	text	N,C	binding	full	yes	strong	grounded		errno belongs to the thread, "the same location whichever base it is called through"
+QA-046	text	I	indicative	part	yes	weak	assumption		The interfaces speak of what the client *passes*. stderr, umask and directory are passed by nobody: AQ-08. **Weak by the rule of the protocol, therefore only an assumption**
+QA-047	text	C	indicative	part	yes	weak	assumption		**A supposed purpose, no text.** Upstream's comment on norootrellibs describes the opposite as a fault. Restricted as QA-046. **Weak by the rule of the protocol, therefore only an assumption**
+QA-048	open						open		Unchanged
+QA-049	open						open		Unchanged
+QA-050	derived	V	ours	part	yes	weak	assumption		Six consumers show the need. No text; plain tasks are AQ-12, "on behalf of" is AQ-08
+QA-051	baseline	B,C	indicative	full	yes	medium	grounded	guarantee	Legitimate guarantee, not only use: upstream's test header states the purpose, as on systems with shared objects
+QA-052	open						open		Unchanged. New: AROS documents "valid until a next call to getenv on the same StdCIOBase", which is worded for a base, not for a caller
+QA-053	derived	V	ours	part	contradicted	weak	assumption		The need is plain. But the only text on malloc() frees memory "when the application exits", without an exception for libraries: AQ-07
+QA-054	derived	V	ours	part	contradicted	weak	open		**Not settled.** Only our condition, and C and the autodocs speak against it. What "for itself" means cannot be told from the call
+QA-055	derived	V	ours	part	yes	weak	assumption		Circular: condition 6 only. The reports (#1699, OpenAL) show harm, not a rule
+QA-056	derived	V	ours	part	contradicted	weak	assumption		Three consumers. In POSIX all threads end with the process that started them; a library that stays has no counterpart there
+QA-057	derived	V,N	ours	part	contradicted	weak	open		**Not settled.** The text says "normal process termination", which for a library would be the *client's* end. The C++ ABI does not tie atexit() functions to a module. What remains is the need
+QA-058	derived	N	indicative	part	yes	weak	assumption		**Separate from QA-057:** the C++ ABI that GCC follows calls destructors "when DSO d is unloaded". It speaks of shared objects, not of Exec libraries
+QA-059	text	N	indicative	full	yes	medium	grounded	conditional	C++ requires it of the language; a library is outside its text. Applies where the system's compiler supports C++ exceptions
+QA-060	derived	V,C	ours	part	yes	weak	assumption		For thread keys it is QA-038. In general only our condition 6
+QA-061	text	D	binding	full	yes	strong	grounded		Follows from the text on malloc(), whoever holds the base
+QA-062	open						open		Unchanged
+QA-063	open						open		Unchanged
+QA-064	derived	C	indicative	full	yes	medium	grounded		OpenLibrary() returns NULL on failure; five corrections of upstream treat remains as faults
+QA-065	derived	C	indicative	full	yes	medium	narrowed		Upstream corrected and tests this pair. No rule for cycles in general
+QA-066	derived	V	ours	part	contradicted	weak	open		**Not settled.** One consumer, no text, and malloc() promises release when *the application* exits. Depends on AQ-07 and AQ-09
+QA-067	open						open		Unchanged
+QA-068	derived	V,B	indicative	part	contradicted	weak	assumption	convention	Two parts. *Others are clean*: as QA-008. *The driver's memory survives*: against the text on malloc(). But AROS ships such a driver, so it must not simply break. **Weak by the rule of the protocol, therefore only an assumption**
+QA-069	text	D	binding	full	yes	strong	grounded		The way to detach is documented, with its use
+QA-070	open						open		Unchanged
+QA-071	open						open		Unchanged
+QA-072	derived	V	ours	part	yes	weak	assumption		posixc's introduction requires the startup code; for a handler without it nothing is said
+QA-073	open						open		Unchanged
+QA-074	derived	N,S	binding	part	yes	medium	narrowed		Each start is a program start. But code loaded once has its variables once, unless it is made for that
+QA-075	text	S	indicative	full	yes	medium	grounded		General use; no text of AROS was found for the C start state in each case
+QA-076	text	N,D	binding	part	yes	medium	narrowed		Order of output is not given by a text (AQ-03)
+QA-077	open						open		Unchanged
+QA-078	derived	N	binding	part	yes	medium	narrowed		GCC requires memset() and memcpy() everywhere; C++ allows library calls in constructors. For initializers of *libraries* nothing is said
+QA-079	derived	N	binding	part	yes	medium	grounded		POSIX: thread-safe unless excepted. For first use of a DOS device the fault lies in dos.library
+QA-080	derived	S	indicative	full	yes	medium	grounded		**The text named does not say it:** it says that a library *may* refuse. What carries it: OpenLibrary() returns a usable base or NULL
+QA-081	text	N,D	binding	full	contradicted	medium	grounded		POSIX, for threads. Together with vfork() only AROS's own text applies. The note "not in a threaded application" is out of date
+QA-082	text	N	binding	full	yes	strong	grounded		POSIX, not C11 (see QA-025)
+QA-083	derived	V	ours	part	yes	weak	assumption		Too broad: C functions may change IoErr(), no text forbids it. Only for RunCommand() is it documented
+QA-084	text	C	indicative	part	contradicted	weak	assumption		**The reason given was wrong:** we know no text that a console goes back. In POSIX changed terminal settings *stay*. Only upstream's correction speaks for it
+QA-085	derived	V	ours	part	yes	weak	assumption		The text on RemTask() allows it without a condition, and does not mention the C library: AQ-22
+QA-086	derived	N	binding	full	yes	strong	grounded		POSIX: a parent may end first
+QA-087	derived	C	indicative	full	yes	medium	grounded		Upstream treats it as a fault in two corrections. No text defines a new slot's value
+QA-088	baseline	B	indicative	part	yes	weak	assumption	rule	A rule of this project, not a promise of AROS. "At least as before" would also protect programs that live on a fault: AQ-14. **Weak by the rule of the protocol, therefore only an assumption**
+QA-089	baseline	B	binding	full	yes	strong	grounded	guarantee	Legitimate guarantee: published structures are what programs are compiled against
+QA-090	baseline	B	indicative	full	yes	medium	narrowed	rule	A rule, not a behaviour. Contradicted our own statement that a test of internals may fail for good reasons
+QA-091	baseline	B	indicative	part	yes	weak	withdrawn	rule	**No scenario:** it is the rule that all scenarios are run on every target. Kept as a variant
+QA-092	derived	V	ours	part	yes	weak	open		Parts of it depend on AQ-05, 07 and 09
+QA-093	derived	C,V	indicative	part	yes	weak	assumption		Shows a result, demands none: the option may stay useful
+QA-094	derived	V	ours	part	yes	weak	assumption		As QA-093
+QA-095	derived	V	ours	part	yes	weak	assumption		As QA-093
+QA-096	open						open		Unchanged
+QA-097	open						open		Unchanged
+QA-098	open						open		Unchanged
+QA-099	open						open		Unchanged
+QA-100	text	N	binding	full	yes	strong	grounded		POSIX

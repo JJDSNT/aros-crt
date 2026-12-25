@@ -48,7 +48,7 @@ All D-src for the last three columns.
 - Beside the subject: C says that a program without `srand()` gets the sequence of `srand(1)`; AROS starts from the time. Independent of ownership, noted only.
 - The documentation of 18 functions, among them `open()`, `setenv()` and `exit()`, still says that they "must not be used in a shared library". Libraries in AROS and outside do use them.
 
-> **Restricted later the same day** ([design of the suite](qualification-suite.md#4-what-the-design-showed-about-the-foundation)): the owner in row 1 is settled for a program's own calls, not for calls that a library makes. And in programs linked with `relbases.o` each thread has a base of its own, so rows 3, 7, 10, 16 and 18 can also end or split with a *thread*. No such program is known to us.
+> **Restricted later the same day** ([design of the suite](qualification-suite.md#4-what-the-design-showed-about-the-foundation)): the owner in row 1 is settled for a program's own calls, not for calls that a library makes. The text on `malloc()` names "the application" and makes no exception for libraries. And in programs linked with `relbases.o` each thread has a base of its own, so rows 3, 7, 10, 16 and 18 can also end or split with a *thread*. No such program is known to us.
 
 ## 2. How state is reached
 

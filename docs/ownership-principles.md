@@ -9,6 +9,8 @@ Date: 2026-12-25, at the project owner's request. By reading and analysis. It lo
 3. **"Which runs must a contract cover?" becomes a smaller question.** Only state whose responsible is a *run* needs its boundaries. The unusual cases mostly concern state that has another responsible, or that was handed on.
 4. **One asymmetry limits everything:** ending too early destroys, ending too late wastes, *except* where the state acts outside: locks, current directory, output.
 
+> **Later the same day:** the [review of the expectations](evidence/expectation-review/README.md) limits two statements. For *temporary settings* in principle 5 no text was found; in POSIX changed terminal settings stay. And principle 3 does not settle the exit functions of a library: the text on `atexit()` names the end of the process. C++ destructors are a separate case. The [review of the contract](contract-review.md) relates the open questions to these principles.
+
 ## 1. Five attributes
 
 | Context | Created by | Responsible | For whom | Runs in | Ends |

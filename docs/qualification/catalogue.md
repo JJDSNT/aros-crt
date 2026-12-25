@@ -1,8 +1,8 @@
 # Catalogue of qualification scenarios
 
-> Written by `render.py` from [catalogue.tsv](catalogue.tsv). Do not edit. Purpose, rules and findings: [architectural qualification](../qualification-suite.md). Questions: [AQ](questions.md).
+> Written by `render.py` from [catalogue.tsv](catalogue.tsv). Do not edit. Purpose, rules and findings: [architectural qualification](../qualification-suite.md). Questions: [AQ](questions.md). Review of every expectation: [record](../evidence/expectation-review/README.md).
 
-Numbers carry no meaning, tags are open, and a scenario may have several. Nothing here has been run as qualification.
+Numbers carry no meaning, tags are open, and a scenario may have several. Nothing here has been run as qualification: "present system" says what experiments, reports or the source tell, not a verdict of this suite.
 
 ## Counts
 
@@ -16,10 +16,29 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Expectation | Meaning | Scenarios |
 | --- | --- | --- |
-| `text` | given by a text | 40 |
-| `derived` | derived from our conditions; needs the owner's approval | 33 |
-| `baseline` | present behaviour is the measure | 6 |
-| `open` | not determined | 21 |
+| `grounded` | strong or medium foundation outside our own conditions | 53 |
+| `assumption` | weak foundation, or only ours; may guide, may not decide | 21 |
+| `open` | not determined | 25 |
+| `withdrawn` | no longer a scenario | 1 |
+
+| Class for acceptance | Meaning | Scenarios |
+| --- | --- | --- |
+| `mandatory` | guarantee; a violation excludes a solution | 51 |
+| `conditional` | mandatory where the stated condition holds | 2 |
+| `preserve` | present behaviour with known users; may be lost only by a decision | 5 |
+| `proposed` | would be mandatory; waits for a decision | 13 |
+| `quality` | measured, no limit yet | 1 |
+| `unresolved` | reported, not judged | 22 |
+| `trial` | consumer without its workaround; evidence, no verdict | 5 |
+| `withdrawn` | not used | 1 |
+
+| Present system | Meaning | Scenarios |
+| --- | --- | --- |
+| `failed` | seen failing in an experiment or an observed port | 22 |
+| `reported` | failure reported upstream | 3 |
+| `predicted` | failure predicted from the source, not run | 14 |
+| `held` | seen holding in a run of ours | 2 |
+| `unknown` | nothing run by us | 59 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
@@ -103,7 +122,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | Program A, output to file 1, uses a library that stays loaded. A ends. Program B runs in the same process, output to file 2 |
 | Expected | All of B's output is in file 2, none of it lost; file 1 has only A's; B ends |
-| Basis | `text`: C: standard streams at startup; Shell redirection |
+| Basis | `grounded`, strong, N,S: C: standard streams at startup; Shell redirection |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:hold-*; r0:shell; openal:client base |
 
@@ -118,8 +139,10 @@ Role against coverage:
 | Need | Permissions do not depend on who ran before |
 | Conditions | 1, 3, 6 |
 | Situation | Program A sets umask 077, changes its ids, uses a library that stays loaded, and ends. Program B runs in the same process |
-| Expected | B's new file has default permissions; B reads its own ids |
-| Basis | `derived`: POSIX: inherited from the parent process, and A is not B's parent |
+| Expected | B does not have A's umask or ids. (Today a program starts with 022.) |
+| Basis | `grounded`, medium, N,C: POSIX: inherited from the parent process, and A is not B's parent |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:heir umask; r1:sequence |
 
@@ -134,8 +157,10 @@ Role against coverage:
 | Need | A defined beginning |
 | Conditions | 3, 6 |
 | Situation | A sets locale, signal handlers, exit functions, errno and a strtok() position, uses a library that stays loaded, and ends. B runs in the same process |
-| Expected | B: locale "C", default handlers, none of A's exit functions run, errno 0, strtok(NULL) finds nothing |
-| Basis | `text`: C: program startup |
+| Expected | B: locale "C", default or ignored signals, errno 0, none of A's exit functions run |
+| Basis | `grounded`, strong, N: C: program startup |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `part`: stdc:locale_native (fresh program only) |
 
@@ -151,7 +176,9 @@ Role against coverage:
 | Conditions | 3 |
 | Situation | A calls chdir(), uses a library that stays, ends |
 | Expected | The Shell's directory is as before A |
-| Basis | `text`: autodoc of chdir() |
+| Basis | `grounded`, strong, D: autodoc of chdir() |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `part`: posixc:chdir (without a retained base) |
 
@@ -167,7 +194,9 @@ Role against coverage:
 | Conditions | 3 |
 | Situation | A locks a file with flock(), uses a library that stays, ends |
 | Expected | Another program gets the lock at once |
-| Basis | `text`: autodoc of flock() |
+| Basis | `grounded`, strong, D: autodoc of flock() |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `part`: posixc:flock_description (without a retained base) |
 
@@ -183,7 +212,9 @@ Role against coverage:
 | Conditions | 3 |
 | Situation | A writes with stdio, does not close the file, uses a library that stays, ends |
 | Expected | The file is complete, and can be deleted or renamed |
-| Basis | `text`: C: exit() |
+| Basis | `grounded`, strong, N,D: C: exit() |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 
@@ -199,7 +230,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | Many programs in one process, each leaves memory unfreed; the first uses a library that stays |
 | Expected | After a warm-up, memory in use does not grow with the number of programs |
-| Basis | `text`: autodoc of malloc() |
+| Basis | `grounded`, strong, D: autodoc of malloc() |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | AQ-13 |
 | Coverage | `probe`: r0:growth-*; r1:pool |
 
@@ -215,7 +248,9 @@ Role against coverage:
 | Conditions | 3 |
 | Situation | A sets umask and locale, allocates, leaves by dos.library Exit(). B runs in the same process |
 | Expected | B has a clean start state. A's own losses are allowed |
-| Basis | `text`: C for B; autodoc of Exit() for A |
+| Basis | `grounded`, strong, N,D: C for B; autodoc of Exit() for A |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | AQ-15 |
 | Coverage | `probe`: r1:exitonly; r1:exit |
 
@@ -231,7 +266,9 @@ Role against coverage:
 | Conditions | 3, 4 |
 | Situation | A opens posixc.library by hand, does not close it, ends. B runs in the same process |
 | Expected | B has a clean start state |
-| Basis | `derived`: condition 3 |
+| Basis | `grounded`, strong, N: C: program startup |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | AQ-06 |
 | Coverage | `probe`: r1:unclosed |
 
@@ -247,7 +284,9 @@ Role against coverage:
 | Conditions | 2, 3 |
 | Situation | A runs B through RunCommand() or a Shell in its own process; B uses a library that stays |
 | Expected | A's umask, locale, streams, errno address, handlers and exit functions are as before |
-| Basis | `derived`: purpose of the mechanism of 2012 |
+| Basis | `grounded`, medium, N,C: C, POSIX: system(); purpose of the mechanism of 2012 |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:parent-binding; r1:nested |
 
@@ -263,7 +302,9 @@ Role against coverage:
 | Conditions | 3, 5 |
 | Situation | A uses a library, ends. B runs and causes the library to be unloaded, then goes on |
 | Expected | B's state is unchanged and B ends normally |
-| Basis | `derived`: condition 5 |
+| Basis | `grounded`, medium, N,C: C: program state; corrections of upstream |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:late-close*; r1:latenested; r1:orphan |
 
@@ -278,8 +319,10 @@ Role against coverage:
 | Need | Nobody's cleanup is another's fault |
 | Conditions | 4, 5 |
 | Situation | A writes to its redirected output and ends. Another program opens a file and leaves data in the buffer. A's library is unloaded |
-| Expected | The buffer is written only when its owner does so |
-| Basis | `derived`: conditions 4, 5 |
+| Expected | After A's output is closed, nothing is done through its handle; the other program's file and buffer are untouched |
+| Basis | `grounded`, medium, C: corrections of upstream; use after Close() |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:heir flush |
 
@@ -295,7 +338,9 @@ Role against coverage:
 | Conditions | 5 |
 | Situation | A changes directory, uses a library, ends. Another process, in another directory, causes the unloading |
 | Expected | That process keeps its directory, handles and IoErr() |
-| Basis | `derived`: condition 5 |
+| Basis | `assumption`, weak, V: condition 5 |
+| Class | `proposed` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 
@@ -312,6 +357,8 @@ Role against coverage:
 | Situation | A starts a process, ends without waiting; B runs. The process goes on calling C functions |
 | Expected | B's state is unchanged. What the process itself may still do is open |
 | Basis | `open`: condition 4 for B; no text for the process |
+| Class | `unresolved` |
+| Present system | `predicted` |
 | Open | AQ-10, AQ-12 |
 | Coverage | `probe`: slots:closed |
 
@@ -327,7 +374,9 @@ Role against coverage:
 | Conditions | 6 |
 | Situation | CD, Set and redirection in the Shell, then a C program |
 | Expected | The program sees all three |
-| Basis | `text`: AmigaDOS; C |
+| Basis | `grounded`, medium, D,S: AmigaDOS; C |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: dos:run_redirection; dos:runcommandredir; stdc:environ |
 
@@ -343,7 +392,9 @@ Role against coverage:
 | Conditions | 1 |
 | Situation | A program calls CurrentDir() or SetVar() of dos.library |
 | Expected | The change remains in the Shell |
-| Basis | `text`: autodoc of chdir(), which names CurrentDir() for this |
+| Basis | `grounded`, strong, D: autodoc of chdir(), which names CurrentDir() for this |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: dos:setenv; dos:dosvartest |
 
@@ -359,7 +410,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | A program built with nix=yes calls setenv() and ends, also with a library that stayed |
 | Expected | The Shell's variables are as before |
-| Basis | `text`: comment and code of __posixc_nixmain() |
+| Basis | `grounded`, medium, C: comment and code of __posixc_nixmain(); POSIX: system() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -376,6 +429,8 @@ Role against coverage:
 | Situation | A program built without nix=yes calls setenv() and ends |
 | Expected | Open. Today the Shell is changed |
 | Basis | `open`: POSIX against present use |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-01 |
 | Coverage | `none`: stdc:environ |
 
@@ -391,7 +446,9 @@ Role against coverage:
 | Conditions | 6 |
 | Situation | A process sets ids, umask, directory, variables, closed and open descriptors, then exec() |
 | Expected | The new program finds them as set |
-| Basis | `text`: POSIX: exec |
+| Basis | `grounded`, strong, N: POSIX: exec |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: posixc:exec_credentials; posixc:exec_closed_stdin; posixc:exec_empty; posixc:execl2 |
 
@@ -407,7 +464,9 @@ Role against coverage:
 | Conditions | 6 |
 | Situation | Before exec(): caught signals, exit functions, unwritten stdio data, memory |
 | Expected | Handlers are default; the old exit functions do not run |
-| Basis | `text`: POSIX: exec |
+| Basis | `grounded`, strong, N: POSIX: exec |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -423,7 +482,9 @@ Role against coverage:
 | Conditions | 1, 6 |
 | Situation | The child closes and duplicates descriptors, then exec() or _exit(); the parent goes on |
 | Expected | The parent's descriptors are unchanged; the pipe between them works and ends |
-| Basis | `text`: autodoc of vfork(); POSIX |
+| Basis | `grounded`, strong, D: autodoc of vfork() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: posixc:vfork_execl; posixc:vfork_context; posixc:pipe |
 
@@ -439,7 +500,9 @@ Role against coverage:
 | Conditions | 1, 4 |
 | Situation | vfork(), then _exit(7) in the child |
 | Expected | The parent reads 7 and goes on |
-| Basis | `text`: POSIX |
+| Basis | `grounded`, strong, D,N: autodoc of vfork(); POSIX.1-2001 |
+| Class | `mandatory` |
+| Present system | `held` |
 | Open | - |
 | Coverage | `test`: posixc:vfork; r0:heir vfork |
 
@@ -455,7 +518,9 @@ Role against coverage:
 | Conditions | 1 |
 | Situation | The parent closes its ends of a pipe after the child has called exec() |
 | Expected | close() succeeds, and the child sees the end of data |
-| Basis | `text`: POSIX: close() |
+| Basis | `grounded`, strong, D,N: autodoc of vfork(); POSIX: close() |
+| Class | `mandatory` |
+| Present system | `reported` |
 | Open | - |
 | Coverage | `none` |
 
@@ -472,6 +537,8 @@ Role against coverage:
 | Situation | The child calls umask() and then _exit() |
 | Expected | Undefined by POSIX. No harm to others is required |
 | Basis | `open`: POSIX leaves it undefined |
+| Class | `unresolved` |
+| Present system | `failed` |
 | Open | AQ-21 |
 | Coverage | `probe`: r0:heir vfork |
 
@@ -487,7 +554,9 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | Several pthreads, plain processes and plain tasks fail in different C, stdio and posixc functions at once |
 | Expected | Each reads the error of its own call |
-| Basis | `text`: C11, POSIX |
+| Basis | `grounded`, strong, N,C: POSIX; comment in __stdc_threaderrno.c |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `test`: stdc:errno_task; posixc:open_errno; posixc:remove_errno |
 
@@ -503,7 +572,9 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | A file opened by one thread is used by another; the first ends |
 | Expected | It works, and goes on working |
-| Basis | `text`: POSIX |
+| Basis | `grounded`, strong, N: POSIX: pthread_exit() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: posixc:fd_concurrent |
 
@@ -519,7 +590,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | A worker allocates and ends; the program uses, resizes and frees the block; and the reverse |
 | Expected | Contents are intact, nothing is lost |
-| Basis | `text`: C |
+| Basis | `grounded`, strong, N,C: POSIX: pthread_exit(); comment in malloc.c |
+| Class | `mandatory` |
+| Present system | `held` |
 | Open | - |
 | Coverage | `test`: posixc:mempool |
 
@@ -535,7 +608,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | A worker calls fopen(), hands the FILE over and ends. The program writes and closes it. Linked in the ordinary way (one C library base for the program) and with relbases.o (one for each thread) |
 | Expected | Data is complete, no memory is damaged. fflush(NULL) and exit() include the stream |
-| Basis | `text`: C: a stream belongs to the program |
+| Basis | `grounded`, medium, N: POSIX: pthread_exit() |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 
@@ -551,7 +626,9 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | The program calls umask(077); a worker creates a file. Both forms of linking, as in QA-028 |
 | Expected | The file has no rights for others |
-| Basis | `text`: POSIX: umask belongs to the process |
+| Basis | `grounded`, medium, N: POSIX: umask belongs to the process |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 
@@ -567,7 +644,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | A worker calls atexit() and ends; the program ends. Both forms of linking, as in QA-028 |
 | Expected | The function runs once, at the program's end |
-| Basis | `text`: C |
+| Basis | `grounded`, strong, N: POSIX: pthread_exit() |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 
@@ -581,9 +660,11 @@ Role against coverage:
 | Origin | found while writing this catalogue (source read) |
 | Need | State of the program is common to its threads |
 | Conditions | 1, 2 |
-| Situation | The program calls setlocale(), srand() and signal(); a worker uses them. Both forms of linking, as in QA-028 |
+| Situation | The program calls setlocale(), srand() and sigaction() *before* it starts a worker; the worker then uses them. Both forms of linking, as in QA-028 |
 | Expected | The worker sees the program's settings |
-| Basis | `text`: C, POSIX |
+| Basis | `grounded`, medium, N: POSIX; C99 |
+| Class | `mandatory` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none`: posixc:cunit-crt-uselocale |
 
@@ -600,6 +681,8 @@ Role against coverage:
 | Situation | One worker calls chdir(), another opens a relative name |
 | Expected | POSIX: the change is common. AROS: separate for each process |
 | Basis | `open`: two texts disagree |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-02 |
 | Coverage | `none`: posixc:chdir |
 
@@ -616,6 +699,8 @@ Role against coverage:
 | Situation | One worker sets a variable, another reads it |
 | Expected | POSIX: the change is common. AROS: separate for each process |
 | Basis | `open`: two texts disagree |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-02 |
 | Coverage | `none` |
 
@@ -630,8 +715,10 @@ Role against coverage:
 | Need | Most Amiga applications |
 | Conditions | 1, 2 |
 | Situation | Such a process uses the program's code, C memory, streams and errno; the program waits for its end |
-| Expected | It works as today, and its thread state is released at its end |
-| Basis | `baseline`: very common use; clib2 documents it |
+| Expected | errno of its own; memory, descriptors and streams of the program can be used; what the C library keeps for the task is released at its end |
+| Basis | `assumption`, weak, B,C: comments in __stdc_threaderrno.c and __fdesc.c |
+| Class | `preserve` |
+| Present system | `unknown` |
 | Open | AQ-12 |
 | Coverage | `part`: stdc:errno_task |
 
@@ -648,6 +735,8 @@ Role against coverage:
 | Situation | A worker calls exit(3) |
 | Expected | pthread: the program ends with 3 and its exit functions run (POSIX). Plain process: open |
 | Basis | `open`: POSIX for threads; no text for processes |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-12 |
 | Coverage | `none`: posixc:stdio_closed (not this case) |
 
@@ -662,8 +751,10 @@ Role against coverage:
 | Need | Programs return to the Shell |
 | Conditions | 3, 5 |
 | Situation | Threads wait on a condition, a mutex, a pipe; main() returns |
-| Expected | The program ends in bounded time; no lock stays taken |
-| Basis | `text`: POSIX: return from main() |
+| Expected | The program ends in bounded time; nothing outside the program stays locked |
+| Basis | `grounded`, strong, N: POSIX: return from main() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: misc:pthreadcondexit |
 
@@ -679,7 +770,9 @@ Role against coverage:
 | Conditions | 1, 4 |
 | Situation | Many tasks of each kind (pthread, plain process, plain task; returning or removed) use C functions and end |
 | Expected | Memory in use does not grow with their number; nothing is freed twice |
-| Basis | `derived`: condition 1 |
+| Basis | `grounded`, medium, C: corrections of upstream |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | AQ-13 |
 | Coverage | `probe`: keys:leak; keys:end; keys:remove; keys:process; stdc:errno_task; posixc:mempool |
 
@@ -694,8 +787,10 @@ Role against coverage:
 | Need | Libraries test for NULL |
 | Conditions | 4, 6 |
 | Situation | Keys are deleted and created again; the library that made them is unloaded and loaded again |
-| Expected | NULL in every task |
-| Basis | `text`: POSIX: pthread_key_create() |
+| Expected | NULL in every thread. Tasks that pthread did not create: open |
+| Basis | `grounded`, medium, N,D: POSIX: pthread_key_create() |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: keys:basic; keys:threads; keys:foreign; keys:reload |
 
@@ -712,6 +807,8 @@ Role against coverage:
 | Situation | Such a task sets a value and ends |
 | Expected | open. Its memory must come back in any case |
 | Basis | `open`: POSIX does not say whether it is a thread |
+| Class | `unresolved` |
+| Present system | `failed` |
 | Open | AQ-12 |
 | Coverage | `probe`: keys:foreign |
 
@@ -726,8 +823,10 @@ Role against coverage:
 | Need | Locks that record their owner |
 | Conditions | 1 |
 | Situation | Tasks of every kind compare their identities |
-| Expected | All differ and stay the same |
-| Basis | `text`: POSIX |
+| Expected | All identities differ and stay the same *within one pthread library* |
+| Basis | `grounded`, strong, D: autodoc of pthread_self() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `test`: misc:pthreadselftest |
 
@@ -742,8 +841,10 @@ Role against coverage:
 | Need | Same source, same meaning |
 | Conditions | 1, 2 |
 | Situation | The threaded scenarios above, linked in the ordinary way and with relbases.o |
-| Expected | The same results |
-| Basis | `derived`: condition 1: the owner follows from the nature of the state |
+| Expected | For state that a standard gives to the program: the same results |
+| Basis | `grounded`, medium, N: POSIX, as QA-028 to QA-031 |
+| Class | `conditional` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 
@@ -759,7 +860,9 @@ Role against coverage:
 | Conditions | 2 |
 | Situation | A program passes its FILE to a library that works on it, then goes on using it |
 | Expected | One stream, in order, for both |
-| Basis | `text`: interfaces of the ported libraries |
+| Basis | `assumption`, weak, I,C: interfaces of the ported libraries |
+| Class | `preserve` |
+| Present system | `unknown` |
 | Open | AQ-17 |
 | Coverage | `none` |
 
@@ -775,7 +878,9 @@ Role against coverage:
 | Conditions | 2 |
 | Situation | A program passes a descriptor to a library that works on it, then goes on using it; also from a pthread of the program |
 | Expected | One file position, in order, for both |
-| Basis | `text`: interfaces of the ported libraries |
+| Basis | `grounded`, medium, I: interfaces of the ported libraries |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -790,8 +895,10 @@ Role against coverage:
 | Need | asprintf() style interfaces |
 | Conditions | 1, 2 |
 | Situation | The library allocates, the client frees; and the reverse, also from a worker |
-| Expected | No damage, nothing lost |
-| Basis | `text`: C; purpose of #1809 |
+| Expected | No damage, nothing lost This holds for a library that this program opens |
+| Basis | `assumption`, weak, C: comment in malloc.c |
+| Class | `preserve` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: posixc:mempool (bases of one program) |
 
@@ -807,7 +914,9 @@ Role against coverage:
 | Conditions | 2 |
 | Situation | A library function fails in a C function |
 | Expected | errno in the caller has the value |
-| Basis | `text`: C, POSIX |
+| Basis | `grounded`, strong, N,C: POSIX; comment in __stdc_threaderrno.c |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -822,8 +931,10 @@ Role against coverage:
 | Need | Each client is served for itself |
 | Conditions | 2 |
 | Situation | Two programs with different redirection, umask and directory make overlapping calls that act for the caller |
-| Expected | Every effect reaches the right client |
-| Basis | `text`: interfaces of the ported libraries |
+| Expected | What each client passes, and its errno, reach the right client |
+| Basis | `assumption`, weak, I: interfaces of the ported libraries, for what is passed |
+| Class | `proposed` |
+| Present system | `reported` |
 | Open | AQ-08 |
 | Coverage | `none` |
 
@@ -838,8 +949,10 @@ Role against coverage:
 | Need | A library is not its first client's |
 | Conditions | 1, 2, 4 |
 | Situation | A loads the library and ends; B calls the same functions, from the same and from another process |
-| Expected | The library behaves as for A |
-| Basis | `text`: purpose of a shared library |
+| Expected | Functions that work on what the client passes behave as for A; no state of A is used |
+| Basis | `assumption`, weak, C: comment on norootrellibs in genmodule |
+| Class | `proposed` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:hold-*; openal:client base; inference-0029 |
 
@@ -856,6 +969,8 @@ Role against coverage:
 | Situation | The library reports an error, during a call and from a thread of its own |
 | Expected | During a call for a client: that client's stderr. Otherwise open. Never a closed handle |
 | Basis | `open`: condition 4 for the last sentence |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-08 |
 | Coverage | `none` |
 
@@ -872,6 +987,8 @@ Role against coverage:
 | Situation | A client with Unix-style paths passes "/RAM/x"; one without passes "RAM:x" |
 | Expected | Today both work through the shared base |
 | Basis | `open`: AROS only; whether it was intended is not known |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-18 |
 | Coverage | `none` |
 
@@ -887,7 +1004,9 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | The library starts a task that reads the client's file and allocates memory for it |
 | Expected | It works without passing private bases, and errors are not mixed |
-| Basis | `derived`: condition 2 |
+| Basis | `assumption`, weak, V: condition 2 |
+| Class | `proposed` |
+| Present system | `predicted` |
 | Open | AQ-12 |
 | Coverage | `none` |
 
@@ -903,7 +1022,9 @@ Role against coverage:
 | Conditions | 2 |
 | Situation | A program uses a library directly and through another one |
 | Expected | Both work on the same contents; everything is released at the end |
-| Basis | `baseline`: present use |
+| Basis | `grounded`, medium, B,C: header of the test pertaskvalue.h |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: library:cunit-genmodule-relbase; library:usereltest |
 
@@ -920,6 +1041,8 @@ Role against coverage:
 | Situation | A caller keeps the pointer while another task or library calls the same function |
 | Expected | Valid as long as C and POSIX say. How far another *client* may invalidate it is open |
 | Basis | `open`: C: until the next call or change |
+| Class | `unresolved` |
+| Present system | `failed` |
 | Open | AQ-08 |
 | Coverage | `probe`: openal:ctxprobe env |
 
@@ -935,7 +1058,9 @@ Role against coverage:
 | Conditions | 1 |
 | Situation | The library allocates for itself while called by A; A ends; B uses the data |
 | Expected | Intact |
-| Basis | `derived`: condition 1 |
+| Basis | `assumption`, weak, V: condition 1; the autodoc of malloc() speaks against it |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | AQ-07 |
 | Coverage | `none` |
 
@@ -950,9 +1075,11 @@ Role against coverage:
 | Need | Logs, open data files |
 | Conditions | 1, 4 |
 | Situation | The library opens a file for itself while called by A; A ends; it goes on writing |
-| Expected | It works; the file does not close with A |
-| Basis | `derived`: condition 1 |
-| Open | AQ-07 |
+| Expected | The need is real; the expected result depends on AQ-07 and AQ-08 |
+| Basis | `open`, weak, V: only condition 1 |
+| Class | `unresolved` |
+| Present system | `predicted` |
+| Open | AQ-07, AQ-08 |
 | Coverage | `none` |
 
 ### QA-055
@@ -967,7 +1094,9 @@ Role against coverage:
 | Conditions | 1, 6 |
 | Situation | Loaded once by a program with umask 077 in another directory, once by a plain one; it creates a file |
 | Expected | The same result in both cases |
-| Basis | `derived`: condition 6. Which values it starts from is open |
+| Basis | `assumption`, weak, V: condition 6. Which values it starts from is open |
+| Class | `proposed` |
+| Present system | `failed` |
 | Open | AQ-08 |
 | Coverage | `probe`: openal findings F2 (observed in the port) |
 
@@ -983,7 +1112,9 @@ Role against coverage:
 | Conditions | 1, 4 |
 | Situation | The library starts threads while called by A; A ends; B uses them |
 | Expected | They work, and end before the library is unloaded |
-| Basis | `derived`: conditions 1, 4 |
+| Basis | `assumption`, weak, V: conditions 1, 4 |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none`: keys:mix |
 
@@ -998,8 +1129,10 @@ Role against coverage:
 | Need | A library must be able to clean up |
 | Conditions | 1, 5 |
 | Situation | The library calls atexit(); several clients come and go; it is unloaded |
-| Expected | Not at a client's end. Once, before the code is gone |
-| Basis | `derived`: principle 3 (disuse) |
+| Expected | Open. A function must not be called after its code is gone |
+| Basis | `open`, weak, V,N: the autodoc of atexit() names the end of the process |
+| Class | `unresolved` |
+| Present system | `failed` |
 | Open | AQ-04 |
 | Coverage | `probe`: openal:client state |
 
@@ -1015,7 +1148,9 @@ Role against coverage:
 | Conditions | 1, 5 |
 | Situation | A library has static objects with constructors and destructors; several clients come and go; it is unloaded |
 | Expected | Built once before use, destroyed once at unloading |
-| Basis | `derived`: principle 3 (disuse); C++ itself knows only programs |
+| Basis | `assumption`, weak, N: C++ ABI: destructors when a shared object is unloaded |
+| Class | `proposed` |
+| Present system | `failed` |
 | Open | AQ-04 |
 | Coverage | `probe`: openal:client state; openal:client finalize |
 
@@ -1031,7 +1166,9 @@ Role against coverage:
 | Conditions | 4 |
 | Situation | A function throws and catches inside the library, for several clients in turn, and after a reload |
 | Expected | Caught every time |
-| Basis | `text`: C++ |
+| Basis | `grounded`, medium, N: C++ |
+| Class | `conditional` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: openal:client throw; cplusplus:exception (program) |
 
@@ -1047,7 +1184,9 @@ Role against coverage:
 | Conditions | 4, 6 |
 | Situation | Load, use, unload, load again, with a client task that lives on |
 | Expected | Nothing of the first load is seen |
-| Basis | `derived`: condition 6 |
+| Basis | `assumption`, weak, V,C: condition 6 |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `probe`: posixc:random_state_release; keys:unload; keys:reload |
 
@@ -1063,7 +1202,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | A uses much memory and a library that calls only string functions, and ends |
 | Expected | A's memory is available again while the library stays |
-| Basis | `text`: autodoc of malloc() |
+| Basis | `grounded`, strong, D: autodoc of malloc() |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: r0:growth-freetype2 |
 
@@ -1080,6 +1221,8 @@ Role against coverage:
 | Situation | A task that is no DOS process calls time, memory, formatting, a log |
 | Expected | Which functions are guaranteed is open |
 | Basis | `open`: no text |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-19 |
 | Coverage | `none`: stdc:errno_task (task of a program) |
 
@@ -1096,6 +1239,8 @@ Role against coverage:
 | Situation | A default error handler calls exit() for one client while another uses the library |
 | Expected | The other client is not harmed. What happens to the caller is open |
 | Basis | `open`: excluded by the autodoc; the need remains |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-05 |
 | Coverage | `none` |
 
@@ -1111,7 +1256,9 @@ Role against coverage:
 | Conditions | 4 |
 | Situation | A dependency is missing or memory runs out at each step of opening |
 | Expected | The open fails, everything is released, a second attempt works, other clients notice nothing |
-| Basis | `derived`: condition 4 |
+| Basis | `grounded`, medium, C: corrections of upstream; OpenLibrary() returns NULL |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -1126,8 +1273,10 @@ Role against coverage:
 | Need | Unloading works |
 | Conditions | 1 |
 | Situation | A program uses posixc and usergroup and ends |
-| Expected | Both can be unloaded |
-| Basis | `derived`: principle 3 and its limit |
+| Expected | posixc.library and usergroup.library can both be unloaded |
+| Basis | `grounded`, medium, C: correction and test of upstream |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `internal`: posixc:usergroup_release (counts opens) |
 
@@ -1142,9 +1291,11 @@ Role against coverage:
 | Need | Drivers in several modules |
 | Conditions | 1 |
 | Situation | Module 1 is loaded by A, module 2 by B; both programs end; a block of one is freed by the other |
-| Expected | No damage, nothing lost |
-| Basis | `derived`: condition 1 with a group as owner |
-| Open | AQ-09 |
+| Expected | The need is real; the expected result is open |
+| Basis | `open`, weak, V: only condition 1 |
+| Class | `unresolved` |
+| Present system | `predicted` |
+| Open | AQ-07, AQ-09 |
 | Coverage | `none` |
 
 ### QA-067
@@ -1160,6 +1311,8 @@ Role against coverage:
 | Situation | All modules of the group are unloaded, in any order |
 | Expected | Common state is released with the last one. How the group is known is open |
 | Basis | `open`: principle 3 |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-09 |
 | Coverage | `none` |
 
@@ -1174,8 +1327,10 @@ Role against coverage:
 | Need | Display drivers |
 | Conditions | 1, 3 |
 | Situation | A program installs a driver that uses C memory and streams, keeps its code loaded, and ends. Other programs run and use the driver |
-| Expected | The driver works; the later programs have a clean state |
-| Basis | `derived`: principles 2, 4 |
+| Expected | Later programs have a clean start state. A driver that is part of AROS goes on working. Whether any program may rely on this: open |
+| Basis | `assumption`, weak, V,B: C for the later programs; for the driver, present use |
+| Class | `preserve` |
+| Present system | `unknown` |
 | Open | AQ-06 |
 | Coverage | `none` |
 
@@ -1191,7 +1346,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | A program built with detach returns to the Shell at once and goes on; the Shell runs others, then ends |
 | Expected | The program works to its end; the others are not disturbed; its state ends with it |
-| Basis | `text`: documented startup option |
+| Basis | `grounded`, strong, D: documented startup option |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -1208,6 +1365,8 @@ Role against coverage:
 | Situation | main() starts a process with the program's own code, takes the code from the Shell and returns |
 | Expected | Today it works if the C functions are linked statically |
 | Basis | `open`: nothing can be observed |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-10 |
 | Coverage | `none` |
 
@@ -1224,6 +1383,8 @@ Role against coverage:
 | Situation | A library function runs such code for a client; it calls exit(); it is run again |
 | Expected | The client goes on. Fresh state for each run. How a host asks for this is open |
 | Basis | `open`: excluded by the autodoc; the need remains |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-11 |
 | Coverage | `none` |
 
@@ -1239,7 +1400,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | DOS starts a process whose code uses the C library; it ends or stays |
 | Expected | It has a state of its own, complete start and end |
-| Basis | `derived`: a run without a command |
+| Basis | `assumption`, weak, V: a run without a command |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -1256,6 +1419,8 @@ Role against coverage:
 | Situation | A server starts one process of its own code for each session |
 | Expected | Shared state, as for any worker. Whether a session can ask for its own is open |
 | Basis | `open`: no text |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-11 |
 | Coverage | `none` |
 
@@ -1270,8 +1435,10 @@ Role against coverage:
 | Need | Resident commands, pipelines |
 | Conditions | 1 |
 | Situation | One loaded code, started in several processes and nested in one |
-| Expected | All are independent |
-| Basis | `derived`: condition 1 |
+| Expected | Separately loaded, or code made for shared use: all are independent |
+| Basis | `grounded`, medium, N,S: condition 1 |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: r1:nested |
 
@@ -1287,7 +1454,9 @@ Role against coverage:
 | Conditions | 1, 6 |
 | Situation | The same program, started in each way |
 | Expected | Start state as documented for each; clean end |
-| Basis | `text`: AmigaDOS |
+| Basis | `grounded`, medium, S: AmigaDOS |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: dos:runcommandredir; dos:run_handle_host |
 
@@ -1302,8 +1471,10 @@ Role against coverage:
 | Need | Programs that call programs |
 | Conditions | 2, 5 |
 | Situation | The program calls a command that does not read its input, then goes on |
-| Expected | Output is in order, arguments are not run as commands, the program's state is unchanged |
-| Basis | `text`: C: system(); autodoc of SystemTagList() |
+| Expected | Arguments are not run as commands; environment, directory and state of the program are unchanged after system() |
+| Basis | `grounded`, medium, N,D: C, POSIX: system() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | AQ-03 |
 | Coverage | `part`: stdc:system; dos:systemtags |
 
@@ -1320,6 +1491,8 @@ Role against coverage:
 | Situation | A program and a command it runs write to the same handle, buffered |
 | Expected | Order of writing is kept. Who may write another's buffer, and when, is open |
 | Basis | `open`: condition 5 |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-03 |
 | Coverage | `none`: dos:runcommandredir |
 
@@ -1334,8 +1507,10 @@ Role against coverage:
 | Need | Constructors, compiler-made calls |
 | Conditions | 4 |
 | Situation | Constructors, library initializers and startup call memset(), malloc(), errno |
-| Expected | They work from the first moment at which a program can call them |
-| Basis | `derived`: condition 4 |
+| Expected | From startup code, constructors and code made by the compiler: they work |
+| Basis | `grounded`, medium, N: GCC: functions required everywhere; C++ |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none`: linksets:linksets |
 
@@ -1351,7 +1526,9 @@ Role against coverage:
 | Conditions | 4, 5 |
 | Situation | Many tasks open the same library, start threads, use a device for the first time together |
 | Expected | All succeed or fail cleanly; none sees a half-made state |
-| Basis | `derived`: condition 4 |
+| Basis | `grounded`, medium, N: POSIX: thread safety |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `part`: keys:first; dos-handler-start; smp:smppthreads |
 
@@ -1367,7 +1544,9 @@ Role against coverage:
 | Conditions | 4, 5 |
 | Situation | One task forces unloading again and again while others open, use and close |
 | Expected | Every open gives a working library or fails cleanly |
-| Basis | `derived`: Exec: a library in use is not removed |
+| Basis | `grounded`, medium, S: OpenLibrary() returns a usable base or NULL |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -1383,7 +1562,9 @@ Role against coverage:
 | Conditions | 5 |
 | Situation | Threads open, duplicate and close files, pipes and sockets at once, also with vfork() |
 | Expected | No number is given twice; no data goes to a foreign file |
-| Basis | `text`: POSIX |
+| Basis | `grounded`, medium, N,D: POSIX |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `test`: posixc:fd_concurrent; posixc:fd_reservation; repro:fdtrace |
 
@@ -1399,7 +1580,9 @@ Role against coverage:
 | Conditions | 5 |
 | Situation | Threads and libraries allocate and free at once |
 | Expected | No damage |
-| Basis | `text`: C11 |
+| Basis | `grounded`, strong, N: POSIX: thread safety |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: posixc:mempool; smp:smppthreads |
 
@@ -1414,8 +1597,10 @@ Role against coverage:
 | Need | Mixing C and AmigaDOS |
 | Conditions | 5 |
 | Situation | A program waits for its own messages and signals while it uses C functions, threads and library loading |
-| Expected | Nothing is lost, and IoErr() is that of the last DOS call as documented |
-| Basis | `derived`: condition 5 |
+| Expected | A program loses no message or signal of its own. IoErr() after RunCommand() is that of the command |
+| Basis | `assumption`, weak, V: condition 5; correction of upstream for RunCommand() |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `part`: dos:runcommandioerr; dos:exit |
 
@@ -1431,7 +1616,9 @@ Role against coverage:
 | Conditions | 1, 5 |
 | Situation | A program changes terminal mode and priority and ends, in every way |
 | Expected | Only what it changed is taken back, nothing of others |
-| Basis | `text`: AmigaDOS: the handle is lent |
+| Basis | `assumption`, weak, C: corrections of upstream |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | AQ-15 |
 | Coverage | `part`: posixc:termios_tty |
 
@@ -1447,7 +1634,9 @@ Role against coverage:
 | Conditions | 3, 4 |
 | Situation | RemTask() on a task that uses C functions |
 | Expected | No damage to others. Loss of its own state is allowed |
-| Basis | `derived`: condition 4 |
+| Basis | `assumption`, weak, V: condition 4 |
+| Class | `proposed` |
+| Present system | `unknown` |
 | Open | AQ-22 |
 | Coverage | `probe`: keys:remove; smp:smpremrun |
 
@@ -1463,7 +1652,9 @@ Role against coverage:
 | Conditions | 4 |
 | Situation | The parent ends first; then the child exits, and others call wait() |
 | Expected | No access to the parent; nobody else gets its signal |
-| Basis | `derived`: condition 4 |
+| Basis | `grounded`, strong, N: POSIX: a parent may end first |
+| Class | `mandatory` |
+| Present system | `reported` |
 | Open | - |
 | Coverage | `none`: exec:childstatus; posixc:waitpid |
 
@@ -1479,7 +1670,9 @@ Role against coverage:
 | Conditions | 4, 6 |
 | Situation | Libraries are loaded and unloaded in changing order while a task that used them lives on |
 | Expected | Each new library starts as in a fresh task |
-| Basis | `derived`: conditions 4, 6 |
+| Basis | `grounded`, medium, C: corrections of upstream |
+| Class | `mandatory` |
+| Present system | `failed` |
 | Open | - |
 | Coverage | `probe`: slots:cross; slots:victim; slots:pthread; slots:closed |
 
@@ -1494,8 +1687,10 @@ Role against coverage:
 | Need | Software without source |
 | Conditions | 1 |
 | Situation | Real programs and libraries, not linked again, old libraries with new ones |
-| Expected | They work at least as before |
-| Basis | `baseline`: public ABI |
+| Expected | Programs that use documented interfaces work as before; others are examined one by one |
+| Basis | `assumption`, weak, B: public ABI |
+| Class | `preserve` |
+| Present system | `unknown` |
 | Open | AQ-14 |
 | Coverage | `none` |
 
@@ -1511,7 +1706,9 @@ Role against coverage:
 | Conditions | none; rule of the project |
 | Situation | Compare interface before and after; use the published fields of the bases |
 | Expected | Unchanged, or the change is approved |
-| Basis | `baseline`: working agreement |
+| Basis | `grounded`, strong, B: working agreement |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | AQ-14 |
 | Coverage | `none` |
 
@@ -1526,8 +1723,10 @@ Role against coverage:
 | Need | What works today |
 | Conditions | none; rule of the project |
 | Situation | Run the C library, dos, exec, library and pthread tests before and after |
-| Expected | No new failure; every old one is explained |
-| Basis | `baseline`: working agreement |
+| Expected | Every new failure is explained. A test of internals may fail; a test of behaviour may not |
+| Basis | `grounded`, medium, B: working agreement |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `test`: upstream:all |
 
@@ -1543,7 +1742,9 @@ Role against coverage:
 | Conditions | none; rule of the project |
 | Situation | The whole catalogue on each target |
 | Expected | The same expectations; what a target cannot show is named |
-| Basis | `baseline`: working agreement |
+| Basis | `withdrawn`, weak, B: working agreement |
+| Class | `withdrawn` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
 
@@ -1558,8 +1759,10 @@ Role against coverage:
 | Need | No private C library in a driver |
 | Conditions | 1, 2, 3 |
 | Situation | Remove allocator, streams, base lookup, atexit() and abort() one at a time; run several GL programs in turn and at once |
-| Expected | Works without each of them, or the reason that remains is named |
-| Basis | `derived`: the needs above |
+| Expected | Each measure: superfluous, or its remaining reason is named |
+| Basis | `open`, weak, V: conditions; parts open |
+| Class | `trial` |
+| Present system | `unknown` |
 | Open | AQ-05, AQ-08, AQ-09 |
 | Coverage | `none` |
 
@@ -1575,7 +1778,9 @@ Role against coverage:
 | Conditions | 1, 3 |
 | Situation | Build them without the option; run programs in turn |
 | Expected | No program is affected |
-| Basis | `derived`: the needs above |
+| Basis | `assumption`, weak, C,V: the needs above |
+| Class | `trial` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none`: library:norootreltest (tests the option) |
 
@@ -1591,7 +1796,9 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | Remove the runtime process; original sequences, several programs |
 | Expected | Works, and umask and streams are right |
-| Basis | `derived`: the needs above |
+| Basis | `assumption`, weak, V: the needs above |
+| Class | `trial` |
+| Present system | `failed` |
 | Open | AQ-08 |
 | Coverage | `probe`: inference-0029; openal:client base |
 
@@ -1607,7 +1814,9 @@ Role against coverage:
 | Conditions | 2 |
 | Situation | Remove the hand-over; run their thread tests |
 | Expected | Works |
-| Basis | `derived`: the needs above |
+| Basis | `assumption`, weak, V: the needs above |
+| Class | `trial` |
+| Present system | `unknown` |
 | Open | AQ-12 |
 | Coverage | `none` |
 
@@ -1624,6 +1833,8 @@ Role against coverage:
 | Situation | Remove the measure |
 | Expected | Judged only when the related question has an answer |
 | Basis | `open`: the CRT is only partly the cause |
+| Class | `trial` |
+| Present system | `unknown` |
 | Open | AQ-11 |
 | Coverage | `none` |
 
@@ -1640,6 +1851,8 @@ Role against coverage:
 | Situation | A program with posixc passes its FILE to a library built with stdcio only |
 | Expected | Works, or is refused in a defined way. Never a wrong handle |
 | Basis | `open`: representation, no text |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-17 |
 | Coverage | `none` |
 
@@ -1656,6 +1869,8 @@ Role against coverage:
 | Situation | A library calls tzset(); the program reads tzname |
 | Expected | Today each module has its own |
 | Basis | `open`: POSIX knows one for each program |
+| Class | `unresolved` |
+| Present system | `unknown` |
 | Open | AQ-20 |
 | Coverage | `none` |
 
@@ -1672,6 +1887,8 @@ Role against coverage:
 | Situation | Start of a small program, opening a library, thread creation, common calls; before and after |
 | Expected | Measured and reported. Limits are open |
 | Basis | `open`: no text |
+| Class | `quality` |
+| Present system | `unknown` |
 | Open | AQ-13 |
 | Coverage | `probe`: keys:cost; bench:clib |
 
@@ -1687,6 +1904,8 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | One thread blocks a signal, another does not; both forms of linking |
 | Expected | Each keeps its own mask |
-| Basis | `text`: POSIX: pthread_sigmask() |
+| Basis | `grounded`, strong, N: POSIX: pthread_sigmask() |
+| Class | `mandatory` |
+| Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |

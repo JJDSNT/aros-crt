@@ -97,6 +97,8 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | One missing contract, or one root cause, explains all faults | Each of the three distinctions fails alone in at least one case; they share a place, not a cause ([basis](../docs/architectural-basis.md#2-one-problem-or-three)) |
 | Only upstream can answer for whom the CRT is | Only the official promise is upstream's; use and needs follow from evidence ([answer so far](../docs/state-ownership.md#4-for-whom-is-the-crt)) |
 | Counts of linked functions show what modules need | They show what is used. Mesa and radeonsi need streams and environment and avoid the CRT ([workarounds](../docs/workaround-patterns.md#5-our-foundation-in-this-light)) |
+| Condition 3 has to be widened for state that ends too early | The gap lies in condition 1; the wording would need two exceptions ([review](../docs/contract-review.md#1-condition-3)) |
+| POSIX and C11 support a `vfork()` child that closes files, `signal()` with threads, `strtok(NULL)` first | They leave it undefined ([review](../docs/evidence/expectation-review/README.md#what-was-wrong)) |
 | The owner of CRT state must be declared, or: inferring it from context is the common cause | Right for threads and processes; none of 9 new corrections needed a declaration ([review](../docs/adversarial-review.md)) |
 | A round without changes shows maturity | It may only mean weak questions ([criteria](../docs/foundation-maturity.md#41-what-was-wrong-with-the-first-set)) |
 | A run is what `RunCommand()` executes | Programs that move to another process, handlers, and a program hosted in a library call ([survey](../docs/external-software-survey.md#3-what-a-run-is)) |

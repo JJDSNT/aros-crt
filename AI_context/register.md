@@ -22,7 +22,7 @@ Results that later work may build on. **No implementation is in this class.**
 | Reused pthread keys, records of foreign tasks | Three faults, one a crash after a reload | [ISSUE-0006](issues/ISSUE-0006.md) |
 | Reused storage slot numbers keep old values | Crash in an unrelated library, value left by libpthread | [ISSUE-0007](issues/ISSUE-0007.md) |
 | A closed per-task base is used as parent | Crash on three targets; PR #2904 (not ours) ends it on m68k: `unload` ended 0 of 10 without it, 4 of 4 with it | [ISSUE-0008](issues/ISSUE-0008.md) |
-| No contract for values in storage slots | Nobody defines owner or validity; isolation is a by-product of complete cleanup, and fails after `Exit()` without any library | [slot ownership](../docs/slot-ownership.md) |
+| No contract for values in storage slots | Nobody defines owner or validity; isolation is a by-product of complete cleanup, and fails after `Exit()` without any library | [slot ownership](../docs/slot-ownership.md); analysis of the conditions for a contract, **not a design and not agreed upstream**: [foundation](../docs/ownership-lifetime-foundation.md) |
 | `AllocAbs()` can create a free block of size 0 | 12 guests, source; independent of the CRT, suspended | [ISSUE-0010](issues/ISSUE-0010.md) |
 | Two handlers started for one DOS device | Failed opens on one CPU and SMP, endless wait on SMP | [ISSUE-0009](issues/ISSUE-0009.md) |
 | `vfork()` without exec trapped | Corrected upstream between `d02e9b6ff6` and `5e0716c030`; upstream's `vfork` and `mempool` tests pass with the new C libraries | [ISSUE-0006](issues/ISSUE-0006.md), log |
@@ -82,6 +82,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Correct library ownership alone would be enough | The same cases |
 | Per-opener CRT bases give a resident library streams of its own | deadwood2's line, which has them, needed a workaround for exactly this (`cc7496c858`) |
 | Converting the CRT to per-opener bases | Not pursued, owner 2026-12-25: aligned with the maintainer, who prefers to define ownership and lifetime in the current model |
+| Slots per run can release whatever a run leaves behind | Not derivable: an open count does not tell the program's opens from a library's ([foundation](../docs/ownership-lifetime-foundation.md), P5). The other parts of the idea stay open |
 | Restoration in `RunCommand()` alone as the solution | Side effects, see R1 results. Still a possible part of one |
 | Restoring the slots returns to a tested state | Seven of eight slot users were written after it was removed in 2023 |
 | ISSUE-0006 is independent of R1 | Lost value tables become a cost of restoration |

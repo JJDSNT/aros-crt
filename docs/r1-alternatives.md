@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Evidence: [R1 results](r1-results.md), [R0](r0-results.md), [contracts by layer](crt-contracts.md). **An assessment, not a decision:** the choice is the project owner's, and later upstream's.
 
+> **Correction, 2026-12-25** ([foundation](ownership-lifetime-foundation.md), P5): option B is marked below as satisfying requirement 5. That does not follow from the source for bases that a library may hold as well: the open count does not say whose the opens are. Requirement 4 also has to cover references in fields, not only in slots.
+
 ## Did we choose, or follow?
 
 - The idea to restore the task storage in `RunCommand()` came from our own reading of the history on 2026-12-22 ([document](task-storage-restoration.md)). jonx recommended the same on 2026-12-24 after reading that text. So the two opinions are **not fully independent**.

@@ -4,6 +4,8 @@ Date: 2026-12-25. Source read at upstream `5e0716c030`; history from the AROS re
 
 Marks: **D** demonstrated by an experiment or by the code itself. **I** inference from the code, not run. **H** hypothesis.
 
+> **Continued and corrected in the [architectural foundation](ownership-lifetime-foundation.md)** (2026-12-25). The table of consumers below lacks one: genmodule's current-base slot (`__GM_BaseSlot`), as old as its per-task slot. References also live in fields of the objects, not only in slots. That pthread values belong to the task describes the code, not a requirement.
+
 ## Short answer
 
 It is a **combination**, with three parts of different age:

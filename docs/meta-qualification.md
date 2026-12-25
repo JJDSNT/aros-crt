@@ -14,6 +14,8 @@ Date: 2026-12-25, at the project owner's request. First of two deliveries. [Prot
 
 Agreement shows that a judgement can be repeated, not that it is right. Both evaluators are models of one family.
 
+**Reservation of the project owner, adopted:** these results show neither that two evaluators are enough nor that a single one never is. Two evaluators are a precaution that the results give reason for. Points 2 and 3 are to be read in this sense.
+
 ## 1. The two models
 
 ### A: upstream AROS `5e0716c030`
@@ -113,6 +115,8 @@ Read in the source of the revision given, **not run, no cause demonstrated**. Re
 ## 7. Limitations, and proposed revisions
 
 Separate from the results; **not applied**. Original judgements stay.
+
+> **Superseded and corrected the same day** by the [full proposal](evidence/meta-qualification/rules-proposal.md), which separates ambiguities, new requirements and decisions about the contract. **Correction:** "umask of a new program" and "variants without a library (`Exit()`)" are *not* missing; QA-002 and QA-008 cover them. The table is left as first published.
 
 | Limitation | Proposal |
 | --- | --- |

@@ -10,6 +10,7 @@ Paper work of 2026-12-25; nothing was built or run. Results: [meta-qualification
 | [results/commitment.md](results/commitment.md) | hash of the first evaluator's files, published before the second one started (`2c1b16c`) |
 | [results/round-1/](results/round-1/) | both evaluators, frozen before evidence was given (`f26f9ce`) |
 | [results/round-2/](results/round-2/) | both evaluators, after the evidence |
+| [rules-proposal.md](rules-proposal.md) | proposed revision of the rules, not applied |
 | [results/comparison.tsv](results/comparison.tsv) | every difference of verdict, with its origin |
 
 **To repeat it** (another agent, another model, a person): run `package/build.sh DIR`, but give the evaluator `EVIDENCE.md` and `ROUND2.md` only after the first round is saved. The script does not copy these two. Do not show this folder's `results/` or `protocol.md`.

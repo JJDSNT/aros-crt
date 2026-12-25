@@ -20,7 +20,7 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 
 ## M1 and M2
 
-Accepted by the owner on 2026-12-25 after the [second delivery](evidence/alternatives-2/results/comparison.md), M1 with a precision. Consolidated. M1 is used in the [compositions](compositions.md), by their author only; M2 **not yet used**. Earlier judgements keep their words.
+Accepted by the owner on 2026-12-25 after the [second delivery](evidence/alternatives-2/results/comparison.md), M1 with a precision. Consolidated. M1 was used in the [compositions](compositions.md) by their author, and [two readers](composition-review.md) found many gaps: it needs a foreign reader. M2 **not yet used**. Earlier judgements keep their words.
 
 **M1. Complete definitions.** A composition answers each of the [thirteen questions](responsibility-space.md#1-the-questions) explicitly, for each kind of state where the answers differ. Every answer is one of:
 

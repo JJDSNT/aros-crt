@@ -146,7 +146,7 @@ What a variant demands of a composition, in terms of the thirteen questions. **P
 | **speaking: client to itself** | settings for each library, with an initial value; a statement when acting for the client | knowing the running program, *for speaking* | **high for compositions that take the beneficiary from the task or from the opening module**, otherwise small |
 | *statement* demanded (CV1, CV3 for objects; CV4 for speaking; CV1, CV2, CV4 for survivors) | an interface that does not exist today (for survivors only `detach.c`, which starts a program again in a second process) | - | medium: an addition that nearly every composition can take up (rule R8: named, judged apart) |
 
-**Expected to be the same in all variants:** the way to a passed object, a clean beginning, content at the start, access by several tasks. These can be judged **once**. That limits the work: only attribution, beneficiary, extent, reclamation and executor need a judgement for each variant.
+**Expected to be the same in all variants:** the way to a passed object, a clean beginning, content at the start, access by several tasks. These can be judged **once for each composition**, not once for all: the [review](composition-review.md) showed that they depend on it. That limits the work: only attribution, beneficiary, extent, reclamation and executor need a judgement for each variant.
 
 ## 7. Limits
 

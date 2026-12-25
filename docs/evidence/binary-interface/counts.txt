@@ -1,0 +1,24 @@
+== hosted-x86_64 pair 2026-12-22-d02e9b6ff6-gcc10.5
+  187  programs
+  187  programs: name the start and end calls
+   25  programs: pointers into the base for ctype
+   37  programs: read standard streams from the base
+    0  programs: relbases.o
+  121  programs: use posixc
+    0  programs: use posixc, contain __posixc_startup (local symbol)
+   52  modules
+    9  modules: absolute posixc
+   27  modules: absolute stdc, one base for all clients
+   25  modules: relative stdc
+== amiga-m68k pair 2026-12-22-5728b2fb7e-gcc6.5
+  218  programs
+  218  programs: name the start and end calls
+   25  programs: pointers into the base for ctype
+   37  programs: read standard streams from the base
+    0  programs: relbases.o
+  121  programs: use posixc
+  120  programs: use posixc, contain __posixc_startup (local symbol)
+   49  modules
+    7  modules: absolute posixc
+   22  modules: absolute stdc, one base for all clients
+   27  modules: relative stdc

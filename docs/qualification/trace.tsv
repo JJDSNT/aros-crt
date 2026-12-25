@@ -208,3 +208,12 @@ candidate principles	B who uses a thing of the client acts for the client	QA-042
 candidate principles	C nobody ends or changes what is not his responsibility	QA-011 QA-012 QA-013 QA-063 QA-077 QA-024	
 candidate principles	D C functions change the program's view, DOS functions the process	QA-004 QA-016 QA-017 QA-018 QA-032 QA-033	
 candidate principles	E responsibility passes on only by an act that shows it	QA-009 QA-067 QA-068 QA-008 QA-084 QA-085	
+binary interface	programs write their bindings into the posixc base	QA-102 QA-089	
+binary interface	one base for all clients of a module linked in the ordinary way	QA-046 QA-047 QA-088	
+binary interface	the purpose of a call is not visible	QA-048 QA-053 QA-054	
+binary interface	announced end comes before destructors	QA-103 QA-078	
+binary interface	current base is not put back after a callback	QA-101	
+binary interface	no single event covers all ends	QA-008 QA-009 QA-070 QA-085	
+quality attributes	K1 to K3: memory, start, call	QA-099	
+quality attributes	K4 to K6: interruption, growth, scaling	QA-104	
+quality attributes	K7, K8: demands on a target, cost of change		declared by a solution, not a behaviour

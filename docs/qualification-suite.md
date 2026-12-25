@@ -7,14 +7,14 @@ Date: 2026-12-25, at the project owner's request. **Design only: nothing was imp
 | This text | purpose, rules, what the design taught us |
 | [Catalogue](qualification/catalogue.md) | 100 scenarios, each traced from origin to coverage ([data](qualification/catalogue.tsv)) |
 | [Questions](qualification/questions.md) | 21 points at which no expected result could be written |
-| [Trace](qualification/trace.tsv) | the reverse way: 209 items, each with its scenarios or the reason why it has none |
+| [Trace](qualification/trace.tsv) | the reverse way: 218 items, each with its scenarios or the reason why it has none |
 
 ## Result
 
-1. **What a solution must achieve can be written down without naming one.** After the [review of every expectation](evidence/expectation-review/README.md), 53 of 100 are grounded outside our own conditions, 21 are assumptions, 25 are open, one was withdrawn. (Before the review: 79 with an expected result.)
-2. **An assumption may guide, but not decide.** 13 of them would become guarantees if the owner decides so; five protect present behaviour with known users.
-3. **Little of it is tested today.** By their descriptions, upstream's tests check 6 scenarios fully and 20 partly or by internals. 25 are touched only by our experiments, 49 by nothing.
-4. **The weakest side is what must be preserved.** Of 33 legitimate behaviours, 14 have no test at all and 13 a partial one. A solution could today break them unnoticed.
+1. **What a solution must achieve can be written down without naming one.** After the [review of every expectation](evidence/expectation-review/README.md), 53 of 100 were grounded outside our own conditions. With the four scenarios added after reading the [binary interface](binary-interface.md) it is 54 of 104; 23 are assumptions, 26 open, one was withdrawn. (Before the review: 79 with an expected result.)
+2. **An assumption may guide, but not decide.** 14 of them would become guarantees if the owner decides so; six protect present behaviour with known users.
+3. **Little of it is tested today.** By their descriptions, upstream's tests check 6 scenarios fully and 20 partly or by internals. 25 are touched only by our experiments, 53 by nothing.
+4. **The weakest side is what must be preserved.** Of 36 legitimate behaviours, 17 have no test at all and 13 a partial one. A solution could today break them unnoticed.
 5. **Writing the scenarios corrected our foundation in three places** (section 4), and predicted a group of faults in one way of linking programs, for which we know no user.
 
 How the suite guides the architecture: [architectural test-driven development](architectural-tdd.md).
@@ -80,12 +80,12 @@ Second version, 2026-12-25, after the owner's guidance.
 
 | Class | Scenarios | Rule |
 | --- | --- | --- |
-| **mandatory** | 51 | one failure excludes the solution, whatever else it achieves |
+| **mandatory** | 52 | one failure excludes the solution, whatever else it achieves |
 | **conditional** | 2 | mandatory wherever its condition holds |
-| **preserve** | 5 | present behaviour with known users. A loss needs a decision by the owner *before* the evaluation |
-| **proposed** | 13 | reported with reasons. Becomes mandatory only by a decision |
+| **preserve** | 6 | present behaviour with known users. A loss needs a decision by the owner *before* the evaluation |
+| **proposed** | 14 | reported with reasons. Becomes mandatory only by a decision |
 | **unresolved** | 22 | the solution states what it does |
-| **quality** | 1 so far | measured and compared, no limit yet |
+| **quality** | 2 | measured and compared, no limit yet; [what, why, and when a number may become a limit](quality-attributes.md) |
 | **trial** | 5 | result, and the reason that remains |
 
 1. **No score, no compensation.** A foreign file overwritten is not outweighed by 50 passed scenarios.
@@ -143,7 +143,7 @@ Programs can reach the C libraries in two ways. Linked in the ordinary way, all 
 
 ### 4.3 What held
 
-- Every one of the 204 items could be given a scenario or a reason. No seventh condition was needed for behaviour. **Limit:** the same people wrote conditions and scenarios.
+- Every one of the 204 items of the first version could be given a scenario or a reason. No seventh condition was needed for behaviour. **Limit:** the same people wrote conditions and scenarios.
 - Isolation of the next program can be required everywhere, without a single open question about *whether*.
 - The open questions gather in few places: what a library does for itself or for others (AQ-04, 05, 07, 08), what belongs to a program beyond its first process (AQ-02, 10, 12), and state shared with the Shell (AQ-01, 03).
 
@@ -165,13 +165,13 @@ Programs can reach the C libraries in two ways. Linked in the ordinary way, all 
 
 **Most useful next** (I): AQ-12, then AQ-07 with AQ-08. The first settles what belongs to a program. The second decides whether "for itself" and "for the caller" can be told apart at all within the present interface. AQ-12 needs a decision; AQ-07 needs the reading of the binary interface that is already proposed.
 
-**Later the same day** the questions were [grouped by principles](contract-review.md#2-what-the-questions-share), and AQ-12 was divided. AQ-07 and AQ-08 wait for the binary interface. Before any scenario is implemented, the owner would have to decide on the proposed ones and on an order. None of this is started.
+**Later the same day** the questions were [grouped by principles](contract-review.md#2-what-the-questions-share), and AQ-12 was divided. The [binary interface](binary-interface.md) has been read since: AQ-07 and AQ-08 cannot be answered from it, they need a choice. [Can we begin to formulate alternatives?](readiness.md) says how to go on. Before any scenario is implemented, the owner would have to decide on the proposed ones and on an order. None of this is started.
 
 ## 7. Limits
 
 - **Coverage was judged from descriptions and names of tests,** and from the code of only a few. "Checks it" means that it claims to. Nothing was run.
 - The needs come from software that we could read. Programs without source are present only as a question.
-- The quality attributes are only named (QA-099). What to measure, why, and which evidence a limit needs belongs to the second delivery, with the binary interface.
+- The [quality attributes](quality-attributes.md) are described, not measured.
 - One author wrote conditions, scenarios and expectations, and reviewed them. Errors common to all three do not show. Rule 7 in 3.2 is a remedy only for the later evaluation.
 - Networking, wide characters, mathematics and formatting are left to the suites of upstream (QA-090). They are not part of the ownership of state.
-- 100 is an accident of counting. It is no measure of completeness.
+- 104 is an accident of counting. It is no measure of completeness.

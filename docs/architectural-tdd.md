@@ -53,8 +53,8 @@ So a decision needs, beside the suite: a comparison of alternatives, cases unkno
 ## 5. Where we stand
 
 - **There is no formal Red and no formal Green.** No qualification test exists.
-- 53 expectations are grounded. For 14 of them an experiment or an observed port has already shown a failure. They are the nearest candidates for a Red.
-- 21 are assumptions, 25 are open.
+- 54 expectations are grounded. For 14 of them an experiment or an observed port has already shown a failure. They are the nearest candidates for a Red.
+- 23 are assumptions, 26 are open.
 - The first work of the method was step 0, and it changed the foundation: see the [review of the expectations](evidence/expectation-review/README.md) and the [review of the contract](contract-review.md).
 
 ## 6. Risks of the method

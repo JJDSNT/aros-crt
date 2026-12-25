@@ -8,26 +8,26 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Role | Meaning | Scenarios |
 | --- | --- | --- |
-| `fault` | known or predicted fault must be gone | 42 |
-| `keep` | legitimate behaviour must stay | 33 |
+| `fault` | known or predicted fault must be gone | 43 |
+| `keep` | legitimate behaviour must stay | 36 |
 | `workaround` | consumer works without its workaround | 5 |
 | `bound` | outside the contract; must not harm others | 2 |
 | `decide` | need is real, expectation is not settled | 18 |
 
 | Expectation | Meaning | Scenarios |
 | --- | --- | --- |
-| `grounded` | strong or medium foundation outside our own conditions | 53 |
-| `assumption` | weak foundation, or only ours; may guide, may not decide | 21 |
-| `open` | not determined | 25 |
+| `grounded` | strong or medium foundation outside our own conditions | 54 |
+| `assumption` | weak foundation, or only ours; may guide, may not decide | 23 |
+| `open` | not determined | 26 |
 | `withdrawn` | no longer a scenario | 1 |
 
 | Class for acceptance | Meaning | Scenarios |
 | --- | --- | --- |
-| `mandatory` | guarantee; a violation excludes a solution | 51 |
+| `mandatory` | guarantee; a violation excludes a solution | 52 |
 | `conditional` | mandatory where the stated condition holds | 2 |
-| `preserve` | present behaviour with known users; may be lost only by a decision | 5 |
-| `proposed` | would be mandatory; waits for a decision | 13 |
-| `quality` | measured, no limit yet | 1 |
+| `preserve` | present behaviour with known users; may be lost only by a decision | 6 |
+| `proposed` | would be mandatory; waits for a decision | 14 |
+| `quality` | measured, no limit yet | 2 |
 | `unresolved` | reported, not judged | 22 |
 | `trial` | consumer without its workaround; evidence, no verdict | 5 |
 | `withdrawn` | not used | 1 |
@@ -36,9 +36,9 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | --- | --- | --- |
 | `failed` | seen failing in an experiment or an observed port | 22 |
 | `reported` | failure reported upstream | 3 |
-| `predicted` | failure predicted from the source, not run | 14 |
+| `predicted` | failure predicted from the source, not run | 15 |
 | `held` | seen holding in a run of ours | 2 |
-| `unknown` | nothing run by us | 59 |
+| `unknown` | nothing run by us | 62 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
@@ -46,14 +46,14 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `part` | a test checks part of it | 19 |
 | `internal` | a test checks it by internals | 1 |
 | `probe` | only our experiments | 25 |
-| `none` | nothing | 49 |
+| `none` | nothing | 53 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
-| `fault` | 2 | 6 | 1 | 17 | 16 |
-| `keep` | 4 | 13 | 0 | 2 | 14 |
+| `fault` | 2 | 6 | 1 | 17 | 17 |
+| `keep` | 4 | 13 | 0 | 2 | 17 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -63,17 +63,18 @@ Role against coverage:
 | Tag | Scenarios |
 | --- | --- |
 | `abnormal` | [008](#qa-008) [009](#qa-009) [063](#qa-063) [085](#qa-085) |
-| `binary` | [088](#qa-088) [089](#qa-089) |
+| `binary` | [088](#qa-088) [089](#qa-089) [102](#qa-102) |
 | `build` | [041](#qa-041) [098](#qa-098) |
-| `client` | [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) |
-| `compat` | [088](#qa-088) [089](#qa-089) [090](#qa-090) [097](#qa-097) |
-| `concurrency` | [046](#qa-046) [074](#qa-074) [079](#qa-079) [080](#qa-080) [081](#qa-081) [082](#qa-082) [083](#qa-083) |
-| `cost` | [007](#qa-007) [037](#qa-037) [061](#qa-061) [099](#qa-099) |
-| `cxx` | [058](#qa-058) [059](#qa-059) |
+| `callback` | [101](#qa-101) |
+| `client` | [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [101](#qa-101) |
+| `compat` | [088](#qa-088) [089](#qa-089) [090](#qa-090) [097](#qa-097) [102](#qa-102) |
+| `concurrency` | [046](#qa-046) [074](#qa-074) [079](#qa-079) [080](#qa-080) [081](#qa-081) [082](#qa-082) [083](#qa-083) [102](#qa-102) [104](#qa-104) |
+| `cost` | [007](#qa-007) [037](#qa-037) [061](#qa-061) [099](#qa-099) [104](#qa-104) |
+| `cxx` | [058](#qa-058) [059](#qa-059) [103](#qa-103) |
 | `descriptors` | [021](#qa-021) [023](#qa-023) [026](#qa-026) [043](#qa-043) [081](#qa-081) |
 | `directory` | [004](#qa-004) [013](#qa-013) [032](#qa-032) |
 | `driver` | [062](#qa-062) [068](#qa-068) |
-| `end` | [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [022](#qa-022) [030](#qa-030) [035](#qa-035) [036](#qa-036) [057](#qa-057) [065](#qa-065) [067](#qa-067) [077](#qa-077) [080](#qa-080) [084](#qa-084) |
+| `end` | [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [022](#qa-022) [030](#qa-030) [035](#qa-035) [036](#qa-036) [057](#qa-057) [065](#qa-065) [067](#qa-067) [077](#qa-077) [080](#qa-080) [084](#qa-084) [103](#qa-103) |
 | `environment` | [017](#qa-017) [018](#qa-018) [033](#qa-033) |
 | `errno` | [025](#qa-025) [045](#qa-045) |
 | `exec` | [019](#qa-019) [020](#qa-020) |
@@ -86,19 +87,19 @@ Role against coverage:
 | `inherit` | [015](#qa-015) [019](#qa-019) |
 | `isolation` | [073](#qa-073) |
 | `keys` | [038](#qa-038) [039](#qa-039) |
-| `library` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [061](#qa-061) [062](#qa-062) [063](#qa-063) [064](#qa-064) [065](#qa-065) [087](#qa-087) [092](#qa-092) [093](#qa-093) [094](#qa-094) [098](#qa-098) |
+| `library` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [061](#qa-061) [062](#qa-062) [063](#qa-063) [064](#qa-064) [065](#qa-065) [087](#qa-087) [092](#qa-092) [093](#qa-093) [094](#qa-094) [098](#qa-098) [101](#qa-101) |
 | `lifetime` | [052](#qa-052) |
 | `locks` | [005](#qa-005) |
 | `memory` | [007](#qa-007) [027](#qa-027) [044](#qa-044) [053](#qa-053) [066](#qa-066) [082](#qa-082) |
 | `nested` | [010](#qa-010) [076](#qa-076) |
-| `order` | [078](#qa-078) |
+| `order` | [078](#qa-078) [103](#qa-103) |
 | `own` | [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) |
 | `paths` | [049](#qa-049) |
 | `permissions` | [002](#qa-002) [029](#qa-029) [055](#qa-055) |
 | `portability` | [091](#qa-091) |
 | `process` | [034](#qa-034) [072](#qa-072) [073](#qa-073) [083](#qa-083) [086](#qa-086) [096](#qa-096) |
 | `reference` | [086](#qa-086) [087](#qa-087) |
-| `run` | [001](#qa-001) [002](#qa-002) [003](#qa-003) [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [008](#qa-008) [009](#qa-009) [010](#qa-010) [011](#qa-011) [014](#qa-014) [015](#qa-015) [016](#qa-016) [017](#qa-017) [018](#qa-018) [069](#qa-069) [070](#qa-070) [071](#qa-071) [072](#qa-072) [073](#qa-073) [074](#qa-074) [075](#qa-075) [076](#qa-076) [077](#qa-077) |
+| `run` | [001](#qa-001) [002](#qa-002) [003](#qa-003) [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [008](#qa-008) [009](#qa-009) [010](#qa-010) [011](#qa-011) [014](#qa-014) [015](#qa-015) [016](#qa-016) [017](#qa-017) [018](#qa-018) [069](#qa-069) [070](#qa-070) [071](#qa-071) [072](#qa-072) [073](#qa-073) [074](#qa-074) [075](#qa-075) [076](#qa-076) [077](#qa-077) [102](#qa-102) |
 | `sequence` | [001](#qa-001) [002](#qa-002) [003](#qa-003) [008](#qa-008) [009](#qa-009) [047](#qa-047) |
 | `shell` | [016](#qa-016) |
 | `start` | [003](#qa-003) [015](#qa-015) [020](#qa-020) [060](#qa-060) [064](#qa-064) [075](#qa-075) [078](#qa-078) [079](#qa-079) |
@@ -1908,4 +1909,76 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `unknown` |
 | Open | - |
+| Coverage | `none` |
+
+### QA-101
+
+**A callback that uses another library does not disturb the function that called it**
+
+| | |
+| --- | --- |
+| Role, tags | `fault`; library, client, callback |
+| Origin | reading of the binary interface (source read) |
+| Need | A C function that calls back goes on for its own caller |
+| Conditions | 2 |
+| Situation | exit() runs two functions; the first uses a library that calls the C library through a base of its own, the second was registered with on_exit(). The same for other functions that call back |
+| Expected | The second receives the exit status. In general: after the callback the C function works on the same state as before |
+| Basis | `assumption`, weak, V: condition 2; on_exit() has no text in AROS |
+| Class | `proposed` |
+| Present system | `predicted` |
+| Open | - |
+| Coverage | `none` |
+
+### QA-102
+
+**Existing programs that write into their base run side by side**
+
+| | |
+| --- | --- |
+| Role, tags | `keep`; compat, binary, run, concurrency |
+| Origin | reading of the binary interface (source read) |
+| Need | Software that is not linked again |
+| Conditions | 1 |
+| Situation | Two programs linked before the change use posixc, ctype functions and standard streams, at the same time in two processes and nested in one |
+| Expected | Each keeps its own streams, character tables and errno; neither changes what the other reads from its base |
+| Basis | `grounded`, medium, D: public headers of the three bases: "take care of backwards compatibility" |
+| Class | `mandatory` |
+| Present system | `unknown` |
+| Open | AQ-14 |
+| Coverage | `none` |
+
+### QA-103
+
+**Destructors of a program can still use the C library**
+
+| | |
+| --- | --- |
+| Role, tags | `keep`; end, cxx, order |
+| Origin | reading of the binary interface (source read) |
+| Need | C++ programs that write or free in static destructors |
+| Conditions | 4 |
+| Situation | A program ends by return from main(); a static destructor writes to a stream, frees memory and reads errno |
+| Expected | It works, and the output arrives |
+| Basis | `assumption`, weak, N: C++ and C on exit(), text not checked here; may become grounded |
+| Class | `preserve` |
+| Present system | `unknown` |
+| Open | - |
+| Coverage | `none` |
+
+### QA-104
+
+**Interruption of others, growth and scaling**
+
+| | |
+| --- | --- |
+| Role, tags | `keep`; cost, concurrency |
+| Origin | quality attributes K4 to K6 (inference) |
+| Need | Input, sound and independent programs go on |
+| Conditions | none; rule of the project |
+| Situation | Programs start and end, threads allocate and open, with 1, 10 and 100 of each and on 1, 2 and 4 CPUs, while a task with high priority measures its delay |
+| Expected | Measured and reported: longest time without task switching, shape of the growth, throughput. No limit is set |
+| Basis | `open`: no text |
+| Class | `quality` |
+| Present system | `unknown` |
+| Open | AQ-13 |
 | Coverage | `none` |

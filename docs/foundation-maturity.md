@@ -1,5 +1,7 @@
 # Is the foundation mature enough?
 
+> **Continued on 2026-12-25 in [Can we begin to formulate alternatives?](readiness.md)** after reading the [binary interface](binary-interface.md). G-feasible is closed as a question of principle: no family is excluded. Formulating and confronting on paper is possible; choosing (decision D) is still not.
+
 Date: 2026-12-25, at the project owner's request. **Second version**, the same day, after the [adversarial review](adversarial-review.md) and the [principles for unusual contexts](ownership-principles.md). The first version is in the history (`8298dd6`). It closes nothing and starts nothing: the [roadmap](roadmap.md) and all suspensions stay as they are.
 
 ## Result

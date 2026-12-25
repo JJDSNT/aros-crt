@@ -8,7 +8,7 @@ Marks: **D** demonstrated by an experiment or by the code itself. **I** inferenc
 
 It is a **combination**, with three parts of different age:
 
-1. **A deficiency of the design, since 2011/2012.** A slot is a plain value. No contract says who owns the object it names, how long it is valid, or who clears it (D). The weak points of restoration were therefore in the 2012 design too (I: not run on a system of that time).
+1. **A deficiency of the design, since 2011/2012.** A slot is a plain value. No contract that we found says who owns the object it names, how long it is valid, or who clears it (D for the autodocs). The weak points of restoration were therefore in the 2012 design too (I: not run on a system of that time).
 2. **A regression, 2023.** `RunCommand()` no longer restores the slots. That removed the one rule that kept runs apart (D: putting it back ends contamination in every case tested).
 3. **More depends on it, since August 2026.** Until 2023 genmodule was the **only** user of slots in the tree. All others (pthread, malloc, errno, locale, thread bases, relative bases) were written after the restoration was gone (D, from history). So putting it back is **not a return to a tested state**: these users never ran with it. At least one, the malloc context (#1809), was nevertheless [designed in the belief that it was active](roadmap-assessment.md#what-we-already-knew-and-did-not-use).
 
@@ -21,7 +21,7 @@ There is no single cause. Contamination, late close, lost last references, stale
 **And after `Exit()`?** Nobody.
 - The documentation of `Exit()` says that opened libraries are not closed and destructors not called. So by AmigaDOS convention what is left over is the program's fault, and memory lost there is accepted behaviour (D, text).
 - But the base keeps an open count of 1 for a program that no longer exists, and the slot still names it. The **next program with the same return address adopts it**: umask and open streams included (D).
-- With restoration nobody finds it any more. It is lost until the restart, about 125 KB each time, against 12.7 KB without restoration (D).
+- With restoration nobody finds it any more. It is lost until the restart, about 125 KB each time, against 12.8 KB without restoration (D).
 
 **Three life times, not tied to each other (D, code):**
 
@@ -47,7 +47,7 @@ It is worth being exact about the direction. A lost last reference makes memory 
 
 ## 3. What are consumers promised?
 
-Nothing. The documentation of the slot functions says that a value can be stored and read. It says nothing of life time, ownership, runs, or restoring (D, text of all six functions, 2011 to today). Each consumer made its own assumption:
+Very little. The autodocs of the seven slot functions (read at `5e0716c030`) say that a value can be stored and read; that a *parent's* value may already be freed, so one should read it under `Forbid()`; that a slot number should be freed by the task that allocated it; and, since #2514, that a *saved copy* belongs to the task until it is restored. They do not say who owns the object that a value points to, how long it must stay valid, or what happens to values when a command ends (D, text). Unwritten intentions may exist; we have not found any stated. Each consumer made its own assumption:
 
 | Consumer | Since | Slot holds | Checks before use? | Owner when a run ends without cleanup |
 | --- | --- | --- | --- | --- |

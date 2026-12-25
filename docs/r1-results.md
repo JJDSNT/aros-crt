@@ -27,7 +27,7 @@ Failures over runs. "No R" is the same with nothing, L or L+C, unless stated.
 | each later command keeps its memory (R0 growth) | 1058 KiB | 0 | | 0 |
 | the first program's memory, until the expunge | yes | yes | yes | yes |
 | after the expunge | all back | all back | all back | all back |
-| lost for ever per program that ends by `Exit()` | 12.7 KB | **125 KB** | **125 KB** | **125 KB** |
+| lost for ever per program that ends by `Exit()` | 12.8 KB | **125 KB** | **125 KB** | **125 KB** |
 | lost per command in a library with its own libpthread | 0 | **528 bytes** | **528 bytes** | **528 bytes**; with P: 0 |
 | **Late close** | | | | |
 | changes the running program's binding (R0) | 10/10 | 20/20 | | **0/10** |
@@ -73,13 +73,15 @@ An earlier errno test was unsound: it also reported the fault without R, because
 | | Alone | Needs | Side effects |
 | --- | --- | --- | --- |
 | R | ends contamination and growth | P, or tables are lost; L, or stale parents trap; **something not yet built** for errno and for `Exit()` | the four in the table |
-| L | ends the parent traps | - | none seen. Improves no isolation row |
+| L | ends the parent traps: 0 of 118 runs of `expunge`, `expungecrt` and `orphan` with it, 6 of 56 without | - | none seen **in these cases**, which were not made to look for regressions of #2904: one CPU, hosted x86_64. Improves no isolation row |
 | C (with L) | the late close no longer touches a foreign binding | L, for a safe older value | none seen. Improves no isolation row without R |
 | P | ends lost tables | - | none seen here |
 
 **Interactions.** R makes L and P necessary, which without R are independent improvements. L and C do not disturb R.
 
 **Most favourable combination, R+L+C+P.** Rules restored: a run gets no state of another; the caller finds its state again; a late close stays in its own run; bases are never taken for alive after their close. **Not** restored: every slot value refers to something alive (errno); what a run leaves behind is released (`Exit()`); a library's resources are its own. Its 85 of 85 in R0 shows that it cures what R0 tests. R0 does not test the other three.
+
+**Measured and inferred.** That memory is lost was measured, also after an expunge. That the slot held the *last reference* is read in the source. For the pthread tables an experiment supports it: the rework keeps the tables in a list as well, and the loss ends. For the bases left by `Exit()` there is no such experiment.
 
 ## Hypotheses
 

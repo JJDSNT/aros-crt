@@ -44,7 +44,7 @@ Only **A** and **H** were built and tested ([results](r1-results.md)). All other
 | Side effect of A | Origin | Consequence |
 | --- | --- | --- |
 | 528 bytes lost per command in a resident library with its own libpthread | **Both.** That a slot can own memory without anyone to free it is an old fault: each foreign task already leaks the same ([ISSUE-0006](../AI_context/issues/ISSUE-0006.md)). A turns "once per task" into "once per command" | the pthread rework ends it, and is therefore a **dependency** of A, no longer an independent front |
-| About 125 KB lost for each program that leaves by `Exit()`, against 12.7 KB without A | **Both.** The base is left open today as well, but the next program takes it over. A drops the only reference to it | needs a rule for the end of a run (B) |
+| About 125 KB lost for each program that leaves by `Exit()`, against 12.8 KB without A | **Both.** The base is left open today as well, but the next program takes it over. A drops the only reference to it | needs a rule for the end of a run (B) |
 | Slots name closed bases after an expunge | **Inherent to a copy.** Without A, closing clears the slot. #2904 makes it harmless for bases | needs #2904, or invalidation (B) |
 | errno written into foreign memory | **Inherent to a copy.** Without A the slot was cleared by the close. #2904 does not cover it | needs invalidation (B), or a check in stdc |
 | Late close, foreign flush | independent, present without A | front 2 and front 3 |
@@ -55,16 +55,16 @@ The first two have one cause, "the slot was the last reference", and the next tw
 
 1. **The place is right.** `RunCommand()` is where a run begins and ends, for all callers and for m68k programs under emulation. Only A, B and D cover all users of slots at once; C and H leave most of them out.
 2. **The mechanism is not sufficient as it was.** Restoration alone ends the faults we started from and creates two new ones. As a final solution, **we do not recommend A alone**.
-3. **B is where the evidence points at present**, and not yet a recommendation to build it: restoration as the first step, completed by two rules in task.resource, invalidation and cleanup at the end of a run. Its strength is that A is a part of it and not a detour. Its weakness is that it is **not built**: that it satisfies 4 and 5 is derived from the source, not shown.
-4. C is the serious rival. It is better at requirement 3 and does not depend on copies. It would be preferable if upstream wants a run identifier anyway, or if invalidation in B needs locks that cost too much. B and C can also be combined later.
+3. **No alternative is preferred at present** (owner's decision, 2026-12-25: first the discussion on #2100). By reading, B would cover requirements 1, 2, 4 and 5 for all slot users, and A is a part of it. It is **not built**: that it satisfies 4 and 5 is derived from the source, not shown.
+4. C is better at requirement 3 and does not depend on copies. It speaks for C if upstream wants a run identifier anyway, or if invalidation in B needs locks that cost too much. B and C can also be combined.
 5. G is needed **as well**, whatever is chosen for the run. It is not an alternative to it.
 6. Our conclusion agrees with jonx on the order and the place. It goes further on one point: his first stage needs two rules more to be safe.
 
-7. **I was missing from the first version of this comparison** and was added on 2026-12-25. It answers the ownership question directly instead of repairing its consequences, and it is in use. It has been read only, and its costs for upstream are not studied. It is a reason not to treat B as settled.
+7. **I was missing from the first version of this comparison** and was added on 2026-12-25. It answers the ownership question directly instead of repairing its consequences, and it is in use. It has been read only, and its costs for upstream are not studied. 
 
 What would change this assessment: a program that relies on slot changes surviving a command; an invalidation that cannot be made safe on SMP; or upstream preferring an identifier.
 
-B also rests on an answer that we do not have. It treats every slot value as belonging to the run, while pthread treats its values as the task's. Slots may need **different contracts for different users**, which each user would have to be able to state; B, C and a second kind of slot are all possible forms of that. B is a direction suggested by the evidence, not a validated solution.
+B also rests on an answer that we do not have. It treats every slot value as belonging to the run, while pthread treats its values as the task's. Slots may need **different contracts for different users**, which each user would have to be able to state; B, C and a second kind of slot are all possible forms of that. None of them is a validated solution.
 
 ## Smallest next experiment, not started and not authorized
 

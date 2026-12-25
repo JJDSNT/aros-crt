@@ -35,6 +35,7 @@ Only **A** and **H** were built and tested ([results](r1-results.md)). All other
 | **E. A process per command** | the Shell starts each command as a process | 1 to 5 mostly; R0's other-process control never failed | - | breaks AmigaDOS: a command shares its Shell's process, CLI, local variables, signals. Does not help other callers of `RunCommand()` |
 | **F. Better heuristics** | compare the standard handles too (PomAROS) | reduces 1 | 1 remains when handles repeat; 2 to 5 | its author calls it partial |
 | **G. Correct ownership only** | a resident library opens its CRT as its own, not as its client's | 6, and 1 to 3 for bases kept by libraries | 1 for `Exit()` and unclosed bases | the largest change: streams, memory and errno shared between library and client need rules |
+| **I. A base for each opener** | each program and library opens its own CRT base and passes it on explicitly; no base is found through a slot. In use in [deadwood2/AROS](task-storage-restoration.md#why-it-was-disabled-in-2023) since 2021 | from the source: 6, and 1 to 4 for CRT bases | whatever else is in slots; 5 after `Exit()` | sharing between a program and its libraries (errno, streams, `malloc()` in one and `free()` in the other) has to be arranged explicitly; large change for upstream's three libraries and their existing binaries |
 | **H. Correct genmodule only** | #2904 and a check in `CloseLib` | 3 and 4 for bases | 1, 2, 5; and 4 for errno | small, in review upstream |
 
 ## The side effects: independent faults or limits of the approach?
@@ -57,6 +58,8 @@ The first two have one cause, "the slot was the last reference", and the next tw
 4. C is the serious rival. It is better at requirement 3 and does not depend on copies. It would be preferable if upstream wants a run identifier anyway, or if invalidation in B needs locks that cost too much. B and C can also be combined later.
 5. G is needed **as well**, whatever is chosen for the run. It is not an alternative to it.
 6. Our conclusion agrees with jonx on the order and the place. It goes further on one point: his first stage needs two rules more to be safe.
+
+7. **I was missing from the first version of this comparison** and was added on 2026-12-25. It answers the ownership question directly instead of repairing its consequences, and it is in use. It has been read only, and its costs for upstream are not studied. It is a reason not to treat B as settled.
 
 What would change this assessment: a program that relies on slot changes surviving a command; an invalidation that cannot be made safe on SMP; or upstream preferring an identifier.
 

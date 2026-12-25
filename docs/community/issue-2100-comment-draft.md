@@ -46,7 +46,8 @@ Users of slots seem to assume different things. pthread values follow the task. 
 
 1. What may a slot user rely on: whose state is it, how long is it valid, and who releases it? Can the answer differ between users, and should they then be able to say which one they need?
 2. What should the system guarantee when a command ends, and what remains each user's responsibility? By convention, what a program leaves behind at `Exit()` is its own problem, but the effect on the next program seems a different matter.
-3. @Kalamatee: was dropping the save and restore in `RunCommand()` intended, and is there a reason why the `NewStackSwap()` wrapper from the same commit is disabled?
+3. @deadwood2: your line of AROS still saves and restores the slots in `RunCommand()`. In 2021 you also moved the C library from per-task to per-opener bases, so that code that needs a base of its own opens and manages it explicitly. I would very much like to hear your view: what were the slots meant to guarantee, what do you rely on them for today, and what led you to that change?
+4. @Kalamatee: was dropping the save and restore in `RunCommand()` intended, and is there a reason why the `NewStackSwap()` wrapper from the same commit is disabled?
 
 The results suggest one direction: the system knows which slots belong to a program run, and can invalidate or clean them up. I have neither built nor tested that. An explicit identifier for each run, which jonx also raised, may be the better answer.
 
@@ -63,6 +64,7 @@ Details: [results](https://github.com/JJDSNT/aros-crt/blob/main/docs/r1-results.
 - **Before publishing:** check #2904 and upstream master again. On 2026-12-25 master was `5e0716c030`, and the genmodule part of #2904 was the one tested. Pin the links to a commit.
 - **Numbers:** each column is one variant, so errno shows 17 and 19 runs here; [the results](../r1-results.md) pool variants (56 of 56 against 0 of 56). Rows 1 and 4 are from the R0 matrix, the others from the cases.
 - **errno:** the first version of that test could not tell a fault from legitimate reuse of the memory. It was replaced and its results are not used. Not in the comment, because nothing was published from it.
+- **deadwood2:** invited at the owner's request, for historical and architectural knowledge, not to assess that implementation. Read, not run, on `master` of [deadwood2/AROS](https://github.com/deadwood2/AROS) on 2026-12-25: the save and restore in `rom/dos/runcommand.c`; `51b2569111` (2021-12-24, "Remove support for pertaskbase libraries"); `crt.conf` with `peropenerbase`. The slots there serve different users than upstream's, so the restoration there does not show that it would be enough here. More in the [history](../task-storage-restoration.md#why-it-was-disabled-in-2023).
 - **Mentions:** `jonx` is the account that commits to PomAROS. The statements attributed to jonx are in [the messages](jonx-pomaros-2026-12-24.md). Kalamatee is the author of `09c971dcac`. All mentions notify people.
 - **Left out:** who first thought of restoration; the `AllocAbs()` defect ([ISSUE-0010](../../AI_context/issues/ISSUE-0010.md)), which is a separate subject; our roadmap.
 - **First contact:** a search finds no earlier comment by this account on #2100.

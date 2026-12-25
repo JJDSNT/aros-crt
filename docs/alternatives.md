@@ -2,6 +2,8 @@
 
 Date: 2026-12-25, at the project owner's request. **Descriptions only**, written and committed before the [confrontation](alternatives-confrontation.md), by a [protocol](evidence/alternatives/protocol.md) fixed before both. No alternative is recommended here, and none is designed in detail. Conceptual work: nothing is built or run.
 
+> **Later the same day:** these designs are bundles of answers to questions that can be answered separately ([the space by responsibility](responsibility-space.md)). They stay useful as corners, not as units of comparison.
+
 ## 1. The question that separates them
 
 The present system finds the responsible for a piece of C state by circumstances: the task, its return address, and the base through which a call arrives. [Workarounds](workaround-patterns.md) and experiments show where this fails. The alternatives differ in what they put in its place:

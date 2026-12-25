@@ -6,6 +6,8 @@ Date: 2026-12-25, at the project owner's request. The [descriptions](alternative
 
 > **Examined later the same day:** the marks treat one weakness unequally, in favour of RUN ([circularity](circularity.md#4-unequal-treatment-in-the-first-confrontation)), and "by design" is weaker than it sounds ([meta-qualification](meta-qualification.md#8-do-these-limitations-stop-the-confrontation)). Text and judgements below are as first published.
 
+> **Second delivery:** results 1, 2 and 5 hold as worded for whole designs; [seen by responsibility](responsibility-space.md#4-what-the-separation-changes-in-the-first-confrontation) they divide. The four decisions of section 5 are [reworded](confrontation-questions.md#4-what-changed-against-the-four-decisions).
+
 ## Result
 
 1. **The alternatives fall into two families.** State is found either through *who is running* (RUN, PROCESS) or through *the door that is used* (DECLARED, OPENER; today a mixture). Each family fails exactly where the other works: libraries that one program loads and others use (section 2).

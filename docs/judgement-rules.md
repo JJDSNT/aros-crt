@@ -10,8 +10,8 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 | **R4** | Five questions about the cause, open to others, with *undetermined*; mechanism, enabling conditions and underlying insufficiency kept apart. A local correction does not show that nothing is architectural | accepted with changes | checked, reported only: the underlying insufficiency is comparable, single answers are not |
 | **R5** | For a change: which known insufficiencies does it make visible, which does it **bring**, which legitimate properties does it **lose** | accepted with changes | checked: works |
 | **R6** | Beside the verdict: tried, reported, or read only. Kind of evidence is not validity | accepted | checked in part: *tried* was never due |
-| **R7** | Equal structure of weaknesses, equal judgement, unless a relevant difference is founded explicitly | accepted | **consolidated, not qualified** |
-| **R8** | No alternative gets credit for what depends on a mechanism that its definition does not have. Every extension, further assumption or complementary mechanism that a guarantee needs is named | accepted with changes | **consolidated, not qualified** |
+| **R7** | Equal structure of weaknesses, equal judgement, unless a relevant difference is founded explicitly | accepted | **tried once** on designs ([comparison](evidence/alternatives-2/results/comparison.md)): each evaluator consistent; **not qualified** |
+| **R8** | No alternative gets credit for what depends on a mechanism that its definition does not have. Every extension, further assumption or complementary mechanism that a guarantee needs is named | accepted with changes | **tried once**, worked there; **not qualified** |
 | **R9** | Two separate judgements, if possible by different model families | accepted | a precaution; nothing to qualify |
 | **D1** | Scope of the guarantee, coverage of the investigation and reach of the judgement are three things. *Meets* needs a positive foundation and a reason why the coverage suffices; partial coverage gives a partial result. *Insufficient* names a concrete question, and whether it is prudence, incomplete investigation or lacking evidence | accepted with changes | in use; observed in the second delivery |
 | **D2** | A possible configuration is not thereby in the mandatory scope; the lack of known examples does not exclude it. The scope follows from expectation, contract, interfaces and evidence, or is recorded as undetermined | accepted with a precision | the same |
@@ -26,7 +26,9 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 - Known limits stay on record: one of six criteria of the [check](rules-check.md) was not met; a reference was wrong (C14); independence is limited; *meets* was the weak side.
 - The origins assigned to the differences in C03, C05 and C06 are **not final** and stay open to review.
 
-**R7 and R8** concern conceptual alternatives, so they can only be tried in the second delivery. R8 deliberately does **not** treat every completion as a combination of architectures, and does not make our present division into principles final: the nature of the alternatives is itself a subject of the second delivery.
+**Gap found in use:** no word for a failed expectation that is not mandatory ([M2](confrontation-questions.md#6-what-a-confrontation-needs-besides)). Waits for the owner.
+
+**R7 and R8** concern conceptual alternatives. R8 deliberately does **not** treat every completion as a combination of architectures, and does not make our present division into principles final: the nature of the alternatives is itself a subject of the second delivery.
 
 **R9** does not show that two evaluators are enough, or that one never is. Different model families are no guarantee of full independence.
 

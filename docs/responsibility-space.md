@@ -86,7 +86,7 @@ Its text and marks stay as published.
 | DECLARED contradicts for modules with one base (QA-046, 047) | divides: *passed* objects depend on the way; what is *not passed* (`stderr`, umask) keeps the weakness |
 | no rule serves a silent library in both roles (result 2) | holds for full service. For *safety* alone it does not (section 5) |
 
-**The price of the way must be named too.** Origin in the block costs memory for each block and can point to something that is gone. Numbers for the whole system cost a lock and must not be given out again too early; duplicated descriptors share a file but not a table. A has such a register for some numbers; that shows that it is possible, not that it suffices.
+**The price of the way must be named too.** Origin in the block costs memory for each block and can point to something that is gone. Numbers for the whole system cost a lock and must not be given out again too early; duplicated descriptors share a file but not a table. **Numbers 0 to 2 exist in every program**, so no register can tell whose they are; for these the running program or a base still has to be known (found by an evaluator; A registers only numbers above 2). A has such a register for some numbers; that shows that it is possible, not that it suffices.
 
 ## 5. The silent library
 
@@ -102,9 +102,11 @@ It makes the same call for its client's string and for its own table (S). What e
 | only what is declared | is old | no service, or no promise | user of old software |
 
 - **Two properties were mixed until now:** *safety* (nothing goes while a legitimate user has it) and *timeliness* (it comes back at the end). Only for both at once is there no rule.
-- **"Both together" is not a solution found.** It needs to know both parties at creation. For `posixc` in A the module is not visible today. It needs records for pairs, delays, and does not cover memory passed on to a third party (QA-066). For a library that calls the C library on its own thread there is no client. Its price has not been estimated.
+- **"Both together" is not a solution found.** It needs to know both parties at creation. For `posixc` in A the module is not visible today, since program and library have the same base, so the rule would not even apply there. It needs records for pairs, delays, and does not cover memory passed on to a third party (QA-066). For a library that calls the C library on its own thread there is no client. Its price has not been estimated.
 - **Speaking has no safe rule.** Umask, `stderr` or variables must be somebody's at the moment of the call. An error is momentary, but it can be visible or, with permissions, matter for security.
 - **Effects outside reverse the asymmetry:** for a lock or a file, *late* is the damage. A rule that is good for memory need not be good for files.
+
+- **"The module" and "the opening" are two parties.** A library that opens the C library once for each client loses its data with that client, though the module stays.
 
 ## 6. Compositions
 
@@ -121,7 +123,7 @@ Sketches, to show the breadth. **Not judged; the order means nothing.** "Adds" l
 | **g** | running program | running program | through the program | end of the last process | processes attributed to runs | permanent threads; a run without end |
 | **h** | as today | as today | as today | last close | corrections only | effects outside wait for a library |
 
-**Combinations that cannot hold** (S), agreed between at least two of the three descriptions:
+**Combinations that cannot hold** (S), 1 to 7 agreed between at least two of the three descriptions, 8 found during the judgements:
 
 1. a run as owner, and the last close as its only end;
 2. announcement as the only notice, and a promise that covers `Exit()` or `RemTask()`;
@@ -131,6 +133,8 @@ Sketches, to show the breadth. **Not judged; the order means nothing.** "Adds" l
 6. immediate reclamation, unknown remaining users, and safety;
 7. separate tables for each party, and bare foreign numbers, without mapping or register.
 
+8. "whoever started it notices the end", for a program in a process of its own: there the starter's call returns at once. Somebody else has to notice.
+
 Only these, and dependences of section 3, limit the combining. **How many compositions remain, and which are worth judging, depends on the [decisions](confrontation-questions.md).**
 
 ## 7. Agreement, and what it is worth
@@ -138,3 +142,9 @@ Only these, and dependences of section 3, limit the combining. **How many compos
 - *Joint* attribution, separate way and owner, and the four meanings of an end appear in more than one description. The evaluators got the same contract and the same facts, chosen by us. Agreement can come from there.
 - The Claude evaluator **was shown the names of our four designs** by its environment, in a message of the project owner, and says that it cannot exclude an influence on vocabulary. Codex saw none of it.
 - Both evaluators find that our contract leans: the notion of a run contains an undecided question ("in whatever processes it uses", yet with *an* end); "never two" and "never nobody" speak against joint and deferred attribution by wording; condition 2 assumes that "for a client" is known at the call, which the facts deny. **Recorded, not changed.**
+
+## 8. First judgements
+
+Four compositions, [defined in six lines each](evidence/alternatives-2/package/PART-B.md), in four scenarios, by both evaluators: [comparison](evidence/alternatives-2/results/comparison.md). 6 of 16 verdicts agree. Half of the differences arise because the definitions leave questions of section 1 unanswered. The practical use of this text is therefore first of all that of a **form**: a composition can be judged when it answers all thirteen questions, or says that it leaves one open.
+
+**The sketches in section 6 do not meet that demand.** They must not be judged as they stand.

@@ -70,3 +70,15 @@ AQ-01 and AQ-02 (variables, directory: run or process) concern the beneficiary o
 
 - How many existing libraries keep what they create during a client's call, and how many drivers survive without a sign. Both weigh on V1 and V2. Reading could narrow it; that would be a survey of its own and was not done.
 - Whether three questions suffice. The evaluators list six to eight, because they count as prior also what we carry along (directory, `RemTask()`, exit functions, cost). We applied the test above; it is ours.
+
+## 6. What a confrontation needs besides
+
+Found in the [first judgements](evidence/alternatives-2/results/comparison.md). **Laid before the project owner; nothing is applied, and no further judgement was made.**
+
+| | Deficiency | Possible answer |
+| --- | --- | --- |
+| **M1** | **definitions with gaps.** Judges fill them differently: 5 of 10 differences | a composition is judged only when it answers the [thirteen questions](responsibility-space.md#1-the-questions), "left open" being an answer. The level: *what* holds for each kind of state, not how it is built |
+| **M2** | **no word for a failed expectation that is not mandatory.** 3 of 10 differences. Reported by both | a word of its own, such as *not fulfilled*, so that *violates* stays reserved for mandatory ones; and *partly* only if a part that the expectation *names* is fulfilled, not because some inputs do not show the fault |
+| **M3** | **scope of single scenarios.** 2 of 10 | no rule: the reading is stated, as D2 demands. For scenarios used often, the catalogue could say it. That is a change of the catalogue and waits |
+
+M1 concerns our material, not the method. M2 is a gap in the rules. Without both, a confrontation would again measure the wording.

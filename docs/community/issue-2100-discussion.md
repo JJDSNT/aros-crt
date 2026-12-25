@@ -1,6 +1,14 @@
 # Discussion on upstream #2100: what we learn from it
 
-Started 2026-12-25. Summaries of public comments, checked against the source; the originals are authoritative. Nothing here is a decision: the owner decides, and the [roadmap](../roadmap.md) stays under review.
+Started 2026-12-25. Summaries of public comments, checked against the source; the originals are authoritative. The [roadmap](../roadmap.md) stays under review.
+
+## Decisions of the project owner, 2026-12-25
+
+1. **Direction:** aligned with Kalamatee, the maintainer: keep the current model and define ownership and lifetime properly.
+2. **Per-opener bases** as in deadwood2's line are **not pursued** here. The experience behind them stays useful as evidence.
+3. **No further participation in the discussion until we have something new** to contribute. The reply drafted below is not sent.
+
+How ownership and lifetime are to be defined is still open: no mechanism (restoration, slots per run, run identifier) is chosen by this, and no implementation starts.
 
 ## 1. deadwood2 and Kalamatee, 2026-12-25
 
@@ -36,9 +44,9 @@ All by reading. Neither line was run for this.
 
 Upstream master moved to `6b205e2b6b`. Of the files that matter here only posixc's descriptor reservation changed (`c74bd51a17`); slots, genmodule, `RunCommand()` and #2904 did not.
 
-## Draft reply
+## Draft reply, not sent
 
-**Not published. Needs the owner's explicit authorization.**
+**The owner decided on 2026-12-25 not to send it.** Kept as a record of the question.
 
 > Thank you both, this helps a lot.
 >

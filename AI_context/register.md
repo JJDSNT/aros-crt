@@ -63,7 +63,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | C++ in resident libraries ([ISSUE-0005](issues/ISSUE-0005.md)) | Independent, suspended by the owner 2026-12-25 | its six questions |
 | Overlay stall ([ISSUE-0004](issues/ISSUE-0004.md)) | Followed outside this project | - |
 | ARM hardware, weak memory order | Needs a Raspberry Pi; QEMU does not show such faults | `run-raspi.sh` and the mix and race tests on a card |
-| Comment on upstream #2100 | [Published](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976) 2026-12-25 ([text](../docs/community/issue-2100-comment-draft.md)); two answers so far, [evaluated](../docs/community/issue-2100-discussion.md); a reply is drafted, not published | replies; every further comment needs the owner's authorization |
+| Comment on upstream #2100 | [Published](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976) 2026-12-25 ([text](../docs/community/issue-2100-comment-draft.md)); two answers so far, [evaluated](../docs/community/issue-2100-discussion.md); the owner decided not to reply until we have something new | replies; every further comment needs the owner's authorization |
 
 ## 6. Refuted hypotheses and discarded approaches
 
@@ -81,6 +81,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Contamination needs a resident library | A program that ends by `Exit()` or leaves a base open does the same, 30 of 30 |
 | Correct library ownership alone would be enough | The same cases |
 | Per-opener CRT bases give a resident library streams of its own | deadwood2's line, which has them, needed a workaround for exactly this (`cc7496c858`) |
+| Converting the CRT to per-opener bases | Not pursued, owner 2026-12-25: aligned with the maintainer, who prefers to define ownership and lifetime in the current model |
 | Restoration in `RunCommand()` alone as the solution | Side effects, see R1 results. Still a possible part of one |
 | Restoring the slots returns to a tested state | Seven of eight slot users were written after it was removed in 2023 |
 | ISSUE-0006 is independent of R1 | Lost value tables become a cost of restoration |

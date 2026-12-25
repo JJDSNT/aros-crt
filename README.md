@@ -34,6 +34,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - [Original test plan](tests/reproducers/README.md)
 - **[R1 results](docs/r1-results.md)**: restoring the storage slots, alone and combined; [who owns what a slot names](docs/slot-ownership.md); [alternatives compared](docs/r1-alternatives.md)
 - **[Architectural basis, consolidated](docs/architectural-basis.md)**: start here. Need, sharing and duration as three responsibilities; conditions, determining questions, limits of the evidence
+- **[External software and the CRT](docs/external-software-survey.md)**, **[whose is each kind of state](docs/state-ownership.md)**, and **[is the foundation mature enough?](docs/foundation-maturity.md)**: a search for counterexamples, ownership for 22 kinds of state, and which gaps block which decision
 - **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract; and its [second-order review](docs/foundation-review.md): what decides the contract, what can wait, what escapes us
 - **[What resident libraries need from the CRT, and what it promises to programs](docs/crt-uses-and-guarantees.md)**: legitimate uses of the present model, guarantees and where they are carried out, by reading only
 - Proposals for the owner: [roadmap assessment](docs/roadmap-assessment.md), [roles of the architectures](docs/architecture-roles.md)

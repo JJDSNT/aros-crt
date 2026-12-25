@@ -1,0 +1,38 @@
+repository	commit	commit date	depth
+jens-maus/amissl	54955e8a2956c402863b66ac1458e91287efeb28	2026-12-08	read in part
+jens-maus/yam	28d6cc60f3e6224fa3a1d78ba96ca6a06230a874	2026-12-07	read in part
+jens-maus/libcodesets	34442b75bb42666f5d133d74db3350d2159c0a65	2024-02-26	searched only
+jens-maus/libopenurl	21eefc6424b59013e6da8a7a09410e19bbafb9f9	2022-05-31	searched only
+amiga-mui/nlist	a48723de109b7b235bb7fc4df50c64744e3f5d58	2022-07-11	searched only
+amiga-mui/texteditor	ceef9b7454cc77e10377eda81364c7a19eb6629b	2022-04-21	searched only
+amiga-mui/thebar	7bddc421b40a3aa6e118cf3c453901a2c8492965	2024-02-15	searched only
+amiga-mui/betterstring	49a34ba39cb3900d8459021384ce3afc4af02b64	2021-08-31	read in part
+amiga-mui/htmlview	2ecb98466e4531320b1047a62c6fc0832b3acab9	2016-08-02	searched only
+salass00/filesysbox	4f06d8b7ca2103e4f0211c9dc17a3eb4227b75d4	2026-04-06	read in part
+salass00/exfat	ffc705d9437939f5282de1869ab26405f196c6ca	2026-09-21	searched only
+salass00/ntfs-3g	12e7b0663abb4bc2d5319a04afabe8cda167d8e7	2026-03-12	read in part
+BlitterStudio/dopus5	dd929f56342045534dedef62956b33081a4ed35f	2026-12-16	searched only
+sba1/simplemail	6f86120421b391171f17b37eda28a4459d59a9b0	2023-12-22	read in part
+aros-development-team/ports	5c62142cf4a1c5f3ba22d2cb2101fa33bb3ab1c1	2026-12-24	read in part
+pomaros/rust-aros	f3cad57df2616d6fb6e51f59ee29925cb1a4e023	2026-12-25	read in part
+jonx/rust-aros	2e2845efb6aaa111b5a26c9685e96d08fad340f4	2026-10-19	read in part
+tomaszstaniak/go-aros	0c90043c1bd792aa816c9c76af9d8a02d443552a	2026-09-02	searched only
+tomaszstaniak/aros-tls	fb3e97da40d26c002ce5bdb132c0971a94553200	2026-09-02	read in part
+tomaszstaniak/aros-helix	2b0fb5a832997190ea2d9f897215276f0f4680e6	2026-12-12	read in part
+tomaszstaniak/arospkg	18a646c1b56728e7cb30acd5ee493187b3a9ed0c	2026-12-23	read in part
+tomaszstaniak/aros-openloco	be462ecbf6a17e1f352e90cf3614465278ac4d42	2026-11-25	read in part
+mir-ashiq/python-2.7-aros	0045ad0189e7bb523290e7bb2695dc0934ef1ba6	2026-12-25	searched only
+tenko/aros-micropython	76e8ee4c27105356f1debdee8860b1779fb4d134	2026-12-04	searched only
+jonx/aros-pkg	d549166deb629bb5631c0ba709a631943360bedb	2026-11-04	searched only
+kaffeine1/bebbossh-aros	80399e75a8dbf0777fcd7f274e00f192fbc8424e	2026-12-18	read in part
+kaffeine1/edgesnap	66fb3ca6bffaa0a9dee96ec098c74ad3ff18cdad	2026-12-23	searched only
+BSzili/aros-stuff	e8e77291120ab848f448caca55315ff5f397c3de	2022-07-20	read in part
+sodero/MUI-Vim	d1d934e736fba1fb85985c60eb12feeace97223f	2026-12-21	searched only
+pomaros/apkg-fusion	0d24653cb6c7663fdd48599702ca7acc2536b7a2	2026-11-23	searched only
+adtools/clib2	c02665938f32edcf3c4c921e2e9582ff45773475	2021-05-14	searched only
+bitplane/datatypes	a9aebd50abb6149a4df771b0d15ed7701d3a28a6	2026-11-06	configuration and counts
+terminills/openzfs-aros	dda0d20222e7e53e44459325e0374d3d720b9f79	2026-10-25	read in part
+Kitty-Mushers/Frotzle	0ae47c475215abfd141b9fe1c8d78b16bcab4af2	2026-12-21	searched only
+serk118/designworks-aros	a7d9394470c208c5d5660b15ee6165a0893724a6	2026-07-31	searched only
+deadwood2/mplayer-mui	5f89d78a6b875de2c98f934999c497996f39611e	2026-09-23	searched only
+aros-development-team/contrib	3ad0e5cb123e432413e2ed3b6b2aee43ac31ec1c	2026-12-20	read in part

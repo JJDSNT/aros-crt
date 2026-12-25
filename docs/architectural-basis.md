@@ -4,6 +4,8 @@ Date: 2026-12-25. Written at the project owner's request after the [survey of us
 
 **Read this first.** The [foundation](ownership-lifetime-foundation.md), its [review](foundation-review.md) and the survey remain as they were written, with their details and evidence. Where they differ from this text, this text holds.
 
+> **Later the same day:** three texts refine this one and hold where they differ. [External software](external-software-survey.md): no reliance on left-over state found in 37 chosen repositories; a run can span processes, be hosted by a library or leave its command. [State and ownership](state-ownership.md): question 2 worked out for 22 kinds; section 5 there lists what changes here. [Maturity](foundation-maturity.md): which gaps block which decision.
+
 **By analysis only.** Source at upstream `5e0716c030`; upstream's later commits up to 2026-12-25 change nothing used here. No experiment was run, no solution is preferred, the [roadmap](roadmap.md) is unchanged.
 
 Marks: **D-exp** shown by an earlier experiment, **D-src** read in the source or a symbol table, **I** interpretation, **Q** open.
@@ -247,7 +249,7 @@ The review had five, the survey added two. Merged where they ask the same, and o
 
 | | Question | Replaces | Who can answer |
 | --- | --- | --- | --- |
-| **1** | **For whom is the CRT?** Which parts may a resident module use, and is code without a client served at all? | 6, 7 | upstream. The texts of 2000 and 2013 and the practice disagree |
+| **1** | **For whom is the CRT?** Which parts may a resident module use, and is code without a client served at all? | 6, 7 | **revised:** who uses it and what each needs can be answered from evidence ([answer so far](state-ownership.md#4-for-whom-is-the-crt)). Only what AROS *promises* is upstream's to say. The texts of 2000 and 2013 and the practice disagree |
 | **2** | **For each kind of state: whose is it, and how is it reached?** By the caller, by an owner of its own, or by the object | 1, 3 | largely from C, POSIX and AROS's own texts; umask and `setenv()` without Unix-style startup are open |
 | **3** | **What begins and ends a run, and who says so?** Including detached programs, tasks that remain, and code with no run | 2 | a decision, limited by AmigaDOS |
 | **4** | **Where may cleanup act, and on what?** Including a library's `atexit` and C++ destructors | 4 | a decision, limited by Exec |
@@ -275,7 +277,7 @@ No experiment is planned or started because of this list.
 
 | What an answer could do | Gaps |
 | --- | --- |
-| **Overturn a central statement** | **External software** that relies on state across runs, or on sharing that we did not see (new). It would break "within one run", and with it V1 and V9. Reading or asking may answer part of it |
+| **Overturn a central statement** | **External software** that relies on state across runs, or on sharing that we did not see (new). It would break "within one run", and with it V1 and V9. Reading or asking may answer part of it. **Partly answered:** [survey](external-software-survey.md); open for binaries |
 | **Change whom the contract concerns** | which linked functions are reached, and for whom (new); what libraries keep in thread values (G8); modules outside this image (new) |
 | **Refute a mechanism, not a condition** | several CPUs (G12); m68k and native systems (G11); reused address (G4); slot number changing user (G6); current-base slot (G5) |
 | **Confirm what the source predicts** | who holds what after `Exit()` (G1); errno of a nested program (G7); directory and lock after a retained base (survey); a stream closed through another base (new); what modules without state really retain (new) |

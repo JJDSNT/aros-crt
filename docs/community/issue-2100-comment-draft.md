@@ -6,7 +6,7 @@ Text between the lines:
 
 ---
 
-I looked into why a program can get the C library state of one that ended before it in the same Shell. These are findings and a question, **not a proposed patch**: the most direct correction works for this symptom, but has side effects that deserve discussion first.
+Thank you, @tomaszstaniak, for the report and the traces, which were the starting point for this. I looked into why a program can get the C library state of one that ended before it in the same Shell. These are findings and a question, **not a proposed patch**: the most direct correction works for this symptom, but has side effects that deserve discussion first.
 
 **Where it comes from**
 
@@ -50,6 +50,8 @@ Users of slots seem to assume different things. pthread values follow the task. 
 I would be glad to hear from people who know this infrastructure and its history better than I do:
 
 - @Kalamatee, you have worked on task storage and the runtime around it for a long time. How do you see the contract of the slots: what were they designed to guarantee, what should their users be able to assume, and where do you see this going, now that more of the runtime relies on them? The idea behind the `NewStackSwap()` wrapper in task.resource would also be useful to know.
+- @tomaszstaniak, you traced this issue and also wrote `norootrellibs` (#1253) and the rebinding at program exit (#2587). From that work, where would you draw the line between what a library should own itself and what the system should guarantee to it? And do these results match what you see with gl.library?
+- @bsek, the shared malloc pool (#1809) finds its context through a slot. What does it need from a slot across nested and consecutive commands, and would a clearer contract make it simpler?
 - @deadwood2, your line of AROS saves and restores the slots in `RunCommand()`, and in 2021 moved the C library from per-task to per-opener bases, so that code that needs a base of its own opens and manages it explicitly. What do you rely on the slots for today, and what led you to that model?
 
 The results suggest one direction: the system knows which slots belong to a program run, and can invalidate or clean them up. I have neither built nor tested that. An explicit identifier for each run, which jonx also raised, or per-opener bases may be better answers.
@@ -69,6 +71,6 @@ Details: [results](https://github.com/JJDSNT/aros-crt/blob/main/docs/r1-results.
 - **errno:** the first version of that test could not tell a fault from legitimate reuse of the memory. It was replaced and its results are not used. Not in the comment, because nothing was published from it.
 - **Kalamatee:** invited at the owner's request, for the intentions behind task storage and its evolution upstream. An open invitation: the text describes what changed and when, and asks nobody to account for it.
 - **deadwood2:** invited at the owner's request, for historical and architectural knowledge, not to assess that implementation. Read, not run, on `master` of [deadwood2/AROS](https://github.com/deadwood2/AROS) on 2026-12-25: the save and restore in `rom/dos/runcommand.c`; `51b2569111` (2021-12-24, "Remove support for pertaskbase libraries"); `crt.conf` with `peropenerbase`. The slots there serve different users than upstream's, so the restoration there does not show that it would be enough here. More in the [history](../task-storage-restoration.md#why-it-was-disabled-in-2023).
-- **Mentions:** `jonx` is the account that commits to PomAROS. The statements attributed to jonx are in [the messages](jonx-pomaros-2026-12-24.md). All mentions notify people.
+- **Mentions:** `jonx` is the account that commits to PomAROS. The statements attributed to jonx are in [the messages](jonx-pomaros-2026-12-24.md). `tomaszstaniak` opened #2100 and wrote #1253 and #2587; `bsek` wrote #1809. All mentions notify people.
 - **Left out:** who first thought of restoration; the `AllocAbs()` defect ([ISSUE-0010](../../AI_context/issues/ISSUE-0010.md)), which is a separate subject; our roadmap.
 - **First contact:** a search finds no earlier comment by this account on #2100.

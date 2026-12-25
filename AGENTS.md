@@ -37,5 +37,6 @@ Permanent, set by the project owner on 2026-12-25. Neither upstream nor our own 
 6. A failure that upstream already has is not acceptable for that reason. Comparing with unchanged code shows who introduced a failure, not that it may stay unexplained.
 7. A test suite that passes entirely is not sufficient evidence of a correct architecture.
 8. Separate demonstrated facts, hypotheses, limitations and open questions.
+9. Use what is already known, above all what contradicts the current hypothesis. Before a comparison of alternatives or an architectural decision, go through the earlier candidates, open questions, audit entries and issues, and state for each whether it is used, rejected with a reason, or open. When another implementation is read, ask who depends on a mechanism and what it guarantees, not only whether it exists. (Added 2026-12-25; the case behind it is in [the roadmap assessment](docs/roadmap-assessment.md#what-we-already-knew-and-did-not-use).)
 
 If the investigation shows that our first approach or upstream's is inadequate, reconsider it, whatever effort has gone into it.

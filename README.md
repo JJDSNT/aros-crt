@@ -42,7 +42,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - **[Can our method tell a good architecture from a bad one?](docs/meta-qualification.md)** Two evaluators, two real models, two rounds; and **[does our contract presuppose its own answer?](docs/circularity.md)**
 - **[Rules for judgements](docs/judgement-rules.md)** and **[what a check of them showed](docs/rules-check.md)**: reliable for finding violations, not yet for granting merits.
 - **[The space of alternatives, by responsibility](docs/responsibility-space.md)** and **[which questions must be decided first](docs/confrontation-questions.md)**: no architecture chosen.
-- **[Variants of the contract](docs/contract-variants.md)**: four proposed for deliberation, none adopted.
+- **[Variants of the contract](docs/contract-variants.md)**, four accepted for the confrontation, and **[six complete compositions](docs/compositions.md)**, not judged. None chosen.
 - **[Architectural qualification](docs/qualification-suite.md)**: what any solution must achieve, as 100 traced scenarios and 21 open questions. A design; nothing implemented
 - **[Adversarial review](docs/adversarial-review.md)** of the common cause and the responsibilities, with the present wording of the six conditions; **[principles for unusual runs](docs/ownership-principles.md)**
 - **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract; and its [second-order review](docs/foundation-review.md): what decides the contract, what can wait, what escapes us

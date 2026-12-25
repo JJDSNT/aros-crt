@@ -30,7 +30,7 @@ It was built three times: a [draft of the author](evidence/alternatives-2/result
 | **12 Access** | who else may use it, how protected? | two threads extend one table | all |
 | **13 Readiness and failure** | what if state is not complete, or no answer can be had? | without a storage slot, ownership silently changes | **evaluators only** |
 
-**Across all of them:** *what is promised to binaries that are not linked again?* (Claude as a question, Codex as a decision). It is no mechanism. **By the owner's later decision it is not a requirement either:** what existing binaries need is [recorded for each composition](contract-variants.md#5-existing-binaries), and excludes none.
+**Across all of them:** *what is promised to binaries that are not linked again?* (Claude as a question, Codex as a decision). It is no mechanism. **By the owner's later decision it is not a requirement either:** what existing binaries need is [recorded for each composition](contract-variants.md#5-existing-software), and excludes none.
 
 This division is not proved to be minimal, nor complete. 5 and 6 could be one; 7 to 9 were one in the author's draft, and the evaluators are right to separate them: a file must be unlocked while its memory still waits.
 
@@ -147,4 +147,4 @@ Only these, and dependences of section 3, limit the combining. **How many compos
 
 Four compositions, [defined in six lines each](evidence/alternatives-2/package/PART-B.md), in four scenarios, by both evaluators: [comparison](evidence/alternatives-2/results/comparison.md). 6 of 16 verdicts agree. Half of the differences arise because the definitions leave questions of section 1 unanswered. The practical use of this text is therefore first of all that of a **form**: a composition can be judged when it answers all thirteen questions, or says that it leaves one open.
 
-**The sketches in section 6 do not meet that demand.** They must not be judged as they stand.
+**The sketches in section 6 do not meet that demand.** They must not be judged as they stand. They are replaced by the [complete compositions](compositions.md).

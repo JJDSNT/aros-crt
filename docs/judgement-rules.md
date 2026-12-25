@@ -20,7 +20,7 @@ Decided by the project owner on 2026-12-25 on the basis of the [proposal](eviden
 
 ## M1 and M2
 
-Accepted by the owner on 2026-12-25 after the [second delivery](evidence/alternatives-2/results/comparison.md), M1 with a precision. Consolidated, **not yet used**. Earlier judgements keep their words.
+Accepted by the owner on 2026-12-25 after the [second delivery](evidence/alternatives-2/results/comparison.md), M1 with a precision. Consolidated. M1 is used in the [compositions](compositions.md), by their author only; M2 **not yet used**. Earlier judgements keep their words.
 
 **M1. Complete definitions.** A composition answers each of the [thirteen questions](responsibility-space.md#1-the-questions) explicitly, for each kind of state where the answers differ. Every answer is one of:
 
@@ -34,9 +34,7 @@ Accepted by the owner on 2026-12-25 after the [second delivery](evidence/alterna
 - An open question does **not** prevent a judgement on properties that do not depend on it. It **does** prevent a conclusive judgement on those that do: *insufficient*, naming the question. If all possible answers give the same result, the property does not depend on it.
 - **Evaluators do not complete a definition, not even with what is obviously meant.** A question without any answer is a fault of the definition: it goes back to its author, and is not judged.
 
-**M2. A word for what is not mandatory.** ***Not fulfilled:*** an expectation that is not mandatory is not satisfied. *Violates* stays reserved for mandatory guarantees. *Partly* stays as it is.
-
-**Left open by M2:** when a part counts as fulfilled. One evaluator said *partly* because some access modes do not show the fault, the other did not. Our suggestion, to count only a part that the expectation itself *names*, was not decided.
+**M2. A word for what is not mandatory.** ***Not fulfilled:*** an expectation that is not mandatory is not satisfied. *Violates* stays reserved for mandatory guarantees. *Partly* is used only when a part is fulfilled that can be **identified in the expectation itself**. Evaluators do not introduce subdivisions of their own, such as the inputs for which a fault happens not to show. (Second sentence decided later the same day.)
 
 ## State of the method
 

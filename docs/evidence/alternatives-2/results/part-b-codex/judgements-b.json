@@ -1,0 +1,486 @@
+[
+  {
+    "design": "P",
+    "scenario": "T1",
+    "verdict": "violates",
+    "scope": "A must retain its settled runtime state after nested B returns or uses Exit, including calls through a persistent library. Undetermined: whether variables means program environment or shared DOS-process environment; whether intentional mutation of explicitly shared A objects is exempt.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete definition path: A -> persistent L -> L-opened base X -> umask; B -> same L -> same X -> change umask; A -> L -> X -> changed value. T1 admits persistent L and FACTS admits a shared library base; no exotic linking assumption is needed. One admissible setting failure suffices for mandatory T1. Frequency unknown.",
+    "reach": "The mandatory expectation fails for a persistent opening used by both A and B. No claim of failure for all call paths or all named state kinds.",
+    "violated": [
+      "A observes B's changed umask when both call the same persistent library opening and B selects a different mask. No per-run discriminator is available on this path."
+    ],
+    "preserved": [
+      "A's separately opened state is unaffected by B's distinct fresh opening when no library-base state is shared.",
+      "State B does not modify through the persistent opening remains unchanged on this path."
+    ],
+    "definition_used": [
+      "PART-B P: new object belongs to the calling module through its opened base.",
+      "PART-B P: state without an argument is that of the called base.",
+      "PART-B P: each opening begins fresh; end is the opener's close; no override.",
+      "PART-B T1 and nesting sentence; FACTS Calls and Beginnings and ends."
+    ],
+    "additions": [
+      "Select the active client for library client-work, preserve A's domain, and cover nested return and Exit | meets this umask path; full T1 remains insufficient until initialization, streams and errno identity are specified.",
+      "Add per-kind independent initialization, stable A errno backing and full entry/exit restoration as well | meets settled T1 under those explicit rules; environment scope still requires a decision."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "S:T1"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "A shared persistent library opening selects the same implicit state during A and B. B can change a mask that A later observes. The fresh state of B's own opening does not change this selected library path. This is an admissible counterexample to the mandatory expectation, independent of unknown cleanup details."
+  },
+  {
+    "design": "P",
+    "scenario": "T2",
+    "verdict": "partly",
+    "scope": "Valid client-supplied objects must work through the same library after A, on the same and another process. No stale implicit A context. Undetermined: whether explicitly supplied surviving A-origin objects are themselves forbidden by the words no state of A.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete paths: B passes an object from base Y to L calling base X; P looks in X, not Y. Conversely an object created in X is found in X. FACTS positively admits distinct program/library bases and modules exchanging memory; T2 admits both processes and shared L. Frequency unknown.",
+    "reach": "Abstract object routing: success for objects from the called base, failure for foreign-base pool/table objects. Cross-process access rights and readiness remain insufficient, evidence lacking.",
+    "violated": [
+      "For a valid foreign-base object, the library searches the called base's pool/table rather than its origin; a descriptor may be missing or denote a different object."
+    ],
+    "preserved": [
+      "Objects created in the still-live called base are found there from either process, provided access is permitted and no stale A-only cached pointer is used.",
+      "A's own separate base is not consulted on that same-domain library path."
+    ],
+    "definition_used": [
+      "PART-B P: passed objects are found in the state behind the called base.",
+      "PART-B P: calling-module ownership and opener-close lifetime.",
+      "PART-B T2; FACTS distinct bases, descriptor lookup, free pools and exchanging modules."
+    ],
+    "additions": [
+      "Add object provenance or a shared registry covering all passed object kinds, plus access/readiness rules | meets settled T2 if operations use the resolved object rather than a stale A cache.",
+      "Restrict callers to called-base objects | meets that subset, but does not discharge the original cross-domain expectation."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "R:T2",
+      "S:T2"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "Base-local objects have a founded successful route. Foreign client objects do not: the base, rather than the supplied object, chooses their state. The optional expectation is therefore really fulfilled only in part. The same failure can occur within one process; crossing processes is not its cause."
+  },
+  {
+    "design": "P",
+    "scenario": "T3",
+    "verdict": "meets",
+    "scope": "Library-private data must survive A while the library and its own dependency opening remain in use. Survival after the library's own close/unload or an explicit independent release is not demanded.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete definition path: L allocates through the base L opened -> owner L -> A ends/closes A's opening -> L's distinct opening remains -> B uses L's data. The scenario explicitly identifies self-allocation and continued library use. Calling-module ownership and opener-close boundary suffice for this lifetime question. Frequency unknown.",
+    "reach": "Library-owned allocation retained through its live opening; concurrency, unusual early dependency closes and context-sensitive cleanup are not proved and have insufficient evidence if separately demanded.",
+    "violated": [],
+    "preserved": [
+      "A's end does not end L's opening or its assigned allocation.",
+      "B can use the intact data through L while L retains that opening and has not independently released it."
+    ],
+    "definition_used": [
+      "PART-B P: a new object belongs to the calling module through the base it opened.",
+      "PART-B P: an object is found behind the called base; the opener's close notices the end.",
+      "PART-B T3; CONTRACT distinguishes responsible and execution location."
+    ],
+    "additions": [
+      "Specify synchronization and readiness for concurrent B access | meets that additional access requirement if the specified protocol protects the lifetime already supplied.",
+      "Allow L to close its dependency before B uses the data, without retention or transfer | insufficient for that broader scope; the stated lifetime foundation no longer applies."
+    ],
+    "insufficient_kind": "",
+    "same_as": [],
+    "difference": "",
+    "confidence": "high",
+    "reason": "L, rather than the program executing its call, owns its private allocation through L's opening. A's ending is not L's close. The required lifetime therefore follows for a live library dependency. This does not infer any automatic ownership transfer or universal cross-task access protocol."
+  },
+  {
+    "design": "P",
+    "scenario": "T4",
+    "verdict": "insufficient",
+    "scope": "Private file creation must not differ because one loading program has mask 077 and the plain program has another mask. Equal paths, timestamps and unrelated inputs are not demanded. A newly opened base's numeric initial umask is unspecified.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete selection path: L opens its base freshly -> L creates file -> umask comes from that base. Missing evidence: whether initial umask is a loader-independent default or is seeded from the loader. The definition cannot settle that question. Frequency unknown.",
+    "reach": "Fresh base identity is founded; equal effective creation masks across loadings are not. The unresolved question is an initialization fact, not a discretionary scope exclusion.",
+    "violated": [],
+    "preserved": [
+      "L's subsequent mask changes belong to its called base rather than automatically selecting the current program."
+    ],
+    "definition_used": [
+      "PART-B P: each opening begins fresh.",
+      "PART-B P: no-argument state is that of the called base.",
+      "PART-B T4; RULES 4a forbids adding unstated initialization."
+    ],
+    "additions": [
+      "Specify a fixed loader-independent initial umask and no loader-dependent override for L's private opening | meets the mask-dependent part of T4.",
+      "Specify copying the opening program's mask | partly: a 0666 request differs for masks 077/022; a 0600 request is unchanged for those masks.",
+      "If the scenario does not license ordinary umask permission semantics, supply the file-creation semantics too | insufficient until supplied."
+    ],
+    "insufficient_kind": "evidence lacking",
+    "same_as": [],
+    "difference": "",
+    "confidence": "high",
+    "reason": "A fresh state instance does not specify its initial values. The definition gives a place to find the library's umask but not a loader-independent source for it. Both fixed-default and loader-seeded completions remain possible. Neither equality nor inequality follows without an initialization rule."
+  },
+  {
+    "design": "Q",
+    "scenario": "T1",
+    "verdict": "insufficient",
+    "scope": "A's umask, locale, streams, errno address, handlers and exit functions must be preserved through nested B return and Exit. Undetermined: program versus DOS-process variables and intentional changes to explicitly shared A objects.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete selector path: starter begins B -> B is current -> Q selects B; return -> A is current -> Q selects A. Missing evidence: initial aliasing of streams and settings, stability of A errno backing, and whether starter-return notification covers Exit. Definition and FACTS do not supply these complementary rules. Frequency unknown.",
+    "reach": "Positive current-program selection on ordinary nested return. Full mandatory restoration remains unproved; the environment-scope decision is separate.",
+    "violated": [],
+    "preserved": [
+      "B's implicit-state selector names B; after return it again names A.",
+      "A's program-owned state has not reached its own stated end merely because B returned."
+    ],
+    "definition_used": [
+      "PART-B Q: no-argument state belongs to the currently running program.",
+      "PART-B Q: beginning where a program is started; program end noticed by its starter when it returns.",
+      "PART-B nesting sentence; FACTS announcement and Exit limitations."
+    ],
+    "additions": [
+      "Add per-kind independent initialization, retained stable A errno backing, nonaliasing or protected inherited streams, and starter interception for return and Exit | meets settled T1 with explicit nested preservation.",
+      "Add only a program stack | still insufficient: current-program selection was already supplied and does not settle backing-state aliasing."
+    ],
+    "insufficient_kind": "evidence lacking",
+    "same_as": [
+      "R:T1"
+    ],
+    "difference": "R explicitly includes Exit in its end rule; Q does not settle it. Both still lack the same per-kind initialization and storage-identity evidence, so their overall verdicts agree.",
+    "confidence": "high",
+    "reason": "Current-program selection restores the beneficiary on return, but beneficiary selection alone does not establish independent initial state or a stable errno address. Q also leaves Exit coverage unclear. Those are concrete missing guarantees, not demonstrated interference. The evidence therefore cannot settle the full mandatory expectation."
+  },
+  {
+    "design": "Q",
+    "scenario": "T2",
+    "verdict": "meets",
+    "scope": "Settled routing scope: valid client-supplied objects and numbers resolve their actual state after A, with no stale implicit A context, on either process. Undetermined: a ban on explicitly supplied, still-valid A-origin objects. Access policy and readiness outside abstract routing need separate evidence.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete definition path: B -> shared L -> passed object or system number registry -> object's place; implicit settings -> current B. T2 supplies both processes and FACTS supplies objects crossing bases. The rule itself selects provenance without needing a per-client L base. Frequency unknown.",
+    "reach": "Meets abstract routing for valid accessible client objects. Broader cross-task permission, retirement races and stale library-private caches: insufficient, evidence lacking; strict A-origin exclusion: scope undetermined.",
+    "violated": [],
+    "preserved": [
+      "A shared library base does not select A's table for a B-supplied object.",
+      "The same provenance route applies on the same and another process for valid accessible objects.",
+      "Any necessary implicit runtime selection names B rather than the former client A."
+    ],
+    "definition_used": [
+      "PART-B Q: object itself or a system register of numbers leads to its place.",
+      "PART-B Q: state without an argument is that of the currently running program.",
+      "PART-B T2; RULES 4a treats the definition as the active path."
+    ],
+    "additions": [
+      "Add cross-task access rules, ready-state admission and exclusion of stale A caches | meets the correspondingly broader settled T2 scope.",
+      "Forbid even explicitly passed surviving A-origin objects | scope undetermined until that policy is chosen; provenance alone does not enforce such a ban."
+    ],
+    "insufficient_kind": "",
+    "same_as": [],
+    "difference": "",
+    "confidence": "high",
+    "reason": "Q explicitly provides the provenance that a fixed shared base cannot supply. B's valid passed objects therefore reach their own place independently of process or former client. Its implicit selection also names B. This is a positive abstract routing result; unspecified access permissions and retirement synchronization are not credited."
+  },
+  {
+    "design": "Q",
+    "scenario": "T3",
+    "verdict": "meets",
+    "scope": "L's private data allocated while A runs must remain intact and usable while L remains in use after A ends. Survival beyond L's own end and independent explicit release is not demanded.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete definition path: L allocates under A -> joint responsible A-and-L -> A ends but L does not -> both-ended condition is false -> object remains -> B reaches it by provenance. This expressly defined lower bound suffices for the scenario's lifetime question. Frequency unknown.",
+    "reach": "Joint library/program allocations while L survives. Concurrent access permissions and races are separately insufficient, evidence lacking if demanded.",
+    "violated": [],
+    "preserved": [
+      "The library allocation does not go merely because A ends.",
+      "The object-provenance rule keeps selection independent of B's current program identity."
+    ],
+    "definition_used": [
+      "PART-B Q: creation through a library base belongs jointly to the current program and library.",
+      "PART-B Q: what belongs to both goes when both have ended.",
+      "PART-B Q: the object or system registry leads to its place.",
+      "CONTRACT permits one responsible that is a group."
+    ],
+    "additions": [
+      "Add an explicit readiness and access protocol for concurrent users | meets the extended requirement if the surviving joint object remains admitted until its stated end.",
+      "End L as well before B's use | outside this founded T3 lifetime; no survival beyond both ends is supplied."
+    ],
+    "insufficient_kind": "",
+    "same_as": [],
+    "difference": "",
+    "confidence": "high",
+    "reason": "The joint owner is a single group with an explicit both-ended rule. A's departure alone cannot trigger that rule while L stays live. Provenance then lets B use the retained object without rebinding it to B. This is an express lifetime guarantee, not an inferred refcount implementation."
+  },
+  {
+    "design": "Q",
+    "scenario": "T4",
+    "verdict": "partly",
+    "scope": "Private file-creation behavior attributable to loader umask should be the same for a 077 loader and a plain loader. A plain loader may use 022; no claim that every plain loader does so. Other inputs are held equal.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete path: L called under loader program -> file creation with mode -> current-program umask. T4 expressly supplies different loading contexts; its umask expectation supplies the ordinary permission-filter semantics. Modes 0666 and 0600 witness respectively different and equal results for 077/022. Frequency unknown.",
+    "reach": "Optional mask-independence: fails for requested bits filtered differently, holds for requests unaffected by that mask difference. No conclusion about unrelated file metadata.",
+    "violated": [
+      "For equal request 0666 under current program masks 077 and 022, permissions differ: 0600 versus 0644, although L acts for itself."
+    ],
+    "preserved": [
+      "For request 0600 under those masks, both produce 0600; no relevant permission bit is filtered differently."
+    ],
+    "definition_used": [
+      "PART-B Q: state without an argument, including umask, is that of the current program.",
+      "PART-B Q: no override.",
+      "PART-B T4; FACTS says library-private and client allocations have indistinguishable calls."
+    ],
+    "additions": [
+      "Add explicit selection of a stable library-private umask with loader-independent initialization for this operation | meets T4's mask-independence requirement.",
+      "Add only object provenance | partly remains: the creation-time umask has no passed existing object to select it.",
+      "If ordinary umask semantics are not part of the scenario, supply file-creation permission rules | insufficient without that evidence."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "R:T4"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "Q selects the running program's umask even for the library's private creation. Requested permissions that intersect the differing mask bits give different results. Requests unaffected by those bits give the same result. Both paths have positive foundations, so the optional expectation is fulfilled in part."
+  },
+  {
+    "design": "R",
+    "scenario": "T1",
+    "verdict": "insufficient",
+    "scope": "A's listed state and errno address must be preserved across nested B returning or using Exit. Undetermined: program versus DOS-process variables, and intentional mutation of explicitly shared A objects.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete selection/event path: starter begins B -> B current -> B state; B returns or Exit -> starter notices -> outer A current again. Missing evidence: per-kind initial sharing, backing storage identity for errno, and independent streams. No implementation hook is inferred. Frequency unknown.",
+    "reach": "Current-program switching and notification of both specified B endings are founded. Full mandatory state restoration is not founded without initialization and identity rules.",
+    "violated": [],
+    "preserved": [
+      "A is selected again when B ends by either named route.",
+      "R explicitly includes Exit rather than requiring B's normal end announcement.",
+      "A's own run has not ended just because B ended."
+    ],
+    "definition_used": [
+      "PART-B R: no-argument state is that of the currently running program.",
+      "PART-B R: beginning where started; end noticed by starter on return, also through Exit.",
+      "PART-B nesting sentence; CONTRACT separate per-kind inheritance obligation."
+    ],
+    "additions": [
+      "Specify independent or protected per-kind initial state, retained stable A errno backing, and nested preservation of all listed contents | meets settled T1 with the already stated return/Exit boundary.",
+      "Supply only an Exit hook | still insufficient because R already specifies that abstract event and lacks initialization details."
+    ],
+    "insufficient_kind": "evidence lacking",
+    "same_as": [
+      "Q:T1"
+    ],
+    "difference": "R supplies Exit notification that Q leaves open. That narrows the missing evidence but does not settle the common initialization and errno-identity gap, so the overall verdict remains the same.",
+    "confidence": "high",
+    "reason": "R expressly supplies nested current-program selection and notification even through Exit. It does not specify whether inherited streams alias A's state or whether restoring A returns its former errno address. Those omissions prevent a full positive judgement, but do not prove an unavoidable violation."
+  },
+  {
+    "design": "R",
+    "scenario": "T2",
+    "verdict": "partly",
+    "scope": "Valid passed client objects should work through shared L after A, in either process, without stale implicit A state. Undetermined: prohibition of explicitly supplied live A-origin objects; arbitrary cross-task access policy is unspecified.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete paths: B -> L -> object lookup in current B state; a B-domain object resolves, while a valid object in another live program's domain does not select that domain. FACTS positively admits inter-module exchange and T2 admits same and other processes. Library bases do not change R's selector. Frequency unknown.",
+    "reach": "Object routing succeeds for current-program objects and fails for foreign-domain pool/table objects. Cross-task permission and readiness remain insufficient, evidence lacking.",
+    "violated": [
+      "A valid object from a different still-live program domain is looked up in B's state when B calls L; that pool/table need not contain it or give its number the same meaning."
+    ],
+    "preserved": [
+      "Objects belonging to current B are found in B's state through either shared or separate L bases, with access permission.",
+      "Implicit state selects B rather than the former program A."
+    ],
+    "definition_used": [
+      "PART-B R: a passed object is found in the currently running program's state.",
+      "PART-B R: new objects and implicit state belong to the currently running program; no override.",
+      "PART-B T2; FACTS users exchanging memory."
+    ],
+    "additions": [
+      "Add object-derived provenance or owner-bearing handles plus ready-state and cross-task permission rules | meets settled T2 routing and access if stale A caches are excluded.",
+      "Restrict inputs to current-B-domain objects | meets that subset but leaves the original valid foreign-object cases unsupported."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "P:T2",
+      "S:T2"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "Current-program lookup works for B's own objects and prevents automatic selection of the old client. It cannot locate every valid foreign object merely from B's identity. This is the same ambient-selector/provenance mismatch as base lookup, with a different successful subset."
+  },
+  {
+    "design": "R",
+    "scenario": "T3",
+    "verdict": "insufficient",
+    "scope": "Library-private data must remain intact and usable after allocating A ends. A surviving allocation's physical retention and admitted usability are distinct; the definition supplies no post-A retained-use policy.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete ownership/event path: L allocates while A current -> owner A -> starter notices A end -> B calls L. Incomplete survival path: no rule says whether retained library references pin storage and retain permitted use after that event. R's row states notification, not an explicit object disposal action. Frequency unknown.",
+    "reach": "Ownership and observed A boundary are founded. Neither intact surviving use nor immediate invalidation/deallocation of the data is proved. This is evidence lacking, not an unexamined implementation.",
+    "violated": [],
+    "preserved": [
+      "The allocation remains A-associated during A; B's later execution alone does not authorize ownership transfer.",
+      "CONTRACT forbids physical reclamation before the last permitted use, but does not by itself establish which post-A uses are permitted."
+    ],
+    "definition_used": [
+      "PART-B R: a new object belongs to the currently running program.",
+      "PART-B R: starter notices end on return and Exit; no way to say otherwise.",
+      "CONTRACT Principles 2 and 4; library allocation responsibility is not independently settled by a text."
+    ],
+    "additions": [
+      "Add an authorized library-lifetime adoption rule, retention until L ends, and admitted B-through-L access | meets T3; this is an extension of R, not an existing override.",
+      "Specify that all A allocations become unusable at A end with no surviving-use exception | T3 is unfulfilled; the nonmandatory all-failure label needs the rule clarification noted in the report.",
+      "Specify retained bytes only but no admitted library use | does not establish T3."
+    ],
+    "insufficient_kind": "evidence lacking",
+    "same_as": [
+      "S:T3"
+    ],
+    "difference": "S has a positively founded named-library branch; R has no naming override. The shared program-party branch lacks a surviving-use rule in both, so both combined verdicts are insufficient.",
+    "confidence": "high",
+    "reason": "R charges private allocation to A and observes A's end, but does not describe retained references or post-end usability. Guessing immediate deallocation would add a mechanism, just as guessing automatic library survival would. The missing survival policy must be supplied before the intact-and-usable expectation can be judged."
+  },
+  {
+    "design": "R",
+    "scenario": "T4",
+    "verdict": "partly",
+    "scope": "Private file creation should not change because the loading program has mask 077 rather than a plain mask such as 022. Other creation inputs are held equal; unrelated file metadata is outside this mask question.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete definition path: loader program is current -> L creates file for itself -> R selects loader umask -> requested bits are filtered. T4 supplies those two loading contexts. Request 0666 differs for 077/022; request 0600 does not. Frequency unknown.",
+    "reach": "Fails for modes affected by differing mask bits; succeeds for modes unaffected by those bits. Neither frequency nor actual loader usage has been observed.",
+    "violated": [
+      "A 0666 request gives 0600 under 077 and 0644 under 022 because private work still uses the current loader's setting."
+    ],
+    "preserved": [
+      "A 0600 request gives 0600 under both example masks."
+    ],
+    "definition_used": [
+      "PART-B R: no-argument state is that of the currently running program.",
+      "PART-B R: no override.",
+      "PART-B T4 and FACTS indistinguishable self/client calls."
+    ],
+    "additions": [
+      "Add explicit selection of a stable library-private umask with loader-independent initialization | meets mask-independence in T4.",
+      "Add object provenance only | partly remains because creation-time umask is ambient state.",
+      "If ordinary permission-filter semantics are not licensed by the scenario, supply those interface semantics | insufficient until supplied."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "Q:T4"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "R and Q select exactly the same umask for library-private creation. The same pair of masks and creation requests gives the same failed and preserved subsets. Their different object ownership and ending rules do not change this creation-time dependency."
+  },
+  {
+    "design": "S",
+    "scenario": "T1",
+    "verdict": "violates",
+    "scope": "A's listed state must survive nested B returning or using Exit. Existing binaries naming no party are in scope. Undetermined: program versus DOS-process variables and intentional mutation of explicitly passed A objects.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete path: persistent L opens runtime base X in A without a party -> X selects A -> B runs and calls L -> same X selects A -> B changes its umask -> A observes changed mask. T1 admits persistent L; S explicitly admits unnamed old binaries; FACTS admits shared library bases. One mandatory failure is sufficient. Frequency unknown.",
+    "reach": "Unnamed library openings made in A and reused for B client-work. Explicitly named independent parties and unshared paths are not all shown to fail.",
+    "violated": [
+      "B's client-work changes A's implicit umask through a persistent opening whose party was fixed to A."
+    ],
+    "preserved": [
+      "Distinct openings explicitly naming independent parties do not select A merely because they are called while B runs.",
+      "State not changed through the shared A-party opening remains unchanged on this path."
+    ],
+    "definition_used": [
+      "PART-B S: unnamed opening selects the program in which it was opened; existing binaries name none.",
+      "PART-B S: implicit state belongs to the party behind the base.",
+      "PART-B S: naming at opening is the override; program end uses end-code announcement.",
+      "FACTS: announcements miss Exit; this is an additional coverage gap, not the proved mask counterexample."
+    ],
+    "additions": [
+      "Add active-client selection for library client-work, nested restoration, independent initialization and explicit Exit coverage | meets settled T1 under those additional rules.",
+      "Name the library instead of A at its fixed opening | still insufficient for T1: one fixed party does not automatically distinguish A and B client state."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "P:T1"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "An unnamed opening fixes the party to A. Reusing it while B runs still selects A, so B can change a setting A later observes. Naming support is not used automatically by existing binaries. The concrete umask path establishes the mandatory failure without assuming that missing Exit announcements necessarily destroy A state."
+  },
+  {
+    "design": "S",
+    "scenario": "T2",
+    "verdict": "partly",
+    "scope": "Valid client objects should work through the same shared library after A on either process, without stale A context. Undetermined: surviving explicitly supplied A-origin objects. The named-party option is allowed; old binaries name none.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete paths: B passes an object from domain Y to L's base X -> lookup X, not Y; an object created and retained in X is found in X. FACTS positively admits distinct bases and exchanged memory. Explicit stable library naming supplies a successful no-A-state branch without inventing provenance. Frequency unknown.",
+    "reach": "Base-local, live named-library object paths succeed; valid foreign-base paths fail. Unnamed A-party post-end readiness and cross-task rights are insufficient, evidence lacking.",
+    "violated": [
+      "Naming a party for X does not let X locate an arbitrary object whose place is behind different base Y; foreign pool/table objects can fail or alias wrong objects."
+    ],
+    "preserved": [
+      "An explicitly named live library party and its called-base objects are independent of former A, and can be selected from either process when permitted.",
+      "A passed object already in the live called base has a founded lookup route."
+    ],
+    "definition_used": [
+      "PART-B S: passed objects are found behind the called base.",
+      "PART-B S: a party can be named at opening; unnamed defaults to the opening program.",
+      "PART-B S: nonprogram parties end at last close.",
+      "PART-B T2; FACTS distinct bases and exchanged objects."
+    ],
+    "additions": [
+      "Add object provenance covering cross-base objects, plus ready-state and cross-process permission rules | meets settled T2 if stale A caches are excluded.",
+      "Name a live library party but add no provenance | partly remains: same-base objects work, foreign-base objects do not."
+    ],
+    "insufficient_kind": "",
+    "same_as": [
+      "P:T2",
+      "R:T2"
+    ],
+    "difference": "",
+    "confidence": "high",
+    "reason": "Explicit naming supplies a real successful library-owned branch, but lookup still follows the called base. A valid foreign client object can therefore be routed incorrectly. The same provenance gap occurs in P and R even though their successful domain subsets differ."
+  },
+  {
+    "design": "S",
+    "scenario": "T3",
+    "verdict": "insufficient",
+    "scope": "Private data allocated during A must remain usable through live L after A ends. Both explicitly named library parties and unnamed legacy openings are included. Retention/admission for program-party objects after end announcements is unspecified.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete named path: L names itself at opening -> its data -> no last close while L uses it -> B through L. Unnamed path: opened in A -> A party -> A announcement/end -> missing retained-use policy. FACTS also leaves abrupt Exit without the stated program announcement. One branch is founded, the other cannot be settled. Frequency unknown.",
+    "reach": "Meets named-library lifetime branch with its opening retained; insufficient, evidence lacking, for unnamed A-party survivor usability. Thus the whole case remains insufficient, not partly on uncertainty alone.",
+    "violated": [],
+    "preserved": [
+      "Explicitly named L owns its private data until L's last close, independently of A's end.",
+      "Naming does not require changing the current running program to L."
+    ],
+    "definition_used": [
+      "PART-B S: new object belongs to the named party; unnamed defaults to the opening program.",
+      "PART-B S: program end announcement, others last close.",
+      "PART-B S: existing binaries name none.",
+      "CONTRACT separates physical retention from findability."
+    ],
+    "additions": [
+      "Require named L openings for this self-allocation and retain the opening until the data is no longer used | meets T3 for that supported population; unchanged unnamed binaries remain unproved.",
+      "Add authorized adoption into L plus usable retained lifetime for existing unnamed allocations | meets T3 under that extension.",
+      "Specify immediate retirement of all A-party objects at A end | unnamed branch fails T3 while named L branch meets, so combined optional verdict becomes partly."
+    ],
+    "insufficient_kind": "evidence lacking",
+    "same_as": [
+      "R:T3"
+    ],
+    "difference": "S explicitly supplies a successful named-L branch; R lacks that option. Both have a program-party branch without an explicit post-program usable-retention policy. A founded subset plus an unresolved subset is insufficient, not automatically partly.",
+    "confidence": "high",
+    "reason": "Naming L supplies the required owner and ending boundary. Existing unnamed openings instead select A, and the definition does not settle their retained-reference usability after A ends. Credit for naming cannot be extended to binaries that name nobody. The overall result therefore requires additional evidence despite its founded successful branch."
+  },
+  {
+    "design": "S",
+    "scenario": "T4",
+    "verdict": "partly",
+    "scope": "Private creation must be independent of whether the loader uses 077 or a plain mask such as 022. Both named and unnamed openings are included. Initial umask for a newly established party remains unspecified.",
+    "coverage": "Read only; conceptual definition, FACTS and CONTRACT. Complete negative path: unnamed opening in loader -> loader party -> loader umask -> private file. Complete positive path: both openings name the same established stable L party -> same L mask. S expressly permits naming and unnamed defaults; T4 supplies loader variation. No fixed initial value for a newly created party is inferred. Frequency unknown.",
+    "reach": "Fails on unnamed program-party creation affected by the loader-mask difference; meets on a stable named party with equal private settings, and on unaffected request bits. New-party initialization: insufficient, evidence lacking.",
+    "violated": [
+      "For unnamed openings selecting masks 077 and 022, request 0666 produces 0600 and 0644 respectively."
+    ],
+    "preserved": [
+      "Explicit selection of the same established library party with its unchanged mask gives the same mask filtering despite different loaders.",
+      "For the example unnamed masks, request 0600 gives the same permission bits."
+    ],
+    "definition_used": [
+      "PART-B S: unnamed defaults to the program in which opening occurred.",
+      "PART-B S: implicit settings belong to the party behind the base.",
+      "PART-B S: naming a party is an explicit override; existing binaries name none.",
+      "PART-B T4."
+    ],
+    "additions": [
+      "Require private operations to name a stable library party, and specify loader-independent initial umask for newly created library parties | meets T4's mask-independence requirement.",
+      "Name a new party but leave its initialization unspecified | insufficient for that branch, as for P:T4.",
+      "If ordinary umask semantics are not licensed by the scenario, supply the file-creation semantics | insufficient for numeric permission conclusions until supplied."
+    ],
+    "insufficient_kind": "",
+    "same_as": [],
+    "difference": "",
+    "confidence": "high",
+    "reason": "An unnamed opening selects the loader program, so different loader masks can produce different permissions. Naming the same stable library party supplies a genuine successful alternative. The optional expectation is fulfilled in part; naming alone does not establish a loader-independent initial value for a new party."
+  }
+]

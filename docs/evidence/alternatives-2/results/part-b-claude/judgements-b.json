@@ -1,0 +1,465 @@
+[
+ {
+  "design": "P",
+  "scenario": "T1",
+  "verdict": "meets",
+  "scope": "A's umask, locale, streams, errno address, handlers and exit functions are as before after B returned or used Exit(); any library that stays loaded, whoever opened it first. Undetermined: whether state outside this list (memory, directory) is meant; not judged.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for B's own calls, the library's calls (opened by A first, or by B; one base or several), and both ways of ending. These are all the ways in which the scenario lets B act on such state. exit.c and runcommand.c confirm that Exit() returns to RunCommand().",
+  "reach": "The listed kinds of state, for both ends.",
+  "violated": [],
+  "preserved": [
+   "A's listed state, after return and after Exit() (B and the library use only bases that they opened)"
+  ],
+  "definition_used": [
+   "A new object belongs to: the module that calls, through the base that it opened",
+   "State for which nothing is passed: that of the base called",
+   "Beginning: each opening begins fresh"
+  ],
+  "additions": [],
+  "insufficient_kind": "",
+  "same_as": [
+   "Q:T1",
+   "R:T1"
+  ],
+  "difference": "Same verdict through another mechanism: separate bases instead of switching the running program.",
+  "confidence": "high",
+  "reason": "A's state lies behind A's base. B and the library each opened bases of their own, which begin fresh, so their calls change nothing behind A's. After Exit() B's bases are not closed and B's state remains, but that is not A's state."
+ },
+ {
+  "design": "P",
+  "scenario": "T2",
+  "verdict": "partly",
+  "scope": "Functions of the library that work on what B passes behave as for A, and no state of A is used; same or other process; one base for all clients or one per client. Undetermined: whether 'as for A' demands only equal treatment, or that B's contents are really reached. The second reading is used, because of CONTRACT condition 2.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for contents that need no C state, for descriptors, streams and memory, and for the state used without being passed. The kind of library base makes no difference, since the library's C base is its own in each case.",
+  "reach": "Both kinds of library base, both processes.",
+  "violated": [
+   "reaching the client's own descriptors, number-based streams and malloc() blocks when these are passed (every configuration)"
+  ],
+  "preserved": [
+   "no state of A is used",
+   "functions that need only the passed bytes work",
+   "A and B are treated equally"
+  ],
+  "definition_used": [
+   "An object that is passed is found: in the state behind the base that is called",
+   "A new object belongs to: the module that calls, through the base that it opened"
+  ],
+  "additions": [
+   "origin stored in the object, or a system-wide register | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "S:T2"
+  ],
+  "difference": "Verdict is the same; in S the state searched is A's, here it is the library's own.",
+  "confidence": "limited",
+  "reason": "The library uses its own base, never A's state. But B's number or block was made through B's base and is sought behind the library's, so it is not reached. It was not reached for A either: if mere equality were demanded, the verdict would be meets."
+ },
+ {
+  "design": "P",
+  "scenario": "T3",
+  "verdict": "partly",
+  "scope": "Data that a library allocated for itself during A's call is intact for B after A's end. The text does not restrict how the library opens the C library. Undetermined: nothing that affects the verdict.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Two cases cover the ways of opening named in FACTS: one C base held while the library stays loaded, and one per client. In the second case the data is shared through the module's static data; admissible because FACTS names libraries with a base per client and the scenario restricts nothing.",
+  "reach": "Both cases, each with its own result.",
+  "violated": [
+   "data is intact when the library opens the C library once per client and A's close ends that opening"
+  ],
+  "preserved": [
+   "data is intact when the library holds its C base until it is unloaded",
+   "data is intact when A leaves by Exit(), since nothing is closed"
+  ],
+  "definition_used": [
+   "A new object belongs to: the module that calls, through the base that it opened",
+   "End noticed by: the opener's close"
+  ],
+  "additions": [
+   "a holder per module, ended by unloading | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "S:T3"
+  ],
+  "difference": "",
+  "confidence": "limited",
+  "reason": "The object belongs to the library through a particular opening. If the library keeps that opening, A's end does not matter. If it opens one for each client, the opening for A closes with A, and the shared data goes, although the module and its pointer remain."
+ },
+ {
+  "design": "P",
+  "scenario": "T4",
+  "verdict": "meets",
+  "scope": "A file made for the library's own purposes comes out the same, whether it was loaded by a program with umask 077 or by a plain one. Undetermined: which umask is the right one; only equality is demanded.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for both loads and both kinds of library base. Only the umask of the library's own C base can enter by the definition, and its beginning is stated.",
+  "reach": "File creation through the C library by the library itself.",
+  "violated": [],
+  "preserved": [
+   "the same umask at both loads"
+  ],
+  "definition_used": [
+   "State for which nothing is passed: that of the base that is called",
+   "Beginning: each opening begins fresh"
+  ],
+  "additions": [],
+  "insufficient_kind": "",
+  "same_as": [],
+  "difference": "Unlike S:T4, the base's state is the library's own, and its start value is stated.",
+  "confidence": "high",
+  "reason": "The library creates the file through its own base. Its umask begins fresh at each opening and not with that of the loading program. Both loads therefore give the same result. If the library changes its umask itself, it does so in both cases."
+ },
+ {
+  "design": "Q",
+  "scenario": "T1",
+  "verdict": "meets",
+  "scope": "A's umask, locale, streams, errno address, handlers and exit functions are as before after B returned or used Exit(); any library that stays loaded, whoever opened it first. Undetermined: whether state outside this list (memory, directory) is meant; not judged.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for B's calls, the library's calls (opened by A first, or by B), and both ends. exit.c and runcommand.c confirm that Exit() returns through RunCommand(), so 'when it returns' covers it. A's other threads are not described by the definition, but the scenario does not involve them.",
+  "reach": "The listed kinds of state, for both ends.",
+  "violated": [],
+  "preserved": [
+   "A's listed state, after return and after Exit()"
+  ],
+  "definition_used": [
+   "State for which nothing is passed: that of the program that is running",
+   "Beginning: where a program is started",
+   "End noticed by: whoever started it, when it returns",
+   "A nested program is the one running until it returns"
+  ],
+  "additions": [],
+  "insufficient_kind": "",
+  "same_as": [
+   "R:T1",
+   "P:T1"
+  ],
+  "difference": "",
+  "confidence": "high",
+  "reason": "While B runs, everything for which nothing is passed is B's, also inside the library. What B creates belongs to B, or to B and the library. When RunCommand() gets control back, after return or Exit(), A is the running program again with its state unchanged."
+ },
+ {
+  "design": "Q",
+  "scenario": "T2",
+  "verdict": "meets",
+  "scope": "Functions of the library that work on what B passes behave as for A, and no state of A is used; same or other process; one base for all clients or one per client. Undetermined: whether 'as for A' demands only equal treatment, or that B's contents are really reached. The second reading is used, because of CONTRACT condition 2.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for bytes, memory, streams and numbered descriptors, one base or several, both processes. Sufficient because reach depends on the object and the running program, not on the library's base. Left out: numbers 0-2, which every program has; FACTS and __fdesc.c show that model A keeps them out of its registry.",
+  "reach": "Memory, streams, and descriptors whose number is unique in the system. For passed numbers 0-2: insufficient, as the definition does not say how equal numbers are told apart.",
+  "violated": [],
+  "preserved": [
+   "B's objects are reached from the same and from another process",
+   "unpassed state is B's",
+   "the library's own older data is still held by the library"
+  ],
+  "definition_used": [
+   "An object that is passed is found: the object itself, or a register of numbers for the whole system, leads to its place",
+   "State for which nothing is passed: that of the program that is running",
+   "What belongs to both goes when both have ended"
+  ],
+  "additions": [
+   "a rule that resolves numbers 0-2 in the running program | meets for these too"
+  ],
+  "insufficient_kind": "evidence lacking",
+  "same_as": [
+   "R:T2"
+  ],
+  "difference": "R lets the library's own tables end with A; here the library holds them jointly.",
+  "confidence": "limited",
+  "reason": "The object leads to its place whichever base the library uses, so B's contents are reached as A's were. Unpassed state is B's. Objects made for the library during A's run remain, held by the library. Only the resolution of standard descriptor numbers is left open."
+ },
+ {
+  "design": "Q",
+  "scenario": "T3",
+  "verdict": "meets",
+  "scope": "Data that a library allocated for itself during A's call is intact for B after A's end. The text does not restrict how the library opens the C library. Undetermined: nothing that affects the verdict.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for one base and one per client, and for A's end by return and Exit(). Joint ownership is independent of all these. Presupposes that the allocation goes through a library's base, as the definition distinguishes.",
+  "reach": "Data allocated through the library's base, while the library stays loaded.",
+  "violated": [],
+  "preserved": [
+   "the data exists after A's end",
+   "it can be found through the object itself"
+  ],
+  "definition_used": [
+   "Created through a library's base: the program that is running on the task and the library, together",
+   "What belongs to both goes when both have ended",
+   "A library: its unloading"
+  ],
+  "additions": [],
+  "insufficient_kind": "",
+  "same_as": [
+   "R:T3",
+   "S:T3"
+  ],
+  "difference": "The same information (for whom) is missing, but joint ownership makes the longer life decide, so the later client is not harmed.",
+  "confidence": "high",
+  "reason": "The block belongs to A and to the library together. A's end ends only one of the two; the library is still loaded when B uses the data through it. The price is that results made for A are also held until unloading, which the scenario does not ask about."
+ },
+ {
+  "design": "Q",
+  "scenario": "T4",
+  "verdict": "violates",
+  "scope": "A file made for the library's own purposes comes out the same, whether it was loaded by a program with umask 077 or by a plain one. Undetermined: which umask is the right one; only equality is demanded.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for both loads. The definition names no other source for the umask and no way to choose one, so no further configuration can change the result.",
+  "reach": "File creation through the C library by a library, one base or several.",
+  "violated": [
+   "the same result: a library's own file gets the umask of whichever program is running"
+  ],
+  "preserved": [
+   "files made on behalf of the client get the client's umask"
+  ],
+  "definition_used": [
+   "State for which nothing is passed: that of the program that is running",
+   "Way to say otherwise: none"
+  ],
+  "additions": [
+   "the library can declare that it acts for itself and then has a umask of its own with a fixed start | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "R:T4",
+   "S:T4"
+  ],
+  "difference": "",
+  "confidence": "high",
+  "reason": "The umask is not passed, so it is that of the running program: 077 in one case, the plain one in the other. The file's protection differs. Joint ownership concerns objects, not unpassed state. Not mandatory, but nothing of what is demanded is fulfilled, so not partly."
+ },
+ {
+  "design": "R",
+  "scenario": "T1",
+  "verdict": "meets",
+  "scope": "A's umask, locale, streams, errno address, handlers and exit functions are as before after B returned or used Exit(); any library that stays loaded, whoever opened it first. Undetermined: whether state outside this list (memory, directory) is meant; not judged.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for B's calls, the library's calls (opened by A first, or by B), and both ends. exit.c and runcommand.c confirm that Exit() returns through RunCommand(), so 'when it returns' covers it. The definition also names Exit() itself.",
+  "reach": "The listed kinds of state, for both ends.",
+  "violated": [],
+  "preserved": [
+   "A's listed state, after return and after Exit()"
+  ],
+  "definition_used": [
+   "State for which nothing is passed: that of the program that is running",
+   "A new object belongs to: the program that is running on the task",
+   "End noticed by: whoever started the program, when it returns, also through Exit()",
+   "A nested program is the one running until it returns"
+  ],
+  "additions": [],
+  "insufficient_kind": "",
+  "same_as": [
+   "Q:T1",
+   "P:T1"
+  ],
+  "difference": "",
+  "confidence": "high",
+  "reason": "B's calls, and the library's calls during B, use B's state. The starter notices the end in both cases, and A is the running program again. The library's private objects from A's time may be sought wrongly while B runs; these are not A's listed state (see R:T3)."
+ },
+ {
+  "design": "R",
+  "scenario": "T2",
+  "verdict": "partly",
+  "scope": "Functions of the library that work on what B passes behave as for A, and no state of A is used; same or other process; one base for all clients or one per client. Undetermined: whether 'as for A' demands only equal treatment, or that B's contents are really reached. The second reading is used, because of CONTRACT condition 2.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for B's passed objects, for unpassed state and for tables that the library made during A. FACTS supports libraries that allocate a table for themselves. Whether a given function uses such a table was not examined and depends on the library.",
+  "reach": "Both kinds of base, both processes; divided by whether the function relies on C objects that the library made during A.",
+  "violated": [
+   "functions that rely on a table which the library made while A ran: it was A's and has ended with A"
+  ],
+  "preserved": [
+   "B's passed objects are found",
+   "unpassed state is B's",
+   "functions without such a table behave as for A"
+  ],
+  "definition_used": [
+   "An object that is passed is found: in the state of the program that is running",
+   "A new object belongs to: the program that is running on the task",
+   "End noticed by: whoever started the program"
+  ],
+  "additions": [
+   "an owner of its own for what the library makes for itself | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "R:T3",
+   "S:T2"
+  ],
+  "difference": "Q:T2 differs because there the library holds its tables jointly. S:T2 fails also on B's passed objects.",
+  "confidence": "limited",
+  "reason": "What B passes is found, since B is running, whatever base the library has. But a table that the library made for itself during A counts as A's and is gone. A function that works on B's data by means of it uses ended state of A."
+ },
+ {
+  "design": "R",
+  "scenario": "T3",
+  "verdict": "violates",
+  "scope": "Data that a library allocated for itself during A's call is intact for B after A's end. The text does not restrict how the library opens the C library. Undetermined: nothing that affects the verdict.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). The definition gives one owner and one end for every object, independent of base and way of ending, so one path covers the scope. Return and Exit() are both noticed.",
+  "reach": "Every library that allocates through the C library while A is running on the task.",
+  "violated": [
+   "the data is intact after A's end (always)"
+  ],
+  "preserved": [],
+  "definition_used": [
+   "A new object belongs to: the program that is running on the task",
+   "End noticed by: whoever started the program, when it returns, also through Exit()",
+   "Way to say otherwise: none"
+  ],
+  "additions": [
+   "joint ownership with the library, or a way to say 'for myself' | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "S:T3",
+   "R:T2"
+  ],
+  "difference": "S:T3 depends on who opened the library and lets it name itself; here every case fails.",
+  "confidence": "high",
+  "reason": "The library's block is A's, because A is running on the task. A's end is noticed and ends A's state. The library keeps a pointer to memory that has gone, and B uses it. Not mandatory, but nothing of what is demanded is fulfilled, so not partly."
+ },
+ {
+  "design": "R",
+  "scenario": "T4",
+  "verdict": "violates",
+  "scope": "A file made for the library's own purposes comes out the same, whether it was loaded by a program with umask 077 or by a plain one. Undetermined: which umask is the right one; only equality is demanded.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for both loads. The definition names no other source for the umask and no way to choose one, so no further configuration can change the result.",
+  "reach": "File creation through the C library by a library, one base or several.",
+  "violated": [
+   "the same result: a library's own file gets the umask of whichever program is running"
+  ],
+  "preserved": [
+   "files made on behalf of the client get the client's umask"
+  ],
+  "definition_used": [
+   "State for which nothing is passed: that of the program that is running",
+   "Way to say otherwise: none"
+  ],
+  "additions": [
+   "the library can declare that it acts for itself and then has a umask of its own with a fixed start | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "Q:T4",
+   "S:T4"
+  ],
+  "difference": "",
+  "confidence": "high",
+  "reason": "The umask is not passed, so it is that of the running program: 077 in one case, the plain one in the other. The library cannot say that it acts for itself. The result differs. Not mandatory, but nothing of what is demanded is fulfilled, so not partly."
+ },
+ {
+  "design": "S",
+  "scenario": "T1",
+  "verdict": "violates",
+  "scope": "A's umask, locale, streams, errno address, handlers and exit functions are as before after B returned or used Exit(); any library that stays loaded, whoever opened it first. Undetermined: whether state outside this list (memory, directory) is meant; not judged.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for B's own base, for a library opened first by B and for one opened first by A. The last is admissible: FACTS says that some libraries have one base for all clients, and the scenario speaks of any library that stays loaded without saying who loaded it.",
+  "reach": "The violation holds for a library with one base, opened in A, naming no party, and changing such state when B calls it. For B's own base before the start announcement: insufficient, since the definition gives 'the program in which it was opened' but a beginning only at the announcement.",
+  "violated": [
+   "A's locale, umask, streams, handlers or exit functions, when such a library calls setlocale(), umask(), fopen(), signal() or atexit() during B's call"
+  ],
+  "preserved": [
+   "A's listed state, if the library was opened first in B, or has a base for B, or names itself (as far as B's own bases count as opened in B)",
+   "A's state is not touched by the missing end announcement after Exit()",
+   "A's errno address"
+  ],
+  "definition_used": [
+   "If none was named: the program in which it was opened",
+   "State for which nothing is passed: that of the party behind the base",
+   "Existing binaries name none"
+  ],
+  "additions": [
+   "libraries with one base name themselves | insufficient: B's openings before its announcement remain undecided",
+   "in addition, the program begins before its first opening | meets"
+  ],
+  "insufficient_kind": "evidence lacking",
+  "same_as": [
+   "S:T2"
+  ],
+  "difference": "P, Q and R do not tie a library's unpassed state to the program that opened it.",
+  "confidence": "limited",
+  "reason": "A opened the library, so its C base stands for A. B, nested, calls it; it registers an exit function or sets the locale. Nothing is passed, so this changes A's state. The path is complete by the definition; confidence is limited because the scenario does not mention the order of opening."
+ },
+ {
+  "design": "S",
+  "scenario": "T2",
+  "verdict": "partly",
+  "scope": "Functions of the library that work on what B passes behave as for A, and no state of A is used; same or other process; one base for all clients or one per client. Undetermined: whether 'as for A' demands only equal treatment, or that B's contents are really reached. The second reading is used, because of CONTRACT condition 2.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for one base opened in A, a base per client, and a library that names itself; both processes. These are the cases that the definition and FACTS distinguish.",
+  "reach": "Divided by the kind of library base and by who opened it. A library that names itself does not use A's state, but like P:T2 does not reach passed objects.",
+  "violated": [
+   "with one base opened in A: B's passed numbers and blocks are sought in A's state, and unpassed state is that of the ended A"
+  ],
+  "preserved": [
+   "with a base per client opened in B: B's objects are found and no state of A is used",
+   "functions that need no C state behave as for A"
+  ],
+  "definition_used": [
+   "If none was named: the program in which it was opened",
+   "An object that is passed is found: in the state behind the base that is called",
+   "State for which nothing is passed: that of the party behind the base"
+  ],
+  "additions": [
+   "the party is determined at each call as the running program | meets for passed objects and unpassed state; the library's own tables then depend on naming",
+   "origin stored in the object | passed objects are reached; unpassed state still A's"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "P:T2",
+   "S:T1"
+  ],
+  "difference": "P has only the failure to reach passed objects; here A's state is used as well.",
+  "confidence": "limited",
+  "reason": "A base opened in B works for B. The one base of a shared library, opened in A without a name, still stands for A after A's end. What B passes was made in B's state and is not found there, though A's was; and what is not passed comes from A."
+ },
+ {
+  "design": "S",
+  "scenario": "T3",
+  "verdict": "partly",
+  "scope": "Data that a library allocated for itself during A's call is intact for B after A's end. The text does not restrict how the library opens the C library. Undetermined: nothing that affects the verdict.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for a library opened in A, opened earlier in a program that still runs, and naming itself; A's end by announcement and by Exit(). These exhaust what the definition distinguishes.",
+  "reach": "Divided by the party behind the library's C base and by how A ends.",
+  "violated": [
+   "unnamed and opened in A, A ending normally: the data goes with A"
+  ],
+  "preserved": [
+   "the library names itself when opening: the data is the library's",
+   "the library was opened in another program that still runs",
+   "A ends by Exit(): no announcement, so nothing goes (by omission, not by design)"
+  ],
+  "definition_used": [
+   "The party that was named when the base was opened; if none was named, the program in which it was opened",
+   "A program: announcement in its end code",
+   "Way to say otherwise: naming a party when opening"
+  ],
+  "additions": [
+   "every library names itself for its own data | meets",
+   "default party for a library base is the library | meets"
+  ],
+  "insufficient_kind": "",
+  "same_as": [
+   "R:T3",
+   "P:T3"
+  ],
+  "difference": "R:T3 fails always; here naming is part of the definition, and the opener rather than the caller decides.",
+  "confidence": "limited",
+  "reason": "Existing libraries name no party. Opened in A, their data is A's and goes with A's end announcement, as in R. A library that names itself keeps its data, and so does one opened by a program that still runs. The expectation is thus fulfilled only in part."
+ },
+ {
+  "design": "S",
+  "scenario": "T4",
+  "verdict": "violates",
+  "scope": "A file made for the library's own purposes comes out the same, whether it was loaded by a program with umask 077 or by a plain one. Undetermined: which umask is the right one; only equality is demanded.",
+  "coverage": "Read only (definition, FACTS, CONTRACT). Followed for libraries that name no party, at both loads, and for one that names itself. For the latter the definition gives the moment of beginning but not the initial umask.",
+  "reach": "Libraries that name no party, including all existing binaries. For a library that names itself: insufficient.",
+  "violated": [
+   "the same result: the library's own file gets the umask of the program in which the library was opened"
+  ],
+  "preserved": [
+   "after one load the result stays the same for all callers"
+  ],
+  "definition_used": [
+   "If none was named: the program in which it was opened",
+   "State for which nothing is passed: that of the party behind the base",
+   "Existing binaries name none"
+  ],
+  "additions": [
+   "the library names itself, and a named party begins with a fixed umask | meets",
+   "the library names itself, initial umask as defined (not stated) | insufficient"
+  ],
+  "insufficient_kind": "evidence lacking",
+  "same_as": [
+   "Q:T4",
+   "R:T4"
+  ],
+  "difference": "In Q and R the running program decides at the call, here the opening program; at the two loads of the scenario this is the same program.",
+  "confidence": "high",
+  "reason": "Without a name the base stands for the program that loaded the library: umask 077 in one case, plain in the other. Naming itself separates the library from the program, but the definition does not say with which umask that party begins, so no fulfilled part is founded."
+ }
+]

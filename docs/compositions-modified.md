@@ -13,7 +13,7 @@ Origin: the owner's decisions of 2026-12-25 on the open answers N1 to N5. **O**:
 | **AC5′** | | x | | x | | |
 | **AC6′** | | x | | | x | |
 
-> **Judged** in the [supplement](confrontation-supplement.md), which found a contradiction in N1b. Not repaired here.
+> **Judged** in the [supplement](confrontation-supplement.md), **before** the correction that is marked in N1b. Those verdicts stand for the text as it was. The second phase uses the corrected text.
 
 ## Facts used
 
@@ -36,6 +36,7 @@ Read at `5e0716c030`; they describe the present system and are no merit of a com
 | **AC5′** | `exec()` puts the old number into a further registered slot, which `RunCommand()` does *not* empty. The first opening of a C library on empty slots takes over from it, clears it and ends the old number | the beginning is the first opening |
 | **AC6′** | the same slot; the program's first code takes over, or the first marked entry on empty slots | the beginning is the program's first code. **Same mechanism as AC5′**; counts once |
 
+- **Correction (O, 2026-12-25, after the supplement), for all six:** the descriptors that `exec()` must close (close-on-exec) are closed by the old program's `exec()` **before the new program starts**, as a step of its own, whoever takes over the rest and whether or not anybody does. The words "the old party ends only when the new program has begun" hold for everything else. This is a correction of the text; that the mechanisms satisfy the guarantee is not shown by it. **Open:** what holds for these descriptors if the new program cannot be started after all; when the note or slot is cleared then.
 - **Limit of AC2′, AC5′, AC6′:** a new program that opens no C library takes nothing over; its directory, variables and handles are those of the process all the same. The old party then ends when `RunCommand()` comes back to `exec()`.
 - **Price:** AC1′, AC3′, AC4′: one more call from dos.library into the C library. AC5′, AC6′: one more slot with a rule of its own.
 
@@ -78,3 +79,7 @@ The record begins in the Shell's process, but **its streams 0 to 2 are filled on
 - *Form with `Detach()`:* 0 to 2 are on the second process's own handles, which belong to `detach.c`. Before it closes them, `Detach()` puts 0 to 2 on `NIL:`.
 - **Responsibility:** the Shell's handles are never used by the run after the split. The second process's handles are opened and closed by `detach.c`. The run closes only what it opened.
 - **Limit:** output of a detached program goes nowhere unless it opens something. AC2, AC5 and AC6 begin after the split; for them the general start content of the original applies unchanged.
+
+## Libraries that are not linked again
+
+Section 4 of the original lists what works without linking again. For libraries this was a prediction. **It is withdrawn as a statement of the definition** (owner's decision, 2026-12-25): compatibility with libraries that are not linked again is *not shown*, in none of the six. It excludes none of them. Recorded apart: what must be linked again, what must be changed in the source, and what is owed to others meanwhile. Isolation of other programs is owed in every context that a composition supports.

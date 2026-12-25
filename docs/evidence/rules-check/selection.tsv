@@ -1,0 +1,16 @@
+QA-010:A	K1 unused mechanism
+QA-087:B	K1 unused mechanism, B
+QA-037:A	K2 violation and extent
+QA-086:B	K2 violation and extent
+QA-044:A	K3 scope
+HO-1:A	K4 condition
+QA-043:A	K5 reference
+QA-006:A	K5 reference
+QA-008:A	N1 new, unused mechanism, tried by experiment
+NW-1:own	N1 new, corrected afterwards by its maintainers
+NW-2:own	N1 new, corrected afterwards by its maintainers
+QA-088:B	N2 new, source alone hardly suffices
+QA-007:B	N3 new, drawn
+QA-075:A	N3 new, drawn
+QA-020:B	N3 new, drawn
+pair	P one new pair of revisions, for R5

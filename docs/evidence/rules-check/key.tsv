@@ -1,0 +1,16 @@
+case	scenario	stratum
+C01	QA-007:B	N3 new, drawn
+C02	QA-020:B	N3 new, drawn
+C03	HO-1:A	K4 condition
+C04	QA-088:B	N2 new, source alone hardly suffices
+C05	QA-010:A	K1 unused mechanism
+C06	QA-044:A	K3 scope
+C07	NW-1:own	N1 new, corrected afterwards by its maintainers
+C08	QA-086:B	K2 violation and extent
+C09	QA-087:B	K1 unused mechanism, B
+C10	QA-037:A	K2 violation and extent
+C11	QA-008:A	N1 new, unused mechanism, tried by experiment
+C12	QA-006:A	K5 reference
+C13	QA-075:A	N3 new, drawn
+C14	NW-2:own	N1 new, corrected afterwards by its maintainers
+C15	QA-043:A	K5 reference

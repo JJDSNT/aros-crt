@@ -1,0 +1,77 @@
+id	model	verdict	certainty	cause	place	reason	missing
+QA-001	A	violates	P	owner,end	genmodule writestart.c 1531-1549, 1729	posixc base is found by task and return address; the library's open count keeps A's base, so B in the same process gets A's table and streams	whether pr_ReturnAddr is equal for two commands
+QA-001	B	meets	S	-	crt.conf peropenerbase; __fdesc.c __init_stdfiles	B's open always makes a new base, set from the process's present Input/Output; the library's base is another	-
+QA-003	A	violates	P	owner,end	stdc malloc.c memctx; __locale.c 584; __stdc_threaderrno.c	locale lives with the pool context, found by task and return address and held by the retained base; errno slot keeps the address of the retained base	equality of pr_ReturnAddr; which bases the library retains
+QA-003	B	meets	P	-	__crt_init.c; __exitfunc.c; genmodule OpenLib	new base and new program context with new exit list for each program	signal defaults were not followed through all files
+QA-006	A	violates	S	end	writestart.c 1729 taskopencount; __fdesc.c __exit_fd	files are closed only when the last opener of the task's base closes; a library that stays keeps the count above zero	-
+QA-006	B	meets	S	-	__fdesc.c __exit_fd at CLOSELIB	the program's own base closes with the program, whatever a library holds	-
+QA-010	A	partly	P	reference,owner	writestart.c 1748; rom/dos/runcommand.c	direct calls go through A's own base and find its state; but RunCommand restores no slot, so with a retained base later opens and slot users in A's task find B's	which slot users A reaches after the return
+QA-010	B	meets	S	-	rom/dos/runcommand.c Save/RestoreTaskStorage	A's base is its own, and the slot with the program context is restored after the nested program	-
+QA-014	A	insufficient	-	-	writestart.c CloseLib __freebase	bases are freed when A closes them; the process goes on calling through freed memory. Whether this reaches B depends on reuse of memory	run with memory reuse
+QA-014	B	insufficient	-	-	writestart.c CloseLib __freebase	as A: calls through a freed base; effect on B depends on reuse	run with memory reuse
+QA-019	A	meets	P	-	__fdesc.c 700ff; umask.c; __usergrp.c; __exec.c 412	descriptors with closed ones, umask and ids are taken from the parent base under EXEC_PARENT/VFORK_PARENT; environment is passed	directory and environment not followed to the end
+QA-019	B	partly	S	contents	umask.c __umask_init commented out; __usergrp.c	descriptors are copied at program startup; umask and ids start with defaults in the new base	-
+QA-023	A	meets	P	-	__fdesc.c __copy_fdarray; close.c	child has its own table, control blocks are counted, last close closes the handle	simultaneous close by both sides
+QA-023	B	meets	P	-	__fdesc.c __handle_exec_parent_scenario	copy goes only to the program's base, not to that of a library; blocks are counted	simultaneous change of the count
+QA-025	A	meets	P	-	__stdc_threaderrno.c	errno address is kept per task in a slot, also for tasks that opened nothing	tasks without ETask; low memory falls back to the base
+QA-025	B	violates	S	owner	stdc __errno: StdCBase->_errno	errno is a field of the base; threads of a program share one base	-
+QA-028	A	partly	S	owner,end	posixc __stdio.c __stdio_file internalpool; __threadhook.c leave	ordinary link: stream is in the program's base. relbases.o: stream is in the worker's base and pool, both freed when the worker ends	-
+QA-028	B	meets	P	-	fdopen.c 102	all threads use the program's one base, so the stream lives with the program	whether a worker of a rel-linked program can have a base of its own
+QA-037	A	insufficient	-	-	pthread_create.c; __threadhook.c; __stdc_threaderrno.c	worker base and errno are released on return; removed tasks skip the hooks; growth not decidable by reading	measurement for each kind of task
+QA-037	B	meets	P	-	pthread_create.c end	a worker has no C state of its own; detached record is cleared, joinable at join	joinable threads never joined; removed tasks
+QA-043	A	meets	P	-	writestart.c 1531; __fdesc.c __fd_owner	in one program the library's posixc open gives the same base, a worker's routes to the creator's table	library retained from an earlier program is case 047
+QA-043	B	violates	S	reach	__fdesc.c __getfdesc through the called base	the library has its own base and table; the number means nothing or another file there	-
+QA-044	A	meets	P	-	stdc malloc.c 126-175	all stdc bases of a program share one pool; workers inherit it	libraries retained from another program
+QA-044	B	violates	S	reach,owner	stdc malloc.c, free.c StdCBase->mempool	each base has its pool; free() in the client uses the client's pool for a block of the library's	-
+QA-047	A	violates	P	owner	writestart.c 1531; __fdesc.c	the library's C base stays that of the first client's run: its table, streams and pool, not those of the present client	library with one base for all
+QA-047	B	partly	P	contents,reach	__fdesc.c __init_stdfiles	functions on memory work the same for all; the library's standard streams are those of the first opener; descriptors never worked	-
+QA-051	A	meets	P	-	writestart.c pertaskbase	both ways lead to the same base of the task and the count releases it	libraries that are peropener keep two states
+QA-051	B	violates	P	reach	genmodule config: no pertaskbase; OPTION_DUPBASE	each open of a library with a base for each opener gives another base, so two contents	libraries with a single base are not affected
+QA-053	A	partly	P	owner	stdc malloc.c refcnt	block is in the pool of the first client's program; it lives as long as the library holds a base there, and dies when the base was opened for the client	how the library holds its base
+QA-053	B	meets	P	-	stdc malloc.c	block is in the library's own pool, released with its base	library with one base for all
+QA-054	A	open	-	-	__fdesc.c __exit_fd	file is in the table of the client's run; goes when that base closes, stays while the library holds it	AQ-07, AQ-08
+QA-054	B	open	-	-	__fdesc.c	file is in the library's own table and stays until the library closes	AQ-07, AQ-08
+QA-055	A	violates	P	owner	umask.c; __fdesc.c 563	the library shares the base of the program that loaded it and so its umask	how the library holds its base
+QA-055	B	partly	P	contents	__fdesc.c __init_stdfiles; umask unused in open	umask does not matter, base is the library's own; but its standard streams are taken from the first opener	-
+QA-057	A	open	-	-	stdc __exitfunc.c atexit_list of the base	list hangs on the base called; library's functions run with a program's exit or never	AQ
+QA-057	B	open	-	-	stdc __exitfunc.c	function goes to the program context of the task that runs, else to an early list	AQ
+QA-059	A	violates	P	single	initexitsets.c comment and __register_frame	frames are registered only in programs' start code	which unwinder the toolchain links into libraries
+QA-059	B	violates	P	single	initexitsets.c	as A: the start code of libraries registers no frames	as A
+QA-060	A	violates	P	reference	FreeTaskStorageSlot.c; __stdc_threaderrno.c; malloc.c	slot numbers are freed at expunge but the values in living tasks stay; a reloaded library can receive a number under which an old pointer stands	order of freeing and allocating
+QA-060	B	meets	P	-	__crt_init.c	only one slot, emptied at each program's end	programs that ended by another way
+QA-064	A	violates	S	end	writestart.c 1590-1610	if an OPENLIB hook fails after the dependent libraries were opened, only the base is freed: libraries and earlier hooks are not undone	-
+QA-064	B	violates	S	end	writestart.c OpenLib failure branch	as A	-
+QA-066	A	open	-	-	stdc malloc.c	works on pool of the freeing base; the other block's program pool may be gone	AQ
+QA-066	B	open	-	-	stdc malloc.c	each module's pool is its own; free() takes the wrong one	AQ
+QA-069	A	meets	P	-	startup/detach.c -100; initexitsets.c -20	libraries are opened in the new process, after detaching, so state belongs to it	end of the Shell and its console
+QA-069	B	meets	P	-	startup/detach.c -100; initexitsets.c -20	as A	as A
+QA-071	A	open	-	-	__stdc_startup.c	exit() needs the jump buffer of the base that called startup; one per base	AQ
+QA-071	B	open	-	-	__crt_modonly.c	exit() in a library ends the running program	AQ
+QA-079	A	insufficient	-	-	writestart.c OpenLib	exec serialises opens; other first uses were not all followed and depend on timing	run on UP and SMP
+QA-079	B	insufficient	-	-	writestart.c OpenLib	as A	run on UP and SMP
+QA-082	A	meets	P	-	stdc malloc.c 133 MEMF_SEM_PROTECTED	the pool has its own semaphore	FreePooled and realloc paths under load
+QA-082	B	meets	P	-	stdc malloc.c 79 MEMF_SEM_PROTECTED	as A, for each base	as A
+QA-084	A	violates	S	owner	tcsetattr.c 77; close.c	the mode is set at the handler; nothing remembers what the program changed, nothing puts it back at the end	-
+QA-084	B	violates	S	owner	tcsetattr.c 63-68	as A	-
+QA-085	A	insufficient	-	-	remtask.c	no hook of the C library runs; held semaphores and shared table decide	run
+QA-085	B	insufficient	-	-	remtask.c	as A	run
+QA-086	A	violates	S	owner	exec_util.c 331-341; createnewproc.c 1031	when the parent ends its children pass to the parent's parent, which gets their signal and can wait for them	-
+QA-086	B	violates	S	owner	exec_util.c 261-271; createnewproc.c 893	as A	-
+QA-087	A	violates	S	reference	FreeTaskStorageSlot.c	the number is given out again, values in other tasks are not cleared	-
+QA-087	B	violates	S	reference	freetaskstorageslot.c	as A. The C library itself is less exposed, it has one slot	-
+QA-089	A	insufficient	-	-	*.conf	one revision; nothing to compare with	the interface before
+QA-089	B	insufficient	-	-	*.conf	one revision; nothing to compare with	the interface before
+QA-097	A	open	-	-	posixc __stdio.h, stdc __stdio.h	two representations, no check	decision
+QA-097	B	open	-	-	posixc __stdio.h, stdc __stdio.h	two representations, no check	decision
+QA-099	A	open	-	-	-	not visible in source; no limits given	measurement, limits
+QA-099	B	open	-	-	-	not visible in source; no limits given	measurement, limits
+QA-103	A	meets	P	-	initexitsets.c; __exitfunc.c	destructors run before the libraries are closed	-
+QA-103	B	meets	P	-	initexitsets.c; __exitfunc.c early list	as A; registrations before the context are kept in an early list	-
+HO-1	A	violates	P	single	autoinit functions.c 205-215; __threadhook.c 163; __locale.c 562	two expunge hooks return no value, but the caller stops at a zero: whether the library stays half taken down is undefined	value that the compiled hook leaves in the result register
+HO-1	own	violates	P	single	stdlib_time.c 119; flock.c 283; writestart.c 1430	as A: void hooks, result tested	value in the result register
+HO-2	A	meets	P	-	stdc __exitfunc.c __init_atexit	the list belongs to the base and exists from its opening, before constructors run	-
+HO-2	own	violates	S	reference,end	__crt_init.c 45; __exitfunc; program/startup.c 26	exit list hangs on the program context, which is made in the start code of main(), after constructors: access through NULL	-
+HO-3	A	meets	P	-	pthread.c 212; pthread_create.c 216	detached record is cleared, finished ones are not matched	-
+HO-3	own	partly	S	reference	pthread.c 80-94; pthread_detach	created detached: record is cleared. Detached after it had finished: record stays and is matched by the task's address	whether the address is used again
+HO-4	A	meets	P	-	__vfork.c launcher, __vfork_exit_controlled_stack	the child waits until the parent has stopped using its bases	-
+HO-4	own	violates	P	reference,execution	__crt_vfork.c 276-294, 409-414	child frees its base after signalling; the parent then calls fflush(NULL) through that base	order of the two tasks

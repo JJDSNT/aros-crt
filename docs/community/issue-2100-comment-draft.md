@@ -6,7 +6,7 @@ Text between the lines:
 
 ---
 
-Thank you, @tomaszstaniak, for the report and the traces, which were the starting point for this. I looked into why a program can get the C library state of one that ended before it in the same Shell. These are findings and a question, **not a proposed patch**: the most direct correction works for this symptom, but has side effects that deserve discussion first.
+Thank you, @tomaszstaniak, for the report and the traces, on which this builds. I looked into why a program can get the C library state of one that ended before it in the same Shell. These are findings and a question, **not a proposed patch**: the most direct correction works for this symptom, but has side effects that deserve discussion first.
 
 **Where it comes from**
 
@@ -14,7 +14,7 @@ I did not find a single root cause. Three things of different age come together:
 
 - **Since 2011/2012:** a task storage slot is a plain value. I found nothing that says who owns the object it points to, or how long it stays valid.
 - **Since 2023:** `RunCommand()` no longer saves and restores the slots around a command (added in c8079094cf; not carried over when the slots moved to task.resource in 09c971dcac). This had kept the state of consecutive commands apart.
-- **Since August 2026:** errno, malloc, locale, pthreads and others use slots too. Before, only genmodule's per-task bases did. The newer users have never run together with the restoration, although at least one was designed with it in mind: the review of #1809 already raised what happens to the caller's slot after a nested command, and the answer relied on the slots being restored.
+- **Since August 2026:** errno, malloc, locale, pthreads and others use slots too. Before, only genmodule's per-task bases did. These have never run together with the restoration, although #1809 was designed with it in mind: its review already raised what happens to the caller's slot after a nested command.
 
 A resident library is not required. A program that ends with dos `Exit()`, or leaves a library open, affects the next one in the same way.
 
@@ -35,8 +35,7 @@ A resident library is not required. A program that ends with dos `Exit()`, or le
 | Memory lost per command, in a library with its own libpthread | 0 | **528 bytes** | **528 bytes** |
 
 - **Restoration** brings isolation back, but **is not sufficient by itself**. A restored slot can point to something closed in the meantime, and dropping a slot can drop the last reference to what it named.
-- **#2904** ended the crashes from closed parent bases in these tests, and I saw no side effect. It is useful whatever is decided here. It does not address isolation, and is not meant to.
-- **The check** corrected the late close.
+- **#2904** ended the crashes from closed parent bases in these tests, without side effects that I could see, and is useful whatever is decided here. **The check** corrected the late close. Neither is about isolation.
 - **Ownership by resident libraries** (#1699) is still needed, but would not cover the `Exit()` case.
 - **pthreads:** the 528 bytes are an existing leak, once per foreign task, that restoration turns into once per command. An experimental change to libpthread removes it.
 
@@ -49,16 +48,16 @@ Users of slots seem to assume different things. pthread values follow the task. 
 
 I would be glad to hear from people who know this infrastructure and its history better than I do:
 
-- @Kalamatee, you have worked on task storage and the runtime around it for a long time. How do you see the contract of the slots: what were they designed to guarantee, what should their users be able to assume, and where do you see this going, now that more of the runtime relies on them? The idea behind the `NewStackSwap()` wrapper in task.resource would also be useful to know.
-- @tomaszstaniak, you traced this issue and also wrote `norootrellibs` (#1253) and the rebinding at program exit (#2587). From that work, where would you draw the line between what a library should own itself and what the system should guarantee to it? And do these results match what you see with gl.library?
-- @bsek, the shared malloc pool (#1809) finds its context through a slot. What does it need from a slot across nested and consecutive commands, and would a clearer contract make it simpler?
-- @deadwood2, your line of AROS saves and restores the slots in `RunCommand()`, and in 2021 moved the C library from per-task to per-opener bases, so that code that needs a base of its own opens and manages it explicitly. What do you rely on the slots for today, and what led you to that model?
+- @Kalamatee, you have worked on task storage and the runtime around it for a long time. What were the slots designed to guarantee, what should their users be able to assume, and where do you see this going, now that more of the runtime relies on them? The idea behind the `NewStackSwap()` wrapper would also be useful to know.
+- @tomaszstaniak, after `norootrellibs` (#1253) and the rebinding at program exit (#2587), where would you draw the line between what a library should own and what the system should guarantee? And does this match what you see with gl.library?
+- @bsek, the shared malloc pool (#1809) finds its context through a slot. What does it need from a slot across nested and consecutive commands?
+- @deadwood2, your line of AROS saves and restores the slots in `RunCommand()`, and in 2021 moved the C library from per-task to per-opener bases. What do you rely on the slots for today, and what led you to that model?
 
 The results suggest one direction: the system knows which slots belong to a program run, and can invalidate or clean them up. I have neither built nor tested that. An explicit identifier for each run, which jonx also raised, or per-opener bases may be better answers.
 
 **Limits**
 
-Hosted x86_64 with one CPU only, C libraries and dos.library from 5e0716c030; no SMP, m68k or native test. The libraries kept resident were freetype2 and expat, not gl.library. The tests provoke the conditions on purpose and do not show how often they occur. What I say about the time before 2023 comes from reading the source. The errno row counts the runs that reached that test: of 20 in each column, two with restoration alone had already crashed on a closed parent base, and the others missing were stopped by a side effect of my own test program.
+Hosted x86_64 with one CPU only, C libraries and dos.library from 5e0716c030; no SMP, m68k or native test. The libraries kept resident were freetype2 and expat, not gl.library. The tests provoke the conditions on purpose and do not show how often they occur. Statements about the time before 2023, and about other lines of AROS, come from reading the source. The errno row counts the runs that reached that test: of 20 in each column, two with restoration alone had already crashed on a closed parent base, and the others missing were stopped by a side effect of my own test program.
 
 Details: [results](https://github.com/JJDSNT/aros-crt/blob/main/docs/r1-results.md), [slot users and history](https://github.com/JJDSNT/aros-crt/blob/main/docs/slot-ownership.md), [alternatives compared](https://github.com/JJDSNT/aros-crt/blob/main/docs/r1-alternatives.md), [test programs](https://github.com/JJDSNT/aros-crt/tree/main/tests/reproducers/r1). I can run the same cases against other approaches.
 

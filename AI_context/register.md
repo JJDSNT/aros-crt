@@ -41,7 +41,8 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 
 | Question | What we know | What would decide it |
 | --- | --- | --- |
-| Does the pthread rework make the m68k reload crash more frequent? | Without #2904: stopped in 3 of 8 reloads with the rework, 1 of 10 unchanged. With #2904: 0 of 4 each. The traps are in the loader daemon, as in ISSUE-0008 | 20 reloads of each library without #2904, same load. Similar: closed. Rework worse: m68k qualification suspended, and the **change in frequency stays an open question of its own**, whatever the origin of the traps |
+| Does the pthread rework make the m68k reload stop more often? | 5 of 20 with the rework, 3 of 20 unchanged: no difference shown, no equivalence either. The kinds of stop differ. A question of its own, whatever the origin | attribute the ROM address `0x00F83B64`; then reloads with #2904 ([ISSUE-0006](issues/ISSUE-0006.md)) |
+| Where do these stops come from? | Three of eight are ISSUE-0008's `__init_fd()`; three at a ROM address not attributed; two without a trace, both unchanged | as above |
 | Is the pthread rework slower or contended on SMP? | Measured in QEMU: creating a key costs 60 to 90 % more, reading and writing the same, no contention fault ([table](../docs/pthread-keys.md#cost-on-smp-2026-12-25)) | hardware with a weak memory order |
 | `RemTask()` once took 60 ms on AArch64 | Did not come back; 23 of 24 at 0 ms and one at 20 ms in both libraries | nothing planned |
 | Upstream's `pthreadtest` on m68k | Did not end in 3000 s, unchanged or patched | a faster target or a shorter test |
@@ -56,13 +57,13 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | --- | --- | --- |
 | **R1, isolation between commands** ([ISSUE-0002](issues/ISSUE-0002.md)) | Experiment done; **waits for the owner's decision on the direction** and the discussion on #2100 | [alternatives](../docs/r1-alternatives.md), its smallest next experiment |
 | R2 late close, R4 resident ownership ([ISSUE-0003](issues/ISSUE-0003.md)) | Late close: check tested, waits for #2904. Ownership: nothing built | [assessment of the gates](../docs/roadmap-assessment.md) |
-| pthread rework | Two measurements in class 4, then the investigation closes, which does not accept the patches | class 4 |
+| pthread rework | **Investigation closed 2026-12-25**, both measurements done. Not accepted and not qualified; m68k qualification suspended | the two m68k questions in class 4 |
 | Slot numbers ([ISSUE-0007](issues/ISSUE-0007.md)) | Suspended by the owner, 2026-12-25; related to R1 through the missing contract for slots | the contract question, [options A to E](../docs/task-storage-slots.md#where-to-correct-it) |
 | DOS handlers ([ISSUE-0009](issues/ISSUE-0009.md)) | Suspended by the owner, 2026-12-25; independent of the CRT | the design points listed there |
 | C++ in resident libraries ([ISSUE-0005](issues/ISSUE-0005.md)) | Independent, suspended by the owner 2026-12-25 | its six questions |
 | Overlay stall ([ISSUE-0004](issues/ISSUE-0004.md)) | Followed outside this project | - |
 | ARM hardware, weak memory order | Needs a Raspberry Pi; QEMU does not show such faults | `run-raspi.sh` and the mix and race tests on a card |
-| Comment on upstream #2100 | [Draft](../docs/community/issue-2100-comment-draft.md), not published; needs the owner's authorization | refresh it, or wait for R1's result |
+| Comment on upstream #2100 | [Draft after R1](../docs/community/issue-2100-comment-draft.md), for the owner's review; not published | the owner's authorization |
 
 ## 6. Refuted hypotheses and discarded approaches
 

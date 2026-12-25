@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. The [modified compositions](compositions-modified.md) AC1′ to AC6′, 74 verdicts by each of two evaluators, only where something was open. Documents and source; **nothing was executed**. No architecture is chosen or ranked. [Protocol](evidence/confrontation-1s/protocol.md), [scenarios](evidence/confrontation-1s/package/SCENARIOS.md), [Codex](evidence/confrontation-1s/results/codex/report.md), [Claude](evidence/confrontation-1s/results/claude/report.md). The [first results](confrontation-results.md) on the originals stand unchanged beside these. Verdicts are frozen; statements about them are the author's reading.
 
+> **Afterwards:** N1b is [corrected](compositions-modified.md#n1b-how-inherited-state-reaches-the-new-program-o-the-need-a-the-answers) in its text, the claim on old libraries withdrawn, AC6′ kept on the terms of AC2′. Section 4 was examined in the [second phase](confrontation-second-phase.md). The text below stays as it was.
+
 ## Result
 
 1. **Same verdict in 67 of 74 cases:** 57 *meets*, 10 *violates*. The ten are three findings, not ten.

@@ -1,13 +1,41 @@
 # Working agreement
 
-This project aims to improve upstream AROS, not replace its CRT. Begin with docs/root-cause-analysis.md, docs/upstream-audit.md and docs/roadmap.md; treat AI_context/current_state.md as the checkpoint.
+This project aims to improve upstream AROS, not replace its CRT. Begin with docs/root-cause-analysis.md, docs/upstream-audit.md and docs/roadmap.md; treat AI_context/current_state.md as the checkpoint and AI_context/register.md as the overview of what is qualified, experimental, inconclusive, suspended or refuted.
 
 - Distinguish observations, source-derived hypotheses, proposed designs and qualified results. No completion claim without evidence.
 - Pin upstream revision, SDK, toolchain, image, target, CPU count and all applied patches for each experiment. Prefer a matched SDK/image from aros-sdk.
 - Reproduce the original failure and a negative control before changing behavior; retest with a current CRT including #2587 and relink absolute-startup clients.
+- Open or update no pull request against upstream until every problem in it is precisely identified, its cause demonstrated, the solution defined and agreed with the project owner, its qualification finished, and the owner has given explicit authorization for that pull request. Approval of an investigation, an experimental implementation or a qualification is not authorization to open one. Comments and any other interaction with upstream AROS or its contributors also need explicit authorization. This does not restrict this repository: see "Upstream and this repository".
+- A patch is not qualified while it has a regression of its own or while a failure in its tests has an undetermined origin. x86_64 with one CPU is the primary reference; every other target must also be free of regressions. Independent patches are desirable, but come after a correct design and the absence of regressions.
 - Audit prior art and active upstream work. Do not submit or combine unrelated changes, or silently modify other repositories.
 - Preserve native AROS conventions, public ABI, vector offsets, existing ownership contracts and library lifecycle. Propose any contract change explicitly before implementation; discuss with upstream maintainers.
 - Design endianness-agnostic and pointer-width-agnostic code; do not assume x86 ordering, atomics or TLS behavior. Verify UP and SMP separately.
 - Keep tests bounded, with logs of expected versus actual outcomes; use isolated hosted guests or QEMU. A timeout, crash or skipped test is not a pass.
 - Original project material is MIT; preserve original upstream license and notices in derived files and patches. Do not duplicate third-party source unnecessarily.
 - Document findings, alternative solutions, limitations, and follow-up issues; update current_state and roadmap after each evidence gate.
+
+## Upstream and this repository
+
+Permanent, set by the project owner on 2026-12-25.
+
+- **Upstream AROS:** every pull request, comment, issue or other submission needs the owner's explicit authorization, each time.
+- **This repository:** commit and push investigations, evidence, tests, candidate patches, inconclusive results and limitations regularly, without asking each time. A stage ends with its documentation updated, committed and pushed, so that a later session or agent does not repeat it. Do not leave evidence only in `.work/` or on one machine.
+- The repository is public. Never commit credentials, personal data, or private messages and contributions of third parties without their consent; keep those in the ignored `.work/drafts/`. (The messages of jonx in `docs/community/` are cleared by the owner.)
+- Keep the classes of [AI_context/register.md](AI_context/register.md) apart: qualified and accepted; demonstrated causes; experimental or candidate; inconclusive; pending or suspended; refuted or discarded, with the reason. Update it whenever an item changes class.
+- Keeping a candidate here does not accept it as the solution. Small candidates are patch files in `patches/`, with their state in its README. Larger or unfinished implementations go on a branch named `candidate/<subject>` or `experiment/<subject>`, listed in the register, and reach `main` only when their maturity allows it.
+- Suspending a front is a decision about priority, not abandonment: record what is known, what is missing and how to resume.
+
+## Principle of investigation and development
+
+Permanent, set by the project owner on 2026-12-25. Neither upstream nor our own code is an oracle of correctness: both meet the same technical and experimental rigour. The aim is not to preserve existing behaviour, defend earlier decisions or make tests pass, but to understand the problem well enough to propose the architecturally right solution. Understanding comes before speed of delivery.
+
+1. Find the root cause. Keep symptom, mechanism and consequence apart.
+2. Derive the expected behaviour from specifications, API contracts and the system's architectural invariants, and name the source. What the code does today is not a specification.
+3. Treat every implementation, ours included, as a hypothesis open to revision.
+4. Consider alternatives before settling on an approach, and record why they were rejected.
+5. Confront hypotheses with independent tests: concurrency, life cycle, failures, resource use and portability.
+6. A failure that upstream already has is not acceptable for that reason. Comparing with unchanged code shows who introduced a failure, not that it may stay unexplained.
+7. A test suite that passes entirely is not sufficient evidence of a correct architecture.
+8. Separate demonstrated facts, hypotheses, limitations and open questions.
+
+If the investigation shows that our first approach or upstream's is inadequate, reconsider it, whatever effort has gone into it.

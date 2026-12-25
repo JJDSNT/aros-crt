@@ -24,7 +24,9 @@ Start with the [register](register.md): every item with its maturity. Then the [
 
 Decided by the owner on 2026-12-25: close the pthread front with two measurements; suspend ISSUE-0005, 0007 and 0009; run R1 locally; next goal is enough confidence to contribute to #2100 again, naming jonx. No implementation, pull request or comment before a joint decision.
 
-Waiting for the owner: the direction for program runs; the text for #2100; whether the gates are reorganised; the [roles of the architectures](../docs/architecture-roles.md).
+The formal revision of the [roadmap](../docs/roadmap.md) waits for the discussion on #2100 (owner, 2026-12-25): do not redefine the gates and do not start R2. Reflection and recording knowledge go on.
+
+Waiting for the owner: the direction for program runs; the text for #2100; the [roles of the architectures](../docs/architecture-roles.md).
 
 Rules for a new finding (proposed by us, in use): it enters the critical path only if it blocks the correction, invalidates its validation or changes the choice between alternatives; prediction, refutation and limit are written before the experiments; a fault shown to lie outside a patch, and not made worse by it, stops blocking it.
 

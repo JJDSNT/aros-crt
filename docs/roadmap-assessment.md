@@ -45,4 +45,6 @@ Kept: evidence before and after, controls, no surprise in the public ABI. Missin
 | **Reorganise** by contract: (a) the run boundary: R1, storage of R2, slot part of R5; (b) binding of bases: rest of R2, R3; (c) library ownership: R4; qualification in each | follows the causes; matches jonx's three fronts, with a wider (a) | references to R1 to R5 in existing documents need a table |
 | **Redefine** now | - | too early: whether a slot value belongs to the task or the run is open, and upstream may answer it |
 
-**We suggest reorganising, after the discussion on #2100**, because its answer can still move the border between (a) and (b). Until then the gates stay as they are, with this text as a correction. **Owner, 2026-12-25:** upstream's contributions are to be considered before the gates are reorganised, but our own investigation and architectural work do not depend on getting an answer. The roadmap is kept, marked as under review. The original table and its premises stay in the history and here.
+Our suggestion was to reorganise after the discussion on #2100, because its answers can still move the border between (a) and (b).
+
+**Decision of the project owner, 2026-12-25:** the formal revision waits for the iterations on #2100; the conditions are in the [roadmap](roadmap.md). Which of the three ways is taken stays open. Until then the original gates are kept, marked as under review, with this text as a commentary.

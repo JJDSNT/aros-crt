@@ -48,3 +48,27 @@ Kept: evidence before and after, controls, no surprise in the public ABI. Missin
 Our suggestion was to reorganise after the discussion on #2100, because its answers can still move the border between (a) and (b).
 
 **Decision of the project owner, 2026-12-25:** the formal revision waits for the iterations on #2100; the conditions are in the [roadmap](roadmap.md). Which of the three ways is taken stays open. Until then the original gates are kept, marked as under review, with this text as a commentary.
+
+## What we already knew and did not use
+
+Added 2026-12-25, after the owner asked why the consequences of deadwood2's line were missing. All of this was in our own documents or in pages that we had cited.
+
+| Known | Since | What we did with it | What it means |
+| --- | --- | --- | --- |
+| deadwood2's line kept the restoration | 2026-12-22, after the gates were written (2026-12-21) | used as support for our hypothesis; only `runcommand.c` and `task_init.c` were read | nobody asked **who uses the slots there**. The answer, per-opener bases and no per-task bases since 2021, changes the meaning of the observation |
+| Per-opener bases as a candidate | 2026-12-21, [architecture](architecture.md), candidate D | judged as an opt-in for single libraries, not as a model for the CRT; left out of the R1 comparison | now alternative I in the [comparison](r1-alternatives.md) |
+| Owner context, owner process | 2026-12-21, candidates B and C there; C is in use in Inference | also left out of the comparison | both are forms of its G and belong to the ownership question |
+| "Which slots are intended to be inherited, preserved, rebound or restored?" | 2026-12-21, [execution contexts](execution-contexts.md), question 2 | never answered before R1 was planned | this **is** the contract question that R1 led us back to |
+| Detaching a base from the slot at the program's end, whatever its open count | 2026-12-25, [contracts](crt-contracts.md#4-alternatives-to-compare) | left out of the comparison | covers normal ends; by reading, not `Exit()`, which skips that code |
+| **#1809 was designed on the assumption that the slots are restored** | 2026-12-22, [audit](upstream-audit.md) | listed for later | see below |
+| `__exec.c` saves and restores its own C library pointers around `RunCommand()` | 2026-12-22 | noted in the history only | a second place that makes up for the missing guarantee locally |
+| #2014 and #2855 add further slot users | 2026-12-22 | "coordinate" | any contract has to cover them |
+| #1968 asks for a program identity | 2026-12-22 | "related need" | bears on alternative C |
+
+**#1809 matters most.** In its review Kalamatee described the fault that we later measured: after an inner program ends, the caller's slot is empty. The author answered that task.resource restores the slots around `RunCommand()`. That wrapper is compiled out. In #2514 the same path was discussed as if active, until it was noted that it is not. So the guarantee was **still expected in 2026** by people who write and review this code. Our statement that newer slot users "never ran with the restoration" is true, but incomplete: the malloc context was **designed for it**, while errno and the pthread tables show faults when it returns.
+
+**Why this happened.** We looked for evidence for a hypothesis instead of asking what each source says about the question. The roadmap came before the audit and was not reviewed after it, although ADR 0001 says "reconsider after R0/R1 evidence". The comparison of alternatives was written from the experiments, without going back to our own earlier list.
+
+**Practice from now on.** Before a comparison or a decision: go through the earlier candidates, open questions and audit entries, and state for each whether it is used, rejected with a reason, or open. For another implementation: ask who depends on a mechanism, not only whether it exists.
+
+Not checked again: closed upstream PRs and discussions before August 2026, and the other AROS lines apart from PomAROS and deadwood2's.

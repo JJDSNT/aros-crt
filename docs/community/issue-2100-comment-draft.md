@@ -14,7 +14,7 @@ I did not find a single root cause. Three things of different age come together:
 
 - **Since 2011/2012:** a task storage slot is a plain value. I found nothing that says who owns the object it points to, or how long it stays valid.
 - **Since 2023:** `RunCommand()` no longer saves and restores the slots around a command (added in c8079094cf; not carried over when the slots moved to task.resource in 09c971dcac). This had kept the state of consecutive commands apart.
-- **Since August 2026:** errno, malloc, locale, pthreads and others use slots too. Before, only genmodule's per-task bases did. The newer users have never run together with the restoration.
+- **Since August 2026:** errno, malloc, locale, pthreads and others use slots too. Before, only genmodule's per-task bases did. The newer users have never run together with the restoration, although at least one was designed with it in mind: the review of #1809 already raised what happens to the caller's slot after a nested command, and the answer relied on the slots being restored.
 
 A resident library is not required. A program that ends with dos `Exit()`, or leaves a library open, affects the next one in the same way.
 

@@ -10,7 +10,7 @@ It is a **combination**, with three parts of different age:
 
 1. **A deficiency of the design, since 2011/2012.** A slot is a plain value. No contract says who owns the object it names, how long it is valid, or who clears it (D). The weak points of restoration were therefore in the 2012 design too (I: not run on a system of that time).
 2. **A regression, 2023.** `RunCommand()` no longer restores the slots. That removed the one rule that kept runs apart (D: putting it back ends contamination in every case tested).
-3. **More depends on it, since August 2026.** Until 2023 genmodule was the **only** user of slots in the tree. All others (pthread, malloc, errno, locale, thread bases, relative bases) were written after the restoration was gone (D, from history). So putting it back is **not a return to a tested state**: these users never ran with it.
+3. **More depends on it, since August 2026.** Until 2023 genmodule was the **only** user of slots in the tree. All others (pthread, malloc, errno, locale, thread bases, relative bases) were written after the restoration was gone (D, from history). So putting it back is **not a return to a tested state**: these users never ran with it. At least one, the malloc context (#1809), was nevertheless [designed in the belief that it was active](roadmap-assessment.md#what-we-already-knew-and-did-not-use).
 
 There is no single cause. Contamination, late close, lost last references, stale copies and library ownership are related but separable: each could be changed in the experiments, or stayed, on its own.
 

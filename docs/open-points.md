@@ -37,7 +37,7 @@ One list, kept up to date, so that nothing is lost between the prototypes and a 
 | C-2 | a thread that is created but has not started when `main()` leaves |
 | C-3 | `free()` through the base of an ended run reads the header of a block that may be gone |
 | C-4 | cost in time (`errno`, start of a program, `malloc()` in a library) and memory for each library |
-| C-5 | more than one processor; m68k and others. On m68k `lddemon` initialises libraries in its own process |
+| C-5 | more than one processor: **not qualified on any platform**; hosted SMP is [exploratory only](smp-observation.md), a native and mature one is needed, preferably hardware. m68k and others. On m68k `lddemon` initialises libraries in its own process |
 | C-6 | T20 *r*: mask, random, handler, exit function of a thread with `relbases.o` |
 | C-7 | hooks found by a name in a public list: is this the interface we want in the end? |
 

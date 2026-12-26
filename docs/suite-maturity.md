@@ -31,7 +31,7 @@
 | **L2** | **Only T20 to T27 were read by somebody independent.** Code and controls of T01 to T19 were not; their expectations were | false pass, or a wrong fail | a choice of direction, and a release |
 | **L3** | **A crash is *inconclusive*.** That is deliberate, but it hides the other properties of the same program (T20 *r*: eight) | no verdict where a line may in fact be better or worse | comparison: split such a program, as the diagnostic did |
 | **L4** | **Few runs.** Five good ones out of five are compatible with a fault in up to 45 % of runs, two of two with 78 %, twenty with 14 % (95 % limit) | rare faults pass, above all simultaneous ones | choice of direction: at least 20 runs for T05, T06, T11, T20, T23 |
-| **L5** | One target, one CPU, hosted; kernel and handlers older than the C libraries | says nothing about SMP, m68k, AArch64 | stage 5; one look at SMP before a direction |
+| **L5** | One target, one CPU, hosted; kernel and handlers older than the C libraries | says nothing about SMP, m68k, AArch64 | stage 5; one look at SMP before a direction, *not* on hosted SMP, which is exploratory only |
 | **L6** | Four [accepted gaps](../AI_context/findings.md#gaps-accepted-provisionally), G1 to G4 | no statement there | as listed |
 | **L7** | B1 compares end codes and what the tests say of themselves. 24 of 131 fail or do not end today | a worsening inside a test that fails already is not seen | acceptance |
 | **L8** | The judge has no test of its own. Judging all stored records again gave the same verdicts for five campaigns, which shows that it is stable, not that it is right | wrong verdict | read with L2 |

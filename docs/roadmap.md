@@ -37,7 +37,7 @@ The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26)
 - **No score.** The comparison names what each line keeps, loses and demands.
 - **A line ends** when a mandatory guarantee fails for a reason that belongs to the line itself. It does not end because of a fault of the prototype, but that has to be shown.
 - **Two lines that fail at the same guarantee** are a reason to look closer, not a verdict on the expectation. They may share a deficiency of the architecture. Expectation, understanding and lines are examined without a preferred suspect; the guarantee stands meanwhile.
-- At least one run of the simultaneous cases with several CPUs before a direction is chosen, as an observation.
+- At least one run of the simultaneous cases with several CPUs before a direction is chosen, as an observation. *Hosted SMP does not count* (owner, 2026-12-26): [exploratory only](smp-observation.md). **Open.**
 
 ## Independent repairs
 

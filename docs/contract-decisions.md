@@ -180,3 +180,4 @@ By the owner, during the last run of M.2. **The architecture, the new base and t
 - **Prototypes are evidence, not code to be promoted.** Contracts, tests and lessons are taken over; each part of the code is kept, written again or left out, with a reason.
 - **Deliveries:** report of M.2, evaluation of its maturity, integrated proposal for stage 4 with priorities, dependences and criteria of acceptance.
 - All open points stay. No intervention upstream is authorized.
+- **SMP** (owner, 2026-12-26): hosted SMP is no valid platform for qualifying the architecture; what is seen there is exploratory only. Qualification needs a native implementation that is mature enough, real execution on several processors, and preferably hardware. *Limits of a platform are not to be taken for defects of the C library's architecture*, nor a pass there for a guarantee.

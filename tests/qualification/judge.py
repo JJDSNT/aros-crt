@@ -543,11 +543,12 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
     for name, test, case, rule in RULES:
         if not runs[test][case]: continue
         rs = rows(rule, test, case); v = combine(rs)
+        # B can get the handle of A again and then writes to the right file by accident. T01c excludes that.
+        if name == 'T01b' and v.startswith('pass'): v = 'INCONCLUSIVE, right but perhaps by accident' + v[4:]
         good = combine(rows(rule, test, 'pass')) if runs[test]['pass'] else 'in the test itself'
         wrong = rows(rule, test, 'wrong'); seen = bool(wrong) and all(s == 'differs' for s, _ in wrong)
         controls = seen and (good == 'in the test itself' or good.startswith('pass'))
         print(f"{name}: {v if controls else 'INCONCLUSIVE, controls: ' + v}\n    controls: must pass: {good}; wrong case: {'reported in all ' + str(len(wrong)) if seen else 'NOT REPORTED ' + combine(wrong)}\n    observed: {facts(rs)}")
-        if name == 'T01b' and v.startswith('pass'): print('    counts as inconclusive: B can get the handle of A again, and then writes to the right file by accident (T01c excludes that)')
         if name == 'T01b' and any(s == 'broken' for s, _ in rs): print('    crashes of T01b have a known origin (R0), but this run does not show it by itself')
         rec = collections.Counter(r.record for r in runs[test][case] if r.record)
         if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))

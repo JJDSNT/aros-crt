@@ -1,0 +1,10 @@
+== 5e07
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+I1 locked: pass (2 of 2)   2x all records whole; expected: pass
+I1 unlocked: FAIL (2 of 2)   2x records lost or damaged; expected: FAIL in every run
+== 5e07+close1
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+I1 locked: pass (2 of 2)   2x all records whole; expected: pass
+I1 unlocked: FAIL (2 of 2)   2x records lost or damaged; expected: FAIL in every run

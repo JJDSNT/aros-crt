@@ -17,7 +17,7 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 1.5 | `86cc5e4`; T22 *c* `a998375` | T20 to T27, P1, B1 | [sixth](qualification-6.md) |
 | 2 | `9f11927` | the same tests; the three changes below | judged again as 2.1 |
 | 2.1 | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
-| **2.2** | this change | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21) |
+| **2.2** | `3095543` | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21) |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -85,7 +85,18 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 
 ## Comparison with 2.1
 
-The records of 2.1 judged with the rules of 2.2: no violation disappears, none is new, except T13 *b one* (a crash during the exchange, now a failure as decided). The campaign of 2.2 follows this commit.
+920 runs, 2 for each case, programs built anew ([evidence](evidence/suite-22/README.md)). The records of 2.1 were also judged with the rules of 2.2, so that a change of the rules and a change of the programs can be told apart.
+
+| Question | Answer |
+| --- | --- |
+| Does a violation of 2.1 disappear? | T06 *b, own file* on `5e07`: crashed in 2 of 2 this time, in 2.1 in 1 of 2. That is chance, not a rule: the old record still gives *fail*. No other |
+| Is a violation new? | T13 *b one*, both bases: a crash during the exchange counts as failure, as decided with QA-044. No other |
+| What else changed? | T06 on `5e07+close1` says *not reproduced* instead of *pass*; T01b never says *pass*; T07, T12, T14 are split |
+| Do the new questions find anything? | no: the thread in T05 *c* is gone, the child's calls in T14 work, the owner in T18 did get the memory of the library, no program in a loop failed |
+| Do the 96 verdicts of T20 to T27 change? | none |
+| Does the judge give the known answers? | 55 of 55. The judge of 2.1: 15 of 55; 11 of the 40 others are verdicts that it does not print under that name |
+
+**Results of 2.1 remain valid** with these exceptions, and lines are compared from now on with 2.2. *Some of the known answers were ours to correct first:* two named *pass* where the design says *not reproduced*, one contradicted the decision on T13, and in two entries only one of two runs had been damaged, so that a *fail* of the other was right.
 
 ## Commits renamed on 2026-12-26
 

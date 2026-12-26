@@ -1,5 +1,7 @@
 # How mature is the suite?
 
+**Update, suite 2.2, same day:** L2 and L8 are closed: [independent review of T01 to T19](review-t01-t19.md), and [tests of the judge](../tests/qualification/judge-tests). The review found faults in the judge that this page did not know of, so the answer below was too confident. Rule 1 now holds for **2.2**. Known limits that came with the review are [listed there](review-t01-t19.md#accepted-as-limits-not-changed). The rest of the page is as written.
+
 2026-12-26, suite 2.1, at the owner's question: *is there still a known deficiency of our instruments, controls, judge or diagnostics that could spoil the evaluation of the alternatives?*
 
 ## Answer

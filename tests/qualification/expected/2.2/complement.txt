@@ -1,0 +1,416 @@
+== 5e07
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+T20 o, descriptor: pass (2 of 2)
+    2x thread main
+T20 o, stream: pass (2 of 2)
+    2x thread main
+T20 o, stream at exit: pass (2 of 2)
+    2x thread main
+T20 o, mask: pass (2 of 2)
+    2x 600
+T20 o, locale: pass (2 of 2)
+    2x C.UTF-8
+T20 o, random: pass (2 of 2)
+    2x 1
+T20 o, handler: pass (2 of 2)
+    2x 1
+T20 o, exit function: pass (2 of 2)
+    2x ['after']
+T20 r0, descriptor: pass (2 of 2)
+    2x thread main
+T20 r0, stream: pass (2 of 2)
+    2x thread main
+T20 r0, stream at exit: FAIL (2 of 2)
+    2x 
+T20 r0, mask: pass (2 of 2)
+    2x 600
+T20 r0, locale: pass (2 of 2)
+    2x C.UTF-8
+T20 r0, random: pass (2 of 2)
+    2x 1
+T20 r0, handler: pass (2 of 2)
+    2x 1
+T20 r0, exit function: pass (2 of 2)
+    2x ['after']
+T20 r, descriptor: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, stream: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, stream at exit: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, mask: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, locale: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, random: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, handler: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, exit function: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 l_one, descriptor: pass (2 of 2)
+    2x P1 L P2
+T20 l_each, descriptor: pass (2 of 2)
+    2x P1 L P2
+T21 p, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+T21 p, destructor: pass (2 of 2)
+    2x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 q, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 f, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 k, memory: FAIL (2 of 2)
+    2x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 t, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 r, memory: FAIL (2 of 2)
+    2x 33217 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (2)
+T20 QA-041, run 1: not comparable
+T20 QA-041, run 2: not comparable
+T22 a, other task: FAIL (2 of 2)
+    2x 546
+T22 a, main: FAIL (2 of 2)
+    2x 273
+    record, not judged: the new key has the number of the old one: yes (2)
+T22 b, other task: FAIL (2 of 2)
+    2x 1911
+T22 c, task: FAIL (2 of 2)
+    2x crash
+T23 p, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, errno: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 p, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (2 of 2)
+    2x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 n, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, errno: FAIL (2 of 2)
+    2x [0, 0, 1]
+T23 n, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 n, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (2 of 2)
+    2x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 c_one, descriptor: FAIL (2 of 2)
+    2x ('a1', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (2, 2)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (2, 2)]
+T24 a, returns: pass (2 of 2)
+    2x 1
+T24 a, works on: pass (2 of 2)
+    2x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: pass (2 of 2)
+    2x (1, 0, 1, ['after'])
+T24 a, other: pass (2 of 2)
+    2x (0, 18, 'C', 55, 63)
+T24 b, next command: INCONCLUSIVE (2 of 2 crashed or did not end), reported, no verdict
+    2x crashed or did not end
+T25 e, mask: FAIL (2 of 2)
+    2x 63
+T25 e, errno: FAIL (2 of 2)
+    2x 77
+T25 e, locale: FAIL (2 of 2)
+    2x C.UTF-8
+T25 e, handler: pass (2 of 2)
+    2x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (2)
+T25 u, mask: FAIL (2 of 2)
+    2x 63
+T25 u, errno: FAIL (2 of 2)
+    2x 77
+T25 u, locale: FAIL (2 of 2)
+    2x C.UTF-8
+T25 u, handler: pass (2 of 2)
+    2x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (2)
+T25 s, mask: pass (2 of 2)
+    2x 18
+T25 s, errno: pass (2 of 2)
+    2x 0
+T25 s, locale: pass (2 of 2)
+    2x C
+T25 s, handler: pass (2 of 2)
+    2x 1
+    record, not judged: directory of the process afterwards: System: (2)
+T25 l, directory: FAIL (2 of 2)
+    2x RAM Disk:
+T25 l, lock: FAIL (2 of 2)
+    2x 0
+T25 l, data: FAIL (2 of 2)
+    2x 0
+T25 l, file: FAIL (2 of 2)
+    2x 0
+T26 a, mask: pass (2 of 2)
+    2x 22
+T26 a, locale: pass (2 of 2)
+    2x C.UTF-8
+T26 a, errno: pass (2 of 2)
+    2x 77
+T26 a, allocation: pass (2 of 2)
+    2x 1
+T26 a, stream: pass (2 of 2)
+    2x before after
+T26 a, ends: pass (2 of 2)
+    2x ['after']
+T26 d, directory: DIFFERS (2 of 2), reported, no verdict
+    2x System:
+    record, not judged: standard output unchanged (2)
+T27 m_one, library's memory: as expected (2 of 2), reported, no verdict
+    2x intact: no loss seen
+    record, not judged: same task and stack: yes (2)
+T27 m_each, library's memory: as expected (2 of 2), reported, no verdict
+    2x intact: no loss seen
+    record, not judged: same task and stack: yes (2)
+T27 x_one, status: DIFFERS (2 of 2), reported, no verdict
+    2x 0
+T27 x_each, status: as expected (2 of 2), reported, no verdict
+    2x 5
+T27 q_one, result: as expected (2 of 2), reported, no verdict
+    2x 1
+T27 q_one, context: as expected (2 of 2), reported, no verdict
+    2x (22, 1, 'before after')
+T27 q_each, result: as expected (2 of 2), reported, no verdict
+    2x 1
+T27 q_each, context: as expected (2 of 2), reported, no verdict
+    2x (22, 1, 'before after')
+P1 a, mask: FAIL (2 of 2)
+    2x returns 0xffffffff, errno 78
+== 5e07+close1
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+T20 o, descriptor: pass (2 of 2)
+    2x thread main
+T20 o, stream: pass (2 of 2)
+    2x thread main
+T20 o, stream at exit: pass (2 of 2)
+    2x thread main
+T20 o, mask: pass (2 of 2)
+    2x 600
+T20 o, locale: pass (2 of 2)
+    2x C.UTF-8
+T20 o, random: pass (2 of 2)
+    2x 1
+T20 o, handler: pass (2 of 2)
+    2x 1
+T20 o, exit function: pass (2 of 2)
+    2x ['after']
+T20 r0, descriptor: pass (2 of 2)
+    2x thread main
+T20 r0, stream: pass (2 of 2)
+    2x thread main
+T20 r0, stream at exit: FAIL (2 of 2)
+    2x 
+T20 r0, mask: pass (2 of 2)
+    2x 600
+T20 r0, locale: pass (2 of 2)
+    2x C.UTF-8
+T20 r0, random: pass (2 of 2)
+    2x 1
+T20 r0, handler: pass (2 of 2)
+    2x 1
+T20 r0, exit function: pass (2 of 2)
+    2x ['after']
+T20 r, descriptor: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, stream: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, stream at exit: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, mask: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, locale: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, random: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, handler: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 r, exit function: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T20 l_one, descriptor: pass (2 of 2)
+    2x P1 L P2
+T20 l_each, descriptor: pass (2 of 2)
+    2x P1 L P2
+T21 p, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+T21 p, destructor: pass (2 of 2)
+    2x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 q, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 f, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 k, memory: FAIL (2 of 2)
+    2x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 t, memory: pass (2 of 2)
+    2x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (2)
+T21 r, memory: FAIL (2 of 2)
+    1x 33216 bytes for each of 300 | 1x 33217 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (2)
+T20 QA-041, run 1: not comparable
+T20 QA-041, run 2: not comparable
+T22 a, other task: FAIL (2 of 2)
+    2x 546
+T22 a, main: FAIL (2 of 2)
+    2x 273
+    record, not judged: the new key has the number of the old one: yes (2)
+T22 b, other task: FAIL (2 of 2)
+    2x 1911
+T22 c, task: FAIL (2 of 2)
+    2x crash
+T23 p, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, errno: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 p, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (2 of 2)
+    2x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 n, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, errno: FAIL (2 of 2)
+    2x [0, 0, 1]
+T23 n, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 n, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (2 of 2)
+    2x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 c_one, descriptor: FAIL (2 of 2)
+    2x ('a1', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (2, 2)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (2, 2)]
+T24 a, returns: pass (2 of 2)
+    2x 1
+T24 a, works on: pass (2 of 2)
+    2x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: pass (2 of 2)
+    2x (1, 0, 1, ['after'])
+T24 a, other: pass (2 of 2)
+    2x (0, 18, 'C', 55, 63)
+T24 b, next command: INCONCLUSIVE (2 of 2 crashed or did not end), reported, no verdict
+    2x crashed or did not end
+T25 e, mask: FAIL (2 of 2)
+    2x 63
+T25 e, errno: FAIL (2 of 2)
+    2x 77
+T25 e, locale: FAIL (2 of 2)
+    2x C.UTF-8
+T25 e, handler: pass (2 of 2)
+    2x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (2)
+T25 u, mask: FAIL (2 of 2)
+    2x 63
+T25 u, errno: FAIL (2 of 2)
+    2x 77
+T25 u, locale: FAIL (2 of 2)
+    2x C.UTF-8
+T25 u, handler: pass (2 of 2)
+    2x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (2)
+T25 s, mask: pass (2 of 2)
+    2x 18
+T25 s, errno: pass (2 of 2)
+    2x 0
+T25 s, locale: pass (2 of 2)
+    2x C
+T25 s, handler: pass (2 of 2)
+    2x 1
+    record, not judged: directory of the process afterwards: System: (2)
+T25 l, directory: FAIL (2 of 2)
+    2x RAM Disk:
+T25 l, lock: FAIL (2 of 2)
+    2x 0
+T25 l, data: FAIL (2 of 2)
+    2x 0
+T25 l, file: FAIL (2 of 2)
+    2x 0
+T26 a, mask: pass (2 of 2)
+    2x 22
+T26 a, locale: pass (2 of 2)
+    2x C.UTF-8
+T26 a, errno: pass (2 of 2)
+    2x 77
+T26 a, allocation: pass (2 of 2)
+    2x 1
+T26 a, stream: pass (2 of 2)
+    2x before after
+T26 a, ends: pass (2 of 2)
+    2x ['after']
+T26 d, directory: DIFFERS (2 of 2), reported, no verdict
+    2x System:
+    record, not judged: standard output unchanged (2)
+T27 m_one, library's memory: as expected (2 of 2), reported, no verdict
+    2x intact: no loss seen
+    record, not judged: same task and stack: yes (2)
+T27 m_each, library's memory: as expected (2 of 2), reported, no verdict
+    2x intact: no loss seen
+    record, not judged: same task and stack: yes (2)
+T27 x_one, status: DIFFERS (2 of 2), reported, no verdict
+    2x 0
+T27 x_each, status: as expected (2 of 2), reported, no verdict
+    2x 5
+T27 q_one, result: as expected (2 of 2), reported, no verdict
+    2x 1
+T27 q_one, context: as expected (2 of 2), reported, no verdict
+    2x (22, 1, 'before after')
+T27 q_each, result: as expected (2 of 2), reported, no verdict
+    2x 1
+T27 q_each, context: as expected (2 of 2), reported, no verdict
+    2x (22, 1, 'before after')
+P1 a, mask: FAIL (2 of 2)
+    2x returns 0xffffffff, errno 78

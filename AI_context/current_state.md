@@ -33,6 +33,8 @@
 - **2026-12-26, stages 1 and 2 of the [new roadmap](../docs/roadmap.md) done and accepted**: [results of T20 to T27 and B1](../docs/qualification-6.md), [sheets with a recommendation](../docs/proposals.md#after-the-results-2026-12-26), [local repair of `close()`](../docs/qualification-6.md#the-repair-of-close) (x86_64, one CPU). Tests that force expunges may stop the guest by [ISSUE-0003](issues/ISSUE-0003.md), without any fault of theirs. [Decisions](../docs/contract-decisions.md#2026-12-26-after-the-coverage-review). No prototype and no other repair is authorized; nothing upstream.
 - **2026-12-26, instruments stable, suite 2.1 frozen for stage 3** ([versions and bases](../docs/suite-versions.md), [maturity](../docs/suite-maturity.md)). Results accepted by the owner, four gaps [provisionally](findings.md#gaps-accepted-provisionally). **Common base of the lines: `5e07+close1`; reference: `5e07`.** Next: smallest prototype of R, its design first. M stays an alternative, O a reference. Release: [assessed](../docs/release-assessment.md), not authorized.
 
+- **2026-12-26, suite 2.2** replaces 2.1 for stage 3, after the [independent review of T01 to T19](../docs/review-t01-t19.md). The judge has tests (`judge-tests/`), bases and runs have scripts ([how](../docs/run-the-suite.md)). **[Design of R.1](../docs/prototype-r.md)** with predictions is published. Next: its core, step by step, local only.
+
 ## Resuming
 
 Start with the [register](register.md): every item with its maturity. Then the [roadmap](../docs/roadmap.md) and [ISSUE-0002](issues/ISSUE-0002.md).

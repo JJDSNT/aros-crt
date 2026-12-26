@@ -7,6 +7,7 @@
 #   TABLES    (environment) default: instrument cases third fourth complement
 # About 220 cases for each system; 10 to 60 s for each run. MIT licence.
 set -euo pipefail
+main() {	# read as a whole, so that a change of this file does not disturb a run
 here=$(cd "$(dirname "$0")" && pwd); [ $# -ge 3 ] || { sed -n '2,8s/^# //p' "$0"; exit 2; }
 "$here/check-host.sh" || exit 2
 prog=$(realpath -e "$1") sys=$(realpath -e "$2") runs=${4:-2}; n=$(($(nproc) - 2)); n=$((n < 1 ? 1 : n > 6 ? 6 : n)); jobs=${5:-$n}
@@ -26,3 +27,5 @@ done
 cat "$out"/*/not-started.txt 2> /dev/null | sed 's/^/started again, no display: /' || true
 [ $all = 0 ] && echo "All verdicts as stored for suite $suite." || echo "DIFFERENCES from the stored verdicts, see above. T01b and T26 d change by chance now and then, see docs/suite-maturity.md."
 exit $all
+}
+main "$@"

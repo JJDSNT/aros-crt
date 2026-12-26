@@ -8,7 +8,7 @@ known.py changes them as a known fault would, or takes them as they are, and
 says which verdict is right. Entries marked "history" were judged wrongly once."""
 import glob, gzip, json, os, re, shutil, subprocess, sys, tempfile
 here = os.path.dirname(os.path.abspath(__file__)); judge = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else here + '/../judge.py')
-sys.path.insert(0, here); from known import KNOWN
+sys.dont_write_bytecode = True; sys.path.insert(0, here); from known import KNOWN
 store = {}; table = {tuple(l.split('\t')[:2]): l for f in glob.glob(here + '/../cases*.tsv') if 'dw2' not in f for l in open(f).read().rstrip('\n').split('\n')[1:]}
 def records(base):
     if base not in store: store[base] = json.loads(gzip.open(f'{here}/records-{base}.json.gz').read())[base]

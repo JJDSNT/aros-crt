@@ -59,6 +59,6 @@ Numbers: 1.B4 is finding B4 of reader 1; 2.7 is finding 7 of reader 2.
 
 ## What this says about our own work
 
-- **Tests of the judge were missing.** The rules had been tried only on records of runs that went well. There are now [records with known verdicts](../tests/qualification/judge-tests), changed as a fault would change them. The judge of 2.1 gives the right answer to 15 of 42.
+- **Tests of the judge were missing.** The rules had been tried only on records of runs that went well. There are now [records with known verdicts](../tests/qualification/judge-tests), changed as a fault would change them. The judge of 2.1 gives the right answer to 15 of 55, that of 2.2 to all.
 - One finding of an earlier review (two processes writing one log) had been received and not acted upon until it damaged a result. Findings are therefore answered one by one, as here.
 - Controls showed that a rule *can* notice a fault. They did not show that a broken run cannot pass. These are two questions.

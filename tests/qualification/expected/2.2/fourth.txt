@@ -1,0 +1,158 @@
+== 5e07
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+T05 a, ends: FAIL (2 of 2)
+    2x did not end within 10 s
+T05 a, file: FAIL (2 of 2)
+    2x cannot be deleted, error 202
+T05 b, ends: FAIL (2 of 2)
+    2x did not end within 10 s
+T05 b, file: FAIL (2 of 2)
+    2x cannot be deleted, error 202
+T05 c, ends: pass (2 of 2)
+    2x ended
+T05 c, file: pass (2 of 2)
+    2x deleted
+T06 a, foreign file: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x form mixed
+T06 a, own file: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x form mixed
+T06 b, foreign file: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x form mixed
+T06 b, own file: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x form mixed
+T17 w_one, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 w_one, main: pass (2 of 2)
+    2x 77
+T17 x_one, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 x_one, main: pass (2 of 2)
+    2x 77
+T17 w_each, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 w_each, main: pass (2 of 2)
+    2x 77
+T17 x_each, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 x_each, main: pass (2 of 2)
+    2x 77
+T19 a, errno: FAIL (2 of 2)
+    2x 77
+T19 a, locale: FAIL (2 of 2)
+    2x C.UTF-8
+T19 a, signal: pass (2 of 2)
+    2x default, alone default
+T19 a, random: pass (2 of 2)
+    2x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (2 of 2)
+    2x (1, 0)
+T19 n, errno: FAIL (2 of 2)
+    2x 77
+T19 n, locale: pass (2 of 2)
+    2x C
+T19 n, signal: pass (2 of 2)
+    2x default, alone default
+T19 n, random: pass (2 of 2)
+    2x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153984, after the unloading 4224
+    record, not judged: missing after the end 153968, after the unloading 4224
+T13 b_one, exchange: FAIL (2 of 2)
+    2x crash during the exchange
+T13 w_one, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153952, after the unloading 4224
+    record, not judged: missing after the end 153952, after the unloading 4224
+T13 a_each, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 29584, after the unloading 4400
+    record, not judged: missing after the end 29584, after the unloading 4384
+T13 b_each, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 29584, after the unloading 4400
+    record, not judged: missing after the end 29584, after the unloading 4400
+== 5e07+close1
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+T05 a, ends: FAIL (2 of 2)
+    2x did not end within 10 s
+T05 a, file: FAIL (2 of 2)
+    2x cannot be deleted, error 202
+T05 b, ends: FAIL (2 of 2)
+    2x did not end within 10 s
+T05 b, file: FAIL (2 of 2)
+    2x cannot be deleted, error 202
+T05 c, ends: pass (2 of 2)
+    2x ended
+T05 c, file: pass (2 of 2)
+    2x deleted
+T06 a, foreign file: not reproduced (2 of 2)
+    2x no mark in G
+T06 a, own file: not reproduced (2 of 2)
+    2x every copy could be written to
+    record, not judged: rounds 6000, tries 14488, copies 87, marks written 87, found in F 87, 9 s
+    record, not judged: rounds 6000, tries 8224, copies 42, marks written 42, found in F 42, 5 s
+T06 b, foreign file: not reproduced (2 of 2)
+    2x no mark in G
+T06 b, own file: not reproduced (2 of 2)
+    2x every copy could be written to
+    record, not judged: rounds 6000, tries 11264, copies 64, marks written 64, found in F 64, 7 s
+    record, not judged: rounds 6000, tries 8984, copies 52, marks written 52, found in F 52, 6 s
+T17 w_one, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 w_one, main: pass (2 of 2)
+    2x 77
+T17 x_one, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 x_one, main: pass (2 of 2)
+    2x 77
+T17 w_each, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 w_each, main: pass (2 of 2)
+    2x 77
+T17 x_each, thread: pass (2 of 2)
+    2x own code 2, from the library 2
+T17 x_each, main: pass (2 of 2)
+    2x 77
+T19 a, errno: FAIL (2 of 2)
+    2x 77
+T19 a, locale: FAIL (2 of 2)
+    2x C.UTF-8
+T19 a, signal: pass (2 of 2)
+    2x default, alone default
+T19 a, random: pass (2 of 2)
+    2x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (2 of 2)
+    2x (1, 0)
+T19 n, errno: FAIL (2 of 2)
+    2x 77
+T19 n, locale: pass (2 of 2)
+    2x C
+T19 n, signal: pass (2 of 2)
+    2x default, alone default
+T19 n, random: pass (2 of 2)
+    2x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153968, after the unloading 4224
+    record, not judged: missing after the end 153952, after the unloading 4224
+T13 b_one, exchange: FAIL (2 of 2)
+    2x crash during the exchange
+T13 w_one, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153984, after the unloading 4224
+    record, not judged: missing after the end 153968, after the unloading 4224
+T13 a_each, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 29600, after the unloading 4400
+    record, not judged: missing after the end 29600, after the unloading 4400
+T13 b_each, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (2 of 2)
+    2x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 29600, after the unloading 4400
+    record, not judged: missing after the end 29600, after the unloading 4400

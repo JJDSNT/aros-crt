@@ -11,7 +11,8 @@ KNOWN = [
  ('reference as it is', R, 'T01 T04 T08 T18', [], {'T01a': 'FAIL', 'T04': 'FAIL', 'T08 a_each': 'pass', 'T18 a': 'pass'}),
  ('system without a finding: a rare fault is not reproduced, never passed', C, 'T06', [], {'T06 a, own file': 'not reproduced', 'T06 a, foreign file': 'not reproduced'}),
  # judged wrongly once
- ('history: granted copies that are dead (suite 2)', R, 'T06', [], {'T06 b, own file': 'FAIL'}),
+ ('history: T01b, right by accident', R, 'T01', [], {'T01b': 'INCONCLUSIVE'}),
+ ('history: granted copies that are dead, 44 of 87 (numbers of suite 2)', C, 'T06', [('sub', r'T06-b-1', 't06.log', r'^(copier tries \w+ copies )\w+ marks \w+', r'\g<1>0000000000000057 marks 000000000000002B'), ('sub', r'T06-b-1', 't06.log', r'^F marks \w+', 'F marks 000000000000002B')], {'T06 b, own file': 'FAIL'}),
  ('history: the same, in every run', C, 'T06', [('sub', r'T06-a-\d', 't06.log', r'^(copier tries \w+ copies )\w+', r'\g<1>0000000000000057')], {'T06 a, own file': 'FAIL'}),
  ('history: T15, the program that holds L has not started', R, 'T15', [('drop', r'T15-a-\d', 'server.log')], {'T15 a': r'reported, bytes for each program: invalid, invalid'}),
  ('history: T23, a lost line in the log', R, 'T23', [('sub', r'T23-c_each-2', 'prog.log', r'^end B\n', '')], {'T23 c_each, descriptor': 'INCONCLUSIVE'}),

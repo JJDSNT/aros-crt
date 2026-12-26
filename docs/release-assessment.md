@@ -22,6 +22,8 @@
 
 ## What stands in the way
 
+*Update, 2026-12-26:* 2, 3 and 4 are done ([how to run it](run-the-suite.md)); 7 is done; 1 in part (one variable, `PAIR`; the pair itself is not to be had). The version would be 2.2 or later.
+
 | | Finding | Needed |
 | --- | --- | --- |
 | **1** | Scripts expect the pair at `~/aros-sdk/hosted-x86_64/current`, and the pair embeds its own path. aros-sdk is public, but guest and toolchain are not in its repository's files | one variable for the pair; instructions that build it from upstream's revision; or the pair as a download of aros-sdk, a separate decision |

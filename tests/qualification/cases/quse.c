@@ -174,7 +174,9 @@ int main(int argc, char **argv)
         else if (!strcmp(w, "ownprint")) r = QOwnPrint(v);
         else if (!strcmp(w, "atown")) {
             int n = QOwnNumber();
-            if (n >= 0 && n != fd) { r = dup2(fd, n); close(fd); fd = n; }
+            errno = 0;
+            if (n >= 0 && n != fd) { if ((r = dup2(fd, n)) == n) { close(fd); fd = n; } }
+            if (r < 0 && errno == EBADF) { note("%s number %p refused\n", n, 0, 0); r = 0; }     /* no program can hold it: POSIX, dup2() */
             note("%s place %p own %p\n", fd, n, 0);
         }
 #ifdef THREADS

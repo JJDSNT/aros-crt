@@ -1,0 +1,102 @@
+== 5e07+close1
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+T07 an_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bs_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cn_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_each, continuation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, continuation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, continuation: open, reported: 2x log 'A1\n'
+T07 bn_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: 2x log 'A1\n'
+T07 bs_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: 2x log 'A1\n'
+T07 cn_one, continuation: open, reported: 2x log 'A1\n'
+T07 cs_each, continuation: open, reported: 2x log 'A1\n'
+T07 cs_one, continuation: open, reported: 2x log 'A1\n'
+T29 c_one, client's file: pass (2 of 2)
+    2x C
+B1
+
+T29 c_each, client's file: pass (2 of 2)
+    2x C
+B1
+
+== 5e07+close1+R.1-c6c
+S0 alone: pass (2 of 2)  2x umask 022, bits 8802
+S0 empty: pass (2 of 2)  2x 
+T07 an_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_each, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_each, continuation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_each, continuation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: FAIL (2 of 2)
+    2x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_each, continuation: open, reported: 2x log 'A1\n'
+T07 bn_one, continuation: open, reported: 2x log 'A1\n'
+T07 bs_each, continuation: open, reported: 2x log 'A1\n'
+T07 bs_one, continuation: open, reported: 2x log 'A1\n'
+T07 cn_each, continuation: open, reported: 2x log 'A1\n'
+T07 cn_one, continuation: open, reported: 2x log 'A1\n'
+T07 cs_each, continuation: open, reported: 2x log 'A1\n'
+T07 cs_one, continuation: open, reported: 2x log 'A1\n'
+T29 c_one, client's file: pass (2 of 2)
+    2x C
+B1
+
+T29 c_each, client's file: pass (2 of 2)
+    2x C
+B1
+

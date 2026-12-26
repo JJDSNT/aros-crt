@@ -90,3 +90,9 @@ T28	join	subject	QA-027	Wait 8 | qdriver C:t28-join.step
 T28	detach	subject	QA-027	Wait 8 | qdriver C:t28-detach.step
 T28	pass	must pass	QA-027	Wait 8 | qdriver C:t28-pass.step
 T28	wrong	wrong case	QA-027	Wait 8 | qdriver C:t28-wrong.step
+T29	c_one	subject	QA-043 QA-105	Wait 8 | qdriver C:t29-c_one.step
+T29	pass_one	must pass	QA-043 QA-105	Wait 8 | qdriver C:t29-pass_one.step
+T29	wrong_one	wrong case	QA-043 QA-105	Wait 8 | qdriver C:t29-wrong_one.step
+T29	c_each	subject	QA-043 QA-105	Wait 8 | qdriver C:t29-c_each.step
+T29	pass_each	must pass	QA-043 QA-105	Wait 8 | qdriver C:t29-pass_each.step
+T29	wrong_each	wrong case	QA-043 QA-105	Wait 8 | qdriver C:t29-wrong_each.step

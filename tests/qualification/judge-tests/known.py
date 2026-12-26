@@ -38,6 +38,9 @@ KNOWN = [
  ('a record without the lock, T05', R, 'T05', [('sub', r'T05-c-\d', 't05.log', r'\A', 'LOG LOCK TIMEOUT\n')], {'T05 c, ends': 'INCONCLUSIVE'}),
  # a violation has to be seen
  ('T17: the library reports success', R, 'T17', [('sub', r'T17-a_each-\d', 'prog.log', r'^B step fail ok', 'B step fail FAILED')], {'T17 a_each': 'FAIL|INCONCLUSIVE|INVALID'}),
+ ('T07: the system refuses the number, the texts are right', R, 'T07', [('sub', r'T07-as_one-\d', 'prog.log', r'^B place (\w+) own (\w+)', r'B number \2 refused\nB place FFFFFFFFFFFFFFF0 own \2')], {'T07 as_one, isolation': 'pass', 'T07 as_one, continuation': 'pass'}),
+ ('T07: refused, and the text is in the wrong file all the same', R, 'T07', [('sub', r'T07-as_one-\d', 'prog.log', r'^B place (\w+) own (\w+)', r'B number \2 refused\nB place FFFFFFFFFFFFFFF0 own \2'), ('put', r'T07-as_one-\d', 'mine.txt', 'L\nB1\n')], {'T07 as_one, isolation': 'FAIL'}),
+ ('T07: another number without a refusal', R, 'T07', [('sub', r'T07-as_one-\d', 'prog.log', r'^B place (\w+) own (\w+)', r'B place FFFFFFFFFFFFFFF0 own \2')], {'T07 as_one, isolation': 'INVALID|INCONCLUSIVE'}),
  ('T07: only the continuation is lost', R, 'T07', [('put', r'T07-as_one-\d', 'log.txt', 'A1\n')], {'T07 as_one, isolation': 'pass', 'T07 as_one, continuation': 'FAIL'}),
  ('T07: only the isolation is lost', R, 'T07', [('put', r'T07-as_one-\d', 'mine.txt', 'B1\nx\n')], {'T07 as_one, isolation': 'FAIL', 'T07 as_one, continuation': 'pass'}),
  ('T13: a guarantee since the decision on QA-044', R, 'T13', [('sub', r'T13-a_one-\d', 'prog.log', r'^(B swapped \w+ bad )\w+', r'\g<1>0000000000000005')], {'T13 a_one, exchange': 'FAIL'}),

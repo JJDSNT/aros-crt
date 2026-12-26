@@ -160,7 +160,9 @@ def t07(r, case, ref, part):
     if x: return x, 'ended: ' + ' '.join(re.findall(r'^end (\w+)', r.prog, re.M)) + ' ' + steps(r)
     if not case.startswith('wrong') and not case.startswith('pass'):
         n = re.search(r'^B place (\w+) own (\w+)', r.prog, re.M)
-        if not n or n[1] != n[2] or (case[0] != 'a' and r.fact('loaded after-A') != 1): return 'invalid', 'number or library'
+        refused = re.search(r'^B number \w+ refused', r.prog, re.M)       # since suite 2.4: then the texts alone decide
+        if refused: r.record = "the system refuses the library's number to the program"
+        if not n or (n[1] != n[2] and not refused) or (case[0] != 'a' and r.fact('loaded after-A') != 1): return 'invalid', 'number or library'
     log, mine = r.out('log.txt'), r.out('mine.txt')
     if 'end B' in r.prog and 'B step say FAILED' in r.prog and not mine: return 'invalid', 'B itself could not write'
     alien = mine != 'B1\n' or 'B1' in (log or '') or bool(r.out('b.txt')); goes_on = log == 'A1\nL\n'
@@ -444,6 +446,14 @@ def t27c(r):
         return {'result': verdict(f(r'sorted (\w+)'), 1), 'context': verdict((f(r'context mask (\w+)'), f(r'context mask \w+ stream (\w+)'), whole(r, 'stream.txt')), (0o26, 1, 'before after'))} if r.case[0] != 'q' or f(r'sorted \w+ calls (\w+)') else False
     if f(r'first ran, calls (\w+)') is None or (r.case[0] == 'x' and not f(r'first ran, calls (\w+)')): return False
     return {'status': verdict(f(r'status (\w+)'), 5)}
+def t29c(r):       # the client's file lies on the number of the library's log, and the client passes that number to L
+    o = r.prog
+    if crashed(r) or 'end B' not in o: return None
+    n = re.search(r'^B place (\w+) own (\w+)', o, re.M); refused = re.search(r'^B number \w+ refused', o, re.M)
+    if any('step ' + x + ' FAILED' in o for x in ('lib', 'own', 'file', 'atown')) or (r.case[0] == 'c' and not n) or (r.case[0] == 'c' and n[1] != n[2] and not refused): return False
+    if r.case[0] == 'c' and r.fact('loaded after-A') != 1: return False
+    if refused: r.record = "the system refuses the library's number to the program"
+    return {"client's file": verdict(r.out('mine.txt'), 'C\nB1\n')}
 def t28c(r):       # a line is kept when a later step crashes: damage that was seen counts
     f = pick(r.out('t28.log') or '')
     if f(r'ran (\w+)') is None: return None
@@ -492,6 +502,7 @@ def complement(runs):
     for c in 'mxq':
         for f in ('one', 'each'): table('T27', f'{c}_{f}', t27c, f'pass_{c}_{f}', f'wrong_{c}_{f}', True)
     for c in ('join', 'detach'): table('T28', c, t28c, 'pass', 'wrong')
+    for f in ('one', 'each'): table('T29', f'c_{f}', t29c, f'pass_{f}', f'wrong_{f}')
     table('P1', 'a', p1c, None, None)
 
 def loss(r, case, ref):

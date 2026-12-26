@@ -18,7 +18,8 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 2 | `9f11927` | the same tests; the three changes below | judged again as 2.1 |
 | 2.1 | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
 | 2.2 | `3095543` | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21), [prototype R.1](prototype-r-results.md) |
-| **2.3** | the commit that adds this line | two blind places, found by faults in the prototype R.1; below | [comparison with 2.2](#comparison-with-22) |
+| 2.3 | `d463d84` | two blind places, found by faults in the prototype R.1; below | none: replaced before its first campaign |
+| **2.4** | the commit that adds this line | T07 no longer presupposes what only the present system does; T29; below | [comparison with 2.2](#comparison-with-22) |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -93,6 +94,15 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 - **Driver:** a step may have 238 characters, not 158. Longer ones were cut without a word.
 
 **Each was tried on a system with the fault before it was used** ([T28](evidence/suite-23/new-t28-on-four-systems.txt), [T23](evidence/suite-23/new-t23-on-four-systems.txt), two runs): both notice it (`…c6b` for T28, `…f1` for T23), and both pass on the base and on the corrected R.1.
+
+### What changed in suite 2.4
+
+*Reason:* found while line M was designed, before any code of it. In T07 the client puts its own file on the number of the library's log, and the run counts only if that worked. That it always works is a property of the present system, not a guarantee: POSIX lets `dup2()` refuse a number with `EBADF`. A system that keeps a library's numbers out of reach would have been called *invalid* in all of T07.
+
+- **T07:** a refusal with `EBADF` is accepted and reported; then the texts in the files alone decide, by the same expectation. Another number *without* a refusal is still *invalid*. Three new tests of the judge.
+- **T29, new, QA-043 and QA-105:** the client puts its file on the number of the library's log and then passes that number to the library. The text has to reach the client's file. *Reason:* T07 alone would let a system pass that solves the clash by always taking the library's side.
+
+Tried on the base and on R.1, two runs: T07 gives the verdicts of 2.2, T29 passes on both ([values](evidence/suite-23/t07-t29-first-values.txt)). *This change was made with line M in mind, so it is stated here before M exists: it takes no expectation back, and T29 is an additional demand on M.*
 
 ## Comparison with 2.2
 

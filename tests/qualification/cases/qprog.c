@@ -17,6 +17,7 @@
  *   quiet           no report
  */
 #include <proto/dos.h>
+#include "log.h"
 #include <proto/exec.h>
 #include <dos/dosextens.h>
 #include <errno.h>
@@ -35,9 +36,7 @@ static void * volatile heap;
 static void note(const char *format, IPTR a, IPTR b)
 {
     IPTR args[3] = { (IPTR)tag, a, b };
-    BPTR f;
-    if (quiet || !(f = Open(S("SYS:out/prog.log"), MODE_READWRITE))) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)args); Close(f);
+    if (!quiet) append_("SYS:out/prog.log", format, args);
 }
 
 int main(int argc, char **argv)

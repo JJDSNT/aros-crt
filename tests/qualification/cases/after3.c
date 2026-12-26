@@ -6,6 +6,7 @@
  *   after3 exit0    the same without vfork()
  */
 #include <proto/dos.h>
+#include "log.h"
 #include <errno.h>
 #include <stdlib.h>
 #include <string.h>
@@ -15,9 +16,7 @@
 #define S(x) ((CONST_STRPTR)(x))
 static void note(const char *format, IPTR a)
 {
-    BPTR f = Open(S("SYS:out/after3.log"), MODE_READWRITE);
-    if (!f) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)&a); Close(f);
+    append_("SYS:out/after3.log", format, &a);
 }
 static void bye(void) { note("exit function runs\n", 0); }
 

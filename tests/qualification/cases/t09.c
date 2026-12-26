@@ -9,6 +9,7 @@
  *   t09 new|idle|hold|lib ...     the new program
  */
 #include <proto/dos.h>
+#include "log.h"
 #include <proto/exec.h>
 #include <exec/execbase.h>
 #include <errno.h>
@@ -38,9 +39,7 @@ static const char *program = SELF;
 static void note(const char *format, IPTR a, IPTR b)
 {
     IPTR args[2] = { a, b };
-    BPTR f = Open(S("SYS:out/t09.log"), MODE_READWRITE);
-    if (!f) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)args); Close(f);
+    append_("SYS:out/t09.log", format, args);
 }
 static int sig(const char *name, int make, int ticks)
 {

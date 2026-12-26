@@ -13,9 +13,11 @@ T05	wrong_c	wrong case	QA-036	Wait 8 | Run qdriver C:t05-wrong_c-2.step | qdrive
 T06	a	subject	QA-081	Wait 8 | qdriver C:t06-a.step
 T06	pass_a	must pass	QA-081	Wait 8 | qdriver C:t06-pass_a.step
 T06	wrong_a	wrong case	QA-081	Wait 8 | qdriver C:t06-wrong_a.step
+T06	lose_a	wrong case	QA-081	Wait 8 | qdriver C:t06-lose_a.step
 T06	b	subject	QA-081	Wait 8 | qdriver C:t06-b.step
 T06	pass_b	must pass	QA-081	Wait 8 | qdriver C:t06-pass_b.step
 T06	wrong_b	wrong case	QA-081	Wait 8 | qdriver C:t06-wrong_b.step
+T06	lose_b	wrong case	QA-081	Wait 8 | qdriver C:t06-lose_b.step
 T13	a_one	reported	QA-044	Wait 8 | qdriver C:t13-a_one.step
 T13	b_one	reported	QA-044	Wait 8 | Run qdriver C:t13-b_one-2.step | qdriver C:t13-b_one.step
 T13	w_one	reported	QA-044	Wait 8 | qdriver C:t13-w_one.step

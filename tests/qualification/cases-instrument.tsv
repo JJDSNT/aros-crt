@@ -1,0 +1,5 @@
+test	case	role	entry	commands
+S0	empty	self-check	-	Wait 8 | Echo ready
+S0	alone	self-check	-	Wait 8 | qdriver C:s0-alone.step
+I1	locked	must pass	-	Wait 8 | Run logstress a 200 | Run logstress b 200 | Run logstress c 200 | logstress d 200 | qdriver C:i1-wait.step
+I1	unlocked	wrong case	-	Wait 8 | Run logstress0 a 200 | Run logstress0 b 200 | Run logstress0 c 200 | logstress0 d 200 | qdriver C:i1-wait.step

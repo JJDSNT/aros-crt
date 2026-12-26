@@ -9,6 +9,12 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); prog=$(realpath -e "$1") sys=$(realpath -e "$2") out=$3 runs=$4 jobs=$5; shift 5
 [ ! -e "$out" ] || { echo "$out exists" >&2; exit 2; }
 mkdir -p "$out"; out=$(cd "$out" && pwd); export here prog sys out LINES_SHOWN=60
+# What was run, with what: goes with the results.
+{	echo "suite $(cat "$here/VERSION") commit $(git -C "$here" rev-parse --short HEAD)$([ -z "$(git -C "$here" status --porcelain -- .)" ] || echo ", CHANGED")"
+	echo "cases $(basename "${CASES:-cases.tsv}") runs $runs guest $(basename "$(realpath "${GUEST:-$HOME/aros-sdk/hosted-x86_64/current}")") utc $(date -u +%FT%TZ)"
+	for s in "$sys"/*/; do python3 -I "$here/which-base.py" "$s"; done
+	(cd "$prog" && find C Libs -type f ! -name '*.step' ! -name '*.shell' -exec sha256sum {} + | sort -k2)
+} > "$out/campaign.txt"
 one() { # SYSTEM TEST CASE N COMMANDS
 	mkdir -p "$out/$1"; local r=$out/$1/$2-$3-$4 a=() c
 	while IFS= read -r c; do a+=("$c"); done <<< "${5// | /$'\n'}"

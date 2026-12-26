@@ -25,6 +25,7 @@
  *   signal=NAME await=NAME     files SYS:out/sig-NAME; 20 s at most
  */
 #include <proto/dos.h>
+#include "log.h"
 #include <proto/exec.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -53,9 +54,7 @@ static const char *tag = "?";
 static void note(const char *format, IPTR a, IPTR b, IPTR c)
 {
     IPTR args[4] = { (IPTR)tag, a, b, c };
-    BPTR f = Open(S("SYS:out/prog.log"), MODE_READWRITE);
-    if (!f) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)args); Close(f);
+    append_("SYS:out/prog.log", format, args);
 }
 
 static int say(int fd, const char *text)

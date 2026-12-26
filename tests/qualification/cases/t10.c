@@ -8,6 +8,7 @@
  *   t10 nested   B
  */
 #include <proto/dos.h>
+#include "log.h"
 #include <proto/exec.h>
 #include <exec/execbase.h>
 #include <errno.h>
@@ -24,9 +25,7 @@
 static void note(const char *format, IPTR a, IPTR b)
 {
     IPTR args[2] = { a, b };
-    BPTR f = Open(S("SYS:out/t10.log"), MODE_READWRITE);
-    if (!f) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)args); Close(f);
+    append_("SYS:out/t10.log", format, args);
 }
 static void caught(int s) { (void)s; }
 static void byeA(void) { note("exit A\n", 0, 0); }

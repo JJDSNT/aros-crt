@@ -2,13 +2,9 @@
  * no report depends on what is tested. Each line is "key value". */
 #include <proto/dos.h>
 #include <proto/exec.h>
+#include "log.h"
 #define S(x) ((CONST_STRPTR)(x))
-static void note_(const char *format, IPTR *args)
-{
-    BPTR f = Open(S(LOG), MODE_READWRITE);
-    if (!f) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)args); Close(f);
-}
+static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
 #define note(...) do { IPTR a_[] = { __VA_ARGS__, 0 }; note_((const char *)a_[0], a_ + 1); } while (0)
 #define F(x) (IPTR)(x)
 static __attribute__((unused)) void give_signal(const char *name)

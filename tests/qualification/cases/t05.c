@@ -8,6 +8,7 @@
  *   t05 watch                   run by somebody else, 10 s later
  */
 #include <proto/dos.h>
+#include "log.h"
 #include <fcntl.h>
 #include <pthread.h>
 #include <string.h>
@@ -17,9 +18,7 @@
 static void note(const char *format, IPTR a, IPTR b, IPTR c)
 {
     IPTR args[3] = { a, b, c };
-    BPTR f = Open(S("SYS:out/t05.log"), MODE_READWRITE);
-    if (!f) return;
-    Seek(f, 0, OFFSET_END); VFPrintf(f, S(format), (RAWARG)args); Close(f);
+    append_("SYS:out/t05.log", format, args);
 }
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;

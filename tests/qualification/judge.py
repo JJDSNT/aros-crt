@@ -26,7 +26,7 @@ class Run:
         s.trap = os.path.exists(f'{path}/trap')
         s.done = bool(s.out('done.log')) and not s.trap
         s.log = s.out('driver.log') or ''; s.prog = s.out('prog.log') or ''
-        s.ended = s.done and ('driver ends' in s.log or not s.log) and 'error' not in s.log
+        s.ended = s.done and 'LOG LOCK TIMEOUT' not in s.prog and ('driver ends' in s.log or not s.log) and 'error' not in s.log
         m = re.findall(r'^record handle used again (\w+)', s.log, re.M); s.record = f'handle used again: {num(m[0])}' if m else ''
         t = re.findall(r'^record \w+ (task \w+ stack \w+)', s.prog, re.M)
         if len(t) > 1: s.record = 'same task and stack: ' + ('yes' if len(set(t)) == 1 else 'no')
@@ -234,7 +234,11 @@ def t06(r):
     if g(r'rounds (\w+)') == 0 or g(r'rounds \w+ failed (\w+)') or g(r'rounds .* leftout (\w+)') or not g(r'copier .* marks (\w+)'): return False, o
     m, f, w = g(r'G marks (\w+)'), g(r'F marks (\w+)'), g(r'copier .* marks (\w+)')
     r.record = f"rounds {g(r'rounds (\w+)')}, tries {g(r'copier tries (\w+)')}, copies {g(r'copier .* copies (\w+)')}, marks written {w}, found in F {f}, {g(r'ticks (\w+)') / 50:.0f} s"
-    return {'foreign file': ('differs', f'{m} marks in G') if m else ('ok', 'no mark in G')}, o
+    out = {'foreign file': ('differs', f'{m} marks in G') if m else ('ok', 'no mark in G')}
+    if 'form mixed' in o:       # since suite 2; before, the program had no such line
+        if g(r'copier .* copies (\w+)') < 20: return False, o
+        out['own file'] = ('ok', 'every mark in F') if f == w else ('differs', f'marks written {w}, found in F {f}')
+    return out, o
 def t17w(r):
     m = found(r.prog, r'B thread (\w+) (\w+) main (\w+)', 3)
     if not m or not (second(r) or r.ended): return None, r.prog
@@ -270,7 +274,13 @@ def fourth(runs):
         rec = [r.record for r in runs[test][case] if r.record]
         for x in rec if test == 'T06' else []: print(f'    record, not judged: {x}')
     for c in 'abc': table(c, 'T05', t05, c, f'pass_{c}', f'wrong_{c}')
-    for c in 'ab': table(c, 'T06', t06, c, f'pass_{c}', f'wrong_{c}', 'not reproduced')
+    for c in 'ab':
+        new = runs['T06'][f'lose_{c}']
+        table(c, 'T06', t06, c, f'pass_{c}', f'wrong_{c}', None if new else 'not reproduced')
+        for r in new: r.case = f'lose_{c}'
+        if new:
+            x = [g if g else {} for g, _ in map(t06, new)]; seen = all(g.get('own file', ('',))[0] == 'differs' and g['foreign file'][0] == 'ok' for g in x)
+            print(f"T06 {c}, second wrong case (a lost mark): {'reported' if seen else 'NOT REPORTED: own file does not count'}")
     for f in ('one', 'each'):
         for c in 'wx': table(f'{c}_{f}', 'T17', t17w, f'{c}_{f}', f'passw_{f}', f'wrongw_{f}')
     for c in 'an': table(c, 'T19', t19, c, 'pass', 'wrong')
@@ -506,6 +516,12 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
             rec = collections.Counter(r.record for r in runs[test][case] if r.record)
             if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
     third(runs); fourth(runs); complement(runs)
+    for case in runs['I1']:     # the instrument: every record of four writers, once and whole
+        x = []
+        for r in runs['I1'][case]:
+            want = collections.Counter(f'line {w} {i:016X} end' for w in 'abcd' for i in range(200)); got = collections.Counter(l if l[:4] != 'line' else l[:7] + l[7:23].upper() + l[23:] for l in r.prog.split('\n') if l)
+            x.append(('broken', 'did not end') if not r.done else ('ok', 'all records whole') if got == want else ('differs', 'records lost or damaged'))
+        print(f"I1 {case}: {combine(x)}   {facts(x)}; " + ('expected: pass' if case == 'locked' else 'expected: FAIL in every run'))
     if runs['T10']['b']:
         rs, p, w = (rows(t08, 'T10', c) for c in ('b', 'pass_b', 'wrong_b')); good = combine(p); seen = bool(w) and all(x == 'differs' for x, _ in w)
         there = all(r.fact('loaded after-A') == 1 and 'end N' in r.prog for r in runs['T10']['b'])

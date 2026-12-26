@@ -19,6 +19,8 @@ for c in 'abc':
         case('T05', name(k, c), ROLE[k], 'QA-036', ['await ready', 'wait 500', f'shut {O}w.txt t05 watch'], [f'shut {O}a.txt t05 {k} {c}', 'signal ended'])
 for c in 'ab':
     for k in ROLE: case('T06', name(k, c), ROLE[k], 'QA-081', [f'shut {O}a.txt t06 {k} {c} {ROUNDS}'])
+    case('T06', f'lose_{c}', 'wrong case', 'QA-081', [f'shut {O}a.txt t06 lose {c} {ROUNDS}'])
+    open(f'diag-t06-alone_{c}.step', 'w').write(f'shut {O}a.txt t06 real {c} {ROUNDS} alone\n')      # the form of suite 1
 # T13 and T17: B is the program that is looked at; A holds L in another process.
 def both(test, name_, role, entry, lib, step, other):
     run = f'shut {O}b.txt quset tag=B lib={lib}.library {step}'

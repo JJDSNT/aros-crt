@@ -1,0 +1,25 @@
+base	file	sha256	composition
+5e07-0	Libs/dos.library	27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400	upstream 5e0716c030 as it is; "upstream" in qualification-1 and -2
+5e07-0	Libs/stdc.library	f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729	upstream 5e0716c030 as it is; "upstream" in qualification-1 and -2
+5e07-0	Libs/stdcio.library	5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c	upstream 5e0716c030 as it is; "upstream" in qualification-1 and -2
+5e07-0	Libs/posixc.library	9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09	upstream 5e0716c030 as it is; "upstream" in qualification-1 and -2
+5e07-0+r1	Libs/dos.library	14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5	the same + patches/r1/0001; "r1" in qualification-1 and -2
+5e07-0+r1	Libs/stdc.library	f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729	the same + patches/r1/0001; "r1" in qualification-1 and -2
+5e07-0+r1	Libs/stdcio.library	5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c	the same + patches/r1/0001; "r1" in qualification-1 and -2
+5e07-0+r1	Libs/posixc.library	9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09	the same + patches/r1/0001; "r1" in qualification-1 and -2
+5e07	Libs/dos.library	27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400	REFERENCE. upstream 5e0716c030 + patches/bases/5e07-posixc-0.57 (posixc of a6367f8b2c); "next" in -3, "upstream" since -4
+5e07	Libs/stdc.library	f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729	REFERENCE. upstream 5e0716c030 + patches/bases/5e07-posixc-0.57 (posixc of a6367f8b2c); "next" in -3, "upstream" since -4
+5e07	Libs/stdcio.library	5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c	REFERENCE. upstream 5e0716c030 + patches/bases/5e07-posixc-0.57 (posixc of a6367f8b2c); "next" in -3, "upstream" since -4
+5e07	Libs/posixc.library	867ec579f08e447f19249cf0a6bd722f9d171e5cf90bb3c2063bc772d1bab0f4	REFERENCE. upstream 5e0716c030 + patches/bases/5e07-posixc-0.57 (posixc of a6367f8b2c); "next" in -3, "upstream" since -4
+5e07+r1	Libs/dos.library	14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5	the same + patches/r1/0001; "r1" since -4
+5e07+r1	Libs/stdc.library	f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729	the same + patches/r1/0001; "r1" since -4
+5e07+r1	Libs/stdcio.library	5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c	the same + patches/r1/0001; "r1" since -4
+5e07+r1	Libs/posixc.library	867ec579f08e447f19249cf0a6bd722f9d171e5cf90bb3c2063bc772d1bab0f4	the same + patches/r1/0001; "r1" since -4
+5e07+close1	Libs/dos.library	27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400	5e07 + patches/posixc-close-race.patch; "close" in -6
+5e07+close1	Libs/stdc.library	f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729	5e07 + patches/posixc-close-race.patch; "close" in -6
+5e07+close1	Libs/stdcio.library	5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c	5e07 + patches/posixc-close-race.patch; "close" in -6
+5e07+close1	Libs/posixc.library	8a312dc072bb943223c0fa334775dcaf006c289be9a34807c81d315ae798b608	5e07 + patches/posixc-close-race.patch; "close" in -6
+5e07+close1+r1	Libs/dos.library	14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5	the same + patches/r1/0001; "closer1" in -6
+5e07+close1+r1	Libs/stdc.library	f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729	the same + patches/r1/0001; "closer1" in -6
+5e07+close1+r1	Libs/stdcio.library	5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c	the same + patches/r1/0001; "closer1" in -6
+5e07+close1+r1	Libs/posixc.library	8a312dc072bb943223c0fa334775dcaf006c289be9a34807c81d315ae798b608	the same + patches/r1/0001; "closer1" in -6

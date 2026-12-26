@@ -1,0 +1,67 @@
+== 5e07+close1+R.1-c2b
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T10 a, mask: pass (1 of 1)
+    23
+T10 a, locale: pass (1 of 1)
+    C.UTF-8
+T10 a, errno: pass (1 of 1)
+    77
+T10 a, signal: pass (1 of 1)
+    1
+T10 a, file: pass (1 of 1)
+    ('before after', 'before after')
+T10 a, exit: pass (1 of 1)
+    B ends / exit B / A ends / exit A
+T09 a, mask: pass (1 of 1)
+    23
+T09 a, directory: pass (1 of 1)
+    System:S
+T09 a, variable: pass (1 of 1)
+    kept
+T09 a, open: pass (1 of 1)
+    old new parent
+T09 a, closed: pass (1 of 1)
+    (0, 9)
+T09 a, ignored: FAIL (1 of 1)
+    0
+T09 a, caught: pass (1 of 1)
+    0
+T09 a, exit functions: pass (1 of 1)
+    0
+T09 a, flushed data: pass (1 of 1)
+    flushed new
+T09 a, result: pass (1 of 1)
+    7
+T09 a, parent: pass (1 of 1)
+    (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 b, mask: pass (1 of 1)
+    23
+T09 b, directory: pass (1 of 1)
+    System:S
+T09 b, variable: pass (1 of 1)
+    kept
+T09 b, open: pass (1 of 1)
+    old new
+T09 b, closed: FAIL (1 of 1)
+    (1, 0)
+T09 b, ignored: FAIL (1 of 1)
+    0
+T09 b, caught: pass (1 of 1)
+    0
+T09 b, exit functions: pass (1 of 1)
+    0
+T09 b, flushed data: pass (1 of 1)
+    flushed new
+T09 b, result: pass (1 of 1)
+    7
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 c, end of data: pass (1 of 1)
+    (1, 1)
+T09 d, end of data: FAIL (1 of 1)
+    (1, 'line', 1)
+T09 e, end of data: FAIL (1 of 1)
+    (1, 'line', 1)
+T10 b, library: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''

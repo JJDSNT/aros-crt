@@ -142,7 +142,7 @@ The code is kept on a branch `experiment/r1-core` or as a patch file, and nowher
 | Step | State |
 | --- | --- |
 | **C5**, a block knows its pool | **works, 2026-12-26** ([patch](../patches/prototype-r/0001-c5-block-knows-its-pool.patch), [verdicts](evidence/prototype-r)) |
-| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); [results below](#progress), one regression, being corrected |
+| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); with the [correction for threads](../patches/prototype-r/0003-c2-threads-keep-the-base-of-their-program.patch); **works**, one run of the whole suite, [results below](#progress). Next: C6 |
 | C6, C3, C4 | open |
 
 **C5.** Beside `5e07+close1` in the same campaign: T13 two runs; T03, T16, T21, T27 one run each. *Predicted: only T13 b one changes. Observed: only T13 b one changes*, from a crash in 2 of 2 to *pass* in 2 of 2. This is a first look, too few runs to call it qualified; the whole suite follows with the complete core.
@@ -177,3 +177,7 @@ The predictions above stay as they were written. Consequence for the comparison:
 *Limit found:* the new rule of genmodule applies to every library with one base for each task (`z1`, `png`, `jfif` and others). Only `stdc` and `posixc` were rebuilt here; what it does to the others is **not tested**.
 
 Patch 0004 (C6, first part: files and directory go at the end of a run) is written, **not built and not tried**.
+
+**The correction works as expected.** T20 *o* passes in all eight properties, [5 of 5 runs](evidence/prototype-r/c2b-t20-five-runs.txt) with valid controls; every other verdict of the suite is as with patch 0002 (files `c2b-*`, one run each). T20 *r* still crashes, 5 of 5, as it does without the prototype.
+
+*Not done in this step:* the core's own tests (number of records, nested and detached programs, `exit()` and `Exit()`), and the hole of `RemTask()`. They come with C6, before the whole suite counts.

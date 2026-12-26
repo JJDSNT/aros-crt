@@ -1,0 +1,130 @@
+== 5e07+close1+R.1-c2b
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 1114112 bytes of the first program stay (library's own: 947440; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 5 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 0
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 124950

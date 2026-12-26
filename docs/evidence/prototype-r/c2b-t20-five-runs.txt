@@ -1,0 +1,60 @@
+== 5e07+close1+R.1-c2b
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T20 o, descriptor: pass (5 of 5)
+    5x thread main
+T20 o, stream: pass (5 of 5)
+    5x thread main
+T20 o, stream at exit: pass (5 of 5)
+    5x thread main
+T20 o, mask: pass (5 of 5)
+    5x 600
+T20 o, locale: pass (5 of 5)
+    5x C.UTF-8
+T20 o, random: pass (5 of 5)
+    5x 1
+T20 o, handler: pass (5 of 5)
+    5x 1
+T20 o, exit function: pass (5 of 5)
+    5x ['after']
+T20 r0, descriptor: pass (5 of 5)
+    5x thread main
+T20 r0, stream: pass (5 of 5)
+    5x thread main
+T20 r0, stream at exit: FAIL (5 of 5)
+    5x 
+T20 r0, mask: pass (5 of 5)
+    5x 600
+T20 r0, locale: pass (5 of 5)
+    5x C.UTF-8
+T20 r0, random: pass (5 of 5)
+    5x 1
+T20 r0, handler: pass (5 of 5)
+    5x 1
+T20 r0, exit function: pass (5 of 5)
+    5x ['after']
+T20 r, descriptor: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, stream: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, stream at exit: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, mask: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, locale: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, random: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, handler: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 r, exit function: INCONCLUSIVE (5 of 5 crashed or did not end)
+    5x crashed or did not end
+T20 l_one, descriptor: pass (5 of 5)
+    5x P1 L P2
+T20 l_each, descriptor: pass (5 of 5)
+    5x P1 L P2
+T20 QA-041, run 1: not comparable
+T20 QA-041, run 2: not comparable
+T20 QA-041, run 3: not comparable
+T20 QA-041, run 4: not comparable
+T20 QA-041, run 5: not comparable

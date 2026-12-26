@@ -102,7 +102,7 @@
 | `dup()`: between look-up and counting | crash, with a wait put there | none, with the same wait |
 | `vfork()`: copying the table | crash 2 of 3, with a wait | none in 4, with the wait |
 
-**Regression.** All of T01 to T27 on upstream and on R1, each with the candidate, 668 runs: **the same verdicts as without it**, except T06, and T01 *b*, which used to crash now and then and passed in these two runs.
+**Regression.** All of T01 to T27 on upstream and on R1, each with the candidate, 868 runs: **the same verdicts as without it**, except T06, and T01 *b*, which used to crash now and then and passed in these two runs.
 
 **T06 in its published form gives *invalid*, not *pass*.** The candidate refuses the copies that T06 hopes for, so (almost) none is made, and the judge does not take that as proof. The proof is the diagnostic form D06, the same program with legitimate copies too: the first line of the table. *T06 should take that form for good; that changes a test, so it is proposed, not done.*
 

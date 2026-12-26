@@ -168,3 +168,7 @@ Answered by a statement, not by code:
 - The wrong cases of T23, T24 and T26 damage the program's *own* state. They show that a difference is seen, not that every way of interference would be.
 
 **Second, short reading** by reader 1, of the changes: two results could still be filed as "did not arise" (T23 *c* and T20 *l* after a failing own write; T24 *a* if the program does not detach); one time limit still counted as a crash (T22 *c*); late crashes in the background were not noticed (all tests). Repaired. And a limit: *`malloc()` takes memory in pieces of 64 KiB, so 200 threads cannot show a small loss.* T21 now runs **5000** threads or tasks of each kind (*r*: 300). **work** became a record.
+
+## After the campaign
+
+T22 *c* and its *must pass* were changed after their first result: the slot that is passed on is now the one that the next library uses second. [Why](qualification-6.md#a-fault-of-ours-found-after-the-campaign). Nothing else was changed.

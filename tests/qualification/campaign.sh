@@ -29,7 +29,7 @@ one() { # SYSTEM TEST CASE N COMMANDS
 	done
 	rm -rf "$r/home" "$r/xdg"
 	# The copies are the same in every run; the manifest keeps their checksums.
-	rm -rf "$r/inputs" "$r/upper/Libs" "$r/upper/Devs"; }
+	rm -rf "$r/inputs" "$r/upper/Libs" "$r/upper/Devs" "$r/upper/boot"; }
 export -f one
 for n in $(seq "$runs"); do while IFS=$'\t' read -r t c _ _ cmd; do
 	[ $# = 0 ] || [[ " $* " = *" $t "* ]] || continue

@@ -39,3 +39,22 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 **Own test, new:** a value saved by `NewStackSwap()`, the number given back and handed out inside, then restored: NULL. *Wrong case:* a kernel with the comparison left out must fail 1 and this one.
 
 **A test may assume the old mechanism.** Some cases arrange that a library gets *the same number*. If one says "not reached", it is changed to compare the place, with a note, before its verdict counts.
+
+## Two kernels, one difference
+
+`task.resource` is linked into the kernel, so the comparison needs two kernels: `5e07+close1+k`, unchanged, and `5e07+close1+slots1`. Same revision `5e0716c030`, same tree, compiler and options; libraries, programs and image are the same files. **Shown, not assumed:** after the patch was taken out again and the kernel rebuilt, it was *byte for byte* the control kernel. So the patch is the only difference. The kernel that all earlier results were made with (the pair's, `d02e9b6ff6`) is a third one; the control is compared with the stored results first.
+
+## First results
+
+2026-12-26, two runs of T22, one of `slotprobe` ([record](evidence/slots-repair/first-values.txt)); [patch](../patches/slots/0001-task-a-slot-id-is-not-handed-out-twice.patch). **Not qualified yet:** whole suite, B1 and the cases on M are still to come.
+
+| | Case | Control kernel | Repaired | |
+| --- | --- | --- | --- | --- |
+| 1 | `contract`, this task and another | old values | NULL, NULL | as predicted |
+| - | `saved`: copy of `NewStackSwap()` | old value | NULL; wrong case is noticed | as predicted |
+| 2 | T22 *c* | crash | survives | as predicted |
+| 5 | T22 *a* | fails | fails | as predicted, A-2 |
+| 6 | T22 *b*, another task | fails | passes | as predicted (*less sure*) |
+| 8 | places used up by 20 loads | 20 | 20 | as predicted |
+
+`slotprobe` compared numbers where it meant places; changed, with the same meaning on the unchanged kernel. `contract` and T22 *c* are its controls: they still fail there.

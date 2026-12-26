@@ -17,6 +17,7 @@ mkdir -p "$run"/{inputs/C,inputs/Libs,inputs/S,inputs/out,upper/Libs,ovl-work,me
 IFS=: read -ra list <<< "$dirs"
 for d in "${list[@]}"; do
 	if [ -d "$d/Devs" ]; then mkdir -p "$run/upper/Devs"; cp "$d"/Devs/* "$run/upper/Devs/"; fi
+	if [ -d "$d/boot" ]; then mkdir -p "$run/upper/boot"; cp -r "$d"/boot/* "$run/upper/boot/"; fi	# a kernel of its own
 	if [ -d "$d/C" ]; then cp "$d"/C/* "$run/inputs/C/"; cp "$d"/Libs/* "$run/upper/Libs/"; else cp "$d"/* "$run/inputs/C/"; fi
 done
 {

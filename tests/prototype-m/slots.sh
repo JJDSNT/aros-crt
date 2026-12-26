@@ -10,7 +10,7 @@ k=$out/k; mkdir -p "$k"/{proto,clib,inline,defines}
 "$GENMODULE" -c "$here/../reproducers/pthread-keys/keylib/keyprobe.conf" -d "$k" writeincludes keyprobe library; "$GENMODULE" -c "$here/../reproducers/pthread-keys/keylib/keyprobe.conf" -d "$k" writefiles keyprobe library
 "$PAIR/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "$SDK")" -O2 -w -I"$out/gen" -I"$k" "$here/mslot.c" "$out"/gen/mown_*_stub.c "$k"/keyprobe_*_stub.c -o "$c/mslot"
 one() { "$here/../reproducers/pthread-keys/run.sh" "$out/$1" 60 "$out/prog:$s" "Wait 8" "${@:2}" > "$out/$1.res" 2>&1 || true
-	rm -rf "$out/$1"/{home,xdg,inputs,upper/Libs,upper/Devs}; }
+	rm -rf "$out/$1"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
 export -f one; export here out s
 printf 'shut SYS:out/a.txt qkey\nunload keyprobe.library\nloaded keyprobe.library key\nshut SYS:out/b.txt muse second\nunload mown.library\nloaded mown.library mown\n%.0s' 1 2 3 4 5 > "$c/p7.step"
 printf 'shut SYS:out/a.txt qkey\nloop 20 3 qkey\nloaded keyprobe.library key\nloop 20 3 muse exit\n' > "$c/p9.step"

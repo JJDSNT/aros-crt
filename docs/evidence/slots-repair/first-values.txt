@@ -1,0 +1,32 @@
+== 5e07+close1+k
+    contract: number 17 given back, new number 17; it reads 0x1234 here and 0x4321 in another task
+    saved: same place 1; the new number reads 0x1234
+    saved: same place 1; the new number reads 0x1234
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 62)
+== 5e07+close1+slots1
+    contract: number 17 given back, new number 65553; it reads 0x0 here and 0x0 in another task
+    saved: same place 1; the new number reads 0x0
+    saved: same place 1; the new number reads 0x1234
+    numbers: bz2.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 62)
+== 5e07+close1+k
+S0 not in this campaign: take it from one with the same programs and systems
+T22 a, other task: FAIL (2 of 2)
+    2x 546
+T22 a, main: FAIL (2 of 2)
+    2x 273
+    record, not judged: the new key has the number of the old one: yes (2)
+T22 b, other task: FAIL (2 of 2)
+    2x 1911
+T22 c, task: FAIL (2 of 2)
+    2x crash
+== 5e07+close1+slots1
+S0 not in this campaign: take it from one with the same programs and systems
+T22 a, other task: FAIL (2 of 2)
+    2x 546
+T22 a, main: FAIL (2 of 2)
+    2x 273
+    record, not judged: the new key has the number of the old one: yes (2)
+T22 b, other task: pass (2 of 2)
+    2x 0
+T22 c, task: INCONCLUSIVE, controls: must pass pass (2 of 2), wrong case NOT reported; pass (2 of 2)
+    2x survives

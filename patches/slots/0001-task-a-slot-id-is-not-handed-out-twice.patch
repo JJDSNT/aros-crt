@@ -1,0 +1,184 @@
+diff --git a/rom/exec/etask.h b/rom/exec/etask.h
+index 93ece609..fa538d3a 100644
+--- a/rom/exec/etask.h
++++ b/rom/exec/etask.h
+@@ -24,7 +24,7 @@
+ #include <aros/types/spinlock_s.h>
+ #endif
+ 
+-/* task.resource's slot array starts with its capacity. Copies taken by
++/* task.resource's slot array starts with its capacity, in words. Copies taken by
+  * SaveTaskStorage() stay chained from ETASK_RSVD_SAVEDSLOTS until
+  * RestoreTaskStorage() takes them back. Exec releases the array and any
+  * copy still saved when the task stops, before the ETask can be discarded. */
+diff --git a/rom/task/AllocTaskStorageSlot.c b/rom/task/AllocTaskStorageSlot.c
+index b31b71b6..c32daa40 100644
+--- a/rom/task/AllocTaskStorageSlot.c
++++ b/rom/task/AllocTaskStorageSlot.c
+@@ -67,8 +67,11 @@
+ 
+         if (GetSucc(freeTaskStorageSlot) == NULL)
+         {
+-            /* Last element always points to highest element and is a new slotid */
+-            freeTaskStorageSlot->FreeSlot++;
++            /* Last element always points to the highest place, never used yet */
++            if (slotid > SLOT_MAXPLACE)
++                slotid = 0;     /* no place is left */
++            else
++                freeTaskStorageSlot->FreeSlot++;
+         }
+         else
+         {
+diff --git a/rom/task/FreeTaskStorageSlot.c b/rom/task/FreeTaskStorageSlot.c
+index fbaf0951..6a63190e 100644
+--- a/rom/task/FreeTaskStorageSlot.c
++++ b/rom/task/FreeTaskStorageSlot.c
+@@ -43,7 +43,13 @@
+     AROS_LIBFUNC_INIT
+ 
+ #ifdef TASKRES_ENABLE
+-    struct TaskStorageFreeSlot *freeTaskStorageSlot =
++    struct TaskStorageFreeSlot *freeTaskStorageSlot;
++
++    /* A place whose uses can no longer be told apart is not used again */
++    if (slotid < 1 || SLOT_LASTUSE(slotid))
++        return;
++
++    freeTaskStorageSlot =
+         AllocMem(sizeof(struct TaskStorageFreeSlot), MEMF_PUBLIC|MEMF_CLEAR);
+ 
+     if (freeTaskStorageSlot == NULL)
+@@ -52,7 +58,7 @@
+         return;
+     }
+ 
+-    freeTaskStorageSlot->FreeSlot = slotid;
++    freeTaskStorageSlot->FreeSlot = SLOT_NEXTUSE(slotid);
+     D(
+         struct Task *thisTask = GET_THIS_TASK;
+         bug("[TaskRes] %s: Task '%s' Freed SlotID #%u\n", __func__, thisTask->tc_Node.ln_Name, slotid);
+diff --git a/rom/task/GetTaskStorageSlot.c b/rom/task/GetTaskStorageSlot.c
+index 513c5775..04e0cb1e 100644
+--- a/rom/task/GetTaskStorageSlot.c
++++ b/rom/task/GetTaskStorageSlot.c
+@@ -28,7 +28,8 @@
+ 
+     RESULT
+         Value stored by SetTaskStorageSlot(), or (IPTR)NULL if the slot was
+-        never used.
++        never used by this task. Also for a slot ID that has only just been
++        allocated, whatever the task had stored under earlier ones.
+ 
+     NOTES
+ 
+@@ -69,11 +70,12 @@ IPTR TaskGetStorageSlot(struct Task * t, LONG slotid)
+     }
+ 
+     tsstorage = et->et_Reserved[ETASK_RSVD_SLOTID];
+-    if (tsstorage == NULL || tsstorage[__TS_FIRSTSLOT] <= slotid) {
++    if (tsstorage == NULL || slotid < 1 || tsstorage[__TS_FIRSTSLOT] <= SLOT_ID(slotid)
++        || tsstorage[SLOT_ID(slotid)] != slotid) {
+         D(bug("[TaskRes] %s: SlotID #%u was not set!\n", __func__, slotid);)
+         return (IPTR)NULL;
+     }
+ 
+-    return tsstorage[slotid];
++    return tsstorage[SLOT_VALUE(slotid)];
+ }
+ #endif
+diff --git a/rom/task/SetTaskStorageSlot.c b/rom/task/SetTaskStorageSlot.c
+index 0ee64464..dcc0fb9c 100644
+--- a/rom/task/SetTaskStorageSlot.c
++++ b/rom/task/SetTaskStorageSlot.c
+@@ -52,6 +52,7 @@
+     struct Task *thisTask = GET_THIS_TASK;
+     struct ETask *et = thisTask ? GetETask(thisTask) : NULL;
+     IPTR *tsstorage;
++    const ULONG words = ((SLOT_PLACE(slotid) + TASKSTORAGEPUDDLE) / TASKSTORAGEPUDDLE) * TASKSTORAGEPUDDLE * 2;
+ 
+     D(bug("[TaskRes] %s: %p: Set TaskStorageSlot %u to 0x%p\n", __func__, et, slotid, (APTR)value);)
+ 
+@@ -70,7 +71,7 @@
+     tsstorage = (IPTR *)et->et_Reserved[ETASK_RSVD_SLOTID];
+     if (tsstorage == NULL) {
+         /* No TaskStorage? Allocate some. */
+-        ULONG slotalloccnt = ((slotid + TASKSTORAGEPUDDLE) / TASKSTORAGEPUDDLE) * TASKSTORAGEPUDDLE;
++        const ULONG slotalloccnt = words;
+         tsstorage = AllocMem(slotalloccnt * sizeof(tsstorage[0]), MEMF_ANY | MEMF_CLEAR);
+         if (tsstorage == NULL) {
+             D(bug("[TaskRes] %s: Failed to allocate %u slotalloccnt\n", __func__, slotalloccnt);)
+@@ -83,9 +84,9 @@
+         task_SlotsLock(thisTask, TRUE, TaskResBase);
+         et->et_Reserved[ETASK_RSVD_SLOTID] = tsstorage;
+         task_SlotsUnlock(thisTask, TaskResBase);
+-    } else if (tsstorage[__TS_FIRSTSLOT] <= slotid) {
++    } else if (tsstorage[__TS_FIRSTSLOT] <= SLOT_ID(slotid)) {
+         IPTR *newts;
+-        ULONG newslots = ((slotid + TASKSTORAGEPUDDLE) / TASKSTORAGEPUDDLE) * TASKSTORAGEPUDDLE;
++        const ULONG newslots = words;
+         size_t oldslots = tsstorage[__TS_FIRSTSLOT];
+ 
+         newts = AllocMem(newslots * sizeof(tsstorage[0]), MEMF_ANY);
+@@ -111,10 +112,21 @@
+         FreeMem(tsstorage, oldslots * sizeof(tsstorage[0]));
+     }
+ 
+-    /* Only this task replaces the array; a child reads the slot as one word */
++    /* Only this task replaces the array or writes to it */
+     tsstorage = (IPTR *)et->et_Reserved[ETASK_RSVD_SLOTID];
+-    if (tsstorage != NULL)
+-        tsstorage[slotid] = value;
++    if (tsstorage[SLOT_ID(slotid)] == slotid) {
++        /* a child reads the value as one word */
++        tsstorage[SLOT_VALUE(slotid)] = value;
++    } else if (tsstorage[SLOT_ID(slotid)] > slotid) {
++        /* The place belongs to a later owner, who has a value here */
++        return FALSE;
++    } else {
++        /* First value under this ID: a child must not see half of it */
++        task_SlotsLock(thisTask, TRUE, TaskResBase);
++        tsstorage[SLOT_VALUE(slotid)] = value;
++        tsstorage[SLOT_ID(slotid)] = slotid;
++        task_SlotsUnlock(thisTask, TaskResBase);
++    }
+ 
+     return TRUE;
+ #else
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index a04ceff3..33623ce9 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 1.8
++version 1.9
+ libbase TaskResBase
+ libbasetype struct TaskResBase
+ residentpri 100
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index d56bff64..c01a4046 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -38,6 +38,22 @@
+ /* Puddle size, in slots. Must be at least 1 */
+ #define TASKSTORAGEPUDDLE       16
+ 
++/*
++ * A slot ID names a place in the slot arrays, in its low 16 bits, and how
++ * often that place has been given back, above them. So no ID is handed out
++ * twice. A task's array holds for each place the value and the ID that it was
++ * stored under; a value is read with that ID only. What an earlier owner of
++ * the place left in any task, or in a copy made by SaveTaskStorage(), can
++ * therefore never be read by a later one.
++ */
++#define SLOT_PLACE(id)          ((id) & 0xffff)
++#define SLOT_NEXTUSE(id)        ((id) + 0x10000)
++#define SLOT_LASTUSE(id)        ((id) >= 0x7fff0000)
++#define SLOT_MAXPLACE           0xffff
++/* Words of an array: capacity and an unused one, then value and ID by place */
++#define SLOT_VALUE(id)          (2 * SLOT_PLACE(id))
++#define SLOT_ID(id)             (2 * SLOT_PLACE(id) + 1)
++
+ struct TaskResBase
+ {
+     struct Library              trb_LibNode;

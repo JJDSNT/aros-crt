@@ -40,6 +40,10 @@ APTR TaskResBase;
 struct Library *KeyProbeBase;
 static struct Task *parent;
 static LONG slots[SLOTS];
+/* The place in a task's array. In a system that counts the uses of a place in
+   the upper half of its number (docs/slots-repair.md) the numbers differ, and the
+   place is what is used again. Elsewhere it is the number itself. */
+#define PLACE(n) ((n) & 0xffff)
 static const char *library;
 static int clean, use_keys;
 static IPTR seen;
@@ -71,6 +75,25 @@ static void contract(void)
     printf("contract: number %ld given back, new number %ld; it reads 0x%lx here and 0x%lx in another task\n",
         (long)old, (long)slots[0], (unsigned long)GetTaskStorageSlot(slots[0]), (unsigned long)seen);
     SetTaskStorageSlot(slots[0], 0); FreeTaskStorageSlot(slots[0]);
+}
+
+/* A copy that NewStackSwap() keeps: the number is given back and handed out inside.
+   "wrong": the value is stored under the new number too, which has to be seen. */
+static LONG in_new; static int wrong_;
+static IPTR inside(void)
+{
+    FreeTaskStorageSlot(slots[0]); in_new = AllocTaskStorageSlot();
+    return 0;
+}
+static void saved(void)
+{
+    struct StackSwapStruct sss; struct StackSwapArgs args; UBYTE *st = AllocVec(32768, MEMF_ANY);
+    memset(&args, 0, sizeof(args)); sss.stk_Lower = st; sss.stk_Upper = st + 32768; sss.stk_Pointer = sss.stk_Upper;
+    slots[0] = AllocTaskStorageSlot(); SetTaskStorageSlot(slots[0], 0x1234);
+    NewStackSwap(&sss, (LONG_FUNC)inside, &args);
+    if (wrong_) SetTaskStorageSlot(in_new, 0x1234);
+    printf("saved: same place %d; the new number reads 0x%lx\n", PLACE(in_new) == PLACE(slots[0]), (unsigned long)GetTaskStorageSlot(in_new));
+    SetTaskStorageSlot(in_new, 0); FreeTaskStorageSlot(in_new); FreeVec(st);
 }
 
 #ifdef FLUSH_BY_NAME      /* the qualification: see cases/t22.c */
@@ -131,8 +154,9 @@ static void self_then_open(void)
     struct Library *b = OpenLibrary("keyprobe.library", 0);
     seen = (IPTR)KeySelf();
     CloseLibrary(b);
-    for (found = 1; found < 64 && GetTaskStorageSlot(found) != seen; found++);
-    if (cross_clean && found < 64) SetTaskStorageSlot(found, 0);
+    for (found = 1; PLACE(found) < 64 && GetTaskStorageSlot(found) != seen; found++)
+        if (PLACE(found) == 63 && found < 0x400000) found += 0x10000 - 63;
+    if (cross_clean && PLACE(found) < 64) SetTaskStorageSlot(found, 0);
     Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
     if ((b = OpenLibrary(library, 0))) CloseLibrary(b);
     done();
@@ -149,12 +173,12 @@ static void cross(int second)
     t = child(self_then_open); Wait(SIGBREAKF_CTRL_E);
     CloseLibrary(KeyProbeBase); flush();
     if (present(library) || present("keyprobe.library")) { printf("not expunged: case not reached\n"); return; }
-    if (found == 64 || !seen) { printf("no slot of the task holds the identifier: case not reached\n"); return; }
-    n = AllocTaskStorageSlot(); spare = n == found ? AllocTaskStorageSlot() : n;
-    for (i = 0; i < 64 && n != found; i++) n = AllocTaskStorageSlot();
-    if (n != found) { printf("slot %ld was not given back\n", (long)found); return; }
+    if (PLACE(found) == 64 || !seen) { printf("no slot of the task holds the identifier: case not reached\n"); return; }
+    n = AllocTaskStorageSlot(); spare = PLACE(n) == PLACE(found) ? AllocTaskStorageSlot() : n;
+    for (i = 0; i < 64 && PLACE(n) != PLACE(found); i++) n = AllocTaskStorageSlot();
+    if (PLACE(n) != PLACE(found)) { printf("slot %ld was not given back\n", (long)found); return; }
     /* handed out last-freed first */
-    FreeTaskStorageSlot(found);
+    FreeTaskStorageSlot(n);
     if (second) FreeTaskStorageSlot(spare);
     b = OpenLibrary(library, 0);
     printf("pthread_self() was 0x%lx, in slot %ld; keyprobe.library is gone, %s loaded; the task opens it\n", (unsigned long)seen, (long)found, library); fflush(stdout);
@@ -167,7 +191,7 @@ static LONG highest(void)
 {
     LONG s[24], last = 0;
     int k;
-    for (k = 0; k < 24; k++) if ((s[k] = AllocTaskStorageSlot()) > last) last = s[k];
+    for (k = 0; k < 24; k++) if ((s[k] = AllocTaskStorageSlot()) && PLACE(s[k]) > last) last = PLACE(s[k]);
     while (k--) FreeTaskStorageSlot(s[k]);
     return last;
 }
@@ -220,6 +244,7 @@ int main(int argc, char **argv)
     TaskResBase = OpenResource("task.resource");
     if (argc < 2) return 20;
     if (!strcmp(argv[1], "contract")) contract();
+    else if (!strcmp(argv[1], "saved")) { wrong_ = argc > 2; saved(); }
     else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross_clean = argc > 3 && !strcmp(argv[argc - 1], "clean"); cross(argc > 3 ? atoi(argv[3]) : 0); }
     else if (!strcmp(argv[1], "closed")) { clean = argc > 2; closed(); }
     else if (!strcmp(argv[1], "highest")) printf("highest slot number: %ld\n", (long)highest());

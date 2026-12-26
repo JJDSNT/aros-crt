@@ -39,7 +39,7 @@ build() { # BASE : its sources into the tree, its libraries into systems/
 	local base=$1 list targets p
 	list=$(awk -F'\t' -v b="$base" '$1==b{print $2}' "$here/recipes.tsv"); targets=$(awk -F'\t' -v b="$base" '$1==b{print $3}' "$here/recipes.tsv")
 	clean; for p in $list; do [ "$p" = - ] || git -C "$w/src" apply "$patches/$p"; done
-	cd "$b"; for p in compiler-posixc kernel-dos; do quiet "make-$base-$p" make $p; done
+	cd "$b"; for p in compiler-stdc compiler-posixc kernel-dos; do quiet "make-$base-$p" make -j"$jobs" $p-quick; done
 	rm -rf "$w/systems/$base"; mkdir -p "$w/systems/$base"/{Libs,C}
 	cp "$out"/{dos,stdc,stdcio,posixc}.library "$w/systems/$base/Libs/"
 	echo "$base: 5e0716c030 with ${list}" > "$w/systems/$base/C/system.txt"

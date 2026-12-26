@@ -1,0 +1,82 @@
+== 5e07+close1
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T21 p, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+T21 p, destructor: pass (1 of 1)
+    1x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 q, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 f, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 k, memory: FAIL (1 of 1)
+    1x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 t, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 r, memory: FAIL (1 of 1)
+    1x 33218 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (1)
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_one, status: DIFFERS (1 of 1), reported, no verdict
+    1x 0
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+== 5e07+close1+R.1-c5
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T21 p, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+T21 p, destructor: pass (1 of 1)
+    1x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 q, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 f, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 k, memory: FAIL (1 of 1)
+    1x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 t, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 r, memory: FAIL (1 of 1)
+    1x 33216 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (1)
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_one, status: DIFFERS (1 of 1), reported, no verdict
+    1x 0
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')

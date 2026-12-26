@@ -1,0 +1,61 @@
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index ce0290d2..63d50091 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -2,6 +2,8 @@
+ #define ___MEMALIGN_H
+ 
+ #include <aros/cpu.h>
++#include <stddef.h>
++#include <exec/types.h>
+ 
+ /* malloc() keeps the size of a block in front of it. The pools hand out
+    chunks aligned to at least 8 bytes (MEMPOOL_WORSTALIGN in exec), so the
+@@ -11,7 +13,10 @@
+    where AROS_WORSTALIGN is 4, is affected; everywhere else the prefix is
+    the same size as before. */
+ #define MALLOC_ALIGN   (AROS_WORSTALIGN > 8 ? AROS_WORSTALIGN : 8)
+-#define MALLOC_HDRSIZE ((sizeof(size_t) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
++/* Before each block: its size, and the pool it came from, so that free() does
++   not depend on whose base it is called through. */
++struct __malloc_hdr { size_t size; APTR pool; };
++#define MALLOC_HDRSIZE ((sizeof(struct __malloc_hdr) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+    the pointer to the malloc() block it lies in sits in front of the mark. */
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index a16013ca..572dfea8 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -46,8 +46,6 @@
+ {
+     if (memory)
+     {
+-        struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-
+         unsigned char *mem;
+         size_t         size;
+ 
+@@ -60,7 +58,7 @@
+         }
+         else {
+             size += MALLOC_HDRSIZE;
+-            FreePooled (StdCBase->mempool, mem, size);
++            FreePooled (((struct __malloc_hdr *)mem)->pool, mem, size);
+         }
+     }
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index a9d37495..4700052a 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -68,7 +68,8 @@
+     /* Allocate the memory */
+     mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
+     if(mem) {
+-        *((size_t *)mem) = size;
++        ((struct __malloc_hdr *)mem)->size = size;
++        ((struct __malloc_hdr *)mem)->pool = StdCBase->mempool;
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;

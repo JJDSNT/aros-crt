@@ -1,0 +1,24 @@
+== 5e07+close1
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T03a: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 1114112 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 1114112 bytes of the first program stay (library's own: 947408; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T16 a: reported, bytes for each program: 12755
+== 5e07+close1+R.1-c5
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T03a: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 1114112 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 1114080 bytes of the first program stay (library's own: 947440; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T16 a: reported, bytes for each program: 12757

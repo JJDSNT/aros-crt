@@ -20,3 +20,5 @@ Rationale, results and limitations: [pthread keys](../docs/pthread-keys.md) for 
 | [r1/0002](r1/0002-closelib-late-close-check.patch) | the same plus PR #2904 | corrects the late close in the cases tested |
 
 Results: [R1](../docs/r1-results.md).
+
+**`prototype-r/`**: steps of the [experiment R.1](../docs/prototype-r.md), applied on `5e07+close1` by [`recipes.tsv`](../tests/qualification/recipes.tsv). Experimental; no candidate for upstream.

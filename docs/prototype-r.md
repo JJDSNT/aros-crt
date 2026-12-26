@@ -134,3 +134,19 @@ Suite 2.2, against `5e07+close1`. Only what is expected to *change*, and what mu
 4. Comparison with the predictions; every difference classed; report to the owner before step 2 (M) begins.
 
 The code is kept on a branch `experiment/r1-core` or as a patch file, and nowhere else. **It ends early** if the core cannot be made to pass its own tests without touching a public interface: that is then the result.
+
+## Progress
+
+*Design and predictions above stay as written; corrections are noted here.*
+
+| Step | State |
+| --- | --- |
+| **C5**, a block knows its pool | **works, 2026-12-26** ([patch](../patches/prototype-r/0001-c5-block-knows-its-pool.patch), [verdicts](evidence/prototype-r)) |
+| C1, C2, C7 record, start and end | next |
+| C6, C3, C4 | open |
+
+**C5.** Beside `5e07+close1` in the same campaign: T13 two runs; T03, T16, T21, T27 one run each. *Predicted: only T13 b one changes. Observed: only T13 b one changes*, from a crash in 2 of 2 to *pass* in 2 of 2. This is a first look, too few runs to call it qualified; the whole suite follows with the complete core.
+
+- *Correction of the design:* the header does **not** grow on x86_64. It had 16 bytes already and used 8. On m68k it had 8 and used 4, so by reading it does not grow there either; not built.
+- *Limit:* a block that is freed after its pool has gone was an error before and still is. It is another error now: the dead pool is used, not the caller's.
+- Only `stdc.library` changes; the interface does not.

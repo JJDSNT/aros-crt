@@ -4,3 +4,4 @@ base	patches	make
 5e07+close1	bases/5e07-posixc-0.57.patch posixc-close-race.patch	compiler-posixc
 5e07+r1	bases/5e07-posixc-0.57.patch r1/0001-runcommand-restore-slots.patch	compiler-posixc kernel-dos
 5e07+close1+r1	bases/5e07-posixc-0.57.patch posixc-close-race.patch r1/0001-runcommand-restore-slots.patch	compiler-posixc kernel-dos
+5e07+close1+R.1-c5	bases/5e07-posixc-0.57.patch posixc-close-race.patch prototype-r/0001-c5-block-knows-its-pool.patch	compiler-stdc compiler-posixc

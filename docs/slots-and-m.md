@@ -48,7 +48,7 @@ One run of each case and system, 2026-12-26 ([base](evidence/slots-and-m/base.tx
 
 | | Seen | Answer |
 | --- | --- | --- |
-| P1 | M.2 crashes in `OpenLib`, as the base | **affected** |
+| P1 | M.2 crashes, as the base, **but in another place**: `__aros_getoffsettable()`, which the prototype changed, and not in `OpenLib` | **affected**, by a reading of the slot that is M's own |
 | P2 | survives. **The foreign address is put back into the slot when the library is closed**, so it stays for good | affected, harmless here |
 | P3 | the value was in the slot, both before and after; nothing visible | **not reproduced, not safe:** `OpenLib` takes the branch *in a run* because of a foreign value. Only `posixc` makes something of it, and `posixc` cannot be unloaded in this guest |
 | P4 | the same, nothing visible | not reproduced |
@@ -61,6 +61,6 @@ One run of each case and system, 2026-12-26 ([base](evidence/slots-and-m/base.tx
 
 **Answer: line M is affected.** By the rule set in advance the repair is a **prerequisite of stage 4**. It is not a new fault of M: the base has it too. But M rests more on it, for each call into `posixc` asks the slot first, and it adds a slot that is read without a check.
 
-**What a repair would have to give**, so that *safe* can be argued and not only observed: a number that is handed out reads NULL in every task, also in values put aside during a nested run (options A and B in [task storage slots](task-storage-slots.md#where-to-correct-it)). Checking in each user (option C) helps for bases, and *cannot* help for a plain value such as *in a run* or an errno address. *That is an argument for A or B, not yet a choice.*
+**What a repair would have to give**, so that *safe* can be argued and not only observed: a number that is handed out reads NULL in every task, also in values put aside during a nested run (options A and B in [task storage slots](task-storage-slots.md#where-to-correct-it)). Checking in each user (option C) helps for bases, and *cannot* help for a plain value such as *in a run* or an errno address. *That is an argument for A or B, not yet a choice.* **P1 adds to it:** the check in `OpenLib` that upstream's #2904 brings would come too late for M, whose code reads the value before.
 
 **What stays open:** more than one processor; systems where `posixc` or `stdc` are unloaded; an address that is used again for a context of `stdc`; whether A can be done without a race.

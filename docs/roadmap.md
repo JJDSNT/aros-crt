@@ -64,8 +64,10 @@ They do not need the architecture. **`close()` is authorized for local work sinc
 | When | What |
 | --- | --- |
 | **always** | a new finding enters the list in the same commit as its evidence |
+| **each new base** | state of the pull requests named in the list; what was merged is entered |
+| **beginning of 3** | every entry marked **3** is read before a prototype is designed, limits and choices (K) included |
 | **end of 3** | for the chosen direction: is the column *Expected* still right? Which findings must the implementation not inherit? |
-| **end of 4, a condition for leaving it** | **every entry is gone through and gets an outcome**, by a run where one is possible: resolved by the architecture; still relevant, own correction; no longer applies; correction taken over or examined again; needs investigation. *"Resolved" needs a test that failed before* |
+| **end of 4, a condition for leaving it** | **every entry, F, C and K, is gone through and gets an outcome**, by a run where one is possible: resolved by the architecture; still relevant, own correction; no longer applies; correction taken over or examined again; needs investigation. *"Resolved" needs a test that failed before* |
 | **end of 5, before final acceptance** | what was left open is decided by the owner, entry by entry; findings that concern other targets are looked at again |
 
 This starts no repair. An entry without an outcome holds up acceptance, not development.

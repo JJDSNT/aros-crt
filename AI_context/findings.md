@@ -6,113 +6,127 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 
 - **Evidence.** *shown*: seen in a run, cause known. *seen*: seen, cause not known. *read*: from the source, not run.
 - **Expected**: our guess what the architecture does to it. *A guess is no result.* **A** resolved by the architecture in every line; **L** depends on the line or on how it is built; **I** independent, needs its own correction; **?** unknown.
+- **Revisit**: the stage of the [roadmap](../docs/roadmap.md) at which the entry is taken up *at the latest*. **3**: with the experiments, for it may differ between the lines or be inherited by one. **5**: targets and real software. **own**: when its independent front is opened; if that has not happened, at the end of 4. *Whatever is written here, every entry is gone through at the end of 4.*
 - **Afterwards**: filled in at the review, each with a run or a reason: *resolved by the architecture*, *still relevant, own correction*, *no longer applies*, *correction taken over or examined again*, *needs investigation*. Until then: **open**.
-- An entry is never deleted or renumbered.
+- An entry is never deleted or renumbered. **F** finding, **C** correction of others, **K** limit or choice.
 
 ## Life of descriptors: `close()`, `closedir()`, `dup()`, `vfork()`
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F01** | `close()` leaves the number in the table until the handle is closed; a copy made meanwhile crashes | shown, [T06](../docs/qualification-5.md#causes) | [candidate](../patches/posixc-close-race.patch), being qualified | I | open |
-| **F02** | the same order in `closedir()` | shown: crash with the unchanged library, `c6 d` | same candidate | I | open |
-| **F03** | `dup()`, `dup2()`, `fcntl()` look up and count in two steps | shown with a wait put into that place | same candidate | I | open |
-| **F04** | `vfork()` copies the parent's table without its lock, while another thread of the parent closes | shown with a wait put into that place, 2 of 3 | same candidate | I; the code may go with the table's design: L | open |
-| **F05** | `read()`, `write()` and others use a descriptor after the look-up without holding it: use after `close()` | read | none | I | open |
-| **F06** | `utimes()` walks the table without its lock; with #2922 also `futimens()` and `utimensat()` | read, [audit](../docs/upstream-audit.md#commits-db5ca25612-to-5e0716c030-2026-12-25), [triage](../docs/upstream-prs-2026-12-26.md) | none; our candidate has the tools | I | open |
-| **F07** | `vfork()` called by a pthread: the child copies the thread's own, empty table, not the program's | read | none | L | open |
-| **F08** | a process that outlives its program uses the table of whatever program its parent runs next | read, [observation](../docs/meta-qualification.md#6-new-observations) | none | A | open |
-| **F09** | a library's own number leads to another program's file, or its client's is not found | shown, [T07, T08](../docs/qualification-2.md) | none; [idea](../docs/proposals.md#the-bare-number) | L: the hardest open point | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F01** | `close()` leaves the number in the table until the handle is closed; a copy made meanwhile crashes | shown, [T06](../docs/qualification-5.md#causes) | [candidate](../patches/posixc-close-race.patch), being qualified | I | **1**, in progress | open |
+| **F02** | the same order in `closedir()` | shown: crash with the unchanged library, `c6 d` | same candidate | I | **1**, in progress | open |
+| **F03** | `dup()`, `dup2()`, `fcntl()` look up and count in two steps | shown with a wait put into that place | same candidate | I | **1**, in progress | open |
+| **F04** | `vfork()` copies the parent's table without its lock, while another thread of the parent closes | shown with a wait put into that place, 2 of 3 | same candidate | I; the code may go with the table's design: L | **1**, in progress | open |
+| **F05** | `read()`, `write()` and others use a descriptor after the look-up without holding it: use after `close()` | read | none | I | **own**, else **4** | open |
+| **F06** | `utimes()` walks the table without its lock; with #2922 also `futimens()` and `utimensat()` | read, [audit](../docs/upstream-audit.md#commits-db5ca25612-to-5e0716c030-2026-12-25), [triage](../docs/upstream-prs-2026-12-26.md) | none; our candidate has the tools | I | **own**, else **4** | open |
+| **F07** | `vfork()` called by a pthread: the child copies the thread's own, empty table, not the program's | read | none | L | **3** | open |
+| **F08** | a process that outlives its program uses the table of whatever program its parent runs next | read, [observation](../docs/meta-qualification.md#6-new-observations) | none | A | **3** | open |
+| **F09** | a library's own number leads to another program's file, or its client's is not found | shown, [T07, T08](../docs/qualification-2.md) | none; [idea](../docs/proposals.md#the-bare-number) | L: the hardest open point | **3** | open |
 
 ## `exec()`
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F10** | without `vfork()` a descriptor marked close-on-exec stays open | shown, [T09](../docs/qualification-4.md) | none | I | open |
-| **F11** | an ignored signal is not handed on | shown, T09, all systems | none | I | open |
-| **F12** | a library opened by the new program keeps the old one's pipe open: the reader never sees the end | shown, T09 *d* | `90b917a214` (deadwood2's line): right in *dw2n* | L | open |
-| **F13** | nothing is defined if `exec()` cannot start the new program | [open question](../docs/confrontation-assessment.md#7-what-stays-open) | - | ? | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F10** | without `vfork()` a descriptor marked close-on-exec stays open | shown, [T09](../docs/qualification-4.md) | none | I | **own**, else **4** | open |
+| **F11** | an ignored signal is not handed on | shown, T09, all systems | none | I | **own**, else **4** | open |
+| **F12** | a library opened by the new program keeps the old one's pipe open: the reader never sees the end | shown, T09 *d* | `90b917a214` (deadwood2's line): right in *dw2n* | L | **3** | open |
+| **F13** | nothing is defined if `exec()` cannot start the new program | [open question](../docs/confrontation-assessment.md#7-what-stays-open) | - | ? | **own**, else **4** | open |
 
 ## State of a thread and of a run
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F14** | errno belongs to the task: a nested or following program shares it | shown, [T10](../docs/qualification-4.md), T19 | none (R1 repairs part) | A | open |
-| **F15** | R1 writes errno into memory of others after an unloading | shown, T18 | none | A: must not come back | open |
-| **F16** | stale errno pointer after stdc was unloaded and loaded again | read, [rules check](../docs/rules-check.md#7-new-observations-about-the-sources) | none | L | open |
-| **F17** | a program's thread locale is lost after a nested program | read, same place | none | A | open |
-| **F18** | after a nested program a library gets another memory pool than the program | read, same place; related to F20 | none | L | open |
-| **F19** | `relbases.o`: threads do not share umask, streams, handlers, `srand()`, exit functions; a stream left open is lost even *without* threads | read; partly seen in T20, results pending | none | A | open |
-| **F20** | a client in another process cannot exchange memory with a library with one base: crash | shown, [T13](../docs/qualification-5.md) | none | L | open |
-| **F21** | a library's `getenv()` reads the caller's variables and keeps the copy for everybody | shown, [F4 there](../docs/openal-findings.md) | none | L | open |
-| **F22** | a stream opened through one base and closed through another is freed into the wrong pool | read, [basis](../docs/architectural-basis.md#12-sharing-contents-or-object) | none; #1809 leaves it open | L | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F14** | errno belongs to the task: a nested or following program shares it | shown, [T10](../docs/qualification-4.md), T19 | none (R1 repairs part) | A | **3** | open |
+| **F15** | R1 writes errno into memory of others after an unloading | shown, T18 | none | A: must not come back | **3** | open |
+| **F16** | stale errno pointer after stdc was unloaded and loaded again | read, [rules check](../docs/rules-check.md#7-new-observations-about-the-sources) | none | L | **3** | open |
+| **F17** | a program's thread locale is lost after a nested program | read, same place | none | A | **3** | open |
+| **F18** | after a nested program a library gets another memory pool than the program | read, same place; related to F20 | none | L | **3** | open |
+| **F19** | `relbases.o`: threads do not share umask, streams, handlers, `srand()`, exit functions; a stream left open is lost even *without* threads | read; partly seen in T20, results pending | none | A | **3** | open |
+| **F20** | a client in another process cannot exchange memory with a library with one base: crash | shown, [T13](../docs/qualification-5.md) | none | L | **3** | open |
+| **F21** | a library's `getenv()` reads the caller's variables and keeps the copy for everybody | shown, [F4 there](../docs/openal-findings.md) | none | L | **3** | open |
+| **F22** | a stream opened through one base and closed through another is freed into the wrong pool | read, [basis](../docs/architectural-basis.md#12-sharing-contents-or-object) | none; #1809 leaves it open | L | **3** | open |
 
 ## Thread keys and storage slots (TLS)
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F23** | a new key shows the value of a deleted one | shown, [ISSUE-0006](issues/ISSUE-0006.md) | [rework 0002](../patches/pthread-keys/rework/0002-clear-on-create.patch), not qualified | I | open |
-| **F24** | records of tasks that pthreads did not create are never given back | shown, same | [rework 0001](../patches/pthread-keys/rework/0001-foreign-task-list.patch), not qualified; m68k inconclusive | I | open |
-| **F25** | a slot number that is used again shows the old value; can crash an unrelated library | shown, [ISSUE-0007](issues/ISSUE-0007.md) | none; [options](../docs/task-storage-slots.md#where-to-correct-it) | I, and L if the design uses slots | open |
-| **F26** | libraries with a base for each task use up one slot number for each load | shown, same | none; *not before F25* | L | open |
-| **F27** | a base for a task, closed by another task, is used as parent | shown, [ISSUE-0008](issues/ISSUE-0008.md) | upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904), not ours | L | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F23** | a new key shows the value of a deleted one | shown, [ISSUE-0006](issues/ISSUE-0006.md) | [rework 0002](../patches/pthread-keys/rework/0002-clear-on-create.patch), not qualified | I | **own**, else **4** | open |
+| **F24** | records of tasks that pthreads did not create are never given back | shown, same | [rework 0001](../patches/pthread-keys/rework/0001-foreign-task-list.patch), not qualified; m68k inconclusive | I | **own**, else **4** | open |
+| **F25** | a slot number that is used again shows the old value; can crash an unrelated library | shown, [ISSUE-0007](issues/ISSUE-0007.md) | none; [options](../docs/task-storage-slots.md#where-to-correct-it) | I, and L if the design uses slots | **3** | open |
+| **F26** | libraries with a base for each task use up one slot number for each load | shown, same | none; *not before F25* | L | **3** | open |
+| **F27** | a base for a task, closed by another task, is used as parent | shown, [ISSUE-0008](issues/ISSUE-0008.md) | upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904), not ours | L | **3** | open |
 
 ## End of threads and programs
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F28** | a program does not end while its thread is blocked in `read()` or on a mutex | shown, [T05](../docs/qualification-5.md) | none | I; a design that waits for threads *inherits* it | open |
-| **F29** | it does not end if one of its pthreads was removed with `RemTask()` | read, [observation](../docs/meta-qualification.md#6-new-observations) | none | I | open |
-| **F30** | `Exit()` loses memory and files | shown, T16 | none | A in R and M, not in O | open |
-| **F31** | file lock, directory, unwritten data and a date set on an open file outlive the program when a library holds its base | read; T25 *l*, results pending | none | A | open |
-| **F32** | stdc and posixc can stay half unloaded: functions that return no value | read, [observation](../docs/meta-qualification.md#6-new-observations) | deadwood2's line corrected two *other* functions with the same fault | I | open |
-| **F33** | a late close changes the running program's slot | shown, [R0](../docs/r0-results.md) | [r1/0002](../patches/r1), experimental, needs #2904 | L | open |
-| **F45** | `pthread_create()` reads and writes the thread's record after giving it free: may report failure for a detached thread that ran | read; stated in its own BUGS | upstream [#2929](https://github.com/aros-development-team/AROS/pull/2929), open | I | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F28** | a program does not end while its thread is blocked in `read()` or on a mutex | shown, [T05](../docs/qualification-5.md) | none | I; a design that waits for threads *inherits* it | **own**, else **4** | open |
+| **F29** | it does not end if one of its pthreads was removed with `RemTask()` | read, [observation](../docs/meta-qualification.md#6-new-observations) | none | I | **own**, else **4** | open |
+| **F30** | `Exit()` loses memory and files | shown, T16 | none | A in R and M, not in O | **3** | open |
+| **F31** | file lock, directory, unwritten data and a date set on an open file outlive the program when a library holds its base | read; T25 *l*, results pending | none | A | **3** | open |
+| **F32** | stdc and posixc can stay half unloaded: functions that return no value | read, [observation](../docs/meta-qualification.md#6-new-observations) | deadwood2's line corrected two *other* functions with the same fault | I | **own**, else **4** | open |
+| **F33** | a late close changes the running program's slot | shown, [R0](../docs/r0-results.md) | [r1/0002](../patches/r1), experimental, needs #2904 | L | **3** | open |
+| **F45** | `pthread_create()` reads and writes the thread's record after giving it free: may report failure for a detached thread that ran | read; stated in its own BUGS | upstream [#2929](https://github.com/aros-development-team/AROS/pull/2929), open | I | **3** | open |
 
 ## Functions that are missing or differ
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F34** | `pthread_sigmask()` does nothing: QA-100 is not met | read, P1 pending | none; jonx [announced one](../docs/upstream-prs-2026-12-26.md#1797-and-1799-withdrawn-in-october) | I | open |
-| **F35** | `rand()` without `srand()` starts anywhere, not as after `srand(1)` | read, [results](../docs/qualification-5.md) | none | I | open |
-| **F36** | a program's `FILE` in a library built on stdcio | read, [survey](../docs/external-software-survey.md#43-two-kinds-of-file) | none | ? | open |
-| **F47** | `strerror()` of net.lib calls through a base that is not open yet | read, [#2924](https://github.com/aros-development-team/AROS/pull/2924) | the same, open | I | open |
-| **F48** | `isatty()` calls a pipe a terminal | read, [#2928](https://github.com/aros-development-team/AROS/pull/2928) | the same, open; see F05 | I | open |
-| **F49** | `rename()` deletes an existing target first; if the renaming then fails, the file is lost | stated by a maintainer in [#2244](https://github.com/aros-development-team/AROS/pull/2244), not checked by us | none; the way is described there | I | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F34** | `pthread_sigmask()` does nothing: QA-100 is not met | read, P1 pending | none; jonx [announced one](../docs/upstream-prs-2026-12-26.md#1797-and-1799-withdrawn-in-october) | I | **own**, else **4** | open |
+| **F35** | `rand()` without `srand()` starts anywhere, not as after `srand(1)` | read, [results](../docs/qualification-5.md) | none | I | **own**, else **4** | open |
+| **F36** | a program's `FILE` in a library built on stdcio | read, [survey](../docs/external-software-survey.md#43-two-kinds-of-file) | none | ? | **5** | open |
+| **F47** | `strerror()` of net.lib calls through a base that is not open yet | read, [#2924](https://github.com/aros-development-team/AROS/pull/2924) | the same, open | I | **5** | open |
+| **F48** | `isatty()` calls a pipe a terminal | read, [#2928](https://github.com/aros-development-team/AROS/pull/2928) | the same, open; see F05 | I | **5** | open |
+| **F49** | `rename()` deletes an existing target first; if the renaming then fails, the file is lost | stated by a maintainer in [#2244](https://github.com/aros-development-team/AROS/pull/2244), not checked by us | none; the way is described there | I | **own**, else **4** | open |
 
 ## C++: a front of its own
 
-| | Finding | Evidence | Correction that exists | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F37** | no unwind tables: exceptions abort | shown, [ISSUE-0005](issues/ISSUE-0005.md) | each port has its own code | I | open |
-| **F38** | destructors of static objects never run | shown, same | same | I, *order depends on the architecture* | open |
-| **F39** | order of runtime, allocator, tables, constructors is left to each port | shown, same | same | L | open |
-| **F46** | *programs*, not libraries: libc++'s `std::filesystem` needs `utimensat()`, which is missing; what else is missing is unknown | reported in [#2922](https://github.com/aros-development-team/AROS/pull/2922), not checked by us | the same, open | I | open |
+| | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F37** | no unwind tables: exceptions abort | shown, [ISSUE-0005](issues/ISSUE-0005.md) | each port has its own code | I | **own**, else **4** | open |
+| **F38** | destructors of static objects never run | shown, same | same | I, *order depends on the architecture* | **own**, else **4** | open |
+| **F39** | order of runtime, allocator, tables, constructors is left to each port | shown, same | same | L | **3** | open |
+| **F46** | *programs*, not libraries: libc++'s `std::filesystem` needs `utimensat()`, which is missing; what else is missing is unknown | reported in [#2922](https://github.com/aros-development-team/AROS/pull/2922), not checked by us | the same, open | I | **5** | open |
 
 ## Outside the C library, met on the way
 
-| | Finding | Evidence | Correction | Expected | Afterwards |
-| --- | --- | --- | --- | --- | --- |
-| **F40** | two handlers for one DOS device | shown, [ISSUE-0009](issues/ISSUE-0009.md) | none | I | open |
-| **F41** | `AllocAbs()` makes a free block of size 0 | shown, [ISSUE-0010](issues/ISSUE-0010.md) | none | I | open |
-| **F42** | asking for all memory at once sometimes stops the guest early after the start | seen, [design of T22](../docs/complementary-test-set.md#changes-before-the-first-run-of-a-subject) | none; tests avoid it | ? | open |
-| **F43** | 128 bytes missing once after an unloading with R1 | seen, [first comparison](../docs/qualification-1.md) | none | ? | open |
-| **F44** | the m68k reload stops, partly at a ROM address not attributed | seen, [ISSUE-0006](issues/ISSUE-0006.md) | none | ? | open |
+| | Finding | Evidence | Correction | Expected | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- | --- |
+| **F40** | two handlers for one DOS device | shown, [ISSUE-0009](issues/ISSUE-0009.md) | none | I | **own**, else **4** | open |
+| **F41** | `AllocAbs()` makes a free block of size 0 | shown, [ISSUE-0010](issues/ISSUE-0010.md) | none | I | **own**, else **4** | open |
+| **F42** | asking for all memory at once sometimes stops the guest early after the start | seen, [design of T22](../docs/complementary-test-set.md#changes-before-the-first-run-of-a-subject) | none; tests avoid it | ? | **5** | open |
+| **F43** | 128 bytes missing once after an unloading with R1 | seen, [first comparison](../docs/qualification-1.md) | none | ? | **5** | open |
+| **F44** | the m68k reload stops, partly at a ROM address not attributed | seen, [ISSUE-0006](issues/ISSUE-0006.md) | none | ? | **5** | open |
 
 ## Corrections and ideas of others, to be examined again
 
 Reading them is no adoption. Their ground is another ownership model, so each needs its own test here.
 
-| | Source | What it does | For |
-| --- | --- | --- | --- |
-| **C1** | deadwood2's line, `runcommand.c` | puts slots aside around `RunCommand()` | the start of a run; R1 tried it |
-| **C2** | same, [c4af502d51](https://github.com/deadwood2/AROS/commit/c4af502d51), `90b917a214` | descriptors at `exec()` | F10, F12 |
-| **C3** | same, [7e33c68df6](https://github.com/deadwood2/AROS/commit/7e33c68df6) | experimental shared base between library and client | F09, F20 |
-| **C4** | same, [cc7496c858](https://github.com/deadwood2/AROS/commit/cc7496c858) | workaround for Mesa's streams | F09; shows that a base for each opener does not suffice |
-| **C5** | same | return values of functions at unloading | F32 |
-| **C6** | upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904), open | list of open bases | F27, F33 |
-| **C7** | upstream [#2014](https://github.com/aros-development-team/AROS/pull/2014), [#2025](https://github.com/aros-development-team/AROS/pull/2025), [#2335](https://github.com/aros-development-team/AROS/pull/2335), drafts | life of descriptors, who may borrow a table | F07, F08 |
-| **C9** | jonx, withdrawn [#1797](https://github.com/aros-development-team/AROS/pull/1797) | leases on descriptors in `fd.library` | F01, F03, F05; competes with an extension of our candidate |
-| **C10** | jonx, [#2929](https://github.com/aros-development-team/AROS/pull/2929) | host test that acts at the moment a lock is released, and puts the fault back | technique for F03, F04 |
-| **C8** | [PomAROS](https://github.com/pomaros/aros-core) | compares the process's handles before a base is used again | reuse by the next program; insufficient by reading |
+| | Source | What it does | For | Revisit |
+| --- | --- | --- | --- | --- |
+| **C1** | deadwood2's line, `runcommand.c` | puts slots aside around `RunCommand()` | the start of a run; R1 tried it | 3 |
+| **C2** | same, [c4af502d51](https://github.com/deadwood2/AROS/commit/c4af502d51), `90b917a214` | descriptors at `exec()` | F10, F12 | 3 |
+| **C3** | same, [7e33c68df6](https://github.com/deadwood2/AROS/commit/7e33c68df6) | experimental shared base between library and client | F09, F20 | 3 |
+| **C4** | same, [cc7496c858](https://github.com/deadwood2/AROS/commit/cc7496c858) | workaround for Mesa's streams | F09; shows that a base for each opener does not suffice | 3 |
+| **C5** | same | return values of functions at unloading | F32 | own, with F32 |
+| **C6** | upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904), open | list of open bases | F27, F33 | 3, or when merged |
+| **C7** | upstream [#2014](https://github.com/aros-development-team/AROS/pull/2014), [#2025](https://github.com/aros-development-team/AROS/pull/2025), [#2335](https://github.com/aros-development-team/AROS/pull/2335), drafts | life of descriptors, who may borrow a table | F07, F08 | 3 |
+| **C9** | jonx, withdrawn [#1797](https://github.com/aros-development-team/AROS/pull/1797) | leases on descriptors in `fd.library` | F01, F03, F05; competes with an extension of our candidate | **K1** |
+| **C10** | jonx, [#2929](https://github.com/aros-development-team/AROS/pull/2929) | host test that acts at the moment a lock is released, and puts the fault back | technique for F03, F04 | 1, and each later candidate |
+| **C8** | [PomAROS](https://github.com/pomaros/aros-core) | compares the process's handles before a base is used again | reuse by the next program; insufficient by reading | 3 |
+
+## Limits and choices learned from upstream
+
+No defects, but statements that bind or divide our work. Reviewed with the findings.
+
+| | What | Source | Meaning for us | Revisit | Afterwards |
+| --- | --- | --- | --- | --- | --- |
+| **K1** | *choice:* extend our `close()` candidate inside posixc, or leases in `fd.library` | C9; [triage](../docs/upstream-prs-2026-12-26.md#1797-and-1799-withdrawn-in-october). **Never reviewed upstream** | two ways for F05, which compete. The high numbers of the [bare number](../docs/proposals.md#the-bare-number) need `fd.library` too, so this belongs together | **3**, before F05 is taken up; owner decides | open |
+| **K2** | *limit:* no new public function or packet of dos.library that AmigaOS or MorphOS lacks | Kalamatee, [#2244](https://github.com/aros-development-team/AROS/pull/2244) | lines R and M need a notice of start and end from dos.library: private or existing means | **3**, when a prototype is designed; **6** | open |
+| **K3** | *limit:* changes small, independent, building on master; reserved vectors filled, not appended; no new dependence of libpthread unsaid | Kalamatee, [#1799](https://github.com/aros-development-team/AROS/pull/1799) | form of every later proposal | **6** | open |
+| **K4** | *change ahead:* exec returns to a design without a lock for each task | Kalamatee, [#2356](https://github.com/aros-development-team/AROS/pull/2356) | SMP results depend on the revision used | **3** (observation), **5** | open |
+| **K5** | *others at work:* `pthread_sigmask()` announced by jonx; open pull requests for F27, F45 to F48 | [triage](../docs/upstream-prs-2026-12-26.md) | no double work: look at their state first | before each such front; at each **new base** | open |
+| **K6** | *interaction:* #2922 changes the same area as our `close()` candidate; fits as text, not built together | same | build and test together, take its test into B1 | when merged, or **4** | open |
 
 *Limit:* collected on 2026-12-26 from register, issues, audit and reports, by searching. Something may still be missing. Whoever finds it adds it.

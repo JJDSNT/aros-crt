@@ -1,5 +1,6 @@
 /* Original project material, MIT licence. A client of mown.library.
  *   muse NAME        uses everything; NAME "first" also keeps memory
+ *   muse outlive     a block that the library gave is used after the library has gone
  *   muse cycle       loads, uses and unloads it 25 times: free memory at 5 and 25 */
 #define LOG "SYS:out/muse.log"
 #include "../qualification/cases/note.h"
@@ -25,6 +26,19 @@ int main(int argc, char **argv)
             before = AvailMem(MEMF_ANY); if (i == 5) five = before;
         }
         note(F("cycle unloaded %p lost in 20 rounds %p\n"), gone, five - before);
+        return 0;
+    }
+    if (!strcmp(n, "outlive")) {
+        struct Library *l; unsigned char *m, *o[24]; int i, ok = 1;
+        if (!(MOwnBase = OpenLibrary(S("mown.library"), 0)) || !(m = MGive(5000))) return 20;
+        CloseLibrary(MOwnBase);
+        Forbid(); if ((l = (struct Library *)FindName(&SysBase->LibList, S("mown.library")))) RemLibrary(l); Permit();
+        for (i = 0; i < 24; i++) if ((o[i] = AllocMem(65536, MEMF_ANY))) memset(o[i], 0xAA, 65536);
+        for (i = 0; i < 5000; i++) ok &= m[i] == 0x77;
+        note(F("outlive unloaded %p block whole %p\n"), !have(), ok);
+        for (i = 0; i < 24; i++) if (o[i]) FreeMem(o[i], 65536);
+        if (!ok) Exit(0);
+        free(m); note(F("outlive freed\n"), 0);
         return 0;
     }
     note(F("loaded before %p\n"), have());

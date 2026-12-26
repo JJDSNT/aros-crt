@@ -1,0 +1,128 @@
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index c660f6a6..07fdfe85 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -19,6 +19,8 @@
+ IPTR __GM_EnterRun(IPTR *base, BOOL keep);
+ void __GM_LeaveRun(IPTR base, IPTR inrun);
+ IPTR __GM_RunBase(void);
++void __GM_SetModule(IPTR base);
++void __GM_SetThreadBase(IPTR base, BOOL set, IPTR program);
+ 
+ static struct SignalSemaphore runsem;
+ static struct MinList saved;
+@@ -122,6 +124,7 @@ static void leave_module(struct CRTRunSaved *s)
+     if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
+     {
+         base->module = TRUE;
++        __GM_SetModule((IPTR)base);
+         /* Input and output are those of whoever loads the module. */
+         for (i = 0; i < 3; i++)
+             close(i);
+@@ -143,7 +146,10 @@ static int __mark_module(struct PosixCIntBase *PosixCBase)
+     ForeachNode(&saved, s)
+     {
+         if (s->rs_Value[2] == me)
++        {
+             PosixCBase->module = TRUE;
++            __GM_SetModule((IPTR)PosixCBase);
++        }
+         /* the innermost of this task decides */
+         if ((s->rs_Value[2] & ~(IPTR)1) == (me & ~(IPTR)1))
+             break;
+@@ -253,7 +259,10 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
+     {
+         struct PosixCIntBase *t = (struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, run_thread));
+         if (t->run_program == PosixCBase)
++        {
+             t->run_program = NULL;
++            __GM_SetThreadBase((IPTR)t, TRUE, 0);
++        }
+     }
+     ForeachNode(&saved, s)
+     {
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index 4d05b0c6..357851fd 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -79,7 +79,7 @@ static LONG __posixc_threadbase_slot;
+ 
+ /* EXPERIMENT R.1, written by genmodule: calls of this task that come through the
+    program's base stay with it, they do not go to the base of the thread. */
+-void __GM_SetThreadBase(IPTR base, BOOL set);
++void __GM_SetThreadBase(IPTR base, BOOL set, IPTR program);
+ void __posixc_run_thread_enter(struct PosixCIntBase *PosixCBase);
+ void __posixc_run_thread_leave(struct PosixCIntBase *PosixCBase);
+ 
+@@ -97,7 +97,7 @@ static void posixc_thread_enter(void)
+     if (base)
+     {
+         __posixc_run_thread_enter((struct PosixCIntBase *)base);
+-        __GM_SetThreadBase((IPTR)base, TRUE);
++        __GM_SetThreadBase((IPTR)base, TRUE, (IPTR)((struct PosixCIntBase *)base)->run_program);
+     }
+ }
+ 
+@@ -113,7 +113,7 @@ static void posixc_thread_leave(void)
+     }
+     if (base)
+     {
+-        __GM_SetThreadBase((IPTR)base, FALSE);
++        __GM_SetThreadBase((IPTR)base, FALSE, 0);
+         __posixc_run_thread_leave((struct PosixCIntBase *)base);
+         CloseLibrary(base);
+     }
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index ce5058d8..1d14dea8 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -310,6 +310,8 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    APTR retaddr;\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+                     "    BOOL oldisown;\n"
++                    "    BOOL module; /* M.1: opened by a module for itself */\n"
++                    "    LIBBASETYPEPTR program; /* M.1: a thread's: the base of its program */\n"
+                     "    BOOL shared; /* M.1: a module's, for any task that opens for it */\n"
+                     "    BOOL threadbase; /* R.1: a thread's; the state of its program is elsewhere */\n"
+             );
+@@ -364,9 +366,14 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    SetTaskStorageSlot(__GM_runslot, 1);\n"
+                     "    return inrun;\n"
+                     "}\n"
+-                    "void __GM_SetThreadBase(IPTR base, BOOL set)\n"
++                    "void __GM_SetModule(IPTR base)\n"
++                    "{\n"
++                    "    ((struct __GM_DupBase *)base)->module = TRUE;\n"
++                    "}\n"
++                    "void __GM_SetThreadBase(IPTR base, BOOL set, IPTR program)\n"
+                     "{\n"
+                     "    ((struct __GM_DupBase *)base)->threadbase = set;\n"
++                    "    ((struct __GM_DupBase *)base)->program = (LIBBASETYPEPTR)program;\n"
+                     "}\n"
+                     "void __GM_ShareBase(IPTR base)\n"
+                     "{\n"
+@@ -436,7 +443,14 @@ static void writedecl(FILE *out, struct config *cfg)
+             (cfg->options & OPTION_PERTASKBASE) ?
+             "    char *own = (char *)__GM_GetPerTaskBase();\n"
+             "    if (own && !((struct __GM_DupBase *)own)->threadbase)\n"
+-            "        return own;\n" : "",
++            "        return own;\n"
++            "    /* M.1: a thread that calls through a module: its program is meant */\n"
++            "    if (own)\n"
++            "    {\n"
++            "        struct __GM_DupBase *passed = (struct __GM_DupBase *)GetTaskStorageSlot(__GM_BaseSlot);\n"
++            "        if (passed && passed->module)\n"
++            "            return ((struct __GM_DupBase *)own)->program ? (char *)((struct __GM_DupBase *)own)->program : own;\n"
++            "    }\n" : "",
+             cfg->libbasetypeptrextern, cfg->libbase,
+             cfg->libbasetypeptrextern
+         );
+@@ -1735,6 +1749,8 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        dupbase->oldisown = oldisown;\n"
+                         "        dupbase->threadbase = FALSE;\n"
+                         "        dupbase->shared = FALSE;\n"
++                        "        dupbase->module = FALSE;\n"
++                        "        dupbase->program = NULL;\n"
+                         "        dupbase->taskopencount = 1;\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
+                 );

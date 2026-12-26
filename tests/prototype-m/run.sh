@@ -20,11 +20,12 @@ for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -include mown_libde
 cp "$programs/C/qdriver" "$out/prog/C/"
 printf 'shut SYS:out/first.txt muse first\nshut SYS:out/second.txt muse second\n' > "$out/prog/C/m.step"
 printf 'shut SYS:out/cycle.txt muse cycle\n' > "$out/prog/C/c.step"
-for s in "$@"; do n=$(basename "$s"); for t in m c; do
+printf 'shut SYS:out/o.txt muse outlive\n' > "$out/prog/C/o.step"
+for s in "$@"; do n=$(basename "$s"); for t in m c o; do
 	{ "$here/../reproducers/pthread-keys/run.sh" "$out/$n-$t" 60 "$out/prog:$s" "Wait 8" "qdriver C:$t.step" > "$out/$n-$t.res" 2>&1 || true
 	  rm -rf "$out/$n-$t"/{home,xdg,inputs,upper/Libs,upper/Devs}; } &
 done; done; wait
-for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in m c; do
+for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in m c o; do
 	[ ! -e "$out/$n-$t/trap" ] || echo "CRASH in $t"
 	for f in first second early cycle; do x=$out/$n-$t/upper/out/$f.txt; [ ! -s "$x" ] || sed "s/^/$f: /" "$x"; done
 	tr -cd '\11\12\40-\176' < "$out/$n-$t/upper/out/muse.log" || echo "no report"; done; done

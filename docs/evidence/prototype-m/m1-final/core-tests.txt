@@ -1,0 +1,46 @@
+== 5e07+close1
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+early: early for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000011
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000004bc0
+outlive unloaded 0000000000000001 block whole 0000000000000001
+outlive freed
+== 5e07+close1+R.1-c6c
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file ffffffffffffffff
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000002b50
+outlive unloaded 0000000000000001 block whole 0000000000000001
+outlive freed
+== 5e07+close1+M.1-d
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+early: early for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000011
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+outlive unloaded 0000000000000001 block whole 0000000000000000

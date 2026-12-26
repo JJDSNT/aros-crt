@@ -9,3 +9,4 @@
 | `early file` | more than 0: a file opened while the library was loaded can still be written to (only `FORM=one`; -2 means that there is none) |
 | `errno` | 2, the error of the library's call |
 | `cycle` | unloaded 25 (`0x19`) of 25 times, nothing lost but noise (256 bytes) |
+| `outlive` | unloaded 1, block whole 1, then `freed`: a block that the library gave to a program is the program's, also after the library has gone |

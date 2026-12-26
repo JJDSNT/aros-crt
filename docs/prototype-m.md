@@ -1,6 +1,6 @@
 # M.1: design of the smallest prototype
 
-2026-12-26, **before any code**. Line name: `5e07+close1+M.1`, on the core of [R.1](prototype-r.md) (patches 0001 to 0006). *An experiment, not a choice of architecture, not a candidate for upstream.* What is not marked *read in the source* is a hypothesis.
+2026-12-26, **before any code**. **[Results](prototype-m-results.md).** Line name: `5e07+close1+M.1`, on the core of [R.1](prototype-r.md) (patches 0001 to 0006). *An experiment, not a choice of architecture, not a candidate for upstream.* What is not marked *read in the source* is a hypothesis.
 
 ## The question
 

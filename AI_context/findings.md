@@ -77,6 +77,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | **F36** | a program's `FILE` in a library built on stdcio | read, [survey](../docs/external-software-survey.md#43-two-kinds-of-file) | none | ? | open |
 | **F47** | `strerror()` of net.lib calls through a base that is not open yet | read, [#2924](https://github.com/aros-development-team/AROS/pull/2924) | the same, open | I | open |
 | **F48** | `isatty()` calls a pipe a terminal | read, [#2928](https://github.com/aros-development-team/AROS/pull/2928) | the same, open; see F05 | I | open |
+| **F49** | `rename()` deletes an existing target first; if the renaming then fails, the file is lost | stated by a maintainer in [#2244](https://github.com/aros-development-team/AROS/pull/2244), not checked by us | none; the way is described there | I | open |
 
 ## C++: a front of its own
 

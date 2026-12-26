@@ -127,6 +127,8 @@ Library L and all programs linked again, their **source unchanged**, unless note
 
 *Reading this table:* its many "pass" are claims about a definition by its author. The compositions were made to satisfy these guarantees, so agreement is worth little. Weight lies on the entries that say "fail", and on what a prototype shows that is not in the table.
 
+**A limit from upstream**, learned after the predictions: new public functions or packets of dos.library [are not wanted](upstream-prs-2026-12-26.md#what-the-closed-ones-were-told). R and M need a notice of start and end from there, by private or existing means.
+
 ## Undetermined in all lines
 
 What the end of a run means if parts go on (AQ-02); how long a library's own memory should live (E4); whose voice a library uses (E5); whether `RunCommand()` and process creation see *every* start; how libraries that are not linked again fare; more than one CPU; m68k, where memory and registers are short.

@@ -21,7 +21,7 @@ link() { # KIND(prog|mod|rel) OUT OBJECTS...: libraries in the order of the SDK'
 prog() { local o=$1; shift; "${cc[@]}" -c "$1" -o "$gen/$(basename "$o").o" "${@:2}"; }
 start=("$d/lib/elf-startup.o" "$d/lib/startup.o")
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver"
-for p in qprog t12 t14 t11; do prog $p "$here/cases/$p.c"; link prog "$out/C/$p" "${start[@]}" "$gen/$p.o" $([ $p != t11 ] || echo "$d/lib/libpthread.a"); done
+for p in qprog t12 t14 t11 where; do prog $p "$here/cases/$p.c"; link prog "$out/C/$p" "${start[@]}" "$gen/$p.o" $([[ $p != t11 && $p != where ]] || echo "$d/lib/libpthread.a"); done
 module() { # NAME CONF: files of genmodule
 	local g=$gen/$1 m; for m in writelibdefs writefiles writeincludes; do "${GENMODULE:?}" -c "$2" -d "$g" $m "$1" library; done; }
 mkdir -p "$gen"/{crt,keyprobe,qone,qeach,qshare}/{proto,clib,inline,defines,interface}

@@ -1,0 +1,43 @@
+# Third comparison (2026-12-25)
+
+## next
+Guest, dos, stdc, stdcio, programs: the files of ../qualification-1 and ../qualification-2.
+posixc.library 0.57, built in the tree of 5e0716c030 with compiler/crt/posixc/__fdesc.c and
+posixc.conf of a6367f8b2c (both identical to that revision). stdc and stdcio of the same build
+have the checksums below, so the build is equivalent to the earlier one. sha256:
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  Libs/dos.library
+867ec579f08e447f19249cf0a6bd722f9d171e5cf90bb3c2063bc772d1bab0f4  Libs/posixc.library
+f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729  Libs/stdc.library
+5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c  Libs/stdcio.library
+
+## dw2
+Release ABIv11_2026.09 of github.com/deadwood2/AROS, commit fbc242c1046cffb5e5827a4626ee62bdd45664e9,
+hosted linux-x86_64, unchanged, used read-only below an overlay. Digests equal to those that GitHub shows:
+85e1a46dd07aaa2402a69143e56ebbd89b37d4cf599e6e58579d718b1525b6bb  AROS-202609-linux-x86_64-system.tar.gz
+8a4e5f09f027844501c1421bd3948c4e55ceb005a16b0bd3575276f40c8977e6  SDK-202609-any-x86_64.zip
+
+Its libraries:
+bdeebe4b7d9fd5d14645dc3355df4b1fc8ab6ed1bb813da4d2ad85c854116a25  Libs/crt.library
+cd53f001af500498f6be70aa356a5e095219a6f9c5dec3cd09ba2db47d8df259  Libs/stdlib.library
+db30957fd54b753b4847c7552cd19861a6bf6aa87f7894228964d8dffabf16d1  Libs/dos.library
+4768d6fcf925b6d8b4ac06fe026f0b9be9a2740578f86ad2fb559d0420c38766  Libs/z1.library
+a78a1328bbf45640b696e2b398af3f66f6baaae1f3a61c7d628eb32e397943d3  Libs/freetype2.library
+
+Programs, from tests/qualification/build-dw2.sh, gcc 10.5.0 of the pair 2026-12-22-d02e9b6ff6,
+genmodule and crt.conf of the tag (built with -DLIBBASE_IN_REG, as there):
+d03ad4dc8be51bb8f8c180ed40548c62ca527305c95b223d99caf16f9e3e5530  C/qallow
+5e4f489de293572aa177f528a35da1ad1cbb12710f7cdc80c76d9e39c30ff8ef  C/qdriver
+cd2a976f957330ced0750b9b02f17add3725ef5bea8f85a47aa80e15945f0984  C/qkey
+dd28cc620e92f8d5a712677edb4056295598a89e985ed5706fc100f2a9e41d00  C/qprog
+5e709977db1570d263fdd6eb3b9541af6a2a275f8c39b9010fd54564a25e919f  C/quse
+edf1677095516d67b9ba766c6b729f09c56051f4058737accf11df0ccc7cad6e  C/qz
+2443e24bc544874f692fa864389ba666e87be05e78916374bab37ab771c60cde  C/t11
+02b3eda5f632d0d4e9f6e1d869fce544a42cd91e25789b2c71033ad44d49cbfe  C/t12
+cc7e13148a2961a66fa8d2f61d9fede21508c38ae3e644095732c0abe6327d26  C/t14
+e07cbf71958d690a287b7ceb9be6ad2874b0d052a96b7106a02f326a66e50a7f  C/where
+41ebd38ca28215d3ab0accc3a8f7f63aa2d74aff33f2536ad06b809207e32de4  Libs/keyprobe.library
+637d50403118167db15a9b8035ae4c7def119406d318685cd7cb55abfa569b87  Libs/qeach.library
+06e99310d2bc748f87d32de95a02c2fb0a09d259a9f599ed4a49c716bef57b22  Libs/qone.library
+56bd0e04975fe0a8715606aed2cbe202314b32222199ab2c101fb4b2d1e2afab  Libs/qshare.library
+
+Step files: as in tests/qualification/scripts at commit 30a7cec.

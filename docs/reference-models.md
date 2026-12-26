@@ -1,6 +1,6 @@
 # Reference models: configurations and predictions
 
-2026-12-25. Authorized by the owner after the [second comparison](qualification-2.md). **Fixed here before any test ran on the two new systems.** Before this, only the working of the environment was tried: boot, `Wait`, the driver, and one program alone (S0). Results: qualification-3.md.
+2026-12-25. Authorized by the owner after the [second comparison](qualification-2.md). **Fixed here before any test ran on the two new systems.** Before this, only the working of the environment was tried: boot, `Wait`, the driver, and one program alone (S0). [Results](qualification-3.md).
 
 Tests, expectations, controls and verdicts are those of the [first](first-test-set.md) and [second test set](second-test-set.md), unchanged. Nothing here selects a solution, and there is no score.
 

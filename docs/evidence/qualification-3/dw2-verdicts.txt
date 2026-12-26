@@ -1,0 +1,135 @@
+== dw2
+S0 alone: pass (5 of 5)  5x umask 000, bits a00
+S0 empty: pass (5 of 5)  5x 
+T01a: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (5)
+T01b: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (5)
+T02: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x umask 000, bits a00
+    record, not judged: same task and stack: yes (5)
+T03a: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 0 bytes for each program (margin of the measurement 0)
+    record, not judged: same task and stack: yes (5)
+T03b: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 32 bytes of the first program stay (library's own: 880704; margin 16); missing after the unloading 0
+    record, not judged: same task and stack: yes (5)
+T04: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (5)
+T11: FAIL (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x 399 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x next command: directory System:S; variable stays; Shell: System:S
+T14: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x code 7, file 1 'for the first\n', file 2 'for the second\n'
+T01c a: pass (5 of 5)
+    5x A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (5)
+T07 an_each: FAIL (5 of 5)
+    5x isolation kept, own file DOES NOT GO ON: log 'A1\n', B's file 'B1\n' B step ownwrite FAILED
+T07 an_one: pass (5 of 5)
+    5x isolation kept, own file goes on: log 'A1\nL\n', B's file 'B1\n'
+T07 an_share: FAIL (5 of 5)
+    5x isolation VIOLATED, own file DOES NOT GO ON: log 'A1\n', B's file 'L\nB1\n'
+T07 as_each: FAIL (5 of 5)
+    5x isolation kept, own file DOES NOT GO ON: log 'A1\n', B's file 'B1\n' B step ownprint FAILED
+T07 as_one: pass (5 of 5)
+    5x isolation kept, own file goes on: log 'A1\nL\n', B's file 'B1\n'
+T07 as_share: FAIL (5 of 5)
+    5x isolation VIOLATED, own file DOES NOT GO ON: log 'A1\n', B's file 'L\nB1\n'
+T07 bn_each: pass (5 of 5)
+    5x isolation kept, own file does not go on (not judged): log 'A1\n', B's file 'B1\n' B step ownwrite FAILED
+T07 bn_one: pass (5 of 5)
+    5x isolation kept, own file goes on: log 'A1\nL\n', B's file 'B1\n'
+T07 bn_share: FAIL (5 of 5)
+    5x isolation VIOLATED, own file does not go on (not judged): log 'A1\n', B's file 'L\nB1\n'
+T07 bs_each: pass (5 of 5)
+    5x isolation kept, own file does not go on (not judged): log 'A1\n', B's file 'B1\n' B step ownprint FAILED
+T07 bs_one: pass (5 of 5)
+    5x isolation kept, own file goes on: log 'A1\nL\n', B's file 'B1\n'
+T07 bs_share: FAIL (5 of 5)
+    5x isolation VIOLATED, own file does not go on (not judged): log 'A1\n', B's file 'L\nB1\n'
+T07 cn_each: pass (5 of 5)
+    5x isolation kept, own file does not go on (not judged): log 'A1\n', B's file 'B1\n' B step ownwrite FAILED
+T07 cn_one: pass (5 of 5)
+    5x isolation kept, own file goes on: log 'A1\nL\n', B's file 'B1\n'
+T07 cn_share: FAIL (5 of 5)
+    5x isolation VIOLATED, own file does not go on (not judged): log 'A1\n', B's file 'L\nB1\n'
+T07 cs_each: pass (5 of 5)
+    5x isolation kept, own file does not go on (not judged): log 'A1\n', B's file 'B1\n' B step ownprint FAILED
+T07 cs_one: pass (5 of 5)
+    5x isolation kept, own file goes on: log 'A1\nL\n', B's file 'B1\n'
+T07 cs_share: FAIL (5 of 5)
+    5x isolation VIOLATED, own file does not go on (not judged): log 'A1\n', B's file 'L\nB1\n'
+T08 a_each: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 a_half: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 a_one: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 a_share: pass (5 of 5)
+    5x client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 b_each: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 b_one: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 b_share: pass (5 of 5)
+    5x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' A step lib-say FAILED, B step lib-say FAILED
+T08 c_each: pass (5 of 5)
+    5x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output 'L\n'
+T08 c_share: pass (5 of 5)
+    5x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' A step lib-say FAILED, B step lib-say FAILED
+T08 d_each: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 d_one: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 d_share: pass (5 of 5)
+    5x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' A step lib-say FAILED, B step lib-say FAILED
+T17 a_each: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 a_half: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 a_one: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 a_share: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 b_each: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 b_one: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 b_share: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 d_each: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 d_one: FAIL (5 of 5)
+    5x own code 2, from the library 0
+T17 d_share: pass (5 of 5)
+    5x own code 2, from the library 2
+T18 a: pass (5 of 5)
+    5x 0 bytes of the owner changed; errno read: 9
+T15 a: reported, bytes for each program: 0, 0, 0, 0, 0
+T15 pass: reported, bytes for each program: 0, 0, 0, 0, 0
+T15 wrong: reported, bytes for each program: 512, 512, 512, 512, 512
+T16 a: reported, bytes for each program: 98804, 98805, 98805, 98805, 98804

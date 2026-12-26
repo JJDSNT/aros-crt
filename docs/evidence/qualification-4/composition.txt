@@ -1,0 +1,60 @@
+# T10, T09 (2026-12-25 and 26)
+
+## upstream, r1
+Guest: read-only image of the pair 2026-12-22-d02e9b6ff6-gcc10.5, one CPU, hosted x86_64.
+dos (r1: with the experimental restoration), stdc, stdcio of 5e0716c030; posixc 0.57 of a6367f8b2c.
+upstream:
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  Libs/dos.library
+867ec579f08e447f19249cf0a6bd722f9d171e5cf90bb3c2063bc772d1bab0f4  Libs/posixc.library
+f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729  Libs/stdc.library
+5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c  Libs/stdcio.library
+r1:
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  Libs/dos.library
+867ec579f08e447f19249cf0a6bd722f9d171e5cf90bb3c2063bc772d1bab0f4  Libs/posixc.library
+f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729  Libs/stdc.library
+5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c  Libs/stdcio.library
+
+## dw2
+Release ABIv11_2026.09, as in ../qualification-3/composition.txt.
+
+## dw2n: a MIXED system
+dw2 with one file replaced: crt.library 5.4 of github.com/deadwood2/AROS 90b917a2144d7d68188f8ee30e8ec3c378dadf5c.
+Compiled in that tree with gcc 10.5.0 of our pair; `make compiler-crt` stopped at the link, for our gcc does not
+know -noclibs. Linked by hand: crt_start, the module's objects (e_lgamma included), crt_end, then
+stdlib m arossupport amiga aros intuition dos utility exec autoinit libinit and libgcc FROM THE PUBLISHED SDK.
+With the static libraries of the same build the system stopped at boot: they do not reserve r12.
+3b798f99209564e6d03275cdf8df288b8a70049d0cf3871bfc98139ba2da847d  Libs/crt.library
+
+## Programs
+Cases a to d of T09 and all of T10, on upstream, r1 and dw2 (code d0a420c):
+e0a44ceb7dc7fda878cf1648aa6ae2291ff75960d4f192d050d5e055e528f1da  C/t09   upstream, r1
+ceba18ea46ba6608d9cbba69b21957c4b432b2165d487e7395ec133f9acf95c5  C/t10   upstream, r1
+9f8ef9eefe13a62fd9986b021b0188487f274c9e8125810b5de0997b791ec510  C/quse   upstream, r1
+55ae341bd2e38e7b4bfb77ab59d90117ce914d8679c5bf3b7a75f2e1729ed3f9  C/qprog   upstream, r1
+652d773ae8b2c4622d8c06a882f2e19bdb832c0e38df6df82da53acde598cee3  C/qdriver   upstream, r1
+e555c588623136c6a7df2f2da21fe82a4f219eb9d8cd0ba964f87931ca8e1c16  Libs/keyprobe.library   upstream, r1
+3164ec60c60566aa72f905c38afd2e53176dd45368692288dbe5cc4a777814f3  Libs/qeach.library   upstream, r1
+ab8e9dca288055dc56167dbc892e4467617501ec48876c65476e20db36dc90d5  Libs/qone.library   upstream, r1
+ee27e6f7d2cf47203fa6c8d14cd25b0f3a8f0fa67e1cf43670b8a1fa090e1e07  C/t09   dw2
+82ccba31390f225e8301a344bbc8a2662f26625a7c6aeb9ff99eeca167b371d4  C/t10   dw2
+a5764737ea538362dbaf8c05e7f1a1ff13c6131e88be9116e31983d2e274bb50  C/quse   dw2
+dd28cc620e92f8d5a712677edb4056295598a89e985ed5706fc100f2a9e41d00  C/qprog   dw2
+5e4f489de293572aa177f528a35da1ad1cbb12710f7cdc80c76d9e39c30ff8ef  C/qdriver   dw2
+41ebd38ca28215d3ab0accc3a8f7f63aa2d74aff33f2536ad06b809207e32de4  Libs/keyprobe.library   dw2
+637d50403118167db15a9b8035ae4c7def119406d318685cd7cb55abfa569b87  Libs/qeach.library   dw2
+06e99310d2bc748f87d32de95a02c2fb0a09d259a9f599ed4a49c716bef57b22  Libs/qone.library   dw2
+56bd0e04975fe0a8715606aed2cbe202314b32222199ab2c101fb4b2d1e2afab  Libs/qshare.library   dw2
+
+Case e, S0 and everything on dw2n (code 0567600; a to d are the same source, with one more argument value):
+d5b257605f47da3ae9e10a2eb219f6206fb323fa21ce851a33c50c31543d3cc8  C/t09   upstream, r1
+6f965d0eb49320772fd3ec6fdb3581bb7a9da132de63f2fade44ab8ebadd8b96  C/t09s   upstream, r1
+55ae341bd2e38e7b4bfb77ab59d90117ce914d8679c5bf3b7a75f2e1729ed3f9  C/qprog   upstream, r1
+652d773ae8b2c4622d8c06a882f2e19bdb832c0e38df6df82da53acde598cee3  C/qdriver   upstream, r1
+2fc060cca7f405cbd76cfcdc5e9ba178299a475ec1992d8810520729143c8a7b  C/t09   dw2, dw2n
+6c213e2754314e7e50d25349575d246b56824c60f7d8749d0569b8de962a4dfd  C/t09s   dw2, dw2n
+dd28cc620e92f8d5a712677edb4056295598a89e985ed5706fc100f2a9e41d00  C/qprog   dw2, dw2n
+5e4f489de293572aa177f528a35da1ad1cbb12710f7cdc80c76d9e39c30ff8ef  C/qdriver   dw2, dw2n
+
+Diagnostics:
+c7fa624a9ec191064ff6bbecf3043d510403f3d3a6176482821f4c6e6114198e  C/after3   upstream, r1
+fe30f6678340320f91fdbf0180cf1d4aa8cf67f85469c8526dcbbe2ed0d82a92  C/after3   dw2

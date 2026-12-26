@@ -47,6 +47,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - **[First comparison](docs/qualification-1.md)** of upstream and R1 by [executable tests](tests/qualification/README.md): R1 repairs three, leaves two failing, brings three regressions. Neither is acceptable.
 - **[Second comparison](docs/qualification-2.md)**: a library's own file and its clients' files. No form of the test library keeps all its promises on either system.
 - **[Third comparison](docs/qualification-3.md)**: current posixc.library and the published release of deadwood2's line as [reference models](docs/reference-models.md). That line keeps what upstream loses and the reverse; nothing is chosen.
+- **[T10 and T09](docs/qualification-4.md)**: a nested program, and what `exec()` hands on. Two guarantees of `exec()` fail on every system tested.
 - **[Architectural qualification](docs/qualification-suite.md)**: what any solution must achieve, as 100 traced scenarios and 21 open questions. A design; nothing implemented
 - **[Adversarial review](docs/adversarial-review.md)** of the common cause and the responsibilities, with the present wording of the six conditions; **[principles for unusual runs](docs/ownership-principles.md)**
 - **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract; and its [second-order review](docs/foundation-review.md): what decides the contract, what can wait, what escapes us

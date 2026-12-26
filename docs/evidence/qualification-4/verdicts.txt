@@ -1,0 +1,254 @@
+== dw2
+S0 alone: pass (5 of 5)  5x umask 000, bits a00
+S0 empty: pass (5 of 5)  5x 
+T10 a, mask: pass (5 of 5)
+    5x 23
+T10 a, locale: INCONCLUSIVE, controls: must pass INVALID (5 of 5), wrong case NOT reported; INVALID (5 of 5)
+    5x the system has no other locale
+T10 a, errno: pass (5 of 5)
+    5x 77
+T10 a, signal: pass (5 of 5)
+    5x 1
+T10 a, file: pass (5 of 5)
+    5x ('before after', 'before after')
+T10 a, exit: pass (5 of 5)
+    5x B ends / exit B / A ends / exit A
+T09 a, mask: FAIL (5 of 5)
+    5x 0
+T09 a, directory: pass (5 of 5)
+    5x System:S
+T09 a, variable: pass (5 of 5)
+    5x kept
+T09 a, open: pass (5 of 5)
+    5x old new parent
+T09 a, closed: pass (5 of 5)
+    5x (0, 9)
+T09 a, ignored: FAIL (5 of 5)
+    5x 0
+T09 a, caught: pass (5 of 5)
+    5x 0
+T09 a, exit functions: pass (5 of 5)
+    5x 0
+T09 a, flushed data: pass (5 of 5)
+    5x flushed new
+T09 a, result: pass (5 of 5)
+    5x 7
+T09 a, parent: FAIL (5 of 5)
+    5x (23, 1, 'System:S', 'exit function 0 times')
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 b, mask: FAIL (5 of 5)
+    5x 0
+T09 b, directory: pass (5 of 5)
+    5x System:S
+T09 b, variable: pass (5 of 5)
+    5x kept
+T09 b, open: pass (5 of 5)
+    5x old new
+T09 b, closed: FAIL (5 of 5)
+    5x (1, 0)
+T09 b, ignored: FAIL (5 of 5)
+    5x 0
+T09 b, caught: pass (5 of 5)
+    5x 0
+T09 b, exit functions: pass (5 of 5)
+    5x 0
+T09 b, flushed data: pass (5 of 5)
+    5x flushed new
+T09 b, result: pass (5 of 5)
+    5x 7
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 c, end of data: pass (5 of 5)
+    5x (1, 1)
+T09 d, end of data: pass (5 of 5)
+    5x (1, 'line', 0)
+T09 e, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+T10 b, library: INCONCLUSIVE, controls: must pass FAIL (5 of 5), wrong case reported, situation arose; FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+== dw2n
+S0 alone: pass (5 of 5)  5x umask 000, bits a00
+S0 empty: pass (5 of 5)  5x 
+T09 a, mask: FAIL (5 of 5)
+    5x 0
+T09 a, directory: pass (5 of 5)
+    5x System:S
+T09 a, variable: pass (5 of 5)
+    5x kept
+T09 a, open: pass (5 of 5)
+    5x old new parent
+T09 a, closed: pass (5 of 5)
+    5x (0, 9)
+T09 a, ignored: FAIL (5 of 5)
+    5x 0
+T09 a, caught: pass (5 of 5)
+    5x 0
+T09 a, exit functions: pass (5 of 5)
+    5x 0
+T09 a, flushed data: pass (5 of 5)
+    5x flushed new
+T09 a, result: pass (5 of 5)
+    5x 7
+T09 a, parent: FAIL (5 of 5)
+    5x (23, 1, 'System:S', 'exit function 0 times')
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 b, mask: FAIL (5 of 5)
+    5x 0
+T09 b, directory: pass (5 of 5)
+    5x System:S
+T09 b, variable: pass (5 of 5)
+    5x kept
+T09 b, open: pass (5 of 5)
+    5x old new
+T09 b, closed: FAIL (5 of 5)
+    5x (1, 0)
+T09 b, ignored: FAIL (5 of 5)
+    5x 0
+T09 b, caught: pass (5 of 5)
+    5x 0
+T09 b, exit functions: pass (5 of 5)
+    5x 0
+T09 b, flushed data: pass (5 of 5)
+    5x flushed new
+T09 b, result: pass (5 of 5)
+    5x 7
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 c, end of data: pass (5 of 5)
+    5x (1, 1)
+T09 d, end of data: pass (5 of 5)
+    5x (1, 'line', 0)
+T09 e, end of data: pass (5 of 5)
+    5x (1, 'line', 0)
+== r1
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T10 a, mask: pass (5 of 5)
+    5x 23
+T10 a, locale: pass (5 of 5)
+    5x C.UTF-8
+T10 a, errno: FAIL (5 of 5)
+    5x 9
+T10 a, signal: pass (5 of 5)
+    5x 1
+T10 a, file: pass (5 of 5)
+    5x ('before after', 'before after')
+T10 a, exit: pass (5 of 5)
+    5x B ends / exit B / A ends / exit A
+T09 a, mask: pass (5 of 5)
+    5x 23
+T09 a, directory: pass (5 of 5)
+    5x System:S
+T09 a, variable: pass (5 of 5)
+    5x kept
+T09 a, open: pass (5 of 5)
+    5x old new parent
+T09 a, closed: pass (5 of 5)
+    5x (0, 9)
+T09 a, ignored: FAIL (5 of 5)
+    5x 0
+T09 a, caught: pass (5 of 5)
+    5x 0
+T09 a, exit functions: pass (5 of 5)
+    5x 0
+T09 a, flushed data: pass (5 of 5)
+    5x flushed new
+T09 a, result: pass (5 of 5)
+    5x 7
+T09 a, parent: pass (5 of 5)
+    5x (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 b, mask: pass (5 of 5)
+    5x 23
+T09 b, directory: pass (5 of 5)
+    5x System:S
+T09 b, variable: pass (5 of 5)
+    5x kept
+T09 b, open: pass (5 of 5)
+    5x old new
+T09 b, closed: FAIL (5 of 5)
+    5x (1, 0)
+T09 b, ignored: FAIL (5 of 5)
+    5x 0
+T09 b, caught: pass (5 of 5)
+    5x 0
+T09 b, exit functions: pass (5 of 5)
+    5x 0
+T09 b, flushed data: pass (5 of 5)
+    5x flushed new
+T09 b, result: pass (5 of 5)
+    5x 7
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 c, end of data: pass (5 of 5)
+    5x (1, 1)
+T09 d, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+T09 e, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+T10 b, library: pass (5 of 5)
+    5x client's file 'P1\nL\nP2\n', A's output ''
+== upstream
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T10 a, mask: pass (5 of 5)
+    5x 23
+T10 a, locale: pass (5 of 5)
+    5x C.UTF-8
+T10 a, errno: FAIL (5 of 5)
+    5x 9
+T10 a, signal: pass (5 of 5)
+    5x 1
+T10 a, file: pass (5 of 5)
+    5x ('before after', 'before after')
+T10 a, exit: pass (5 of 5)
+    5x B ends / exit B / A ends / exit A
+T09 a, mask: pass (5 of 5)
+    5x 23
+T09 a, directory: pass (5 of 5)
+    5x System:S
+T09 a, variable: pass (5 of 5)
+    5x kept
+T09 a, open: pass (5 of 5)
+    5x old new parent
+T09 a, closed: pass (5 of 5)
+    5x (0, 9)
+T09 a, ignored: FAIL (5 of 5)
+    5x 0
+T09 a, caught: pass (5 of 5)
+    5x 0
+T09 a, exit functions: pass (5 of 5)
+    5x 0
+T09 a, flushed data: pass (5 of 5)
+    5x flushed new
+T09 a, result: pass (5 of 5)
+    5x 7
+T09 a, parent: pass (5 of 5)
+    5x (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 b, mask: pass (5 of 5)
+    5x 23
+T09 b, directory: pass (5 of 5)
+    5x System:S
+T09 b, variable: pass (5 of 5)
+    5x kept
+T09 b, open: pass (5 of 5)
+    5x old new
+T09 b, closed: FAIL (5 of 5)
+    5x (1, 0)
+T09 b, ignored: FAIL (5 of 5)
+    5x 0
+T09 b, caught: pass (5 of 5)
+    5x 0
+T09 b, exit functions: pass (5 of 5)
+    5x 0
+T09 b, flushed data: pass (5 of 5)
+    5x flushed new
+T09 b, result: pass (5 of 5)
+    5x 7
+    record, not judged: data that was not written out: file 'pending' (5)
+T09 c, end of data: pass (5 of 5)
+    5x (1, 1)
+T09 d, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+T09 e, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+T10 b, library: FAIL (5 of 5)
+    5x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED

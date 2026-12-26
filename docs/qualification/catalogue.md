@@ -34,26 +34,26 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Present system | Meaning | Scenarios |
 | --- | --- | --- |
-| `failed` | seen failing in an experiment or an observed port | 25 |
+| `failed` | seen failing in an experiment or an observed port | 26 |
 | `reported` | failure reported upstream | 3 |
 | `predicted` | failure predicted from the source, not run | 14 |
 | `held` | seen holding in a run of ours | 6 |
-| `unknown` | nothing run by us | 58 |
+| `unknown` | nothing run by us | 57 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
-| `test` | an upstream test checks it | 16 |
+| `test` | an upstream test checks it | 18 |
 | `part` | a test checks part of it | 18 |
 | `internal` | a test checks it by internals | 1 |
-| `probe` | only our experiments | 21 |
-| `none` | nothing | 50 |
+| `probe` | only our experiments | 20 |
+| `none` | nothing | 49 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
-| `fault` | 8 | 6 | 1 | 13 | 16 |
-| `keep` | 8 | 12 | 0 | 2 | 15 |
+| `fault` | 9 | 6 | 1 | 12 | 16 |
+| `keep` | 9 | 12 | 0 | 2 | 14 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -289,7 +289,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | - |
-| Coverage | `probe`: r0:parent-binding; r1:nested |
+| Coverage | `test`: r0:parent-binding; r1:nested; q4:T10 |
 
 ### QA-011
 
@@ -449,9 +449,9 @@ Role against coverage:
 | Expected | The new program finds them as set; the marked descriptors are closed |
 | Basis | `grounded`, strong, N: POSIX: exec |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `part`: posixc:exec_credentials; posixc:exec_closed_stdin; posixc:exec_empty; posixc:execl2 |
+| Coverage | `test`: posixc:exec_credentials; posixc:exec_closed_stdin; posixc:exec_empty; posixc:execl2; q4:T09 |
 
 ### QA-020
 
@@ -469,7 +469,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `unknown` |
 | Open | - |
-| Coverage | `none` |
+| Coverage | `part`: q4:T09 |
 
 ### QA-021
 
@@ -883,7 +883,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | - |
-| Coverage | `test`: q2:T08 |
+| Coverage | `test`: q2:T08; q4:T10 |
 
 ### QA-044
 

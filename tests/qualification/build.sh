@@ -12,6 +12,7 @@ gcc=("$pair/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "${SDK:?}")")
 cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign)
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver"
 for p in qprog t09 t10 t12 t14; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p"; done
+"${cc[@]}" -DAT_START "$here/cases/t09.c" -o "$out/C/t09s"
 "${cc[@]}" "$here/cases/t11.c" -o "$out/C/t11" -lpthread
 lib=$here/../reproducers/pthread-keys/keylib gen=$out/gen
 for m in writelibdefs writefiles writeincludes; do "${GENMODULE:?}" -c "$lib/keyprobe.conf" -d "$gen" $m keyprobe library; done

@@ -1,0 +1,5 @@
+log second
+await go
+wait 750
+signal late
+unload freetype2.library

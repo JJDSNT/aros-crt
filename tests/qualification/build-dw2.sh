@@ -22,6 +22,7 @@ prog() { local o=$1; shift; "${cc[@]}" -c "$1" -o "$gen/$(basename "$o").o" "${@
 start=("$d/lib/elf-startup.o" "$d/lib/startup.o")
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver"
 for p in qprog t09 t10 t12 t14 t11 where; do prog $p "$here/cases/$p.c"; link prog "$out/C/$p" "${start[@]}" "$gen/$p.o" $([[ $p != t11 && $p != where ]] || echo "$d/lib/libpthread.a"); done
+prog t09s "$here/cases/t09.c" -DAT_START; link prog "$out/C/t09s" "${start[@]}" "$gen/t09s.o"
 module() { # NAME CONF: files of genmodule
 	local g=$gen/$1 m; for m in writelibdefs writefiles writeincludes; do "${GENMODULE:?}" -c "$2" -d "$g" $m "$1" library; done; }
 mkdir -p "$gen"/{crt,keyprobe,qone,qeach,qshare}/{proto,clib,inline,defines,interface}

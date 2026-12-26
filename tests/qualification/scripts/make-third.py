@@ -23,6 +23,7 @@ case('T10', 'wrong_b', 'wrong case', 'QA-010 QA-043', b(f'{nest} lib=qeach.libra
 for c in 'ab':
     for kind in ROLE: case('T09', name(kind, c), ROLE[kind], 'QA-019 QA-020', [f'shut {O}a.txt t09 {kind} {c}'])
 for kind in ROLE: case('T09', name(kind, 'c'), ROLE[kind], 'QA-019', [f'shut {O}a.txt t09 {kind} c'])
-for kind in ROLE:
-    case('T09', name(kind, 'd'), ROLE[kind], 'QA-019', [f'shut {O}a.txt t09 {kind} d'], ['await go', 'wait 750', 'signal late', f'unload {F}'])
+for c in 'de':
+  for kind in ROLE:
+    case('T09', name(kind, c), ROLE[kind], 'QA-019', [f'shut {O}a.txt t09 {kind} {c}'], ['await go', 'wait 750', 'signal late', f'unload {F}'])
 open('../cases-third.tsv', 'w').write('test\tcase\trole\tentry\tcommands\n' + '\n'.join(rows) + '\n')

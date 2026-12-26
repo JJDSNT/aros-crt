@@ -101,3 +101,11 @@ One run of the controls alone, on all three systems, came first. No subject had 
 - **Must pass of *a*:** it contained a `vfork()`, which belongs to what is tested. Removed. *This control had shown, on dw2, that the exit function of a parent did not run after `vfork()`*; so the property **parent** is no blind prediction there.
 - ***exit functions*** counts only calls before the end of the parent; whether the parent's own runs belongs to **parent**.
 - **T10 b:** the nested program no longer sets a umask, only to shorten the command. The judged property is the library.
+
+## Case e of T09, added after the first runs of d
+
+**Origin: experimental.** In dw2, *d* came out right, against the prediction. By its source, the library's copy of the descriptors is made only while the new program *starts*; in *d* the library is opened later, from `main()`. In the real case of `90b917a214` the program is linked with the library, which is opened before `main()`. This is the ordinary way to use a library.
+
+- ***e*:** as *d*, but the library is opened at the start of the new program. Situation, expectation, ground and controls are those of *d*.
+- **Predicted:** upstream and r1 **fail** (as *d* already did in the first runs); dw2 **fails**; dw2n **passes**.
+- **dw2n exists:** `crt.library` 5.4 of `90b917a214`, built from its tree and linked with the static libraries of the published SDK, because our gcc does not keep the register that this line reserves. The rest is dw2. Programs are the same: only the library differs.

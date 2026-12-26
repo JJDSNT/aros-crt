@@ -17,3 +17,6 @@ T09	pass_c	must pass	QA-019	Wait 8 | qdriver C:t09-pass_c.step
 T09	d	subject	QA-019	Wait 8 | Run qdriver C:t09-d-2.step | qdriver C:t09-d.step
 T09	wrong_d	wrong case	QA-019	Wait 8 | Run qdriver C:t09-wrong_d-2.step | qdriver C:t09-wrong_d.step
 T09	pass_d	must pass	QA-019	Wait 8 | Run qdriver C:t09-pass_d-2.step | qdriver C:t09-pass_d.step
+T09	e	subject	QA-019	Wait 8 | Run qdriver C:t09-e-2.step | qdriver C:t09-e.step
+T09	wrong_e	wrong case	QA-019	Wait 8 | Run qdriver C:t09-wrong_e-2.step | qdriver C:t09-wrong_e.step
+T09	pass_e	must pass	QA-019	Wait 8 | Run qdriver C:t09-pass_e-2.step | qdriver C:t09-pass_e.step

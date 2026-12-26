@@ -4,7 +4,8 @@
  * docs/third-test-set.md. Reports through dos.library to SYS:out/t09.log.
  *
  *   t09 real|wrong|pass a|b       a: after vfork(); b: without it
- *   t09 real|wrong|pass c|d       pipes
+ *   t09 real|wrong|pass c|d|e     pipes; e: as d, the new program is t09s, built
+ *                                 with -DAT_START: its library is opened before main()
  *   t09 new|idle|hold|lib ...     the new program
  */
 #include <proto/dos.h>
@@ -26,6 +27,13 @@ int setenv(const char *name, const char *value, int overwrite);    /* not in eve
 #define SELF "SYS:C/t09"
 #define MODE 0666
 #define FILEFLAGS (O_CREAT | O_WRONLY | O_TRUNC)
+
+#ifdef AT_START
+#include <aros/symbolsets.h>
+struct Library *EarlyBase;
+ADD2LIBS("freetype2.library", 0, struct Library *, EarlyBase);
+#endif
+static const char *program = SELF;
 
 static void note(const char *format, IPTR a, IPTR b)
 {
@@ -89,7 +97,7 @@ static void ready(const char *what, int a, int b, int c)
 static pid_t child(void)
 {
     pid_t p = vfork();
-    if (p == 0) { execv(SELF, arguments); _exit(99); }
+    if (p == 0) { execv(program, arguments); _exit(99); }
     return p;
 }
 static int result(pid_t p) { int s = -1; return waitpid(p, &s, 0) == p && WIFEXITED(s) ? WEXITSTATUS(s) : -1; }
@@ -150,6 +158,7 @@ static int pipes(int wrong, int pass, int d)
         if (!wrong || d) fcntl(p[1], F_SETFD, FD_CLOEXEC);
         if (d) { keep = dup(1); fcntl(keep, F_SETFD, FD_CLOEXEC); dup2(p[1], 1); }
         ready(d ? "lib" : "idle", 0, 0, 0);
+        if (d == 2) program = SELF "s";
         c = child();
         if (d) { dup2(keep, 1); close(keep); }
     }
@@ -189,5 +198,5 @@ int main(int argc, char **argv)
     }
     if (argc != 3) return 20;
     if (argv[2][0] < 'c') return states(w[0] == 'w', w[0] == 'p', argv[2][0] == 'a');
-    return pipes(w[0] == 'w', w[0] == 'p', argv[2][0] == 'd');
+    return pipes(w[0] == 'w', w[0] == 'p', argv[2][0] - 'c');
 }

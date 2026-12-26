@@ -190,7 +190,7 @@ def t09ab(r):
     r.record = f'data that was not written out: file {whole(r, "pending.txt")!r}'
     return out, o
 def t09cd(r):
-    o = r.out('t09.log') or ''; d = r.case[-1] == 'd'
+    o = r.out('t09.log') or ''; d = r.case[-1] in 'de'
     x = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
     if not r.ended or 'parent ends' not in o:
         # The watchdog spoke and the end of data had not come: that is a result.
@@ -198,7 +198,7 @@ def t09cd(r):
     if x(r'old pipe (\w+)') != 1 or (x(r'library stays (\w+)') if d else 'idle begins' in o) != 1: return False, o
     if d: return {'end of data': verdict((x(r'end of data (\w+)'), found(o, r'end of data \w+ text (\S+)'), x(r'late (\w+)')), (1, 'line', 0))}, o
     return {'end of data': verdict((x(r'end of data (\w+)'), x(r'idle saw (\w+)')), (1, 1))}, o
-THIRD = [('T10', 'a', t10a), ('T09', 'a', t09ab), ('T09', 'b', t09ab), ('T09', 'c', t09cd), ('T09', 'd', t09cd)]
+THIRD = [('T10', 'a', t10a), ('T09', 'a', t09ab), ('T09', 'b', t09ab), ('T09', 'c', t09cd), ('T09', 'd', t09cd), ('T09', 'e', t09cd)]
 def third(runs):
     for test, case, rule in THIRD:
         if not runs[test][case]: continue

@@ -1,0 +1,567 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+new file mode 100644
+index 00000000..f9443aee
+--- /dev/null
++++ b/compiler/crt/common/__runhooks.h
+@@ -0,0 +1,100 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    EXPERIMENT R.1. The start and the end of a program's run, told to the C
++    libraries by whoever runs it.
++
++    dos.library runs a program in its caller's task, so whatever the C
++    libraries keep in the task's storage slots is the caller's. Around the
++    program, RunCommand() calls the hooks found by name in the public semaphore
++    list, as pthread does for its workers (crt.thread-hooks.v1). It knows
++    nothing about C. rom/dos/runcommand.c has a copy of these structures.
++
++    rh_Enter puts the caller's values aside, into a record on RunCommand()'s
++    stack, and leaves the slots as for a program that nothing went before.
++    rh_Leave puts them back; its record is NULL when the hook was registered
++    while the program ran. The record is linked into a list of the library, so
++    that an object that is freed meanwhile can be struck from it.
++*/
++#ifndef CRT_RUNHOOKS_H
++#define CRT_RUNHOOKS_H
++
++#include <exec/lists.h>
++#include <exec/semaphores.h>
++#include <proto/exec.h>
++
++#define CRT_RUNHOOKS_SEMNAME "crt.run-hooks.v1"
++
++struct CRTRunHook;
++struct CRTRunSaved
++{
++    struct MinNode      rs_Node;
++    struct CRTRunHook   *rs_Hook;
++    IPTR                rs_Value[3];
++};
++struct CRTRunHook
++{
++    struct MinNode      rh_Node;
++    void                (*rh_Enter)(struct CRTRunSaved *);
++    void                (*rh_Leave)(struct CRTRunSaved *);
++};
++struct CRTRunHooks
++{
++    struct SignalSemaphore rh_Sem;   /* ss_Link.ln_Name = CRT_RUNHOOKS_SEMNAME */
++    struct MinList         rh_Hooks;
++};
++
++static struct CRTRunHooks *__crt_runhooks(BOOL create)
++{
++    struct CRTRunHooks *reg, *newreg;
++
++    Forbid();
++    reg = (struct CRTRunHooks *)FindSemaphore((STRPTR)CRT_RUNHOOKS_SEMNAME);
++    Permit();
++    if (reg || !create)
++        return reg;
++    newreg = AllocMem(sizeof(*newreg), MEMF_PUBLIC | MEMF_CLEAR);
++    if (!newreg)
++        return NULL;
++    InitSemaphore(&newreg->rh_Sem);
++    newreg->rh_Sem.ss_Link.ln_Name = (char *)CRT_RUNHOOKS_SEMNAME;
++    NEWLIST((struct List *)&newreg->rh_Hooks);
++    Forbid();
++    reg = (struct CRTRunHooks *)FindSemaphore((STRPTR)CRT_RUNHOOKS_SEMNAME);
++    if (!reg)
++    {
++        AddSemaphore(&newreg->rh_Sem);
++        reg = newreg;
++        newreg = NULL;
++    }
++    Permit();
++    if (newreg)
++        FreeMem(newreg, sizeof(*newreg));
++    return reg;
++}
++
++static BOOL __crt_add_runhook(struct CRTRunHook *hook)
++{
++    struct CRTRunHooks *reg = __crt_runhooks(TRUE);
++
++    if (!reg)
++        return FALSE;
++    ObtainSemaphore(&reg->rh_Sem);
++    AddTail((struct List *)&reg->rh_Hooks, (struct Node *)&hook->rh_Node);
++    ReleaseSemaphore(&reg->rh_Sem);
++    return TRUE;
++}
++
++static void __crt_rem_runhook(struct CRTRunHook *hook)
++{
++    struct CRTRunHooks *reg = __crt_runhooks(FALSE);
++
++    if (!reg || !hook->rh_Node.mln_Succ)
++        return;
++    ObtainSemaphore(&reg->rh_Sem);
++    Remove((struct Node *)&hook->rh_Node);
++    hook->rh_Node.mln_Succ = NULL;
++    ReleaseSemaphore(&reg->rh_Sem);
++}
++
++#endif
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+new file mode 100644
+index 00000000..22ac0bc9
+--- /dev/null
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -0,0 +1,73 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    EXPERIMENT R.1. A program that starts in its caller's task does not see
++    the caller's posixc base, unless the caller hands it over with exec*().
++*/
++
++#include LC_LIBDEFS_FILE
++
++#include <proto/exec.h>
++#include <aros/symbolsets.h>
++
++#include "__posixc_intbase.h"
++#include "../common/__runhooks.h"
++
++/* written by genmodule for "pertaskbase" */
++IPTR __GM_EnterRun(IPTR *base, BOOL keep);
++void __GM_LeaveRun(IPTR base, IPTR inrun);
++IPTR __GM_RunBase(void);
++
++static struct SignalSemaphore runsem;
++static struct MinList saved;
++
++static void enter(struct CRTRunSaved *s)
++{
++    struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
++
++    ObtainSemaphore(&runsem);
++    s->rs_Value[1] = __GM_EnterRun(&s->rs_Value[0], base && (base->flags & EXEC_PARENT));
++    AddHead((struct List *)&saved, (struct Node *)&s->rs_Node);
++    ReleaseSemaphore(&runsem);
++}
++
++static void leave(struct CRTRunSaved *s)
++{
++    ObtainSemaphore(&runsem);
++    if (s)
++        Remove((struct Node *)&s->rs_Node);
++    __GM_LeaveRun(s ? s->rs_Value[0] : 0, s ? s->rs_Value[1] : 0);
++    ReleaseSemaphore(&runsem);
++}
++
++static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
++
++static int __init_runhook(struct PosixCIntBase *PosixCBase)
++{
++    InitSemaphore(&runsem);
++    NEWLIST((struct List *)&saved);
++    return __crt_add_runhook(&hook);
++}
++
++static void __exit_runhook(struct PosixCIntBase *PosixCBase)
++{
++    __crt_rem_runhook(&hook);
++}
++
++/* This base is about to be freed: no caller may get it back. */
++static void __forget_base(struct PosixCIntBase *PosixCBase)
++{
++    struct CRTRunSaved *s;
++
++    ObtainSemaphore(&runsem);
++    ForeachNode(&saved, s)
++    {
++        if (s->rs_Value[0] == (IPTR)PosixCBase)
++            s->rs_Value[0] = 0;
++    }
++    ReleaseSemaphore(&runsem);
++}
++
++ADD2INITLIB(__init_runhook, 5);
++ADD2EXPUNGELIB(__exit_runhook, 5);
++ADD2CLOSELIB(__forget_base, -120);
+diff --git a/compiler/crt/posixc/mmakefile.src b/compiler/crt/posixc/mmakefile.src
+index d6d155ff..f32fbe3e 100644
+--- a/compiler/crt/posixc/mmakefile.src
++++ b/compiler/crt/posixc/mmakefile.src
+@@ -23,6 +23,7 @@ POSIXC := \
+     __rand48 \
+     __stat \
+     __threadhook \
++    __posixc_runhook \
+     __usergrp \
+     __upath \
+     __vfork \
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+new file mode 100644
+index 00000000..a5b12fe8
+--- /dev/null
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -0,0 +1,85 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    EXPERIMENT R.1. A program that starts in its caller's task gets a memory
++    context and an errno of its own; the caller finds its own again afterwards.
++*/
++
++#include <proto/exec.h>
++#include <proto/task.h>
++#include <aros/symbolsets.h>
++
++#include "__stdc_intbase.h"
++#include "../common/__runhooks.h"
++
++extern APTR TaskResBase;
++extern LONG __stdc_memslot, __stdc_errnoslot;
++
++static struct SignalSemaphore runsem;
++static struct MinList saved;       /* callers' values, put aside now */
++
++static void enter(struct CRTRunSaved *s)
++{
++    LONG slot[2] = { __stdc_memslot, __stdc_errnoslot };
++    int i;
++
++    ObtainSemaphore(&runsem);
++    for (i = 0; i < 2; i++)
++        if (slot[i] > 0)
++        {
++            s->rs_Value[i] = GetTaskStorageSlot(slot[i]);
++            if (s->rs_Value[i])
++                SetTaskStorageSlot(slot[i], 0);
++        }
++    AddHead((struct List *)&saved, (struct Node *)&s->rs_Node);
++    ReleaseSemaphore(&runsem);
++}
++
++static void leave(struct CRTRunSaved *s)
++{
++    LONG slot[2] = { __stdc_memslot, __stdc_errnoslot };
++    int i;
++
++    ObtainSemaphore(&runsem);
++    if (s)
++        Remove((struct Node *)&s->rs_Node);
++    for (i = 0; i < 2; i++)
++    {
++        IPTR value = s ? s->rs_Value[i] : 0;
++        if (slot[i] > 0 && GetTaskStorageSlot(slot[i]) != value)
++            SetTaskStorageSlot(slot[i], value);
++    }
++    ReleaseSemaphore(&runsem);
++}
++
++/* An object that callers' records may name is about to be freed. */
++void __stdc_run_forget(int which, APTR object)
++{
++    struct CRTRunSaved *s;
++
++    ObtainSemaphore(&runsem);
++    ForeachNode(&saved, s)
++    {
++        if (s->rs_Value[which] == (IPTR)object)
++            s->rs_Value[which] = 0;
++    }
++    ReleaseSemaphore(&runsem);
++}
++
++static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
++
++static int __init_runhook(struct StdCIntBase *StdCBase)
++{
++    InitSemaphore(&runsem);
++    NEWLIST((struct List *)&saved);
++    return __crt_add_runhook(&hook);
++}
++
++static int __exit_runhook(struct StdCIntBase *StdCBase)
++{
++    __crt_rem_runhook(&hook);
++    return 1;
++}
++
++ADD2INITLIB(__init_runhook, 5);
++ADD2EXPUNGELIB(__exit_runhook, 5);
+diff --git a/compiler/crt/stdc/__stdc_threaderrno.c b/compiler/crt/stdc/__stdc_threaderrno.c
+index 9f11bf94..f04e8c3e 100644
+--- a/compiler/crt/stdc/__stdc_threaderrno.c
++++ b/compiler/crt/stdc/__stdc_threaderrno.c
+@@ -28,7 +28,8 @@
+ extern APTR TaskResBase;
+ 
+ /* Per thread: the thread's errno (an int *). 0 when allocating one failed. */
+-static LONG __stdc_errnoslot;
++LONG __stdc_errnoslot;
++void __stdc_run_forget(int which, APTR object);
+ 
+ /*****i**********************************************************************
+     NAME
+@@ -116,6 +117,7 @@ static int __open_threaderrno(struct StdCIntBase *StdCBase)
+ 
+ static void __close_threaderrno(struct StdCIntBase *StdCBase)
+ {
++    __stdc_run_forget(1, &StdCBase->StdCBase._errno);
+     if (__stdc_errnoslot > 0 &&
+         GetTaskStorageSlot(__stdc_errnoslot) == (IPTR)&StdCBase->StdCBase._errno)
+         SetTaskStorageSlot(__stdc_errnoslot, 0);
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 4700052a..c6662e38 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -84,7 +84,8 @@
+    program share one pool, so memory may cross between them. The pool is
+    found through a task storage slot and dies with its last base. */
+ extern APTR TaskResBase;
+-static LONG __stdc_memslot;
++LONG __stdc_memslot;
++void __stdc_run_forget(int which, APTR object);
+ static struct MinList __stdc_memctxs;
+ static struct SignalSemaphore __stdc_memsem;
+ 
+@@ -174,6 +175,7 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+         Remove((struct Node *)ctx);
+         if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+             SetTaskStorageSlot(__stdc_memslot, 0);
++        __stdc_run_forget(0, ctx);
+         DeletePool(ctx->pool);
+         FreeMem(ctx, sizeof(*ctx));
+     }
+diff --git a/compiler/crt/stdc/mmakefile.src b/compiler/crt/stdc/mmakefile.src
+index a3b2b3e8..ad1dbf05 100644
+--- a/compiler/crt/stdc/mmakefile.src
++++ b/compiler/crt/stdc/mmakefile.src
+@@ -489,6 +489,7 @@ STDC := \
+     __stdc_time \
+     __stdc_startup \
+     __stdc_threaderrno \
++    __stdc_runhook \
+     __stdc_fpuprivate \
+     __decimalpoint \
+     __vcformat \
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index f66b31ca..e4d26bad 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -17,6 +17,66 @@
+ 
+ #include "dos_intern.h"
+ 
++/* EXPERIMENT R.1: tell the C libraries that a program starts and has ended in
++   this task. Copy of compiler/crt/common/__runhooks.h; nothing here knows C. */
++struct RunHook;
++struct RunSaved { struct MinNode node; struct RunHook *hook; IPTR value[3]; };
++struct RunHook { struct MinNode node; void (*enter)(struct RunSaved *); void (*leave)(struct RunSaved *); };
++struct RunHooks { struct SignalSemaphore sem; struct MinList hooks; };
++#define MAXRUNHOOKS 4
++
++static struct RunHooks *runhooks(void)
++{
++    struct RunHooks *reg;
++
++    Forbid();
++    reg = (struct RunHooks *)FindSemaphore("crt.run-hooks.v1");
++    Permit();
++    return reg;
++}
++
++static void run_enter(struct RunSaved *saved)
++{
++    struct RunHooks *reg = runhooks();
++    struct RunHook *hook;
++    int n;
++
++    for (n = 0; n < MAXRUNHOOKS; n++)
++    {
++        saved[n].hook = NULL;
++        saved[n].value[0] = saved[n].value[1] = saved[n].value[2] = 0;
++    }
++    if (!reg)
++        return;
++    n = 0;
++    ObtainSemaphoreShared(&reg->sem);
++    ForeachNode(&reg->hooks, hook)
++    {
++        if (n == MAXRUNHOOKS)
++            break;
++        saved[n].hook = hook;
++        hook->enter(&saved[n++]);
++    }
++    ReleaseSemaphore(&reg->sem);
++}
++
++static void run_leave(struct RunSaved *saved)
++{
++    struct RunHooks *reg = runhooks();
++    struct RunHook *hook;
++    int n;
++
++    if (!reg)
++        return;
++    ObtainSemaphoreShared(&reg->sem);
++    ForeachNode(&reg->hooks, hook)
++    {
++        for (n = 0; n < MAXRUNHOOKS && saved[n].hook != hook; n++);
++        hook->leave(n < MAXRUNHOOKS ? &saved[n] : NULL);
++    }
++    ReleaseSemaphore(&reg->sem);
++}
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -94,6 +154,7 @@
+     D(BOOL injected;)
+     APTR seccookie = NULL;
+     struct Library *M68KEmuBase = NULL;
++    struct RunSaved saved[MAXRUNHOOKS];
+ 
+     ASSERT_VALID_PROCESS(me);
+ 
+@@ -157,6 +218,7 @@
+     if (SECURITY_ACTIVE)
+         seccookie = secSetUIDBegin(segList);
+ 
++    run_enter(saved);
+ #if !defined(__mc68000__)
+     if (M68KEmuBase)
+     {
+@@ -167,6 +229,8 @@
+ #endif
+     ret = NewStackSwap(&sss, CallEntry, &args);
+ 
++    run_leave(saved);
++
+     if (seccookie)
+         secSetUIDEnd(seccookie);
+ 
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 01e0ff45..ceba6f91 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -305,6 +305,7 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    struct Task *task;\n"
+                     "    APTR retaddr;\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
++                    "    BOOL oldisown;\n"
+             );
+         }
+         fprintf(out,
+@@ -336,6 +337,26 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "{\n"
+                     "    SetTaskStorageSlot(__pertaskslot, (IPTR)base);\n"
+                     "}\n"
++                    /* R.1: see compiler/crt/common/__runhooks.h */
++                    "static LONG __GM_runslot; /* not 0: a program run by RunCommand() in this task */\n"
++                    "IPTR __GM_RunBase(void)\n"
++                    "{\n"
++                    "    return (IPTR)__GM_GetPerTaskBase();\n"
++                    "}\n"
++                    "IPTR __GM_EnterRun(IPTR *base, BOOL keep)\n"
++                    "{\n"
++                    "    IPTR inrun = GetTaskStorageSlot(__GM_runslot);\n"
++                    "    *base = (IPTR)__GM_GetPerTaskBase();\n"
++                    "    if (*base && !keep)\n"
++                    "        __GM_SetPerTaskBase(NULL);\n"
++                    "    SetTaskStorageSlot(__GM_runslot, 1);\n"
++                    "    return inrun;\n"
++                    "}\n"
++                    "void __GM_LeaveRun(IPTR base, IPTR inrun)\n"
++                    "{\n"
++                    "    __GM_SetPerTaskBase((LIBBASETYPEPTR)base);\n"
++                    "    SetTaskStorageSlot(__GM_runslot, inrun);\n"
++                    "}\n"
+             );
+         }
+     }
+@@ -379,6 +400,7 @@ static void writedecl(FILE *out, struct config *cfg)
+             "static LONG __GM_BaseSlot;\n"
+             "__attribute__((visibility(\"hidden\"))) char *__aros_getoffsettable(void)\n"
+             "{\n"
++            "%s"
+             "    return (char *)GetTaskStorageSlot(__GM_BaseSlot);\n"
+             "}\n"
+             "__attribute__((visibility(\"hidden\"))) void __aros_setoffsettable(void *base)\n"
+@@ -389,6 +411,11 @@ static void writedecl(FILE *out, struct config *cfg)
+             "{\n"
+             "    return (%s)__aros_getoffsettable();\n"
+             "}\n",
++            /* R.1: the program that runs decides, not the base a call came through */
++            (cfg->options & OPTION_PERTASKBASE) ?
++            "    char *own = (char *)__GM_GetPerTaskBase();\n"
++            "    if (own)\n"
++            "        return own;\n" : "",
+             cfg->libbasetypeptrextern, cfg->libbase,
+             cfg->libbasetypeptrextern
+         );
+@@ -1361,6 +1388,9 @@ static void writeinitlib(FILE *out, struct config *cfg)
+     if (cfg->options & OPTION_PERTASKBASE)
+         fprintf(out,
+                 "    __pertaskslot = AllocTaskStorageSlot();\n"
++                "    SetTaskStorageSlot(__pertaskslot, 0);\n"
++                "    __GM_runslot = AllocTaskStorageSlot();\n"
++                "    SetTaskStorageSlot(__GM_runslot, 0);\n"
+         );
+ 
+     if (!(cfg->options & OPTION_NOEXPUNGE) && cfg->modtype!=RESOURCE)
+@@ -1544,7 +1574,8 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                 fprintf(out,
+                         "    struct Task *thistask = FindTask(NULL);\n"
+                         "    LIBBASETYPEPTR oldpertaskbase = __GM_GetPerTaskBase();\n"
+-                        "    if (!oldpertaskbase)\n"
++                        "    BOOL oldisown = oldpertaskbase != NULL;\n"
++                        "    if (!oldpertaskbase && !GetTaskStorageSlot(__GM_runslot))\n"
+                         "       oldpertaskbase = __GM_GetParentPerTaskBase();\n"
+                         "    newlib = (struct Library *)oldpertaskbase;\n"
+                         "    if (newlib)\n"
+@@ -1603,6 +1634,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        if (thistask->tc_Node.ln_Type == NT_PROCESS)\n"
+                         "             dupbase->retaddr = ((struct Process *)thistask)->pr_ReturnAddr;\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
++                        "        dupbase->oldisown = oldisown;\n"
+                         "        dupbase->taskopencount = 1;\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
+                 );
+@@ -1615,7 +1647,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "        {\n");
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+-                    "            __GM_SetPerTaskBase(oldpertaskbase);\n");
++                    "            __GM_SetPerTaskBase(oldisown ? oldpertaskbase : NULL);\n");
+             fprintf(out,
+                     "            __freebase(newlib);\n"
+                     "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+@@ -1731,6 +1763,9 @@ static void writecloselib(FILE *out, struct config *cfg)
+                     "    dupbase->taskopencount--;\n"
+                     "    if (dupbase->taskopencount != 0)\n"
+                     "        return BNULL;\n"
++                    "    /* The hooks work on this base, whoever runs now. */\n"
++                    "    LIBBASETYPEPTR running = __GM_GetPerTaskBase();\n"
++                    "    __GM_SetPerTaskBase(LIBBASE);\n"
+             );
+         fprintf(out,
+                 "\n"
+@@ -1744,8 +1779,10 @@ static void writecloselib(FILE *out, struct config *cfg)
+                     "       task closes this dup (an expunge sweep, typically) its own slot\n"
+                     "       must be left alone; the owner's slot keeps pointing here, so mark\n"
+                     "       the dup dead before it is freed so OpenLib rejects it. */\n"
+-                    "    if (dupbase->task == FindTask(NULL))\n"
+-                    "        __GM_SetPerTaskBase(dupbase->oldpertaskbase);\n"
++                    "    if (running != LIBBASE)\n"
++                    "        __GM_SetPerTaskBase(running);\n"
++                    "    else\n"
++                    "        __GM_SetPerTaskBase(dupbase->oldisown ? dupbase->oldpertaskbase : NULL);\n"
+                     "    dupbase->task = NULL;\n"
+             );
+         fprintf(out,
+@@ -1849,6 +1886,7 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+                     );
+         if (cfg->options & OPTION_PERTASKBASE)
+             fprintf(out,
++                    "        FreeTaskStorageSlot(__GM_runslot);\n"
+                     "        FreeTaskStorageSlot(__pertaskslot);\n"
+                     "        __pertaskslot = 0;\n"
+             );

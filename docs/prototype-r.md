@@ -142,7 +142,7 @@ The code is kept on a branch `experiment/r1-core` or as a patch file, and nowher
 | Step | State |
 | --- | --- |
 | **C5**, a block knows its pool | **works, 2026-12-26** ([patch](../patches/prototype-r/0001-c5-block-knows-its-pool.patch), [verdicts](evidence/prototype-r)) |
-| C1, C2, C7 record, start and end | next |
+| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); expectations below written before its first run |
 | C6, C3, C4 | open |
 
 **C5.** Beside `5e07+close1` in the same campaign: T13 two runs; T03, T16, T21, T27 one run each. *Predicted: only T13 b one changes. Observed: only T13 b one changes*, from a crash in 2 of 2 to *pass* in 2 of 2. This is a first look, too few runs to call it qualified; the whole suite follows with the complete core.
@@ -150,3 +150,13 @@ The code is kept on a branch `experiment/r1-core` or as a patch file, and nowher
 - *Correction of the design:* the header does **not** grow on x86_64. It had 16 bytes already and used 8. On m68k it had 8 and used 4, so by reading it does not grow there either; not built.
 - *Limit:* a block that is freed after its pool has gone was an error before and still is. It is another error now: the dead pool is used, not the caller's.
 - Only `stdc.library` changes; the interface does not.
+
+**C1, C2, C7 as built.** `RunCommand()` calls hooks from the public semaphore list before and after a program. `stdc` puts the caller's memory context and `errno` cell aside, `posixc` the caller's base; afterwards they come back. A value that is freed meanwhile is struck from the record. Changes to the design, found while reading:
+
+- **There is no separate record yet.** What is put aside and put back *is* the run, as long as nothing is ended (C6).
+- **`posixc` found its state by the base a call came through**, not by who runs. That is why a library linked to the base of its first client fails T08 *b*. The code written by genmodule now asks for the base of the running program first. *genmodule therefore belongs to the core.*
+- **`exec()` hands its base over by a flag** (`EXEC_PARENT`); only then the new program sees it. This is the answer to risk 1, to be tried.
+- **C4 comes with it** for nested and following programs.
+- *Known hole:* a task removed by `RemTask()` in the middle of a program leaves its record in the list.
+
+*Expected of this step alone*, against `5e07+close1`: **pass** instead of fail: T01 *a, c*, T02, T07 *a* each, T08 *b one, c one*, T10 *a* errno, T10 *b*, T19 errno and locale, T23 *n* errno, T23 *c one* descriptor, T25 *e, u*. **Worse:** T07 *b one*. **Unchanged, because nothing is ended:** T03, T04, T16, T25 *l*. T09, T12, T14, T24, T26: unchanged. T20 *r*: open.

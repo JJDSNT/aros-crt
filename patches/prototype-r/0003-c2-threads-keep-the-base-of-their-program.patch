@@ -1,0 +1,75 @@
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index 907ecab1..38a68d16 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -77,6 +77,10 @@ extern APTR TaskResBase;
+ static LONG __posixc_threadbase_slot;
+ #define POSIXC_THREAD_OPENING ((IPTR)1)
+ 
++/* EXPERIMENT R.1, written by genmodule: calls of this task that come through the
++   program's base stay with it, they do not go to the base of the thread. */
++void __GM_SetThreadBase(IPTR base, BOOL set);
++
+ static void posixc_thread_enter(void)
+ {
+     /* Runs in a freshly-created pthread worker: give it its own per-task
+@@ -88,6 +92,8 @@ static void posixc_thread_enter(void)
+     base = OpenLibrary((STRPTR)"posixc.library", 0);
+     if (__posixc_threadbase_slot > 0)
+         SetTaskStorageSlot(__posixc_threadbase_slot, (IPTR)base);
++    if (base)
++        __GM_SetThreadBase((IPTR)base, TRUE);
+ }
+ 
+ static void posixc_thread_leave(void)
+@@ -101,7 +107,10 @@ static void posixc_thread_leave(void)
+         SetTaskStorageSlot(__posixc_threadbase_slot, 0);
+     }
+     if (base)
++    {
++        __GM_SetThreadBase((IPTR)base, FALSE);
+         CloseLibrary(base);
++    }
+ }
+ 
+ static struct CRTThreadHooks *__get_threadhooks(BOOL create)
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index ceba6f91..2e54599c 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -306,6 +306,7 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    APTR retaddr;\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+                     "    BOOL oldisown;\n"
++                    "    BOOL threadbase; /* R.1: a thread's; the state of its program is elsewhere */\n"
+             );
+         }
+         fprintf(out,
+@@ -352,6 +353,10 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    SetTaskStorageSlot(__GM_runslot, 1);\n"
+                     "    return inrun;\n"
+                     "}\n"
++                    "void __GM_SetThreadBase(IPTR base, BOOL set)\n"
++                    "{\n"
++                    "    ((struct __GM_DupBase *)base)->threadbase = set;\n"
++                    "}\n"
+                     "void __GM_LeaveRun(IPTR base, IPTR inrun)\n"
+                     "{\n"
+                     "    __GM_SetPerTaskBase((LIBBASETYPEPTR)base);\n"
+@@ -414,7 +419,7 @@ static void writedecl(FILE *out, struct config *cfg)
+             /* R.1: the program that runs decides, not the base a call came through */
+             (cfg->options & OPTION_PERTASKBASE) ?
+             "    char *own = (char *)__GM_GetPerTaskBase();\n"
+-            "    if (own)\n"
++            "    if (own && !((struct __GM_DupBase *)own)->threadbase)\n"
+             "        return own;\n" : "",
+             cfg->libbasetypeptrextern, cfg->libbase,
+             cfg->libbasetypeptrextern
+@@ -1635,6 +1640,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "             dupbase->retaddr = ((struct Process *)thistask)->pr_ReturnAddr;\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->oldisown = oldisown;\n"
++                        "        dupbase->threadbase = FALSE;\n"
+                         "        dupbase->taskopencount = 1;\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
+                 );

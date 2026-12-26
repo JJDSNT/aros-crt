@@ -6,3 +6,5 @@ base	patches	make
 5e07+close1+r1	bases/5e07-posixc-0.57.patch posixc-close-race.patch r1/0001-runcommand-restore-slots.patch	compiler-posixc kernel-dos
 5e07+close1+R.1-c5	bases/5e07-posixc-0.57.patch posixc-close-race.patch prototype-r/0001-c5-block-knows-its-pool.patch	compiler-stdc compiler-posixc
 5e07+close1+R.1-c2	bases/5e07-posixc-0.57.patch posixc-close-race.patch prototype-r/0001-c5-block-knows-its-pool.patch prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch	tools-genmodule compiler-stdc compiler-posixc kernel-dos
+5e07+close1+R.1-c2b	bases/5e07-posixc-0.57.patch posixc-close-race.patch prototype-r/0001-c5-block-knows-its-pool.patch prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch prototype-r/0003-c2-threads-keep-the-base-of-their-program.patch	tools-genmodule compiler-stdc compiler-posixc kernel-dos
+5e07+close1+R.1-c6a	bases/5e07-posixc-0.57.patch posixc-close-race.patch prototype-r/0001-c5-block-knows-its-pool.patch prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch prototype-r/0003-c2-threads-keep-the-base-of-their-program.patch prototype-r/0004-c6a-files-and-directory-at-the-end.patch	tools-genmodule compiler-stdc compiler-posixc kernel-dos

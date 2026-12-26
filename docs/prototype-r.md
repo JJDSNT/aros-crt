@@ -142,7 +142,7 @@ The code is kept on a branch `experiment/r1-core` or as a patch file, and nowher
 | Step | State |
 | --- | --- |
 | **C5**, a block knows its pool | **works, 2026-12-26** ([patch](../patches/prototype-r/0001-c5-block-knows-its-pool.patch), [verdicts](evidence/prototype-r)) |
-| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); expectations below written before its first run |
+| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); [results below](#progress), one regression, being corrected |
 | C6, C3, C4 | open |
 
 **C5.** Beside `5e07+close1` in the same campaign: T13 two runs; T03, T16, T21, T27 one run each. *Predicted: only T13 b one changes. Observed: only T13 b one changes*, from a crash in 2 of 2 to *pass* in 2 of 2. This is a first look, too few runs to call it qualified; the whole suite follows with the complete core.
@@ -160,3 +160,20 @@ The code is kept on a branch `experiment/r1-core` or as a patch file, and nowher
 - *Known hole:* a task removed by `RemTask()` in the middle of a program leaves its record in the list.
 
 *Expected of this step alone*, against `5e07+close1`: **pass** instead of fail: T01 *a, c*, T02, T07 *a* each, T08 *b one, c one*, T10 *a* errno, T10 *b*, T19 errno and locale, T23 *n* errno, T23 *c one* descriptor, T25 *e, u*. **Worse:** T07 *b one*. **Unchanged, because nothing is ended:** T03, T04, T16, T25 *l*. T09, T12, T14, T24, T26: unchanged. T20 *r*: open.
+
+*Seen* (whole suite 2.2, one run each, beside `5e07+close1`; [verdicts](evidence/prototype-r/c2-cases.txt), files `c2-*`). One run is enough to steer the work, not to qualify it. As expected: T01 *a, c*, T02, T08 *b one, c one*, T10 *a, b*, T19 errno and *a* locale, T23 *n* and *c one*, T25 *e, u*; T07 *b one* worse; T09, T12, T14, T24, T26 unchanged, so **`exec()` and `vfork()` show no harm**. Not as expected:
+
+| Test | Expected | Seen | Class and reason |
+| --- | --- | --- | --- |
+| T07 *a one* | pass | **fail**, before: pass | *Prediction.* Two programs run at once and the library writes to its own file while the second one calls. Its number is looked up in the table of the second: the text lands in that program's file. The same reason as for *b*, so **line R by definition**, not the core. M would keep the library's table |
+| T07 *a each* | pass | fail, as before | the same |
+| T03 *a* | unchanged | **pass** | *Prediction.* The memory was lost because the next program went on with the context of the one before. With a context of its own, closing gives it back. Nothing needs to be ended for that |
+| T20 *o* | not named; the table above says pass | **crash at the end**, and the mask of the thread is not the program's | *This implementation.* genmodule's new rule, "the running task's base first", also held for threads, which have a base of their own. Files opened in a thread came from memory that went with the thread |
+
+The predictions above stay as they were written. Consequence for the comparison: **R changes the answer for a library that serves two programs at once and holds a file.** Today that works in the form with one base; under R it does not. This weighs more than T07 *b*, where the first program has already ended.
+
+**Correction (patch 0003).** A thread's base is marked; calls that come through the program's base stay with it. *Expected:* T20 *o* passes again, all else as with patch 0002. T20 *r* crashes as before.
+
+*Limit found:* the new rule of genmodule applies to every library with one base for each task (`z1`, `png`, `jfif` and others). Only `stdc` and `posixc` were rebuilt here; what it does to the others is **not tested**.
+
+Patch 0004 (C6, first part: files and directory go at the end of a run) is written, **not built and not tried**.

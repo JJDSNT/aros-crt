@@ -1,0 +1,87 @@
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 22ac0bc9..3e3acd78 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -31,8 +31,28 @@ static void enter(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
++void __exit_fd(struct PosixCIntBase *PosixCBase);
++void __exit_chdir(struct PosixCIntBase *PosixCBase);
++
++/* The program has returned to its starter, but somebody still holds its base: a
++   library that it opened, or nobody (it left with Exit()). Files, locks and the
++   directory go now, in the program's own task. Whoever closes the base later
++   gives back memory only. */
++static void end_run(struct PosixCIntBase *PosixCBase)
++{
++    __exit_fd(PosixCBase);
++    __exit_chdir(PosixCBase);
++    PosixCBase->cd_changed = FALSE;
++}
++
+ static void leave(struct CRTRunSaved *s)
+ {
++    struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
++
++    /* Not when it is the caller's, handed over for exec*(). */
++    if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
++        end_run(base);
++
+     ObtainSemaphore(&runsem);
+     if (s)
+         Remove((struct Node *)&s->rs_Node);
+diff --git a/rom/dos/createnewproc.c b/rom/dos/createnewproc.c
+index 02ce169d..5fd98cce 100644
+--- a/rom/dos/createnewproc.c
++++ b/rom/dos/createnewproc.c
+@@ -28,6 +28,8 @@
+ 
+ #define SEGARRAY_LENGTH 6       /* Minimum needed for HUNK overlays */
+ 
++struct RunSaved;
++void __dos_run_leave(struct RunSaved *saved);
+ static void DosEntry(void);
+ static void freeLocalVars(struct Process *process, struct DosLibrary *DOSBase);
+ static BPTR OpenNIL(struct DosLibrary *DOSBase);
+@@ -899,6 +901,8 @@ static void DosEntry(void)
+     /* Call entry point of our process, remembering stack in its pr_ReturnAddr */
+     result = CallEntry(me->pr_Arguments, argSize, initialPC, me);
+ skip_native_entry:
++    /* EXPERIMENT R.1: the process's main program has ended, see runcommand.c */
++    __dos_run_leave(NULL);
+ 
+     /* Call user defined exit function before shutting down. */
+     if (me->pr_ExitCode != NULL)
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index e4d26bad..b6db74ad 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -60,7 +60,8 @@ static void run_enter(struct RunSaved *saved)
+     ReleaseSemaphore(&reg->sem);
+ }
+ 
+-static void run_leave(struct RunSaved *saved)
++/* saved is NULL at the end of a process, see DosEntry() */
++void __dos_run_leave(struct RunSaved *saved)
+ {
+     struct RunHooks *reg = runhooks();
+     struct RunHook *hook;
+@@ -71,7 +72,7 @@ static void run_leave(struct RunSaved *saved)
+     ObtainSemaphoreShared(&reg->sem);
+     ForeachNode(&reg->hooks, hook)
+     {
+-        for (n = 0; n < MAXRUNHOOKS && saved[n].hook != hook; n++);
++        for (n = saved ? 0 : MAXRUNHOOKS; n < MAXRUNHOOKS && saved[n].hook != hook; n++);
+         hook->leave(n < MAXRUNHOOKS ? &saved[n] : NULL);
+     }
+     ReleaseSemaphore(&reg->sem);
+@@ -229,7 +230,7 @@ static void run_leave(struct RunSaved *saved)
+ #endif
+     ret = NewStackSwap(&sss, CallEntry, &args);
+ 
+-    run_leave(saved);
++    __dos_run_leave(saved);
+ 
+     if (seccookie)
+         secSetUIDEnd(seccookie);

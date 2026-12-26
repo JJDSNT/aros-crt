@@ -4,6 +4,7 @@
  *   muse stale       WRONG CASE of release: leaves its C library bases entered in
  *                    the posixc base, as programs did before random_state_release
  *   muse leave       leaves by Exit() with this library and z1.library open
+ *   muse exit        only leaves by Exit()
  *   muse tidy        as cycle, but the library first gives back what it keeps
  *   muse cycle       loads, uses and unloads it 25 times: free memory at 5 and 25 */
 #define LOG "SYS:out/muse.log"
@@ -39,6 +40,7 @@ int main(int argc, char **argv)
         note(*n == 't' ? F("tidy unloaded %p lost in 20 rounds %p\n") : F("cycle unloaded %p lost in 20 rounds %p\n"), gone, five - before);
         return 0;
     }
+    if (!strcmp(n, "exit")) { if (malloc(100)) Exit(0); return 20; }
     if (!strcmp(n, "outlive")) {
         struct Library *l; unsigned char *m, *o[24]; int i, ok = 1;
         if (!(MOwnBase = OpenLibrary(S("mown.library"), 0)) || !(m = MGive(5000))) return 20;

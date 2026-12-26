@@ -57,3 +57,10 @@ The owner agrees *provisionally* that it depends on the earlier mechanism, on tw
 ## What runs
 
 By the [rule](suite-versions.md#what-has-to-run-again-since-2026-12-26): own tests and the tests named above, two runs. At the end the whole suite with five runs and B1 for M.2 only. Base and R.1: T30 only.
+
+## Corrections noted during the work
+
+The text above is unchanged.
+
+- **`cycle`: predicted 0, seen 78 KB for each round** (`M.2-a`). A program that loads and unloads a library again and again kept a pool for each time until its own end. *Two causes.* (1) *This implementation:* the pool stayed even when no block of it was left. Corrected in patch 0006, which counts the blocks of a library: with the last one, the pool goes. (2) *The prediction:* the test library forgets a block of its own, and once the library is gone nobody can tell it from a block that the program was given. So 0 was never owed there. The new test `tidy`, where the library gives back what it keeps, has 0; and what `cycle` holds back is all there again when the program ends.
+- **Fault f3 (a base closed twice) was noticed by no test**, neither suite nor own. Closing a base that nobody else holds twice only writes into freed memory. The own test `n` was added: it counts the openings of the C libraries and has `z1` open at the end. It tells the fault from the correct form.

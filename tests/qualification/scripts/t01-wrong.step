@@ -1,0 +1,2 @@
+keep SYS:out/a.txt qprog tag=A line=from-A
+into SYS:out/a.txt qprog tag=B line=from-B

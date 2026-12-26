@@ -1,0 +1,3 @@
+keep SYS:out/a.txt qprog tag=A line=from-A use=freetype2.library
+loaded freetype2.library after-A
+keep SYS:out/b.txt qprog tag=B line=from-B

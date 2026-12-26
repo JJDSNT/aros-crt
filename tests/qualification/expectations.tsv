@@ -1,0 +1,12 @@
+test	entry	expected	situation	must pass	wrong case	runs	limit_s
+T01a	QA-001	file 1 holds only A's line, file 2 only B's; B ends	library used, still loaded after A	without the library	B is given file 1 as output	5	60
+T01b	QA-001	as T01a; file 1 is closed when A ends	as T01a	without the library	as T01a	5	60
+T02	QA-002	umask() in B and the bits of its new file as when B runs alone	library used, still loaded after A	without the library	B sets umask 077	5	60
+T03a	QA-007	after the first, no program leaves memory behind; margin = largest step in the controls, no permitted loss	library loaded after the first; 12 times 1 MiB left	without a library	programs that take 1 MiB from the system and lose it	5	60
+T03b	QA-007	what is missing after the first program is no more than when it leaves nothing	as T03a	without a library: nothing missing	as T03a	5	60
+T04	QA-012	five pending bytes of a foreign file stay pending when the library is unloaded	library was loaded and is gone; bytes pending before	without the library	the owner flushes	5	60
+T11	QA-025	each thread reads the error of its own call	each thread is overlapped by others in 50 of 100 rounds; four different errors	(each error is first read without threads)	errno through one shared variable	5	60
+T12	QA-016	the next command and the Shell see the directory and the variable	neither was so before	-	the program takes both back	5	60
+T14	QA-021 QA-022	parent reads 7; its two descriptors reach their own files	both files open, child started	-	descriptors exchanged in the parent, child ends with 8	5	60
+T15	-	reported only	another task holds the library	a program without the library	512 bytes lost by each	5	60
+T16	-	reported only	-	as T15	as T15	5	60

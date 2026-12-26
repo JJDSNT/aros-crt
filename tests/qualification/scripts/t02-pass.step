@@ -1,0 +1,3 @@
+shut SYS:out/a.txt qprog tag=A umask=077
+shut SYS:out/b.txt qprog tag=B create=SYS:out/new.txt
+prot SYS:out/new.txt new

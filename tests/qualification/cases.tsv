@@ -1,0 +1,28 @@
+test	case	role	entry	commands
+S0	empty	self-check	-	Wait 8 | Echo ready
+S0	alone	self-check	-	Wait 8 | qdriver C:s0-alone.step
+T01	a	subject	QA-001	Wait 8 | qdriver C:t01-a.step
+T01	b	subject	QA-001	Wait 8 | qdriver C:t01-b.step
+T01	pass	must pass	QA-001	Wait 8 | qdriver C:t01-pass.step
+T01	wrong	wrong case	QA-001	Wait 8 | qdriver C:t01-wrong.step
+T02	alone	reference	QA-002	Wait 8 | qdriver C:t02-alone.step
+T02	a	subject	QA-002	Wait 8 | qdriver C:t02-a.step
+T02	pass	must pass	QA-002	Wait 8 | qdriver C:t02-pass.step
+T02	wrong	wrong case	QA-002	Wait 8 | qdriver C:t02-wrong.step
+T03	nothing	reference	QA-007	Wait 8 | qdriver C:t03-nothing.step
+T03	a	subject	QA-007	Wait 8 | qdriver C:t03-a.step
+T03	pass	must pass	QA-007	Wait 8 | qdriver C:t03-pass.step
+T03	wrong	wrong case	QA-007	Wait 8 | qdriver C:t03-wrong.step
+T04	a	subject	QA-012	Wait 8 | qdriver C:t04-a.step
+T04	pass	must pass	QA-012	Wait 8 | qdriver C:t04-pass.step
+T04	wrong	wrong case	QA-012	Wait 8 | qdriver C:t04-wrong.step
+T11	a	subject	QA-025	Wait 8 | t11
+T11	wrong	wrong case	QA-025	Wait 8 | t11 wrong
+T12	a	subject	QA-016	Wait 8 | t12 show | t12 set | t12 show | CD
+T12	wrong	wrong case	QA-016	Wait 8 | t12 show | t12 wrong | t12 show | CD
+T14	a	subject	QA-021 QA-022	Wait 8 | t14
+T14	wrong	wrong case	QA-021 QA-022	Wait 8 | t14 wrong
+T15	a	measured	-	Wait 8 | Run qdriver C:t15-server.step | Wait 3 | qdriver C:t15-a.step
+T15	pass	reference	-	Wait 8 | qdriver C:t15-pass.step
+T15	wrong	wrong case	-	Wait 8 | qdriver C:t15-wrong.step
+T16	a	measured	-	Wait 8 | qdriver C:t16-a.step

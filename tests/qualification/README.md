@@ -1,0 +1,29 @@
+# Qualification suite, first part
+
+Executable tests for the guarantees of the [catalogue](../../docs/qualification/catalogue.md). Expectations, controls, verdicts and limits: [first test set](../../docs/first-test-set.md). Results: [first comparison](../../docs/qualification-1.md).
+
+| | |
+| --- | --- |
+| `cases.tsv` | every case: test, role, catalogue entry, commands of the guest |
+| `expectations.tsv` | what each test expects and by which rule; changed only in a commit of its own, with the reason |
+| `scripts/` | steps for the driver. `diag-*` are diagnostics: they explain a result and give no verdict |
+| `driver/qdriver.c` | starts programs in one process, as the Shell does. No C library |
+| `cases/` | the programs; the wrong cases are in them |
+| `build.sh` | programs, with the SDK of the revision under test |
+| `campaign.sh` | every case on every system, each run in a fresh guest |
+| `judge.py` | verdicts from the files |
+
+```
+SDK=<build>/AROS/Developer GENMODULE=<of that revision> ./build.sh PROGRAMS
+./campaign.sh PROGRAMS SYSTEMS OUT 5 4          # about 5 s for each run with 4 guests
+./judge.py OUT
+```
+
+`SYSTEMS` holds one directory for each system: `Libs/` is laid over the guest of the pair, `C/` needs one file. The two systems of the first comparison differ in `Libs/dos.library` only. For T15 the campaign needs `keyprobe.library`, which `build.sh` makes.
+
+**Reading a result**
+
+- *fail* needs both controls to have worked. *Inconclusive* and *invalid* are no *pass*.
+- `record` lines tell about internal circumstances (task, stack, a handle used again). They explain a result and **never decide it**. Nothing here reads slots, addresses of bases or open counts; that belongs to `tests/reproducers`.
+- T15 and T16 are comparisons without verdict.
+- Not here yet: T05 to T10, T13 and the test library. A pass of everything here is **no Green**.

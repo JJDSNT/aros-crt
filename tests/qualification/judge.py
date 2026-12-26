@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Verdicts from the files of a campaign. MIT licence.
+
+usage: judge.py CAMPAIGN_DIR [--runs]
+CAMPAIGN_DIR/<system>/<test>-<case>-<n>/ as run.sh leaves it.
+The rules are those of docs/first-test-set.md, fixed before the first run.
+Lines "record ..." describe internal circumstances: printed, never judged.
+
+One rule (function) for each test. Subject, "must pass" and "wrong case" go
+through the same rule. It returns, for one run, (state, facts):
+  ok | differs | invalid (situation did not arise) | broken (crash, limit)
+"""
+import collections, os, re, statistics, sys
+
+root = sys.argv[1]; show = '--runs' in sys.argv
+def text(p):
+    try: return open(p, errors='replace').read()
+    except OSError: return None
+def num(s): return int(s, 16)
+
+class Run:
+    def __init__(s, path):
+        s.path, s.n = path, int(path.rsplit('-', 1)[1])
+        s.out = lambda f: text(f'{path}/upper/out/{f}')
+        s.trap = os.path.exists(f'{path}/trap')
+        s.done = bool(s.out('done.log')) and not s.trap
+        s.log = s.out('driver.log') or ''; s.prog = s.out('prog.log') or ''
+        s.ended = s.done and ('driver ends' in s.log or not s.log) and 'error' not in s.log
+        m = re.findall(r'^record handle used again (\w+)', s.log, re.M); s.record = f'handle used again: {num(m[0])}' if m else ''
+        t = re.findall(r'^record \w+ (task \w+ stack \w+)', s.prog, re.M)
+        if len(t) > 1: s.record = 'same task and stack: ' + ('yes' if len(set(t)) == 1 else 'no')
+    def fact(s, key):
+        m = re.findall(rf'^{re.escape(key)} ([0-9A-Fa-f]+)', s.log, re.M); return num(m[-1]) if m else None
+
+def used(r, case, *more):
+    """The library was used by A and stayed, where the case has one."""
+    if case not in ('a', 'b', 'nothing'): return True
+    return r.fact('loaded after-A') == 1 and re.search(r'^used \w+ 0*1$', r.prog, re.M) is not None
+
+def t01(r, case, ref):
+    if not r.ended: return 'broken', 'begun: ' + ' '.join(re.findall(r'^begin (\w+)', r.prog, re.M)) + '; ended: ' + ' '.join(re.findall(r'^end (\w+)', r.prog, re.M))
+    a, b = r.out('a.txt'), r.out('b.txt')
+    if not used(r, case): return 'invalid', 'library not used or gone'
+    return ('ok' if (a, b) == ('from-A\n', 'from-B\n') else 'differs'), f'file 1 {a!r}, file 2 {b!r}'
+
+def rights(r):
+    m = re.search(r'^created B ok 0*1 umask (\w+)', r.prog, re.M)
+    p = re.search(r'^prot new size \w+ bits (\w+)', r.log, re.M)
+    return (num(m[1]), num(p[1])) if m and p else None
+def t02(r, case, ref):
+    if not r.ended or not rights(r): return 'broken', ''
+    if not used(r, case): return 'invalid', 'library not used or gone'
+    alone = {rights(x) for x in ref['alone'] if x.ended}
+    if len(alone) != 1 or None in alone: return 'broken', 'B alone gives no single value'
+    u, p = rights(r)
+    return ('ok' if {(u, p)} == alone else 'differs'), f'umask {u:03o}, bits {p:x}'
+
+def memory(r):
+    m = {k: num(v) for k, v in re.findall(r'^mem (\w+) (\w+)', r.log, re.M)}
+    return m if len(m) == 14 else None
+def growth(m): return [m[str(i)] - m[str(i + 1)] for i in range(1, 12)]
+def first(m): return m['start'] - m['1']
+def valid03(r, case):
+    if case in ('a', 'nothing', 'wrong') and (r.fact('loaded after-first') != 1): return False
+    return case == 'nothing' or len(re.findall(r'^left P\d+ 0*1$', r.prog, re.M)) == 12
+def margin(ref):
+    steps = [abs(x) for c in ('pass', 'nothing') for r in ref[c] if memory(r) for x in growth(memory(r))]
+    return max(steps, default=0)
+def t03a(r, case, ref):
+    if not r.ended or not memory(r): return 'broken', ''
+    if not valid03(r, case): return 'invalid', ''
+    g = growth(memory(r)); lost = sum(g)
+    clean = all(sum(growth(memory(x))) <= 0 for x in ref['pass'] if memory(x))
+    repeats = sum(x > 0 for x in g) >= 6 and clean
+    return ('differs' if lost > margin(ref) or repeats else 'ok'), f'{lost / 11:.0f} bytes for each program (margin of the measurement {margin(ref)})'
+def t03b(r, case, ref):
+    if not r.ended or not memory(r): return 'broken', ''
+    if not valid03(r, case): return 'invalid', ''
+    system = [first(memory(x)) for x in ref['nothing' if case in ('a', 'wrong') else 'pass'] if memory(x)]
+    if not system: return 'broken', 'no reference'
+    # In "must pass" no library is loaded: nothing may stay.
+    base = statistics.median(system) if case in ('a', 'wrong') else 0
+    kept = first(memory(r)) - base; m = memory(r)
+    spread = max(margin(ref), max(system) - min(system))
+    return ('differs' if kept > spread else 'ok'), f"{kept:.0f} bytes of the first program stay (library's own: {base:.0f}; margin {spread}); missing after the unloading {m['start'] - m['unloaded']}"
+
+def t04(r, case, ref):
+    b, a = r.fact('psize before'), r.fact('psize after')
+    if not r.ended or a is None: return 'broken', ''
+    if b != 0 or not used(r, case) or (case == 'a' and r.fact('loaded after-unload') != 0): return 'invalid', f'before {b}'
+    return ('ok' if a == 0 else 'differs'), f'{a} bytes reached the disk without their owner' if case != 'wrong' else f'{a} bytes on the disk'
+
+def t11(r, case, ref):
+    o = r.out('2.txt') or ''
+    t = [[num(x) for x in m] for m in re.findall(r'^thread \w+ alone (\w+) overlapped (\w+) differs (\w+)', o, re.M)]
+    if not r.done or len(t) != 4: return 'broken', ''
+    if any(x[1] < 50 for x in t) or any(x[0] == 0 for x in t) or len({x[0] for x in t}) < 4: return 'invalid', str(t)
+    return ('ok' if not sum(x[2] for x in t) else 'differs'), f'{sum(x[2] for x in t)} of 400 values wrong; each thread overlapped in at least {min(x[1] for x in t)} of 100'
+
+def t12(r, case, ref):
+    o = [r.out(f'{i}.txt') or '' for i in (2, 4, 5)]
+    if not r.done: return 'broken', ''
+    if 'variable none' not in o[0] or 'System:S\n' in o[0]: return 'invalid', o[0]
+    ok = 'directory System:S\n' in o[1] and 'variable stays\n' in o[1] and o[2].strip() == 'System:S'
+    return ('ok' if ok else 'differs'), 'next command: ' + '; '.join(o[1].split('\n')[:2]) + f'; Shell: {o[2].strip()}'
+
+def t14(r, case, ref):
+    o = r.out('2.txt') or ''; a, b = r.out('first.txt'), r.out('second.txt')
+    m = re.search(r'^child (\w+) ended (\w+) code (\w+)', o, re.M)
+    if not r.done or not m or 'closed' not in o: return 'broken', ''
+    if 'opened 0000000000000001' not in o or num(m[1]) != 1: return 'invalid', o
+    code = num(m[3]) & 0xffffffff
+    return ('ok' if num(m[2]) and code == 7 and (a, b) == ('for the first\n', 'for the second\n') else 'differs'), f'code {code}, file 1 {a!r}, file 2 {b!r}'
+
+def loss(r, case, ref):
+    m = re.search(r'^loop runs (\w+) missing (\w+)', r.log, re.M)
+    if not r.ended or not m: return 'broken', ''
+    # T15: another task must hold the library, or every program counts as its first thread.
+    if 'T15-a' in r.path and 'serving 0000000000000001' not in (r.out('server.log') or ''): return 'invalid', ''
+    v = num(m[2]); v -= (v >> 63) << 64
+    return 'value', v / num(m[1])
+
+def s0(r, case, ref):
+    if case == 'empty': return ('ok' if r.done and (r.out('2.txt') or '').strip() == 'ready' else 'differs'), ''
+    if not r.ended: return 'broken', ''
+    x = rights(r)
+    return ('ok' if r.out('b.txt') == 'from-B\n' and x else 'differs'), f'umask {x[0]:03o}, bits {x[1]:x}' if x else ''
+
+def load(system):
+    runs = collections.defaultdict(lambda: collections.defaultdict(list)); d = f'{root}/{system}'
+    for x in sorted(os.listdir(d)):
+        m = re.fullmatch(r'(\w+)-(\w+)-(\d+)', x)
+        if m: runs[m[1]][m[2]].append(Run(f'{d}/{x}'))
+    return runs
+
+def combine(rows):
+    c = collections.Counter(s for s, _ in rows)
+    if not rows: return 'not run'
+    if c['differs']: return f"FAIL ({c['differs']} of {len(rows)}" + (f", {c['broken']} crashed" if c['broken'] else '') + (f", {c['invalid']} invalid" if c['invalid'] else '') + ')'
+    if c['broken']: return f"INCONCLUSIVE ({c['broken']} of {len(rows)} crashed or did not end)"
+    if c['invalid']: return f"INVALID ({c['invalid']} of {len(rows)})"
+    return f'pass ({len(rows)} of {len(rows)})'
+
+RULES = [('T01a', 'T01', 'a', t01), ('T01b', 'T01', 'b', t01), ('T02', 'T02', 'a', t02), ('T03a', 'T03', 'a', t03a), ('T03b', 'T03', 'a', t03b),
+         ('T04', 'T04', 'a', t04), ('T11', 'T11', 'a', t11), ('T12', 'T12', 'a', t12), ('T14', 'T14', 'a', t14)]
+for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')):
+    runs = load(system); print(f'== {system}')
+    def rows(rule, test, case): return [rule(r, case, runs[test]) for r in runs[test][case]]
+    def facts(rs):
+        return ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in rs).items())
+    ok = True
+    for case in runs['S0']:
+        v = combine(rows(s0, 'S0', case)); ok &= v.startswith('pass'); print(f'S0 {case}: {v}  {facts(rows(s0, "S0", case))}')
+    if not ok or not runs['S0']: print('S0 FAILED: nothing below counts')
+    for name, test, case, rule in RULES:
+        rs = rows(rule, test, case); v = combine(rs)
+        good = combine(rows(rule, test, 'pass')) if runs[test]['pass'] else 'in the test itself'
+        wrong = rows(rule, test, 'wrong'); seen = bool(wrong) and all(s == 'differs' for s, _ in wrong)
+        controls = seen and (good == 'in the test itself' or good.startswith('pass'))
+        print(f"{name}: {v if controls else 'INCONCLUSIVE, controls: ' + v}\n    controls: must pass: {good}; wrong case: {'reported in all ' + str(len(wrong)) if seen else 'NOT REPORTED ' + combine(wrong)}\n    observed: {facts(rs)}")
+        if name == 'T01b' and any(s == 'broken' for s, _ in rs): print('    crashes of T01b have a known origin (R0), but this run does not show it by itself')
+        rec = collections.Counter(r.record for r in runs[test][case] if r.record)
+        if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
+        if show:
+            for c in runs[test]:
+                for r, (s, f) in zip(runs[test][c], rows(rule, test, c)): print(f'      {c}-{r.n}: {s} {f}')
+    for test in ('T15', 'T16'):
+        for case in runs[test]:
+            v = [f if s == 'value' else s for s, f in rows(loss, test, case)]
+            print(f"{test} {case}: reported, bytes for each program: {', '.join(x if isinstance(x, str) else f'{x:.0f}' for x in v)}")

@@ -1,0 +1,6 @@
+shut SYS:out/a.txt qprog tag=A line=from-A
+pending SYS:out/other
+psize before
+pflush
+wait 25
+psize after

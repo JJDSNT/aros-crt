@@ -1,0 +1,21 @@
+#!/bin/bash
+# Runs every case on every system, each run in a fresh guest.
+# usage: campaign.sh PROGRAMS SYSTEMS_DIR NEW_OUT RUNS JOBS [TEST...]
+#   PROGRAMS     from build.sh
+#   SYSTEMS_DIR  one directory for each system, with the Libs/ it lays over the guest
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); prog=$(realpath -e "$1") sys=$(realpath -e "$2") out=$3 runs=$4 jobs=$5; shift 5
+[ ! -e "$out" ] || { echo "$out exists" >&2; exit 2; }
+mkdir -p "$out"; out=$(cd "$out" && pwd); export here prog sys out LINES_SHOWN=60
+one() { # SYSTEM TEST CASE N COMMANDS
+	mkdir -p "$out/$1"; local r=$out/$1/$2-$3-$4 a=() c
+	while IFS= read -r c; do a+=("$c"); done <<< "${5// | /$'\n'}"
+	"$here/../reproducers/pthread-keys/run.sh" "$r" 60 "$prog:$sys/$1" "${a[@]}" > "$r.res" 2>&1
+	rm -rf "$r/home" "$r/xdg"
+	# The copies are the same in every run; the manifest keeps their checksums.
+	rm -rf "$r/inputs" "$r/upper/Libs"; }
+export -f one
+for n in $(seq "$runs"); do while IFS=$'\t' read -r t c _ _ cmd; do
+	[ $# = 0 ] || [[ " $* " = *" $t "* ]] || continue
+	for s in "$sys"/*/; do printf '%s\0' "$(basename "$s")" "$t" "$c" "$n" "$cmd"; done
+done < <(tail -n +2 "$here/cases.tsv"); done | xargs -0 -n 5 -P "$jobs" bash -c 'one "$@"' _

@@ -1,0 +1,72 @@
+# Composition of the systems and programs, first comparison (2026-12-25)
+
+AROS C libraries, dos.library, SDK of the programs: 5e0716c03037986e3ca4a4f43f5e589d1170c798
+Guest (kernel, handlers, all other libraries) and compiler: pair 2026-12-22-d02e9b6ff6-gcc10.5
+Target: hosted x86_64, one CPU
+Host: Linux 6.18.58.1 (WSL2), 8 processors, at most 4 guests at once
+
+## The systems (laid over the guest); sha256
+14286b80df459f13ddddc869f6a268e43104d2faa6d946d5402f0613f6c691a5  r1/Libs/dos.library
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  r1/Libs/posixc.library
+f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729  r1/Libs/stdc.library
+5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c  r1/Libs/stdcio.library
+27ec92c08932f081fbe4c1d0fd61076c4ac74389610e808773efecc36f424400  upstream/Libs/dos.library
+9e7c93345eaba3e6dc4317e9d1674aad645c38801bef617d8e023df899603f09  upstream/Libs/posixc.library
+f1ecb6eef98beae118938b2c15d9066103a0f2341ab0115c1692874e121af729  upstream/Libs/stdc.library
+5885dbfbaf037a17e1e36c667b27c8f9578a1ef819dc02cfbae172ae8909205c  upstream/Libs/stdcio.library
+
+dos.library of 'r1' = the same tree with patches/r1/0001-runcommand-restore-slots.patch
+
+## Programs, one set for both; sha256
+e2c18cf5584d248e1479bd4cf3412f06bced1bb3d612ea0442233d4f60569f16  C/qdriver
+4728b03373172bd5480c78e26f063b3ef8e9c044a31a2c3aa0ef417001fa58cc  C/qkey
+14882e48728e65afda33528152cd118e8dc395a8de1fab0fe275259ffe0cc32d  C/qprog
+fcfdabf28531772eb24840ef52d28e6e1550c1a2891c283dcc537ccb934596d3  C/s0-alone.step
+400cb3aa32ffdca3a899d178475e7583a0be563a8a93f905502a3af278f73259  C/t01-a.step
+3785d4fb7797561a92f02f983ce0aca6f9c359a832d82cb929f5d6fe5f382b89  C/t01-b.step
+5fb0b6d8d5f948641acf7e5f904fa111558d19e9837a96f90db5706d2fbc95d4  C/t01-pass.step
+37621246c7ae9975d98a31737b2e75b46e68b19020fc45aaab606c7fbc65962c  C/t01-wrong.step
+92f073edf7f51e3193730c098bfb856a7221fae47989d2f45a4e999c5b4e7e90  C/t02-a.step
+448242ac01b77d90961e652171f5fd3338257e9af0480d72ed011437a58b3291  C/t02-alone.step
+fb15d3c498bb33fc365ce07b8cc9477a3b8887e2e9e4f899d2263094c23d151b  C/t02-pass.step
+ba12d31b2dc94d67e0ea182e8c51865ca44c31f2088121dfce74d294545c7371  C/t02-wrong.step
+90ccfbfc28ef933d0867abd0a20bd8aabdec3d8c89096e939c831643eb526816  C/t03-a.step
+05fb70e83a6de7be49dd68ac198b3caea0efdbb56c2f7053c0b34a58424e1fd1  C/t03-nothing.step
+ef93075d264ca7a4cd7d56d4fc22f6cbda522b49e3e4191c4fef88a6bb6cd668  C/t03-pass.step
+442a0a685fcab27a3d3c710f3fdf0b89e0c13f0661f6bb98d19bcb50e77c4958  C/t03-wrong.step
+2e602846ec4bc8a758ed37887daa02454049a51eb4a9154a164d8f7d12dc4f2b  C/t04-a.step
+d8dcf1ac417a5d011553ff66cc475853425790bd68cf1f2108b04450c79175ee  C/t04-pass.step
+f9f53c96f2dc5f92d2268e578d41f4b1043d2dd3ff1d64f468fb3e1fd09d39c5  C/t04-wrong.step
+48ea39bf4d2e4e8865dcc8186f76ad7170cad8926af1a75b6ff3f6af627810ad  C/t11
+a7a71197600f43db072705bb51698a1a8f205f715d6cde6e22d14f6c6e4c475d  C/t12
+9dd65338121715524611228276d6058252b6edf6768927e840e357e2d70f9350  C/t14
+2e67cd683af91749fe9f767c6f68ec39f27e30746064f4fbcebcab46299c28a8  C/t15-a.step
+66fffd9303aff5d0a57bcabf8ac14d3ee0a3917360d5a79b83ec0ac27ab6b8d6  C/t15-pass.step
+0d52525a424ca830b0e6099b58f93d95e09ce52875f6bac931d3e0ffaa460390  C/t15-server.step
+8b72aefe75058620514e77572fa1b1ec7f00e1ca63d09cc01eddeb73eccc5b29  C/t15-wrong.step
+10c693dd6186eb1560bb4a11f598339456f89cf4d21cf2eb0d7972a2f56f2dc2  C/t16-a.step
+e555c588623136c6a7df2f2da21fe82a4f219eb9d8cd0ba964f87931ca8e1c16  Libs/keyprobe.library
+
+## Static libraries that went into the programs
+be7f608b7a1105967316105857060a7e8f2b99cf7d8b421a637f38c764b84593  libpthread.a
+4d5388531323fdcbb2053b135367adad963943b4af6116281b43cdb8de3b8413  libposixc.a
+c8121373fe5ee7c2085c0c22741a5ab2623f97a9aecbd34a76ad5518256b1006  libstdc.a
+a650f8312bdbfa64551e7b552c3db7b19ee359fe233c6e9df0b986513256f5a8  libautoinit.a
+5ae3df67dbd2bbb2e9fff4d8b7321cec9f018d61b68df4c3a527be660ffa5cd2  elf-startup.o
+3a98e5b55d4510740f19cd2fbef1c01efb5833535acfff72cf1340756c2843b3  startup.o
+
+The build tree also held the patches of PR #2904 in tools/genmodule. genmodule with and
+without them writes the same files for posixc, except posixc_start.c, which is part of the
+library and not of programs. The libraries in the systems are the ones built before
+those patches (posixc 9e7c9334), as in R1. keyprobe.library: unchanged genmodule.
+
+## Guest; sha256
+3180e461e924f841a068f9b921f83c9c7d11117a4ca6259f4918a2d25f62dcdd  boot/linux/AROSBootstrap
+60668741a64318395862baf8b7ce8976b72a8dd95bfbd964d0afd6fb47c23a7b  boot/linux/kernel
+1afd6bd602446bfee0f683ac2db1f4ce0fee5dd0731bd1399a504466d197e452  Libs/freetype2.library
+70e7a72995d11d4e58c22f4ff2aa1dc01702f2474c4407fc59bac8c13b3b4243  L/ram-handler
+7043b944ff7090febe176192525d0849908bade151c2d2f7ee0e1b87724fdac0  boot/linux/L/emul-handler
+
+## Different from the R1 campaign
+Same: the libraries of both systems, guest, compiler. Different: programs, driver, and the SDK
+that they are linked with (R1: that of d02e9b6ff6, with its libpthread; here 5e0716c030).

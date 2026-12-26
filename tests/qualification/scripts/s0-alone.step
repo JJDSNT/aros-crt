@@ -1,0 +1,2 @@
+shut SYS:out/b.txt qprog tag=B line=from-B create=SYS:out/new.txt
+prot SYS:out/new.txt new

@@ -1,0 +1,33 @@
+shut SYS:out/w.txt qprog tag=W1
+shut SYS:out/w.txt qprog tag=W2
+wait 100
+mem start
+shut SYS:out/p.txt qprog tag=P1 leave=1024
+loaded freetype2.library after-first
+mem 1
+shut SYS:out/p.txt qprog tag=P2 leave=1024
+mem 2
+shut SYS:out/p.txt qprog tag=P3 leave=1024
+mem 3
+shut SYS:out/p.txt qprog tag=P4 leave=1024
+mem 4
+shut SYS:out/p.txt qprog tag=P5 leave=1024
+mem 5
+shut SYS:out/p.txt qprog tag=P6 leave=1024
+mem 6
+shut SYS:out/p.txt qprog tag=P7 leave=1024
+mem 7
+shut SYS:out/p.txt qprog tag=P8 leave=1024
+mem 8
+shut SYS:out/p.txt qprog tag=P9 leave=1024
+mem 9
+shut SYS:out/p.txt qprog tag=P10 leave=1024
+mem 10
+shut SYS:out/p.txt qprog tag=P11 leave=1024
+mem 11
+shut SYS:out/p.txt qprog tag=P12 leave=1024
+mem 12
+unload freetype2.library
+loaded freetype2.library after-unload
+wait 100
+mem unloaded

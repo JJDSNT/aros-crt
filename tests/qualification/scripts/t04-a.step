@@ -1,0 +1,8 @@
+shut SYS:out/a.txt qprog tag=A line=from-A use=freetype2.library
+loaded freetype2.library after-A
+pending SYS:out/other
+psize before
+unload freetype2.library
+loaded freetype2.library after-unload
+wait 25
+psize after

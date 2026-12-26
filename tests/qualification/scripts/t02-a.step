@@ -1,0 +1,4 @@
+shut SYS:out/a.txt qprog tag=A umask=077 use=freetype2.library
+loaded freetype2.library after-A
+shut SYS:out/b.txt qprog tag=B create=SYS:out/new.txt
+prot SYS:out/new.txt new

@@ -13,7 +13,7 @@ The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26)
 | | Goal | Begins when | **Done when** | Does not decide |
 | --- | --- | --- | --- | --- |
 | **0** First set | T01 to T19 | - | **done**, 2026-12-26, with recorded gaps | whether that is enough |
-| **1** Complementary round | T20 to T27, baseline B1; tests and controls read by an independent reviewer *before* the first run of a subject | **authorized 2026-12-26, in progress** | the four [criteria of sufficiency](coverage-review.md#7-when-it-is-enough) hold. **One round only** | |
+| **1** Complementary round | T20 to T27, baseline B1; design ([T20 to T27](complementary-test-set.md)), tests and controls read by an independent reviewer *before* the first run of a subject | **authorized 2026-12-26, in progress** | the four [criteria of sufficiency](coverage-review.md#7-when-it-is-enough) hold. **One round only** | |
 | **2** Proposals on paper | one sheet for each line; no implementation | **authorized 2026-12-26**, at the same time as 1 | each sheet has the six entries below; predictions for *every* test are published; owner has chosen which are tried | the solution |
 | **3** Experiments | the smallest prototype of each chosen line | 1 done, sheet accepted | whole set run on each, compared with its own predictions; causes of each failure sorted into *the line* or *this implementation*; owner has chosen a direction, or none | acceptance |
 | **4** Development | the chosen direction, x86_64, one CPU | 3 decided | **Green:** every mandatory scenario of the catalogue that applies is shown, no regression against B1, *during* gaps closed, each open point accepted by name | other targets |

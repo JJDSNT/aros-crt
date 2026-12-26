@@ -1,0 +1,184 @@
+### m2b-one
+== 5e07+close1+R.1-c6c
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file ffffffffffffffff
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000002b50
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000002b60
+cycle unloaded 0000000000000019 lost in 20 rounds 00000000000029b0
+cycle unloaded 0000000000000019 lost in 20 rounds 00000000000029b0
+cycle unloaded 0000000000000019 lost in 20 rounds 00000000000029b0
+cycle unloaded 0000000000000019 lost in 20 rounds 00000000000029b0
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000002980
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000002980
+  l: loop runs 0000000000000005 missing fffffffffffffff0
+  l: loop failed 0000000000000000
+  l: loaded end 0000000000000000
+  l: driver ends
+outlive unloaded 0000000000000001 block whole 0000000000000001
+outlive freed
+early: early for first
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+  r: loaded after 0000000000000001
+  r: ran mnative rc 0000000000000000
+  r: changed 0000000000000000
+  r: loaded end 0000000000000000
+  r: changed 0000000000000000
+  r: driver ends
+CRASH in w
+early: early for stale
+loaded before 0000000000000000
+kept ffffffffffffffff early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+  w: loaded after 0000000000000001
+== 5e07+close1+M.1-d
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+early: early for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000011
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds fffffffffffffff0
+  l: loop runs 0000000000000005 missing 0000000000000000
+  l: loop failed 0000000000000000
+  l: loaded end 0000000000000000
+  l: driver ends
+outlive unloaded 0000000000000001 block whole 0000000000000000
+early: early for first
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+  r: loaded after 0000000000000001
+  r: ran mnative rc 0000000000000000
+  r: changed 0000000000000000
+  r: loaded end 0000000000000000
+  r: changed 0000000000000000
+  r: driver ends
+early: early for stale
+loaded before 0000000000000000
+kept ffffffffffffffff early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+  w: loaded after 0000000000000001
+  w: ran mnative rc 0000000000000000
+  w: changed 0000000000000000
+  w: loaded end 0000000000000000
+  w: changed 0000000000000000
+  w: driver ends
+== 5e07+close1+M.2-b
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+early: early for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000011
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d5d0
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d610
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d610
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d620
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d620
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d620
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d620
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d620
+  l: loop runs 0000000000000005 missing 0000000000000000
+  l: loop failed 0000000000000000
+  l: loaded end 0000000000000000
+  l: driver ends
+outlive unloaded 0000000000000001 block whole 0000000000000001
+outlive freed
+early: early for first
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+  r: loaded after 0000000000000001
+  r: ran mnative rc 0000000000000000
+  r: changed 0000000000000000
+  r: loaded end 0000000000000000
+  r: changed 0000000000000000
+  r: driver ends
+early: early for stale
+loaded before 0000000000000000
+kept ffffffffffffffff early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+  w: loaded after 0000000000000001
+  w: ran mnative rc 0000000000000000
+  w: changed 0000000000000000
+  w: loaded end 0000000000000000
+  w: changed 0000000000000000
+  w: driver ends
+### m2b-each
+== 5e07+close1+M.2-b
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d660
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000070
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d6a0
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d690
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d6a0
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d680
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d730
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d6a0
+cycle unloaded 0000000000000019 lost in 20 rounds 000000000017d740
+  l: loop runs 0000000000000005 missing 0000000000000400
+  l: loop failed 0000000000000000
+  l: loaded end 0000000000000000
+  l: driver ends
+outlive unloaded 0000000000000001 block whole 0000000000000001
+outlive freed
+loaded before 0000000000000000
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+  r: loaded after 0000000000000001
+  r: ran mnative rc 0000000000000000
+  r: changed 0000000000000000
+  r: loaded end 0000000000000000
+  r: changed 0000000000000000
+  r: driver ends
+loaded before 0000000000000000
+kept ffffffffffffffff early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+  w: loaded after 0000000000000001
+  w: ran mnative rc 0000000000000000
+  w: changed 0000000000000000
+  w: loaded end 0000000000000000
+  w: changed 0000000000000000
+  w: driver ends

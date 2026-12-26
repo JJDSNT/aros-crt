@@ -1,0 +1,107 @@
+id	title	class	coverage	result	verdicts	reason	touches the architecture	when
+QA-001	A program after one whose library stayed loaded writes to its own output	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-002	A program after one whose library stayed loaded has the default umask and its own user ids	mandatory	T	partial	1 pass, 0 fail, 0 other	user ids not judged		during stage 4
+QA-003	A program after one whose library stayed loaded has the start state that C prescribes	mandatory	T	partial	15 pass, 0 fail, 0 other	rand() without srand() is wrong in every program		independent
+QA-004	The Shell is back in its directory after a program, also if a library stayed	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-005	File locks end with the program, also if a library stayed	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-006	Files are closed and data written when the program ends, also if a library stayed	mandatory	T	shown	4 pass, 0 fail, 0 other			
+QA-007	Memory not freed by a program comes back	mandatory	T	partial	6 pass, 0 fail, 0 other	what clients forget stays while the library stays		decision on the contract
+QA-008	A program after one that left through Exit()	mandatory	T	shown	4 pass, 0 fail, 0 other			
+QA-009	A program after one that opened a CRT library and never closed it	mandatory	T	shown	4 pass, 0 fail, 0 other			
+QA-010	A program finds its own state after a program that it ran	mandatory	T	shown	6 pass, 0 fail, 0 other			
+QA-011	Unloading a library during another program does not disturb that program	mandatory	T	shown	6 pass, 0 fail, 0 other			
+QA-012	Unloading does not touch files opened by others	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-013	Unloading does not change the directory or handles of the process that causes it	proposed	T	partial	0 pass, 0 fail, 1 other	an assumption		decision on the contract
+QA-014	A task that outlives its command does not reach the next command's state	unresolved	O	partial	0 pass, 0 fail, 1 other	no answer is owed yet	what outlives its command has no owner in any line	before the structure is fixed
+QA-015	A program gets its Shell's directory, variables and redirections	mandatory	P	partial	6 pass, 0 fail, 0 other			during stage 4
+QA-016	Programs that change the Shell on purpose still do	mandatory	T	shown	2 pass, 0 fail, 0 other			
+QA-017	Changes to variables by a Unix-style program do not reach the Shell	mandatory	N	open	-	variables of `nix=yes` programs		during stage 4
+QA-018	Changes to variables by other programs	unresolved	O	open	-	AQ-01		decision on the contract
+QA-019	exec() hands on what POSIX names	mandatory	T	insufficient	12 pass, 3 fail, 0 other	T09 a, ignored; T09 b, closed; T09 b, ignored		independent
+QA-020	exec() does not hand on the rest	mandatory	P	insufficient	7 pass, 1 fail, 0 other	T09 b, closed		independent
+QA-021	Parent and child after vfork() share files as copies	mandatory	T	shown	5 pass, 0 fail, 0 other			
+QA-022	A vfork() child that only calls _exit()	mandatory	T	shown	3 pass, 0 fail, 0 other			
+QA-023	Pipe closed by the parent after vfork() and exec()	mandatory	P	partial	3 pass, 0 fail, 0 other			during stage 4
+QA-024	What a vfork() child may change before exec()	unresolved	O	open	-	AQ-21		decision on the contract
+QA-025	Every thread and task has its own errno	mandatory	T	shown	9 pass, 0 fail, 0 other			
+QA-026	Workers share the program's descriptors	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-027	Memory passes between threads in both directions	mandatory	E	partial	10 pass, 0 fail, 0 other			during stage 4
+QA-028	A stream opened by a worker survives the worker	mandatory	T	shown	2 pass, 0 fail, 0 other			
+QA-029	umask() of the program holds for its workers	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-030	An exit function registered by a worker runs at the program's end	mandatory	T	shown	1 pass, 0 fail, 0 other			
+QA-031	Locale, random sequence and signal handlers are common to the program's threads	mandatory	T	shown	3 pass, 0 fail, 0 other			
+QA-032	chdir() in one thread or process of a program	unresolved	O	open	-	AQ-02		decision on the contract
+QA-033	setenv() in one thread or process of a program	unresolved	O	open	-	AQ-02		decision on the contract
+QA-034	A process created with CreateNewProc() works for the program	preserve	P	partial	-	evidence outside this comparison: upstream `errno_task` ran		during stage 4
+QA-035	exit() in a pthread and in a plain process	unresolved	O	open	-	exit() in a worker		decision on the contract
+QA-036	A program ends while its threads wait	mandatory	T	insufficient	0 pass, 4 fail, 0 other	T05 a, ends; T05 a, file; T05 b, ends; T05 b, file		independent
+QA-037	A worker leaves nothing behind	mandatory	T	insufficient	5 pass, 2 fail, 0 other	T21 k, memory; T21 r, memory		independent
+QA-038	A new thread key reads NULL everywhere	mandatory	T	insufficient	0 pass, 3 fail, 0 other	T22 a, other task; T22 a, main; T22 b, other task		independent
+QA-039	Key destructors for tasks that pthread did not create	unresolved	O	open	-	destructors for foreign tasks		decision on the contract
+QA-040	pthread_self() differs between any two living tasks	mandatory	E	partial	-	evidence outside this comparison: upstream `pthreadselftest` ran on three targets		during stage 4
+QA-041	How a program was linked does not decide what its threads share	conditional	T	partial	8 pass, 0 fail, 13 other			during stage 4
+QA-042	A library uses the FILE of its caller	preserve	N	open	-	a FILE of the caller: assumption, no such library found		decision on the contract
+QA-043	A library uses the descriptor of its caller	mandatory	T	partial	17 pass, 0 fail, 0 other	real library: z1 only		before acceptance
+QA-044	Memory passes between a program and a library	conditional	T	insufficient	10 pass, 0 fail, 0 other	a later client loses the block when the library is unloaded (check h2)	who holds a block of a library: noted at allocation, or at opening	before the structure is fixed
+QA-045	The caller reads errno after a library call	mandatory	T	partial	14 pass, 0 fail, 0 other	test library only		during stage 4
+QA-046	Two programs use one library at the same time	proposed	P	partial	6 pass, 0 fail, 0 other	an assumption; descriptor and errno only		before acceptance
+QA-047	A library loaded by one program serves a later one	proposed	E	insufficient	3 pass, 16 fail, 8 other	T07 an_each, isolation; T07 an_one, isolation; T07 as_each, isolation; T07 as_one, isolation and 12 more		decision on the contract
+QA-048	A message that a library writes to stderr	unresolved	O	open	-	AQ-08		decision on the contract
+QA-049	A library opens a name given by its caller	unresolved	O	open	-	AQ-18		decision on the contract
+QA-050	A task that a library starts on behalf of a client	proposed	N	open	-	assumption; a task of a library for a client		decision on the contract
+QA-051	Libraries that use each other in one program	mandatory	N	open	-	libraries that use each other	libraries that use each other: the brackets nest; no real group was linked again	before the structure is fixed
+QA-052	Pointers returned by the C library, such as from getenv(), getpwnam(), asctime()	unresolved	O	open	-			decision on the contract
+QA-053	A library's own memory outlives its clients	proposed	P	partial	0 pass, 0 fail, 2 other	reported, an assumption		decision on the contract
+QA-054	A library's own files and streams outlive its clients	unresolved	T	insufficient	0 pass, 8 fail, 8 other	T07 bn_each, isolation; T07 bn_one, isolation; T07 bs_each, isolation; T07 bs_one, isolation and 4 more		decision on the contract
+QA-055	What a library creates for itself does not depend on who loaded it	proposed	E	partial	-	evidence outside this comparison: openal F2		decision on the contract
+QA-056	A library's own threads go on after its clients	proposed	N	open	-	own threads of a library	threads of a library act for the library; M knows only threads of programs	before the structure is fixed
+QA-057	Exit functions that a library registers for itself	unresolved	O	open	-	AQ-04; C++ front		decision on the contract
+QA-058	Static C++ objects of a library	proposed	E	insufficient	-	C++ front, ISSUE-0005	constructors of a library run while it is nobody's program	before the structure is fixed
+QA-059	C++ exceptions inside a library	conditional	E	insufficient	-	C++ front, ISSUE-0005		independent
+QA-060	A library loaded again starts afresh	proposed	T	insufficient	0 pass, 1 fail, 0 other	T22 b, other task		independent
+QA-061	A library that needs no state prolongs nobody's	mandatory	E	partial	-	evidence outside this comparison: R0 `growth`; T03b with freetype2	a real library without state must hold nobody, now with the brackets	before the structure is fixed
+QA-062	C functions from a task without a client	unresolved	O	open	-	AQ-19		decision on the contract
+QA-063	exit() or abort() is reached inside a library	unresolved	O	open	-	AQ-05		decision on the contract
+QA-064	Opening a library fails half way	mandatory	N	open	-	failures at each step of opening		before acceptance
+QA-065	Libraries that hold each other are released	mandatory	E	partial	-	evidence outside this comparison: upstream `usergroup_release`, counts opens		during stage 4
+QA-066	Memory passes between modules that different programs loaded	unresolved	O	insufficient	-	a block that one client leaves with the library and another takes is lost when the library is unloaded (check h2); no answer was owed before, by the contract it is	who holds a block that is handed on: noted at allocation, or at opening	before the structure is fixed
+QA-067	The end of a group of modules	unresolved	O	open	-	AQ-09		decision on the contract
+QA-068	A driver stays after the program that started it	preserve	N	open	-	a driver that stays: assumption, against QA-009 (AQ-06)		decision on the contract
+QA-069	A program detaches from the Shell	mandatory	T	shown	4 pass, 0 fail, 0 other			
+QA-070	A program goes on in its own process without telling anybody	unresolved	O	open	-	AQ-10		decision on the contract
+QA-071	A library runs the main code of a program	unresolved	O	open	-	AQ-11		decision on the contract
+QA-072	A handler or service without a command	proposed	N	open	-	assumption; service without a command		decision on the contract
+QA-073	Several sessions of one program at once	unresolved	O	open	-	sessions		decision on the contract
+QA-074	The same program runs several times at once	mandatory	P	partial	14 pass, 0 fail, 0 other	code shared by several runs cannot be built (G1)		before acceptance
+QA-075	Start from Workbench, from startup scripts and with Run	mandatory	P	partial	-	evidence outside this comparison: S0, all tests start from a script or with Run; upstream `runcommandredir`		during stage 4
+QA-076	system(), Execute() and popen() from a C program	mandatory	N	open	-	goes with the upstream baseline (B1)		during stage 4
+QA-077	Output that was not yet written at a program's end	unresolved	O	open	-	AQ-03		decision on the contract
+QA-078	C functions in the earliest code of a program	mandatory	N	open	-	code before the program's start code: decisive for a line that announces a run there. A condition for each prototype, not for the comparison of the present systems	constructors before the start code meet the run as dos.library announced it	before the structure is fixed
+QA-079	First uses at the same moment	mandatory	E	partial	-	evidence outside this comparison: keys `first`; dos-handler-start		during stage 4
+QA-080	Unloading while others open	mandatory	N	open	-	unloading while others open: as QA-079	unloading while others open: the brackets take locks there	before the structure is fixed
+QA-081	Descriptors under simultaneous use	mandatory	T	partial	4 pass, 0 fail, 0 other	the race is rare: not reproduced is not absent		independent
+QA-082	Memory functions under simultaneous use	mandatory	E	partial	-	evidence outside this comparison: upstream `mempool`; keys `mix`		during stage 4
+QA-083	C functions do not take the caller's signals, messages or IoErr()	proposed	P	partial	-	evidence outside this comparison: upstream `runcommandioerr`, by reading		during stage 4
+QA-084	Settings of a borrowed console go back	proposed	N	open	-	console settings		during stage 4
+QA-085	A task is removed from outside	proposed	E	partial	-	evidence outside this comparison: keys `remove`		during stage 4
+QA-086	A child outlives its parent	mandatory	N	open	-	as QA-076		during stage 4
+QA-087	A library never sees values that another module left	mandatory	T	insufficient	0 pass, 2 fail, 0 other	T22 b, other task; T22 c, task; a number that is used again (slots-and-m.md)	every line that finds its run through a slot rests on this	before the structure is fixed
+QA-088	Programs built before the change	preserve	N	open	-	a list of real programs has to be chosen first		before acceptance
+QA-089	Public structures, vectors and calling conventions	mandatory	N	open	-	the snapshot of the present interface is taken now (B1), compared later		before acceptance
+QA-090	Existing upstream suites	mandatory	T	partial	-	B1, one test differs		before acceptance
+QA-091	Results do not depend on byte order, word size or number of CPUs	withdrawn	O	open	-	withdrawn: a variant, see roadmap		limit stated, no action planned
+QA-092	Mesa and its drivers without their substitutes	trial	O	open	-	trial, Mesa		before acceptance
+QA-093	Libraries without norootrellibs	trial	N	open	-	trial		before acceptance
+QA-094	Inference and OpenAL without their own process	trial	E	partial	-	evidence outside this comparison: inference-0029, openal		before acceptance
+QA-095	Threads of SDL and Regina without handing bases over	trial	N	open	-	trial		before acceptance
+QA-096	Servers and tools that isolate themselves	trial	O	open	-	trial		before acceptance
+QA-097	The two forms of FILE	unresolved	O	open	-	AQ-17		decision on the contract
+QA-098	Variables of the link library	unresolved	O	open	-	AQ-20		decision on the contract
+QA-099	Time and memory in ordinary use	quality	O	open	-	measure from the first prototype on		during stage 4
+QA-100	Each thread has its own signal mask	mandatory	P	insufficient	0 pass, 1 fail, 0 other	P1 a, mask		independent
+QA-101	A callback that uses another library does not disturb the function that called it	proposed	T	partial	0 pass, 0 fail, 6 other	an assumption		decision on the contract
+QA-102	Existing programs that write into their base run side by side	mandatory	T	shown	14 pass, 0 fail, 0 other			
+QA-103	Destructors of a program can still use the C library	preserve	N	open	-	destructors after main(); order of ends in a prototype		during stage 4
+QA-104	Interruption of others, growth and scaling	quality	O	open	-			before acceptance
+QA-105	A library's own file stays usable while it is valid	mandatory	T	insufficient	2 pass, 8 fail, 0 other	T07 an_each, isolation; T07 an_one, isolation; T07 as_each, isolation; T07 as_one, isolation and 4 more	numbers of a library and select(): where the numbers lie	before the structure is fixed
+QA-106	Supported operations of the C library do not change memory of others	mandatory	T	shown	1 pass, 0 fail, 0 other			

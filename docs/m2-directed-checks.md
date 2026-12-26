@@ -40,6 +40,8 @@ Run on 2026-12-26, one run each, both forms of the library where M.2 is concerne
 | *h2*, A in another process | lost | not run | lost |
 | `select()` | number 4, answers | number 4, answers | number 16384 or 16385, the set has room for **64** |
 
+Third check, libraries linked again: [real libraries](real-libraries.md).
+
 On the base the block survives in one Shell only because B wrongly shares A's state; with A in another process it is lost there too.
 
 ### Whether *h2* is owed is not a question about the base

@@ -1,0 +1,30 @@
+k1 5e07+close1+M.2-b-k
+errno: 14 ns (36 ticks for 50000000)
+malloc and free: 210 ns (84 ticks for 8000000)
+malloc in a library, free in the program: 400 ns (160 ticks for 8000000)
+start and end of a program: 116000 ns (58 ticks for 10000)
+k1 5e07+close1+R.1-c6c-k
+errno: 15 ns (39 ticks for 50000000)
+malloc and free: 212 ns (85 ticks for 8000000)
+malloc in a library, free in the program: 235 ns (94 ticks for 8000000)
+start and end of a program: 118000 ns (59 ticks for 10000)
+k1 5e07+close1-k
+errno: 16 ns (40 ticks for 50000000)
+malloc and free: 207 ns (83 ticks for 8000000)
+malloc in a library, free in the program: 227 ns (91 ticks for 8000000)
+start and end of a program: 116000 ns (58 ticks for 10000)
+k2 5e07+close1+M.2-b-k
+errno: 14 ns (37 ticks for 50000000)
+malloc and free: 215 ns (86 ticks for 8000000)
+malloc in a library, free in the program: 392 ns (157 ticks for 8000000)
+start and end of a program: 116000 ns (58 ticks for 10000)
+k2 5e07+close1+R.1-c6c-k
+errno: 16 ns (40 ticks for 50000000)
+malloc and free: 212 ns (85 ticks for 8000000)
+malloc in a library, free in the program: 222 ns (89 ticks for 8000000)
+start and end of a program: 114000 ns (57 ticks for 10000)
+k2 5e07+close1-k
+errno: 16 ns (40 ticks for 50000000)
+malloc and free: 215 ns (86 ticks for 8000000)
+malloc in a library, free in the program: 225 ns (90 ticks for 8000000)
+start and end of a program: 116000 ns (58 ticks for 10000)

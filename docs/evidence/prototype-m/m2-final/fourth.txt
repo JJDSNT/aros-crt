@@ -1,0 +1,99 @@
+== 5e07+close1+M.2-b
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T05 a, ends: FAIL (5 of 5)
+    5x did not end within 10 s
+T05 a, file: FAIL (5 of 5)
+    5x cannot be deleted, error 202
+T05 b, ends: FAIL (5 of 5)
+    5x did not end within 10 s
+T05 b, file: FAIL (5 of 5)
+    5x cannot be deleted, error 202
+T05 c, ends: pass (5 of 5)
+    5x ended
+T05 c, file: pass (5 of 5)
+    5x deleted
+T06 a, foreign file: not reproduced (5 of 5)
+    5x no mark in G
+T06 a, own file: not reproduced (5 of 5)
+    5x every copy could be written to
+    record, not judged: rounds 6000, tries 9184, copies 40, marks written 40, found in F 40, 6 s
+    record, not judged: rounds 6000, tries 7568, copies 40, marks written 40, found in F 40, 5 s
+    record, not judged: rounds 6000, tries 7864, copies 45, marks written 45, found in F 45, 5 s
+    record, not judged: rounds 6000, tries 11024, copies 40, marks written 40, found in F 40, 7 s
+    record, not judged: rounds 6000, tries 10264, copies 44, marks written 44, found in F 44, 6 s
+T06 b, foreign file: not reproduced (5 of 5)
+    5x no mark in G
+T06 b, own file: not reproduced (5 of 5)
+    5x every copy could be written to
+    record, not judged: rounds 6000, tries 9616, copies 63, marks written 63, found in F 63, 6 s
+    record, not judged: rounds 6000, tries 10384, copies 58, marks written 58, found in F 58, 6 s
+    record, not judged: rounds 6000, tries 11504, copies 60, marks written 60, found in F 60, 7 s
+    record, not judged: rounds 6000, tries 10648, copies 58, marks written 58, found in F 58, 7 s
+    record, not judged: rounds 6000, tries 9960, copies 48, marks written 48, found in F 48, 6 s
+T17 w_one, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 w_one, main: pass (5 of 5)
+    5x 77
+T17 x_one, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 x_one, main: pass (5 of 5)
+    5x 77
+T17 w_each, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 w_each, main: pass (5 of 5)
+    5x 77
+T17 x_each, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 x_each, main: pass (5 of 5)
+    5x 77
+T19 a, errno: pass (5 of 5)
+    5x 0
+T19 a, locale: pass (5 of 5)
+    5x C
+T19 a, signal: pass (5 of 5)
+    5x default, alone default
+T19 a, random: pass (5 of 5)
+    5x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (5 of 5)
+    5x (1, 0)
+T19 n, errno: pass (5 of 5)
+    5x 0
+T19 n, locale: pass (5 of 5)
+    5x C
+T19 n, signal: pass (5 of 5)
+    5x default, alone default
+T19 n, random: pass (5 of 5)
+    5x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (5 of 5)
+    5x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153152, after the unloading 4096
+    record, not judged: missing after the end 153136, after the unloading 4096
+    record, not judged: missing after the end 153136, after the unloading 4096
+    record, not judged: missing after the end 153136, after the unloading 4096
+    record, not judged: missing after the end 153136, after the unloading 4096
+T13 b_one, exchange: pass (5 of 5)
+    3x bad 0, missing after 1000 more rounds 0 | 1x bad 0, missing after 1000 more rounds 208 | 1x bad 0, missing after 1000 more rounds 192
+T13 w_one, exchange: pass (5 of 5)
+    5x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153136, after the unloading 4096
+    record, not judged: missing after the end 153152, after the unloading 4096
+    record, not judged: missing after the end 153136, after the unloading 4096
+    record, not judged: missing after the end 153152, after the unloading 4096
+    record, not judged: missing after the end 153136, after the unloading 4096
+T13 a_each, exchange: pass (5 of 5)
+    5x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 143344, after the unloading 4304
+    record, not judged: missing after the end 143328, after the unloading 4304
+    record, not judged: missing after the end 143312, after the unloading 4304
+    record, not judged: missing after the end 143344, after the unloading 4304
+    record, not judged: missing after the end 143344, after the unloading 4304
+T13 b_each, exchange: pass (5 of 5)
+    5x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (5 of 5)
+    5x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 143312, after the unloading 4288
+    record, not judged: missing after the end 143328, after the unloading 4304
+    record, not judged: missing after the end 143312, after the unloading 4288
+    record, not judged: missing after the end 143296, after the unloading 4288
+    record, not judged: missing after the end 143328, after the unloading 4304

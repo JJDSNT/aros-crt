@@ -1,0 +1,38 @@
+== h1 5e07+close1+M.2-b-g
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+== h1 5e07+close1+M.2-b-h
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000001
+== h1 5e07+close1+M.2-b-s
+number 0000000000004001 set for 0000000000000040 select says fffffffffffffffe
+== h1 5e07+close1+R.1-c6c-g
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+== h1 5e07+close1+R.1-c6c-h
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000000
+== h1 5e07+close1+R.1-c6c-s
+number 0000000000000004 set for 0000000000000040 select says 0000000000000001
+== h1 5e07+close1-g
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+== h1 5e07+close1-h
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000001
+== h1 5e07+close1-s
+number 0000000000000004 set for 0000000000000040 select says 0000000000000001
+== h2 5e07+close1+M.2-b-g
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+== h2 5e07+close1+M.2-b-h
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000001
+== h2 5e07+close1+M.2-b-s
+number 0000000000004000 set for 0000000000000040 select says fffffffffffffffe
+== other process h3
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+== other process h3+M.2-b
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000

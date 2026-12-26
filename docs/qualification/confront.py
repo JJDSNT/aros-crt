@@ -28,23 +28,26 @@ LIMIT={7:'what clients forget stays while the library stays',44:'later clients i
 43:'real library: z1 only',45:'test library only',61:'freetype2 only, by the consequence'}
 # Can the answer still change which line is chosen, or its core? By hand, with a reason.
 CHOICE={51:'libraries that use each other: the brackets nest; no real group was linked again',61:'a real library without state must hold nobody, now with the brackets',
-66:'who holds a block that is handed on: noted at allocation, or at opening',78:'constructors before the start code meet the run as dos.library announced it',87:'every line that finds its run through a slot rests on this',
+44:'who holds a block of a library: noted at allocation, or at opening',66:'who holds a block that is handed on: noted at allocation, or at opening',78:'constructors before the start code meet the run as dos.library announced it',87:'every line that finds its run through a slot rests on this',
 105:'numbers of a library and select(): where the numbers lie',56:'threads of a library act for the library; M knows only threads of programs',14:'what outlives its command has no owner in any line',
 58:'constructors of a library run while it is nobody\'s program',80:'unloading while others open: the brackets take locks there'}
-NEXT={'I':'independent','D':'during stage 4','A':'before acceptance','W':'decision on the contract','-':''}
+# "A limit is stated" is no acceptance: when each of these is settled, by hand.
+D,W,I='during stage 4','decision on the contract','independent'
+LATER={2:D,3:I,7:W,13:W,20:I,23:D,27:D,37:I,40:D,41:D,43:'before acceptance',45:D,47:W,90:'before acceptance',101:W}
+NEXT={'I':'independent','D':'during stage 4','A':'before acceptance','W':'decision on the contract','-':'limit stated, no action planned'}
 def verdicts(d,system):
     V={}
     for f in glob.glob(os.path.join(d,'*.txt')):
         on=False
         for l in open(f):
-            if l.startswith('== '): on=l[3:].strip()==system or l[3:].strip().startswith(system)
+            if l.startswith('== '): on=l[3:].split()[0]==system
             m=re.match(r'^([TP]\d+\w?.*?): (\S.*)',l)
             if on and m: V[m[1]]=m[2].strip()
     return V
 def main():
     V=verdicts(sys.argv[1],sys.argv[2]); C=list(csv.DictReader(open(here+'/catalogue.tsv'),delimiter='\t')); K={r['id']:r for r in csv.DictReader(open(here+'/coverage.tsv'),delimiter='\t')}
     assert V and len(C)==106
-    print('id\ttitle\tclass\tcoverage\tresult\tverdicts\treason\ttouches the choice\twhen')
+    print('id\ttitle\tclass\tcoverage\tresult\tverdicts\treason\ttouches the architecture\twhen')
     n={}
     for c in C:
         i=int(c['id'][3:]); cov=K[c['id']]['coverage']; hit={k:v for k,v in V.items() if i in M and re.match('(?:'+M[i]+')',k)}
@@ -58,6 +61,6 @@ def main():
         elif c['id']=='QA-090': r='partial'; why='B1, one test differs'
         else: r='open'; why=K[c['id']]['note']
         n.setdefault(r,{}).setdefault(c['class'],0); n[r][c['class']]+=1
-        print('\t'.join([c['id'],c['title'],c['class'],cov,r,f'{len(good)} pass, {len(bad)} fail, {len(other)} other' if hit else '-',why.replace('\t',' '),CHOICE.get(i,'') if r!='shown' else '','' if r=='shown' else 'before the choice' if i in CHOICE else NEXT.get(K[c['id']]['gap'],'')]))
+        print('\t'.join([c['id'],c['title'],c['class'],cov,r,f'{len(good)} pass, {len(bad)} fail, {len(other)} other' if hit else '-',why.replace('\t',' '),CHOICE.get(i,'') if r!='shown' else '','' if r=='shown' else 'before the structure is fixed' if i in CHOICE else LATER.get(i) or NEXT.get(K[c['id']]['gap'],'')]))
     print(n,file=sys.stderr)
 main()

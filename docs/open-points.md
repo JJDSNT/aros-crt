@@ -1,6 +1,6 @@
 # What is open after the prototypes
 
-One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
+**What decides the architecture and what does not:** [maturity of M.2](prototype-m2-maturity.md). One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
 
 ## Results better than predicted, cause unknown
 
@@ -19,10 +19,14 @@ One list, kept up to date, so that nothing is lost between the prototypes and a 
 
 | | Open |
 | --- | --- |
-| M-1 | `select()` refuses a library's numbers (from 16384 on). No test |
+| M-1 | `select()` cannot take a library's numbers: the set has 64 places, so `FD_SET()` would **write outside it** ([seen](m2-directed-checks.md)). Ways S3, S4: possible, not demonstrated; none known for old binaries |
 | M-2 | what clients forget stays while the library stays |
 | M-3 | libraries with a base for each client have to be linked again. *Idea, not tried:* `lddemon` sees every opening and could do it for them |
-| M-4 | stock libraries (`z1`, `png`, `jfif`) linked again with the changed genmodule: not tried |
+| M-4 | `bz2`, `z1`, `png` linked again: [the mechanism runs in them](real-libraries.md). No real library with state of its own was run |
+| M-10 | **memory from one client to a later one is lost when the library is unloaded** ([h2](m2-directed-checks.md)); owed by the contract |
+| M-11 | failure of a slot, waiting under `Forbid()` at unloading, addresses used again: [A2, A6, A7](aros-guarantees-needed.md#in-exceptional-conditions-on-one-processor-too), read, not run |
+| M-12 | a library's own threads after its client; groups of libraries: not run on M |
+| M-13 | `malloc()` in a library takes about 1.75 times as long as on the base; 35 KB for each library in use |
 | M-5 | `vfork()`, `exec()` and a library's number; memory that `posixc` takes for a library (`opendir()`, `getcwd(NULL)`) belongs to the running program |
 | M-6 | C++ libraries whose constructors need a program |
 | M-7 | a library that opens a console file while one program runs and uses it from another |

@@ -24,3 +24,7 @@
 **Predicted:** no verdict in which M.2 is worse than the base. *Least sure:* T20, T24, T28 (threads and the end of a run). By reading, two places in the prototype are not safe with several processors: `lastuser` in `malloc()` of a module is read without the semaphore, and the count of a base's openings is changed without a lock, as in genmodule today.
 
 Two runs for each case and system.
+
+## State
+
+2026-12-26: the C libraries of base and M.2 are built for it. **Not run**: it could decide nothing in the evaluation of M.2, and the owner did not want a further round.

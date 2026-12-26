@@ -13,6 +13,7 @@ Results that later work may build on. **No implementation is in this class.**
 | Retention of the CRT base (R0) | A later command receives an ended program's base; a parent loses its base; a late close changes another program's base; memory stays until the expunge. Closed by the owner, 2026-12-22 | [R0 results](../docs/r0-results.md) |
 | What restoring the slots around `RunCommand()` does (R1) | Ends contamination, loss of the caller's state and memory growth; does not touch late close or library ownership; costs four side effects. Experimental result, **not** an accepted solution | [R1 results](../docs/r1-results.md) |
 | First comparison by qualification tests, upstream `5e0716c030` and R1 | Output, rights and growth repaired by R1; first program's memory and foreign file fail in both; three regressions; Shell, `vfork()` and errno of threads kept. Accepted by the owner as a step, no approval of R1 | [first comparison](../docs/qualification-1.md) |
+| A library's own file and its clients' files (T07, T08) | Upstream and R1: one base serves the own file and not every client; a base for each client the reverse. R1 gains T07 c, loses T08 d. The owner's evaluation is open | [second comparison](../docs/qualification-2.md) |
 | The original hang was not reproduced | R0 shows the mechanism, not that hang | [ISSUE-0001](issues/ISSUE-0001.md) |
 
 ## 2. Demonstrated causes, no solution of ours

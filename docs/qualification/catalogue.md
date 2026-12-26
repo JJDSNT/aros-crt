@@ -34,26 +34,26 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Present system | Meaning | Scenarios |
 | --- | --- | --- |
-| `failed` | seen failing in an experiment or an observed port | 22 |
+| `failed` | seen failing in an experiment or an observed port | 25 |
 | `reported` | failure reported upstream | 3 |
-| `predicted` | failure predicted from the source, not run | 15 |
-| `held` | seen holding in a run of ours | 5 |
-| `unknown` | nothing run by us | 61 |
+| `predicted` | failure predicted from the source, not run | 14 |
+| `held` | seen holding in a run of ours | 6 |
+| `unknown` | nothing run by us | 58 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
-| `test` | an upstream test checks it | 11 |
+| `test` | an upstream test checks it | 16 |
 | `part` | a test checks part of it | 18 |
 | `internal` | a test checks it by internals | 1 |
-| `probe` | only our experiments | 22 |
-| `none` | nothing | 54 |
+| `probe` | only our experiments | 21 |
+| `none` | nothing | 50 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
-| `fault` | 6 | 6 | 1 | 14 | 17 |
-| `keep` | 5 | 12 | 0 | 2 | 18 |
+| `fault` | 8 | 6 | 1 | 13 | 16 |
+| `keep` | 8 | 12 | 0 | 2 | 15 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -127,7 +127,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | - |
-| Coverage | `test`: r0:hold-*; r0:shell; openal:client base; q1:T01a T01b |
+| Coverage | `test`: r0:hold-*; r0:shell; openal:client base; q1:T01a T01b; q2:T01c |
 
 ### QA-002
 
@@ -881,9 +881,9 @@ Role against coverage:
 | Expected | The operation reaches the client's file: one file position, in order, for both. However many bases the library has |
 | Basis | `grounded`, medium, I: interfaces of the ported libraries |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `none` |
+| Coverage | `test`: q2:T08 |
 
 ### QA-044
 
@@ -917,9 +917,9 @@ Role against coverage:
 | Expected | errno in the caller has the value |
 | Basis | `grounded`, strong, N,C: POSIX; comment in __stdc_threaderrno.c |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `held` |
 | Open | - |
-| Coverage | `none` |
+| Coverage | `test`: q2:T17 |
 
 ### QA-046
 
@@ -1079,9 +1079,9 @@ Role against coverage:
 | Expected | The need is real; the expected result depends on AQ-07 and AQ-08 |
 | Basis | `open`, weak, V: only condition 1 |
 | Class | `unresolved` |
-| Present system | `predicted` |
+| Present system | `failed` |
 | Open | AQ-07, AQ-08 |
-| Coverage | `none` |
+| Coverage | `test`: q2:T07 b c |
 
 ### QA-055
 
@@ -1997,9 +1997,9 @@ Role against coverage:
 | Expected | The library's file is reached, and no other. How long it stays after A's end is open (QA-054) |
 | Basis | `grounded`, medium, N,D: POSIX: open(), close(): a descriptor stays until it is closed; decision E1 of the owner |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `none` |
+| Coverage | `test`: q2:T07 a |
 
 ### QA-106
 
@@ -2017,4 +2017,4 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `held` |
 | Open | - |
-| Coverage | `probe`: r1:expunge (with R1: failed) |
+| Coverage | `test`: r1:expunge (with R1: failed); q2:T18 |

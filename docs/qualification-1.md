@@ -1,6 +1,6 @@
 # First comparison: upstream and R1
 
-2026-12-25. First executed part of the [first test set](first-test-set.md). Expectations and predictions were [published](https://github.com/JJDSNT/aros-crt/commit/b9d55d7) before any code. [Evidence](evidence/qualification-1/README.md), [code](../tests/qualification/README.md). **For the owner's evaluation; nothing follows from it by itself.**
+2026-12-25. First executed part of the [first test set](first-test-set.md). Expectations and predictions were [published](https://github.com/JJDSNT/aros-crt/commit/b9d55d7) before any code. [Evidence](evidence/qualification-1/README.md), [code](../tests/qualification/README.md). **[Accepted](contract-decisions.md#2026-12-25-after-the-first-comparison) by the owner as a concluded step; no approval of R1.** Continued in the [second comparison](qualification-2.md).
 
 ## In short
 

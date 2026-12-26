@@ -1,6 +1,6 @@
 # Second test set: own and shared resources of libraries
 
-2026-12-25. Authorized by the owner after the [first comparison](qualification-1.md). **Expectations, controls and predictions were fixed here before any of this was written or run.** General rules (situation and provocation, verdicts, controls, 5 runs, 60 s, divergences): [first test set](first-test-set.md). Systems, guest and compiler are the same.
+2026-12-25. Authorized by the owner after the [first comparison](qualification-1.md). **Expectations, controls and predictions were fixed here before any of this was written or run.** [Results](qualification-2.md). General rules (situation and provocation, verdicts, controls, 5 runs, 60 s, divergences): [first test set](first-test-set.md). Systems, guest and compiler are the same.
 
 ## In short
 

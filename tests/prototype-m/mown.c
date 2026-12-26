@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <sys/select.h>
 static char *kept, *early;
 static int early_fd = -1;
 #ifndef __POSIXC_RELLIBBASE__      /* with a base for each client the C library is not open yet while it is loaded */
@@ -25,3 +26,16 @@ int MInit(void) { int i; if (!early) return -1; for (i = 0; i < 500; i++) if (ea
 int MInitWrite(const char *t) { return early_fd < 0 ? -2 : (int)write(early_fd, t, strlen(t)); }
 void *MGive(int size) { void *m = malloc(size); if (m) memset(m, 0x77, size); return m; }
 void MTidy(void) { free(kept); free(early); kept = early = NULL; if (early_fd >= 0) close(early_fd); early_fd = -1; }
+/* a block for a client that comes later */
+static void *stored;
+int MStore(int size) { stored = MGive(size); return stored != NULL; }
+void *MFetch(void) { void *m = stored; stored = NULL; return m; }
+/* select() for a file of the library's own; not called when the number does not fit: FD_SET() would write elsewhere */
+int MSelect(int *number, int *size)
+{
+    fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+    *number = n; *size = FD_SETSIZE;
+    if (n >= 0 && n < FD_SETSIZE) { FD_ZERO(&r); FD_SET(n, &r); e = select(n + 1, &r, NULL, NULL, &t); }
+    if (n >= 0) close(n);
+    return e;
+}

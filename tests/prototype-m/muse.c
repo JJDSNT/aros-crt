@@ -5,6 +5,9 @@
  *                    the posixc base, as programs did before random_state_release
  *   muse leave       leaves by Exit() with this library and z1.library open
  *   muse exit        only leaves by Exit()
+ *   muse store       the library allocates a block and keeps it for a later client
+ *   muse fetch       a later client takes it;  fetchgone: and the library is unloaded
+ *   muse select      select() for a file of the library's own
  *   muse tidy        as cycle, but the library first gives back what it keeps
  *   muse cycle       loads, uses and unloads it 25 times: free memory at 5 and 25 */
 #define LOG "SYS:out/muse.log"
@@ -21,7 +24,7 @@ static int have(void) { int r; Forbid(); r = FindName(&SysBase->LibList, S("mown
 #include <libraries/posixc.h>
 struct PosixCBase *__aros_getbase_PosixCBase(void);
 struct StdCBase *__aros_getbase_StdCBase(void);
-static int stale;
+static int stale, i_;
 static void leave_stale(void) { if (stale) __aros_getbase_PosixCBase()->StdCBase = __aros_getbase_StdCBase(); }
 ADD2EXIT(leave_stale, -51);     /* EXIT runs downwards: after __posixc_shutdown() */
 int main(int argc, char **argv)
@@ -53,6 +56,29 @@ int main(int argc, char **argv)
         if (!ok) Exit(0);
         free(m); note(F("outlive freed\n"), 0);
         return 0;
+    }
+    if (!strcmp(n, "store")) {
+        if (!(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20;
+        i_ = MStore(5000); note(F("stored %p\n"), i_); CloseLibrary(MOwnBase); return 0;
+    }
+    if (!strncmp(n, "fetch", 5)) {
+        struct Library *l; unsigned char *m, *o[24]; int i, ok = 1;
+        if (!(MOwnBase = OpenLibrary(S("mown.library"), 0)) || !(m = MFetch())) { note(F("nothing to fetch\n"), 0); return 20; }
+        if (n[5]) {
+            CloseLibrary(MOwnBase);
+            Forbid(); if ((l = (struct Library *)FindName(&SysBase->LibList, S("mown.library")))) RemLibrary(l); Permit();
+        }
+        for (i = 0; i < 24; i++) if ((o[i] = AllocMem(65536, MEMF_ANY))) memset(o[i], 0xAA, 65536);
+        for (i = 0; i < 5000; i++) ok &= m[i] == 0x77;
+        note(F("fetched, library there %p block whole %p\n"), have(), ok);
+        for (i = 0; i < 24; i++) if (o[i]) FreeMem(o[i], 65536);
+        Exit(0);
+    }
+    if (!strcmp(n, "select")) {
+        int number = -1, size = 0, r;
+        if (!(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20;
+        r = MSelect(&number, &size); note(F("number %p set for %p"), number, size); note(F(" select says %p\n"), r);
+        CloseLibrary(MOwnBase); return 0;
     }
     if (!strcmp(n, "stale")) stale = 1;
     note(F("loaded before %p\n"), have());

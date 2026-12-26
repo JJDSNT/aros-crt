@@ -6,12 +6,14 @@
 #   AROS_GIT=   where to fetch AROS from, default github
 #   PORTS=      cache for the sources of third parties, default WORKDIR/ports
 #   JOBS=       default: all processors but one
+#   EXTRA=      "MMAKE:LIBRARY ...": stock libraries linked again with the genmodule of
+#               each base, into WORKDIR/extra/BASE/Libs; 5e07 must come last, as always
 # Leaves: WORKDIR/systems/BASE/{Libs,C}, WORKDIR/sdk.env for build.sh.
 # WORKDIR/{src,build} are kept; a second call builds only what is missing.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); . "$here/pair.sh"
 rev=5e0716c03037986e3ca4a4f43f5e589d1170c798; patches=$(realpath -e "$here/../../patches")
-[ $# -ge 1 ] || { sed -n '2,11s/^# //p' "$0"; exit 2; }
+[ $# -ge 1 ] || { sed -n '2,13s/^# //p' "$0"; exit 2; }
 mkdir -p "$1"; w=$(cd "$1" && pwd); shift; [ $# -gt 0 ] || set -- 5e07 5e07+close1
 jobs=${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}; ports=${PORTS:-$w/ports}; mkdir -p "$ports"
 say() { echo "[$(date +%T)] $*"; }
@@ -53,6 +55,10 @@ build() { # BASE : its sources into the tree, its libraries into systems/
 	cp bin/linux-x86_64/tools/genmodule "$w/systems/$base/genmodule"	# for libraries that have to be linked again with it
 	echo "$base: 5e0716c030 with ${list}" > "$w/systems/$base/C/system.txt"
 	python3 -I "$here/which-base.py" "$w/systems/$base" --sums | sed "s/^/$base\t/; s/ /\t/" > "$w/built.new"; mv "$w/built.new" "$w/systems/$base/built.tsv"
+	for p in ${EXTRA:-}; do
+		rm -f "$out/${p#*:}.library"; quiet "make-$base-${p%%:*}" make -j"$jobs" "${p%%:*}"; [ -e "$out/${p#*:}.library" ]
+		mkdir -p "$w/extra/$base/Libs"; cp "$out/${p#*:}.library" "$w/extra/$base/Libs/"
+	done
 	say "$(python3 -I "$here/which-base.py" "$w/systems/$base")"
 }
 for x; do [ "$x" = 5e07 ] || build "$x"; done

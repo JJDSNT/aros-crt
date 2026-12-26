@@ -31,12 +31,14 @@ printf 'loop 5 2 muse cycle\nloaded mown.library end\n' > "$out/prog/C/l.step"
 printf 'shut SYS:out/first.txt muse leave\nown 8192\nshut SYS:out/second.txt muse second\ncheck\nshut SYS:out/a.txt muse leave\nshut SYS:out/b.txt mnative\ncheck\n' > "$out/prog/C/x.step"
 printf 'loop 1 1 muse exit\nshut SYS:out/count1.txt mcount\nloop 10 0 muse exit\nshut SYS:out/count2.txt mcount\nloop 10 0 muse leave\nshut SYS:out/count3.txt mcount\n' > "$out/prog/C/n.step"
 printf 'shut SYS:out/cost.txt mcost\n' > "$out/prog/C/k.step"
+for k in fetch:h fetchgone:g; do printf 'shut SYS:out/a.txt muse store\nshut SYS:out/b.txt muse %s\n' ${k%:*} > "$out/prog/C/${k#*:}.step"; done
+printf 'shut SYS:out/a.txt muse select\n' > "$out/prog/C/s.step"
 for k in first:r stale:w; do printf 'shut SYS:out/a.txt muse %s\nloaded mown.library after\nown 8192\nshut SYS:out/b.txt mnative\ncheck\nunload mown.library\nloaded mown.library end\ncheck\n' ${k%:*} > "$out/prog/C/${k#*:}.step"; done
-for s in "$@"; do n=$(basename "$s"); for t in ${ONLY:-m c t l o r w x n}; do
+for s in "$@"; do n=$(basename "$s"); for t in ${ONLY:-m c t l o r w x n h g s}; do
 	{ "$here/../reproducers/pthread-keys/run.sh" "$out/$n-$t" 60 "$out/prog:$s" "Wait 8" "qdriver C:$t.step" > "$out/$n-$t.res" 2>&1 || true
 	  rm -rf "$out/$n-$t"/{home,xdg,inputs,upper/Libs,upper/Devs}; } &
 done; wait; done      # one system at a time
-for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in ${ONLY:-m c t l o r w x n}; do
+for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in ${ONLY:-m c t l o r w x n h g s}; do
 	[ ! -e "$out/$n-$t/trap" ] || echo "CRASH in $t"
 	for f in first second early cycle count1 count2 count3 cost; do x=$out/$n-$t/upper/out/$f.txt; [ ! -s "$x" ] || sed "s/^/$f: /" "$x"; done
 	[ ! -e "$out/$n-$t/upper/out/muse.log" ] || tr -cd '\11\12\40-\176' < "$out/$n-$t/upper/out/muse.log" || echo "no report"

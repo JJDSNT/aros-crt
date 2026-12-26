@@ -16,7 +16,7 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 1.4 | `c034a4c` | T05, T06, T13, T17 rest, T19 | [fifth](qualification-5.md) |
 | 1.5 | `e659bbf`; T22 *c* `307ef31` | T20 to T27, P1, B1 | [sixth](qualification-6.md) |
 | 2 | `238286e` | the same tests; the three changes below | judged again as 2.1 |
-| **2.1** | the commit after this campaign | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
+| **2.1** | `d931138` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -60,7 +60,7 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 
 | Question | Answer |
 | --- | --- |
-| Do the records hold? | with the lock 24 of 24 runs whole; without it 24 of 24 damaged. No writer ran out of time in 892 runs |
+| Do the records hold? | with the lock 14 of 14 runs whole; without it 14 of 14 damaged. No writer ran out of time in 892 runs |
 | Did the new instruments change old verdicts? | `5e07` gives the verdicts of suite 1, except T22 *c* and T06, which were changed on purpose |
 | Does the judge treat old records as before? | five earlier campaigns judged again: identical output |
 | Does T06 tell the two bases apart? | `5e07`: crash in 3 of 4, and in the fourth 44 of 87 granted copies were dead: **fail**. `5e07+close1`: 4 of 4 pass, every copy good |

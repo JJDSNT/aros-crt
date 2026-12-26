@@ -23,20 +23,20 @@
 | Responsibility | Scenarios | mandatory | test | part | evidence | none | open | gaps to close *before* |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | [**A** Start of a run](#a-start-of-a-run) | 8 | 7 | 5 | 1 |  | 2 |  |  |
-| [**B** End of a run](#b-end-of-a-run) | 9 | 5 | 5 |  |  | 2 | 2 |  |
+| [**B** End of a run](#b-end-of-a-run) | 10 | 6 | 5 |  |  | 3 | 2 |  |
 | [**C** Runs inside runs, and handing on](#c-runs-inside-runs-and-handing-on) | 13 | 11 | 5 | 3 |  | 3 | 2 |  |
-| [**D** Identity of runs, tasks and threads](#d-identity-of-runs-tasks-and-threads) | 9 | 4 | 2 | 2 | 1 |  | 4 |  |
+| [**D** Identity of runs, tasks and threads](#d-identity-of-runs-tasks-and-threads) | 9 | 5 | 2 | 2 | 1 | 1 | 3 |  |
 | [**E** What the threads of a program share](#e-what-the-threads-of-a-program-share) | 9 | 7 | 6 |  | 1 |  | 2 |  |
 | [**F** What belongs to one thread](#f-what-belongs-to-one-thread) | 6 | 4 | 3 | 1 |  |  | 2 |  |
 | [**G** A library and its client](#g-a-library-and-its-client) | 12 | 3 | 3 | 1 | 1 | 2 | 5 |  |
-| [**H** A library's own state, and resident services](#h-a-librarys-own-state-and-resident-services) | 13 | 3 | 2 | 1 | 4 | 2 | 4 |  |
+| [**H** A library's own state, and resident services](#h-a-librarys-own-state-and-resident-services) | 13 | 4 | 2 | 1 | 4 | 2 | 4 |  |
 | [**I** Loading, unloading, reused references](#i-loading-unloading-reused-references) | 9 | 7 | 6 |  | 1 | 2 |  |  |
 | [**J** Simultaneous use](#j-simultaneous-use) | 5 | 4 | 1 |  | 3 | 1 |  |  |
 | [**K** Callbacks and borrowed context](#k-callbacks-and-borrowed-context) | 2 | 0 | 1 | 1 |  |  |  |  |
 | [**L** Interface and existing software](#l-interface-and-existing-software) | 5 | 2 | 1 |  |  | 3 | 1 |  |
 | [**M** Cost and workarounds](#m-cost-and-workarounds) | 6 | 0 |  |  | 1 | 1 | 4 |  |
-| **All** | 106 | 57 | 40 | 10 | 12 | 18 | 26 | 0 |
-| *mandatory or conditional only* | | 57 | 36 | 6 | 7 | 8 | 0 | 0 |
+| **All** | 107 | 60 | 40 | 10 | 12 | 20 | 25 | 0 |
+| *mandatory or conditional only* | | 60 | 36 | 6 | 7 | 11 | 0 | 0 |
 
 ## A. Start of a run
 
@@ -68,6 +68,7 @@ Is everything settled that the run held: output, files, locks, directory, memory
 | [QA-084](catalogue.md#qa-084) Settings of a borrowed console go back | proposed | none | upstream `termios_tty`, by reading | during | console settings |
 | [QA-103](catalogue.md#qa-103) Destructors of a program can still use the C library | preserve | none |  | during | destructors after main(); order of ends in a prototype |
 | [QA-035](catalogue.md#qa-035) exit() in a pthread and in a plain process | unresolved | open |  | decision | exit() in a worker |
+| [QA-107](catalogue.md#qa-107) A program ends while a thread computes | mandatory | none | - | before acceptance | limit L1 of the contract: no solution known |
 
 ## C. Runs inside runs, and handing on
 
@@ -95,7 +96,7 @@ Are two runs in one task, and two tasks of one run, told apart correctly?
 
 | Scenario | Class | Coverage | By | Gap | What is missing, and why it is placed there |
 | --- | --- | --- | --- | --- | --- |
-| [QA-014](catalogue.md#qa-014) A task that outlives its command does not reach the next command's state | unresolved | open | T24 b, reported | decision | crash, 5 of 5; E6 is open |
+| [QA-014](catalogue.md#qa-014) A task that outlives its command does not reach the next command's state | conditional | none | T24 b, reported so far | during | crash, 5 of 5; gets a verdict by the contract (s5-tests.md) |
 | [QA-034](catalogue.md#qa-034) A process created with CreateNewProc() works for the program | preserve | part | upstream `errno_task` ran | during | plain processes as threads: assumption, AQ-12 |
 | [QA-040](catalogue.md#qa-040) pthread_self() differs between any two living tasks | mandatory | evidence | upstream `pthreadselftest` ran on three targets |  | adequate and repeatable; belongs to the baseline B1. Between two pthread libraries: not promised |
 | [QA-069](catalogue.md#qa-069) A program detaches from the Shell | mandatory | test | T24 a |  | a wrong solution was seen to fail only as a wrong case |
@@ -163,7 +164,7 @@ Does it survive its clients, and stay apart from them?
 | [QA-053](catalogue.md#qa-053) A library's own memory outlives its clients | proposed | part | T27 m, reported | decision | "no loss seen" does not show that the memory was kept |
 | [QA-054](catalogue.md#qa-054) A library's own files and streams outlive its clients | unresolved | test | T07 b, c | decision | judged for isolation only |
 | [QA-055](catalogue.md#qa-055) What a library creates for itself does not depend on who loaded it | proposed | evidence | openal F2 | decision | assumption; E5 |
-| [QA-056](catalogue.md#qa-056) A library's own threads go on after its clients | proposed | none | keys `mix` | during | own threads of a library |
+| [QA-056](catalogue.md#qa-056) A library's own threads go on after its clients | conditional | none | keys `mix` | during | own threads of a library |
 | [QA-057](catalogue.md#qa-057) Exit functions that a library registers for itself | unresolved | open | openal | decision | AQ-04; C++ front |
 | [QA-058](catalogue.md#qa-058) Static C++ objects of a library | proposed | evidence | openal | independent | C++ front (ISSUE-0005) |
 | [QA-059](catalogue.md#qa-059) C++ exceptions inside a library | conditional | evidence | openal | independent | C++ front |

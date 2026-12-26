@@ -29,7 +29,7 @@ QA-023	C	P	T09 c, d: the end of data arrives	-	result of close() not judged
 QA-024	C	O	R0 `heir vfork`	W	AQ-21
 QA-076	C	N	upstream `system`, `systemtags`, by reading	D	goes with the upstream baseline (B1)
 QA-086	C	N	upstream `waitpid`, by reading	D	as QA-076
-QA-014	D	O	T24 b, reported	W	crash, 5 of 5; E6 is open
+QA-014	D	N	T24 b, reported so far	D	crash, 5 of 5; gets a verdict by the contract (s5-tests.md)
 QA-034	D	P	upstream `errno_task` ran	D	plain processes as threads: assumption, AQ-12
 QA-040	D	E	upstream `pthreadselftest` ran on three targets	-	adequate and repeatable; belongs to the baseline B1. Between two pthread libraries: not promised
 QA-069	D	T	T24 a	-	a wrong solution was seen to fail only as a wrong case

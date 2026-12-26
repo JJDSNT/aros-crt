@@ -1,6 +1,6 @@
 # Register of work and its maturity
 
-Updated 2026-12-25. One line per item, in exactly one class. An item changes class only with evidence or a decision of the project owner; the reason stays recorded. Details are in the linked documents.
+Updated 2026-12-26. One line per item, in exactly one class. An item changes class only with evidence or a decision of the project owner; the reason stays recorded. Details are in the linked documents.
 
 **No solution for the original defect exists yet.** No pull request or comment has been made upstream.
 
@@ -20,6 +20,7 @@ Results that later work may build on. **No implementation is in this class.**
 | T10 and T09: nested program, `exec()` | Upstream and R1: errno is shared with a nested program; a library opened by the new program keeps its pipe. All systems: an ignored signal is not handed on; without `vfork()` a marked descriptor stays open. R1 repairs only the library opened after a nested program. Accepted by the owner as a step | [results](../docs/qualification-4.md) |
 | T05, T06, T13, rest of T17, T19 | A program does not end while its thread reads from a pipe or waits for a mutex. Closing a number while it is copied crashes (order in `close()`, cause shown). A library with one base cannot exchange memory with a client in another process: crash. Upstream the next program finds errno and locale of the last; R1 repairs that, not errno of a nested one. Waits for the owner's evaluation | [results](../docs/qualification-5.md) |
 | T20 to T27, baseline B1 | Threads of a normally linked program share its state, with `relbases.o` not. What a program leaves reaches outside while a library holds its base. Old values in keys and slots. With one base for all, the first client's descriptor is lost. 870 runs; B1: 130 of 131 upstream tests constant on three systems. Waits for the owner's evaluation | [results](../docs/qualification-6.md) |
+| Suite 2.2 as instrument for experiments | Reviewed by two independent readers (T01 to T19) after T20 to T27; the judge has tests. Reference and common base measured with it. For experiments, not for accepting a solution | [review](../docs/review-t01-t19.md), [versions](../docs/suite-versions.md), [limits](../docs/suite-maturity.md) |
 | The original hang was not reproduced | R0 shows the mechanism, not that hang | [ISSUE-0001](issues/ISSUE-0001.md) |
 
 ## 2. Demonstrated causes, no solution of ours
@@ -45,6 +46,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | [pthread rework 0001 and 0002](../patches/pthread-keys/rework) | No regression found on one-CPU x86_64 (primary reference) and AArch64 SMP in QEMU | See class 4 for m68k; cost on SMP; hardware with a weak memory order |
 | [Restoration in `RunCommand()`](../patches/r1) and the late-close check | Experiment only. The first **has regressions of its own** | errno, `Exit()`; a decision between the [alternatives](../docs/r1-alternatives.md); SMP, m68k |
 | [Repair of `close()`](../patches/posixc-close-race.patch) and its three neighbours | **Qualified for hosted x86_64 with one CPU**, no regression; **common base for experiments** since 2026-12-26 (`5e07+close1`), not accepted as solution | SMP and other targets; F05 and F06; together with #2922; the owner's decision |
+| [Prototype R.1](../docs/prototype-r.md) | **Design and predictions only, no code.** An experiment, not a choice of architecture | the code, tests of its core, the suite |
 | AArch64 pair with GCC 16.2 | Toolchain built; system build stopped in the ports on 2026-12-25, can be continued; not in this repository | image, qualification, the owner's approval |
 
 ## 4. Investigated, result inconclusive

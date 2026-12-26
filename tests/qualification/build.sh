@@ -13,7 +13,7 @@ cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign)
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver"
 for p in qprog t09 t10 t12 t14 after3; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p"; done
 "${cc[@]}" -DAT_START "$here/cases/t09.c" -o "$out/C/t09s"
-"${cc[@]}" "$here/cases/t11.c" -o "$out/C/t11" -lpthread
+for p in t05 t06 t11 t19; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p" -lpthread; done
 lib=$here/../reproducers/pthread-keys/keylib gen=$out/gen
 for m in writelibdefs writefiles writeincludes; do "${GENMODULE:?}" -c "$lib/keyprobe.conf" -d "$gen" $m keyprobe library; done
 for f in start end; do "${gcc[@]}" -O2 -w -I"$gen" -include keyprobe_libdefs.h -c "$gen/keyprobe_$f.c" -o "$gen/$f.o"; done
@@ -32,5 +32,6 @@ for l in qone qeach; do
 	"${gcc[@]}" -nostartfiles "$g/start.o" "$g/qlib.o" "$g/end.o" -o "$out/Libs/$l.library" "${rel[@]}"
 done
 "${cc[@]}" -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quse"
+"${cc[@]}" -DTHREADS -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quset" -lpthread
 "${cc[@]}" -DUSE_Z "$here/cases/quse.c" -o "$out/C/qz" -lz1
 cp "$here"/scripts/*.step "$out/C/"; [ -n "${KEEP_GEN:-}" ] || rm -r "$gen"

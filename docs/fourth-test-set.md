@@ -64,3 +64,12 @@ A sets everything, uses `freetype2.library`, which stays, and ends. B, in the sa
 - **strtok(), named in QA-003, is left out:** C does not define a first call with NULL, so there is nothing to expect.
 - **Must pass:** B alone. **Wrong case:** B does A's acts itself first, exit function included.
 - **Predicted, upstream:** *a:* errno, locale, signal and random **fail**, exit passes, for B is given A's retained base. *n:* **errno fails** (seen in a diagnostic), the others pass. **r1:** *a* passes; *n* as upstream, for the errno slot is the task's.
+
+## Changes before the first run of a subject
+
+One run of the controls alone came first. Expectations and predictions above are unchanged.
+
+- **T05, file:** on the hosted file system an open file can be deleted, so the property saw nothing. The file is now in `RAM:`.
+- **T06, wrong case:** it ran without the lock, so it contained the very race that is tested. **It crashed in 3 of 4 runs**, in the handler of `RAM:`, on a write. It has the lock now. *T06 is therefore no longer blind: the prediction "not reproduced" stays as published, and I now expect a crash.* By the rule a crash alone is *inconclusive*; its way has to be shown.
+- **T06, rounds:** 6000, about 30 s with the lock.
+- **T19, random:** B *alone* gives another number in each run. stdc sets the start value from the time of day (`rand.c`), while C99 7.20.2.2 asks for the sequence of `srand(1)`. That is a finding about every program and has nothing to do with a program before it. Judged is what QA-003 is about: **B does not go on with A's sequence.**

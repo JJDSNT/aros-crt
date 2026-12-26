@@ -1,0 +1,3 @@
+shut SYS:out/a.txt t19 set
+loaded freetype2.library after-A
+shut SYS:out/b.txt t19 report

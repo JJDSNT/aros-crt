@@ -1,0 +1,5 @@
+mem before
+shut SYS:out/b.txt quset tag=B lib=qone.library swap=1000
+mem after
+unload qone.library
+mem unloaded

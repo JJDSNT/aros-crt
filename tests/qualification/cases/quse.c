@@ -13,6 +13,10 @@
  *   say=TEXT                   the program writes to its file
  *   lib-say=TEXT               L writes to the program's file
  *   fail failquiet             errno after a failure in L, and in own code
+ *   swap=N swapown=N swaplose=N   memory goes both ways between L and program;
+ *                              own: without L; lose: L frees nothing
+ *   thread=STEP                (built with THREADS) that step in a pthread; for
+ *                              fail, failquiet and failown main keeps an errno
  *   nest=PROGRAM+ARGUMENTS     run a program in this process, as a Shell does
  *   signal=NAME await=NAME     files SYS:out/sig-NAME; 20 s at most
  */
@@ -21,6 +25,10 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <string.h>
+#include <stdlib.h>
+#ifdef THREADS
+#include <pthread.h>
+#endif
 #include <unistd.h>
 #ifdef USE_Z
 #include <zlib.h>
@@ -52,6 +60,56 @@ static int say(int fd, const char *text)
     memcpy(b, text, n); b[n++] = '\n';
     return write(fd, b, n);
 }
+
+#ifdef THREADS
+static unsigned char *own_alloc(int size) { unsigned char *m = malloc(size); if (m) memset(m, 0xA5, size); return m; }
+static int swap(int kind, int rounds)       /* 's' with L, 'o' own, 'l' lose */
+{
+    int pass, i, k, bad = 0;
+    IPTR before = 0;
+    for (pass = 0; pass < 2; pass++) {
+        if (pass) before = AvailMem(MEMF_ANY);
+        for (i = 0; i < rounds; i++) {
+            int size = 16 + i * 37 % 1985;
+            unsigned char *m = kind == 'o' ? own_alloc(size) : QAlloc(size);
+            if (!m) { bad++; continue; }
+            for (k = 0; k < size; k++) if (m[k] != 0xA5) { bad++; break; }
+            free(m);
+            if (!(m = malloc(size))) { bad++; continue; }
+            memset(m, 0x5A, size);
+            if (kind == 'o') free(m);
+            else if (kind == 'l' ? QFreeNot(m, size) : QFree(m, size)) bad++;
+        }
+    }
+    before -= AvailMem(MEMF_ANY);
+    note("%s swapped %p bad %p missing %p\n", rounds, bad, before);
+    return 0;
+}
+static int threadhere, threadgot, threadrc;
+static void *threadstep(void *arg)
+{
+    char *w = arg, *v = strchr(w, '=');
+    if (!strncmp(w, "swap", 4)) { threadrc = swap(w[4] == '=' ? 's' : w[4], atoi(v + 1)); return NULL; }
+    errno = 0; open("SYS:q-no-such-file", O_RDONLY); threadhere = errno;
+    errno = 0; threadrc = !strcmp(w, "failown") ? open("SYS:q-no-such-file", O_RDONLY) : !strcmp(w, "failquiet") ? QFailQuiet() : QFail();
+    Delay(10);                              /* main goes on meanwhile */
+    threadgot = errno;
+    return NULL;
+}
+static int inthread(char *step)
+{
+    pthread_t t;
+    int mine;
+    errno = 77;
+    if (pthread_create(&t, NULL, threadstep, step)) return -1;
+    if (!strcmp(step, "failquiet")) close(999);
+    Delay(5);
+    mine = errno;
+    pthread_join(t, NULL);
+    if (step[0] == 'f') { note("%s thread %p %p main %p\n", threadhere, threadgot, mine); return threadrc == -1 ? 0 : -1; }
+    return threadrc;
+}
+#endif
 
 int main(int argc, char **argv)
 {
@@ -108,6 +166,10 @@ int main(int argc, char **argv)
             if (n >= 0 && n != fd) { r = dup2(fd, n); close(fd); fd = n; }
             note("%s place %p own %p\n", fd, n, 0);
         }
+#ifdef THREADS
+        else if (!strncmp(w, "swap", 4)) r = swap(w[4] ? w[4] : 's', atoi(v));
+        else if (!strcmp(w, "thread")) r = inthread(v);
+#endif
         else if (!strcmp(w, "lib-say")) r = QFdWrite(fd, v);
         else if (!strcmp(w, "fail") || !strcmp(w, "failquiet")) {
             int here, there;

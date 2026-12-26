@@ -1,0 +1,40 @@
+test	case	role	entry	commands
+S0	empty	self-check	-	Wait 8 | Echo ready
+S0	alone	self-check	-	Wait 8 | qdriver C:s0-alone.step
+T05	a	subject	QA-036	Wait 8 | Run qdriver C:t05-a-2.step | qdriver C:t05-a.step
+T05	pass_a	must pass	QA-036	Wait 8 | Run qdriver C:t05-pass_a-2.step | qdriver C:t05-pass_a.step
+T05	wrong_a	wrong case	QA-036	Wait 8 | Run qdriver C:t05-wrong_a-2.step | qdriver C:t05-wrong_a.step
+T05	b	subject	QA-036	Wait 8 | Run qdriver C:t05-b-2.step | qdriver C:t05-b.step
+T05	pass_b	must pass	QA-036	Wait 8 | Run qdriver C:t05-pass_b-2.step | qdriver C:t05-pass_b.step
+T05	wrong_b	wrong case	QA-036	Wait 8 | Run qdriver C:t05-wrong_b-2.step | qdriver C:t05-wrong_b.step
+T05	c	subject	QA-036	Wait 8 | Run qdriver C:t05-c-2.step | qdriver C:t05-c.step
+T05	pass_c	must pass	QA-036	Wait 8 | Run qdriver C:t05-pass_c-2.step | qdriver C:t05-pass_c.step
+T05	wrong_c	wrong case	QA-036	Wait 8 | Run qdriver C:t05-wrong_c-2.step | qdriver C:t05-wrong_c.step
+T06	a	subject	QA-081	Wait 8 | qdriver C:t06-a.step
+T06	pass_a	must pass	QA-081	Wait 8 | qdriver C:t06-pass_a.step
+T06	wrong_a	wrong case	QA-081	Wait 8 | qdriver C:t06-wrong_a.step
+T06	b	subject	QA-081	Wait 8 | qdriver C:t06-b.step
+T06	pass_b	must pass	QA-081	Wait 8 | qdriver C:t06-pass_b.step
+T06	wrong_b	wrong case	QA-081	Wait 8 | qdriver C:t06-wrong_b.step
+T13	a_one	reported	QA-044	Wait 8 | qdriver C:t13-a_one.step
+T13	b_one	reported	QA-044	Wait 8 | Run qdriver C:t13-b_one-2.step | qdriver C:t13-b_one.step
+T13	w_one	reported	QA-044	Wait 8 | qdriver C:t13-w_one.step
+T13	pass_one	must pass	QA-044	Wait 8 | qdriver C:t13-pass_one.step
+T13	wrong_one	wrong case	QA-044	Wait 8 | qdriver C:t13-wrong_one.step
+T17	w_one	subject	QA-045 QA-025	Wait 8 | qdriver C:t17-w_one.step
+T17	x_one	subject	QA-045 QA-025	Wait 8 | Run qdriver C:t17-x_one-2.step | qdriver C:t17-x_one.step
+T17	passw_one	must pass	QA-045 QA-025	Wait 8 | qdriver C:t17-passw_one.step
+T17	wrongw_one	wrong case	QA-045 QA-025	Wait 8 | qdriver C:t17-wrongw_one.step
+T13	a_each	reported	QA-044	Wait 8 | qdriver C:t13-a_each.step
+T13	b_each	reported	QA-044	Wait 8 | Run qdriver C:t13-b_each-2.step | qdriver C:t13-b_each.step
+T13	w_each	reported	QA-044	Wait 8 | qdriver C:t13-w_each.step
+T13	pass_each	must pass	QA-044	Wait 8 | qdriver C:t13-pass_each.step
+T13	wrong_each	wrong case	QA-044	Wait 8 | qdriver C:t13-wrong_each.step
+T17	w_each	subject	QA-045 QA-025	Wait 8 | qdriver C:t17-w_each.step
+T17	x_each	subject	QA-045 QA-025	Wait 8 | Run qdriver C:t17-x_each-2.step | qdriver C:t17-x_each.step
+T17	passw_each	must pass	QA-045 QA-025	Wait 8 | qdriver C:t17-passw_each.step
+T17	wrongw_each	wrong case	QA-045 QA-025	Wait 8 | qdriver C:t17-wrongw_each.step
+T19	a	subject	QA-003	Wait 8 | qdriver C:t19-a.step
+T19	n	subject	QA-003	Wait 8 | qdriver C:t19-n.step
+T19	pass	must pass	QA-003	Wait 8 | qdriver C:t19-pass.step
+T19	wrong	wrong case	QA-003	Wait 8 | qdriver C:t19-wrong.step

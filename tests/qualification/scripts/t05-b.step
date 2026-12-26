@@ -1,0 +1,3 @@
+await ready
+wait 500
+shut SYS:out/w.txt t05 watch

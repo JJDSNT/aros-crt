@@ -1,0 +1,4 @@
+log second
+await go
+shut SYS:out/b.txt quset tag=B lib=qone.library thread=fail
+signal over

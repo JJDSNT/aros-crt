@@ -10,12 +10,16 @@
  *   QOwnNumber()        number of the log; only for the test
  *   QFdWrite(fd, text)  writes a line to a descriptor of the calling program
  *   QFail()             fails, returns -1; errno tells the caller why
+ *   QAlloc(size)        gives memory, bytes 0xA5, that the caller frees
+ *   QFree(block, size)  frees the caller's memory; -1 if its bytes are not 0x5A
+ *   QFreeNot()          the same without freeing (for a wrong case)
  *   QFailQuiet()        fails and hides errno (for a wrong case)
  */
 #include <exec/types.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -39,3 +43,6 @@ int QOwnNumber(void) { return own; }
 int QFdWrite(int fd, const char *text) { return line(fd, text); }
 int QFail(void) { return open("SYS:q-no-such-file", O_RDONLY); }
 int QFailQuiet(void) { int keep = errno, r = open("SYS:q-no-such-file", O_RDONLY); errno = keep; return r; }
+void *QAlloc(int size) { void *m = malloc(size); if (m) memset(m, 0xA5, size); return m; }
+int QFreeNot(void *block, int size) { unsigned char *m = block; int i; for (i = 0; i < size; i++) if (m[i] != 0x5A) return -1; return 0; }
+int QFree(void *block, int size) { int r = QFreeNot(block, size); free(block); return r; }

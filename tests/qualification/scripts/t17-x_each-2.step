@@ -1,0 +1,4 @@
+log second
+await go
+shut SYS:out/b.txt quset tag=B lib=qeach.library thread=fail
+signal over

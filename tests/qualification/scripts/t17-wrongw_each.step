@@ -1,0 +1,5 @@
+mem before
+shut SYS:out/b.txt quset tag=B lib=qeach.library thread=failquiet
+mem after
+unload qeach.library
+mem unloaded

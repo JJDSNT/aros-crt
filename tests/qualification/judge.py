@@ -219,6 +219,68 @@ def third(runs):
             print(f"{test} {case}, {k}: {note}{v}\n    " + ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in row(case)).items()))
         for k, n in records.items(): print(f'    record, not judged: {k} ({n})')
 
+# The fourth set (docs/fourth-test-set.md)
+def second(r): return 'driver ends' in (r.out('second.log') or '')
+def t05(r):
+    o = r.out('t05.log') or ''; f = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
+    if not r.ended or f(r'ended (\w+)') is None: return None, o
+    if f(r'held (\w+)') != 1 or f(r'held \w+ blocked (\w+)') != 1 or (r.case[0] in 'pw' and f(r'joined (\w+)') != 1): return False, o
+    return {'ends': ('ok', 'ended') if f(r'ended (\w+)') else ('differs', 'did not end within 10 s'),
+            'file': ('ok', 'deleted') if f(r'deleted (\w+)') else ('differs', f"cannot be deleted, error {f(r'deleted .* ioerr (.*)')}")}, o
+def t06(r):
+    o = r.out('t06.log') or ''; g = lambda p: num(found(o, p) or '0')
+    if not r.ended or 'done' not in o: return None, o
+    if g(r'rounds (\w+)') == 0 or g(r'rounds \w+ failed (\w+)') or g(r'rounds .* leftout (\w+)') or not g(r'copier .* marks (\w+)'): return False, o
+    m, f, w = g(r'G marks (\w+)'), g(r'F marks (\w+)'), g(r'copier .* marks (\w+)')
+    r.record = f"rounds {g(r'rounds (\w+)')}, tries {g(r'copier tries (\w+)')}, copies {g(r'copier .* copies (\w+)')}, marks written {w}, found in F {f}, {g(r'ticks (\w+)') / 50:.0f} s"
+    return {'foreign file': ('differs', f'{m} marks in G') if m else ('ok', 'no mark in G')}, o
+def t17w(r):
+    m = found(r.prog, r'B thread (\w+) (\w+) main (\w+)', 3)
+    if not m or not (second(r) or r.ended): return None, r.prog
+    if not num(m[0]) or 'step lib FAILED' in r.prog: return False, r.prog
+    return {'thread': ('ok' if m[0] == m[1] else 'differs', f'own code {num(m[0])}, from the library {num(m[1])}'), 'main': verdict(num(m[2]), 77)}, r.prog
+def t19(r):
+    eighth = 12345          # A: srand(12345), then 7 numbers
+    for _ in range(8): eighth = (eighth * 1103515245 + 12345) & 0xffffffff
+    eighth %= 0x7fffffff
+    o = r.out('t19.log') or ''; case = r.case
+    if not r.ended or 'B ends' not in o: return None, o
+    if case != 'pass' and (r.fact('loaded after-A') != 1 or 'library 0000000000000001' not in o or 'locale 0000000000000001' not in o): return False, o
+    e, d, n = (num(v) for v in found(o, r'B errno (\w+) default (\w+) random (\w+)', 3))
+    out = {'errno': verdict(e, 0), 'locale': verdict(found(o, r'B locale (\S+)'), 'C'), 'signal': ('ok', 'default') if d else ('differs', 'not default'), 'random': ('differs', "goes on with A's sequence") if n == eighth else ('ok', "not A's sequence")}
+    if case != 'n':
+        before = o[:o.index('B errno')].count('exit A'); after = o.count('exit A') - before
+        out['exit'] = verdict((before, after), (0, 0) if case == 'pass' else (1, 0))
+    return out, o
+def fourth(runs):
+    def table(label, test, rule, case, good, wrong, absent=None):
+        if not runs[test][case]: return
+        rows = {}
+        for c in (good, wrong, case):
+            rows[c] = []
+            for r in runs[test][c]: r.case = c; rows[c].append(rule(r))
+        names = list(dict.fromkeys(k for g, _ in rows[case] if g for k in g)) or ['']
+        for k in names:
+            row = lambda c: [g.get(k, ('broken', 'no report')) if g else ('invalid' if g is False else 'broken', o.strip().split('\n')[-1]) for g, o in rows[c]]
+            p, w, v = combine(row(good)), row(wrong), combine(row(case)); seen = bool(w) and all(s == 'differs' for s, _ in w)
+            if absent and v.startswith('pass'): v = v.replace('pass', absent)
+            note = '' if p.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {p}, wrong case {'reported' if seen else 'NOT reported'}; "
+            print(f'{test} {label}, {k}: {note}{v}\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(f for _, f in row(case)).items()))
+        rec = [r.record for r in runs[test][case] if r.record]
+        for x in rec if test == 'T06' else []: print(f'    record, not judged: {x}')
+    for c in 'abc': table(c, 'T05', t05, c, f'pass_{c}', f'wrong_{c}')
+    for c in 'ab': table(c, 'T06', t06, c, f'pass_{c}', f'wrong_{c}', 'not reproduced')
+    for f in ('one', 'each'):
+        for c in 'wx': table(f'{c}_{f}', 'T17', t17w, f'{c}_{f}', f'passw_{f}', f'wrongw_{f}')
+    for c in 'an': table(c, 'T19', t19, c, 'pass', 'wrong')
+    for case in sorted(runs['T13']):
+        x = []
+        for r in runs['T13'][case]:
+            m = found(r.prog, r'B swapped \w+ bad (\w+) missing (\w+)', 2); a, b, u = r.fact('mem before'), r.fact('mem after'), r.fact('mem unloaded')
+            if m: v = num(m[1]); v -= (v >> 63) << 64
+            x.append(('crash: ' if r.trap else '') + (f'bad {num(m[0])}, missing after 1000 more rounds {v}' if m else 'did not finish') + (f', after the end {a - b}, after the unloading {a - u}' if None not in (a, b, u) else '') + ('' if r.ended and (second(r) or r.out('second.log') is None) else ', NOT ENDED'))
+        print(f'T13 {case}: reported\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(x).items()))
+
 def loss(r, case, ref):
     m = re.search(r'^loop runs (\w+) missing (\w+)', r.log, re.M)
     if not r.ended or not m: return 'broken', ''
@@ -278,7 +340,7 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
             for c in runs[test]:
                 for r, (s, f) in zip(runs[test][c], rows(rule, test, c)): print(f'      {c}-{r.n}: {s} {f}')
     for test, rule in SECOND:
-        for case in sorted(c for c in runs[test] if not c.startswith(('pass', 'wrong'))):
+        for case in sorted(c for c in runs[test] if not c.startswith(('pass', 'wrong')) and c[0] not in 'wx'):
             rs = rows(rule, test, case); v = combine(rs); p, w = control(runs[test], 'pass', case), control(runs[test], 'wrong', case)
             good = not p or combine(rows(rule, test, p)).startswith('pass')
             seen = bool(w) and all(s == 'differs' for s, _ in rows(rule, test, w))
@@ -286,7 +348,7 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
             print(f'{test} {case}: {note}{v}\n    {facts(rs)}')
             rec = collections.Counter(r.record for r in runs[test][case] if r.record)
             if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
-    third(runs)
+    third(runs); fourth(runs)
     if runs['T10']['b']:
         rs, p, w = (rows(t08, 'T10', c) for c in ('b', 'pass_b', 'wrong_b')); good = combine(p); seen = bool(w) and all(x == 'differs' for x, _ in w)
         there = all(r.fact('loaded after-A') == 1 and 'end N' in r.prog for r in runs['T10']['b'])

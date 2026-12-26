@@ -5,7 +5,7 @@
 #              libpthread, become part of every program
 #   GENMODULE  of the same revision, unchanged
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); pair=$(realpath -e "$HOME/aros-sdk/hosted-x86_64/current")
+here=$(cd "$(dirname "$0")" && pwd); . "$here/pair.sh"; pair=$PAIR
 [ ! -e "$1" ] || { echo "$1 exists" >&2; exit 2; }
 mkdir -p "$1"/{C,Libs,gen/{proto,clib,inline,defines}}; out=$(cd "$1" && pwd)
 gcc=("$pair/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "${SDK:?}")")

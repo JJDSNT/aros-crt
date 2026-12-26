@@ -10,7 +10,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); target=${TARGET:-up}
 case $target in m68k) pair=amiga-m68k ;; *) pair=hosted-x86_64 ;; esac
-image=$(realpath -e "${GUEST:-$HOME/aros-sdk/$pair/current/guest}")
+image=$(realpath -e "${GUEST:-${PAIR:-$HOME/aros-sdk/$pair/current}/guest}")
 run=$1 limit=$2 dirs=$3; shift 3
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
 mkdir -p "$run"/{inputs/C,inputs/Libs,inputs/S,inputs/out,upper/Libs,ovl-work,merged,home}; run=$(cd "$run" && pwd); mkdir -m 700 "$run/xdg"

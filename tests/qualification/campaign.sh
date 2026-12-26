@@ -11,7 +11,7 @@ here=$(cd "$(dirname "$0")" && pwd); prog=$(realpath -e "$1") sys=$(realpath -e 
 mkdir -p "$out"; out=$(cd "$out" && pwd); export here prog sys out LINES_SHOWN=60
 # What was run, with what: goes with the results.
 {	echo "suite $(cat "$here/VERSION") commit $(git -C "$here" rev-parse --short HEAD)$([ -z "$(git -C "$here" status --porcelain -- .)" ] || echo ", CHANGED")"
-	echo "cases $(basename "${CASES:-cases.tsv}") runs $runs guest $(basename "$(realpath "${GUEST:-$HOME/aros-sdk/hosted-x86_64/current}")") utc $(date -u +%FT%TZ)"
+	echo "cases $(basename "${CASES:-cases.tsv}") runs $runs guest $(basename "$(realpath "${GUEST:-${PAIR:-$HOME/aros-sdk/hosted-x86_64/current}}")") utc $(date -u +%FT%TZ)"
 	for s in "$sys"/*/; do python3 -I "$here/which-base.py" "$s"; done
 	(cd "$prog" && find C Libs -type f ! -name '*.step' ! -name '*.shell' -exec sha256sum {} + | sort -k2)
 } > "$out/campaign.txt"

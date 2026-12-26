@@ -1,0 +1,51 @@
+#!/bin/bash
+# Builds AROS 5e0716c030 with the pair's compiler, and from it the bases of
+# recipes.tsv. MIT licence.
+# usage: make-base.sh WORKDIR [BASE...]        default: 5e07 5e07+close1
+#   PAIR=       the matched pair (pair.sh)
+#   AROS_GIT=   where to fetch AROS from, default github
+#   PORTS=      cache for the sources of third parties, default WORKDIR/ports
+#   JOBS=       default: all processors but one
+# Leaves: WORKDIR/systems/BASE/{Libs,C}, WORKDIR/sdk.env for build.sh.
+# WORKDIR/{src,build} are kept; a second call builds only what is missing.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); . "$here/pair.sh"
+rev=5e0716c03037986e3ca4a4f43f5e589d1170c798; patches=$(realpath -e "$here/../../patches")
+[ $# -ge 1 ] || { sed -n '2,11s/^# //p' "$0"; exit 2; }
+mkdir -p "$1"; w=$(cd "$1" && pwd); shift; [ $# -gt 0 ] || set -- 5e07 5e07+close1
+jobs=${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}; ports=${PORTS:-$w/ports}; mkdir -p "$ports"
+say() { echo "[$(date +%T)] $*"; }
+quiet() { local log=$w/$1.log; shift; "$@" > "$log" 2>&1 || { tail -20 "$log" >&2; echo "failed; all of it in $log" >&2; exit 1; }; }
+for b; do cut -f1 "$here/recipes.tsv" | grep -qxF "$b" || { echo "no recipe for $b" >&2; exit 2; }; done
+if [ ! -e "$w/src/.fetched" ]; then
+	say "fetching AROS $rev and its submodules"
+	[ -e "$w/src/.git" ] || git init -q "$w/src"
+	quiet fetch git -C "$w/src" fetch --depth 1 "${AROS_GIT:-https://github.com/aros-development-team/AROS.git}" "$rev"
+	git -C "$w/src" checkout -q --force "$rev"
+	quiet submodules git -C "$w/src" submodule update --init --depth 1 --jobs 8
+	touch "$w/src/.fetched"
+fi
+b=$w/build
+if [ ! -e "$b/.complete" ]; then
+	mkdir -p "$b"; cd "$b"
+	say "configuring"; [ -e config.status ] || quiet configure "$w/src/configure" --target=linux-x86_64 --with-aros-toolchain=yes --with-aros-toolchain-install="$PAIR/crosstools" --with-portssources="$ports"
+	say "building all of AROS with $jobs jobs; this takes long"; quiet make make -j"$jobs"
+	touch .complete
+fi
+out=$b/bin/linux-x86_64/AROS/Libs
+clean() { git -C "$w/src" checkout -q -- compiler rom; }
+trap clean EXIT
+build() { # BASE : its sources into the tree, its libraries into systems/
+	local base=$1 list targets p
+	list=$(awk -F'\t' -v b="$base" '$1==b{print $2}' "$here/recipes.tsv"); targets=$(awk -F'\t' -v b="$base" '$1==b{print $3}' "$here/recipes.tsv")
+	clean; for p in $list; do [ "$p" = - ] || git -C "$w/src" apply "$patches/$p"; done
+	cd "$b"; for p in compiler-posixc kernel-dos; do quiet "make-$base-$p" make $p; done
+	rm -rf "$w/systems/$base"; mkdir -p "$w/systems/$base"/{Libs,C}
+	cp "$out"/{dos,stdc,stdcio,posixc}.library "$w/systems/$base/Libs/"
+	echo "$base: 5e0716c030 with ${list}" > "$w/systems/$base/C/system.txt"
+	say "$(python3 -I "$here/which-base.py" "$w/systems/$base")"
+}
+for x; do [ "$x" = 5e07 ] || build "$x"; done
+build 5e07		# last: the SDK that the programs are built with belongs to the reference
+{ echo "export PAIR='$PAIR'"; echo "export SDK='$b/bin/linux-x86_64/AROS/Developer'"; echo "export GENMODULE='$b/bin/linux-x86_64/tools/genmodule'"; } > "$w/sdk.env"
+say "done. Next: . $w/sdk.env; $here/build.sh $w/programs"

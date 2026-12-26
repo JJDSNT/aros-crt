@@ -60,3 +60,18 @@ The compositions are grouped to organise the work and to avoid counting one mech
 ## 2026-12-25: beginning of the executable suite
 
 The conceptual exploration is closed. The ten [criteria](confrontation-assessment.md#6-criteria-for-beginning-the-executable-suite) are accepted with the precisions above. Authorized: the [design of the first set](first-test-set.md). **Not authorized:** running tests, implementing solutions, changes of the roadmap, upstream.
+
+## 2026-12-25: expectations of the catalogue
+
+Adopted by the owner, recorded **before** any test was written or run, in a commit of its own.
+
+| | Before | Now | Reason |
+| --- | --- | --- | --- |
+| **QA-007** | "After a warm-up, memory in use does not grow with the number of programs" | the memory that a program left is back when it has ended, *also that of the first one, and also while the library stays*; what system and libraries keep for themselves is told apart and does not grow | that a library stays loaded is no reason to keep a program's memory. "After a warm-up" hid the first program |
+| **QA-019** | "finds them as set" | and descriptors marked close-on-exec are closed; for an `exec()` that succeeds | the mark was not named |
+| **QA-043** | "a program passes a descriptor to a library that works on it" | what an *interface offers* has to work for each client, the first or a later one, *however many bases the library has* | the contract of the interface decides, not the way it is built. No library is obliged to offer such an operation |
+| **QA-105** | - | new: a library's own file stays usable while it is valid | E1, continuity |
+
+**Classes** are unchanged; QA-105 is *mandatory*. **Open:** how long a library's own file lives after its client (QA-054, E4); what holds when `exec()` cannot start the new program. Where an interface does not say what it offers, behaviour is recorded without a verdict. Isolation stays owed in every case.
+
+*Consequence for earlier work:* QA-007 now also fails for a system that only stops the **growth**. By the measurements of R1 this concerns the R1 restoration.

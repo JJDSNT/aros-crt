@@ -217,3 +217,5 @@ binary interface	no single event covers all ends	QA-008 QA-009 QA-070 QA-085
 quality attributes	K1 to K3: memory, start, call	QA-099	
 quality attributes	K4 to K6: interruption, growth, scaling	QA-104	
 quality attributes	K7, K8: demands on a target, cost of change		declared by a solution, not a behaviour
+owner's decisions	E1 of 2026-12-25: isolation, validity, continuity	QA-105 QA-043	
+owner's decisions	memory of a program that a library retains; marked descriptors at exec()	QA-007 QA-019	

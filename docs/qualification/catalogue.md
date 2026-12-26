@@ -9,21 +9,21 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | Role | Meaning | Scenarios |
 | --- | --- | --- |
 | `fault` | known or predicted fault must be gone | 43 |
-| `keep` | legitimate behaviour must stay | 36 |
+| `keep` | legitimate behaviour must stay | 37 |
 | `workaround` | consumer works without its workaround | 5 |
 | `bound` | outside the contract; must not harm others | 2 |
 | `decide` | need is real, expectation is not settled | 18 |
 
 | Expectation | Meaning | Scenarios |
 | --- | --- | --- |
-| `grounded` | strong or medium foundation outside our own conditions | 54 |
+| `grounded` | strong or medium foundation outside our own conditions | 55 |
 | `assumption` | weak foundation, or only ours; may guide, may not decide | 23 |
 | `open` | not determined | 26 |
 | `withdrawn` | no longer a scenario | 1 |
 
 | Class for acceptance | Meaning | Scenarios |
 | --- | --- | --- |
-| `mandatory` | guarantee; a violation excludes a solution | 52 |
+| `mandatory` | guarantee; a violation excludes a solution | 53 |
 | `conditional` | mandatory where the stated condition holds | 2 |
 | `preserve` | present behaviour with known users; may be lost only by a decision | 6 |
 | `proposed` | would be mandatory; waits for a decision | 14 |
@@ -38,7 +38,7 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `reported` | failure reported upstream | 3 |
 | `predicted` | failure predicted from the source, not run | 15 |
 | `held` | seen holding in a run of ours | 2 |
-| `unknown` | nothing run by us | 62 |
+| `unknown` | nothing run by us | 63 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
@@ -46,14 +46,14 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `part` | a test checks part of it | 19 |
 | `internal` | a test checks it by internals | 1 |
 | `probe` | only our experiments | 25 |
-| `none` | nothing | 53 |
+| `none` | nothing | 54 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
 | `fault` | 2 | 6 | 1 | 17 | 17 |
-| `keep` | 4 | 13 | 0 | 2 | 17 |
+| `keep` | 4 | 13 | 0 | 2 | 18 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -71,7 +71,7 @@ Role against coverage:
 | `concurrency` | [046](#qa-046) [074](#qa-074) [079](#qa-079) [080](#qa-080) [081](#qa-081) [082](#qa-082) [083](#qa-083) [102](#qa-102) [104](#qa-104) |
 | `cost` | [007](#qa-007) [037](#qa-037) [061](#qa-061) [099](#qa-099) [104](#qa-104) |
 | `cxx` | [058](#qa-058) [059](#qa-059) [103](#qa-103) |
-| `descriptors` | [021](#qa-021) [023](#qa-023) [026](#qa-026) [043](#qa-043) [081](#qa-081) |
+| `descriptors` | [021](#qa-021) [023](#qa-023) [026](#qa-026) [043](#qa-043) [081](#qa-081) [105](#qa-105) |
 | `directory` | [004](#qa-004) [013](#qa-013) [032](#qa-032) |
 | `driver` | [062](#qa-062) [068](#qa-068) |
 | `end` | [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [022](#qa-022) [030](#qa-030) [035](#qa-035) [036](#qa-036) [057](#qa-057) [065](#qa-065) [067](#qa-067) [077](#qa-077) [080](#qa-080) [084](#qa-084) [103](#qa-103) |
@@ -85,15 +85,15 @@ Role against coverage:
 | `hosted` | [071](#qa-071) |
 | `identity` | [040](#qa-040) |
 | `inherit` | [015](#qa-015) [019](#qa-019) |
-| `isolation` | [073](#qa-073) |
+| `isolation` | [073](#qa-073) [105](#qa-105) |
 | `keys` | [038](#qa-038) [039](#qa-039) |
-| `library` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [061](#qa-061) [062](#qa-062) [063](#qa-063) [064](#qa-064) [065](#qa-065) [087](#qa-087) [092](#qa-092) [093](#qa-093) [094](#qa-094) [098](#qa-098) [101](#qa-101) |
+| `library` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [061](#qa-061) [062](#qa-062) [063](#qa-063) [064](#qa-064) [065](#qa-065) [087](#qa-087) [092](#qa-092) [093](#qa-093) [094](#qa-094) [098](#qa-098) [101](#qa-101) [105](#qa-105) |
 | `lifetime` | [052](#qa-052) |
 | `locks` | [005](#qa-005) |
 | `memory` | [007](#qa-007) [027](#qa-027) [044](#qa-044) [053](#qa-053) [066](#qa-066) [082](#qa-082) |
 | `nested` | [010](#qa-010) [076](#qa-076) |
 | `order` | [078](#qa-078) [103](#qa-103) |
-| `own` | [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) |
+| `own` | [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [105](#qa-105) |
 | `paths` | [049](#qa-049) |
 | `permissions` | [002](#qa-002) [029](#qa-029) [055](#qa-055) |
 | `portability` | [091](#qa-091) |
@@ -230,7 +230,7 @@ Role against coverage:
 | Need | Many commands do not fill the memory |
 | Conditions | 1, 3 |
 | Situation | Many programs in one process, each leaves memory unfreed; the first uses a library that stays |
-| Expected | After a warm-up, memory in use does not grow with the number of programs |
+| Expected | When a program has ended, the memory that it left is back, also that of the first one, and also while the library stays. What the system and libraries keep for themselves is told apart, and does not grow with the number of programs |
 | Basis | `grounded`, strong, D: autodoc of malloc() |
 | Class | `mandatory` |
 | Present system | `failed` |
@@ -445,8 +445,8 @@ Role against coverage:
 | Origin | cases 7d724426ab, 397b5dde5f, 82a2f0a406, d649ad4cd3 (upstream's correction or a text) |
 | Need | Programs that start programs |
 | Conditions | 6 |
-| Situation | A process sets ids, umask, directory, variables, closed and open descriptors, then exec() |
-| Expected | The new program finds them as set |
+| Situation | A process sets ids, umask, directory, variables, closed and open descriptors, some of them marked close-on-exec, then calls exec(), which succeeds |
+| Expected | The new program finds them as set; the marked descriptors are closed |
 | Basis | `grounded`, strong, N: POSIX: exec |
 | Class | `mandatory` |
 | Present system | `unknown` |
@@ -877,8 +877,8 @@ Role against coverage:
 | Origin | zlib gzdopen(); survey 1.2 (source read) |
 | Need | z1, usergroup |
 | Conditions | 2 |
-| Situation | A program passes a descriptor to a library that works on it, then goes on using it; also from a pthread of the program |
-| Expected | One file position, in order, for both |
+| Situation | An interface offers an operation on a descriptor that its client presents. A client, the first or a later one, passes one and then goes on using it; also from a pthread of the program |
+| Expected | The operation reaches the client's file: one file position, in order, for both. However many bases the library has |
 | Basis | `grounded`, medium, I: interfaces of the ported libraries |
 | Class | `mandatory` |
 | Present system | `unknown` |
@@ -1981,4 +1981,22 @@ Role against coverage:
 | Class | `quality` |
 | Present system | `unknown` |
 | Open | AQ-13 |
+| Coverage | `none` |
+
+### QA-105
+
+**A library's own file stays usable while it is valid**
+
+| | |
+| --- | --- |
+| Role, tags | `keep`; library, own, descriptors, isolation |
+| Origin | decision E1; CS12.3 of the confrontation (inference) |
+| Need | Logs, open data files |
+| Conditions | 1, 2, 5 |
+| Situation | During a call by A, a library opens a file for itself and keeps the number or the stream. A still runs. In a call by B, the library uses it |
+| Expected | The library's file is reached, and no other. How long it stays after A's end is open (QA-054) |
+| Basis | `grounded`, medium, N,D: POSIX: open(), close(): a descriptor stays until it is closed; decision E1 of the owner |
+| Class | `mandatory` |
+| Present system | `unknown` |
+| Open | - |
 | Coverage | `none` |

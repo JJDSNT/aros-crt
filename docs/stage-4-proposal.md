@@ -1,6 +1,6 @@
 # Proposal for stage 4
 
-2026-12-26. Third of three texts, after the [results](prototype-m2-results.md) and the [evaluation of maturity](prototype-m2-maturity.md). **A proposal to deliberate on. Nothing here is begun or authorized, and nothing goes upstream.**
+2026-12-26. Third of three texts, after the [results](prototype-m2-results.md) and the [evaluation of maturity](prototype-m2-maturity.md). **4A and 4B authorized by the owner on 2026-12-26, with [decisions D1 to D8](contract-decisions.md#passage-to-stage-4-owner-2026-12-26), which go before the recommendations below. 4C is not authorized. Nothing goes upstream.**
 
 ## In short
 

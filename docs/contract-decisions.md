@@ -182,3 +182,20 @@ By the owner, during the last run of M.2. **The architecture, the new base and t
 - All open points stay. No intervention upstream is authorized.
 - **SMP** (owner, 2026-12-26): hosted SMP is no valid platform for qualifying the architecture; what is seen there is exploratory only. Qualification needs a native implementation that is mature enough, real execution on several processors, and preferably hardware. *Limits of a platform are not to be taken for defects of the C library's architecture*, nor a pass there for a guarantee.
 - **For the evaluation of maturity** (owner, 2026-12-26): (1) what the base does is no limit of what is required; memory between clients is judged by the contract of ownership, sharing and lifetime. (2) A *possible* solution is kept apart from a *demonstrated* one. (3) Guarantees of the infrastructure are looked at in exceptional conditions too. (4) Libraries that were only linked again are kept apart from those that were shown to run the new mechanisms. No new round of investigation.
+
+## Passage to stage 4 (owner, 2026-12-26)
+
+Experiments with R.1, M.1 and M.2 are concluded and accepted as a foundation; *no implementation is accepted as definitive*. **4A and 4B are authorized; 4C waits for a deliberation at the end of 4B.** No intervention upstream.
+
+| | Decided |
+| --- | --- |
+| **D1** | M is the *provisional* direction. 4B confirms, revises or ends it |
+| **D2** | no observation on SMP: accepted for this provisional choice. The definitive design considers concurrency from the start. Qualification on a mature native platform stays mandatory before final acceptance; hosted SMP is exploratory only |
+| **D3** | G2 goes into 4B. G3 and G4 stay open until their criteria are met: *h1* in the suite; the known faults put into M. G1 as recorded |
+| **D4** | memory handed over is valid wherever the interface provides for the handing over, whatever today's implementation does |
+| **D5** | `select()` is kept for code compiled anew. Old binaries are no mandatory requirement, *but no configuration that is called supported may corrupt silently*. **Only a module that was compiled for the new numbers gets them.** This is a protection, no general duty of binary compatibility. Mechanism to be chosen with K1, `fd.library` included |
+| **D6** | contract of the life of tasks: threads, a library's own tasks, detached processes, exceptional ends. **Deliberated before the tests of S5** |
+| **D7** | retention is measured, understood and judged by criteria. **Criteria are fixed before the results are judged**; limits in numbers are grounded in needs of the system and in reference measurements. No growth without end is accepted in advance |
+| **D8** | linking again is admissible. Alternatives are judged by architecture, with their cost of adaptation recorded |
+
+First experiments of S5 may run on M.2; their results are **preliminary** until confirmed on the new qualified base. #2904: state looked up again when the base is made; if still open, taken in locally as a step of its own, with its authorship.

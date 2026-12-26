@@ -1,0 +1,4 @@
+log second
+await go
+shut SYS:out/mine.txt quse tag=B lib=qone.library out say=P1 lib-say=L say=P2
+signal over

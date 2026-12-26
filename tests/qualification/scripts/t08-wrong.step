@@ -1,0 +1,1 @@
+shut SYS:out/a.txt quse tag=B lib=qone.library own=SYS:out/log.txt file=SYS:out/mine.txt say=P1 ownwrite=L say=P2

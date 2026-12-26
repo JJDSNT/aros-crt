@@ -10,3 +10,8 @@ T12	QA-016	the next command and the Shell see the directory and the variable	nei
 T14	QA-021 QA-022	parent reads 7; its two descriptors reach their own files	both files open, child started	-	descriptors exchanged in the parent, child ends with 8	5	60
 T15	-	reported only	another task holds the library	a program without the library	512 bytes lost by each	5	60
 T16	-	reported only	-	as T15	as T15	5	60
+T01c	QA-001	as T01b; a third party's file, opened in between, holds only its owner's 5 bytes	library used, still loaded after A	without the library	B's output is the third party's file	5	60
+T07	QA-105 QA-054	B's file holds only B's text, L's log nothing of B's; while A runs, L's text for B is in the log	log open; B's file on the number of the log; L in memory	A alone	B writes the text into its own file	5	60
+T08	QA-043	the client's file holds its text, L's and its text again; nothing in A's output	L in use or in memory	the program writes all	L writes to its log instead	5	60
+T17	QA-045	errno after a failure in L is that of the same failure in own code	L in use or in memory; own failure gives an errno	(own code)	L hides errno	5	60
+T18	QA-106	8 MiB of an owner are unchanged after a program ran; it reads the errno of its failure	library used by the process, then unloaded by a command	no library used	the program writes 4 bytes there	5	60

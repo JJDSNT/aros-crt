@@ -1,0 +1,3 @@
+shut SYS:out/a.txt qz tag=A file=SYS:out/azfile.txt lib-say=A
+loaded z1.library after-A
+shut SYS:out/b.txt qz tag=B file=SYS:out/mine.txt say=P1 lib-say=L say=P2

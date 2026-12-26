@@ -4,10 +4,10 @@
  * it does depends on what is tested. It runs programs as the Shell does: same
  * process, equal stacks, code loaded beforehand.
  *
- *   qdriver SCRIPT          log: SYS:out/driver.log (LOG name: another one)
+ *   qdriver SCRIPT          log: SYS:out/driver.log
  *
  * Steps, one in a line; paths have no spaces:
- *   log NAME                log to SYS:out/NAME instead
+ *   log NAME                log to SYS:out/NAME.log instead; first line
  *   keep FILE PROG ARGS     run, output to FILE, which stays open to the end
  *   shut FILE PROG ARGS     run, output to FILE, closed when the program ends
  *   into FILE PROG ARGS     run, output to a FILE that "keep" has opened
@@ -21,6 +21,12 @@
  *   prot FILE LABEL         protection bits
  *   serve LIBRARY TICKS     keep LIBRARY open so long
  *   wait TICKS
+ *   signal NAME, await NAME a file SYS:out/sig-NAME; waits 20 s at most
+ *   openclose LIBRARY       this process uses a library
+ *   own KIB, check          own memory, blocks of 512 bytes, all zero; count
+ *                           the bytes that somebody has changed. In ARGS,
+ *                           @own is the address of one block
+ *   third PROG ARGS         run, output to the file of "pending"
  *
  * Numbers are written with %p, hexadecimal: %ld takes only 32 bits of an
  * argument of dos.library's formats on a 64-bit system.
@@ -47,6 +53,8 @@ struct data {
     char *keptname[MAXSTEPS];
     BPTR log, pending, last;      /* last: address of the last closed output */
     char *pendingname;
+    UBYTE **own;
+    LONG blocks;
 };
 
 static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *script);
@@ -88,10 +96,16 @@ static BPTR load(struct DosLibrary *DOSBase, const char *program)
     return LoadSeg(S(path));
 }
 
-static LONG run(struct ExecBase *SysBase, struct DosLibrary *DOSBase, BPTR code, const char *args)
+static LONG run(struct ExecBase *SysBase, struct DosLibrary *DOSBase, struct data *d, BPTR code, const char *args)
 {
-    char line[160], *p = line;
-    while (*args) *p++ = *args++;
+    char line[180], *p = line;
+    while (*args) {
+        if (d->own && args[0] == '@' && args[1] == 'o' && args[2] == 'w' && args[3] == 'n') {
+            IPTR a = (IPTR)d->own[d->blocks / 2], k;
+            for (k = 0; k < 2 * sizeof a; k++) *p++ = "0123456789abcdef"[(a >> (8 * sizeof a - 4 - 4 * k)) & 15];
+            args += 4;
+        } else *p++ = *args++;
+    }
     *p++ = '\n'; *p = 0;
     return RunCommand(code, STACK, (STRPTR)line, p - line);
 }
@@ -124,7 +138,7 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
     struct data *d = AllocVec(sizeof *d, MEMF_ANY | MEMF_CLEAR);
     BPTR f = Open(S(script), MODE_OLDFILE);
     int i, steps = 0, kept = 0;
-    const char *logname = "SYS:out/driver.log";
+    char logname[48] = "SYS:out/driver.log";
 
     if (!d || !f) return 20;
     while (steps < MAXSTEPS && FGets(f, (STRPTR)d->line[steps], 158)) {
@@ -134,7 +148,12 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
         if (d->line[steps][0] && d->line[steps][0] != '#') steps++;
     }
     Close(f);
-    if (same(d->line[0], "log server")) logname = "SYS:out/server.log";
+    if (d->line[0][0] == 'l' && d->line[0][1] == 'o' && d->line[0][2] == 'g' && d->line[0][3] == ' ') {
+        char *p = logname + 8;
+        const char *q;
+        for (q = d->line[0] + 4; *q && p < logname + 40; ) *p++ = *q++;
+        for (q = ".log"; (*p++ = *q++); ) ;
+    }
     if (!(d->log = Open(S(logname), MODE_NEWFILE))) return 20;
 
     /* All code first: equal stacks then lie at equal places. */
@@ -144,7 +163,7 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
         p = copy; verb = word(&p);
         if (same(verb, "loop")) { word(&p); word(&p); }
         else if (same(verb, "keep") || same(verb, "shut") || same(verb, "into")) word(&p);
-        else continue;
+        else if (!same(verb, "third")) continue;
         if (!(d->code[i] = load(DOSBase, word(&p)))) { LOG((IPTR)"error no program in step %p\n", (IPTR)i); goto end; }
     }
 
@@ -160,7 +179,7 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
             else out = Open(S(name), MODE_NEWFILE);
             if (!out) { LOG((IPTR)"error no output in step %p\n", (IPTR)i); goto end; }
             old = SelectOutput(out);
-            rc = run(SysBase, DOSBase, d->code[i], rest);
+            rc = run(SysBase, DOSBase, d, d->code[i], rest);
             SelectOutput(old);
             if (same(verb, "keep")) { d->kept[kept] = out; d->keptname[kept++] = name; }
             if (same(verb, "shut")) { d->last = out; Close(out); }
@@ -172,7 +191,7 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
             Delay(100);
             for (k = 0; k < n + warm; k++) {
                 if (k == warm) before = AvailMem(MEMF_ANY);
-                run(SysBase, DOSBase, d->code[i], rest);
+                run(SysBase, DOSBase, d, d->code[i], rest);
             }
             after = AvailMem(MEMF_ANY);
             LOG((IPTR)"loop runs %p missing %p\n", (IPTR)n, (IPTR)(before - after));
@@ -207,11 +226,45 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
             struct Library *l = OpenLibrary(S(word(&rest)), 0);
             LOG((IPTR)"serving %p\n", l != NULL);
             if (l) { Delay(number(rest)); CloseLibrary(l); }
+        } else if (same(verb, "third")) {
+            BPTR old = SelectOutput(d->pending);
+            char *program = word(&rest);
+            LONG rc = run(SysBase, DOSBase, d, d->code[i], rest);
+            SelectOutput(old);
+            LOG((IPTR)"ran %s rc %p\n", (IPTR)program, (IPTR)rc);
+        } else if (same(verb, "signal") || same(verb, "await")) {
+            char name[48], *p = name;
+            const char *q;
+            BPTR l = BNULL;
+            int k;
+            for (q = "SYS:out/sig-"; *q; ) *p++ = *q++;
+            for (q = rest; *q && p < name + 46; ) *p++ = *q++;
+            *p = 0;
+            if (verb[0] == 's') { if ((l = Open(S(name), MODE_NEWFILE))) Close(l); }
+            else for (k = 0; k < 200 && !l; k++) if ((l = Lock(S(name), SHARED_LOCK))) UnLock(l); else Delay(5);
+            if (!l) { LOG((IPTR)"error %s %s\n", (IPTR)verb, (IPTR)rest); goto end; }
+        } else if (same(verb, "openclose")) {
+            struct Library *l = OpenLibrary(S(rest), 0);
+            LOG((IPTR)"opened %s %p\n", (IPTR)rest, l != NULL);
+            if (l) CloseLibrary(l);
+        } else if (same(verb, "own")) {
+            LONG n = number(rest) * 2, k = 0;
+            if ((d->own = AllocVec(n * sizeof(UBYTE *), MEMF_ANY)))
+                while (k < n && (d->own[k] = AllocMem(512, MEMF_ANY | MEMF_CLEAR))) k++;
+            d->blocks = k;
+            LOG((IPTR)"owns %p\n", (IPTR)k);
+        } else if (same(verb, "check")) {
+            LONG k, j, changed = 0;
+            for (k = 0; k < d->blocks; k++) for (j = 0; j < 512; j++) if (d->own[k][j]) {
+                if (!changed++) LOG((IPTR)"record first change: block %p offset %p value %p\n", (IPTR)k, (IPTR)j, (IPTR)d->own[k][j]);
+            }
+            LOG((IPTR)"changed %p\n", (IPTR)changed);
         } else if (same(verb, "wait")) Delay(number(rest));
         else { LOG((IPTR)"error unknown step %s\n", (IPTR)verb); goto end; }
     }
     LOG((IPTR)"driver ends\n");
 end:
+    if (d->own) { for (i = 0; i < d->blocks; i++) FreeMem(d->own[i], 512); FreeVec(d->own); }
     if (d->pending) Close(d->pending);
     if (d->pendingname) FreeVec(d->pendingname);
     for (i = 0; i < kept; i++) Close(d->kept[i]);

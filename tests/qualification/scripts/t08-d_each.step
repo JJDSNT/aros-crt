@@ -1,0 +1,3 @@
+shut SYS:out/a.txt quse tag=A lib=qeach.library
+loaded qeach.library after-A
+shut SYS:out/b.txt quse tag=B lib=qeach.library file=SYS:out/mine.txt say=P1 lib-say=L say=P2

@@ -1,0 +1,5 @@
+shut SYS:out/f.txt qdriver C:t18-unload.step
+loaded freetype2.library after-unload
+own 8192
+shut SYS:out/b.txt qprog tag=B fail
+check

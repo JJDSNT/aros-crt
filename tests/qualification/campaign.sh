@@ -10,7 +10,13 @@ mkdir -p "$out"; out=$(cd "$out" && pwd); export here prog sys out LINES_SHOWN=6
 one() { # SYSTEM TEST CASE N COMMANDS
 	mkdir -p "$out/$1"; local r=$out/$1/$2-$3-$4 a=() c
 	while IFS= read -r c; do a+=("$c"); done <<< "${5// | /$'\n'}"
-	"$here/../reproducers/pthread-keys/run.sh" "$r" 60 "$prog:$sys/$1" "${a[@]}" > "$r.res" 2>&1
+	# A guest that the host could not start (no virtual display) is no run: try
+	# again, and say so. Nothing else is ever repeated.
+	for c in 1 2 3; do
+		"$here/../reproducers/pthread-keys/run.sh" "$r" 60 "$prog:$sys/$1" "${a[@]}" > "$r.res" 2>&1
+		grep -q "^NOT STARTED" "$r.res" || break
+		echo "$1 $2-$3-$4: not started, attempt $c" >> "$out/not-started.txt"; rm -rf "$r"
+	done
 	rm -rf "$r/home" "$r/xdg"
 	# The copies are the same in every run; the manifest keeps their checksums.
 	rm -rf "$r/inputs" "$r/upper/Libs"; }

@@ -1,0 +1,4 @@
+shut SYS:out/a.txt quse tag=A lib=qeach.library stream=SYS:out/log.txt ownprint=A1
+loaded qeach.library after-A
+signal go
+await over

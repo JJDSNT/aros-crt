@@ -1,6 +1,6 @@
 # Qualification suite, first part
 
-Executable tests for the guarantees of the [catalogue](../../docs/qualification/catalogue.md). Expectations, controls, verdicts and limits: [first test set](../../docs/first-test-set.md). Results: [first comparison](../../docs/qualification-1.md).
+Executable tests for the guarantees of the [catalogue](../../docs/qualification/catalogue.md). Expectations, controls, verdicts and limits: [first test set](../../docs/first-test-set.md). Results: [first comparison](../../docs/qualification-1.md). Second part: [design](../../docs/second-test-set.md), [results](../../docs/qualification-2.md).
 
 | | |
 | --- | --- |
@@ -9,6 +9,8 @@ Executable tests for the guarantees of the [catalogue](../../docs/qualification/
 | `scripts/` | steps for the driver. `diag-*` are diagnostics: they explain a result and give no verdict |
 | `driver/qdriver.c` | starts programs in one process, as the Shell does. No C library |
 | `cases/` | the programs; the wrong cases are in them |
+| `library/` | L, the test library: one source, two forms (`qone`, `qeach`) |
+| `scripts/make-second.py` | writes the steps and cases of the second part |
 | `build.sh` | programs, with the SDK of the revision under test |
 | `campaign.sh` | every case on every system, each run in a fresh guest |
 | `judge.py` | verdicts from the files |
@@ -26,4 +28,5 @@ SDK=<build>/AROS/Developer GENMODULE=<of that revision> ./build.sh PROGRAMS
 - *fail* needs both controls to have worked. *Inconclusive* and *invalid* are no *pass*.
 - `record` lines tell about internal circumstances (task, stack, a handle used again). They explain a result and **never decide it**. Nothing here reads slots, addresses of bases or open counts; that belongs to `tests/reproducers`.
 - T15 and T16 are comparisons without verdict.
-- Not here yet: T05 to T10, T13 and the test library. A pass of everything here is **no Green**.
+- A guest that the host could not start is tried again and listed in `not-started.txt`. Nothing else is repeated.
+- Not here yet: T05, T06, T09, T10, T13. A pass of everything here is **no Green**.

@@ -11,12 +11,15 @@
  *   create=FILE     create a file with mode 0666; report umask()
  *   leave=KIB       malloc() and do not free
  *   lose=BYTES      WRONG CASE: take memory from the system, never return it
+ *   fail            close(999); report errno
+ *   poke=ADDRESS    WRONG CASE: write there
  *   exit            leave by dos.library Exit()
  *   quiet           no report
  */
 #include <proto/dos.h>
 #include <proto/exec.h>
 #include <dos/dosextens.h>
+#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -69,7 +72,12 @@ int main(int argc, char **argv)
         } else if (!strcmp(argv[i], "lose") && v) {
             heap = AllocMem(atoi(v), MEMF_ANY);
             note("left %s %p\n", heap != NULL, 0);
-        } else if (!strcmp(argv[i], "exit")) Exit(0);
+        } else if (!strcmp(argv[i], "fail")) {
+            int r, e;
+            errno = 0; r = close(999); e = errno;
+            note("failed %s %p errno %p\n", r == -1, e);
+        } else if (!strcmp(argv[i], "poke") && v) *(volatile ULONG *)strtoul(v, NULL, 16) = 0x12345678;
+        else if (!strcmp(argv[i], "exit")) Exit(0);
     }
     note("end %s\n", 0, 0);
     return 0;

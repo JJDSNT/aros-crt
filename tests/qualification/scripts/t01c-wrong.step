@@ -1,0 +1,3 @@
+shut SYS:out/a.txt qprog tag=A line=from-A
+pending SYS:out/other
+third qprog tag=B line=from-B

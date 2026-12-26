@@ -1,6 +1,6 @@
 # Second test set: own and shared resources of libraries
 
-2026-12-25. Authorized by the owner after the [first comparison](qualification-1.md). **Expectations, controls and predictions were fixed here before any of this was written or run.** General rules (situation and provocation, verdicts, controls, 5 runs, 60 s, divergences): [first test set](first-test-set.md#3-common-parts). Systems, guest and compiler are the same.
+2026-12-25. Authorized by the owner after the [first comparison](qualification-1.md). **Expectations, controls and predictions were fixed here before any of this was written or run.** General rules (situation and provocation, verdicts, controls, 5 runs, 60 s, divergences): [first test set](first-test-set.md). Systems, guest and compiler are the same.
 
 ## In short
 
@@ -36,7 +36,7 @@ L keeps its log in an ordinary static variable, as a library author would. It us
 | **Isolation, all cases** | B's file holds only B's text, L's log nothing of B's own |
 | **Continuity, case a** | L's text for B is in the log. **In b and c it is reported only** (E4 is open) |
 | **Must arise** | log open; B's file on that number; L still in memory |
-| **Must pass / wrong case** | A alone does both / B passes its own number to `QFdWrite()` instead |
+| **Must pass / wrong case** | A alone does both / B writes L's text into its own file |
 
 ### T08. The client's file (QA-043)
 

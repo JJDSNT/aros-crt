@@ -1,0 +1,1 @@
+shut SYS:out/a.txt quse tag=A lib=qeach.library own=SYS:out/log.txt ownwrite=A1 signal=go await=over

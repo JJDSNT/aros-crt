@@ -1,0 +1,4 @@
+log second
+await go
+shut SYS:out/b.txt quse tag=B lib=qeach.library file=SYS:out/mine.txt atown ownprint=L say=B1
+signal over

@@ -1,0 +1,1 @@
+shut SYS:out/a.txt qz tag=A file=SYS:out/azfile.txt lib-say=A signal=go await=over

@@ -1,0 +1,4 @@
+shut SYS:out/a.txt quse tag=A lib=qone.library own=SYS:out/log.txt ownwrite=A1
+loaded qone.library after-A
+signal go
+await over

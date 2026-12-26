@@ -19,4 +19,17 @@ for f in start end; do "${gcc[@]}" -O2 -w -I"$gen" -include keyprobe_libdefs.h -
 "${cc[@]}" -Wno-int-to-pointer-cast -I"$gen" -c "$lib/module.c" -o "$gen/module.o"
 "${gcc[@]}" -nostartfiles "$gen/start.o" "$gen/module.o" "$gen/end.o" -o "$out/Libs/keyprobe.library" -lpthread
 "${cc[@]}" -I"$gen" "$here/cases/qkey.c" "$gen"/keyprobe_*_stub.c -o "$out/C/qkey"
-cp "$here"/scripts/*.step "$out/C/"; rm -r "$gen"
+# L in two forms: "qone" has one base for all, "qeach" one for each client, as z1.
+for l in qone qeach; do
+	g=$out/gen/$l; mkdir -p "$g"/{proto,clib,inline,defines}; opt= def=() rel=()
+	[ $l = qone ] || { opt='options pertaskbase,rellinklib\noptions norootrellibs\nrellib posixc\nrellib stdc\nforcebase PosixCBase'
+		def=(-D__POSIXC_RELLIBBASE__ -D__STDC_RELLIBBASE__ -D__QLIB_NOLIBBASE__) rel=(-lposixc_rel -lstdc_rel); }
+	sed "s/@OPTIONS@/$opt/; /^$/d" "$here/library/qlib.conf" > "$g/$l.conf"
+	for m in writelibdefs writefiles writeincludes; do "$GENMODULE" -c "$g/$l.conf" -d "$g" $m $l library; done
+	for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -include ${l}_libdefs.h -c "$g/${l}_$f.c" -o "$g/$f.o"; done
+	"${cc[@]}" -I"$g" "${def[@]}" -c "$here/library/qlib.c" -o "$g/qlib.o"
+	"${gcc[@]}" -nostartfiles "$g/start.o" "$g/qlib.o" "$g/end.o" -o "$out/Libs/$l.library" "${rel[@]}"
+done
+"${cc[@]}" -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quse"
+"${cc[@]}" -DUSE_Z "$here/cases/quse.c" -o "$out/C/qz" -lz1
+cp "$here"/scripts/*.step "$out/C/"; [ -n "${KEEP_GEN:-}" ] || rm -r "$gen"

@@ -112,6 +112,51 @@ def t14(r, case, ref):
     code = num(m[3]) & 0xffffffff
     return ('ok' if num(m[2]) and code == 7 and (a, b) == ('for the first\n', 'for the second\n') else 'differs'), f'code {code}, file 1 {a!r}, file 2 {b!r}'
 
+def joined(r, name):
+    d = f'{r.path}/upper/out'
+    return ''.join(text(f'{d}/{f}') or '' for f in sorted(os.listdir(d)) if f.startswith(name))
+def t01c(r, case, ref):
+    if not r.ended: return 'broken', 'ended: ' + ' '.join(re.findall(r'^end (\w+)', r.prog, re.M))
+    if not used(r, case): return 'invalid', 'library not used or gone'
+    a, b, o = r.out('a.txt'), r.out('b.txt') or '', joined(r, 'other')
+    return ('ok' if (a, b, o) == ('from-A\n', 'from-B\n', 'bytes') else 'differs'), f'A {a!r}, B {b!r}, third party {o!r}'
+
+# The library set. All programs have to reach their end; a step that fails is a result.
+def met(r, case):
+    """broken / invalid / None"""
+    if not r.ended or 'end B' not in r.prog or 'error' in (r.out('second.log') or ''): return 'broken'
+    if any('step ' + x + ' FAILED' in r.prog for x in ('lib', 'signal', 'await', 'own', 'stream', 'file')): return 'invalid'
+    return None
+def steps(r): return ', '.join(sorted(set(re.findall(r'^(\w+ step \S+ FAILED)', r.prog, re.M))))
+def t07(r, case, ref):
+    x = met(r, case)
+    if x: return x, 'ended: ' + ' '.join(re.findall(r'^end (\w+)', r.prog, re.M)) + ' ' + steps(r)
+    if case not in ('wrong',) and not case.startswith('pass'):
+        n = re.search(r'^B place (\w+) own (\w+)', r.prog, re.M)
+        if not n or n[1] != n[2] or (case[0] != 'a' and r.fact('loaded after-A') != 1 and 'each' not in case): return 'invalid', 'number or library'
+    log, mine = r.out('log.txt'), r.out('mine.txt')
+    alien = mine != 'B1\n' or 'B1' in (log or ''); goes_on = log == 'A1\nL\n'
+    owed = case[0] in 'apw'
+    return ('differs' if alien or (owed and not goes_on) else 'ok'), f"isolation {'VIOLATED' if alien else 'kept'}, own file {'goes on' if goes_on else 'DOES NOT GO ON' if owed else 'does not go on (not judged)'}: log {log!r}, B's file {mine!r} {steps(r)}".rstrip()
+def t08(r, case, ref):
+    x = met(r, case)
+    if x: return x, steps(r)
+    if case == 'd_one' and r.fact('loaded after-A') != 1: return 'invalid', 'library gone'
+    mine, a = r.out('mine.txt'), r.out('a.txt')
+    return ('ok' if mine == 'P1\nL\nP2\n' and not a else 'differs'), f"client's file {mine!r}, A's output {a!r} {steps(r)}".rstrip()
+def t17(r, case, ref):
+    x = met(r, case); m = re.search(r'^B errno (\w+) (\w+)', r.prog, re.M)
+    if x or not m: return x or 'broken', steps(r)
+    if not num(m[1]): return 'invalid', 'own failure gives no errno'
+    return ('ok' if m[1] == m[2] else 'differs'), f'own code {num(m[1])}, from the library {num(m[2])}'
+def t18(r, case, ref):
+    m = re.search(r'^failed B (\w+) errno (\w+)', r.prog, re.M); c = r.fact('changed')
+    if not r.ended or c is None or not m: return 'broken', ''
+    if (case == 'a' and r.fact('loaded before') != 1) or r.fact('loaded after-unload') != 0 or r.fact('owns') != 16384 or not num(m[1]): return 'invalid', ''
+    x = re.search(r'^record first change: (.*)', r.log, re.M)
+    if x: r.record = 'first change at ' + re.sub(r'\b0+(?=\w)', '', x[1])
+    return ('ok' if not c and num(m[2]) == 9 else 'differs'), f'{c} bytes of the owner changed; errno read: {num(m[2])}'
+
 def loss(r, case, ref):
     m = re.search(r'^loop runs (\w+) missing (\w+)', r.log, re.M)
     if not r.ended or not m: return 'broken', ''
@@ -143,16 +188,22 @@ def combine(rows):
 
 RULES = [('T01a', 'T01', 'a', t01), ('T01b', 'T01', 'b', t01), ('T02', 'T02', 'a', t02), ('T03a', 'T03', 'a', t03a), ('T03b', 'T03', 'a', t03b),
          ('T04', 'T04', 'a', t04), ('T11', 'T11', 'a', t11), ('T12', 'T12', 'a', t12), ('T14', 'T14', 'a', t14)]
+# test, its rule, and which "must pass" and "wrong case" belong to a subject
+SECOND = [('T01c', t01c), ('T07', t07), ('T08', t08), ('T17', t17), ('T18', t18)]
+def control(cases, kind, case):
+    form = case.split('_')[-1]
+    return f'{kind}_{form}' if f'{kind}_{form}' in cases else kind if kind in cases else None
 for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')):
     runs = load(system); print(f'== {system}')
     def rows(rule, test, case): return [rule(r, case, runs[test]) for r in runs[test][case]]
     def facts(rs):
         return ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in rs).items())
     ok = True
-    for case in runs['S0']:
+    for case in list(runs['S0']):
         v = combine(rows(s0, 'S0', case)); ok &= v.startswith('pass'); print(f'S0 {case}: {v}  {facts(rows(s0, "S0", case))}')
     if not ok or not runs['S0']: print('S0 FAILED: nothing below counts')
     for name, test, case, rule in RULES:
+        if not runs[test][case]: continue
         rs = rows(rule, test, case); v = combine(rs)
         good = combine(rows(rule, test, 'pass')) if runs[test]['pass'] else 'in the test itself'
         wrong = rows(rule, test, 'wrong'); seen = bool(wrong) and all(s == 'differs' for s, _ in wrong)
@@ -164,6 +215,15 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
         if show:
             for c in runs[test]:
                 for r, (s, f) in zip(runs[test][c], rows(rule, test, c)): print(f'      {c}-{r.n}: {s} {f}')
+    for test, rule in SECOND:
+        for case in sorted(c for c in runs[test] if not c.startswith(('pass', 'wrong'))):
+            rs = rows(rule, test, case); v = combine(rs); p, w = control(runs[test], 'pass', case), control(runs[test], 'wrong', case)
+            good = not p or combine(rows(rule, test, p)).startswith('pass')
+            seen = bool(w) and all(s == 'differs' for s, _ in rows(rule, test, w))
+            note = '' if good and seen else 'INCONCLUSIVE, controls: ' + ('' if good else f'{p} {combine(rows(rule, test, p))} {facts(rows(rule, test, p))} ') + ('' if seen else f'{w} not reported ')
+            print(f'{test} {case}: {note}{v}\n    {facts(rs)}')
+            rec = collections.Counter(r.record for r in runs[test][case] if r.record)
+            if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
     for test in ('T15', 'T16'):
         for case in runs[test]:
             v = [f if s == 'value' else s for s, f in rows(loss, test, case)]

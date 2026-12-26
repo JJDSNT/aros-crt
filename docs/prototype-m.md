@@ -88,4 +88,4 @@ Suite 2.4, against `R.1` (c6c). Written before the code; not altered afterwards.
 3. M4 with streams. T07 *one*, T29.
 4. M2. T07 *each*.
 5. Deliberate faults: the mark is missing on one base; the range is not refused to programs; the module's pool is given to the run.
-6. Whole suite with five runs and B1, base and R.1 beside it; comparison; report before anything else.
+6. Whole suite with five runs and B1 for M.1 only; base and R.1 from their stored results, with a [sample beside it](suite-versions.md#what-has-to-run-again-since-2026-12-26); comparison; report before anything else.

@@ -23,6 +23,19 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
+### What has to run again, since 2026-12-26
+
+*Reason:* the owner asked whether long runs of things that had run before are needed each time. They are not.
+
+| Occasion | What runs |
+| --- | --- |
+| step of a prototype | its own tests, the tests that the step is meant to change and those at risk; two runs |
+| finished prototype | the whole suite with five runs and B1, **for the new system only**. Base and earlier lines: stored results of the same suite version, and beside the new system a sample of them (S0, I1 and every test whose verdict differs) |
+| new suite version | only the cases whose program, steps, library or rule changed, on all lines. Results of the others are carried over, and named as such |
+| driver, guest, pair or base changed in substance; or the sample differs from the stored results | everything |
+
+Which files changed is found by comparing the built programs, not by judgement. A change of the driver that touches only a limit counts as no change in substance; it is named with the version.
+
 ### What changed in suite 2
 
 1. **T06 takes the mixed form**, until now the diagnostic D06. The file is also written to while the number is open, so that proper copies happen too. *Reason:* the form of suite 1 makes no copy on a system that refuses all of them during `close()`. It cannot say *pass* about a correct system, only *invalid*. The expectation (QA-081) is the same.

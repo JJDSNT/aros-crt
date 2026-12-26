@@ -96,3 +96,31 @@ Adopted by the owner, recorded **before** any test was written or run, in a comm
 - **Current upstream:** the reference is brought up to date. A new posixc.library on the older image is named as exactly that, and is no qualification of current upstream as a whole.
 - **deadwood2's line** is a *reference model*: neither a solution chosen nor a reopening of the decision about per-opener bases. Kept apart: published version and revision read before; system and C library; default behaviour and behaviour that needs changes in the consumers.
 - No score, no ranking, no choice of an architecture.
+
+## 2026-12-25: after the third comparison
+
+- **The [third comparison](qualification-3.md) is accepted** as a concluded step. The comparison with deadwood2's line is closed as a front of its own. Only T09 may still use it, with a build of its newer revision; if that becomes disproportionate, the limit is recorded and nothing more is done.
+- **Three classes for a result that differs from our contract**, never mixed:
+
+| Class | Meaning | In the third comparison |
+| --- | --- | --- |
+| **Insufficient for this project** | the guarantee of our contract is not met | T08, T17 and T11 in dw2 |
+| **Restriction declared by the model** | the implementation never promised it. We need not adopt the restriction, and do not call it a broken promise | T08 and T17: its `SPECIFICATION`. **T11: no restriction known** |
+| **Breaks a public contract of its own interface** | an interface that is offered does not do what its own documentation says | z1: `zlib.h` in the SDK of dw2 says of `gzdopen()` that descriptors "are obtained from calls like open, dup, creat, pipe or fileno"; none of a client works |
+
+- **What a verdict says.** *Pass*: the expected behaviour **was observed in the valid runs made**. It never shows that there is no defect. Kept apart: *observed as expected*, *fault not reproduced* (where a rare fault is looked for), *inconclusive*. T01b on *next* counts as inconclusive, T03b in dw2 as not decided; the raw verdicts stay.
+- **New common base:** posixc of `a6367f8b2c` on the older image, for upstream and for R1. This is a *new experimental configuration*. One run of the earlier tests on it is a first check of consistency, no new qualification.
+- **T09 covers `exec()` more widely**: what is handed on and what is not. Each expectation has its own ground, especially exit functions and buffered data. What the present implementation does is no ground. An `exec()` that cannot start the new program stays open.
+- **T05, T06, T13 and the rest of T17** run on upstream and R1 only. T13 reports; it judges nothing.
+
+### When the initial set is complete
+
+Set before the last results are known:
+
+1. T10, T09, T05, T06, T13 and the rest of T17 each have a valid result with working controls, **or a recorded gap**. A gap is not a guarantee met; it does not by itself stop the transition either.
+2. No system has to pass.
+3. Gaps and open questions are listed, divided into those that *spoil a comparison of alternatives* and those that can be settled while they evolve.
+4. Before an alternative is implemented, its expected behaviour, limits and undetermined points are recorded. It is judged by the whole applicable initial set. Expected failures are admissible in an experiment and are **no acceptance**.
+5. Every alternative has to answer how a library's own resources and those it works on for its clients are reconciled. No mechanism is anticipated.
+
+Then follow a formal revision of the roadmap and a proposal for architectural experiments. Until then the roadmap, implementations of solutions and upstream stay as they are.

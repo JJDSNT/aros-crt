@@ -1,6 +1,6 @@
 # Third comparison: the reference models
 
-2026-12-25. [Configurations and predictions](reference-models.md), published before any test ran on the two new systems. [Evidence](evidence/qualification-3/README.md). Tests, expectations and judge are those of the [first](qualification-1.md) and [second comparison](qualification-2.md), unchanged. **For the owner's evaluation. No score, no ranking, no choice.**
+2026-12-25. [Configurations and predictions](reference-models.md), published before any test ran on the two new systems. [Evidence](evidence/qualification-3/README.md). Tests, expectations and judge are those of the [first](qualification-1.md) and [second comparison](qualification-2.md), unchanged. **[Accepted](contract-decisions.md#2026-12-25-after-the-third-comparison) by the owner as a concluded step; three classes of failure are kept apart there.** No score, no ranking, no choice.
 
 ## In short
 

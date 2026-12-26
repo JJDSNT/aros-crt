@@ -1,0 +1,86 @@
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 73c466ff..648f742d 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -35,6 +35,7 @@ static void enter(struct CRTRunSaved *s)
+ void __exit_fd(struct PosixCIntBase *PosixCBase);
+ void __exit_chdir(struct PosixCIntBase *PosixCBase);
+ 
++static struct PosixCIntBase *newest;
+ static struct MinList threads;     /* bases of threads, by run_thread */
+ 
+ /* Threads of this program that have not left yet. Call with runsem held. */
+@@ -95,6 +96,16 @@ static void leave(struct CRTRunSaved *s)
+     struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
+ 
+     ObtainSemaphore(&runsem);
++    /* DELIBERATE FAULT, T24 a: a command that used no C library ends the
++       program that opened its base last, wherever that runs. */
++    if (s && !base && !s->rs_Value[0] && newest)
++    {
++        struct PosixCIntBase *victim = newest;
++        newest = NULL;
++        __GM_LeaveRun((IPTR)victim, 1);
++        end_run(victim);
++        __GM_LeaveRun(0, 1);
++    }
+     /* Not when it is the caller's, handed over for exec*(). */
+     if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
+         end_run(base);
+@@ -104,6 +115,20 @@ static void leave(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
++/* DELIBERATE FAULT, T27 q: called by open() */
++void __fault_in_callback(struct PosixCIntBase *PosixCBase)
++{
++    __exit_fd(PosixCBase);
++    PosixCBase->umask = 0;
++}
++
++static int note_newest(struct PosixCIntBase *PosixCBase)
++{
++    newest = PosixCBase;
++    return 1;
++}
++ADD2OPENLIB(note_newest, -120);
++
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+ static int __init_runhook(struct PosixCIntBase *PosixCBase)
+@@ -126,6 +151,8 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
+     struct MinNode *n;
+ 
+     ObtainSemaphore(&runsem);
++    if (newest == PosixCBase)
++        newest = NULL;
+     ForeachNode(&threads, n)
+     {
+         struct PosixCIntBase *t = (struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, run_thread));
+diff --git a/compiler/crt/posixc/open.c b/compiler/crt/posixc/open.c
+index 3cb50242..b48b97e6 100644
+--- a/compiler/crt/posixc/open.c
++++ b/compiler/crt/posixc/open.c
+@@ -4,6 +4,8 @@
+     POSIX.1-2008 function open().
+ */
+ 
++#include <string.h>
++#include "__posixc_intbase.h"
+ #include <stdarg.h>
+ #include "__fdesc.h"
+ 
+@@ -90,6 +92,13 @@
+         va_end(ap);
+     }
+     
++    /* DELIBERATE FAULT, T27 q: the file name of the test library's QFail() */
++    if (pathname && strstr(pathname, "q-no-such-file"))
++    {
++        void __fault_in_callback(struct PosixCIntBase *);
++        __fault_in_callback((struct PosixCIntBase *)__aros_getbase_PosixCBase());
++    }
++
+     return __open(__FD_FIRSTFREE, pathname, flags, mode);
+ } /* open */
+ 

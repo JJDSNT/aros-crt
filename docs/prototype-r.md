@@ -208,3 +208,13 @@ The predictions above stay as they were written. Consequence for the comparison:
 **[The core's own tests](../tests/prototype-r/README.md)** ([output](evidence/prototype-r/core-tests.txt), one run): 100 programs that return, call `exit()` or `Exit()` have 100 starts and 100 ends each; six nested programs end in the right order; the end of a process is told; a thread that outlives `main()` can still write to the program's file and finds its memory, and the file is closed when it leaves. The versions before C6 fail the last two, so the test can notice them.
 
 **Where the core stands.** Every *pass* that the table of predictions gives to C1, C2, C4, C5, C6 or C7 is there, but T07 *a* (line R) and the 0 bytes of T16. *Still open before the whole suite counts:* the deliberate faults (T23 *c*, T24 *a*, T27 *q*), five runs, B1, T20 *r*, `RemTask()`, a thread that has not started when `main()` leaves, and other libraries built with the changed genmodule.
+
+### Deliberate faults, before the whole suite
+
+[Patches](../patches/prototype-r/faults) on top of 0005, only for this. *Expected before the first run, with controls that stay valid:*
+
+| Test | Fault | Expected |
+| --- | --- | --- |
+| T23 *c* | the state and the `errno` cell opened last serve every program | descriptor, own mask and `errno` fail, in both forms |
+| T24 *a* | a command that uses no C library ends, and with it the files of the program that opened its base last | *works on* fails |
+| T27 *q* | the test library's failing call takes the program's files and mask away | *context* differs, in both forms |

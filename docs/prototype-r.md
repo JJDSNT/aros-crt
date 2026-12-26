@@ -176,8 +176,14 @@ The predictions above stay as they were written. Consequence for the comparison:
 
 *Limit found:* the new rule of genmodule applies to every library with one base for each task (`z1`, `png`, `jfif` and others). Only `stdc` and `posixc` were rebuilt here; what it does to the others is **not tested**.
 
-Patch 0004 (C6, first part: files and directory go at the end of a run) is written, **not built and not tried**.
-
 **The correction works as expected.** T20 *o* passes in all eight properties, [5 of 5 runs](evidence/prototype-r/c2b-t20-five-runs.txt) with valid controls; every other verdict of the suite is as with patch 0002 (files `c2b-*`, one run each). T20 *r* still crashes, 5 of 5, as it does without the prototype.
 
 *Not done in this step:* the core's own tests (number of records, nested and detached programs, `exit()` and `Exit()`), and the hole of `RemTask()`. They come with C6, before the whole suite counts.
+
+**A worsening of steps C1, C2, C7 that the report above left out.** T16 *a* is only measured, so `compare.py` does not show it. A program that leaves with `Exit()` lost 12757 bytes on the base, and loses **124950** with patches 0002 and 0003. Each run has a memory context of its own now, and after `Exit()` nobody ends it; before, the next program went on with it. C6 has to repair this.
+
+### C6, in two parts, so that a change belongs to one of them
+
+**C6 a, files and directory** ([patch 0004](../patches/prototype-r/0004-c6a-files-and-directory-at-the-end.patch)). At the end of a run whose base is still held, the directory goes back at once, because the starter goes on with it. Files and locks go at once too, or with the last thread. In a process the end is reported after `pr_ExitCode`, which may still be code of the program. *Known gap:* a thread that is created but has not started yet is not counted.
+
+*Expected before the first run:* T04 passes; T25 *l* passes in all four properties; T26 *d* does not differ any more; T16 *a* gets a little better, by the files only. T24 and T20 *o* unchanged. T03 *b* unchanged: memory is part b. Everything else unchanged.

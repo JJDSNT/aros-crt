@@ -1,38 +1,162 @@
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 2ed05b49..00e45139 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -142,6 +142,11 @@ struct PosixCIntBase {
+     mbstate_t mbs_wcsnrtombs;
+ 
+     size_t upath_size;
++
++    /* __posixc_runhook.c, EXPERIMENT R.1 */
++    struct MinNode run_thread;          /* a thread's base: in the list of threads */
++    struct PosixCIntBase *run_program;  /* and the base of its program */
++    BOOL run_ended;                     /* a program's: files go with the last thread */
+ };
+ 
+ /* flags; values of flags are power of two so they can be ORed together */
 diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
-index 22ac0bc9..3e3acd78 100644
+index 22ac0bc9..73c466ff 100644
 --- a/compiler/crt/posixc/__posixc_runhook.c
 +++ b/compiler/crt/posixc/__posixc_runhook.c
-@@ -31,8 +31,28 @@ static void enter(struct CRTRunSaved *s)
+@@ -9,6 +9,7 @@
+ 
+ #include <proto/exec.h>
+ #include <aros/symbolsets.h>
++#include <stddef.h>
+ 
+ #include "__posixc_intbase.h"
+ #include "../common/__runhooks.h"
+@@ -31,9 +32,72 @@ static void enter(struct CRTRunSaved *s)
      ReleaseSemaphore(&runsem);
  }
  
 +void __exit_fd(struct PosixCIntBase *PosixCBase);
 +void __exit_chdir(struct PosixCIntBase *PosixCBase);
 +
++static struct MinList threads;     /* bases of threads, by run_thread */
++
++/* Threads of this program that have not left yet. Call with runsem held. */
++static BOOL threads_inside(struct PosixCIntBase *program)
++{
++    struct MinNode *n;
++
++    ForeachNode(&threads, n)
++    {
++        if (((struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, run_thread)))->run_program == program)
++            return TRUE;
++    }
++    return FALSE;
++}
++
 +/* The program has returned to its starter, but somebody still holds its base: a
-+   library that it opened, or nobody (it left with Exit()). Files, locks and the
-+   directory go now, in the program's own task. Whoever closes the base later
-+   gives back memory only. */
++   library that it opened, or nobody (it left with Exit()), or a thread runs on.
++   The directory goes back now, the starter goes on with it. Files go now, or
++   with the last thread. Whoever closes the base later gives back memory only.
++   Call with runsem held. */
 +static void end_run(struct PosixCIntBase *PosixCBase)
 +{
-+    __exit_fd(PosixCBase);
 +    __exit_chdir(PosixCBase);
 +    PosixCBase->cd_changed = FALSE;
++    if (threads_inside(PosixCBase))
++        PosixCBase->run_ended = TRUE;
++    else
++        __exit_fd(PosixCBase);
++}
++
++/* From __threadhook.c, in the thread */
++void __posixc_run_thread_enter(struct PosixCIntBase *PosixCBase)
++{
++    ObtainSemaphore(&runsem);
++    PosixCBase->run_program = PosixCBase->fd_owner;
++    AddTail((struct List *)&threads, (struct Node *)&PosixCBase->run_thread);
++    ReleaseSemaphore(&runsem);
++}
++
++void __posixc_run_thread_leave(struct PosixCIntBase *PosixCBase)
++{
++    struct PosixCIntBase *program;
++
++    ObtainSemaphore(&runsem);
++    Remove((struct Node *)&PosixCBase->run_thread);
++    program = PosixCBase->run_program;
++    /* NULL when the program's base has been closed */
++    if (program && program != PosixCBase && program->run_ended && !threads_inside(program))
++    {
++        program->run_ended = FALSE;
++        __exit_fd(program);
++    }
++    ReleaseSemaphore(&runsem);
 +}
 +
  static void leave(struct CRTRunSaved *s)
  {
 +    struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
 +
+     ObtainSemaphore(&runsem);
 +    /* Not when it is the caller's, handed over for exec*(). */
 +    if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
 +        end_run(base);
-+
-     ObtainSemaphore(&runsem);
      if (s)
          Remove((struct Node *)&s->rs_Node);
+     __GM_LeaveRun(s ? s->rs_Value[0] : 0, s ? s->rs_Value[1] : 0);
+@@ -46,6 +110,7 @@ static int __init_runhook(struct PosixCIntBase *PosixCBase)
+ {
+     InitSemaphore(&runsem);
+     NEWLIST((struct List *)&saved);
++    NEWLIST((struct List *)&threads);
+     return __crt_add_runhook(&hook);
+ }
+ 
+@@ -58,8 +123,15 @@ static void __exit_runhook(struct PosixCIntBase *PosixCBase)
+ static void __forget_base(struct PosixCIntBase *PosixCBase)
+ {
+     struct CRTRunSaved *s;
++    struct MinNode *n;
+ 
+     ObtainSemaphore(&runsem);
++    ForeachNode(&threads, n)
++    {
++        struct PosixCIntBase *t = (struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, run_thread));
++        if (t->run_program == PosixCBase)
++            t->run_program = NULL;
++    }
+     ForeachNode(&saved, s)
+     {
+         if (s->rs_Value[0] == (IPTR)PosixCBase)
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index 38a68d16..4d05b0c6 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -80,6 +80,8 @@ static LONG __posixc_threadbase_slot;
+ /* EXPERIMENT R.1, written by genmodule: calls of this task that come through the
+    program's base stay with it, they do not go to the base of the thread. */
+ void __GM_SetThreadBase(IPTR base, BOOL set);
++void __posixc_run_thread_enter(struct PosixCIntBase *PosixCBase);
++void __posixc_run_thread_leave(struct PosixCIntBase *PosixCBase);
+ 
+ static void posixc_thread_enter(void)
+ {
+@@ -93,7 +95,10 @@ static void posixc_thread_enter(void)
+     if (__posixc_threadbase_slot > 0)
+         SetTaskStorageSlot(__posixc_threadbase_slot, (IPTR)base);
+     if (base)
++    {
++        __posixc_run_thread_enter((struct PosixCIntBase *)base);
+         __GM_SetThreadBase((IPTR)base, TRUE);
++    }
+ }
+ 
+ static void posixc_thread_leave(void)
+@@ -109,6 +114,7 @@ static void posixc_thread_leave(void)
+     if (base)
+     {
+         __GM_SetThreadBase((IPTR)base, FALSE);
++        __posixc_run_thread_leave((struct PosixCIntBase *)base);
+         CloseLibrary(base);
+     }
+ }
 diff --git a/rom/dos/createnewproc.c b/rom/dos/createnewproc.c
-index 02ce169d..5fd98cce 100644
+index 02ce169d..93fa39bf 100644
 --- a/rom/dos/createnewproc.c
 +++ b/rom/dos/createnewproc.c
 @@ -28,6 +28,8 @@
@@ -44,15 +168,16 @@ index 02ce169d..5fd98cce 100644
  static void DosEntry(void);
  static void freeLocalVars(struct Process *process, struct DosLibrary *DOSBase);
  static BPTR OpenNIL(struct DosLibrary *DOSBase);
-@@ -899,6 +901,8 @@ static void DosEntry(void)
-     /* Call entry point of our process, remembering stack in its pr_ReturnAddr */
-     result = CallEntry(me->pr_Arguments, argSize, initialPC, me);
- skip_native_entry:
+@@ -933,6 +935,9 @@ skip_native_entry:
+ #endif
+     }
+ 
 +    /* EXPERIMENT R.1: the process's main program has ended, see runcommand.c */
 +    __dos_run_leave(NULL);
++
+     D(bug("Deleting local variables\n"));
  
-     /* Call user defined exit function before shutting down. */
-     if (me->pr_ExitCode != NULL)
+     /* Clean up */
 diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
 index e4d26bad..b6db74ad 100644
 --- a/rom/dos/runcommand.c

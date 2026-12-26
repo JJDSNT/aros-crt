@@ -13,8 +13,8 @@ The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26)
 | | Goal | Begins when | **Done when** | Does not decide |
 | --- | --- | --- | --- | --- |
 | **0** First set | T01 to T19 | - | **done**, 2026-12-26, with recorded gaps | whether that is enough |
-| **1** Complementary round | T20 to T27, baseline B1; design ([T20 to T27](complementary-test-set.md)), tests and controls read by an independent reviewer *before* the first run of a subject | **authorized 2026-12-26, in progress** | the four [criteria of sufficiency](coverage-review.md#7-when-it-is-enough) hold. **One round only** | |
-| **2** Proposals on paper | one sheet for each line; no implementation | **authorized 2026-12-26**, at the same time as 1 | each sheet has the six entries below; predictions for *every* test are published; owner has chosen which are tried | the solution |
+| **1** Complementary round | T20 to T27, baseline B1; design ([T20 to T27](complementary-test-set.md)), tests and controls read by an independent reviewer *before* the first run of a subject | **done, 2026-12-26** ([results](qualification-6.md)); the four named gaps wait for the owner | the four [criteria of sufficiency](coverage-review.md#7-when-it-is-enough) hold. **One round only** | |
+| **2** Proposals on paper | one sheet for each line; no implementation | **sheets done, 2026-12-26** ([proposals](proposals.md)); the choice waits for the owner | each sheet has the six entries below; predictions for *every* test are published; owner has chosen which are tried | the solution |
 | **3** Experiments | the smallest prototype of each chosen line | 1 done, sheet accepted | whole set run on each, compared with its own predictions; causes of each failure sorted into *the line* or *this implementation*; owner has chosen a direction, or none | acceptance |
 | **4** Development | the chosen direction, x86_64, one CPU | 3 decided | **Green:** every mandatory scenario of the catalogue that applies is shown, no regression against B1, *during* gaps closed, each open point accepted by name | other targets |
 | **5** Targets and existing software | SMP, m68k, AArch64; real programs | first findings already in 3; in full after 4 | the same guarantees on every target; *before acceptance* gaps closed; interface compared; costs reported and accepted | |
@@ -54,6 +54,8 @@ They do not need the architecture. **`close()` is authorized for local work sinc
 | C++ in libraries (ISSUE-0005) | its own front, as decided |
 
 **They must not disturb the comparison.** Either a repair goes into the common base before stage 3 begins, for all lines and under a new name for the base, or it waits until stage 3 has ended.
+
+**State, 2026-12-26:** [qualified for x86_64 with one CPU](qualification-6.md#the-repair-of-close), not adopted into the base.
 
 **`close()`:** the diagnostic library is no solution by itself; a second gap in `dup()` has to be examined. The original stays the reference. A corrected base gets a name of its own, goes through the regression suite, and only then becomes the base of *all* lines alike.
 

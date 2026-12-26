@@ -132,3 +132,23 @@ Library L and all programs linked again, their **source unchanged**, unless note
 ## Undetermined in all lines
 
 What the end of a run means if parts go on (AQ-02); how long a library's own memory should live (E4); whose voice a library uses (E5); whether `RunCommand()` and process creation see *every* start; how libraries that are not linked again fare; more than one CPU; m68k, where memory and registers are short.
+
+## After the results, 2026-12-26
+
+*The sheets and predictions above are unchanged.* [Results of T20 to T27 and B1](qualification-6.md). They concern the present system; no line has been tried.
+
+**What they add to the common needs:**
+
+- *Need 4 is confirmed and worse than expected.* With `relbases.o` a stream of a thread crashes the system when the program closes it.
+- *Needs 3 and 5 have a case on the unchanged system.* `Avail FLUSH` alone can stop it: a library's base writes to the output of a process that has ended. **This bears on M most:** a module's state is meant to live longer than a run there, so it must not hold the output of the run that happened to open it. For R the base goes with the run, if entry 4 works. For O it goes with the opening, and `png.library` shows that an opening too can outlive its opener.
+- *The directory is a second such object:* it belongs to the process, and the base restores it in whichever process closes.
+
+**Recommendation: two steps, one shared core.**
+
+1. **R, as the smallest prototype:** record of the run, notice of its end by the starter, threads that join, errno for each thread and run, a header that lets `free()` find the owner of a block. All three lines need nearly all of it, so the work is not lost if R itself is not chosen. It fails T07 after the client's end, by its own sheet.
+2. **M on top of it, only if step 1 holds.** Begin with one question, asked by itself: *can a bare number say whose it is?* ([the idea](#the-bare-number) conflicts with `select()` and with the rule of the lowest free number.) If not, M loses its advantage over R, and this is known early and cheaply.
+3. **No prototype of O.** By definition it fails T08, T13 and T23 *c*, which are mandatory. The published release of deadwood2's line already shows its behaviour in our tests. *Its solutions stay in view* ([C1 to C5](../AI_context/findings.md)).
+
+**What speaks against this:** R and M then share their core, and a mistake in it would look like a property of both. Stage 3 therefore has to test the core by itself. And O is left out by reading and by a neighbour's implementation, not by one of ours.
+
+This is a recommendation to experiment, not a choice of architecture. **The owner decides.**

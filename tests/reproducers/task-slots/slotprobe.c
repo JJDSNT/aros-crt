@@ -220,7 +220,7 @@ int main(int argc, char **argv)
     TaskResBase = OpenResource("task.resource");
     if (argc < 2) return 20;
     if (!strcmp(argv[1], "contract")) contract();
-    else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross_clean = argc > 3 && !strcmp(argv[3], "clean"); cross(argc > 3 ? atoi(argv[3]) : 0); }
+    else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross_clean = argc > 3 && !strcmp(argv[argc - 1], "clean"); cross(argc > 3 ? atoi(argv[3]) : 0); }
     else if (!strcmp(argv[1], "closed")) { clean = argc > 2; closed(); }
     else if (!strcmp(argv[1], "highest")) printf("highest slot number: %ld\n", (long)highest());
     else if (!strcmp(argv[1], "victim") && argc > 2) { library = argv[2]; clean = argc > 3; victim(); }

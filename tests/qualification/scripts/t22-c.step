@@ -1,1 +1,1 @@
-shut SYS:out/a.txt slotprobe cross qeach.library
+shut SYS:out/a.txt slotprobe cross qeach.library 1

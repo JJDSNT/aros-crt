@@ -1,0 +1,21 @@
+diff --git a/compiler/crt/posixc/close.c b/compiler/crt/posixc/close.c
+index e3bb257938..d344809c75 100644
+--- a/compiler/crt/posixc/close.c
++++ b/compiler/crt/posixc/close.c
+@@ -11,6 +11,7 @@
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <libraries/fd.h>
++#include "__posixc_intbase.h"
+ #include "__fdesc.h"
+ 
+ /*****************************************************************************
+@@ -132,7 +133,7 @@
+             /* The handle belongs to someone else and stays open: what was
+                written through it must not stay behind in its buffer, to
+                come out after what its owner writes next. */
+-            Flush(fdesc->fcb->handle);
++            if (((struct PosixCIntBase *)__aros_getbase_PosixCBase())->upath_task == FindTask(NULL)) Flush(fdesc->fcb->handle);
+         }
+ 
+ 

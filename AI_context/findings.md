@@ -14,10 +14,10 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 
 | | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
 | --- | --- | --- | --- | --- | --- | --- |
-| **F01** | `close()` leaves the number in the table until the handle is closed; a copy made meanwhile crashes | shown, [T06](../docs/qualification-5.md#causes) | [candidate](../patches/posixc-close-race.patch), being qualified | I | **1**, in progress | open |
-| **F02** | the same order in `closedir()` | shown: crash with the unchanged library, `c6 d` | same candidate | I | **1**, in progress | open |
-| **F03** | `dup()`, `dup2()`, `fcntl()` look up and count in two steps | shown with a wait put into that place | same candidate | I | **1**, in progress | open |
-| **F04** | `vfork()` copies the parent's table without its lock, while another thread of the parent closes | shown with a wait put into that place, 2 of 3 | same candidate | I; the code may go with the table's design: L | **1**, in progress | open |
+| **F01** | `close()` leaves the number in the table until the handle is closed; a copy made meanwhile crashes | shown, [T06](../docs/qualification-5.md#causes) | [candidate](../patches/posixc-close-race.patch), [qualified for x86_64 UP](../docs/qualification-6.md#the-repair-of-close); other targets missing | I | **1**, in progress | open |
+| **F02** | the same order in `closedir()` | shown: crash with the unchanged library, `c6 d` | [candidate](../patches/posixc-close-race.patch), [qualified for x86_64 UP](../docs/qualification-6.md#the-repair-of-close); other targets missing | I | **1**, in progress | open |
+| **F03** | `dup()`, `dup2()`, `fcntl()` look up and count in two steps | shown with a wait put into that place | [candidate](../patches/posixc-close-race.patch), [qualified for x86_64 UP](../docs/qualification-6.md#the-repair-of-close); other targets missing | I | **1**, in progress | open |
+| **F04** | `vfork()` copies the parent's table without its lock, while another thread of the parent closes | shown with a wait put into that place, 2 of 3 | [candidate](../patches/posixc-close-race.patch), [qualified for x86_64 UP](../docs/qualification-6.md#the-repair-of-close); other targets missing | I; the code may go with the table's design: L | **1**, in progress | open |
 | **F05** | `read()`, `write()` and others use a descriptor after the look-up without holding it: use after `close()` | read | none | I | **own**, else **4** | open |
 | **F06** | `utimes()` walks the table without its lock; with #2922 also `futimens()` and `utimensat()` | read, [audit](../docs/upstream-audit.md#commits-db5ca25612-to-5e0716c030-2026-12-25), [triage](../docs/upstream-prs-2026-12-26.md) | none; our candidate has the tools | I | **own**, else **4** | open |
 | **F07** | `vfork()` called by a pthread: the child copies the thread's own, empty table, not the program's | read | none | L | **3** | open |
@@ -42,7 +42,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | **F16** | stale errno pointer after stdc was unloaded and loaded again | read, [rules check](../docs/rules-check.md#7-new-observations-about-the-sources) | none | L | **3** | open |
 | **F17** | a program's thread locale is lost after a nested program | read, same place | none | A | **3** | open |
 | **F18** | after a nested program a library gets another memory pool than the program | read, same place; related to F20 | none | L | **3** | open |
-| **F19** | `relbases.o`: threads do not share umask, streams, handlers, `srand()`, exit functions; a stream left open is lost even *without* threads | read; partly seen in T20, results pending | none | A | **3** | open |
+| **F19** | `relbases.o`: threads do not share umask, streams, handlers, `srand()`, exit functions; a stream left open is lost even *without* threads | shown, [T20](../docs/qualification-6.md); a thread's stream closed by `main()` after its end: **crash** | none | A | **3** | open |
 | **F20** | a client in another process cannot exchange memory with a library with one base: crash | shown, [T13](../docs/qualification-5.md) | none | L | **3** | open |
 | **F21** | a library's `getenv()` reads the caller's variables and keeps the copy for everybody | shown, [F4 there](../docs/openal-findings.md) | none | L | **3** | open |
 | **F22** | a stream opened through one base and closed through another is freed into the wrong pool | read, [basis](../docs/architectural-basis.md#12-sharing-contents-or-object) | none; #1809 leaves it open | L | **3** | open |
@@ -53,7 +53,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | --- | --- | --- | --- | --- | --- | --- |
 | **F23** | a new key shows the value of a deleted one | shown, [ISSUE-0006](issues/ISSUE-0006.md) | [rework 0002](../patches/pthread-keys/rework/0002-clear-on-create.patch), not qualified | I | **own**, else **4** | open |
 | **F24** | records of tasks that pthreads did not create are never given back | shown, same | [rework 0001](../patches/pthread-keys/rework/0001-foreign-task-list.patch), not qualified; m68k inconclusive | I | **own**, else **4** | open |
-| **F25** | a slot number that is used again shows the old value; can crash an unrelated library | shown, [ISSUE-0007](issues/ISSUE-0007.md) | none; [options](../docs/task-storage-slots.md#where-to-correct-it) | I, and L if the design uses slots | **3** | open |
+| **F25** | a slot number that is used again shows the old value; can crash an unrelated library | shown, [ISSUE-0007](issues/ISSUE-0007.md); [T22 *c*](../docs/qualification-6.md) | none; [options](../docs/task-storage-slots.md#where-to-correct-it) | I, and L if the design uses slots | **3** | open |
 | **F26** | libraries with a base for each task use up one slot number for each load | shown, same | none; *not before F25* | L | **3** | open |
 | **F27** | a base for a task, closed by another task, is used as parent | shown, [ISSUE-0008](issues/ISSUE-0008.md) | upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904), not ours | L | **3** | open |
 
@@ -64,7 +64,9 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | **F28** | a program does not end while its thread is blocked in `read()` or on a mutex | shown, [T05](../docs/qualification-5.md) | none | I; a design that waits for threads *inherits* it | **own**, else **4** | open |
 | **F29** | it does not end if one of its pthreads was removed with `RemTask()` | read, [observation](../docs/meta-qualification.md#6-new-observations) | none | I | **own**, else **4** | open |
 | **F30** | `Exit()` loses memory and files | shown, T16 | none | A in R and M, not in O | **3** | open |
-| **F31** | file lock, directory, unwritten data and a date set on an open file outlive the program when a library holds its base | read; T25 *l*, results pending | none | A | **3** | open |
+| **F31** | file lock, directory, unwritten data and a date set on an open file outlive the program when a library holds its base | shown, [T25 *l*](../docs/qualification-6.md) | none | A | **3** | open |
+| **F50** | a late close calls `Flush()` on the output of a process that has ended: `Avail FLUSH` alone stops or crashes an **unchanged** system | shown, cause isolated, [B1](../docs/qualification-6.md#b1-the-state-before-any-change) | none; the [diagnostic](../docs/evidence/late-flush/README.md) is no repair | L: whose output is it? | **3** | open |
+| **F51** | `chdir()` of a library: the late close changes the directory of the process that unloads | shown, [T26 *d*](../docs/qualification-6.md) | none | L | **3** | open |
 | **F32** | stdc and posixc can stay half unloaded: functions that return no value | read, [observation](../docs/meta-qualification.md#6-new-observations) | deadwood2's line corrected two *other* functions with the same fault | I | **own**, else **4** | open |
 | **F33** | a late close changes the running program's slot | shown, [R0](../docs/r0-results.md) | [r1/0002](../patches/r1), experimental, needs #2904 | L | **3** | open |
 | **F45** | `pthread_create()` reads and writes the thread's record after giving it free: may report failure for a detached thread that ran | read; stated in its own BUGS | upstream [#2929](https://github.com/aros-development-team/AROS/pull/2929), open | I | **3** | open |
@@ -73,7 +75,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 
 | | Finding | Evidence | Correction that exists | Expected | Revisit | Afterwards |
 | --- | --- | --- | --- | --- | --- | --- |
-| **F34** | `pthread_sigmask()` does nothing: QA-100 is not met | read, P1 pending | none; jonx [announced one](../docs/upstream-prs-2026-12-26.md#1797-and-1799-withdrawn-in-october) | I | **own**, else **4** | open |
+| **F34** | `pthread_sigmask()` does nothing: QA-100 is not met | shown, [P1](../docs/qualification-6.md) | none; jonx [announced one](../docs/upstream-prs-2026-12-26.md#1797-and-1799-withdrawn-in-october) | I | **own**, else **4** | open |
 | **F35** | `rand()` without `srand()` starts anywhere, not as after `srand(1)` | read, [results](../docs/qualification-5.md) | none | I | **own**, else **4** | open |
 | **F36** | a program's `FILE` in a library built on stdcio | read, [survey](../docs/external-software-survey.md#43-two-kinds-of-file) | none | ? | **5** | open |
 | **F47** | `strerror()` of net.lib calls through a base that is not open yet | read, [#2924](https://github.com/aros-development-team/AROS/pull/2924) | the same, open | I | **5** | open |

@@ -19,6 +19,7 @@ Results that later work may build on. **No implementation is in this class.**
 | Reference models: posixc 0.57 on the older image, and the release ABIv11_2026.09 | The first behaves as upstream `5e0716c030`. The second separates programs and libraries, but an ordinary library does not reach its client's file or errno; its experimental sharing exchanges the two; threads share errno. Accepted by the owner as a step; this front is closed | [third comparison](../docs/qualification-3.md) |
 | T10 and T09: nested program, `exec()` | Upstream and R1: errno is shared with a nested program; a library opened by the new program keeps its pipe. All systems: an ignored signal is not handed on; without `vfork()` a marked descriptor stays open. R1 repairs only the library opened after a nested program. Accepted by the owner as a step | [results](../docs/qualification-4.md) |
 | T05, T06, T13, rest of T17, T19 | A program does not end while its thread reads from a pipe or waits for a mutex. Closing a number while it is copied crashes (order in `close()`, cause shown). A library with one base cannot exchange memory with a client in another process: crash. Upstream the next program finds errno and locale of the last; R1 repairs that, not errno of a nested one. Waits for the owner's evaluation | [results](../docs/qualification-5.md) |
+| T20 to T27, baseline B1 | Threads of a normally linked program share its state, with `relbases.o` not. What a program leaves reaches outside while a library holds its base. Old values in keys and slots. With one base for all, the first client's descriptor is lost. 870 runs; B1: 130 of 131 upstream tests constant on three systems. Waits for the owner's evaluation | [results](../docs/qualification-6.md) |
 | The original hang was not reproduced | R0 shows the mechanism, not that hang | [ISSUE-0001](issues/ISSUE-0001.md) |
 
 ## 2. Demonstrated causes, no solution of ours
@@ -29,6 +30,7 @@ Results that later work may build on. **No implementation is in this class.**
 | Reused pthread keys, records of foreign tasks | Three faults, one a crash after a reload | [ISSUE-0006](issues/ISSUE-0006.md) |
 | Reused storage slot numbers keep old values | Crash in an unrelated library, value left by libpthread | [ISSUE-0007](issues/ISSUE-0007.md) |
 | A closed per-task base is used as parent | Crash on three targets; PR #2904 (not ours) ends it on m68k: `unload` ended 0 of 10 without it, 4 of 4 with it | [ISSUE-0008](issues/ISSUE-0008.md) |
+| A late close writes to the output of an ended program | `Avail FLUSH` alone stops or crashes the unchanged system: 13 of 24 ended, without that `Flush()` 24 of 24; hosted x86_64, one CPU | [ISSUE-0003](issues/ISSUE-0003.md), [evidence](../docs/evidence/late-flush/README.md) |
 | No contract for values in storage slots | Nobody defines owner or validity; isolation is a by-product of complete cleanup, and fails after `Exit()` without any library | [slot ownership](../docs/slot-ownership.md); analysis of the conditions for a contract, **not a design and not agreed upstream**: [foundation](../docs/ownership-lifetime-foundation.md), [review](../docs/foundation-review.md) |
 | `AllocAbs()` can create a free block of size 0 | 12 guests, source; independent of the CRT, suspended | [ISSUE-0010](issues/ISSUE-0010.md) |
 | Two handlers started for one DOS device | Failed opens on one CPU and SMP, endless wait on SMP | [ISSUE-0009](issues/ISSUE-0009.md) |
@@ -42,6 +44,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | --- | --- | --- |
 | [pthread rework 0001 and 0002](../patches/pthread-keys/rework) | No regression found on one-CPU x86_64 (primary reference) and AArch64 SMP in QEMU | See class 4 for m68k; cost on SMP; hardware with a weak memory order |
 | [Restoration in `RunCommand()`](../patches/r1) and the late-close check | Experiment only. The first **has regressions of its own** | errno, `Exit()`; a decision between the [alternatives](../docs/r1-alternatives.md); SMP, m68k |
+| [Repair of `close()`](../patches/posixc-close-race.patch) and its three neighbours | **Qualified for hosted x86_64 with one CPU**, no regression; not accepted, not in the common base | SMP and other targets; F05 and F06; together with #2922; the owner's decision |
 | AArch64 pair with GCC 16.2 | Toolchain built; system build stopped in the ports on 2026-12-25, can be continued; not in this repository | image, qualification, the owner's approval |
 
 ## 4. Investigated, result inconclusive
@@ -71,7 +74,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | Does a program end if one of its pthreads was removed with `RemTask()`? | By source no, it waits without limit (same place). Not run | a run; none is planned |
 | `exec()`, `close()`, end with blocked threads, `rand()`, `pthread_sigmask()`: repair now or later? | Causes known or read, independent of the architecture ([list](../docs/roadmap.md#independent-repairs)) | the owner's decision, each by itself |
 | Does a library's own kept descriptor stay valid after its first client ends, and do later clients' descriptors work in it, *today*? | Inferred from the source: yes and no. Decides whether five compositions would bring a regression ([second phase](../docs/confrontation-second-phase.md#2-cs12-property-permission-validity-context)). Not run | a run; one of the suggested first tests (X3), not authorized |
-| Is there a second gap in `dup()` itself, between look-up and counting? | By source yes; one crash in 6 runs after the order in `close()` had been changed; not isolated ([T06](../docs/qualification-5.md#causes)) | a run with a wait at that place |
+| ~~Is there a second gap in `dup()` itself?~~ | Answered 2026-12-26: yes, shown with a wait at that place; a third in `vfork()` ([results](../docs/qualification-6.md#the-repair-of-close)) | - |
 | Does a stream opened through one posixc base and closed through another damage a pool? | By source: `fclose()` frees into the pool of the calling base; #1809 leaves it open ([basis](../docs/architectural-basis.md#12-sharing-contents-or-object)). Not run | a run; none is planned |
 | Does a foreign task count as a thread for POSIX? | The text does not say; destructors do not run for them | a decision, not a test |
 

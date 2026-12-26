@@ -30,8 +30,8 @@ for k in ROLE:
         if c == 'r' and k != 'real': continue       # its controls are those of q
         case('T21', name(k, c), ROLE[k], 'QA-037', [f"shut {A} {'t21r q' if c == 'r' else 't21 ' + c} {k} {300 if c == 'r' else 5000}"])
     for c in 'ab': case('T22', name(k, c), ROLE[k], 'QA-038' if c == 'a' else 'QA-087 QA-060', [f'shut {A} t22 {c} {k}'])
-case('T22', 'c', 'subject', 'QA-087', [f'shut {A} slotprobe cross qeach.library'])
-case('T22', 'pass_c', 'must pass', 'QA-087', [f'shut {A} slotprobe cross qeach.library clean'])
+case('T22', 'c', 'subject', 'QA-087', [f'shut {A} slotprobe cross qeach.library 1'])
+case('T22', 'pass_c', 'must pass', 'QA-087', [f'shut {A} slotprobe cross qeach.library 1 clean'])
 case('T22', 'wrong_c', 'wrong case', 'QA-087', [f'shut {A} slotprobe victim qeach.library'])
 side = lambda how: [[f'shut {O}{i}.txt t23 {i} 3 {how}'] for i in (1, 2, 3)]
 s = side('side')       # the first driver ends last

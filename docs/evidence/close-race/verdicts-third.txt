@@ -1,0 +1,132 @@
+== close
+S0 FAILED: nothing below counts
+T10 a, mask: pass (2 of 2)
+    2x 23
+T10 a, locale: pass (2 of 2)
+    2x C.UTF-8
+T10 a, errno: FAIL (2 of 2)
+    2x 9
+T10 a, signal: pass (2 of 2)
+    2x 1
+T10 a, file: pass (2 of 2)
+    2x ('before after', 'before after')
+T10 a, exit: pass (2 of 2)
+    2x B ends / exit B / A ends / exit A
+T09 a, mask: pass (2 of 2)
+    2x 23
+T09 a, directory: pass (2 of 2)
+    2x System:S
+T09 a, variable: pass (2 of 2)
+    2x kept
+T09 a, open: pass (2 of 2)
+    2x old new parent
+T09 a, closed: pass (2 of 2)
+    2x (0, 9)
+T09 a, ignored: FAIL (2 of 2)
+    2x 0
+T09 a, caught: pass (2 of 2)
+    2x 0
+T09 a, exit functions: pass (2 of 2)
+    2x 0
+T09 a, flushed data: pass (2 of 2)
+    2x flushed new
+T09 a, result: pass (2 of 2)
+    2x 7
+T09 a, parent: pass (2 of 2)
+    2x (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (2)
+T09 b, mask: pass (2 of 2)
+    2x 23
+T09 b, directory: pass (2 of 2)
+    2x System:S
+T09 b, variable: pass (2 of 2)
+    2x kept
+T09 b, open: pass (2 of 2)
+    2x old new
+T09 b, closed: FAIL (2 of 2)
+    2x (1, 0)
+T09 b, ignored: FAIL (2 of 2)
+    2x 0
+T09 b, caught: pass (2 of 2)
+    2x 0
+T09 b, exit functions: pass (2 of 2)
+    2x 0
+T09 b, flushed data: pass (2 of 2)
+    2x flushed new
+T09 b, result: pass (2 of 2)
+    2x 7
+    record, not judged: data that was not written out: file 'pending' (2)
+T09 c, end of data: pass (2 of 2)
+    2x (1, 1)
+T09 d, end of data: FAIL (2 of 2)
+    2x (1, 'line', 1)
+T09 e, end of data: FAIL (2 of 2)
+    2x (1, 'line', 1)
+T10 b, library: FAIL (2 of 2)
+    2x client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+== closer1
+S0 FAILED: nothing below counts
+T10 a, mask: pass (2 of 2)
+    2x 23
+T10 a, locale: pass (2 of 2)
+    2x C.UTF-8
+T10 a, errno: FAIL (2 of 2)
+    2x 9
+T10 a, signal: pass (2 of 2)
+    2x 1
+T10 a, file: pass (2 of 2)
+    2x ('before after', 'before after')
+T10 a, exit: pass (2 of 2)
+    2x B ends / exit B / A ends / exit A
+T09 a, mask: pass (2 of 2)
+    2x 23
+T09 a, directory: pass (2 of 2)
+    2x System:S
+T09 a, variable: pass (2 of 2)
+    2x kept
+T09 a, open: pass (2 of 2)
+    2x old new parent
+T09 a, closed: pass (2 of 2)
+    2x (0, 9)
+T09 a, ignored: FAIL (2 of 2)
+    2x 0
+T09 a, caught: pass (2 of 2)
+    2x 0
+T09 a, exit functions: pass (2 of 2)
+    2x 0
+T09 a, flushed data: pass (2 of 2)
+    2x flushed new
+T09 a, result: pass (2 of 2)
+    2x 7
+T09 a, parent: pass (2 of 2)
+    2x (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (2)
+T09 b, mask: pass (2 of 2)
+    2x 23
+T09 b, directory: pass (2 of 2)
+    2x System:S
+T09 b, variable: pass (2 of 2)
+    2x kept
+T09 b, open: pass (2 of 2)
+    2x old new
+T09 b, closed: FAIL (2 of 2)
+    2x (1, 0)
+T09 b, ignored: FAIL (2 of 2)
+    2x 0
+T09 b, caught: pass (2 of 2)
+    2x 0
+T09 b, exit functions: pass (2 of 2)
+    2x 0
+T09 b, flushed data: pass (2 of 2)
+    2x flushed new
+T09 b, result: pass (2 of 2)
+    2x 7
+    record, not judged: data that was not written out: file 'pending' (2)
+T09 c, end of data: pass (2 of 2)
+    2x (1, 1)
+T09 d, end of data: FAIL (2 of 2)
+    2x (1, 'line', 1)
+T09 e, end of data: FAIL (2 of 2)
+    2x (1, 'line', 1)
+T10 b, library: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''

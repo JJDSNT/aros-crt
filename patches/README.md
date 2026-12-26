@@ -1,6 +1,6 @@
 # Candidate patches
 
-Experiments, stored to be reproducible. **None is qualified or accepted**, none is submitted upstream, and none is submitted without the owner's explicit authorization. Overview: [register](../AI_context/register.md).
+Experiments, stored to be reproducible. **None is accepted**, one is qualified for a single target, none is submitted upstream, and none is submitted without the owner's explicit authorization. Overview: [register](../AI_context/register.md).
 
 | Patch | Base | Subject | State |
 | --- | --- | --- | --- |
@@ -8,6 +8,7 @@ Experiments, stored to be reproducible. **None is qualified or accepted**, none 
 | [pthread-keys/0002](pthread-keys/0002-foreign-task-records.patch) ([after 0001](pthread-keys/0002-after-0001.patch)) | upstream `8ccf1f6826`, or 0001 | records of foreign tasks end with the task or the library | superseded: uses up one slot number per load of the library, and a slow destructor holds up `RemTask()` of other tasks (1980 ms measured) |
 | [rework/0001](pthread-keys/rework/0001-foreign-task-list.patch) | upstream `8ccf1f6826`, also applies to `5e0716c030` | records of foreign tasks in a list of libpthread's own, no storage slot | experimental, qualification not finished |
 | [rework/0002](pthread-keys/rework/0002-clear-on-create.patch) | rework/0001 | creating a key clears its values in all tasks, tables do not grow | experimental, qualification not finished |
+| [posixc-close-race](posixc-close-race.patch) | posixc 0.57 of upstream `a6367f8b2c` | a number that is closed while another thread copies it: `close()`, `closedir()`, `dup()`, `dup2()`, `fcntl()`, `vfork()` | **qualified on hosted x86_64 with one CPU only**; not on other targets or SMP, not accepted. [Results and limits](../docs/qualification-6.md#the-repair-of-close) |
 
 Rationale, results and limitations: [pthread keys](../docs/pthread-keys.md) for the superseded patches, [ISSUE-0006](../AI_context/issues/ISSUE-0006.md) for the rework. The patches change libpthread and stay under its license, stated at the top of `compiler/pthread/pthread.c`.
 

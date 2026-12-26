@@ -1,0 +1,3 @@
+test	case	role	entry	commands
+E	all	d	-	Wait 8 | libl all | Echo alive
+E	avail	d	-	Wait 8 | C:Avail FLUSH | Echo alive

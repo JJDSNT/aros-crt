@@ -1,0 +1,41 @@
+# Repair A-1: a slot number that is handed out reads empty
+
+2026-12-26, stage 4A. **Design and predictions, before the code.** Cause and cases: [slots that are used again](task-storage-slots.md), [slots and M](slots-and-m.md), F25, ISSUE-0007. Local; nothing goes upstream.
+
+**Guarantee.** `GetTaskStorageSlot()` documents *"NULL if the slot was never used"*. So: *a number that `AllocTaskStorageSlot()` returns reads NULL in every task until this task sets it.*
+
+## The form
+
+Earlier options: A, clear the slot in all tasks when it is given back; B, a count for each number, in a table; C, each user checks; D, never use a number again.
+
+**F, chosen: the number itself carries the count.** Low 16 bits: the place in a task's array. Bits 16 to 30: how often the place was given back. The array keeps, beside each value, the number under which it was stored; reading compares.
+
+| | |
+| --- | --- |
+| **Why it holds for every task and every copy** | No number is ever handed out twice: when the count of a place is used up, the place is retired. A value can be read only with the number it was stored under. So an old value cannot be read, *wherever* it lies: in a running or a waiting task, one that is just being made, in the copies that `NewStackSwap()` keeps. **No task has to be found, so none can be missed.** That is what A cannot argue |
+| **Against B** | no common table, so no lock for reading |
+| **An old number** (its owner is gone) | reads NULL, and cannot replace a newer value |
+| **A child reads its parent** | two words now belong together. Where the number changes, the writer takes the lock that such a reader already takes; the same number again is one word, as before |
+| **Interface** | no function, vector or type changes. The first use of a place gives the same number as today. *A number is no longer small*; by reading, all users in the tree treat it as opaque |
+| **Cost** | 16 bytes for a slot instead of 8 (128 bytes more for each task with slots); one more comparison |
+| **Limit** | 65535 places, and 32768 uses of each. Then `AllocTaskStorageSlot()` returns 0, as it does without an ETask |
+
+**Not covered:** a user that ignores that a slot could not be set (A2, in the C library and genmodule); numbers that are never given back (F26, T4 and T5); values that a user reads with the *right* number but whose object is gone (F27).
+
+## Predictions
+
+| | Case | Now | With the repair |
+| --- | --- | --- | --- |
+| 1 | `contract` of `slotprobe`: freed, handed out again, in this and another task | old value | **NULL** |
+| 2 | T22 *c* | crash | **survives** |
+| 3 | `mslot` P1, integer in the place of the task's base | crash | **survives** |
+| 4 | P3 on M: a foreign value in the slot *in a run* | read as set | **NULL** |
+| 5 | T22 *a* | fails | **still fails**: `libpthread`'s own table of keys, repair A-2 |
+| 6 | T22 *b* | fails | *less sure:* passes, if the survivor's table is found by slot only |
+| 7 | upstream's `taskstorage` | - | passes; prints a large number after a number was given back |
+| 8 | T4, T5: places used up | 1 each time | the same |
+| 9 | everything else in suite and B1 | - | no change |
+
+**Own test, new:** a value saved by `NewStackSwap()`, the number given back and handed out inside, then restored: NULL. *Wrong case:* a kernel with the comparison left out must fail 1 and this one.
+
+**A test may assume the old mechanism.** Some cases arrange that a library gets *the same number*. If one says "not reached", it is changed to compare the place, with a note, before its verdict counts.

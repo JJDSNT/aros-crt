@@ -6,14 +6,16 @@
 #   AROS_GIT=   where to fetch AROS from, default github
 #   PORTS=      cache for the sources of third parties, default WORKDIR/ports
 #   JOBS=       default: all processors but one
+#   REV=        another revision of AROS, in a WORKDIR of its own; with TREE=1 it stops
+#               when all of AROS is built
 #   EXTRA=      "MMAKE:LIBRARY ...": stock libraries linked again with the genmodule of
 #               each base, into WORKDIR/extra/BASE/Libs; 5e07 must come last, as always
 # Leaves: WORKDIR/systems/BASE/{Libs,C}, WORKDIR/sdk.env for build.sh.
 # WORKDIR/{src,build} are kept; a second call builds only what is missing.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); . "$here/pair.sh"
-rev=5e0716c03037986e3ca4a4f43f5e589d1170c798; patches=$(realpath -e "$here/../../patches")
-[ $# -ge 1 ] || { sed -n '2,13s/^# //p' "$0"; exit 2; }
+rev=${REV:-5e0716c03037986e3ca4a4f43f5e589d1170c798}; patches=$(realpath -e "$here/../../patches")
+[ $# -ge 1 ] || { sed -n '2,16s/^# //p' "$0"; exit 2; }
 mkdir -p "$1"; w=$(cd "$1" && pwd); shift; [ $# -gt 0 ] || set -- 5e07 5e07+close1
 jobs=${JOBS:-$(($(nproc) > 1 ? $(nproc) - 1 : 1))}; ports=${PORTS:-$w/ports}; mkdir -p "$ports"
 say() { echo "[$(date +%T)] $*"; }
@@ -34,6 +36,7 @@ if [ ! -e "$b/.complete" ]; then
 	say "building all of AROS with $jobs jobs; this takes long"; quiet make make -j"$jobs"
 	touch .complete
 fi
+[ -z "${TREE:-}" ] || { say "all of AROS $rev is built in $b"; trap - EXIT; exit 0; }
 out=$b/bin/linux-x86_64/AROS/Libs
 clean() { git -C "$w/src" checkout -q -- compiler rom tools; git -C "$w/src" clean -fdq compiler rom tools; }
 trap clean EXIT

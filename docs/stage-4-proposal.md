@@ -37,6 +37,8 @@
 
 `upstream alone` → `+ close()` → `+ slots` → `+ keys` → `+ #2904`, *if it is still open then; if merged, it is in the first step* → **the whole, under a new name**
 
+> **Put off, 2026-12-26, after the owner asked whether it is needed.** Of the 24 commits up to `229291c002` two touch what we use: `posixc/__fdesc.c` (a number released between two calls is reserved again) and `collect-aros` (section groups in the final link). `exec`, `task.resource`, `dos`, `lddemon`, genmodule and the rest of the C library are the same ([compared by file](upstream-audit.md#commits-5e0716c030-to-229291c002-2026-12-26)). So the repairs and 4B stay on `5e07+close1`, where all stored results can be compared, and the refresh is done **once, before 4C**, in the order above.
+
 - Upstream alone is run first, so that no change of upstream is taken for ours.
 - `close()` is qualified again: its surroundings may have changed (K6).
 - **If a symptom disappears, its cause is asked for** before it is called repaired. That holds for P1 to P6 and the late `Flush()` (F50) too.

@@ -102,3 +102,12 @@ Tested on 2026-12-25: [what these changes do with a retained base](crt-contracts
 ## Update 2026-12-26
 
 Pull requests of jonx, read by the owner's wish: [triage](upstream-prs-2026-12-26.md).
+
+## Commits 5e0716c030 to 229291c002, 2026-12-26
+
+24 commits, 96 files; the trees `compiler`, `rom/{exec,task,dos,lddemon,kernel,filesys}`, `tools`, `config`, `arch/{all-unix,all-hosted,all-linux,x86_64-all}`, `workbench/libs/{z,freetype2}` compared file by file. Relevant:
+
+- `c74bd51a17` posixc 0.57: `__getfdslot_from()` acts on each answer of `fd.library` by itself, so a number that is released in between is reserved again. Our `close()` candidate still applies; *not built together*.
+- `293cdf9999` `collect-aros` merges section groups in the final link of a program. Of interest for C++.
+
+Open and new: [#2940](https://github.com/aros-development-team/AROS/pull/2940) (late flush, F50), [#2904](https://github.com/aros-development-team/AROS/pull/2904) unchanged since 2026-12-24.

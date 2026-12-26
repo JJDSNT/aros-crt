@@ -65,7 +65,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | **F29** | it does not end if one of its pthreads was removed with `RemTask()` | read, [observation](../docs/meta-qualification.md#6-new-observations) | none | I | **own**, else **4** | open |
 | **F30** | `Exit()` loses memory and files | shown, T16 | none | A in R and M, not in O | **3** | open |
 | **F31** | file lock, directory, unwritten data and a date set on an open file outlive the program when a library holds its base | shown, [T25 *l*](../docs/qualification-6.md) | none | A | **3** | open |
-| **F50** | a late close calls `Flush()` on the output of a process that has ended: `Avail FLUSH` alone stops or crashes an **unchanged** system | shown, cause isolated, [B1](../docs/qualification-6.md#b1-the-state-before-any-change) | none; the [diagnostic](../docs/evidence/late-flush/README.md) is no repair | L: whose output is it? | **3** | open |
+| **F50** | a late close calls `Flush()` on the output of a process that has ended: `Avail FLUSH` alone stops or crashes an **unchanged** system | shown, cause isolated, [B1](../docs/qualification-6.md#b1-the-state-before-any-change) | none; the [diagnostic](../docs/evidence/late-flush/README.md) is no repair. **Since 2026-12-26 upstream [#2940](https://github.com/aros-development-team/AROS/pull/2940), open:** at the end of a base it flushes only what is still output of the calling process; says itself that it does not solve #2100 | L: whose output is it? | **3** | open |
 | **F51** | `chdir()` of a library: the late close changes the directory of the process that unloads | shown, [T26 *d*](../docs/qualification-6.md) | none | L | **3** | open |
 | **F32** | stdc and posixc can stay half unloaded: functions that return no value | read, [observation](../docs/meta-qualification.md#6-new-observations) | deadwood2's line corrected two *other* functions with the same fault | I | **own**, else **4** | open |
 | **F33** | a late close changes the running program's slot | shown, [R0](../docs/r0-results.md) | [r1/0002](../patches/r1), experimental, needs #2904 | L | **3** | open |
@@ -96,7 +96,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | | Finding | Evidence | Correction | Expected | Revisit | Afterwards |
 | --- | --- | --- | --- | --- | --- | --- |
 | **F40** | two handlers for one DOS device | shown, [ISSUE-0009](issues/ISSUE-0009.md) | none | I | **own**, else **4** | open |
-| **F41** | `AllocAbs()` makes a free block of size 0 | shown, [ISSUE-0010](issues/ISSUE-0010.md) | none | I | **own**, else **4** | open |
+| **F41** | `AllocAbs()` makes a free block of size 0 | shown, [ISSUE-0010](issues/ISSUE-0010.md) | upstream [#2895](https://github.com/aros-development-team/AROS/pull/2895), open | I | **own**, else **4** | open |
 | **F42** | asking for all memory at once sometimes stops the guest early after the start | seen, [design of T22](../docs/complementary-test-set.md#changes-before-the-first-run-of-a-subject) | none; tests avoid it | ? | **5** | open |
 | **F43** | 128 bytes missing once after an unloading with R1 | seen, [first comparison](../docs/qualification-1.md) | none | ? | **5** | open |
 | **F44** | the m68k reload stops, partly at a ROM address not attributed | seen, [ISSUE-0006](issues/ISSUE-0006.md) | none | ? | **5** | open |

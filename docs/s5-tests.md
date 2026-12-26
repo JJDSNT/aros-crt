@@ -101,3 +101,11 @@ The last two rows must not be confused. For the last one an *argument* is needed
 3. T32, T33, T24 *b*, T34.
 
 Each test first with its controls, then on the base, then on M.2; two runs, five for what decides something.
+
+## Record of the instrument
+
+[tests/s5](../tests/s5/run.sh): `qwork.library`, `t31`, and the script that builds both forms. *Published after its controls had run on the base, before any subject ran on any system.*
+
+- First run of the controls was void: `%ld` reads 32 bits of an argument of `dos.library`. Now `%p`, as in the suite; all numbers in the reports are hexadecimal.
+- Controls on the base, form *one*, one run each: `pass_a`, `pass_b`, `pass_c` pass; `wrong_a` is noticed three times over (bytes, A's file not free, state), `wrong_c` by B's text.
+- *e*, *e2* and *f* have no control of their own: *e* is judged by contents, as *c* is, and shares its controls.

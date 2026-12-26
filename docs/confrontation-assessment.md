@@ -2,6 +2,8 @@
 
 Date: 2026-12-25. Closes the conceptual stage: [first phase](confrontation-results.md), [supplement](confrontation-supplement.md), [second phase](confrontation-second-phase.md). For the project owner's deliberation. **It chooses no architecture and no variant, and changes neither contract, catalogue nor roadmap.** Everything rests on definitions and source; nothing was executed. Suggestions are marked as such.
 
+> **Afterwards:** the owner [adopted E1, E2 and E7 with precisions](contract-decisions.md) that correct the suggestions in section 4, accepted the three lines and the ten criteria, and authorized the [design of the first tests](first-test-set.md). The text below stays as it was.
+
 ## In short
 
 - The six compositions differ in **one main choice**: does state follow the *program that runs*, the *module that creates it*, or *both*? Everything else follows largely from it.

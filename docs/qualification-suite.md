@@ -9,6 +9,8 @@ Date: 2026-12-25, at the project owner's request. **Design only: nothing was imp
 | [Questions](qualification/questions.md) | 21 points at which no expected result could be written |
 | [Trace](qualification/trace.tsv) | the reverse way: 218 items, each with its scenarios or the reason why it has none |
 
+> **First executable tests:** [design](first-test-set.md), 2026-12-25, waiting for authorization.
+
 ## Result
 
 1. **What a solution must achieve can be written down without naming one.** After the [review of every expectation](evidence/expectation-review/README.md), 53 of 100 were grounded outside our own conditions. With the four scenarios added after reading the [binary interface](binary-interface.md) it is 54 of 104; 23 are assumptions, 26 open, one was withdrawn. (Before the review: 79 with an expected result.)

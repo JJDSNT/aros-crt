@@ -1,0 +1,4 @@
+log second
+await go
+shut SYS:out/mine.txt qallow tag=B lib=qshare.library out say=P1 lib-say=L say=P2
+signal over

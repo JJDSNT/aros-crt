@@ -1,6 +1,7 @@
 /* Original project material, MIT licence.
  *
- * A client of L (or, built with USE_Z, of z1). Does what its arguments say, in
+ * A client of L (or, built with USE_Z, of z1; built with ALLOW_SHARE it lets L
+ * use its C library state, by the private interface of the line dw2). Does what its arguments say, in
  * their order, and reports through dos.library to SYS:out/prog.log.
  *
  *   tag=NAME  lib=LIBRARY
@@ -25,6 +26,11 @@
 #else
 #include <proto/qone.h>
 struct Library *QLibBase;
+#endif
+#ifdef ALLOW_SHARE
+extern struct Library *CrtBase;
+void __progonly_allow_shareable(struct Library *base);
+void __progonly_disallow_shareable(struct Library *base);
 #endif
 
 #define S(x) ((CONST_STRPTR)(x))
@@ -73,7 +79,15 @@ int main(int argc, char **argv)
             if (z && gzclose(z) != Z_OK) r = -1;
         }
 #else
+#ifdef ALLOW_SHARE
+        else if (!strcmp(w, "lib")) {
+            __progonly_allow_shareable(CrtBase);
+            r = (QLibBase = OpenLibrary(S(v), 0)) ? 0 : -1;
+            __progonly_disallow_shareable(CrtBase);
+        }
+#else
         else if (!strcmp(w, "lib")) r = (QLibBase = OpenLibrary(S(v), 0)) ? 0 : -1;
+#endif
         else if (!strcmp(w, "own")) r = QOwnOpen(v);
         else if (!strcmp(w, "stream")) r = QOwnStream(v);
         else if (!strcmp(w, "ownwrite")) r = QOwnWrite(v);

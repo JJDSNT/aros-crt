@@ -30,3 +30,7 @@ SDK=<build>/AROS/Developer GENMODULE=<of that revision> ./build.sh PROGRAMS
 - T15 and T16 are comparisons without verdict.
 - A guest that the host could not start is tried again and listed in `not-started.txt`. Nothing else is repeated.
 - Not here yet: T05, T06, T09, T10, T13. A pass of everything here is **no Green**.
+
+## The line dw2
+
+`build-dw2.sh` builds the same programs for the ABIv11 line, whose C library is another one, and two adapted forms of L (`library/qshare.*`). Run them with `GUEST=` its system and `CASES=` `cases.tsv` followed by the rows of `cases-dw2.tsv`. `judge.py` is the same for all systems. See [reference models](../../docs/reference-models.md).

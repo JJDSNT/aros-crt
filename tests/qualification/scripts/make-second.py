@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Writes the steps and cases of the second test set. MIT licence. Run here;
+"""Writes the steps and cases of the second test set, and to ../cases-dw2.tsv
+those of the two adapted forms of L that exist only in the line dw2. MIT licence. Run here;
 it replaces its own files in scripts/ and its rows in ../cases.tsv."""
 import os
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -26,22 +27,22 @@ def meet(how, lib, a, b, bfile='b.txt', prog='quse'):
     if how == 'e': return [A] + l + ['signal go', 'await over'], ['await go', B, 'signal over']
     if how == 'd': return [A] + l + [B], None
 
-for form in ('qone', 'qeach'):
-    lib = form + '.library'; f = form[1:]
+P = 'say=P1 lib-say=L say=P2'
+def library(f, lib, prog='quse'):
     for kind, op, wr in (('n', 'own', 'ownwrite'), ('s', 'stream', 'ownprint')):
         for name, how in (('a', 'b'), ('b', 'e'), ('c', 'd')):
             case('T07', f'{name}{kind}_{f}', 'subject', 'QA-105 QA-054' if name == 'a' else 'QA-054',
-                 *meet(how, lib, f'lib={lib} {op}={O}log.txt {wr}=A1', f'lib={lib} file={O}mine.txt atown {wr}=L say=B1'))
-    case('T07', f'pass_{f}', 'must pass', 'QA-105', [f'shut {O}b.txt quse tag=B lib={lib} own={O}log.txt ownwrite=A1 file={O}mine.txt ownwrite=L say=B1'])
-    P = 'say=P1 lib-say=L say=P2'
-    case('T08', f'a_{f}', 'subject', 'QA-043', [f'shut {O}a.txt quse tag=B lib={lib} file={O}mine.txt {P}'])
-    case('T08', f'b_{f}', 'subject', 'QA-043', *meet('b', lib, f'lib={lib}', f'lib={lib} file={O}mine.txt {P}'))
-    case('T08', f'c_{f}', 'subject', 'QA-043', *meet('b', lib, f'lib={lib}', f'lib={lib} out {P}', 'mine.txt'))
-    case('T08', f'd_{f}', 'subject', 'QA-043', *meet('d', lib, f'lib={lib}', f'lib={lib} file={O}mine.txt {P}'))
-    case('T17', f'a_{f}', 'subject', 'QA-045', [f'shut {O}a.txt quse tag=B lib={lib} fail'])
-    case('T17', f'b_{f}', 'subject', 'QA-045', *meet('b', lib, f'lib={lib}', f'lib={lib} fail'))
-    case('T17', f'd_{f}', 'subject', 'QA-045', *meet('d', lib, f'lib={lib}', f'lib={lib} fail'))
-    case('T17', f'wrong_{f}', 'wrong case', 'QA-045', [f'shut {O}a.txt quse tag=B lib={lib} failquiet'])
+                 *meet(how, lib, f'lib={lib} {op}={O}log.txt {wr}=A1', f'lib={lib} file={O}mine.txt atown {wr}=L say=B1', prog=prog))
+    case('T07', f'pass_{f}', 'must pass', 'QA-105', [f'shut {O}b.txt {prog} tag=B lib={lib} own={O}log.txt ownwrite=A1 file={O}mine.txt ownwrite=L say=B1'])
+    case('T08', f'a_{f}', 'subject', 'QA-043', [f'shut {O}a.txt {prog} tag=B lib={lib} file={O}mine.txt {P}'])
+    case('T08', f'b_{f}', 'subject', 'QA-043', *meet('b', lib, f'lib={lib}', f'lib={lib} file={O}mine.txt {P}', prog=prog))
+    case('T08', f'c_{f}', 'subject', 'QA-043', *meet('b', lib, f'lib={lib}', f'lib={lib} out {P}', 'mine.txt', prog))
+    case('T08', f'd_{f}', 'subject', 'QA-043', *meet('d', lib, f'lib={lib}', f'lib={lib} file={O}mine.txt {P}', prog=prog))
+    case('T17', f'a_{f}', 'subject', 'QA-045', [f'shut {O}a.txt {prog} tag=B lib={lib} fail'])
+    case('T17', f'b_{f}', 'subject', 'QA-045', *meet('b', lib, f'lib={lib}', f'lib={lib} fail', prog=prog))
+    case('T17', f'd_{f}', 'subject', 'QA-045', *meet('d', lib, f'lib={lib}', f'lib={lib} fail', prog=prog))
+    case('T17', f'wrong_{f}', 'wrong case', 'QA-045', [f'shut {O}a.txt {prog} tag=B lib={lib} failquiet'])
+library('one', 'qone.library'); library('each', 'qeach.library')
 case('T07', 'wrong', 'wrong case', 'QA-105', [f'shut {O}b.txt quse tag=B lib=qone.library own={O}log.txt ownwrite=A1 file={O}mine.txt say=L say=B1'])
 z = 'z1.library'
 case('T08', 'a_z1', 'subject', 'QA-043', [f'shut {O}a.txt qz tag=B file={O}mine.txt {P}'])
@@ -59,3 +60,13 @@ case('T18', 'a', 'subject', 'QA-106', t18(True, '')); case('T18', 'pass', 'must 
 mine = {r.split('\t')[0] for r in rows}
 old = [l for l in open('../cases.tsv').read().rstrip('\n').split('\n') if l.split('\t')[0] not in mine]
 open('../cases.tsv', 'w').write('\n'.join(old + rows) + '\n')
+
+# dw2 only. share: L takes over the state of a client that allows it. half: the
+# same L with an ordinary client.
+rows = []
+library('share', 'qshare.library', 'qallow')
+H = f'shut {O}a.txt quse tag=B lib=qshare.library'
+case('T08', 'a_half', 'subject', 'QA-043', [f'{H} file={O}mine.txt {P}'])
+case('T17', 'a_half', 'subject', 'QA-045', [f'{H} fail'])
+case('T17', 'wrong_half', 'wrong case', 'QA-045', [f'{H} failquiet'])
+open('../cases-dw2.tsv', 'w').write('test\tcase\trole\tentry\tcommands\n' + '\n'.join(rows) + '\n')

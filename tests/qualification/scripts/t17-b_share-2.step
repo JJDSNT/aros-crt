@@ -1,0 +1,4 @@
+log second
+await go
+shut SYS:out/b.txt qallow tag=B lib=qshare.library fail
+signal over

@@ -2,6 +2,8 @@
 # Runs every case on every system, each run in a fresh guest.
 # usage: campaign.sh PROGRAMS SYSTEMS_DIR NEW_OUT RUNS JOBS [TEST...]
 #   PROGRAMS     from build.sh
+#   CASES        (environment) another table than cases.tsv
+#   GUEST        (environment) another system image, see run.sh
 #   SYSTEMS_DIR  one directory for each system, with the Libs/ it lays over the guest
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); prog=$(realpath -e "$1") sys=$(realpath -e "$2") out=$3 runs=$4 jobs=$5; shift 5
@@ -24,4 +26,4 @@ export -f one
 for n in $(seq "$runs"); do while IFS=$'\t' read -r t c _ _ cmd; do
 	[ $# = 0 ] || [[ " $* " = *" $t "* ]] || continue
 	for s in "$sys"/*/; do printf '%s\0' "$(basename "$s")" "$t" "$c" "$n" "$cmd"; done
-done < <(tail -n +2 "$here/cases.tsv"); done | xargs -0 -n 5 -P "$jobs" bash -c 'one "$@"' _
+done < <(tail -n +2 "${CASES:-$here/cases.tsv}"); done | xargs -0 -n 5 -P "$jobs" bash -c 'one "$@"' _

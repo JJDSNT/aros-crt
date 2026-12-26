@@ -1,0 +1,1 @@
+shut SYS:out/b.txt qallow tag=B lib=qshare.library own=SYS:out/log.txt ownwrite=A1 file=SYS:out/mine.txt ownwrite=L say=B1

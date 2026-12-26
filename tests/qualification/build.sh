@@ -24,7 +24,7 @@ for l in qone qeach; do
 	g=$out/gen/$l; mkdir -p "$g"/{proto,clib,inline,defines}; opt= def=() rel=()
 	[ $l = qone ] || { opt='options pertaskbase,rellinklib\noptions norootrellibs\nrellib posixc\nrellib stdc\nforcebase PosixCBase'
 		def=(-D__POSIXC_RELLIBBASE__ -D__STDC_RELLIBBASE__ -D__QLIB_NOLIBBASE__) rel=(-lposixc_rel -lstdc_rel); }
-	sed "s/@OPTIONS@/$opt/; /^$/d" "$here/library/qlib.conf" > "$g/$l.conf"
+	sed "s/@OPTIONS@/$opt/; /@PRIVATE@/d; /^$/d" "$here/library/qlib.conf" > "$g/$l.conf"
 	for m in writelibdefs writefiles writeincludes; do "$GENMODULE" -c "$g/$l.conf" -d "$g" $m $l library; done
 	for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -include ${l}_libdefs.h -c "$g/${l}_$f.c" -o "$g/$f.o"; done
 	"${cc[@]}" -I"$g" "${def[@]}" -c "$here/library/qlib.c" -o "$g/qlib.o"

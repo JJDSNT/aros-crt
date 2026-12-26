@@ -1,0 +1,3 @@
+shut SYS:out/a.txt qallow tag=A lib=qshare.library stream=SYS:out/log.txt ownprint=A1
+loaded qshare.library after-A
+shut SYS:out/b.txt qallow tag=B lib=qshare.library file=SYS:out/mine.txt atown ownprint=L say=B1

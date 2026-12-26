@@ -1,0 +1,1 @@
+shut SYS:out/a.txt qallow tag=B lib=qshare.library file=SYS:out/mine.txt say=P1 lib-say=L say=P2

@@ -1,0 +1,3 @@
+shut SYS:out/a.txt qallow tag=A lib=qshare.library
+loaded qshare.library after-A
+shut SYS:out/b.txt qallow tag=B lib=qshare.library fail

@@ -124,3 +124,13 @@ Set before the last results are known:
 5. Every alternative has to answer how a library's own resources and those it works on for its clients are reconciled. No mechanism is anticipated.
 
 Then follow a formal revision of the roadmap and a proposal for architectural experiments. Until then the roadmap, implementations of solutions and upstream stay as they are.
+
+## 2026-12-26: after T10 and T09
+
+- **[T10 and T09](qualification-4.md) are accepted** as a concluded step. T05, T06, T13 and the rest of T17 are authorized, on upstream and R1.
+- **errno zero at the start of a program is no new guarantee:** QA-003 already has it. Its executable coverage is widened. *Our proposal to add it was an oversight; the catalogue had not been consulted.*
+- **Finding, without a mechanism.** T10 and T11 together show: *for the ownership of C library state, the identity of a task and the identity of a run are not necessarily the same.* One task can carry several runs, nested or in turn; one run can have several tasks. Upstream gives errno to the task, dw2 to the run; each is wrong where the two differ. **The need is architectural:** state has to be attributed to the right one of the two, or to both. Whether identifiers, contexts, task storage or something else does it is a question of implementation and stays open.
+- **The end of T01 to T18 closes the set planned at first. It does not by itself show that qualification is enough** to begin architectural experiments.
+- **Sufficiency:** the smallest set that represents the architectural responsibilities well enough to compare our proposals, find regressions and expose solutions that only move a defect. Not all 106 scenarios. A recorded gap is no guarantee met; a guarantee needs no new test where adequate, reproducible evidence exists.
+- Finding such gaps is our task and must not depend on the owner's questions.
+- To be delivered with the results: coverage by responsibility, evaluation of the gaps, a proposal of indispensable tests, a proposal for the roadmap. Upstream stays suspended.

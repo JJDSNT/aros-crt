@@ -1,0 +1,1258 @@
+== stdc.library: 482 vectors
+   5 __stdc_gmtoffset
+   6 __stdc_program_startup
+   7 __stdc_program_end
+   8 __stdc_set_errorptr
+   9 __stdc_get_errorptr
+  10 __stdc_set_exitjmp
+  11 __stdc_jmp2exit
+  12 __stdc_set_fpuprivate
+  13 __stdc_get_fpuprivate
+  14 __stdc_get_fe_dfl
+  15 __stdc_get_fe_nom
+  16 __stdc_get_fe_round
+  19 __stdc_sig_getfuncdata
+  20 __stdc_initlocale
+  21 __stdc_strftime_l
+  22 __stdc_inherit_mempool
+  23 __stdc_set_taskexit
+  25 __assert
+  26 cacos
+  27 cacosf
+  28 cacosl
+  29 casin
+  30 casinf
+  31 casinl
+  32 catan
+  33 catanf
+  34 catanl
+  35 ccos
+  36 ccosf
+  37 ccosl
+  38 csin
+  39 csinf
+  40 csinl
+  41 ctan
+  42 ctanf
+  43 ctanl
+  44 cacosh
+  45 cacoshf
+  46 cacoshl
+  47 casinh
+  48 casinhf
+  49 casinhl
+  50 catanh
+  51 catanhf
+  52 catanhl
+  53 ccosh
+  54 ccoshf
+  55 ccoshl
+  56 csinh
+  57 csinhf
+  58 csinhl
+  59 ctanh
+  60 ctanhf
+  61 ctanhl
+  62 cexp
+  63 cexpf
+  64 cexpl
+  65 clog
+  66 clogf
+  67 clogl
+  68 cabs
+  69 cabsf
+  70 cabsl
+  71 cpow
+  72 cpowf
+  73 cpowl
+  74 csqrt
+  75 csqrtf
+  76 csqrtl
+  77 carg
+  78 cargf
+  79 cargl
+  80 cimag
+  81 cimagf
+  82 cimagl
+  83 conj
+  84 conjf
+  85 conjl
+  86 cproj
+  87 cprojf
+  88 cprojl
+  89 creal
+  90 crealf
+  91 creall
+  92 ioerr2errno
+  93 feclearexcept
+  94 fegetexceptflag
+  95 feraiseexcept
+  96 fesetexceptflag
+  97 fetestexcept
+  98 fegetround
+  99 fesetround
+ 100 fegetenv
+ 101 feholdexcept
+ 102 fesetenv
+ 103 feupdateenv
+ 104 imaxabs
+ 105 imaxdiv
+ 106 strtoimax
+ 107 strtoumax
+ 108 wcstoimax
+ 109 wcstoumax
+ 110 setlocale
+ 111 localeconv
+ 112 __fpclassifyd
+ 113 __fpclassifyf
+ 114 __fpclassifyl
+ 115 __isfinite
+ 116 __isfinitef
+ 117 __isfinitel
+ 118 __isinf
+ 119 __isinff
+ 120 __isinfl
+ 121 __isnan
+ 122 __isnanf
+ 123 __isnanl
+ 124 __isnormal
+ 125 __isnormalf
+ 126 __isnormall
+ 127 __signbit
+ 128 __signbitf
+ 129 __signbitl
+ 130 acos
+ 131 asin
+ 132 atan
+ 133 atan2
+ 134 cos
+ 135 sin
+ 136 tan
+ 137 acosh
+ 138 asinh
+ 139 atanh
+ 140 cosh
+ 141 sinh
+ 142 tanh
+ 143 exp
+ 144 exp2
+ 145 expm1
+ 146 frexp
+ 147 ilogb
+ 148 ldexp
+ 149 log
+ 150 log10
+ 151 log1p
+ 152 log2
+ 153 logb
+ 154 modf
+ 155 scalbn
+ 156 scalbln
+ 157 cbrt
+ 158 fabs
+ 159 hypot
+ 160 pow
+ 161 sqrt
+ 162 erf
+ 163 erfc
+ 164 lgamma
+ 165 tgamma
+ 166 ceil
+ 167 floor
+ 168 nearbyint
+ 169 rint
+ 170 lrint
+ 171 llrint
+ 172 round
+ 173 lround
+ 174 llround
+ 175 trunc
+ 176 fmod
+ 177 remainder
+ 178 remquo
+ 179 copysign
+ 180 nan
+ 181 nextafter
+ 182 nexttoward
+ 183 fdim
+ 184 fmax
+ 185 fmin
+ 186 fma
+ 187 acosf
+ 188 asinf
+ 189 atanf
+ 190 atan2f
+ 191 cosf
+ 192 sinf
+ 193 tanf
+ 194 acoshf
+ 195 asinhf
+ 196 atanhf
+ 197 coshf
+ 198 sinhf
+ 199 tanhf
+ 200 expf
+ 201 exp2f
+ 202 expm1f
+ 203 frexpf
+ 204 ilogbf
+ 205 ldexpf
+ 206 logf
+ 207 log10f
+ 208 log1pf
+ 209 log2f
+ 210 logbf
+ 211 modff
+ 212 scalbnf
+ 213 scalblnf
+ 214 cbrtf
+ 215 fabsf
+ 216 hypotf
+ 217 powf
+ 218 sqrtf
+ 219 erff
+ 220 erfcf
+ 221 lgammaf
+ 222 tgammaf
+ 223 ceilf
+ 224 floorf
+ 225 nearbyintf
+ 226 rintf
+ 227 lrintf
+ 228 llrintf
+ 229 roundf
+ 230 lroundf
+ 231 llroundf
+ 232 truncf
+ 233 fmodf
+ 234 remainderf
+ 235 remquof
+ 236 copysignf
+ 237 nanf
+ 238 nextafterf
+ 239 nexttowardf
+ 240 fdimf
+ 241 fmaxf
+ 242 fminf
+ 243 fmaf
+ 244 acosl
+ 245 asinl
+ 246 atanl
+ 247 atan2l
+ 248 cosl
+ 249 sinl
+ 250 tanl
+ 251 acoshl
+ 252 asinhl
+ 253 atanhl
+ 254 coshl
+ 255 sinhl
+ 256 tanhl
+ 257 expl
+ 258 exp2l
+ 259 expm1l
+ 260 frexpl
+ 261 ilogbl
+ 262 ldexpl
+ 263 logl
+ 264 log10l
+ 265 log1pl
+ 266 log2l
+ 267 logbl
+ 268 modfl
+ 269 scalbnl
+ 270 scalblnl
+ 271 cbrtl
+ 272 fabsl
+ 273 hypotl
+ 274 powl
+ 275 sqrtl
+ 276 erfl
+ 277 erfcl
+ 278 lgammal
+ 279 tgammal
+ 280 ceill
+ 281 floorl
+ 282 nearbyintl
+ 283 rintl
+ 284 lrintl
+ 285 llrintl
+ 286 roundl
+ 287 lroundl
+ 288 llroundl
+ 289 truncl
+ 290 fmodl
+ 291 remainderl
+ 292 remquol
+ 293 copysignl
+ 294 nanl
+ 295 nextafterl
+ 296 nexttowardl
+ 297 fdiml
+ 298 fmaxl
+ 299 fminl
+ 300 fmal
+ 301 setjmp
+ 302 longjmp
+ 303 signal
+ 304 raise
+ 305 snprintf
+ 306 sprintf
+ 307 sscanf
+ 308 vsnprintf
+ 309 vsprintf
+ 310 vsscanf
+ 311 atof
+ 312 atoi
+ 313 atol
+ 314 atoll
+ 315 strtod
+ 316 strtof
+ 317 strtold
+ 318 strtol
+ 319 strtoll
+ 320 strtoul
+ 321 strtoull
+ 322 rand
+ 323 srand
+ 324 calloc
+ 325 free
+ 326 malloc
+ 327 aligned_alloc
+ 328 realloc
+ 329 realloc_nocopy
+ 330 abort
+ 331 atexit
+ 332 on_exit
+ 333 __cxa_atexit
+ 334 __cxa_finalize
+ 335 exit
+ 336 _Exit
+ 337 bsearch
+ 338 qsort
+ 339 abs
+ 340 labs
+ 341 llabs
+ 342 div
+ 343 ldiv
+ 344 lldiv
+ 345 mblen
+ 346 mbtowc
+ 347 wctomb
+ 348 mbstowcs
+ 349 wcstombs
+ 350 memmove
+ 351 strcpy
+ 352 strncpy
+ 353 strcat
+ 354 strncat
+ 355 memcmp
+ 356 strcmp
+ 357 strcoll
+ 358 strncmp
+ 359 strxfrm
+ 360 memchr
+ 361 strchr
+ 362 strcspn
+ 363 strpbrk
+ 364 strrchr
+ 365 strspn
+ 366 strstr
+ 367 strtok
+ 368 memset
+ 369 strerror
+ 370 strlen
+ 371 clock
+ 372 difftime
+ 373 mktime
+ 374 time
+ 375 asctime
+ 376 ctime
+ 377 gmtime
+ 378 localtime
+ 379 strftime
+ 380 btowc
+ 382 mbrlen
+ 383 mbrtowc
+ 384 mbsrtowcs
+ 385 swprintf
+ 386 swscanf
+ 387 vswscanf
+ 388 vswprintf
+ 389 wcrtomb
+ 390 wcscat
+ 391 wcschr
+ 392 wcscmp
+ 393 wcscpy
+ 394 wcscspn
+ 395 wcsftime
+ 396 wcslen
+ 397 wcsncat
+ 398 wcsncmp
+ 399 wcsncpy
+ 400 wcspbrk
+ 401 wcsrchr
+ 402 wcsrtombs
+ 403 wcsspn
+ 404 wcsstr
+ 405 wcstod
+ 406 wcstof
+ 407 wcstok
+ 408 wcstol
+ 409 wcstoul
+ 410 wcstold
+ 411 wcstoll
+ 412 wcstoull
+ 413 wcscoll
+ 414 wcsxfrm
+ 415 wctob
+ 416 wmemchr
+ 418 wmemcmp
+ 419 wmemcpy
+ 420 wmemmove
+ 421 wmemset
+ 434 iswctype
+ 435 towctrans
+ 436 towlower
+ 437 towupper
+ 438 wctrans
+ 440 j0
+ 441 j1
+ 442 jn
+ 443 scalb
+ 444 y0
+ 445 y1
+ 446 yn
+ 447 gamma_r
+ 448 lgamma_r
+ 449 sincos
+ 450 significand
+ 451 j0f
+ 452 j1f
+ 453 jnf
+ 454 scalbf
+ 455 y0f
+ 456 y1f
+ 457 ynf
+ 458 gammaf_r
+ 459 lgammaf_r
+ 460 sincosf
+ 461 significandf
+ 470 lgammal_r
+ 471 sincosl
+ 473 __vcformat
+ 474 __vcscan
+ 475 memccpy
+ 476 stpcpy
+ 479 strdup
+ 482 strndup
+ 483 strnlen
+ 487 strlcpy
+ 488 strlcat
+ 489 strsep
+ 490 strlwr
+ 491 strupr
+ 492 strrev
+ 493 stch_l
+ 494 stcd_l
+ 495 stco_l
+ 496 stcl_d
+ 497 stcl_h
+ 498 stcl_o
+ 499 stcu_d
+ 500 stccpy
+ 501 stpsym
+ 502 stpblk
+ 503 strcasecmp
+ 505 strncasecmp
+ 512 asprintf
+ 513 vasprintf
+ 514 __vwformat
+ 515 __vwscanf
+ 516 quick_exit
+ 517 at_quick_exit
+ 518 timespec_get
+ 519 mbrtoc16
+ 520 c16rtomb
+ 521 mbrtoc32
+ 522 c32rtomb
+ 523 qsort_r
+ 524 arc4random
+ 525 arc4random_buf
+ 526 arc4random_uniform
+ 527 __stdc_threaderrnoptr
+== stdcio.library: 64 vectors
+   5 __stdcio_set_environptr
+   6 __stdcio_get_environptr
+   7 __stdcio_set_envlistptr
+   8 __stdcio_get_envlistptr
+   9 __stdcio_env_getvar
+  25 __assert
+  26 remove
+  27 rename
+  28 tmpfile
+  29 tmpnam
+  30 fclose
+  31 fflush
+  32 fopen
+  33 freopen
+  34 setbuf
+  35 setvbuf
+  36 fprintf
+  37 fscanf
+  38 printf
+  39 scanf
+  40 vfprintf
+  41 vfscanf
+  42 vprintf
+  43 vscanf
+  44 fgetc
+  45 fgets
+  46 fputc
+  47 fputs
+  48 getchar
+  49 gets
+  50 putchar
+  51 puts
+  52 ungetc
+  53 fread
+  54 fwrite
+  55 fgetpos
+  56 fseek
+  57 fsetpos
+  58 ftell
+  59 rewind
+  60 clearerr
+  61 feof
+  62 ferror
+  64 perror
+  65 getenv
+  66 system
+  67 fwprintf
+  68 fwscanf
+  69 wprintf
+  70 fgetwc
+  71 fgetws
+  72 fputwc
+  73 fputws
+  74 fwide
+  75 vwprintf
+  76 vwscanf
+  77 wscanf
+  78 getwc
+  79 putwc
+  80 ungetwc
+  81 vfwprintf
+  82 vfwscanf
+  83 getwchar
+  84 putwchar
+== posixc.library: 306 vectors
+   5 __posixc_nixmain
+   6 __crt_curlocale
+   7 __crt_mb_cur_max
+  31 __posixc_assert
+  46 alphasort
+  47 alphasort64
+  48 closedir
+  49 dirfd
+  50 fdopendir
+  51 opendir
+  52 readdir
+  53 readdir64
+  56 rewinddir
+  57 scandir
+  58 scandir64
+  59 seekdir
+  60 telldir
+  65 creat
+  66 creat64
+  67 fcntl
+  68 open
+  69 openat
+  70 posix_fadvise
+  78 endgrent
+  79 getgrent
+  80 getgrgid
+  81 getgrgid_r
+  82 getgrnam
+  83 getgrnam_r
+  84 setgrent
+  88 nl_langinfo
+  89 nl_langinfo_l
+  90 basename
+  91 dirname
+  92 duplocale
+  93 freelocale
+  95 newlocale
+  96 setlocale
+  97 uselocale
+ 249 endpwent
+ 250 getpwent
+ 251 getpwnam
+ 252 getpwnam_r
+ 253 getpwuid
+ 254 getpwuid_r
+ 255 setpwent
+ 256 regcomp
+ 257 regerror
+ 258 regexec
+ 259 regfree
+ 289 siglongjmp
+ 290 sigsetjmp
+ 291 kill
+ 298 sigaction
+ 299 sigaddset
+ 301 sigdelset
+ 302 sigemptyset
+ 303 sigfillset
+ 307 sigismember
+ 310 sigpending
+ 311 sigprocmask
+ 315 sigsuspend
+ 340 clearerr
+ 342 dprintf
+ 343 fclose
+ 344 fdopen
+ 345 feof
+ 346 ferror
+ 347 fflush
+ 348 fgetc
+ 349 fgetpos
+ 350 fgetpos64
+ 351 fgets
+ 352 fileno
+ 353 flockfile
+ 355 fopen
+ 356 fopen64
+ 357 fprintf
+ 358 fputc
+ 359 fputs
+ 360 fread
+ 361 freopen
+ 362 fscanf
+ 363 fseek
+ 364 fseeko
+ 365 fseeko64
+ 366 fsetpos
+ 367 fsetpos64
+ 368 ftell
+ 369 ftello
+ 370 ftello64
+ 372 funlockfile
+ 373 fwrite
+ 374 getchar
+ 375 getc_unlocked
+ 377 getdelim
+ 378 getline
+ 379 getpass
+ 380 gets
+ 382 pclose
+ 383 perror
+ 384 popen
+ 385 printf
+ 386 putchar
+ 389 puts
+ 390 remove
+ 391 rename
+ 393 rewind
+ 394 scanf
+ 395 setbuf
+ 396 setvbuf
+ 400 tempnam
+ 401 tmpfile
+ 402 tmpnam
+ 403 ungetc
+ 404 vdprintf
+ 405 vfprintf
+ 406 vfscanf
+ 407 vprintf
+ 408 vscanf
+ 413 drand48
+ 414 erand48
+ 415 getenv
+ 418 initstate
+ 419 jrand48
+ 421 lcong48
+ 422 lrand48
+ 424 mkstemp
+ 425 mktemp
+ 426 mrand48
+ 427 nrand48
+ 428 posix_memalign
+ 431 putenv
+ 432 rand_r
+ 433 random
+ 434 realpath
+ 435 seed48
+ 436 setenv
+ 438 setstate
+ 439 srand48
+ 440 srandom
+ 441 system
+ 443 unsetenv
+ 444 getloadavg
+ 445 strerror
+ 446 strerror_r
+ 447 strcoll_l
+ 448 strxfrm_l
+ 449 strcoll
+ 450 strtok_r
+ 459 ioctl
+ 483 getrlimit
+ 484 getrusage
+ 486 setrlimit
+ 493 pselect
+ 494 select
+ 520 chmod
+ 521 fchmod
+ 522 fchmodat
+ 523 fstat
+ 524 fstat64
+ 525 fstatat
+ 527 lstat
+ 528 lstat64
+ 529 mkdir
+ 533 mknod
+ 535 stat
+ 536 stat64
+ 537 umask
+ 539 fstatvfs
+ 540 statvfs
+ 542 gettimeofday
+ 545 utimes
+ 546 times
+ 549 uname
+ 550 wait
+ 552 waitpid
+ 557 cfgetispeed
+ 558 cfgetospeed
+ 559 cfsetispeed
+ 560 cfsetospeed
+ 564 tcgetattr
+ 567 tcsetattr
+ 569 asctime_r
+ 570 ctime_r
+ 571 gmtime_r
+ 574 clock_getres
+ 575 clock_gettime
+ 580 localtime_r
+ 581 nanosleep
+ 582 strftime_l
+ 583 strptime
+ 641 access
+ 643 chdir
+ 644 chown
+ 645 close
+ 649 dup
+ 650 dup2
+ 653 execl
+ 655 execlp
+ 656 execv
+ 657 execve
+ 658 execvp
+ 660 fchdir
+ 661 fchown
+ 667 fsync
+ 668 ftruncate
+ 669 getcwd
+ 670 getegid
+ 671 geteuid
+ 672 getgid
+ 673 getgroups
+ 676 getlogin
+ 679 getpgid
+ 680 getpgrp
+ 681 getpid
+ 682 getppid
+ 684 getuid
+ 685 isatty
+ 687 link
+ 690 lseek
+ 691 lseek64
+ 693 pathconf
+ 695 pipe
+ 696 pread
+ 697 pread64
+ 700 read
+ 701 readlink
+ 703 rmdir
+ 704 setegid
+ 705 seteuid
+ 706 setgid
+ 711 setsid
+ 712 setuid
+ 713 sleep
+ 714 swab
+ 715 symlink
+ 717 sync
+ 718 sysconf
+ 719 tcgetpgrp
+ 721 truncate
+ 722 ttyname
+ 725 unlinkat
+ 726 write
+ 727 utime
+ 734 mbsnrtowcs
+ 738 wcscoll_l
+ 742 wcsnrtombs
+ 743 wcswidth
+ 744 wcsxfrm_l
+ 745 wcwidth
+ 746 iswalnum_l
+ 747 iswalpha_l
+ 748 iswblank_l
+ 749 iswcntrl_l
+ 750 iswctype_l
+ 751 iswdigit_l
+ 752 iswgraph_l
+ 753 iswlower_l
+ 754 iswprint_l
+ 755 iswpunct_l
+ 756 iswspace_l
+ 757 iswupper_l
+ 758 iswxdigit_l
+ 759 towctrans_l
+ 760 towlower_l
+ 761 towupper_l
+ 762 wctrans_l
+ 763 wctype_l
+ 764 wcswcs
+ 767 updatestdio
+ 768 __get_default_file
+ 769 flock
+ 770 getfsstat
+ 771 statfs
+ 775 usleep
+ 776 vfork
+ 777 localeconv_l
+ 782 strtol_l
+ 783 strtoul_l
+ 784 strtof_l
+ 785 strtod_l
+ 786 strtold_l
+ 787 strtoll_l
+ 788 strtoull_l
+ 791 getentropy
+ 792 _exit
+ 793 ftruncate64
+ 794 fgetwc
+ 795 fgetws
+ 796 fputwc
+ 797 fputws
+ 798 fwide
+ 799 getwc
+ 800 putwc
+ 801 ungetwc
+ 802 getwchar
+ 803 putwchar
+ 804 vfwprintf
+ 805 fwprintf
+ 806 vwprintf
+ 807 wprintf
+ 808 vfwscanf
+ 809 fwscanf
+ 810 vwscanf
+ 811 wscanf
+== struct FullJumpVec: 13 bytes
+/*      0      |       2 */    unsigned short movabsq;
+/*      2      |       8 */    void *vec;
+/*     10      |       2 */    unsigned short jmp1;
+/*     12      |       1 */    unsigned char jmp2;
+== struct JumpVec: 8 bytes
+/*      0      |       8 */    void *vec;
+== struct __jmp_buf: 128 bytes
+/*      0      |       8 */    unsigned long retaddr;
+/*      8      |     120 */    unsigned long regs[15];
+== struct __locale: 120 bytes
+/*      0      |       8 */    const char *__lc_name;
+/*      8      |       8 */    size_t __lc_mb_max;
+/*     16      |       8 */    const struct __wctrans *__lc_wctrans_list;
+/*     24      |       4 */    int __lc_tbl_size;
+/*     32      |       8 */    const wctype_t *__lc_tbl_clsfy;
+/*     40      |       8 */    const wchar_t *__lc_tbl_u2l;
+/*     48      |       8 */    const wchar_t *__lc_tbl_l2u;
+/*     56      |      56 */    const struct __lc_named *__lc_cat[7];
+/*    112      |       8 */    const struct __unidata *__lc_uni;
+== struct __sigjmp_buf: 128 bytes
+/*      0      |       8 */    unsigned long retaddr;
+/*      8      |     120 */    unsigned long regs[15];
+== struct __ucontext: 56 bytes
+/*      0      |       8 */    struct __ucontext *uc_link;
+/*      8      |      16 */    sigset_t uc_sigmask;
+/*     24      |      24 */    stack_t uc_stack;
+/*     48      |       8 */    mcontext_t uc_mcontext;
+== struct __wctrans: 16 bytes
+/*      0      |       8 */    const char *name;
+/*      8      |       8 */    wint_t (*func)(wint_t);
+== struct dirent: 1048 bytes
+/*      0      |       4 */    __ino_t d_fileno;
+/*      8      |       8 */    __off_t d_off;
+/*     16      |       2 */    unsigned short d_reclen;
+/*     18      |       1 */    unsigned char d_type;
+/*     19      |    1025 */    char d_name[1025];
+== struct dirent64: 280 bytes
+/*      0      |       8 */    __ino64_t d_fileno;
+/*      8      |       8 */    __off64_t d_off;
+/*     16      |       2 */    unsigned short d_reclen;
+/*     18      |       1 */    unsigned char d_type;
+/*     19      |     256 */    char d_name[256];
+== struct div_t: 8 bytes
+/*      0      |       4 */    int quot;
+/*      4      |       4 */    int rem;
+== struct fd_set: 8 bytes
+/*      0      |       8 */    fd_mask fds_bits[2];
+== struct flock: 32 bytes
+/*      0      |       2 */    short l_type;
+/*      2      |       2 */    short l_whence;
+/*      8      |       8 */    off_t l_start;
+/*     16      |       8 */    off_t l_len;
+/*     24      |       8 */    pid_t l_pid;
+== struct group: 32 bytes
+/*      0      |       8 */    char *gr_name;
+/*      8      |       4 */    gid_t gr_gid;
+/*     16      |       8 */    char **gr_mem;
+/*     24      |       8 */    char *gr_passwd;
+== struct iovec: 16 bytes
+/*      0      |       8 */    void *iov_base;
+/*      8      |       8 */    size_t iov_len;
+== struct itimerspec: 32 bytes
+/*      0      |      16 */    struct timespec {
+/*      0      |       4 */        time_t tv_sec;
+/*      8      |       8 */        long tv_nsec;
+/*     16      |      16 */    struct timespec {
+/*     16      |       4 */        time_t tv_sec;
+/*     24      |       8 */        long tv_nsec;
+== struct itimerval: 16 bytes
+/*      0      |       8 */    struct timeval {
+/*      0      |       4 */        union {
+/*                     4 */            unsigned int tv_secs;
+/*                     4 */            unsigned int tv_sec;
+/*      4      |       4 */        union {
+/*                     4 */            unsigned int tv_micro;
+/*                     4 */            int tv_usec;
+/*      8      |       8 */    struct timeval {
+/*      8      |       4 */        union {
+/*                     4 */            unsigned int tv_secs;
+/*                     4 */            unsigned int tv_sec;
+/*     12      |       4 */        union {
+/*                     4 */            unsigned int tv_micro;
+/*                     4 */            int tv_usec;
+== struct lconv: 96 bytes
+/*      0      |       8 */    char *decimal_point;
+/*      8      |       8 */    char *thousands_sep;
+/*     16      |       8 */    char *grouping;
+/*     24      |       8 */    char *mon_decimal_point;
+/*     32      |       8 */    char *mon_thousands_sep;
+/*     40      |       8 */    char *mon_grouping;
+/*     48      |       8 */    char *positive_sign;
+/*     56      |       8 */    char *negative_sign;
+/*     64      |       8 */    char *currency_symbol;
+/*     72      |       1 */    char frac_digits;
+/*     73      |       1 */    char p_cs_precedes;
+/*     74      |       1 */    char n_cs_precedes;
+/*     75      |       1 */    char p_sep_by_space;
+/*     76      |       1 */    char n_sep_by_space;
+/*     77      |       1 */    char p_sign_posn;
+/*     78      |       1 */    char n_sign_posn;
+/*     80      |       8 */    char *int_curr_symbol;
+/*     88      |       1 */    char int_frac_digits;
+/*     89      |       1 */    char int_p_cs_precedes;
+/*     90      |       1 */    char int_n_cs_precedes;
+/*     91      |       1 */    char int_p_sep_by_space;
+/*     92      |       1 */    char int_n_sep_by_space;
+/*     93      |       1 */    char int_p_sign_posn;
+/*     94      |       1 */    char int_n_sign_posn;
+== struct ldiv_t: 16 bytes
+/*      0      |       8 */    long quot;
+/*      8      |       8 */    long rem;
+== struct lldiv_t: 16 bytes
+/*      0      |       8 */    long long quot;
+/*      8      |       8 */    long long rem;
+== struct option: 32 bytes
+/*      0      |       8 */    const char *name;
+/*      8      |       4 */    int has_arg;
+/*     16      |       8 */    int *flag;
+/*     24      |       4 */    int val;
+== struct passwd: 48 bytes
+/*      0      |       8 */    char *pw_name;
+/*      8      |       4 */    uid_t pw_uid;
+/*     12      |       4 */    gid_t pw_gid;
+/*     16      |       8 */    char *pw_dir;
+/*     24      |       8 */    char *pw_shell;
+/*     32      |       8 */    char *pw_passwd;
+/*     40      |       8 */    char *pw_gecos;
+== struct rlimit: 16 bytes
+/*      0      |       8 */    rlim_t rlim_cur;
+/*      8      |       8 */    rlim_t rlim_max;
+== struct rusage: 128 bytes
+/*      0      |       8 */    struct timeval {
+/*      0      |       4 */        union {
+/*                     4 */            unsigned int tv_secs;
+/*                     4 */            unsigned int tv_sec;
+/*      4      |       4 */        union {
+/*                     4 */            unsigned int tv_micro;
+/*                     4 */            int tv_usec;
+/*      8      |       8 */    struct timeval {
+/*      8      |       4 */        union {
+/*                     4 */            unsigned int tv_secs;
+/*                     4 */            unsigned int tv_sec;
+/*     12      |       4 */        union {
+/*                     4 */            unsigned int tv_micro;
+/*                     4 */            int tv_usec;
+/*     16      |       8 */    long ru_maxrss;
+/*     24      |       8 */    long ru_ixrss;
+/*     32      |       8 */    long ru_idrss;
+/*     40      |       8 */    long ru_isrss;
+/*     48      |       8 */    long ru_minflt;
+/*     56      |       8 */    long ru_majflt;
+/*     64      |       8 */    long ru_nswap;
+/*     72      |       8 */    long ru_inblock;
+/*     80      |       8 */    long ru_oublock;
+/*     88      |       8 */    long ru_msgsnd;
+/*     96      |       8 */    long ru_msgrcv;
+/*    104      |       8 */    long ru_nsignals;
+/*    112      |       8 */    long ru_nvcsw;
+/*    120      |       8 */    long ru_nivcsw;
+== struct sigaction: 32 bytes
+/*      0      |       8 */    union {
+/*                     8 */        void (*__sa_handler)(int);
+/*                     8 */        void (*__sa_sigaction)(int, siginfo_t *, void *);
+/*      8      |      16 */    sigset_t sa_mask;
+/*     24      |       4 */    int sa_flags;
+== struct sigevent: 32 bytes
+/*      0      |       4 */    int sigev_notify;
+/*      4      |       4 */    int sigev_signo;
+/*      8      |       8 */    union sigval {
+/*                     4 */        int sigval_int;
+/*                     8 */        void *sigval_ptr;
+/*     16      |       8 */    void (*__sigev_notify_function)(union sigval);
+/*     24      |       8 */    void *pad;
+== struct stat: 120 bytes
+/*      0      |       8 */    dev_t st_dev;
+/*      8      |       4 */    __ino_t st_ino;
+/*     12      |       2 */    mode_t st_mode;
+/*     14      |       2 */    nlink_t st_nlink;
+/*     16      |       4 */    uid_t st_uid;
+/*     20      |       4 */    gid_t st_gid;
+/*     24      |       8 */    dev_t st_rdev;
+/*     32      |       8 */    __off_t st_size;
+/*     40      |      16 */    struct timespec {
+/*     40      |       4 */        time_t tv_sec;
+/*     48      |       8 */        long tv_nsec;
+/*     56      |      16 */    struct timespec {
+/*     56      |       4 */        time_t tv_sec;
+/*     64      |       8 */        long tv_nsec;
+/*     72      |      16 */    struct timespec {
+/*     72      |       4 */        time_t tv_sec;
+/*     80      |       8 */        long tv_nsec;
+/*     88      |       8 */    __blksize_t st_blksize;
+/*     96      |       8 */    __blkcnt_t st_blocks;
+/*    104      |       8 */    unsigned long st_flags;
+/*    112      |       8 */    unsigned long st_gen;
+== struct stat64: 128 bytes
+/*      0      |       8 */    dev_t st_dev;
+/*      8      |       8 */    __ino64_t st_ino;
+/*     16      |       2 */    mode_t st_mode;
+/*     18      |       2 */    nlink_t st_nlink;
+/*     20      |       4 */    uid_t st_uid;
+/*     24      |       4 */    gid_t st_gid;
+/*     32      |       8 */    dev_t st_rdev;
+/*     40      |       8 */    __off64_t st_size;
+/*     48      |      16 */    struct timespec {
+/*     48      |       4 */        time_t tv_sec;
+/*     56      |       8 */        long tv_nsec;
+/*     64      |      16 */    struct timespec {
+/*     64      |       4 */        time_t tv_sec;
+/*     72      |       8 */        long tv_nsec;
+/*     80      |      16 */    struct timespec {
+/*     80      |       4 */        time_t tv_sec;
+/*     88      |       8 */        long tv_nsec;
+/*     96      |       8 */    __blksize_t st_blksize;
+/*    104      |       8 */    __blkcnt64_t st_blocks;
+/*    112      |       8 */    unsigned long st_flags;
+/*    120      |       8 */    unsigned long st_gen;
+== struct statfs: 328 bytes
+/*      0      |       2 */    short f_type;
+/*      2      |       2 */    short f_flags;
+/*      8      |       8 */    long f_fsize;
+/*     16      |       8 */    long f_bsize;
+/*     24      |       8 */    long f_blocks;
+/*     32      |       8 */    long f_bfree;
+/*     40      |       8 */    long f_bavail;
+/*     48      |       8 */    long f_files;
+/*     56      |       8 */    long f_ffree;
+/*     64      |       8 */    fsid_t f_fsid;
+/*     72      |      72 */    long f_spare[9];
+/*    144      |      90 */    char f_mntonname[90];
+/*    234      |      90 */    char f_mntfromname[90];
+== struct statvfs: 88 bytes
+/*      0      |       8 */    unsigned long f_bsize;
+/*      8      |       8 */    unsigned long f_frsize;
+/*     16      |       8 */    fsblkcnt_t f_blocks;
+/*     24      |       8 */    fsblkcnt_t f_bfree;
+/*     32      |       8 */    fsblkcnt_t f_bavail;
+/*     40      |       8 */    fsfilcnt_t f_files;
+/*     48      |       8 */    fsfilcnt_t f_ffree;
+/*     56      |       8 */    fsfilcnt_t f_favail;
+/*     64      |       8 */    unsigned long f_fsid;
+/*     72      |       8 */    unsigned long f_flag;
+/*     80      |       8 */    unsigned long f_namemax;
+== struct termios: 112 bytes
+/*      0      |       4 */    tcflag_t c_iflag;
+/*      4      |       4 */    tcflag_t c_oflag;
+/*      8      |       4 */    tcflag_t c_cflag;
+/*     12      |       4 */    tcflag_t c_lflag;
+/*     16      |      32 */    cc_t c_cc[32];
+/*     48      |      64 */    char internal[64];
+== struct timeb: 12 bytes
+/*      0      |       4 */    time_t time;
+/*      4      |       2 */    unsigned short millitm;
+/*      6      |       2 */    short timezone;
+/*      8      |       2 */    short dstflag;
+== struct timespec: 16 bytes
+/*      0      |       4 */    time_t tv_sec;
+/*      8      |       8 */    long tv_nsec;
+== struct timeval: 8 bytes
+/*      0      |       4 */    union {
+/*                     4 */        unsigned int tv_secs;
+/*                     4 */        unsigned int tv_sec;
+/*      4      |       4 */    union {
+/*                     4 */        unsigned int tv_micro;
+/*                     4 */        int tv_usec;
+== struct timezone: 8 bytes
+/*      0      |       4 */    int tz_minuteswest;
+/*      4      |       4 */    int tz_dsttime;
+== struct tm: 56 bytes
+/*      0      |       4 */    int tm_sec;
+/*      4      |       4 */    int tm_min;
+/*      8      |       4 */    int tm_hour;
+/*     12      |       4 */    int tm_mday;
+/*     16      |       4 */    int tm_mon;
+/*     20      |       4 */    int tm_year;
+/*     24      |       4 */    int tm_wday;
+/*     28      |       4 */    int tm_yday;
+/*     32      |       4 */    int tm_isdst;
+/*     40      |       8 */    long tm_gmtoff;
+/*     48      |       8 */    const char *tm_zone;
+== struct tms: 32 bytes
+/*      0      |       8 */    clock_t tms_utime;
+/*      8      |       8 */    clock_t tms_stime;
+/*     16      |       8 */    clock_t tms_cutime;
+/*     24      |       8 */    clock_t tms_cstime;
+== struct utimbuf: 8 bytes
+/*      0      |       4 */    time_t actime;
+/*      4      |       4 */    time_t modtime;
+== struct utsname: 325 bytes
+/*      0      |      65 */    char sysname[65];
+/*     65      |      65 */    char nodename[65];
+/*    130      |      65 */    char release[65];
+/*    195      |      65 */    char version[65];
+/*    260      |      65 */    char machine[65];
+== union __infinity_un: 8 bytes
+/*                     8 */    unsigned char __uc[8];
+/*                     8 */    double __ud;
+== union __nan_un: 4 bytes
+/*                     4 */    unsigned char __uc[4];
+/*                     4 */    float __uf;
+== union sigval: 8 bytes
+/*                     4 */    int sigval_int;
+/*                     8 */    void *sigval_ptr;
+== __infinity: 8 bytes
+/*                     8 */    unsigned char __uc[8];
+/*                     8 */    double __ud;
+== __nan: 4 bytes
+/*                     4 */    unsigned char __uc[4];
+/*                     4 */    float __uf;
+== clock_t: 8 bytes
+
+== dev_t: 8 bytes
+
+== div_t: 8 bytes
+/*      0      |       4 */    int quot;
+/*      4      |       4 */    int rem;
+== fd_set: 8 bytes
+/*      0      |       8 */    fd_mask fds_bits[2];
+== fenv_t: 32 bytes
+/*      0      |      28 */    struct {
+/*      0      |       4 */        uint32_t __control;
+/*      4      |       4 */        uint32_t __status;
+/*      8      |       4 */        uint32_t __tag;
+/*     12      |      16 */        char __other[16];
+/*     28      |       4 */    uint32_t __mxcsr;
+== fpos_t: 4 bytes
+
+== fsid_t: 8 bytes
+/*      0      |       8 */    int32_t val[2];
+== gid_t: 4 bytes
+
+== imaxdiv_t: 16 bytes
+/*      0      |       8 */    intmax_t quot;
+/*      8      |       8 */    intmax_t rem;
+== ino_t: 4 bytes
+
+== jmp_buf: 128 bytes
+/*      0      |       8 */    unsigned long retaddr;
+/*      8      |     120 */    unsigned long regs[15];
+== ldiv_t: 16 bytes
+/*      0      |       8 */    long quot;
+/*      8      |       8 */    long rem;
+== lldiv_t: 16 bytes
+/*      0      |       8 */    long long quot;
+/*      8      |       8 */    long long rem;
+== max_align_t: 32 bytes
+/*      0      |       8 */    long long __max_align_ll;
+/*     16      |      16 */    long double __max_align_ld;
+== mbstate_t: 12 bytes
+/*      0      |       4 */    int __state;
+/*      4      |       4 */    unsigned int __count;
+/*      8      |       4 */    wchar_t __value;
+== mcontext_t: 8 bytes
+/*      0      |       8 */    void *mc;
+== mode_t: 2 bytes
+
+== off_t: 8 bytes
+
+== pid_t: 8 bytes
+
+== regex_t: 32 bytes
+/*      0      |       4 */    int re_magic;
+/*      8      |       8 */    size_t re_nsub;
+/*     16      |       8 */    const char *re_endp;
+/*     24      |       8 */    struct re_guts *re_g;
+== regmatch_t: 8 bytes
+/*      0      |       4 */    regoff_t rm_so;
+/*      4      |       4 */    regoff_t rm_eo;
+== siginfo_t: 64 bytes
+/*      0      |       4 */    int si_signo;
+/*      4      |       4 */    int si_code;
+/*      8      |       4 */    int si_errno;
+/*     16      |       8 */    pid_t si_pid;
+/*     24      |       4 */    uid_t si_uid;
+/*     32      |       8 */    void *si_addr;
+/*     40      |       4 */    int si_status;
+/*     48      |       8 */    long si_band;
+/*     56      |       8 */    union sigval {
+/*                     4 */        int sigval_int;
+/*                     8 */        void *sigval_ptr;
+== sigjmp_buf: 128 bytes
+/*      0      |       8 */    unsigned long retaddr;
+/*      8      |     120 */    unsigned long regs[15];
+== sigset_t: 16 bytes
+/*      0      |      16 */    unsigned int __val[4];
+== size_t: 8 bytes
+
+== stack_t: 24 bytes
+/*      0      |       8 */    void *ss_sp;
+/*      8      |       8 */    size_t ss_size;
+/*     16      |       4 */    int ss_flags;
+== time_t: 4 bytes
+
+== ucontext_t: 56 bytes
+/*      0      |       8 */    struct __ucontext *uc_link;
+/*      8      |      16 */    sigset_t uc_sigmask;
+/*     24      |      24 */    stack_t uc_stack;
+/*     48      |       8 */    mcontext_t uc_mcontext;
+== uid_t: 4 bytes
+
+== wchar_t: 4 bytes
+

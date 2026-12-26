@@ -73,6 +73,8 @@ Because of the fault of T01. The next program takes over the base that A left, a
 - **In b and c** I expected possible crashes. There were none. But 2 of 20 runs differ: L's text appeared nowhere. *Compatible with* a stream whose memory was given back with A's base; not examined.
 - **No divergence had to be classed.** That all came as predicted is no merit in itself: the tests were built from the same reading of the source.
 
+- **One control was changed after the design was published**, before anything was run: in the wrong case of T07, B now writes L's text into its own file itself. As first written (through `QFdWrite()`), it would have depended on the form of L.
+
 ## What both sets show now
 
 | | Upstream | With R1 |

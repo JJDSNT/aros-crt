@@ -4,12 +4,13 @@
 #   PROGRAM_DIR  has C/ and Libs/, or only programs
 #   smp needs SMP_LAYER, a guest layer of a hosted SMP build
 #   m68k runs in Amiberry, EMU=its AppDir
+#   GUEST=another read-only hosted image, in place of the pair's
 # The guest is an overlay on the pair's read-only image. The run ends when the
 # commands do, 5 s after a trap, or at the limit. Prints the results.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); target=${TARGET:-up}
 case $target in m68k) pair=amiga-m68k ;; *) pair=hosted-x86_64 ;; esac
-image=$(realpath -e "$HOME/aros-sdk/$pair/current/guest")
+image=$(realpath -e "${GUEST:-$HOME/aros-sdk/$pair/current/guest}")
 run=$1 limit=$2 dirs=$3; shift 3
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
 mkdir -p "$run"/{inputs/C,inputs/Libs,inputs/S,inputs/out,upper/Libs,ovl-work,merged,home}; run=$(cd "$run" && pwd); mkdir -m 700 "$run/xdg"

@@ -1,0 +1,367 @@
+diff -urN a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -227,6 +227,119 @@
+     }
+ }
+ 
++/* Take a descriptor out of the table and give the number back, in one step.
++   Two Tasks that close the same number cannot both get it. The caller owns
++   the result. NULL if the number is no posixc descriptor. */
++fdesc *__takefdesc(int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    fdesc *desc;
++
++    FD_LOCK(PosixCBase);
++    desc = __getfdesc(fd);
++    if (desc)
++        __setfdesc(fd, NULL);
++    FD_UNLOCK(PosixCBase);
++
++    return desc;
++}
++
++/* Look a descriptor up and count one more user of what it refers to, in one
++   step, so that a close() of the number cannot come in between. The caller
++   gives the reference to a descriptor or to __fcb_drop(). */
++fcb *__retainfd(int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    fdesc *desc;
++    fcb *f = NULL;
++
++    FD_LOCK(PosixCBase);
++    desc = __getfdesc(fd);
++    if (desc)
++    {
++        f = desc->fcb;
++        __fcb_retain(f);
++    }
++    FD_UNLOCK(PosixCBase);
++
++    return f;
++}
++
++/* Give up one reference; the last one closes the handle. */
++void __fcb_drop(fcb *f)
++{
++    /* Only the last descriptor on the fcb waits for I/O that is still
++       running on the handle (io_lock) before it closes it: another
++       descriptor of the same file, held by a child or left by dup(), goes
++       without waiting for a read that a Task is blocked in. When the count
++       reaches zero no other Task holds a reference, so releasing the lock
++       immediately before FreeVec() is safe. */
++    if (__fcb_release(f) == 0)
++    {
++        __fcb_lock(f);
++        /* Due to a *stupid* behaviour of the dos.library we cannot handle closing failures cleanly :-(
++        if (
++            !(f->privflags & _FCB_DONTCLOSE_FH) &&
++            !Close(fdesc->fh)
++        )
++        {
++            fdesc->opencount++;
++            errno = __stdc_ioerr2errno(IoErr());
++
++            return -1;
++        }
++        */
++        /* FIXME: Damn dos.library! We cannot report the error code correctly! This oughta change someday... */
++        /* Since the dos.library destroys the file handle anyway, even if the closing fails, we cannot
++           report the error code correctly, so just close the file and get out of here */
++
++        if (!(f->privflags & _FCB_DONTCLOSE_FH))
++        {
++            // don't close directories because we don't Open() them.
++            if (f->privflags & _FCB_ISDIR)
++            {
++                UnLock(f->handle);
++            }
++            else
++            {
++                char *datename = NULL;
++
++                /* The date that utimes() set while the file was open */
++                if (f->closedate != NULL
++                    && (datename = AllocVec(1024, MEMF_ANY)) != NULL
++                    && !NameFromFH(f->handle, datename, 1024))
++                {
++                    FreeVec(datename);
++                    datename = NULL;
++                }
++
++                Close(f->handle);
++
++                if (datename != NULL)
++                {
++                    SetFileDate(datename, f->closedate);
++                    FreeVec(datename);
++                }
++            }
++        }
++        else if (f->flags & (O_WRONLY | O_RDWR))
++        {
++            /* The handle belongs to someone else and stays open: what was
++               written through it must not stay behind in its buffer, to
++               come out after what its owner writes next. */
++            Flush(f->handle);
++        }
++
++
++        __fcb_unlock(f);
++        __flock_release(f);
++        FreeVec(f->closedate);
++        FreeVec(f);
++    }
++}
++
+ int __getfirstfd(register int startfd)
+ {
+     struct PosixCIntBase *PosixCBase =
+@@ -780,30 +893,50 @@
+     return 1;
+ }
+ 
+-static int __copy_fdarray(fdesc **__src_fd_array, int fd_slots)
++static int __copy_fdarray(struct PosixCIntBase *src)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     int i;
+     
+-    for(i = fd_slots - 1; i >= 0; i--)
++    for(i = src->fd_slots - 1; i >= 0; i--)
+     {
+-        if(__src_fd_array[i] && __src_fd_array[i] != FD_RESERVED)
++        fdesc *desc = NULL, *copy;
++
++        if ((copy = __alloc_fdesc()) == NULL)
++            return 0;
++
++        /* A thread of the source (parent) may close the descriptor, or make
++           its table grow, at the same time: look it up and count the new
++           descriptor in one step. This does not wait for I/O that a thread
++           has running on the fcb. */
++        ObtainSemaphore(&src->fd_sem);
++        if (i < src->fd_slots && src->fd_array[i] && src->fd_array[i] != FD_RESERVED)
+         {
+-            if(__getfdslot(i) != i)
+-                return 0;
++            desc = src->fd_array[i];
++            copy->fdflags = desc->fdflags;
++            copy->fdlocal = desc->fdlocal;
++            copy->fcb = desc->fcb;
++            __fcb_retain(copy->fcb);
++        }
++        ReleaseSemaphore(&src->fd_sem);
+ 
+-            if((FD_ARRAY(PosixCBase)[i] = __alloc_fdesc()) == NULL)
+-                return 0;
+-
+-            FD_ARRAY(PosixCBase)[i]->fdflags = __src_fd_array[i]->fdflags;
+-            FD_ARRAY(PosixCBase)[i]->fdlocal = __src_fd_array[i]->fdlocal;
+-            FD_ARRAY(PosixCBase)[i]->fcb = __src_fd_array[i]->fcb;
+-            /* The source (parent) may still be using this fcb, a thread of
+-               it even waiting in a read on it: count the new descriptor
+-               without waiting for that I/O. */
+-            __fcb_retain(FD_ARRAY(PosixCBase)[i]->fcb);
++        if (desc == NULL)
++        {
++            __free_fdesc(copy);
++            continue;
+         }
++
++        if(__getfdslot(i) != i)
++        {
++            __fcb_drop(copy->fcb);
++            __free_fdesc(copy);
++            return 0;
++        }
++
++        FD_LOCK(PosixCBase);
++        FD_ARRAY(PosixCBase)[i] = copy;
++        FD_UNLOCK(PosixCBase);
+     }
+ 
+     return 1;
+@@ -858,7 +991,7 @@
+     if (pPosixCBase && (pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)))
+     {
+         /* VFORK_PARENT use case - child manipulates file descriptors prior to calling exec* */
+-        int res = __copy_fdarray(pPosixCBase->fd_array, pPosixCBase->fd_slots);
++        int res = __copy_fdarray(pPosixCBase);
+ 
+         if (res && (pPosixCBase->flags & EXEC_PARENT) &&
+             FD_SLOTS(PosixCBase) > STDIN_FILENO &&
+diff -urN a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -124,6 +124,9 @@
+ void __setfdarraybase(struct PosixCIntBase *PosixCBase2);
+ fdesc *__getfdesc(register int fd);
+ void __setfdesc(register int fd, fdesc *fdesc);
++fdesc *__takefdesc(int fd);
++fcb *__retainfd(int fd);
++void __fcb_drop(fcb *f);
+ int __getfdslot(int wanted_fd);
+ /* wanted_fd for __getfdslot()/__open(): the lowest free fd, picked and
+    reserved under the table lock so two Tasks cannot get the same one */
+diff -urN a/compiler/crt/posixc/close.c b/compiler/crt/posixc/close.c
+--- a/compiler/crt/posixc/close.c
++++ b/compiler/crt/posixc/close.c
+@@ -51,7 +51,9 @@
+ {
+     fdesc *fdesc;
+ 
+-    if (!(fdesc = __getfdesc(fd)))
++    /* The number leaves the table before anything else is given up: from here
++       on no other Task can find this descriptor under it. */
++    if (!(fdesc = __takefdesc(fd)))
+     {
+         /* Not a local posixc file descriptor: dispatch to the owning
+            subsystem's close hook (e.g. a bsdsocket socket).  The owner
+@@ -73,77 +75,7 @@
+         return -1;
+     }
+ 
+-    /* Only the last descriptor on the fcb waits for I/O that is still
+-       running on the handle (io_lock) before it closes it: another
+-       descriptor of the same file, held by a child or left by dup(), goes
+-       without waiting for a read that a Task is blocked in. When the count
+-       reaches zero no other Task holds a reference, so releasing the lock
+-       immediately before FreeVec() is safe. */
+-    if (__fcb_release(fdesc->fcb) == 0)
+-    {
+-        __fcb_lock(fdesc->fcb);
+-        /* Due to a *stupid* behaviour of the dos.library we cannot handle closing failures cleanly :-(
+-        if (
+-            !(fdesc->fcb->privflags & _FCB_DONTCLOSE_FH) &&
+-            !Close(fdesc->fh)
+-        )
+-        {
+-            fdesc->opencount++;
+-            errno = __stdc_ioerr2errno(IoErr());
+-
+-            return -1;
+-        }
+-        */
+-        /* FIXME: Damn dos.library! We cannot report the error code correctly! This oughta change someday... */
+-        /* Since the dos.library destroys the file handle anyway, even if the closing fails, we cannot
+-           report the error code correctly, so just close the file and get out of here */
+-
+-        if (!(fdesc->fcb->privflags & _FCB_DONTCLOSE_FH))
+-        {
+-            // don't close directories because we don't Open() them.
+-            if (fdesc->fcb->privflags & _FCB_ISDIR)
+-            {
+-                UnLock(fdesc->fcb->handle);
+-            }
+-            else
+-            {
+-                char *datename = NULL;
+-
+-                /* The date that utimes() set while the file was open */
+-                if (fdesc->fcb->closedate != NULL
+-                    && (datename = AllocVec(1024, MEMF_ANY)) != NULL
+-                    && !NameFromFH(fdesc->fcb->handle, datename, 1024))
+-                {
+-                    FreeVec(datename);
+-                    datename = NULL;
+-                }
+-
+-                Close(fdesc->fcb->handle);
+-
+-                if (datename != NULL)
+-                {
+-                    SetFileDate(datename, fdesc->fcb->closedate);
+-                    FreeVec(datename);
+-                }
+-            }
+-        }
+-        else if (fdesc->fcb->flags & (O_WRONLY | O_RDWR))
+-        {
+-            /* The handle belongs to someone else and stays open: what was
+-               written through it must not stay behind in its buffer, to
+-               come out after what its owner writes next. */
+-            Flush(fdesc->fcb->handle);
+-        }
+-
+-
+-        __fcb_unlock(fdesc->fcb);
+-        __flock_release(fdesc->fcb);
+-        FreeVec(fdesc->fcb->closedate);
+-        FreeVec(fdesc->fcb);
+-    }
+-
+-    /* __setfdesc() looks at the descriptor it takes out of the table */
+-    __setfdesc(fd, NULL);
++    __fcb_drop(fdesc->fcb);
+     __free_fdesc(fdesc);
+ 
+     return 0;
+diff -urN a/compiler/crt/posixc/closedir.c b/compiler/crt/posixc/closedir.c
+--- a/compiler/crt/posixc/closedir.c
++++ b/compiler/crt/posixc/closedir.c
+@@ -55,22 +55,14 @@
+         return -1;
+     }
+ 
+-    desc = __getfdesc(dir->fd);
++    desc = __takefdesc(dir->fd);
+     if (!desc)
+     {
+         errno = EBADF;
+         return -1;
+     }
+ 
+-    if (__fcb_release(desc->fcb) == 0)
+-    {
+-        __fcb_lock(desc->fcb);
+-        UnLock(desc->fcb->handle);
+-        __fcb_unlock(desc->fcb);
+-        __flock_release(desc->fcb);
+-        FreeVec(desc->fcb);
+-    }
+-    __setfdesc(dir->fd, NULL);
++    __fcb_drop(desc->fcb);
+     __free_fdesc(desc);
+ 
+     FreeDosObject(DOS_FIB, dir->priv);
+diff -urN a/compiler/crt/posixc/dup2.c b/compiler/crt/posixc/dup2.c
+--- a/compiler/crt/posixc/dup2.c
++++ b/compiler/crt/posixc/dup2.c
+@@ -136,7 +136,15 @@
+ 
+     /* Initialise new FD */
+     newfdesc->fdflags = 0;
+-    newfdesc->fcb = oldfdesc->fcb;
++    /* Looked up again: oldfd may have been closed by another Task since. From
++       here on the new descriptor holds a reference of its own. */
++    newfdesc->fcb = __retainfd(oldfd);
++    if (!newfdesc->fcb)
++    {
++        __free_fdesc(newfdesc);
++        errno = EBADF;
++        return -1;
++    }
+ 
+     /* Put new FD into its slot (and deallocate any FD previously there) */
+     int gotfd = first_free ? __getfreefdslot(newfd) : __getfdslot(newfd);
+@@ -144,13 +152,11 @@
+     {
+         /* Reservation failed: release the descriptor we just allocated so it
+            is not leaked. errno was set by __getfdslot(). */
++        __fcb_drop(newfdesc->fcb);
+         __free_fdesc(newfdesc);
+         return -1;
+     }
+ 
+-    /* Bumping the shared fcb's reference count must be atomic against a
+-       concurrent close() of another descriptor onto the same fcb. */
+-    __fcb_retain(newfdesc->fcb);
+     __setfdesc(gotfd, newfdesc);
+ 
+     return gotfd;

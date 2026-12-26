@@ -57,6 +57,19 @@ They do not need the architecture. **`close()` is authorized for local work sinc
 
 **`close()`:** the diagnostic library is no solution by itself; a second gap in `dup()` has to be examined. The original stays the reference. A corrected base gets a name of its own, goes through the regression suite, and only then becomes the base of *all* lines alike.
 
+## Review of findings
+
+*Added 2026-12-26 at the owner's wish.* Defects and possible corrections that are not dealt with now are kept in one [list of findings](../AI_context/findings.md), suspicions included.
+
+| When | What |
+| --- | --- |
+| **always** | a new finding enters the list in the same commit as its evidence |
+| **end of 3** | for the chosen direction: is the column *Expected* still right? Which findings must the implementation not inherit? |
+| **end of 4, a condition for leaving it** | **every entry is gone through and gets an outcome**, by a run where one is possible: resolved by the architecture; still relevant, own correction; no longer applies; correction taken over or examined again; needs investigation. *"Resolved" needs a test that failed before* |
+| **end of 5, before final acceptance** | what was left open is decided by the owner, entry by entry; findings that concern other targets are looked at again |
+
+This starts no repair. An entry without an outcome holds up acceptance, not development.
+
 ## What becomes of the old gates
 
 The responsibilities are those of the old table, word for word in substance; none is dropped.

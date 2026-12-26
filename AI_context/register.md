@@ -4,6 +4,8 @@ Updated 2026-12-25. One line per item, in exactly one class. An item changes cla
 
 **No solution for the original defect exists yet.** No pull request or comment has been made upstream.
 
+**Defects and possible corrections not dealt with now:** [list of findings](findings.md), reviewed before acceptance.
+
 ## 1. Qualified and accepted
 
 Results that later work may build on. **No implementation is in this class.**

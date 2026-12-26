@@ -14,9 +14,9 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 1.2 | `a135c33`, for dw2 `30a7cec` | T01c, T07, T08, T17, T18 | [second](qualification-2.md), [third](qualification-3.md) |
 | 1.3 | `d0a420c`, T09 *e* `0567600` | T09, T10 | [fourth](qualification-4.md) |
 | 1.4 | `c034a4c` | T05, T06, T13, T17 rest, T19 | [fifth](qualification-5.md) |
-| 1.5 | `e659bbf`; T22 *c* `307ef31` | T20 to T27, P1, B1 | [sixth](qualification-6.md) |
-| 2 | `238286e` | the same tests; the three changes below | judged again as 2.1 |
-| **2.1** | `d931138` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
+| 1.5 | `86cc5e4`; T22 *c* `a998375` | T20 to T27, P1, B1 | [sixth](qualification-6.md) |
+| 2 | `9f11927` | the same tests; the three changes below | judged again as 2.1 |
+| **2.1** | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -69,3 +69,23 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 **A fault in suite 2 itself, found while reading these values.** *Own file* compared the marks written with the marks found, and so called the run with 44 dead copies a *pass*. Its expectation had been worded rightly; the rule did not carry it out. The judge now asks that granted, writable and found be the same number. The programs did not change, so the stored runs were judged again. Because a verdict changed, this is **2.1**. In the same step the self-check S0 was added to the table of the third set, where it had been missing (it ran in the four other tables).
 
 **Conclusion:** the instruments are stable. `5e07+close1` is the common base from here. Limits: [maturity](suite-maturity.md).
+
+## Commits renamed on 2026-12-26
+
+62 files written by the compiler, with local paths of our machine, had been published by accident. They were taken out of the history with the owner's consent. Thirteen commits got new names; dates, messages and the present content are the same. Older evidence still says the old name (`campaign.txt` of suite 2: `238286e`).
+
+| old | new |
+| --- | --- |
+| `12f01e7` | `684741e` |
+| `88bf72b` | `6a1b328` |
+| `e659bbf` | `86cc5e4` |
+| `1fe7f92` | `2e8a268` |
+| `ecba482` | `ac68701` |
+| `529abc3` | `43b5aed` |
+| `cf9ee65` | `13de4a3` |
+| `0b173fc` | `42a29cb` |
+| `307ef31` | `a998375` |
+| `e02761b` | `fb5f230` |
+| `238286e` | `9f11927` |
+| `d931138` | `acd4c39` |
+| `6727cc8` | `6ffdd67` |

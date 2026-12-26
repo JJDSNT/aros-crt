@@ -33,6 +33,10 @@
 | M-9 | slot numbers used again: M is [affected](slots-and-m.md); its own slot *in a run* is read without a check |
 | M-8 | libraries in the kickstart are not loaded by `lddemon` |
 
+## Not accepted as a limit
+
+**QA-107: a program whose thread computes, or waits by a function of `exec` or `dos`, does not end.** Mandatory, not met, no solution known ([L1](task-life-contract.md#part-2-what-aros-cannot-give-today)). *The owner has not accepted it as final.* Ways to look at: a point of cancellation in each waiting function of the C library; the asynchronous kind of cancellation for threads that promise to hold nothing; the program names the thread that holds it. **To be answered by name in 4D.**
+
 ## Of the core
 
 | | Open |

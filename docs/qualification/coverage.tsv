@@ -87,6 +87,7 @@ QA-064	I	N		A	failures at each step of opening
 QA-065	I	E	upstream `usergroup_release`, counts opens	D	both can be unloaded
 QA-087	I	T	T22 b, c	I	a line that uses slots inherits it
 QA-106	I	T	T18	-	errno only; other kinds of state in T26
+QA-107	B	N	-	A	limit L1 of the contract: no solution known
 QA-079	J	E	keys `first`; dos-handler-start	D	several tasks open at once. On one CPU rarely decisive; needed for every prototype with common tables, first test on SMP
 QA-080	J	N		D	unloading while others open: as QA-079
 QA-081	J	T	T06	I	the fault lies in the order of steps in close(). Sockets and vfork() at once: not covered

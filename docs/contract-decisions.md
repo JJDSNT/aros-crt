@@ -199,3 +199,7 @@ Experiments with R.1, M.1 and M.2 are concluded and accepted as a foundation; *n
 | **D8** | linking again is admissible. Alternatives are judged by architecture, with their cost of adaptation recorded |
 
 First experiments of S5 may run on M.2; their results are **preliminary** until confirmed on the new qualified base. #2904: state looked up again when the base is made; if still open, taken in locally as a step of its own, with its authorship.
+
+**Contract of the life of tasks** (owner, 2026-12-26): [in force](task-life-contract.md). QA-107 is created, *mandatory* and *not met*; its limit is not accepted as a final solution and stays visible until the evaluation of acceptance. A logical end respects what was legitimately handed on, lent or shared while the responsibility lasts; protecting what is in use is not keeping the state of a run that is over. A library that works for a client deals with the client's end and touches nothing that is no longer its to use.
+
+**Refresh of the base:** no condition for 4C; weighed again at that deliberation.

@@ -9,26 +9,26 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | Role | Meaning | Scenarios |
 | --- | --- | --- |
 | `fault` | known or predicted fault must be gone | 44 |
-| `keep` | legitimate behaviour must stay | 37 |
+| `keep` | legitimate behaviour must stay | 38 |
 | `workaround` | consumer works without its workaround | 5 |
 | `bound` | outside the contract; must not harm others | 2 |
 | `decide` | need is real, expectation is not settled | 18 |
 
 | Expectation | Meaning | Scenarios |
 | --- | --- | --- |
-| `grounded` | strong or medium foundation outside our own conditions | 57 |
-| `assumption` | weak foundation, or only ours; may guide, may not decide | 22 |
-| `open` | not determined | 26 |
+| `grounded` | strong or medium foundation outside our own conditions | 61 |
+| `assumption` | weak foundation, or only ours; may guide, may not decide | 20 |
+| `open` | not determined | 25 |
 | `withdrawn` | no longer a scenario | 1 |
 
 | Class for acceptance | Meaning | Scenarios |
 | --- | --- | --- |
-| `mandatory` | guarantee; a violation excludes a solution | 54 |
-| `conditional` | mandatory where the stated condition holds | 3 |
+| `mandatory` | guarantee; a violation excludes a solution | 55 |
+| `conditional` | mandatory where the stated condition holds | 5 |
 | `preserve` | present behaviour with known users; may be lost only by a decision | 5 |
-| `proposed` | would be mandatory; waits for a decision | 14 |
+| `proposed` | would be mandatory; waits for a decision | 13 |
 | `quality` | measured, no limit yet | 2 |
-| `unresolved` | reported, not judged | 22 |
+| `unresolved` | reported, not judged | 21 |
 | `trial` | consumer without its workaround; evidence, no verdict | 5 |
 | `withdrawn` | not used | 1 |
 
@@ -36,7 +36,7 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | --- | --- | --- |
 | `failed` | seen failing in an experiment or an observed port | 30 |
 | `reported` | failure reported upstream | 3 |
-| `predicted` | failure predicted from the source, not run | 14 |
+| `predicted` | failure predicted from the source, not run | 15 |
 | `held` | seen holding in a run of ours | 6 |
 | `unknown` | nothing run by us | 53 |
 
@@ -46,14 +46,14 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `part` | a test checks part of it | 15 |
 | `internal` | a test checks it by internals | 1 |
 | `probe` | only our experiments | 20 |
-| `none` | nothing | 49 |
+| `none` | nothing | 50 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
 | `fault` | 10 | 5 | 1 | 12 | 16 |
-| `keep` | 11 | 10 | 0 | 2 | 14 |
+| `keep` | 11 | 10 | 0 | 2 | 15 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -74,7 +74,7 @@ Role against coverage:
 | `descriptors` | [021](#qa-021) [023](#qa-023) [026](#qa-026) [043](#qa-043) [081](#qa-081) [105](#qa-105) |
 | `directory` | [004](#qa-004) [013](#qa-013) [032](#qa-032) |
 | `driver` | [062](#qa-062) [068](#qa-068) |
-| `end` | [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [022](#qa-022) [030](#qa-030) [035](#qa-035) [036](#qa-036) [057](#qa-057) [065](#qa-065) [067](#qa-067) [077](#qa-077) [080](#qa-080) [084](#qa-084) [103](#qa-103) |
+| `end` | [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [022](#qa-022) [030](#qa-030) [035](#qa-035) [036](#qa-036) [057](#qa-057) [065](#qa-065) [067](#qa-067) [077](#qa-077) [080](#qa-080) [084](#qa-084) [103](#qa-103) [107](#qa-107) |
 | `environment` | [017](#qa-017) [018](#qa-018) [033](#qa-033) |
 | `errno` | [025](#qa-025) [045](#qa-045) |
 | `exec` | [019](#qa-019) [020](#qa-020) |
@@ -107,7 +107,7 @@ Role against coverage:
 | `task` | [014](#qa-014) [050](#qa-050) [056](#qa-056) [085](#qa-085) [095](#qa-095) |
 | `trial` | [092](#qa-092) [093](#qa-093) [094](#qa-094) [095](#qa-095) [096](#qa-096) |
 | `vfork` | [021](#qa-021) [022](#qa-022) [023](#qa-023) [024](#qa-024) |
-| `worker` | [025](#qa-025) [026](#qa-026) [027](#qa-027) [028](#qa-028) [029](#qa-029) [030](#qa-030) [031](#qa-031) [032](#qa-032) [033](#qa-033) [034](#qa-034) [035](#qa-035) [036](#qa-036) [037](#qa-037) [038](#qa-038) [039](#qa-039) [040](#qa-040) [041](#qa-041) [100](#qa-100) |
+| `worker` | [025](#qa-025) [026](#qa-026) [027](#qa-027) [028](#qa-028) [029](#qa-029) [030](#qa-030) [031](#qa-031) [032](#qa-032) [033](#qa-033) [034](#qa-034) [035](#qa-035) [036](#qa-036) [037](#qa-037) [038](#qa-038) [039](#qa-039) [040](#qa-040) [041](#qa-041) [100](#qa-100) [107](#qa-107) |
 
 ## Scenarios
 
@@ -356,11 +356,11 @@ Role against coverage:
 | Need | Tasks belong to the run that started them |
 | Conditions | 1, 4 |
 | Situation | A starts a process, ends without waiting; B runs. The process goes on calling C functions |
-| Expected | B's state is unchanged. What the process itself may still do is open |
-| Basis | `open`: condition 4 for B; no text for the process |
-| Class | `unresolved` |
+| Expected | B's state is unchanged, always. If the C library knows the process (it opened the library itself): the memory that it uses stays valid until it ends, and its calls on files that were not handed to it fail cleanly |
+| Basis | `grounded`, medium, C: contract of the life of tasks (owner, 2026-12-26): E1, E2, T3 |
+| Class | `conditional` |
 | Present system | `predicted` |
-| Open | AQ-10, AQ-12 |
+| Open | AQ-10 |
 | Coverage | `probe`: slots:closed |
 
 ### QA-015
@@ -717,7 +717,7 @@ Role against coverage:
 | Conditions | 1, 2 |
 | Situation | Such a process uses the program's code, C memory, streams and errno; the program waits for its end |
 | Expected | errno of its own; memory, descriptors and streams of the program can be used; what the C library keeps for the task is released at its end |
-| Basis | `assumption`, weak, B,C: comments in __stdc_threaderrno.c and __fdesc.c |
+| Basis | `grounded`, medium, B,C: contract of the life of tasks (owner, 2026-12-26): W1, T3, N1; comments in __stdc_threaderrno.c and __fdesc.c |
 | Class | `preserve` |
 | Present system | `unknown` |
 | Open | AQ-12 |
@@ -1111,10 +1111,10 @@ Role against coverage:
 | Origin | Mesa; OpenAL; Inference (source read) |
 | Need | Worker pools |
 | Conditions | 1, 4 |
-| Situation | The library starts threads while called by A; A ends; B uses them |
-| Expected | They work, and end before the library is unloaded |
-| Basis | `assumption`, weak, V: conditions 1, 4 |
-| Class | `proposed` |
+| Situation | The library starts pthreads while called by A; A ends; B uses them; unloading is asked for while they live |
+| Expected | They work, with the library's own memory and files. While they live, unloading is refused at once; they end before the library is unloaded |
+| Basis | `grounded`, medium, V,C: contract of the life of tasks (owner, 2026-12-26): W1, W3, U1, U3 |
+| Class | `conditional` |
 | Present system | `unknown` |
 | Open | - |
 | Coverage | `none`: keys:mix |
@@ -2018,3 +2018,21 @@ Role against coverage:
 | Present system | `held` |
 | Open | - |
 | Coverage | `test`: r1:expunge (with R1: failed); q2:T18 |
+
+### QA-107
+
+**A program ends while a thread computes**
+
+| | |
+| --- | --- |
+| Role, tags | `keep`; worker, end |
+| Origin | contract of the life of tasks (owner, 2026-12-26): T1, limit L1 (source read) |
+| Need | Programs return to the Shell |
+| Conditions | 3, 5 |
+| Situation | A thread computes and never comes to a point of cancellation, or waits by a function of exec or dos directly; main() returns |
+| Expected | The program ends in bounded time; nothing outside the program stays locked. **Not met, no solution known (limit L1). The limit is not accepted; its way stays open until the evaluation of acceptance** |
+| Basis | `grounded`, strong, N,C: POSIX: return from main(); contract of the life of tasks (owner, 2026-12-26) |
+| Class | `mandatory` |
+| Present system | `predicted` |
+| Open | - |
+| Coverage | `none` |

@@ -1,6 +1,6 @@
-# Contract of the life of tasks: proposal, second version
+# Contract of the life of tasks
 
-2026-12-26. Decision D6 of the [passage to stage 4](contract-decisions.md#passage-to-stage-4-owner-2026-12-26). **For deliberation; nothing here is in force, and no test of S5 is run before the owner has decided.** The first version (commit `863cf95`) is replaced after five remarks of the owner; [what was wrong in it](#what-the-first-version-had-wrong).
+2026-12-26. Decision D6 of the [passage to stage 4](contract-decisions.md#passage-to-stage-4-owner-2026-12-26). **In force since 2026-12-26, by the owner's decision**, with the precision in E2 and the condition on L1. It says what is owed; that something meets it is another matter. The first version (commit `863cf95`) is replaced after five remarks of the owner; [what was wrong in it](#what-the-first-version-had-wrong).
 
 Three things are kept apart throughout: **what is owed** (the contract), **what AROS cannot give today** (limits), and **what could do it** (possible mechanisms, none chosen).
 
@@ -21,7 +21,7 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | | **1. Logical end.** `main()` has returned, or `exit()`, `_exit()`, `Exit()`, `abort()`, a break. The result is fixed. Nothing new can be begun in its name | C 5.1.2.2.3 |
 | | **2. Withdrawal.** Its state can no longer be *found* by anybody who has no right to it. **Complete before another run begins in the same task**, whatever step 3 is waiting for | QA-001 to 006, 009 |
 | | **3. Release**, for each resource by itself: when its last legitimate user is gone. *Not earlier, and then really* | QA-007; the owner on memory, M.2 |
-| **E2** | What acts outside (locks, current directory, unwritten output, settings of the console) ends with **step 1**, unless it was handed on | principle 5 |
+| **E2** | What acts outside (locks, current directory, unwritten output, settings of the console) ends with **step 1**. *Not touched:* what was legitimately handed on, lent or shared, as long as the responsibility for it lasts. **This protects what somebody active still uses. It is no reason to keep the state of a run that is over** | principle 5; owner |
 | **E3** | What was **handed on** has left the run and is not touched by its end: a block that a library gave or got by its interface; a descriptor passed on by `vfork()` or `exec()`. What was **lent** goes back. What is **shared** ends with the last one | principle 2; QA-044, 019, E2 |
 | **E4** | **Detaching** by the documented way is no exception: *the logical end moves* to the end of the second process | QA-069 |
 | **E5** | Exit functions and writing of streams: for `return` and `exit()` only | C 7.20.4.3, 7.20.4.4 |
@@ -44,7 +44,7 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | **W1** | Each task has **one responsible**: a run or a library. He ends it before he himself is gone | principle 1 |
 | **W2** | A task may work **on behalf of** a run for a time that the interface of the library fixes: a call, or from an opening function to a closing one. *Meanwhile it may use what the run handed over; afterwards not* | QA-050 |
 | **W3** | **A library's task goes on when the client ends**, and has the library's own memory and files | QA-056, 053 |
-| **W4** | While a library's task still works on behalf of a client, the library is a legitimate user of what was handed over. Memory stays (E1, step 3). *A library whose client can end without notice has to be able to take a clean failure* | E3, T3 |
+| **W4** | While a library's task still works on behalf of a client, the library is a legitimate user of what was handed over. Memory stays (E1, step 3). *When its client ends, the library has to deal with that, and touches nothing any more that is no longer its to use* | E3, T3 |
 | **W5** | Its settings (umask, directory, locale) are not those of whoever happened to load the library | QA-055 |
 
 **Two kinds of thread in a library, one rule:** the worker of a decoder that runs a client's job, and the mixer that serves everybody, *both* have the library as their responsible. They differ in W2 only.
@@ -85,7 +85,7 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | **L5** | Hooks, interrupts and callbacks that a library has handed out are not visible to the C library | U1 | *the library has to keep itself open; the means exist* |
 | **L6** | A client that closes the library while a call of its own is still going on | U1 | breaks the rule of `CloseLibrary()` |
 
-**On L1.** QA-036 names threads that wait on a condition, a mutex or a pipe. For these T1 is owed in full, and *today it fails* (T05). For threads that compute there is no scenario; **proposed: a new one, QA-107, with the class *mandatory* and the state *not met, limit L1***. So it can never be counted as shown. What can be asked for even so: the program *says* which thread holds it; the thread ends at its next call of the C library; a user can see that the program is over logically.
+**On L1.** QA-036 names threads that wait on a condition, a mutex or a pipe. For these T1 is owed in full, and *today it fails* (T05). For threads that compute there is no scenario; **[QA-107](qualification/catalogue.md#qa-107): *mandatory* and *not met, limit L1***. So it can never be counted as shown. *The owner has not accepted this limit as a final solution: its way stays open and visible until the evaluation of acceptance.* What can be asked for even so: the program *says* which thread holds it; the thread ends at its next call of the C library; a user can see that the program is over logically.
 
 ## Part 3. What could do it
 
@@ -101,17 +101,11 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 
 **If the default for the responsible is wrong:** a thread wrongly taken for the library's keeps memory too long. One wrongly taken for the program's loses its state in the middle of its work. *So a library's thread counts as the library's until something else is said.*
 
-## Questions for the owner
+## Decided
 
-| | Question | Recommendation |
-| --- | --- | --- |
-| **Q1** | T1 as a guarantee, L1 as a limit *not met*, with QA-107 | yes |
-| **Q2** | three steps; memory stays for legitimate users, files not handed over are closed at step 1 | yes |
-| **Q3** | the responsible of a library's thread is the library, also when it works for a client; "on behalf of" is a relation of its own, limited in time | yes |
-| **Q4** | U1 in general, with U2 as its border; the library's author answers for L5 | yes |
-| **Q5** | N1 to N5 | yes |
+The five questions of the draft were answered with yes (owner, 2026-12-26): T1 as a guarantee with L1 *not met*; three steps of an end; the library as the responsible of its threads; U1 with U2 as its border; N1 to N5. **Also accepted:** a surviving task keeps its memory, but its calls on files that were not handed to it fail; a library that works for a client has to deal with the client's end.
 
-If they are accepted: QA-014 and QA-034 become grounded, QA-056 *mandatory* for pthreads; **classes change by a decision of the owner only.**
+In the [catalogue](qualification/catalogue.md): QA-107 new. QA-014 and QA-034 are grounded by this contract. QA-014 and QA-056 become *conditional*: the first for a task that is known, the second for pthreads; nothing is judged beyond that.
 
 ## What the first version had wrong
 

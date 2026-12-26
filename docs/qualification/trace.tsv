@@ -220,3 +220,4 @@ quality attributes	K7, K8: demands on a target, cost of change		declared by a so
 owner's decisions	E1 of 2026-12-25: isolation, validity, continuity	QA-105 QA-043	
 owner's decisions	memory of a program that a library retains; marked descriptors at exec()	QA-007 QA-019	
 owner's decisions	errno in foreign memory has to be covered, by observable behaviour only	QA-106	
+owner's decisions	contract of the life of tasks: T1 as a guarantee, limit L1 not accepted	QA-107 QA-014 QA-034 QA-056	

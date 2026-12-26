@@ -165,3 +165,18 @@ Then follow a formal revision of the roadmap and a proposal for architectural ex
 - **Regression runs in proportion to the change;** valid evidence is not repeated.
 - After M.2 its maturity is evaluated, with the aim of ending the architectural experiments and beginning the definitive implementation. That is the owner's decision.
 - No intervention upstream is authorized.
+
+## 2026-12-26: direction for the passage from stage 3 to stage 4
+
+By the owner, during the last run of M.2. **The architecture, the new base and the beginning of stage 4 are not decided;** that follows from the three deliveries below.
+
+- **Independent repairs are looked at again between stages 3 and 4**, in the light of the architecture: which are *prerequisites*, which *make the implementation easier*, which stay *independent*. Neither put off artificially nor done early where the architecture may make them needless.
+- **First: thread keys and storage slots that are used again**, by directed tests. *Not to reproduce a failure is not to show that a dependence is safe.*
+- **New base:** a newer upstream and the repairs that belong into it. One base, but each change qualified by itself, and then the whole: newer upstream alone, each repair on it, all together with the suite and B1.
+- **Before the definitive code** the end of threads, and the ownership and validity of descriptors, are decided on grounds.
+- **C++** stays an explicit front, with its dependence on how libraries begin and end.
+- **A symptom that the architecture may resolve is not repaired by itself** (late flush) before the resulting behaviour was looked at. Where a symptom has gone, *the cause has to be shown*, not only a test that passes.
+- **What stage 3 requires before a direction is chosen** is stated in the evaluation, item by item: an observation with several processors, with the known limits of the instruments; G2; G3 and G4 looked at again.
+- **Prototypes are evidence, not code to be promoted.** Contracts, tests and lessons are taken over; each part of the code is kept, written again or left out, with a reason.
+- **Deliveries:** report of M.2, evaluation of its maturity, integrated proposal for stage 4 with priorities, dependences and criteria of acceptance.
+- All open points stay. No intervention upstream is authorized.

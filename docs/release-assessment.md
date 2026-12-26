@@ -22,7 +22,7 @@
 
 ## What stands in the way
 
-*Update, 2026-12-26:* 2, 3 and 4 are done ([how to run it](run-the-suite.md)); 7 is done; 1 in part (one variable, `PAIR`; the pair itself is not to be had). The version would be 2.2 or later.
+*Update, 2026-12-26:* 2, 3 and 4 are done ([how to run it](run-the-suite.md)); 7 is done; 1 in part (one variable, `PAIR`; the pair itself is not to be had). The criterion below was met on our own machine with our own pair ([trial](evidence/clean-trial/README.md)); the same by somebody else is open. The version would be 2.2 or later.
 
 | | Finding | Needed |
 | --- | --- | --- |

@@ -25,7 +25,7 @@ for t in ${TABLES:-instrument cases third fourth complement}; do
 	done
 done
 cat "$out"/*/not-started.txt 2> /dev/null | sed 's/^/started again, no display: /' || true
-[ $all = 0 ] && echo "All verdicts as stored for suite $suite." || echo "DIFFERENCES from the stored verdicts, see above. T01b and T26 d change by chance now and then, see docs/suite-maturity.md."
+[ $all = 0 ] && echo "All verdicts as stored for suite $suite." || echo "DIFFERENCES from the stored verdicts, see above. T01b, and T06 on 5e07, change by chance, see docs/suite-maturity.md."
 exit $all
 }
 main "$@"

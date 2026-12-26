@@ -1,6 +1,6 @@
 # Running the qualification suite
 
-For x86_64 Linux. State 2026-12-26: written for our own experiments and for others. *Whether it works outside our machine is not shown yet*; see [the trial](#what-has-been-tried).
+For x86_64 Linux. State 2026-12-26: written for our own experiments and for others. *It has worked from a fresh clone on our machine, and nowhere else yet*; see [the trial](#what-has-been-tried).
 
 **What it is.** 27 tests of what a C program may expect from AROS's C library over the *life* of programs: starting, nested programs, threads, libraries that stay in memory, the end. Each test has a case that must pass and a case with a known fault. **What it is not:** a test of the whole C library, or an authority. Some expectations rest on assumptions ([catalogue](qualification/catalogue.md)), and a *pass* only says that the expected was observed ([limits](suite-maturity.md)).
 
@@ -44,4 +44,4 @@ The last command prints, for each part and system, how the verdicts compare with
 
 ## What has been tried
 
-A build in an empty home directory, from a fresh clone, by these scripts only, is under way (2026-12-26). It uses *our* pair and *our* machine, so it can show missing steps, not independence from our host.
+On 2026-12-26 all steps in an empty home directory, from a fresh clone: bases built, 920 runs, 451 of 452 verdicts as stored; the other is T01b, which changes by chance ([record](evidence/clean-trial/README.md)). It used *our* pair and *our* machine. That shows that no step is missing, not that it works elsewhere.

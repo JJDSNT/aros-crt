@@ -24,3 +24,4 @@ int MErrno(void) { return open("SYS:no-such", O_RDONLY); }
 int MInit(void) { int i; if (!early) return -1; for (i = 0; i < 500; i++) if (early[i] != 0x44) return 0; return 1; }
 int MInitWrite(const char *t) { return early_fd < 0 ? -2 : (int)write(early_fd, t, strlen(t)); }
 void *MGive(int size) { void *m = malloc(size); if (m) memset(m, 0x77, size); return m; }
+void MTidy(void) { free(kept); free(early); kept = early = NULL; if (early_fd >= 0) close(early_fd); early_fd = -1; }

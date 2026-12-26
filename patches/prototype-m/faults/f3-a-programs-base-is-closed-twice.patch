@@ -1,0 +1,12 @@
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 540e46c1..28fd8eac 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -109,6 +109,7 @@ static void leave(struct CRTRunSaved *s, struct Library **closing)
+         if (!base->run_ended && base->own_stdcbase && base->PosixCBase.StdCBase != base->own_stdcbase)
+         {
+             __crt_close_later(closing, base);
++            __crt_close_later(closing, base);     /* FAULT f3: closed once too often */
+             if (base->PosixCBase.StdCIOBase != base->own_stdciobase)
+                 __crt_close_later(closing, base->PosixCBase.StdCIOBase);
+             base->PosixCBase.StdCBase = base->own_stdcbase;

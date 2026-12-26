@@ -1,6 +1,10 @@
 /* Original project material, MIT licence. A client of mown.library.
  *   muse NAME        uses everything; NAME "first" also keeps memory
  *   muse outlive     a block that the library gave is used after the library has gone
+ *   muse stale       WRONG CASE of release: leaves its C library bases entered in
+ *                    the posixc base, as programs did before random_state_release
+ *   muse leave       leaves by Exit() with this library and z1.library open
+ *   muse tidy        as cycle, but the library first gives back what it keeps
  *   muse cycle       loads, uses and unloads it 25 times: free memory at 5 and 25 */
 #define LOG "SYS:out/muse.log"
 #include "../qualification/cases/note.h"
@@ -12,20 +16,27 @@
 #include <proto/mown.h>
 struct Library *MOwnBase;
 static int have(void) { int r; Forbid(); r = FindName(&SysBase->LibList, S("mown.library")) != NULL; Permit(); return r; }
+#include <aros/symbolsets.h>
+#include <libraries/posixc.h>
+struct PosixCBase *__aros_getbase_PosixCBase(void);
+struct StdCBase *__aros_getbase_StdCBase(void);
+static int stale;
+static void leave_stale(void) { if (stale) __aros_getbase_PosixCBase()->StdCBase = __aros_getbase_StdCBase(); }
+ADD2EXIT(leave_stale, -51);     /* EXIT runs downwards: after __posixc_shutdown() */
 int main(int argc, char **argv)
 {
     char *n = argc > 1 ? argv[1] : "x", t[64];
-    if (!strcmp(n, "cycle")) {
+    if (!strcmp(n, "cycle") || !strcmp(n, "tidy")) {
         IPTR five = 0, before; int i, gone = 0;
         for (i = 1; i <= 25; i++) {
             struct Library *l;
             if (!(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20;
-            MKeep("first"); MErrno(); CloseLibrary(MOwnBase);
+            MKeep("first"); MErrno(); if (*n == 't') MTidy(); CloseLibrary(MOwnBase);
             Forbid(); if ((l = (struct Library *)FindName(&SysBase->LibList, S("mown.library")))) RemLibrary(l); Permit();
             gone += !have();
             before = AvailMem(MEMF_ANY); if (i == 5) five = before;
         }
-        note(F("cycle unloaded %p lost in 20 rounds %p\n"), gone, five - before);
+        note(*n == 't' ? F("tidy unloaded %p lost in 20 rounds %p\n") : F("cycle unloaded %p lost in 20 rounds %p\n"), gone, five - before);
         return 0;
     }
     if (!strcmp(n, "outlive")) {
@@ -41,6 +52,7 @@ int main(int argc, char **argv)
         free(m); note(F("outlive freed\n"), 0);
         return 0;
     }
+    if (!strcmp(n, "stale")) stale = 1;
     note(F("loaded before %p\n"), have());
     if (!(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20;
     printf("%s says\n", n); fflush(stdout);
@@ -51,6 +63,10 @@ int main(int argc, char **argv)
     snprintf(t, sizeof t, "early for %s\n", n);
     note(F(" early file %p\n"), MInitWrite(t));
     errno = 0; MErrno(); note(F("errno %p\n"), errno);
+    if (!strcmp(n, "leave")) {      /* the libraries stay open, as Exit() leaves them */
+        note(F("z1 open %p\n"), OpenLibrary(S("z1.library"), 0) != NULL);
+        Exit(0);
+    }
     CloseLibrary(MOwnBase);
     return 0;
 }

@@ -17,15 +17,21 @@ for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -include mown_libde
 "${cc[@]}" -I"$g" "${def[@]}" -c "$here/mown.c" -o "$g/mown.o"
 "${gcc[@]}" -nostartfiles "$g/start.o" "$g/mown.o" "$g/end.o" -o "$out/prog/Libs/mown.library" "${rel[@]}"
 "${cc[@]}" -I"$g" "$here/muse.c" "$g"/mown_*_stub.c -o "$out/prog/C/muse"
+"${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib -I"$g" "$here/mnative.c" "$g/mown_MErrno_stub.c" -o "$out/prog/C/mnative"
 cp "$programs/C/qdriver" "$out/prog/C/"
 printf 'shut SYS:out/first.txt muse first\nshut SYS:out/second.txt muse second\n' > "$out/prog/C/m.step"
 printf 'shut SYS:out/cycle.txt muse cycle\n' > "$out/prog/C/c.step"
 printf 'shut SYS:out/o.txt muse outlive\n' > "$out/prog/C/o.step"
-for s in "$@"; do n=$(basename "$s"); for t in m c o; do
+printf 'shut SYS:out/cycle.txt muse tidy\n' > "$out/prog/C/t.step"
+printf 'loop 5 2 muse cycle\nloaded mown.library end\n' > "$out/prog/C/l.step"
+printf 'shut SYS:out/first.txt muse leave\nown 8192\nshut SYS:out/second.txt muse second\ncheck\nshut SYS:out/a.txt muse leave\nshut SYS:out/b.txt mnative\ncheck\n' > "$out/prog/C/x.step"
+for k in first:r stale:w; do printf 'shut SYS:out/a.txt muse %s\nloaded mown.library after\nown 8192\nshut SYS:out/b.txt mnative\ncheck\nunload mown.library\nloaded mown.library end\ncheck\n' ${k%:*} > "$out/prog/C/${k#*:}.step"; done
+for s in "$@"; do n=$(basename "$s"); for t in ${ONLY:-m c t l o r w x}; do
 	{ "$here/../reproducers/pthread-keys/run.sh" "$out/$n-$t" 60 "$out/prog:$s" "Wait 8" "qdriver C:$t.step" > "$out/$n-$t.res" 2>&1 || true
 	  rm -rf "$out/$n-$t"/{home,xdg,inputs,upper/Libs,upper/Devs}; } &
-done; done; wait
-for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in m c o; do
+done; wait; done      # one system at a time
+for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in ${ONLY:-m c t l o r w x}; do
 	[ ! -e "$out/$n-$t/trap" ] || echo "CRASH in $t"
 	for f in first second early cycle; do x=$out/$n-$t/upper/out/$f.txt; [ ! -s "$x" ] || sed "s/^/$f: /" "$x"; done
-	tr -cd '\11\12\40-\176' < "$out/$n-$t/upper/out/muse.log" || echo "no report"; done; done
+	tr -cd '\11\12\40-\176' < "$out/$n-$t/upper/out/muse.log" || echo "no report"
+	case $t in r|w|l|x) sed "s/^/  $t: /" "$out/$n-$t/upper/out/driver.log" | tr -cd '\11\12\40-\176' | grep -E "loop|changed|muse|loaded|mnative|driver ends" || echo "  $t: NO RESULT";; esac; done; done

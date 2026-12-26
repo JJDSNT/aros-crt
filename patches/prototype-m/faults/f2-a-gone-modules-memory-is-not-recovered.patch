@@ -1,0 +1,14 @@
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index c4c44a0a..00c37169 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -159,8 +159,7 @@ again:
+             FreeMem(u, sizeof(*u));
+             if(it->lastuser == run)
+                 it->lastuser = NULL;
+-            if(it->orphan && IsListEmpty((struct List *)&it->users))
+-                __stdc_memctx_destroy(it);
++            /* FAULT f2: the memory of a module that has gone is never recovered */
+             goto again;
+         }
+     }

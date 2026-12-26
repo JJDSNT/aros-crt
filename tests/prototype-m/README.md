@@ -10,3 +10,5 @@
 | `errno` | 2, the error of the library's call |
 | `cycle` | unloaded 25 (`0x19`) of 25 times, nothing lost but noise (256 bytes) |
 | `outlive` | unloaded 1, block whole 1, then `freed`: a block that the library gave to a program is the program's, also after the library has gone |
+| `r:` (release) | the library stays after its first program (`after` 1). A client without a C library uses it (`mnative rc 0`), then it is unloaded (`end` 0). The memory of the first program belongs to somebody else by then: `changed` 0 both times |
+| `w:` | the wrong case: the first program leaves its C library bases entered in the `posixc` base. Where the library shares that base, `changed` is not 0, or it crashes. Where it has its own (line M) nothing can be left behind |

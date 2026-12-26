@@ -1,0 +1,470 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+index 9a4dc75b..0d43842c 100644
+--- a/compiler/crt/common/__runhooks.h
++++ b/compiler/crt/common/__runhooks.h
+@@ -34,6 +34,12 @@
+    forgotten. ch_Forget returns a library that the module has to close. */
+ #define CRT_CLIENTHOOKS_SEMNAME "crt.client-hooks.v1"
+ 
++/* EXPERIMENT M.2: a program that left with Exit() has not closed what its start
++   code opened. rh_Leave names it in the array it is given, and whoever called
++   the hooks closes it afterwards, when no code of the C libraries runs. The
++   array is NULL where no program ends. */
++#define CRT_MAXCLOSE 8
++
+ struct CRTRunHook;
+ struct CRTRunSaved
+ {
+@@ -45,7 +51,7 @@ struct CRTRunHook
+ {
+     struct MinNode      rh_Node;
+     void                (*rh_Enter)(struct CRTRunSaved *);
+-    void                (*rh_Leave)(struct CRTRunSaved *);
++    void                (*rh_Leave)(struct CRTRunSaved *, struct Library **);
+ };
+ struct CRTClientSaved
+ {
+@@ -63,6 +69,18 @@ struct CRTRunHooks
+     struct MinList         rh_Hooks;
+ };
+ 
++static inline void __crt_close_later(struct Library **list, APTR base)
++{
++    int i;
++
++    for (i = 0; list && base && i < CRT_MAXCLOSE; i++)
++        if (!list[i])
++        {
++            list[i] = (struct Library *)base;
++            break;
++        }
++}
++
+ static struct CRTRunHooks *__crt_runhooks(const char *name, BOOL create)
+ {
+     struct CRTRunHooks *reg, *newreg;
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 07fdfe85..540e46c1 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -94,14 +94,27 @@ void __posixc_run_thread_leave(struct PosixCIntBase *PosixCBase)
+     ReleaseSemaphore(&runsem);
+ }
+ 
+-static void leave(struct CRTRunSaved *s)
++static void leave(struct CRTRunSaved *s, struct Library **closing)
+ {
+     struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
+ 
+     ObtainSemaphore(&runsem);
+     /* Not when it is the caller's, handed over for exec*(). */
+     if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
++    {
+         end_run(base);
++        /* __posixc_startup() entered the program's bases here, and
++           __posixc_shutdown() did not take them out again: it left with Exit().
++           What stays of ours, if a library holds it, has its own bases. */
++        if (!base->run_ended && base->own_stdcbase && base->PosixCBase.StdCBase != base->own_stdcbase)
++        {
++            __crt_close_later(closing, base);
++            if (base->PosixCBase.StdCIOBase != base->own_stdciobase)
++                __crt_close_later(closing, base->PosixCBase.StdCIOBase);
++            base->PosixCBase.StdCBase = base->own_stdcbase;
++            base->PosixCBase.StdCIOBase = base->own_stdciobase;
++        }
++    }
+     if (s)
+         Remove((struct Node *)&s->rs_Node);
+     __GM_LeaveRun(s ? s->rs_Value[0] : 0, s ? s->rs_Value[1] : 0);
+@@ -116,7 +129,7 @@ static void enter_module(struct CRTRunSaved *s)
+     s->rs_Value[2] = LOADING(FindTask(NULL));
+ }
+ 
+-static void leave_module(struct CRTRunSaved *s)
++static void leave_module(struct CRTRunSaved *s, struct Library **closing)
+ {
+     struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
+     int i;
+@@ -185,7 +198,7 @@ static void enter_client(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
+-static void leave_client(struct CRTRunSaved *s)
++static void leave_client(struct CRTRunSaved *s, struct Library **closing)
+ {
+     struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
+     IPTR key = ((struct CRTClientSaved *)s)->cs_Key;
+@@ -206,7 +219,7 @@ static void leave_client(struct CRTRunSaved *s)
+             __GM_ShareBase((IPTR)base);
+             AddTail((struct List *)&modules, (struct Node *)m);
+         }
+-        leave_module(s);
++        leave_module(s, NULL);
+     }
+     ReleaseSemaphore(&runsem);
+ }
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index f84cca3a..b3044ba8 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -31,6 +31,7 @@ struct signal_func_data;
+    base, its pthread workers', its vfork() child's): the malloc pool, and
+    the global locale setlocale() changes. Found through a task storage
+    slot and freed with the program's last base. */
++struct StdCIntBase;
+ struct __stdc_memctx {
+     struct MinNode      node;
+     APTR                pool;
+@@ -42,6 +43,13 @@ struct __stdc_memctx {
+        it (pool is NULL then), the rest with the last base. */
+     ULONG               foreign;
+     BOOL                ended;
++    /* EXPERIMENT M.2: a module's context. Its blocks belong to the module and
++       to every run in which it allocated: it goes when neither is left. */
++    BOOL                module;
++    BOOL                orphan;         /* the module has gone */
++    struct MinList      users;          /* the runs, struct __stdc_memuser */
++    struct __stdc_memctx *lastuser;     /* one of them */
++    struct StdCIntBase  *program;       /* a run's: the base its start code opened */
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index 1afa338e..9b5817f7 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -15,7 +15,8 @@
+ extern APTR TaskResBase;
+ extern LONG __stdc_memslot, __stdc_errnoslot;
+ 
+-void __stdc_memctx_end(struct __stdc_memctx *ctx); /* malloc.c */
++struct StdCIntBase *__stdc_memctx_end(struct __stdc_memctx *ctx); /* malloc.c */
++void __stdc_memctx_module(struct __stdc_memctx *ctx);
+ 
+ static struct SignalSemaphore runsem;
+ static struct MinList saved;       /* callers' values, put aside now */
+@@ -37,7 +38,7 @@ static void enter(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
+-static void leave(struct CRTRunSaved *s)
++static void leave(struct CRTRunSaved *s, struct Library **closing)
+ {
+     LONG slot[2] = { __stdc_memslot, __stdc_errnoslot };
+     IPTR ctx = slot[0] > 0 ? GetTaskStorageSlot(slot[0]) : 0;
+@@ -45,7 +46,7 @@ static void leave(struct CRTRunSaved *s)
+ 
+     /* Left by the program: a library holds its base, or it used Exit(). */
+     if (ctx && ctx != (s ? s->rs_Value[0] : 0))
+-        __stdc_memctx_end((struct __stdc_memctx *)ctx);
++        __crt_close_later(closing, __stdc_memctx_end((struct __stdc_memctx *)ctx));
+ 
+     ObtainSemaphore(&runsem);
+     if (s)
+@@ -75,11 +76,15 @@ void __stdc_run_forget(int which, APTR object)
+ 
+ /* EXPERIMENT M.1: a module has been initialised. The context that its stdc
+    base got is the module's: no end of a program touches it. */
+-static void leave_module(struct CRTRunSaved *s)
++static void leave_module(struct CRTRunSaved *s, struct Library **closing)
+ {
+     LONG slot[2] = { __stdc_memslot, __stdc_errnoslot };
++    IPTR ctx = slot[0] > 0 ? GetTaskStorageSlot(slot[0]) : 0;
+     int i;
+ 
++    if (ctx && ctx != (s ? s->rs_Value[0] : 0))
++        __stdc_memctx_module((struct __stdc_memctx *)ctx);
++
+     ObtainSemaphore(&runsem);
+     if (s)
+         Remove((struct Node *)&s->rs_Node);
+@@ -116,7 +121,7 @@ static void enter_client(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
+-static void leave_client(struct CRTRunSaved *s)
++static void leave_client(struct CRTRunSaved *s, struct Library **closing)
+ {
+     IPTR key = ((struct CRTClientSaved *)s)->cs_Key;
+     struct __stdc_memctx *ctx = __stdc_memslot > 0 ? (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot) : NULL;
+@@ -130,7 +135,7 @@ static void leave_client(struct CRTRunSaved *s)
+         __stdc_memctx_hold(ctx, 1);
+         AddTail((struct List *)&modules, (struct Node *)m);
+     }
+-    leave_module(s);
++    leave_module(s, NULL);
+     ReleaseSemaphore(&runsem);
+ }
+ 
+diff --git a/compiler/crt/stdc/__stdc_startup.c b/compiler/crt/stdc/__stdc_startup.c
+index 1dc4de7b..c8489672 100644
+--- a/compiler/crt/stdc/__stdc_startup.c
++++ b/compiler/crt/stdc/__stdc_startup.c
+@@ -62,6 +62,9 @@
+     StdCBase->startup_errorptr = errorptr;
+     *StdCBase->exit_jmpbuf = *exitjmp;
+     StdCBase->startup_task = FindTask(NULL);
++    /* EXPERIMENT M.2: whoever ends the run closes it, if the program does not */
++    if (StdCBase->memctx && !StdCBase->memctx->program && StdCBase->memctx->task == FindTask(NULL))
++        StdCBase->memctx->program = StdCBase;
+ }
+ 
+ /*****************************************************************************
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index e2f84e66..c99ca28e 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -22,6 +22,7 @@
+ 
+ static APTR __stdc_running_pool(struct StdCIntBase *StdCBase);
+ static void __stdc_memctx_release(struct __stdc_memctx *ctx);
++static void __stdc_run_gone(struct __stdc_memctx *run);
+ 
+ /*****************************************************************************
+ 
+@@ -115,26 +116,113 @@ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+     return FALSE;
+ }
+ 
++/* EXPERIMENT M.2 */
++struct __stdc_memuser { struct MinNode node; struct __stdc_memctx *run; };
++
++/* Nobody has to do with this context any more. Call with the semaphore. */
++static void __stdc_memctx_destroy(struct __stdc_memctx *ctx)
++{
++    struct __stdc_memuser *u;
++
++    Remove((struct Node *)ctx);
++    if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
++        SetTaskStorageSlot(__stdc_memslot, 0);
++    __stdc_run_forget(0, ctx);
++    if(ctx->pool)
++        DeletePool(ctx->pool);
++    while((u = (struct __stdc_memuser *)RemHead((struct List *)&ctx->users)))
++        FreeMem(u, sizeof(*u));
++    __stdc_run_gone(ctx);
++    FreeMem(ctx, sizeof(*ctx));
++}
++
++/* A run has ended: it holds no module's memory any more. Call with the semaphore. */
++static void __stdc_run_gone(struct __stdc_memctx *run)
++{
++    struct __stdc_memctx *it;
++    struct __stdc_memuser *u;
++
++again:
++    ForeachNode(&__stdc_memctxs, it) {
++        ForeachNode(&it->users, u) {
++            if(u->run != run)
++                continue;
++            Remove((struct Node *)u);
++            FreeMem(u, sizeof(*u));
++            if(it->lastuser == run)
++                it->lastuser = NULL;
++            if(it->orphan && IsListEmpty((struct List *)&it->users))
++                __stdc_memctx_destroy(it);
++            goto again;
++        }
++    }
++}
++
++/* A module allocates while this run calls it: note the run once. */
++static BOOL __stdc_note_run(struct __stdc_memctx *ctx, struct __stdc_memctx *run)
++{
++    struct __stdc_memuser *u;
++    BOOL ok = TRUE;
++
++    ObtainSemaphore(&__stdc_memsem);
++    if(run != ctx && __stdc_memctx_live(run) && run->pool) {
++        ForeachNode(&ctx->users, u) {
++            if(u->run == run)
++                break;
++        }
++        if(!u->node.mln_Succ) {
++            u = AllocMem(sizeof(*u), MEMF_PUBLIC);
++            if(u) {
++                u->run = run;
++                AddTail((struct List *)&ctx->users, (struct Node *)u);
++            } else
++                ok = FALSE;
++        }
++        if(ok)
++            ctx->lastuser = run;
++    }
++    ReleaseSemaphore(&__stdc_memsem);
++    return ok;
++}
++
++/* From __stdc_runhook.c: opened by a module for itself */
++void __stdc_memctx_module(struct __stdc_memctx *ctx)
++{
++    ObtainSemaphore(&__stdc_memsem);
++    if(__stdc_memctx_live(ctx))
++        ctx->module = TRUE;
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
+ /* The program is over and none of its threads is left. Call with the semaphore. */
+ static void __stdc_memctx_drop(struct __stdc_memctx *ctx)
+ {
+     if(ctx->ended && !ctx->foreign && ctx->pool) {
+         DeletePool(ctx->pool);
+         ctx->pool = NULL;
++        __stdc_run_gone(ctx);
+     }
+ }
+ 
+-/* From __stdc_runhook.c: the run this context belongs to has ended. */
+-void __stdc_memctx_end(struct __stdc_memctx *ctx)
++/* From __stdc_runhook.c: the run this context belongs to has ended. Returns the
++   base that its start code opened and did not close, once no thread is left. */
++struct StdCIntBase *__stdc_memctx_end(struct __stdc_memctx *ctx)
+ {
++    struct StdCIntBase *program = NULL;
++
+     ObtainSemaphore(&__stdc_memsem);
+     /* A thread is a process too and its slot names the context of its program:
+        its end is not the program's. */
+     if(__stdc_memctx_live(ctx) && ctx->task == FindTask(NULL)) {
+         ctx->ended = TRUE;
+         __stdc_memctx_drop(ctx);
++        if(!ctx->foreign) {
++            program = ctx->program;
++            ctx->program = NULL;
++        }
+     }
+     ReleaseSemaphore(&__stdc_memsem);
++    return program;
+ }
+ 
+ /* The pool malloc() takes from. A library may still hold a base of a run that
+@@ -144,6 +232,11 @@ static APTR __stdc_running_pool(struct StdCIntBase *StdCBase)
+     struct __stdc_memctx *ctx = StdCBase->memctx;
+     APTR pool = ctx ? ctx->pool : StdCBase->mempool;
+ 
++    if(ctx && ctx->module && __stdc_memslot > 0) {
++        struct __stdc_memctx *run = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
++        if(run && run != ctx->lastuser && !__stdc_note_run(ctx, run))
++            return NULL;
++    }
+     if(!pool && __stdc_memslot > 0) {
+         ObtainSemaphore(&__stdc_memsem);
+         ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
+@@ -196,6 +289,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+         if(ctx) {
+             ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L);
+             if(ctx->pool) {
++                NEWLIST((struct List *)&ctx->users);
+                 ctx->task = me;
+                 ctx->retaddr = __stdc_retaddr(me);
+                 AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
+@@ -237,6 +331,8 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+         return;
+ 
+     ObtainSemaphore(&__stdc_memsem);
++    if(ctx->program == StdCBase)
++        ctx->program = NULL;
+     if(StdCBase->mem_foreign)
+         ctx->foreign--;
+     __stdc_memctx_release(ctx);
+@@ -263,13 +359,11 @@ void __stdc_memctx_hold(struct __stdc_memctx *ctx, int hold)
+ static void __stdc_memctx_release(struct __stdc_memctx *ctx)
+ {
+     if(--ctx->refcnt == 0) {
+-        Remove((struct Node *)ctx);
+-        if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+-            SetTaskStorageSlot(__stdc_memslot, 0);
+-        __stdc_run_forget(0, ctx);
+-        if(ctx->pool)
+-            DeletePool(ctx->pool);
+-        FreeMem(ctx, sizeof(*ctx));
++        /* Blocks of a module may still be in the hands of programs */
++        if(ctx->module && !IsListEmpty((struct List *)&ctx->users))
++            ctx->orphan = TRUE;
++        else
++            __stdc_memctx_destroy(ctx);
+     } else
+         __stdc_memctx_drop(ctx);
+ }
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index d4efc4cd..e558e84d 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -21,9 +21,10 @@
+    this task. Copy of compiler/crt/common/__runhooks.h; nothing here knows C. */
+ struct RunHook;
+ struct RunSaved { struct MinNode node; struct RunHook *hook; IPTR value[3]; };
+-struct RunHook { struct MinNode node; void (*enter)(struct RunSaved *); void (*leave)(struct RunSaved *); };
++struct RunHook { struct MinNode node; void (*enter)(struct RunSaved *); void (*leave)(struct RunSaved *, struct Library **); };
+ struct RunHooks { struct SignalSemaphore sem; struct MinList hooks; };
+ #define MAXRUNHOOKS 4
++#define MAXCLOSE 8
+ 
+ static struct RunHooks *runhooks(void)
+ {
+@@ -65,6 +66,7 @@ void __dos_run_leave(struct RunSaved *saved)
+ {
+     struct RunHooks *reg = runhooks();
+     struct RunHook *hook;
++    struct Library *closing[MAXCLOSE] = { NULL };
+     int n;
+ 
+     if (!reg)
+@@ -75,9 +77,12 @@ void __dos_run_leave(struct RunSaved *saved)
+          hook = (struct RunHook *)hook->node.mln_Pred)
+     {
+         for (n = saved ? 0 : MAXRUNHOOKS; n < MAXRUNHOOKS && saved[n].hook != hook; n++);
+-        hook->leave(n < MAXRUNHOOKS ? &saved[n] : NULL);
++        hook->leave(n < MAXRUNHOOKS ? &saved[n] : NULL, closing);
+     }
+     ReleaseSemaphore(&reg->sem);
++    /* M.2: what the program had opened itself and did not close */
++    for (n = 0; n < MAXCLOSE && closing[n]; n++)
++        CloseLibrary(closing[n]);
+ }
+ 
+ /*****************************************************************************
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 739a230f..0c6f4c86 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -317,7 +317,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+    compiler/crt/common/__runhooks.h; nothing here knows C. */
+ struct ModHook;
+ struct ModSaved { struct MinNode node; struct ModHook *hook; IPTR value[3]; };
+-struct ModHook { struct MinNode node; void (*enter)(struct ModSaved *); void (*leave)(struct ModSaved *); };
++struct ModHook { struct MinNode node; void (*enter)(struct ModSaved *); void (*leave)(struct ModSaved *, struct Library **); };
+ struct ModHooks { struct SignalSemaphore sem; struct MinList hooks; };
+ #define MAXMODHOOKS 4
+ 
+@@ -371,7 +371,7 @@ static void mod_leave(struct ModSaved *saved, struct ExecBase *SysBase)
+          hook = (struct ModHook *)hook->node.mln_Pred)
+     {
+         for (n = 0; n < MAXMODHOOKS && saved[n].hook != hook; n++);
+-        hook->leave(n < MAXMODHOOKS ? &saved[n] : NULL);
++        hook->leave(n < MAXMODHOOKS ? &saved[n] : NULL, NULL);
+     }
+     ReleaseSemaphore(&reg->sem);
+ }
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 1d14dea8..74e2b96f 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -1505,7 +1505,7 @@ static void writemodhooks(FILE *out)
+             "   compiler/crt/common/__runhooks.h */\n"
+             "struct __GM_ModHook;\n"
+             "struct __GM_ModSaved { struct MinNode node; struct __GM_ModHook *hook; IPTR value[3]; IPTR key; };\n"
+-            "struct __GM_ModHook { struct MinNode node; void (*enter)(struct __GM_ModSaved *); void (*leave)(struct __GM_ModSaved *); struct Library *(*forget)(IPTR key); };\n"
++            "struct __GM_ModHook { struct MinNode node; void (*enter)(struct __GM_ModSaved *); void (*leave)(struct __GM_ModSaved *, struct Library **); struct Library *(*forget)(IPTR key); };\n"
+             "struct __GM_ModHooks { struct SignalSemaphore sem; struct MinList hooks; };\n"
+             "static struct __GM_ModHooks *__GM_modhooks(void)\n"
+             "{\n"
+@@ -1539,7 +1539,7 @@ static void writemodhooks(FILE *out)
+             "    {\n"
+             "        ObtainSemaphoreShared(&reg->sem);\n"
+             "        while (n--)\n"
+-            "            saved[n].hook->leave(&saved[n]);\n"
++            "            saved[n].hook->leave(&saved[n], NULL);\n"
+             "        ReleaseSemaphore(&reg->sem);\n"
+             "    }\n"
+             "    return ok;\n"

@@ -1,0 +1,130 @@
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index 63d50091..37d2f7c6 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -16,6 +16,8 @@
+ /* Before each block: its size, and the pool it came from, so that free() does
+    not depend on whose base it is called through. */
+ struct __malloc_hdr { size_t size; APTR pool; };
++/* EXPERIMENT M.2: set in pool for a module's block; those are counted */
++#define MALLOC_MODULE ((IPTR) 1)
+ #define MALLOC_HDRSIZE ((sizeof(struct __malloc_hdr) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index b3044ba8..19e860ad 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -48,6 +48,7 @@ struct __stdc_memctx {
+     BOOL                module;
+     BOOL                orphan;         /* the module has gone */
+     struct MinList      users;          /* the runs, struct __stdc_memuser */
++    IPTR                blocks;         /* of a module: not given back yet */
+     struct __stdc_memctx *lastuser;     /* one of them */
+     struct StdCIntBase  *program;       /* a run's: the base its start code opened */
+     /* __locale.c: the program's global locale, set up by its first base */
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index a176b522..cbdfaaf4 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -10,7 +10,8 @@
+ #include <exec/memory.h>
+ #include <proto/exec.h>
+ 
+-BOOL __stdc_pool_live(struct StdCIntBase *StdCBase, APTR pool); /* malloc.c */
++BOOL __stdc_pool_live(struct StdCIntBase *StdCBase, APTR pool);
++void __stdc_module_free(APTR pool, APTR mem, size_t size); /* malloc.c */
+ 
+ /*****************************************************************************
+ 
+@@ -60,7 +61,9 @@ BOOL __stdc_pool_live(struct StdCIntBase *StdCBase, APTR pool); /* malloc.c */
+         }
+         else {
+             size += MALLOC_HDRSIZE;
+-            if (__stdc_pool_live((struct StdCIntBase *)__aros_getbase_StdCBase(), ((struct __malloc_hdr *)mem)->pool))
++            if ((IPTR)((struct __malloc_hdr *)mem)->pool & MALLOC_MODULE)
++                __stdc_module_free((APTR)((IPTR)((struct __malloc_hdr *)mem)->pool & ~MALLOC_MODULE), mem, size);
++            else if (__stdc_pool_live((struct StdCIntBase *)__aros_getbase_StdCBase(), ((struct __malloc_hdr *)mem)->pool))
+                 FreePooled (((struct __malloc_hdr *)mem)->pool, mem, size);
+         }
+     }
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index c99ca28e..c4c44a0a 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -21,6 +21,7 @@
+ #include "debug.h"
+ 
+ static APTR __stdc_running_pool(struct StdCIntBase *StdCBase);
++static void __stdc_count(struct __stdc_memctx *ctx, int n);
+ static void __stdc_memctx_release(struct __stdc_memctx *ctx);
+ static void __stdc_run_gone(struct __stdc_memctx *run);
+ 
+@@ -62,6 +63,7 @@ static void __stdc_run_gone(struct __stdc_memctx *run);
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+     UBYTE *mem = NULL;
+     APTR pool = __stdc_running_pool(StdCBase);
++    struct __stdc_memctx *module = NULL;
+ 
+     /* Guard against (size + header) wrapping size_t, which would otherwise
+        under-allocate the block and let the caller overrun it. */
+@@ -71,11 +73,17 @@ static void __stdc_run_gone(struct __stdc_memctx *run);
+     }
+ 
+     /* Allocate the memory */
++    if(pool && StdCBase->memctx && StdCBase->memctx->module && StdCBase->memctx->pool == pool) {
++        module = StdCBase->memctx;
++        __stdc_count(module, 1);
++    }
+     if(pool)
+         mem = AllocPooled(pool, size + MALLOC_HDRSIZE);
++    if(module && !mem)
++        __stdc_count(module, -1);
+     if(mem) {
+         ((struct __malloc_hdr *)mem)->size = size;
+-        ((struct __malloc_hdr *)mem)->pool = pool;
++        ((struct __malloc_hdr *)mem)->pool = module ? (APTR)((IPTR)pool | MALLOC_MODULE) : pool;
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;
+@@ -185,6 +193,31 @@ static BOOL __stdc_note_run(struct __stdc_memctx *ctx, struct __stdc_memctx *run
+     return ok;
+ }
+ 
++static void __stdc_count(struct __stdc_memctx *ctx, int n)
++{
++    ObtainSemaphore(&__stdc_memsem);
++    ctx->blocks += n;
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
++/* From free(): a module's block. The module may have gone, and the block with
++   it. With the last block of a module that has gone, the rest goes. */
++void __stdc_module_free(APTR pool, APTR mem, size_t size)
++{
++    struct __stdc_memctx *it;
++
++    ObtainSemaphore(&__stdc_memsem);
++    ForeachNode(&__stdc_memctxs, it) {
++        if(it->module && it->pool == pool) {
++            FreePooled(pool, mem, size);
++            if(--it->blocks == 0 && it->orphan)
++                __stdc_memctx_destroy(it);
++            break;
++        }
++    }
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
+ /* From __stdc_runhook.c: opened by a module for itself */
+ void __stdc_memctx_module(struct __stdc_memctx *ctx)
+ {
+@@ -360,7 +393,7 @@ static void __stdc_memctx_release(struct __stdc_memctx *ctx)
+ {
+     if(--ctx->refcnt == 0) {
+         /* Blocks of a module may still be in the hands of programs */
+-        if(ctx->module && !IsListEmpty((struct List *)&ctx->users))
++        if(ctx->module && ctx->blocks && !IsListEmpty((struct List *)&ctx->users))
+             ctx->orphan = TRUE;
+         else
+             __stdc_memctx_destroy(ctx);

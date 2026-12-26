@@ -75,3 +75,14 @@ Adopted by the owner, recorded **before** any test was written or run, in a comm
 **Classes** are unchanged; QA-105 is *mandatory*. **Open:** how long a library's own file lives after its client (QA-054, E4); what holds when `exec()` cannot start the new program. Where an interface does not say what it offers, behaviour is recorded without a verdict. Isolation stays owed in every case.
 
 *Consequence for earlier work:* QA-007 now also fails for a system that only stops the **growth**. By the measurements of R1 this concerns the R1 restoration.
+
+## 2026-12-25: after the first comparison
+
+- **The [first comparison](qualification-1.md) is accepted** as a concluded step. It does not approve R1.
+- **T01c** becomes a case of its own. It came from an *experimental finding*, not from a prediction. T01b keeps its *inconclusive*.
+- **Errno in foreign memory has to be covered**, by behaviour that can be observed, without regard to mechanisms. If that is impossible, the probe stays and the gap is recorded.
+- **T07 and T08 come next**, together: isolation of a library's own resources, continuity of their legitimate use, legitimate sharing with clients. *Independent of the model of bases.*
+- **T15 and T16 stay comparisons** until their contract is decided.
+- **The 128 bytes** missing once after the unloading with R1 are recorded, and are no line of investigation of their own.
+
+**New entry QA-106:** a program does not change memory that somebody else owns. *Mandatory*, on the ground of exec's `AllocMem()` and of E1 and E7. **Wording and class are the author's** and wait for the owner's confirmation.

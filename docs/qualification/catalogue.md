@@ -8,7 +8,7 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Role | Meaning | Scenarios |
 | --- | --- | --- |
-| `fault` | known or predicted fault must be gone | 43 |
+| `fault` | known or predicted fault must be gone | 44 |
 | `keep` | legitimate behaviour must stay | 37 |
 | `workaround` | consumer works without its workaround | 5 |
 | `bound` | outside the contract; must not harm others | 2 |
@@ -16,14 +16,14 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Expectation | Meaning | Scenarios |
 | --- | --- | --- |
-| `grounded` | strong or medium foundation outside our own conditions | 55 |
+| `grounded` | strong or medium foundation outside our own conditions | 56 |
 | `assumption` | weak foundation, or only ours; may guide, may not decide | 23 |
 | `open` | not determined | 26 |
 | `withdrawn` | no longer a scenario | 1 |
 
 | Class for acceptance | Meaning | Scenarios |
 | --- | --- | --- |
-| `mandatory` | guarantee; a violation excludes a solution | 53 |
+| `mandatory` | guarantee; a violation excludes a solution | 54 |
 | `conditional` | mandatory where the stated condition holds | 2 |
 | `preserve` | present behaviour with known users; may be lost only by a decision | 6 |
 | `proposed` | would be mandatory; waits for a decision | 14 |
@@ -37,7 +37,7 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `failed` | seen failing in an experiment or an observed port | 22 |
 | `reported` | failure reported upstream | 3 |
 | `predicted` | failure predicted from the source, not run | 15 |
-| `held` | seen holding in a run of ours | 4 |
+| `held` | seen holding in a run of ours | 5 |
 | `unknown` | nothing run by us | 61 |
 
 | Coverage | Meaning | Scenarios |
@@ -45,14 +45,14 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `test` | an upstream test checks it | 11 |
 | `part` | a test checks part of it | 18 |
 | `internal` | a test checks it by internals | 1 |
-| `probe` | only our experiments | 21 |
+| `probe` | only our experiments | 22 |
 | `none` | nothing | 54 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
-| `fault` | 6 | 6 | 1 | 13 | 17 |
+| `fault` | 6 | 6 | 1 | 14 | 17 |
 | `keep` | 5 | 12 | 0 | 2 | 18 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
@@ -78,16 +78,16 @@ Role against coverage:
 | `environment` | [017](#qa-017) [018](#qa-018) [033](#qa-033) |
 | `errno` | [025](#qa-025) [045](#qa-045) |
 | `exec` | [019](#qa-019) [020](#qa-020) |
-| `expunge` | [011](#qa-011) [012](#qa-012) [013](#qa-013) |
+| `expunge` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [106](#qa-106) |
 | `failure` | [064](#qa-064) |
 | `group` | [066](#qa-066) [067](#qa-067) [092](#qa-092) |
 | `handover` | [068](#qa-068) [069](#qa-069) [070](#qa-070) |
 | `hosted` | [071](#qa-071) |
 | `identity` | [040](#qa-040) |
 | `inherit` | [015](#qa-015) [019](#qa-019) |
-| `isolation` | [073](#qa-073) [105](#qa-105) |
+| `isolation` | [073](#qa-073) [105](#qa-105) [106](#qa-106) |
 | `keys` | [038](#qa-038) [039](#qa-039) |
-| `library` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [061](#qa-061) [062](#qa-062) [063](#qa-063) [064](#qa-064) [065](#qa-065) [087](#qa-087) [092](#qa-092) [093](#qa-093) [094](#qa-094) [098](#qa-098) [101](#qa-101) [105](#qa-105) |
+| `library` | [011](#qa-011) [012](#qa-012) [013](#qa-013) [042](#qa-042) [043](#qa-043) [044](#qa-044) [045](#qa-045) [046](#qa-046) [047](#qa-047) [048](#qa-048) [049](#qa-049) [050](#qa-050) [051](#qa-051) [052](#qa-052) [053](#qa-053) [054](#qa-054) [055](#qa-055) [056](#qa-056) [057](#qa-057) [058](#qa-058) [059](#qa-059) [060](#qa-060) [061](#qa-061) [062](#qa-062) [063](#qa-063) [064](#qa-064) [065](#qa-065) [087](#qa-087) [092](#qa-092) [093](#qa-093) [094](#qa-094) [098](#qa-098) [101](#qa-101) [105](#qa-105) [106](#qa-106) |
 | `lifetime` | [052](#qa-052) |
 | `locks` | [005](#qa-005) |
 | `memory` | [007](#qa-007) [027](#qa-027) [044](#qa-044) [053](#qa-053) [066](#qa-066) [082](#qa-082) |
@@ -99,7 +99,7 @@ Role against coverage:
 | `portability` | [091](#qa-091) |
 | `process` | [034](#qa-034) [072](#qa-072) [073](#qa-073) [083](#qa-083) [086](#qa-086) [096](#qa-096) |
 | `reference` | [086](#qa-086) [087](#qa-087) |
-| `run` | [001](#qa-001) [002](#qa-002) [003](#qa-003) [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [008](#qa-008) [009](#qa-009) [010](#qa-010) [011](#qa-011) [014](#qa-014) [015](#qa-015) [016](#qa-016) [017](#qa-017) [018](#qa-018) [069](#qa-069) [070](#qa-070) [071](#qa-071) [072](#qa-072) [073](#qa-073) [074](#qa-074) [075](#qa-075) [076](#qa-076) [077](#qa-077) [102](#qa-102) |
+| `run` | [001](#qa-001) [002](#qa-002) [003](#qa-003) [004](#qa-004) [005](#qa-005) [006](#qa-006) [007](#qa-007) [008](#qa-008) [009](#qa-009) [010](#qa-010) [011](#qa-011) [014](#qa-014) [015](#qa-015) [016](#qa-016) [017](#qa-017) [018](#qa-018) [069](#qa-069) [070](#qa-070) [071](#qa-071) [072](#qa-072) [073](#qa-073) [074](#qa-074) [075](#qa-075) [076](#qa-076) [077](#qa-077) [102](#qa-102) [106](#qa-106) |
 | `sequence` | [001](#qa-001) [002](#qa-002) [003](#qa-003) [008](#qa-008) [009](#qa-009) [047](#qa-047) |
 | `shell` | [016](#qa-016) |
 | `start` | [003](#qa-003) [015](#qa-015) [020](#qa-020) [060](#qa-060) [064](#qa-064) [075](#qa-075) [078](#qa-078) [079](#qa-079) |
@@ -2000,3 +2000,21 @@ Role against coverage:
 | Present system | `unknown` |
 | Open | - |
 | Coverage | `none` |
+
+### QA-106
+
+**A program does not change memory that somebody else owns**
+
+| | |
+| --- | --- |
+| Role, tags | `fault`; run, library, expunge, isolation |
+| Origin | R1 errno; decision of 2026-12-25 to cover it (experiment) |
+| Need | Nobody's cleanup is another's fault |
+| Conditions | 3, 5 |
+| Situation | A process uses a library, which is unloaded later by a command. Another owner allocates memory. A program runs and one of its C functions fails |
+| Expected | The owner's memory is unchanged, and the program reads the errno of its failure |
+| Basis | `grounded`, strong, D,C: autodoc of AllocMem(): memory belongs to the caller until it is freed; decisions E1 and E7 of the owner |
+| Class | `mandatory` |
+| Present system | `held` |
+| Open | - |
+| Coverage | `probe`: r1:expunge (with R1: failed) |

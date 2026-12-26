@@ -12,7 +12,7 @@ Results that later work may build on. **No implementation is in this class.**
 | --- | --- | --- |
 | Retention of the CRT base (R0) | A later command receives an ended program's base; a parent loses its base; a late close changes another program's base; memory stays until the expunge. Closed by the owner, 2026-12-22 | [R0 results](../docs/r0-results.md) |
 | What restoring the slots around `RunCommand()` does (R1) | Ends contamination, loss of the caller's state and memory growth; does not touch late close or library ownership; costs four side effects. Experimental result, **not** an accepted solution | [R1 results](../docs/r1-results.md) |
-| First comparison by qualification tests, upstream `5e0716c030` and R1 | Output, rights and growth repaired by R1; first program's memory and foreign file fail in both; three regressions; Shell, `vfork()` and errno of threads kept. The owner's evaluation is open | [first comparison](../docs/qualification-1.md) |
+| First comparison by qualification tests, upstream `5e0716c030` and R1 | Output, rights and growth repaired by R1; first program's memory and foreign file fail in both; three regressions; Shell, `vfork()` and errno of threads kept. Accepted by the owner as a step, no approval of R1 | [first comparison](../docs/qualification-1.md) |
 | The original hang was not reproduced | R0 shows the mechanism, not that hang | [ISSUE-0001](issues/ISSUE-0001.md) |
 
 ## 2. Demonstrated causes, no solution of ours
@@ -47,6 +47,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 | Is the pthread rework slower or contended on SMP? | Measured in QEMU: creating a key costs 60 to 90 % more, reading and writing the same, no contention fault ([table](../docs/pthread-keys.md#cost-on-smp-2026-12-25)) | hardware with a weak memory order |
 | `RemTask()` once took 60 ms on AArch64 | Did not come back; 23 of 24 at 0 ms and one at 20 ms in both libraries | nothing planned |
 | Upstream's `pthreadtest` on m68k | Did not end in 3000 s, unchanged or patched | a faster target or a shorter test |
+| 128 bytes missing once after an unloading with R1, 0 upstream | 5 of 5 runs of T03; does not grow. Origin unknown | nothing planned, unless new evidence shows that it matters |
 | AArch64 guest trapped once in the system's boot | "Stack extends out of range" on CPU 1, before any test | nothing planned |
 | Does a retained base leave the Shell in the program's directory, and change the directory of the process that closes it? | Predicted from the source (`__exit_chdir()`), not run. It would contradict the autodoc of `chdir()` ([guarantees](../docs/crt-uses-and-guarantees.md#21-promised-and-where-it-is-carried-out)). Restoring slots would not affect it ([review](../docs/foundation-review.md#31-a-cleanup-acts-on-the-process-that-runs-it)) | a run; none is planned |
 | Does a file lock outlive a program whose posixc base is retained? | Predicted: `flock()` promises release at the program's exit, the code releases at the last close ([guarantees](../docs/crt-uses-and-guarantees.md#21-promised-and-where-it-is-carried-out)). Not run | a run; none is planned |

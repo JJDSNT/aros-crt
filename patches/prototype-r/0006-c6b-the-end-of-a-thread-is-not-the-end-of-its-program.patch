@@ -1,0 +1,15 @@
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index b77abee8..cdface9e 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -127,7 +127,9 @@ static void __stdc_memctx_drop(struct __stdc_memctx *ctx)
+ void __stdc_memctx_end(struct __stdc_memctx *ctx)
+ {
+     ObtainSemaphore(&__stdc_memsem);
+-    if(__stdc_memctx_live(ctx)) {
++    /* A thread is a process too and its slot names the context of its program:
++       its end is not the program's. */
++    if(__stdc_memctx_live(ctx) && ctx->task == FindTask(NULL)) {
+         ctx->ended = TRUE;
+         __stdc_memctx_drop(ctx);
+     }

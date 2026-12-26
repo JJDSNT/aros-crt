@@ -76,3 +76,4 @@ What still prevents the third: a script that builds a base, one command that run
 ## Found while it was used
 
 - **T23 *c*, `errno`, cannot notice a cell shared by both programs** (2026-12-26, by a [deliberate fault](prototype-r.md#deliberate-faults-before-the-whole-suite)): both provoke the same error. For the next version: two different errors.
+- **No test looks at the memory of a program after one of its threads has ended** (2026-12-26). The [prototype R.1](prototype-r.md#what-the-whole-suite-did-not-see-and-b1-did) destroyed it, and every verdict of the suite stayed the same; only B1 noticed. For the next version: a block from before the thread, looked at and followed by a new `malloc()` after the join.

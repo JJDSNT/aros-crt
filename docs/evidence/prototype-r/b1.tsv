@@ -1,0 +1,131 @@
+Library.dummytest	3x rc 0	3x rc 0
+Library.dummytest_auto	3x rc 0	3x rc 0
+Library.norootreltest	3x rc 0	3x rc 0
+Library.peropenertest	3x rc 0, says FAIL	3x rc 0, says FAIL
+Library.peropenertest_child	3x rc 0	3x rc 0
+Library.usereltest	3x rc 0	3x rc 0
+cunit.cunit-crt-ctype	3x rc 0	3x rc 0
+cunit.cunit-crt-ext	3x rc 0	3x rc 0
+cunit.cunit-crt-fileseek	3x rc 0	3x rc 0
+cunit.cunit-crt-locale	3x rc 0, says FAIL	3x rc 0, says FAIL
+cunit.cunit-crt-locale-posix	3x rc 0, says FAIL	3x rc 0, says FAIL
+cunit.cunit-crt-matherr-c99	3x rc 0	3x rc 0
+cunit.cunit-crt-printf-c99	3x rc 0	3x rc 0
+cunit.cunit-crt-realpath	3x rc 0, says FAIL	3x rc 0, says FAIL
+cunit.cunit-crt-scanf-c89	3x rc 0	3x rc 0
+cunit.cunit-crt-stdlib-c11	3x rc 0	3x rc 0
+cunit.cunit-crt-stdlib-c89	3x rc 0	3x rc 0
+cunit.cunit-crt-stdlib-c99	3x rc 0	3x rc 0
+cunit.cunit-crt-stdlib-ext	3x rc 0	3x rc 0
+cunit.cunit-crt-strftime-c89	3x rc 0	3x rc 0
+cunit.cunit-crt-string-c89	3x rc 0	3x rc 0
+cunit.cunit-crt-string-posix	3x rc 0	3x rc 0
+cunit.cunit-crt-strto-c89	3x rc 0	3x rc 0
+cunit.cunit-crt-strto-c99	3x rc 0	3x rc 0
+cunit.cunit-crt-time-c89	3x rc 0	3x rc 0
+cunit.cunit-crt-tmpfile	3x rc 0	3x rc 0
+cunit.cunit-crt-types	3x rc 0	3x rc 0
+cunit.cunit-crt-uchar-c11	3x rc 0	3x rc 0
+cunit.cunit-crt-uselocale	3x rc 0, says FAIL	3x rc 20, says FAIL
+cunit.cunit-crt-wchar	3x rc 0	3x rc 0
+cunit.cunit-crt-wctype	3x rc 0, says FAIL	3x rc 0, says FAIL
+cunit.cunit-crt-wcwidth	3x rc 0	3x rc 0
+cunit.cunit-genmodule-autoopen	3x rc 0	3x rc 0
+cunit.cunit-genmodule-library	3x rc 0	3x rc 0
+cunit.cunit-genmodule-relbase	3x rc 0, says FAIL	3x rc 0, says FAIL
+misc.pthreadcondexit	3x rc 0	3x rc 0
+misc.pthreadselftest	3x rc 0	3x rc 0
+misc.pthreadspintest	3x rc 0	3x rc 0
+misc.pthreadtest	3x rc 0	3x rc 0
+posix.argv0_test1	3x rc 0	3x rc 0
+posix.argv0_test2	3x rc 0	3x rc 0
+posix.argv0_test3	3x rc 5, says FAIL	3x rc 5, says FAIL
+posix.argv0_test4	3x rc 0	3x rc 0
+posix.chdir	3x rc 0	3x rc 0
+posix.chmod	3x rc 0	3x rc 0
+posix.chown	3x rc 0	3x rc 0
+posix.exec_closed_stdin	3x rc 0	3x rc 0
+posix.exec_credentials	3x rc 0	3x rc 0
+posix.exec_empty	3x rc 0	3x rc 0
+posix.execl	3x rc 0	3x rc 0
+posix.execl2	3x rc 0	3x rc 0
+posix.execl2_vfork	3x rc 0	3x rc 0
+posix.fchdir	3x rc 0	3x rc 0
+posix.fchmod	3x rc 0	3x rc 0
+posix.fcntl	3x rc 0	3x rc 0
+posix.fd_concurrent	3x rc 0	3x rc 0
+posix.fd_reservation	3x rc 0	3x rc 0
+posix.flock	3x rc 0	3x rc 0
+posix.flock_description	3x rc 0	3x rc 0
+posix.fsync	3x rc 0	3x rc 0
+posix.getfsstat	3x rc 0	3x rc 0
+posix.lseek	3x rc 5, says FAIL	3x rc 5, says FAIL
+posix.lstat	3x rc 0	3x rc 0
+posix.mempool	3x rc 5, says FAIL	3x rc 5, says FAIL
+posix.mnt_names	3x rc 0	3x rc 0
+posix.open	3x rc 0	3x rc 0
+posix.open_errno	3x rc 0	3x rc 0
+posix.opendir	3x rc 0	3x rc 0
+posix.pipe	3x rc 0	3x rc 0
+posix.pipe_no_reader	3x rc 0	3x rc 0
+posix.posix_memalign	3x rc 5, says FAIL	3x rc 5, says FAIL
+posix.printf	3x rc 0	3x rc 0
+posix.random	3x rc 20	3x rc 20
+posix.random_state_release	3x rc 0	3x rc 0
+posix.randtest	3x rc 0	3x rc 0
+posix.regex	3x rc 0	3x rc 0
+posix.remove_errno	3x rc 0	3x rc 0
+posix.scandir	3x rc 0	3x rc 0
+posix.scanf	3x rc 10	3x rc 10
+posix.stat_notdir	3x rc 0	3x rc 0
+posix.statfs	3x rc 0	3x rc 0
+posix.stdio_closed	3x rc 0	3x rc 0
+posix.strptime	3x rc 0	3x rc 0
+posix.strtok_r	3x rc 0	3x rc 0
+posix.sysconf_clktck	3x rc 0	3x rc 0
+posix.time_r	3x rc 0	3x rc 0
+posix.uname	3x rc 0	3x rc 0
+posix.usergroup_release	3x rc 0	3x rc 0
+posix.usleep	3x rc 0	3x rc 0
+posix.vfork	3x rc 0	3x rc 0
+posix.vfork_context	3x rc 0	3x rc 0
+posix.vfork_execl	3x rc 0	3x rc 0
+posix.wait	3x rc 0	3x rc 0
+posix.waitpid	3x rc 0	3x rc 0
+stdc.abort	3x no end	3x no end
+stdc.arguments	3x rc 0	3x rc 0
+stdc.assert	3x no end	3x no end
+stdc.clock	3x rc 0	3x rc 0
+stdc.ctype	3x rc 0	3x rc 0
+stdc.environ	3x rc 0	3x rc 0
+stdc.errno_task	3x rc 0	3x rc 0
+stdc.exit	3x rc 0	3x rc 0
+stdc.fileseek	3x rc 0	3x rc 0
+stdc.jmpbuf	3x rc 0	3x rc 0
+stdc.locale_native	3x rc 0	3x rc 0
+stdc.math-c99-double	3x rc 1	3x rc 1
+stdc.math-c99-float	3x rc 1	3x rc 1
+stdc.math-fenv	3x rc 10	3x rc 10
+stdc.math-ieee754	3x rc 0	3x rc 0
+stdc.math-inftorture	3x rc 0	3x rc 0
+stdc.math-paranoia-double	3x rc 0, says FAIL	3x rc 0, says FAIL
+stdc.math-paranoia-float	3x rc 0, says FAIL	3x rc 0, says FAIL
+stdc.mktime	3x rc 0	3x rc 0
+stdc.raise	3x no end	3x no end
+stdc.setbuf	3x rc 0	3x rc 0
+stdc.setjmp	3x rc 0	3x rc 0
+stdc.setvbuf	3x rc 0	3x rc 0
+stdc.snprintf	3x rc 5, says FAIL	3x rc 5, says FAIL
+stdc.sprintf	3x rc 0	3x rc 0
+stdc.sprintf_f	3x rc 10	3x rc 10
+stdc.sscanf	3x rc 0	3x rc 0
+stdc.stpblk	3x rc 0	3x rc 0
+stdc.strchr	3x rc 0	3x rc 0
+stdc.strtod	3x rc 0	3x rc 0
+stdc.strtok	3x rc 0	3x rc 0
+stdc.strtol	3x rc 0	3x rc 0
+stdc.strtoul	3x rc 0	3x rc 0
+stdc.strtoull	3x rc 0	3x rc 0
+stdc.system	3x rc 20	3x rc 20
+stdc.time	3x rc 0	3x rc 0
+stdc.tmpfile	3x rc 0	3x rc 0

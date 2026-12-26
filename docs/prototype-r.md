@@ -235,3 +235,15 @@ The suite stays as it is (2.2 is frozen); T23 *c* `errno` is a case for the next
 ### The whole suite: what will be run
 
 `5e07+close1` and R.1 (patches 0001 to 0005, `5e07+close1+R.1-c6b`) in one campaign, five runs for each case; T05, T06, T11, T20 and T23 fifteen more; B1. Compared with the table of predictions above, which stays unchanged.
+
+### What the whole suite did not see, and B1 did
+
+The campaign ran as announced: five runs of the suite ([verdicts](evidence/prototype-r/whole-cases.txt), files `whole-*`), [fifteen more](evidence/prototype-r/whole-fifteen-more.txt) of the five tests, [B1](evidence/prototype-r/b1.tsv). The suite gave the same verdicts as the single run before. **B1 has one regression**: `cunit-crt-uselocale` used to go through all its tests, with four failures; with R.1 it ends early with code 20, 3 of 3.
+
+**Cause, shown: a fault of this implementation, in patch 0005.** A thread is a process, so its end is told as well. Its slot names the memory context of its *program*. `stdc` took that for the thread's own and deleted the pool. **When any thread had ended, the memory of the running program was gone.** The core's own tests now have this case: three threads come and go, then the program's block is no longer whole and `malloc()` fails; with patch 0004 both are right.
+
+- Class: *this implementation*. Not the line, not the core's design.
+- **The suite has a gap here:** no test asks whether a program's `malloc()` memory is still there after a thread has ended. T20, T21 and T11 passed on a system that destroyed it. That is a case for the next version, and a reason to distrust "nothing got worse" where the suite does not look.
+- The results of `c6b` with threads were obtained on this faulty system. **They do not count; all of R.1 is run again.**
+
+**Correction, [patch 0006](../patches/prototype-r/0006-c6b-the-end-of-a-thread-is-not-the-end-of-its-program.patch):** only the task that began a run can end it. *Expected:* the new case of the core's tests passes; `cunit-crt-uselocale` is as on the base; every verdict of the suite as with patch 0005.

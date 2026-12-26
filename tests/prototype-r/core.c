@@ -7,6 +7,7 @@
  *   core             all; report in SYS:out/core.log
  *   core inner N     itself, nested N times more
  *   core thread      a thread outlives main(), which leaves with Exit()
+ *   core join       threads end while main() goes on: is its memory still there?
  *   core leave how   "exit": exit(); "Exit": Exit(); "fall": return
  */
 #define LOG "SYS:out/core.log"
@@ -85,6 +86,23 @@ static void *late(void *arg)
     note(F("thread wrote %p its memory whole %p\n"), ok, i == 5000);
     return NULL;
 }
+static void *brief(void *arg) { return arg; }
+static void join(void)
+{
+    pthread_t t;
+    char *taken[8], *more;
+    int i, k, whole = 1;
+    block = malloc(5000); memset(block, 0x55, 5000);
+    for (i = 0; i < 3; i++) if (pthread_create(&t, NULL, brief, NULL) || pthread_join(t, NULL)) return;
+    Delay(25);
+    /* whoever gets memory that was given back too early writes over it */
+    for (i = 0; i < 8; i++) if ((taken[i] = AllocMem(65536, MEMF_ANY))) memset(taken[i], 0xAA, 65536);
+    for (k = 0; k < 5000; k++) whole &= block[k] == 0x55;
+    for (i = 0; i < 8; i++) if (taken[i]) FreeMem(taken[i], 65536);
+    more = whole ? malloc(100) : NULL;
+    note(F("joined, memory whole %p malloc works %p\n"), whole, more != NULL);
+    if (!whole) Exit(0);
+}
 static int locked(void)
 {
     BPTR l = Lock(S("RAM:core.txt"), EXCLUSIVE_LOCK);
@@ -108,6 +126,7 @@ int main(int argc, char **argv)
         snprintf(a, sizeof a, "inner %d", n - 1);
         return n ? run("C:core", a) + 1 : 0;
     }
+    if (!strcmp(w, "join")) { join(); return 0; }
     if (!strcmp(w, "thread")) {
         pthread_t t;
         fd = open("RAM:core.txt", O_CREAT | O_WRONLY | O_TRUNC, 0666); write(fd, "main\n", 5);
@@ -121,6 +140,7 @@ int main(int argc, char **argv)
     ObtainSemaphore(&reg->sem); AddTail((struct List *)&reg->hooks, (struct Node *)&hook.node); ReleaseSemaphore(&reg->sem);
 
     many("return", "leave fall", 100); many("exit()", "leave exit", 100); many("Exit()", "leave Exit", 100);
+    run("C:core", "join");
     clear(); note(F("nested returned %p\n"), run("C:core", "inner 5")); tell("nested", 0);
     clear();
     {

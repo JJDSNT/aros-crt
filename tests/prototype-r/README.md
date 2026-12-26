@@ -9,6 +9,7 @@ They test the *core* of the [prototype](../../docs/prototype-r.md), before and b
 | `return`, `exit()`, `Exit()` | 100 starts (`64`), 100 ends, order wrong 0, unknown 0 | no |
 | their `lost` | 0 bytes for each program | `Exit()`: all steps, see the design document |
 | `nested` | 6 starts, 6 ends, order wrong 0, deepest 6 | no |
+| `joined` | memory whole 1, malloc works 1, after three threads have come and gone | step c6b: 0, 0 |
 | `process` | end told 1 | step c2b: 0 |
 | `thread` | the thread writes to its program's file and finds its memory whole after `main()` has left with `Exit()`; the file is open until then and closed afterwards | step c2b: never closed |
 

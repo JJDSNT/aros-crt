@@ -1,4 +1,6 @@
 test	case	role	entry	commands
+S0	empty	self-check	-	Wait 8 | Echo ready
+S0	alone	self-check	-	Wait 8 | qdriver C:s0-alone.step
 T10	a	subject	QA-010	Wait 8 | qdriver C:t10-a.step
 T10	wrong_a	wrong case	QA-010	Wait 8 | qdriver C:t10-wrong_a.step
 T10	pass_a	must pass	QA-010	Wait 8 | qdriver C:t10-pass_a.step

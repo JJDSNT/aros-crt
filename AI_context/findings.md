@@ -118,6 +118,17 @@ Reading them is no adoption. Their ground is another ownership model, so each ne
 | **C10** | jonx, [#2929](https://github.com/aros-development-team/AROS/pull/2929) | host test that acts at the moment a lock is released, and puts the fault back | technique for F03, F04 | 1, and each later candidate |
 | **C8** | [PomAROS](https://github.com/pomaros/aros-core) | compares the process's handles before a base is used again | reuse by the next program; insufficient by reading | 3 |
 
+## Gaps accepted provisionally
+
+Accepted by the owner on 2026-12-26 **for experiments only**. None is a guarantee shown. *No decision named in the fourth column is taken while its gap is open.*
+
+| | Not shown | Why | Before which decision | What would close it | Afterwards |
+| --- | --- | --- | --- | --- | --- |
+| **G1** | code shared by several runs of a program (QA-074) | no supported way to build such a C program on x86_64 is known | that a run may be recognised by its code or its segment; the end of stage 4 in any case | a resident program on m68k, or a small one written for it | open |
+| **G2** | end of a run by a signal or a break (T25) | the case was not built | *what notices the end of a run* (entry 4 of each sheet): before a direction is chosen in stage 3 | a case in T25 with the same four properties as *l* and *e* | open |
+| **G3** | that a library's memory *stays* after its client (T27 *m*, QA-053) | the test shows loss, never keeping | R or M, since they differ exactly here; and E4 | a check that the block was not given out again, with a wrong case | open |
+| **G4** | two wrong ideas, "everything ends when the Shell's call returns" and "client's state not put back", were caught by our wrong cases only | no real system with them is known | that a pass of T24 *a*, T23 *c* or T27 *q* counts for a line | each prototype is changed once so that it has the fault, and the test has to report it | open |
+
 ## Limits and choices learned from upstream
 
 No defects, but statements that bind or divide our work. Reviewed with the findings.

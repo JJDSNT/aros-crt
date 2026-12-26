@@ -145,3 +145,13 @@ Then follow a formal revision of the roadmap and a proposal for architectural ex
 - **The [new roadmap](roadmap.md) is in force.** The discussion on #2100 no longer blocks internal work. No action towards upstream is authorized.
 - Common failures of two lines do not by themselves show that an expectation is wrong; they may show a deficiency they share.
 - At the end: evaluation of the sufficiency of the suite, the sheets, and a recommendation which lines are worth an experiment. **No architecture is chosen.**
+
+## 2026-12-26: after the complementary round
+
+- **The [results](qualification-6.md) of the complementary round are accepted.**
+- **The four gaps are accepted provisionally, for experiments only.** They are *no* guarantees shown. Each stays [in the list](../AI_context/findings.md#gaps-accepted-provisionally) and is taken up again before the decisions that depend on it.
+- **First the instruments are made stable, without new tests:** D06 becomes part of T06, with the old results kept; the records of simultaneous programs are repaired and the repair is validated; versions of suite and bases are named ([record](suite-versions.md)).
+- **After that `5e07+close1` is the common base of all lines.** `5e07` stays the reference. The limits of the repair's qualification stay visible.
+- **The first prototype is the smallest form of R, as a strategy of experiment, not as an early choice.** M stays a real alternative. Faults of the shared core are not to be taken for insufficiencies of R or M.
+- **O stays a reference for comparison**, without a prototype for now.
+- A first release of the suite: [assessment](release-assessment.md) asked for. **No release and no contribution to upstream is authorized.**

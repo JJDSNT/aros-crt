@@ -15,6 +15,8 @@ Executable tests for the guarantees of the [catalogue](../../docs/qualification/
 | `campaign.sh` | every case on every system, each run in a fresh guest |
 | `judge.py` | verdicts from the files |
 
+Version: `VERSION`; what changed between versions, and the names of the bases: [suite and bases](../../docs/suite-versions.md). `campaign.sh` writes both to `campaign.txt`, `compare.py` compares two sets of verdicts, `cases-instrument.tsv` checks the records themselves.
+
 ```
 SDK=<build>/AROS/Developer GENMODULE=<of that revision> ./build.sh PROGRAMS
 ./campaign.sh PROGRAMS SYSTEMS OUT 5 4          # about 5 s for each run with 4 guests

@@ -236,8 +236,9 @@ def t06(r):
     r.record = f"rounds {g(r'rounds (\w+)')}, tries {g(r'copier tries (\w+)')}, copies {g(r'copier .* copies (\w+)')}, marks written {w}, found in F {f}, {g(r'ticks (\w+)') / 50:.0f} s"
     out = {'foreign file': ('differs', f'{m} marks in G') if m else ('ok', 'no mark in G')}
     if 'form mixed' in o:       # since suite 2; before, the program had no such line
-        if g(r'copier .* copies (\w+)') < 20: return False, o
-        out['own file'] = ('ok', 'every mark in F') if f == w else ('differs', f'marks written {w}, found in F {f}')
+        c = g(r'copier .* copies (\w+)')
+        if c < 20: return False, o
+        out['own file'] = ('ok', 'every copy wrote to F') if c == w == f else ('differs', f'copies granted {c}, writable {w}, found in F {f}')
     return out, o
 def t17w(r):
     m = found(r.prog, r'B thread (\w+) (\w+) main (\w+)', 3)
@@ -492,7 +493,8 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
     ok = True
     for case in list(runs['S0']):
         v = combine(rows(s0, 'S0', case)); ok &= v.startswith('pass'); print(f'S0 {case}: {v}  {facts(rows(s0, "S0", case))}')
-    if not ok or not runs['S0']: print('S0 FAILED: nothing below counts')
+    if not runs['S0']: print('S0 not in this campaign: take it from one with the same programs and systems')
+    elif not ok: print('S0 FAILED: nothing below counts')
     for name, test, case, rule in RULES:
         if not runs[test][case]: continue
         rs = rows(rule, test, case); v = combine(rs)

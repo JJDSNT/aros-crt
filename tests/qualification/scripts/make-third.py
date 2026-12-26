@@ -26,4 +26,4 @@ for kind in ROLE: case('T09', name(kind, 'c'), ROLE[kind], 'QA-019', [f'shut {O}
 for c in 'de':
   for kind in ROLE:
     case('T09', name(kind, c), ROLE[kind], 'QA-019', [f'shut {O}a.txt t09 {kind} {c}'], ['await go', 'wait 750', 'signal late', f'unload {F}'])
-open('../cases-third.tsv', 'w').write('test\tcase\trole\tentry\tcommands\n' + '\n'.join(rows) + '\n')
+open('../cases-third.tsv', 'w').write('test\tcase\trole\tentry\tcommands\nS0\tempty\tself-check\t-\tWait 8 | Echo ready\nS0\talone\tself-check\t-\tWait 8 | qdriver C:s0-alone.step\n' + '\n'.join(rows) + '\n')

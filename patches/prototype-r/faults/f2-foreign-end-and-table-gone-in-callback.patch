@@ -1,8 +1,16 @@
 diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
-index 73c466ff..648f742d 100644
+index 73c466ff..72cabcbe 100644
 --- a/compiler/crt/posixc/__posixc_runhook.c
 +++ b/compiler/crt/posixc/__posixc_runhook.c
-@@ -35,6 +35,7 @@ static void enter(struct CRTRunSaved *s)
+@@ -10,6 +10,7 @@
+ #include <proto/exec.h>
+ #include <aros/symbolsets.h>
+ #include <stddef.h>
++#include <string.h>
+ 
+ #include "__posixc_intbase.h"
+ #include "../common/__runhooks.h"
+@@ -35,6 +36,7 @@ static void enter(struct CRTRunSaved *s)
  void __exit_fd(struct PosixCIntBase *PosixCBase);
  void __exit_chdir(struct PosixCIntBase *PosixCBase);
  
@@ -10,12 +18,12 @@ index 73c466ff..648f742d 100644
  static struct MinList threads;     /* bases of threads, by run_thread */
  
  /* Threads of this program that have not left yet. Call with runsem held. */
-@@ -95,6 +96,16 @@ static void leave(struct CRTRunSaved *s)
+@@ -95,6 +97,16 @@ static void leave(struct CRTRunSaved *s)
      struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
  
      ObtainSemaphore(&runsem);
-+    /* DELIBERATE FAULT, T24 a: a command that used no C library ends the
-+       program that opened its base last, wherever that runs. */
++    /* DELIBERATE FAULT, T24 a: the end of any other command ends the detached
++       program, as if that had not joined a run of its own. */
 +    if (s && !base && !s->rs_Value[0] && newest)
 +    {
 +        struct PosixCIntBase *victim = newest;
@@ -27,7 +35,7 @@ index 73c466ff..648f742d 100644
      /* Not when it is the caller's, handed over for exec*(). */
      if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
          end_run(base);
-@@ -104,6 +115,20 @@ static void leave(struct CRTRunSaved *s)
+@@ -104,6 +116,21 @@ static void leave(struct CRTRunSaved *s)
      ReleaseSemaphore(&runsem);
  }
  
@@ -40,7 +48,8 @@ index 73c466ff..648f742d 100644
 +
 +static int note_newest(struct PosixCIntBase *PosixCBase)
 +{
-+    newest = PosixCBase;
++    if (!strcmp(FindTask(NULL)->tc_Node.ln_Name, "t24 detached"))
++        newest = PosixCBase;
 +    return 1;
 +}
 +ADD2OPENLIB(note_newest, -120);
@@ -48,7 +57,7 @@ index 73c466ff..648f742d 100644
  static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
  
  static int __init_runhook(struct PosixCIntBase *PosixCBase)
-@@ -126,6 +151,8 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
+@@ -126,6 +153,8 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
      struct MinNode *n;
  
      ObtainSemaphore(&runsem);

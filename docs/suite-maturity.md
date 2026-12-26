@@ -72,3 +72,7 @@ The other faults (T05, T07, T08, T13, T25 and so on) are **what the suite is for
 What still prevents the third: a script that builds a base, one command that runs and compares everything, the requirements of the host in writing, and the pair that is expected in our own directories ([list](release-assessment.md#what-stands-in-the-way)). Nothing there needs a new test.
 
 **What could prevent closing the round: nothing known.** L2 is what I would do next for the suite itself. It is a reading, not an extension, and need not hold up the prototype.
+
+## Found while it was used
+
+- **T23 *c*, `errno`, cannot notice a cell shared by both programs** (2026-12-26, by a [deliberate fault](prototype-r.md#deliberate-faults-before-the-whole-suite)): both provoke the same error. For the next version: two different errors.

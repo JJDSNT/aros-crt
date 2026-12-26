@@ -1,0 +1,18 @@
+== 5e07+close1+R.1-f2
+S0 not in this campaign: take it from one with the same programs and systems
+T24 a, returns: INVALID (1 of 2)
+    1x situation did not arise | 1x 1
+T24 a, works on: INCONCLUSIVE, controls: must pass FAIL (2 of 2), wrong case reported; INVALID (1 of 2)
+    1x situation did not arise | 1x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: INVALID (1 of 2)
+    1x situation did not arise | 1x (1, 0, 1, ['after'])
+T24 a, other: INVALID (1 of 2)
+    1x situation did not arise | 1x (0, 18, 'C', 55, 63)
+T27 q_one, result: as expected (2 of 2), reported, no verdict
+    2x 1
+T27 q_one, context: DIFFERS (2 of 2), reported, no verdict
+    2x (0, 0, 'before')
+T27 q_each, result: as expected (2 of 2), reported, no verdict
+    2x 1
+T27 q_each, context: DIFFERS (2 of 2), reported, no verdict
+    2x (0, 0, 'before')

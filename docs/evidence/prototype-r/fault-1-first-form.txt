@@ -1,0 +1,14 @@
+== 5e07+close1+R.1-f1
+S0 not in this campaign: take it from one with the same programs and systems
+T23 c_one, descriptor: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T23 c_one, own mask: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T23 c_one, errno: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T23 c_each, descriptor: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T23 c_each, own mask: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end
+T23 c_each, errno: INCONCLUSIVE (2 of 2 crashed or did not end)
+    2x crashed or did not end

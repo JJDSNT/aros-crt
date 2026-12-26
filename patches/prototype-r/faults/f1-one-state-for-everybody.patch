@@ -1,0 +1,104 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index f9d60b08..e21ffed6 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -58,12 +58,18 @@ static void __set_errno(struct PosixCIntBase *PosixCBase, int enval)
+    it is the base itself for an ordinary Process or CLI child.  All descriptor
+    table accesses go through FD_ARRAY()/FD_SLOTS()/FD_POOL() so a worker sees
+    its creator's table. */
++/* DELIBERATE FAULT, T23 c: the table and mask of the base opened last serve
++   every program, until that base is closed. */
++struct PosixCIntBase *__fault_newest;
++
+ static struct PosixCIntBase *__fd_owner(struct PosixCIntBase *PosixCBase)
+ {
+     /* The Task that pretends to be its vfork() child uses the child's table */
+     if (PosixCBase->fd_pretend_task && PosixCBase->fd_pretend_task == FindTask(NULL))
+         return PosixCBase->fd_pretend_owner;
+ 
++    if (__fault_newest && !PosixCBase->fd_closing)
++        return __fault_newest;
+     return PosixCBase->fd_owner ? PosixCBase->fd_owner : PosixCBase;
+ }
+ 
+@@ -1006,10 +1012,21 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+         return __init_stdfiles(PosixCBase);
+ }
+ 
++static int __fault_open(struct PosixCIntBase *PosixCBase)
++{
++    __fault_newest = PosixCBase;
++    return 1;
++}
++ADD2OPENLIB(__fault_open, -120);
++
+ void __exit_fd(struct PosixCIntBase *PosixCBase)
+ {
+     int i;
+ 
++    PosixCBase->fd_closing = TRUE;
++    if (__fault_newest == PosixCBase)
++        __fault_newest = NULL;
++
+     /* A pthread worker shares its creator Process' descriptor table; the
+        creator owns and closes it, so a worker must not tear it down. */
+     if (__fd_owner(PosixCBase) != PosixCBase)
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 00e45139..49fe7226 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -146,6 +146,7 @@ struct PosixCIntBase {
+     /* __posixc_runhook.c, EXPERIMENT R.1 */
+     struct MinNode run_thread;          /* a thread's base: in the list of threads */
+     struct PosixCIntBase *run_program;  /* and the base of its program */
++    BOOL fd_closing;                    /* DELIBERATE FAULT */
+     BOOL run_ended;                     /* a program's: files go with the last thread */
+ };
+ 
+diff --git a/compiler/crt/posixc/umask.c b/compiler/crt/posixc/umask.c
+index 2a1ce550..06d5aee5 100644
+--- a/compiler/crt/posixc/umask.c
++++ b/compiler/crt/posixc/umask.c
+@@ -8,6 +8,8 @@
+ 
+ #include LC_LIBDEFS_FILE
+ 
++extern struct PosixCIntBase *__fault_newest; /* DELIBERATE FAULT */
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -38,8 +40,10 @@
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    mode_t oumask = PosixCBase->umask;
++    mode_t oumask = __fault_newest ? __fault_newest->umask : PosixCBase->umask;
+ 
++    if (__fault_newest)
++        __fault_newest->umask = numask;
+     PosixCBase->umask = numask;
+ 
+     return oumask;
+diff --git a/compiler/crt/stdc/__stdc_threaderrno.c b/compiler/crt/stdc/__stdc_threaderrno.c
+index f04e8c3e..7d1cb0c5 100644
+--- a/compiler/crt/stdc/__stdc_threaderrno.c
++++ b/compiler/crt/stdc/__stdc_threaderrno.c
+@@ -56,6 +56,8 @@ void __stdc_run_forget(int which, APTR object);
+         __stdc_geterrnoptr()
+ 
+ *****************************************************************************/
++static int fault_cell; /* DELIBERATE FAULT, T23 c: one errno for everybody */
++
+ int *__stdc_threaderrnoptr(void)
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+@@ -70,7 +72,7 @@ int *__stdc_threaderrnoptr(void)
+ 
+     err = (int *)GetTaskStorageSlot(__stdc_errnoslot);
+     if (err)
+-        return err;
++        return &fault_cell;
+ 
+     /* No base of its own: an errno that exec frees with the thread */
+     tmpl.ml_NumEntries = 1;

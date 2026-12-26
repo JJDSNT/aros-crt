@@ -218,3 +218,20 @@ The predictions above stay as they were written. Consequence for the comparison:
 | T23 *c* | the state and the `errno` cell opened last serve every program | descriptor, own mask and `errno` fail, in both forms |
 | T24 *a* | a command that uses no C library ends, and with it the files of the program that opened its base last | *works on* fails |
 | T27 *q* | the test library's failing call takes the program's files and mask away | *context* differs, in both forms |
+
+*First form, no use:* fault 1 crashed the programs, fault 2 for T24 also hit the control ([1](evidence/prototype-r/fault-1-first-form.txt), [2](evidence/prototype-r/fault-2-first-form.txt)). That says something about the faults, nothing about the tests. They were rewritten: *one table, one mask and one `errno` for everybody*, and *the end of any other command ends the detached program*. The expectations stayed.
+
+*Seen, second form* ([1](evidence/prototype-r/fault-1.txt), [2](evidence/prototype-r/fault-2.txt), two runs each, controls valid):
+
+| Test | Noticed |
+| --- | --- |
+| T23 *c* descriptor, own mask | **yes**, both forms |
+| T23 *c* `errno` | **no.** Both programs provoke the same error, so one cell for everybody always holds the right number. *This property is blind to a shared cell; its pass does not count.* T23 *p, n* and T10 give each program a number of its own |
+| T24 *a* works on | **yes** |
+| T27 *q* context | **yes**, both forms |
+
+The suite stays as it is (2.2 is frozen); T23 *c* `errno` is a case for the next version.
+
+### The whole suite: what will be run
+
+`5e07+close1` and R.1 (patches 0001 to 0005, `5e07+close1+R.1-c6b`) in one campaign, five runs for each case; T05, T06, T11, T20 and T23 fifteen more; B1. Compared with the table of predictions above, which stays unchanged.

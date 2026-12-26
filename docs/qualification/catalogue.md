@@ -16,16 +16,16 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Expectation | Meaning | Scenarios |
 | --- | --- | --- |
-| `grounded` | strong or medium foundation outside our own conditions | 56 |
-| `assumption` | weak foundation, or only ours; may guide, may not decide | 23 |
+| `grounded` | strong or medium foundation outside our own conditions | 57 |
+| `assumption` | weak foundation, or only ours; may guide, may not decide | 22 |
 | `open` | not determined | 26 |
 | `withdrawn` | no longer a scenario | 1 |
 
 | Class for acceptance | Meaning | Scenarios |
 | --- | --- | --- |
 | `mandatory` | guarantee; a violation excludes a solution | 54 |
-| `conditional` | mandatory where the stated condition holds | 2 |
-| `preserve` | present behaviour with known users; may be lost only by a decision | 6 |
+| `conditional` | mandatory where the stated condition holds | 3 |
+| `preserve` | present behaviour with known users; may be lost only by a decision | 5 |
 | `proposed` | would be mandatory; waits for a decision | 14 |
 | `quality` | measured, no limit yet | 2 |
 | `unresolved` | reported, not judged | 22 |
@@ -36,9 +36,9 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | --- | --- | --- |
 | `failed` | seen failing in an experiment or an observed port | 30 |
 | `reported` | failure reported upstream | 3 |
-| `predicted` | failure predicted from the source, not run | 13 |
+| `predicted` | failure predicted from the source, not run | 14 |
 | `held` | seen holding in a run of ours | 6 |
-| `unknown` | nothing run by us | 54 |
+| `unknown` | nothing run by us | 53 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
@@ -892,13 +892,13 @@ Role against coverage:
 | | |
 | --- | --- |
 | Role, tags | `keep`; library, client, memory |
-| Origin | promises 2.2; #1809 (upstream's correction or a text) |
+| Origin | promises 2.2; #1809; owner 2026-12-26 (upstream's correction or a text) |
 | Need | asprintf() style interfaces |
 | Conditions | 1, 2 |
-| Situation | The library allocates, the client frees; and the reverse, also from a worker |
-| Expected | No damage, nothing lost This holds for a library that this program opens |
-| Basis | `assumption`, weak, C: comment in malloc.c |
-| Class | `preserve` |
+| Situation | The interface of a library states that one side allocates and the other releases, in either direction. Each client, the first or a later one, does so; also from a worker |
+| Expected | No damage, nothing lost, by the rule of release that the interface states. Memory released by another way than the stated one is not covered |
+| Basis | `grounded`, medium, I: interfaces of the ported libraries, as QA-043; QA-027 for the program itself |
+| Class | `conditional` |
 | Present system | `failed` |
 | Open | - |
 | Coverage | `test`: posixc:mempool (bases of one program); q5:T13 |
@@ -1907,7 +1907,7 @@ Role against coverage:
 | Expected | Each keeps its own mask |
 | Basis | `grounded`, strong, N: POSIX: pthread_sigmask() |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `predicted` |
 | Open | - |
 | Coverage | `none` |
 

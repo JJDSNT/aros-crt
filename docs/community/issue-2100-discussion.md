@@ -1,6 +1,6 @@
 # Discussion on upstream #2100: what we learn from it
 
-Started 2026-12-25. Summaries of public comments, checked against the source; the originals are authoritative. The [roadmap](../roadmap.md) stays under review.
+Started 2026-12-25. Summaries of public comments, checked against the source; the originals are authoritative. The [roadmap](../roadmap.md) was replaced on 2026-12-26.
 
 ## Decisions of the project owner, 2026-12-25
 

@@ -28,15 +28,15 @@
 | [**D** Identity of runs, tasks and threads](#d-identity-of-runs-tasks-and-threads) | 9 | 4 |  | 1 | 1 | 3 | 4 | 069, 074, 102 |
 | [**E** What the threads of a program share](#e-what-the-threads-of-a-program-share) | 9 | 7 |  |  | 2 | 5 | 2 | 026, 028, 029, 030, 031, 041 |
 | [**F** What belongs to one thread](#f-what-belongs-to-one-thread) | 6 | 4 | 1 |  | 2 | 1 | 2 | 037, 038 |
-| [**G** A library and its client](#g-a-library-and-its-client) | 12 | 2 | 3 |  | 1 | 3 | 5 | 046 |
+| [**G** A library and its client](#g-a-library-and-its-client) | 12 | 3 | 3 |  | 1 | 3 | 5 | 046 |
 | [**H** A library's own state, and resident services](#h-a-librarys-own-state-and-resident-services) | 13 | 3 | 2 |  | 4 | 3 | 4 | 053 |
 | [**I** Loading, unloading, reused references](#i-loading-unloading-reused-references) | 9 | 7 | 2 |  | 4 | 3 |  | 011, 013, 060, 087 |
 | [**J** Simultaneous use](#j-simultaneous-use) | 5 | 4 | 1 |  | 3 | 1 |  |  |
 | [**K** Callbacks and borrowed context](#k-callbacks-and-borrowed-context) | 2 | 0 |  | 1 |  | 1 |  | 101 |
 | [**L** Interface and existing software](#l-interface-and-existing-software) | 5 | 2 |  |  | 1 | 3 | 1 | 090 |
 | [**M** Cost and workarounds](#m-cost-and-workarounds) | 6 | 0 |  |  | 1 | 1 | 4 |  |
-| **All** | 106 | 56 | 19 | 7 | 21 | 33 | 26 | 24 |
-| *mandatory or conditional only* | | 56 | 17 | 5 | 15 | 19 | 0 | 19 |
+| **All** | 106 | 57 | 19 | 7 | 21 | 33 | 26 | 24 |
+| *mandatory or conditional only* | | 57 | 18 | 5 | 15 | 19 | 0 | 19 |
 
 ## A. Start of a run
 
@@ -132,7 +132,7 @@ errno, thread-specific values, signal mask; how they begin, stay apart, and go
 | [QA-038](catalogue.md#qa-038) A new thread key reads NULL everywhere | mandatory | evidence | keys `basic`, `threads`, `reload` | before | a new key shows old values. The fault is libpthread's own, a repair is independent; the test guards every line that stores something for each task: T22 |
 | [QA-039](catalogue.md#qa-039) Key destructors for tasks that pthread did not create | unresolved | open | keys `foreign` | decision | destructors for foreign tasks |
 | [QA-062](catalogue.md#qa-062) C functions from a task without a client | unresolved | open | upstream `errno_task` | decision | AQ-19 |
-| [QA-100](catalogue.md#qa-100) Each thread has its own signal mask | mandatory | none | source: `pthread_sigmask()` returns ENOSYS | independent | not implemented; signal masks have no effect to separate yet. A test would only repeat that |
+| [QA-100](catalogue.md#qa-100) Each thread has its own signal mask | mandatory | none | source: `pthread_sigmask()` returns ENOSYS | independent | **not met today**: the function is missing. No insufficiency of the architecture |
 
 ## G. A library and its client
 
@@ -142,7 +142,7 @@ Does what the client presents, and what it gets back, belong to the right client
 | --- | --- | --- | --- | --- | --- |
 | [QA-042](catalogue.md#qa-042) A library uses the FILE of its caller | preserve | none |  | decision | a FILE of the caller: assumption, no such library found |
 | [QA-043](catalogue.md#qa-043) A library uses the descriptor of its caller | mandatory | test | T08, T10 b |  | call from a pthread not tested: goes into T20 |
-| [QA-044](catalogue.md#qa-044) Memory passes between a program and a library | preserve | test | T13 reports | decision | reported; crash with one base from another process. Raising it to mandatory is proposed; AQ-07 |
+| [QA-044](catalogue.md#qa-044) Memory passes between a program and a library | conditional | test | T13 |  | fails with one base from another process; mandatory where the interface states the exchange (owner, 2026-12-26) |
 | [QA-045](catalogue.md#qa-045) The caller reads errno after a library call | mandatory | test | T17 |  |  |
 | [QA-046](catalogue.md#qa-046) Two programs use one library at the same time | proposed | none | T08 b, T17 b overlap in time, not in one call | before | two clients of one library, with different state, taking turns: shows whether "for whom" is found by task, by opening or by module. Reported, as it is an assumption: T23 |
 | [QA-047](catalogue.md#qa-047) A library loaded by one program serves a later one | proposed | evidence | R0 `hold`, T07, T08 d |  | T08 d and T07 c judge its essence |

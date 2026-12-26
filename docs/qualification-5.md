@@ -1,5 +1,7 @@
 # Fourth test set: results of T05, T06, T13, T17 and T19
 
+**Accepted by the owner, 2026-12-26.** [QA-044 raised](contract-decisions.md#2026-12-26-after-the-coverage-review): where the interface promises it, T13 *b one* is a failure.
+
 2026-12-26. [Design, grounds, predictions](fourth-test-set.md), published first. [Evidence](evidence/qualification-5/README.md). Upstream and R1 on the common base. *Pass* means: observed in the valid runs made. No ranking, no choice.
 
 **With this the set planned at first is complete.** Whether that is enough is a question of its own: [coverage review](coverage-review.md).

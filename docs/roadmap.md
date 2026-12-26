@@ -1,36 +1,79 @@
 # Roadmap
 
-> **2026-12-26: a [proposal for a revision](roadmap-proposal.md) is before the owner.** Until it is decided, this text stays as it is.
+**In force since 2026-12-26, by the owner's decision.** It replaces the [roadmap of 2026-12-21](roadmap-2026-12-21.md) with its gates R0 to R6, which is kept unchanged; [where each of its responsibilities went](#what-becomes-of-the-old-gates). A stage that is described here is not thereby authorized. Basis: [coverage review](coverage-review.md), [roadmap assessment](roadmap-assessment.md), five qualification reports.
 
-> **Under review since 2026-12-25.** Experiments contradict some premises of these gates, above all the separation of R1 from storage (R2) and pthread values (R5): [assessment](roadmap-assessment.md). The table stays as it is.
->
-> **Decision of the project owner, 2026-12-25.** The formal revision waits for the discussion on upstream #2100, which may clarify historical contracts, intentions, alternatives and constraints that we do not know yet. Until then the gates are neither redefined nor reorganised, and **R2 does not start automatically**. Technical reflection, recording new knowledge and conceptual work go on. The revision needs neither the issue to be closed nor full consensus: the owner and we decide together when the discussion has given enough, and then review the gates, their goals, dependencies and acceptance criteria.
+## Why the old gates do not fit
 
-The initial objective is an upstream-compatible demonstrated correction of the independent program and resident-library lifetime defects. Gates are evidence-driven; no dates or implementation commitment yet.
+They were drawn before any experiment and order the work by *mechanism*: identity, storage, genmodule, ownership, pthread. The [assessment](roadmap-assessment.md) showed that these cannot be separated, and that qualification at the end comes too late. The new stages follow **what is known and decided**, and name no mechanism.
 
-| Gate | Scope | Exit criteria | Status |
-| --- | --- | --- | --- |
-| R0 | Baseline reproduction and upstream refresh | Original pair or available archived evidence; current matched SDK/image; relink #2587 clients; minimal probe, original Inference sequence and negative control; identify residual symptoms | **Closed 2026-12-22** by the owner; [results](r0-results.md) |
-| R1 | Execution identity audit | Map DOS activation frames and generated base reuse, nested runs, vfork/exec and other callers; test candidate identity mechanism with zero public ABI surprises; run the isolated [slot restoration experiment](task-storage-restoration.md#proposed-r1-experiment), outside the SDK pairs and the R0 baseline | **Experiment done 2026-12-25**: [results](r1-results.md). Restoration isolates runs, and is not sufficient alone. No solution chosen; the owner decides on the direction |
-| R2 | Binding/storage lifecycle | Audit task.resource, offset tables and base restoration; validate old-context late close, nested restoration, slot failure and cleanup | Planned |
-| R3 | genmodule candidate | Compare opt-in vs general corrections; qualify resident and ordinary duplicated bases, generated code, backward compatibility; upstream design feedback | Planned |
-| R4 | Resident CRT ownership | Demonstrate owner lifetime, safe streams/allocations and effective scope across CRT wrappers; compare service process vs explicit owner context | Planned |
-| R5 | pthread/TLS integration | Correct worker transfer, teardown and allocation scope; test synchronization and SMP; review related upstream PRs | Planned |
-| R6 | Qualification/upstream delivery | Inference, Mesa/FreeType probes, targeted regression suite, architecture/endian matrix, licensing and small reviewable upstream patches | Planned |
-| CXX | C++ life cycle in resident libraries: [analysis](cxx-resident-libraries.md), [ISSUE-0005](../AI_context/issues/ISSUE-0005.md). **Independent front**: does not wait for R1 to R5 and does not block them | The [acceptance list](cxx-resident-libraries.md#acceptance-for-a-future-correction) of the analysis, after its six questions are answered | Independent by the owner's decision, 2026-12-24; not started |
+The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26). Its answers can still enter at stage 2. **This authorizes no action towards upstream.**
 
-ISSUE-0006 was taken out of R5's order on 2026-12-24 and is being investigated while R1 waits: [pthread keys](pthread-keys.md). The [contracts by layer](crt-contracts.md) (2026-12-25) are input for R1 to R4: they do not choose a layer.
+## Stages
 
-## Input recorded since R0
+| | Goal | Begins when | **Done when** | Does not decide |
+| --- | --- | --- | --- | --- |
+| **0** First set | T01 to T19 | - | **done**, 2026-12-26, with recorded gaps | whether that is enough |
+| **1** Complementary round | T20 to T27, baseline B1; tests and controls read by an independent reviewer *before* the first run of a subject | **authorized 2026-12-26, in progress** | the four [criteria of sufficiency](coverage-review.md#7-when-it-is-enough) hold. **One round only** | |
+| **2** Proposals on paper | one sheet for each line; no implementation | **authorized 2026-12-26**, at the same time as 1 | each sheet has the six entries below; predictions for *every* test are published; owner has chosen which are tried | the solution |
+| **3** Experiments | the smallest prototype of each chosen line | 1 done, sheet accepted | whole set run on each, compared with its own predictions; causes of each failure sorted into *the line* or *this implementation*; owner has chosen a direction, or none | acceptance |
+| **4** Development | the chosen direction, x86_64, one CPU | 3 decided | **Green:** every mandatory scenario of the catalogue that applies is shown, no regression against B1, *during* gaps closed, each open point accepted by name | other targets |
+| **5** Targets and existing software | SMP, m68k, AArch64; real programs | first findings already in 3; in full after 4 | the same guarantees on every target; *before acceptance* gaps closed; interface compared; costs reported and accepted | |
+| **6** Upstream | separate, small, explained changes | 5 done, **and the owner's explicit authorization for each step** | decided there | |
 
-The [OpenAL findings](openal-findings.md) (2026-12-24) add evidence without changing any gate's status:
+### The sheet of a proposal (stage 2)
 
-| Gate | Input |
+1. Whose is a new object: by default, and how is something else said?
+2. **How are a library's own resources and those of its clients reconciled?** For descriptors, memory and errno separately. No line has an answer for a bare number yet.
+3. What is a run, what is a thread of it, and what tells two runs in one task apart?
+4. What notices each way of ending, and what happens to parts that live on?
+5. Where a lock or a wait is needed, and in whose context work is done.
+6. Expected result of every test, known limits, undetermined points, what authors of libraries have to change.
+
+### Rules during experiments (stage 3)
+
+- Local branches, never upstream; base, tests and expectations stay fixed.
+- Full coverage is not required before an experiment. Partial coverage is no guarantee shown.
+- Expected failures are allowed. They are **no acceptance**, and an unexpected *pass* is examined like an unexpected failure.
+- **No score.** The comparison names what each line keeps, loses and demands.
+- **A line ends** when a mandatory guarantee fails for a reason that belongs to the line itself. It does not end because of a fault of the prototype, but that has to be shown.
+- **Two lines that fail at the same guarantee** are a reason to look closer, not a verdict on the expectation. They may share a deficiency of the architecture. Expectation, understanding and lines are examined without a preferred suspect; the guarantee stands meanwhile.
+- At least one run of the simultaneous cases with several CPUs before a direction is chosen, as an observation.
+
+## Independent repairs
+
+They do not need the architecture. **`close()` is authorized for local work since 2026-12-26; the others wait for the owner.** Each has its own Red and controls already, or a named one to write.
+
+| Subject | Red |
 | --- | --- |
-| R1 | A second, minimal consumer of the R0 defect, 9 of 13 runs, with two controls. A library also needs to know which program calls it: the identity should be readable outside genmodule |
-| R2 | The same minimal library is a candidate acceptance test; it is intermittent, so it needs repeated runs |
-| R3 | For C++, the analysis points to `libautoinit` rather than to genmodule's generator |
-| R4 | The owner-process technique works in a second library; `getenv()` shows that input and returned storage can have different owners |
-| R5 | Storage of foreign tasks leaks, and reused keys show old values, and slots keep values after a library is unloaded ([ISSUE-0006](../AI_context/issues/ISSUE-0006.md), [results](pthread-keys.md)) |
+| `close()` leaves the number in the table until the handle is closed | T06, cause shown. *The most serious: ordinary threaded use can crash the system* |
+| end of a program with blocked threads | T05 |
+| `exec()`: marked descriptors without `vfork()`; ignored signals | T09 |
+| thread keys that are used again (ISSUE-0006, patches exist, not qualified) | T22 |
+| `rand()` without `srand()` | to be written |
+| `pthread_sigmask()` is missing: QA-100 is a guarantee **not met today**, for want of the function, not of the architecture | returns ENOSYS |
+| C++ in libraries (ISSUE-0005) | its own front, as decided |
 
-R1–R5 are investigation subjects, not predetermined implementation dependencies. Split independent fixes when supported by evidence. R0 may reduce scope after existing upstream changes are applied. Stop at architectural decision points for maintainers/owner review; record accepted/rejected alternatives in ADRs.
+**They must not disturb the comparison.** Either a repair goes into the common base before stage 3 begins, for all lines and under a new name for the base, or it waits until stage 3 has ended.
+
+**`close()`:** the diagnostic library is no solution by itself; a second gap in `dup()` has to be examined. The original stays the reference. A corrected base gets a name of its own, goes through the regression suite, and only then becomes the base of *all* lines alike.
+
+## What becomes of the old gates
+
+The responsibilities are those of the old table, word for word in substance; none is dropped.
+
+| Old | Its responsibilities | Now |
+| --- | --- | --- |
+| **R0** | baseline reproduction, refresh from upstream | closed, unchanged. A refresh belongs to each new base |
+| **R1** | identity of a run; nested runs, `vfork()`, `exec()`; restoration experiment | experiment done. Open question: entries 3 and 4 of the sheet. Tests: T10, T09, T23, T25 |
+| **R2** | storage and offset tables; late close; failure of a slot | part of each line (2 to 4). Tests: T18, T22, T26. Failure of a slot: QA-064, before acceptance |
+| **R3** | genmodule: opt-in or general; generated code; compatibility; feedback of upstream | part of each line; interface compared with B1 in 5; feedback only in 6, with authorization |
+| **R4** | owner of the C library in resident modules; streams, allocations; service process or stated owner | entries 1 and 2 of the sheet. Tests: T04, T07, T08, T13, T27 |
+| **R5** | pthread values: transfer, end, scope; synchronisation; SMP | T11, T17, T20, T21; keys: independent repair; SMP in 3 (observation) and 5 |
+| **R6** | Inference, Mesa, FreeType; regression suite; architectures; licences; small patches | regression suite: 1; real software and architectures: 5; licences and delivery: 6 |
+| **CXX** | C++ in resident libraries | independent, unchanged |
+
+## Why this can still be wrong
+
+- *Stage 1 shows something that changes the lines.* Then stage 2 is corrected, not extended without end.
+- *Prototypes are much more expensive than thought.* Then fewer lines, chosen by the owner by their sheets.
+- *The complementary round becomes another list that ends nowhere.* That is what "one round" and the four criteria are for. What is not closed by then is recorded and decided by name.

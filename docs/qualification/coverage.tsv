@@ -52,10 +52,10 @@ QA-037	F	E	keys `leak`, `end`, `remove`, `process`; T15	C	loss for each ended th
 QA-038	F	E	keys `basic`, `threads`, `reload`	C	a new key shows old values. The fault is libpthread's own, a repair is independent; the test guards every line that stores something for each task: T22
 QA-039	F	O	keys `foreign`	W	destructors for foreign tasks
 QA-062	F	O	upstream `errno_task`	W	AQ-19
-QA-100	F	N	source: `pthread_sigmask()` returns ENOSYS	I	not implemented; signal masks have no effect to separate yet. A test would only repeat that
+QA-100	F	N	source: `pthread_sigmask()` returns ENOSYS	I	**not met today**: the function is missing. No insufficiency of the architecture
 QA-042	G	N		W	a FILE of the caller: assumption, no such library found
 QA-043	G	T	T08, T10 b	-	call from a pthread not tested: goes into T20
-QA-044	G	T	T13 reports	W	reported; crash with one base from another process. Raising it to mandatory is proposed; AQ-07
+QA-044	G	T	T13	-	fails with one base from another process; mandatory where the interface states the exchange (owner, 2026-12-26)
 QA-045	G	T	T17	-	
 QA-046	G	N	T08 b, T17 b overlap in time, not in one call	C	two clients of one library, with different state, taking turns: shows whether "for whom" is found by task, by opening or by module. Reported, as it is an assumption: T23
 QA-047	G	E	R0 `hold`, T07, T08 d	-	T08 d and T07 c judge its essence

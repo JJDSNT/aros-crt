@@ -1,6 +1,6 @@
 # Is the qualification enough to compare alternatives?
 
-2026-12-26. Asked for by the owner: a review of the whole catalogue by architectural responsibility, not only of the tests planned at first. Data: [coverage, generated](qualification/coverage.md), one entry for each of the 106 scenarios. **It runs nothing, changes no expectation and chooses nothing.** The [roadmap proposal](roadmap-proposal.md) builds on it.
+2026-12-26. Asked for by the owner: a review of the whole catalogue by architectural responsibility, not only of the tests planned at first. Data: [coverage, generated](qualification/coverage.md), one entry for each of the 106 scenarios. **It runs nothing, changes no expectation and chooses nothing.** The [roadmap](roadmap.md) builds on it. **Accepted by the owner on 2026-12-26**, with [precisions](contract-decisions.md#2026-12-26-after-the-coverage-review).
 
 ## Answer
 
@@ -86,7 +86,7 @@ This is our main test of sufficiency. Each row is a simple but wrong idea; the f
 | **B1** | Upstream's own C library, dos, pthread and library tests, and a list of public structures and vectors: the state before any change | 090; 089, 040, 027 | recorded | upstream |
 
 - **Two of the mandatory ones are expected to fail for reasons outside the architecture** (T22: keys, a libpthread fault). They are needed as guards, and a repair does not wait for the architecture.
-- **Left out on purpose:** QA-100, although named by the owner. `pthread_sigmask()` is not implemented; a test would repeat a message of the source. It becomes testable with an implementation.
+- **QA-100** stays in the catalogue as a guarantee that is **not met**: the function is missing (ENOSYS). *Corrected by the owner: I had called this "left out".* That is want of a function, no insufficiency of the architecture. One call confirms it in the baseline.
 - **QA-040** needs no new test. Upstream's `pthreadselftest` ran on x86_64, m68k and AArch64 and belongs to B1. Its limit: one pthread library.
 
 The six scenarios named by the owner: **037** T21, **038** and **087** T22, **074** T23, **040** existing evidence, **100** not implemented.

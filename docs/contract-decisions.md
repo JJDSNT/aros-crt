@@ -134,3 +134,14 @@ Then follow a formal revision of the roadmap and a proposal for architectural ex
 - **Sufficiency:** the smallest set that represents the architectural responsibilities well enough to compare our proposals, find regressions and expose solutions that only move a defect. Not all 106 scenarios. A recorded gap is no guarantee met; a guarantee needs no new test where adequate, reproducible evidence exists.
 - Finding such gaps is our task and must not depend on the owner's questions.
 - To be delivered with the results: coverage by responsibility, evaluation of the gaps, a proposal of indispensable tests, a proposal for the roadmap. Upstream stays suspended.
+
+## 2026-12-26: after the coverage review
+
+- **The [last results](qualification-5.md) and the [coverage review](coverage-review.md) are accepted.** T20 to T27 and B1 are authorized: design, independent review, code, runs. Tests and controls are reviewed *before* the first run of a subject.
+- **Two statements are kept apart in every result:** the test *can detect* a wrong behaviour; a violation of the contract *is shown*. The second needs a grounded, mandatory expectation. For entries that are *preserve*, *proposed* or open, a detected difference is reported and is no violation.
+- **QA-044 becomes mandatory where the interface of the library states the exchange** (class *conditional*). The contract of allocation and release of that interface is respected; *not* every memory may be released by every allocator. This says nothing about bases, pools or internal ownership. *Order of events, for honesty: the result of T13 was known before this decision. Its ground is that of QA-043, fixed earlier.* The interface of our library L states: `QAlloc()` "gives memory that the caller frees", `QFree()` "frees the caller's memory". So **T13 *b one* fails**, on both systems.
+- **QA-100 is a guarantee not met today.** A missing function is kept apart from an insufficient architecture. An independent front may repair it.
+- **`close()`:** a local, independent correction may be prepared and qualified. The diagnostic library is not automatically the solution; the possible second gap has to be examined. The original configuration stays the reference. A corrected base gets its own name, passes the regression suite, and is then used by all lines alike.
+- **The [new roadmap](roadmap.md) is in force.** The discussion on #2100 no longer blocks internal work. No action towards upstream is authorized.
+- Common failures of two lines do not by themselves show that an expectation is wrong; they may show a deficiency they share.
+- At the end: evaluation of the sufficiency of the suite, the sheets, and a recommendation which lines are worth an experiment. **No architecture is chosen.**

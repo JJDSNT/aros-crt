@@ -37,23 +37,23 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 | `failed` | seen failing in an experiment or an observed port | 22 |
 | `reported` | failure reported upstream | 3 |
 | `predicted` | failure predicted from the source, not run | 15 |
-| `held` | seen holding in a run of ours | 2 |
-| `unknown` | nothing run by us | 63 |
+| `held` | seen holding in a run of ours | 4 |
+| `unknown` | nothing run by us | 61 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
-| `test` | an upstream test checks it | 6 |
-| `part` | a test checks part of it | 19 |
+| `test` | an upstream test checks it | 11 |
+| `part` | a test checks part of it | 18 |
 | `internal` | a test checks it by internals | 1 |
-| `probe` | only our experiments | 25 |
+| `probe` | only our experiments | 21 |
 | `none` | nothing | 54 |
 
 Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
-| `fault` | 2 | 6 | 1 | 17 | 17 |
-| `keep` | 4 | 13 | 0 | 2 | 18 |
+| `fault` | 6 | 6 | 1 | 13 | 17 |
+| `keep` | 5 | 12 | 0 | 2 | 18 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -127,7 +127,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | - |
-| Coverage | `probe`: r0:hold-*; r0:shell; openal:client base |
+| Coverage | `test`: r0:hold-*; r0:shell; openal:client base; q1:T01a T01b |
 
 ### QA-002
 
@@ -145,7 +145,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | - |
-| Coverage | `probe`: r0:heir umask; r1:sequence |
+| Coverage | `test`: r0:heir umask; r1:sequence; q1:T02 |
 
 ### QA-003
 
@@ -235,7 +235,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | AQ-13 |
-| Coverage | `probe`: r0:growth-*; r1:pool |
+| Coverage | `test`: r0:growth-*; r1:pool; q1:T03a T03b |
 
 ### QA-008
 
@@ -325,7 +325,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `failed` |
 | Open | - |
-| Coverage | `probe`: r0:heir flush |
+| Coverage | `test`: r0:heir flush; q1:T04 |
 
 ### QA-013
 
@@ -395,9 +395,9 @@ Role against coverage:
 | Expected | The change remains in the Shell |
 | Basis | `grounded`, strong, D: autodoc of chdir(), which names CurrentDir() for this |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `held` |
 | Open | - |
-| Coverage | `part`: dos:setenv; dos:dosvartest |
+| Coverage | `test`: dos:setenv; dos:dosvartest; q1:T12 |
 
 ### QA-017
 
@@ -487,7 +487,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `unknown` |
 | Open | - |
-| Coverage | `part`: posixc:vfork_execl; posixc:vfork_context; posixc:pipe |
+| Coverage | `part`: posixc:vfork_execl; posixc:vfork_context; posixc:pipe; q1:T14 |
 
 ### QA-022
 
@@ -505,7 +505,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `held` |
 | Open | - |
-| Coverage | `test`: posixc:vfork; r0:heir vfork |
+| Coverage | `test`: posixc:vfork; r0:heir vfork; q1:T14 |
 
 ### QA-023
 
@@ -557,9 +557,9 @@ Role against coverage:
 | Expected | Each reads the error of its own call |
 | Basis | `grounded`, strong, N,C: POSIX; comment in __stdc_threaderrno.c |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `held` |
 | Open | - |
-| Coverage | `test`: stdc:errno_task; posixc:open_errno; posixc:remove_errno |
+| Coverage | `test`: stdc:errno_task; posixc:open_errno; posixc:remove_errno; q1:T11 |
 
 ### QA-026
 

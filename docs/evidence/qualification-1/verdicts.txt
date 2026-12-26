@@ -1,0 +1,81 @@
+== r1
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T01a: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (5)
+T01b: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (5)
+T02: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x umask 022, bits 8802
+    record, not judged: same task and stack: yes (5)
+T03a: pass (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 0 bytes for each program (margin of the measurement 0)
+    record, not judged: same task and stack: yes (5)
+T03b: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 1114096 bytes of the first program stay (library's own: 947424; margin 32); missing after the unloading 128 | 3x 1114112 bytes of the first program stay (library's own: 947424; margin 32); missing after the unloading 128 | 1114080 bytes of the first program stay (library's own: 947424; margin 32); missing after the unloading 128
+    record, not judged: same task and stack: yes (5)
+T04: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 5 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (5)
+T11: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x next command: directory System:S; variable stays; Shell: System:S
+T14: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x code 7, file 1 'for the first\n', file 2 'for the second\n'
+T15 a: reported, bytes for each program: 528, 528, 528, 528, 528
+T15 pass: reported, bytes for each program: 0, -0, 0, 0, 0
+T15 wrong: reported, bytes for each program: 512, 512, 512, 512, 512
+T16 a: reported, bytes for each program: 124952, 124952, 124950, 124951, 124952
+== upstream
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T01a: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x file 1 'from-A\nfrom-B\n', file 2 ''
+    record, not judged: same task and stack: yes (5)
+T01b: INCONCLUSIVE (2 of 5 crashed or did not end)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 2x begun: A B; ended: A | 3x file 1 'from-A\n', file 2 'from-B\n'
+    crashes of T01b have a known origin (R0), but this run does not show it by itself
+    record, not judged: same task and stack: yes (5)
+T02: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x umask 077, bits 2
+    record, not judged: same task and stack: yes (5)
+T03a: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 1114112 bytes for each program (margin of the measurement 0)
+    record, not judged: same task and stack: yes (5)
+T03b: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 1114144 bytes of the first program stay (library's own: 947408; margin 48); missing after the unloading 0 | 2x 1114112 bytes of the first program stay (library's own: 947408; margin 48); missing after the unloading 0 | 2x 1114128 bytes of the first program stay (library's own: 947408; margin 48); missing after the unloading 0
+    record, not judged: same task and stack: yes (5)
+T04: FAIL (5 of 5)
+    controls: must pass: pass (5 of 5); wrong case: reported in all 5
+    observed: 5x 5 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (5)
+T11: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x next command: directory System:S; variable stays; Shell: System:S
+T14: pass (5 of 5)
+    controls: must pass: in the test itself; wrong case: reported in all 5
+    observed: 5x code 7, file 1 'for the first\n', file 2 'for the second\n'
+T15 a: reported, bytes for each program: 0, 0, 0, 0, 0
+T15 pass: reported, bytes for each program: 0, 0, 0, 0, 0
+T15 wrong: reported, bytes for each program: 512, 512, 512, 512, 512
+T16 a: reported, bytes for each program: 12758, 12755, 12757, 12757, 12757

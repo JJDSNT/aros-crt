@@ -9,7 +9,7 @@ Date: 2026-12-25, at the project owner's request. **Design only: nothing was imp
 | [Questions](qualification/questions.md) | 21 points at which no expected result could be written |
 | [Trace](qualification/trace.tsv) | the reverse way: 218 items, each with its scenarios or the reason why it has none |
 
-> **First executable tests:** [design](first-test-set.md), 2026-12-25, waiting for authorization.
+> **First executable tests:** [design](first-test-set.md), 2026-12-25; [first comparison](qualification-1.md) run, waiting for the owner's evaluation.
 
 ## Result
 

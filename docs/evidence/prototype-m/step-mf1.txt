@@ -1,0 +1,30 @@
+== 5e07+close1+M.1-f1
+S0 not in this campaign: take it from one with the same programs and systems
+T07 an_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\n'
+T29 c_one, client's file: pass (1 of 1)
+    1x C
+B1
+
+T29 c_each, client's file: pass (1 of 1)
+    1x C
+B1
+

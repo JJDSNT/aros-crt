@@ -1,0 +1,13 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 71698f57..e5b743c3 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -158,7 +158,7 @@ static int __getmodfdslot(struct PosixCIntBase *PosixCBase, struct PosixCIntBase
+     ObtainSemaphore(&modfd_sem);
+     if (wanted != __FD_FIRSTFREE)
+     {
+-        if (!module || i >= modfd_slots || modfds[i].module != module)
++        if (i >= modfd_slots)   /* FAULT: anybody may take a module's number */
+             error = EBADF;
+         else if (modfds[i].desc == FD_RESERVED)
+             error = EBUSY;

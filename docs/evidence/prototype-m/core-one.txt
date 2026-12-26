@@ -1,0 +1,14 @@
+== 5e07+close1+M.1-c
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+early: early for first
+early: early for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000010
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory 0000000000000001 early file 0000000000000011
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000000

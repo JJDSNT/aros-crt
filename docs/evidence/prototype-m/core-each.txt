@@ -1,0 +1,24 @@
+== 5e07+close1+M.1-c
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000070
+== 5e07+close1
+first: first says
+first: library prints for first
+second: second says
+second: library prints for second
+loaded before 0000000000000000
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+loaded before 0000000000000001
+kept 0000000000000001 early memory ffffffffffffffff early file fffffffffffffffe
+errno 0000000000000002
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000000070

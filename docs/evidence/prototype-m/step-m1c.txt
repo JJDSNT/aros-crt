@@ -1,0 +1,52 @@
+== 5e07+close1+M.1-c
+S0 not in this campaign: take it from one with the same programs and systems
+T07 an_each, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bs_each, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cn_each, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cs_each, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 an_each, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: INCONCLUSIVE, controls: None not reported pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: INCONCLUSIVE, controls: None not reported pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: INCONCLUSIVE, controls: None not reported pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: INCONCLUSIVE, controls: None not reported pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T29 c_each, client's file: pass (1 of 1)
+    1x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (1)

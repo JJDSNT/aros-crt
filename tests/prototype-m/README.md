@@ -1,0 +1,11 @@
+# The core's own tests of the prototype M.1
+
+`run.sh` builds a small library and a client, and prints facts for each system. `FORM=each` builds the library with a base for each client; it must be written by the genmodule of the system (`GENMODULE=SYSTEM/genmodule`).
+
+| Line | Expected |
+| --- | --- |
+| `first`, `second` | each program's file has its own line and the library's: the library prints for whoever calls it |
+| `kept`, `early memory` | 1: what the library keeps is whole after its first client has ended |
+| `early file` | more than 0: a file opened while the library was loaded can still be written to (only `FORM=one`; -2 means that there is none) |
+| `errno` | 2, the error of the library's call |
+| `cycle` | unloaded 25 (`0x19`) of 25 times, nothing lost but noise (256 bytes) |

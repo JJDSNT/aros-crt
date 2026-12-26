@@ -9,11 +9,13 @@
 #include <unistd.h>
 static char *kept, *early;
 static int early_fd = -1;
+#ifndef __POSIXC_RELLIBBASE__      /* with a base for each client the C library is not open yet while it is loaded */
 static void __attribute__((constructor)) start(void)
 {
     if ((early = malloc(500))) memset(early, 0x44, 500);
     early_fd = open("SYS:out/early.txt", O_CREAT | O_WRONLY | O_APPEND, 0666);
 }
+#endif
 int MPrint(const char *t) { int r = printf("%s\n", t); fflush(stdout); return r; }
 int MWarn(const char *t) { return fprintf(stderr, "%s\n", t); }
 int MKeep(const char *t) { free(kept); kept = malloc(1000); if (!kept) return -1; memset(kept, 0x11, 1000); strcpy(kept, t); return 0; }

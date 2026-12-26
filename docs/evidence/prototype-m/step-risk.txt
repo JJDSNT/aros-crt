@@ -1,0 +1,97 @@
+== 5e07+close1+M.1-c
+S0 not in this campaign: take it from one with the same programs and systems
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: -32 bytes of the first program stay (library's own: 946704; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T10 a, mask: pass (1 of 1)
+    23
+T10 a, locale: pass (1 of 1)
+    C.UTF-8
+T10 a, errno: pass (1 of 1)
+    77
+T10 a, signal: pass (1 of 1)
+    1
+T10 a, file: pass (1 of 1)
+    ('before after', 'before after')
+T10 a, exit: pass (1 of 1)
+    B ends / exit B / A ends / exit A
+T19 a, errno: pass (1 of 1)
+    1x 0
+T19 a, locale: pass (1 of 1)
+    1x C
+T19 a, signal: pass (1 of 1)
+    1x default, alone default
+T19 a, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (1 of 1)
+    1x (1, 0)
+T19 n, errno: pass (1 of 1)
+    1x 0
+T19 n, locale: pass (1 of 1)
+    1x C
+T19 n, signal: pass (1 of 1)
+    1x default, alone default
+T19 n, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153168, after the unloading 4096
+T13 b_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 153088, after the unloading 4096
+T13 a_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 143248, after the unloading 4304
+T13 b_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 192
+T13 w_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 143248, after the unloading 4304
+T28 join, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 join, the thread's block: pass (1 of 1)
+    1x 1
+T28 join, new block: pass (1 of 1)
+    1x 1
+T28 join, realloc(): pass (1 of 1)
+    1x 1
+T28 detach, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 detach, the thread's block: pass (1 of 1)
+    1x 1
+T28 detach, new block: pass (1 of 1)
+    1x 1
+T28 detach, realloc(): pass (1 of 1)
+    1x 1
+T10 b, library: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T15 a: reported, bytes for each program: 0
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 46388

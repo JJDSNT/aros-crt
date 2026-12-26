@@ -1,0 +1,441 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+index 848aa801..9a4dc75b 100644
+--- a/compiler/crt/common/__runhooks.h
++++ b/compiler/crt/common/__runhooks.h
+@@ -28,6 +28,11 @@
+    initialisation of a module that it has loaded. What the module opens there is
+    its own, and no program's. */
+ #define CRT_MODHOOKS_SEMNAME "crt.module-hooks.v1"
++/* The same around the opening of the C libraries by a module that has a base
++   for each client (code written by genmodule). The key is the module: what it
++   got the first time it gets again, whoever its client is, until it is
++   forgotten. ch_Forget returns a library that the module has to close. */
++#define CRT_CLIENTHOOKS_SEMNAME "crt.client-hooks.v1"
+ 
+ struct CRTRunHook;
+ struct CRTRunSaved
+@@ -42,6 +47,16 @@ struct CRTRunHook
+     void                (*rh_Enter)(struct CRTRunSaved *);
+     void                (*rh_Leave)(struct CRTRunSaved *);
+ };
++struct CRTClientSaved
++{
++    struct CRTRunSaved  cs_Saved;
++    IPTR                cs_Key;
++};
++struct CRTClientHook
++{
++    struct CRTRunHook   ch_Hook;
++    struct Library      *(*ch_Forget)(IPTR key);
++};
+ struct CRTRunHooks
+ {
+     struct SignalSemaphore rh_Sem;   /* ss_Link.ln_Name = CRT_RUNHOOKS_SEMNAME */
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index b800b415..c660f6a6 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -152,6 +152,76 @@ static int __mark_module(struct PosixCIntBase *PosixCBase)
+     return 1;
+ }
+ 
++/* A module with a base for each client: one base of ours for all of them */
++struct ModuleBase { struct MinNode node; IPTR key; struct PosixCIntBase *base; };
++static struct MinList modules;
++void __GM_ShareBase(IPTR base);
++
++static struct ModuleBase *find_module(IPTR key)
++{
++    struct ModuleBase *m;
++
++    ForeachNode(&modules, m)
++        if (m->key == key)
++            return m;
++    return NULL;
++}
++
++static void enter_client(struct CRTRunSaved *s)
++{
++    struct ModuleBase *m;
++
++    enter_module(s);
++    ObtainSemaphore(&runsem);
++    m = find_module(((struct CRTClientSaved *)s)->cs_Key);
++    if (m)
++        __GM_LeaveRun((IPTR)m->base, 1);        /* sets the slots */
++    ReleaseSemaphore(&runsem);
++}
++
++static void leave_client(struct CRTRunSaved *s)
++{
++    struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
++    IPTR key = ((struct CRTClientSaved *)s)->cs_Key;
++    struct ModuleBase *m;
++
++    ObtainSemaphore(&runsem);
++    if (find_module(key))
++    {
++        Remove((struct Node *)&s->rs_Node);
++        __GM_LeaveRun(s->rs_Value[0], s->rs_Value[1]);
++    }
++    else
++    {
++        if (base && (m = AllocVec(sizeof(*m), MEMF_PUBLIC)))
++        {
++            m->key = key;
++            m->base = base;
++            __GM_ShareBase((IPTR)base);
++            AddTail((struct List *)&modules, (struct Node *)m);
++        }
++        leave_module(s);
++    }
++    ReleaseSemaphore(&runsem);
++}
++
++static struct Library *forget_client(IPTR key)
++{
++    struct Library *base = NULL;
++    struct ModuleBase *m;
++
++    ObtainSemaphore(&runsem);
++    if ((m = find_module(key)))
++    {
++        base = (struct Library *)m->base;
++        Remove((struct Node *)m);
++        FreeVec(m);
++    }
++    ReleaseSemaphore(&runsem);
++    return base;
++}
++
++static struct CRTClientHook clienthook = { { .rh_Enter = enter_client, .rh_Leave = leave_client }, forget_client };
+ static struct CRTRunHook modhook = { .rh_Enter = enter_module, .rh_Leave = leave_module };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+@@ -160,11 +230,14 @@ static int __init_runhook(struct PosixCIntBase *PosixCBase)
+     InitSemaphore(&runsem);
+     NEWLIST((struct List *)&saved);
+     NEWLIST((struct List *)&threads);
+-    return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
++    NEWLIST((struct List *)&modules);
++    return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook)
++        && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
+ }
+ 
+ static void __exit_runhook(struct PosixCIntBase *PosixCBase)
+ {
++    __crt_rem_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
+     __crt_rem_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
+     __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+ }
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index 003ca101..1afa338e 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -89,6 +89,68 @@ static void leave_module(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
++/* A module with a base for each client: one context for all of them */
++struct ModuleCtx { struct MinNode node; IPTR key; struct __stdc_memctx *ctx; };
++static struct MinList modules;
++void __stdc_memctx_hold(struct __stdc_memctx *ctx, int hold); /* malloc.c */
++
++static struct ModuleCtx *find_module(IPTR key)
++{
++    struct ModuleCtx *m;
++
++    ForeachNode(&modules, m)
++        if (m->key == key)
++            return m;
++    return NULL;
++}
++
++static void enter_client(struct CRTRunSaved *s)
++{
++    struct ModuleCtx *m;
++
++    enter(s);
++    ObtainSemaphore(&runsem);
++    m = find_module(((struct CRTClientSaved *)s)->cs_Key);
++    if (m && __stdc_memslot > 0)
++        SetTaskStorageSlot(__stdc_memslot, (IPTR)m->ctx);
++    ReleaseSemaphore(&runsem);
++}
++
++static void leave_client(struct CRTRunSaved *s)
++{
++    IPTR key = ((struct CRTClientSaved *)s)->cs_Key;
++    struct __stdc_memctx *ctx = __stdc_memslot > 0 ? (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot) : NULL;
++    struct ModuleCtx *m;
++
++    ObtainSemaphore(&runsem);
++    if (ctx && !find_module(key) && (m = AllocVec(sizeof(*m), MEMF_PUBLIC)))
++    {
++        m->key = key;
++        m->ctx = ctx;
++        __stdc_memctx_hold(ctx, 1);
++        AddTail((struct List *)&modules, (struct Node *)m);
++    }
++    leave_module(s);
++    ReleaseSemaphore(&runsem);
++}
++
++static struct Library *forget_client(IPTR key)
++{
++    struct ModuleCtx *m;
++
++    ObtainSemaphore(&runsem);
++    if ((m = find_module(key)))
++        Remove((struct Node *)m);
++    ReleaseSemaphore(&runsem);
++    if (m)
++    {
++        __stdc_memctx_hold(m->ctx, 0);
++        FreeVec(m);
++    }
++    return NULL;
++}
++
++static struct CRTClientHook clienthook = { { .rh_Enter = enter_client, .rh_Leave = leave_client }, forget_client };
+ static struct CRTRunHook modhook = { .rh_Enter = enter, .rh_Leave = leave_module };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+@@ -96,11 +158,14 @@ static int __init_runhook(struct StdCIntBase *StdCBase)
+ {
+     InitSemaphore(&runsem);
+     NEWLIST((struct List *)&saved);
+-    return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
++    NEWLIST((struct List *)&modules);
++    return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook)
++        && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
+ }
+ 
+ static int __exit_runhook(struct StdCIntBase *StdCBase)
+ {
++    __crt_rem_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
+     __crt_rem_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
+     __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+     return 1;
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index cdface9e..e2f84e66 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -21,6 +21,7 @@
+ #include "debug.h"
+ 
+ static APTR __stdc_running_pool(struct StdCIntBase *StdCBase);
++static void __stdc_memctx_release(struct __stdc_memctx *ctx);
+ 
+ /*****************************************************************************
+ 
+@@ -238,6 +239,29 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+     ObtainSemaphore(&__stdc_memsem);
+     if(StdCBase->mem_foreign)
+         ctx->foreign--;
++    __stdc_memctx_release(ctx);
++    ReleaseSemaphore(&__stdc_memsem);
++
++    StdCBase->memctx = NULL;
++    StdCBase->mempool = NULL;
++}
++
++/* EXPERIMENT M.1: a module keeps its context while it has no client. Its
++   memory is no task's. */
++void __stdc_memctx_hold(struct __stdc_memctx *ctx, int hold)
++{
++    ObtainSemaphore(&__stdc_memsem);
++    if(hold) {
++        ctx->refcnt++;
++        ctx->task = NULL;
++    } else
++        __stdc_memctx_release(ctx);
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
++/* One user less. Call with the semaphore. */
++static void __stdc_memctx_release(struct __stdc_memctx *ctx)
++{
+     if(--ctx->refcnt == 0) {
+         Remove((struct Node *)ctx);
+         if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+@@ -248,10 +272,6 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+         FreeMem(ctx, sizeof(*ctx));
+     } else
+         __stdc_memctx_drop(ctx);
+-    ReleaseSemaphore(&__stdc_memsem);
+-
+-    StdCBase->memctx = NULL;
+-    StdCBase->mempool = NULL;
+ }
+ 
+ 
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index d06f8c16..ce5058d8 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -16,6 +16,8 @@ static void writeresident(FILE *, struct config *);
+ static void writeinitlib(FILE *, struct config *);
+ static void writehandler(FILE *, struct config *);
+ static void writeopenlib(FILE *, struct config *);
++static int opensforitself(struct config *);
++static void writemodhooks(FILE *);
+ static void writecloselib(FILE *, struct config *);
+ static void writeexpungelib(FILE *, struct config *);
+ static void writeextfunclib(FILE *, struct config *);
+@@ -143,6 +145,8 @@ void writestart(struct config *cfg)
+         writeinitlib(out, cfg);
+         if (cfg->modtype != RESOURCE && cfg->modtype != HANDLER)
+         {
++            if (opensforitself(cfg))
++                writemodhooks(out);
+             writeopenlib(out, cfg);
+             writecloselib(out, cfg);
+             writeexpungelib(out, cfg);
+@@ -306,6 +310,7 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    APTR retaddr;\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+                     "    BOOL oldisown;\n"
++                    "    BOOL shared; /* M.1: a module's, for any task that opens for it */\n"
+                     "    BOOL threadbase; /* R.1: a thread's; the state of its program is elsewhere */\n"
+             );
+         }
+@@ -363,6 +368,11 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "{\n"
+                     "    ((struct __GM_DupBase *)base)->threadbase = set;\n"
+                     "}\n"
++                    "void __GM_ShareBase(IPTR base)\n"
++                    "{\n"
++                    "    ((struct __GM_DupBase *)base)->shared = TRUE;\n"
++                    "    ((struct __GM_DupBase *)base)->taskopencount++;\n"
++                    "}\n"
+                     "void __GM_LeaveRun(IPTR base, IPTR inrun)\n"
+                     "{\n"
+                     "    __GM_SetPerTaskBase((LIBBASETYPEPTR)base);\n"
+@@ -1466,6 +1476,83 @@ static void writeinitlib(FILE *out, struct config *cfg)
+     );
+ }
+ 
++/* EXPERIMENT M.1: the C libraries themselves open each other for whoever opens them */
++static int opensforitself(struct config *cfg)
++{
++    return cfg->rellibs && (cfg->options & OPTION_DUPBASE) && cfg->modtype == LIBRARY
++        && strcmp(cfg->basename, "StdC") && strcmp(cfg->basename, "StdCIO") && strcmp(cfg->basename, "PosixC");
++}
++
++static void writemodhooks(FILE *out)
++{
++    fprintf(out,
++            "/* EXPERIMENT M.1: a module with a base for each client opens the C libraries\n"
++            "   for itself, not for the program that runs now; all its bases share them. See\n"
++            "   compiler/crt/common/__runhooks.h */\n"
++            "struct __GM_ModHook;\n"
++            "struct __GM_ModSaved { struct MinNode node; struct __GM_ModHook *hook; IPTR value[3]; IPTR key; };\n"
++            "struct __GM_ModHook { struct MinNode node; void (*enter)(struct __GM_ModSaved *); void (*leave)(struct __GM_ModSaved *); struct Library *(*forget)(IPTR key); };\n"
++            "struct __GM_ModHooks { struct SignalSemaphore sem; struct MinList hooks; };\n"
++            "static struct __GM_ModHooks *__GM_modhooks(void)\n"
++            "{\n"
++            "    struct __GM_ModHooks *reg;\n"
++            "    Forbid();\n"
++            "    reg = (struct __GM_ModHooks *)FindSemaphore(\"crt.client-hooks.v1\");\n"
++            "    Permit();\n"
++            "    return reg;\n"
++            "}\n"
++            "static int __GM_open_rellibraries(APTR base, IPTR key)\n"
++            "{\n"
++            "    struct __GM_ModHooks *reg = __GM_modhooks();\n"
++            "    struct __GM_ModHook *hook;\n"
++            "    struct __GM_ModSaved saved[4] = { { { 0 } } };\n"
++            "    int n = 0, ok;\n"
++            "    if (reg)\n"
++            "    {\n"
++            "        ObtainSemaphoreShared(&reg->sem);\n"
++            "        ForeachNode(&reg->hooks, hook)\n"
++            "        {\n"
++            "            if (n == 4)\n"
++            "                break;\n"
++            "            saved[n].hook = hook;\n"
++            "            saved[n].key = key;\n"
++            "            hook->enter(&saved[n++]);\n"
++            "        }\n"
++            "        ReleaseSemaphore(&reg->sem);\n"
++            "    }\n"
++            "    ok = set_open_rellibraries(base);\n"
++            "    if (reg)\n"
++            "    {\n"
++            "        ObtainSemaphoreShared(&reg->sem);\n"
++            "        while (n--)\n"
++            "            saved[n].hook->leave(&saved[n]);\n"
++            "        ReleaseSemaphore(&reg->sem);\n"
++            "    }\n"
++            "    return ok;\n"
++            "}\n"
++            "static void __GM_forget_module(IPTR key)\n"
++            "{\n"
++            "    struct __GM_ModHooks *reg = __GM_modhooks();\n"
++            "    struct __GM_ModHook *hook;\n"
++            "    struct Library *held[4] = { 0 };\n"
++            "    int n = 0;\n"
++            "    if (!reg)\n"
++            "        return;\n"
++            "    ObtainSemaphoreShared(&reg->sem);\n"
++            "    ForeachNode(&reg->hooks, hook)\n"
++            "    {\n"
++            "        if (n == 4)\n"
++            "            break;\n"
++            "        held[n++] = hook->forget(key);\n"
++            "    }\n"
++            "    ReleaseSemaphore(&reg->sem);\n"
++            "    while (n--)\n"
++            "        if (held[n])\n"
++            "            CloseLibrary(held[n]);\n"
++            "}\n"
++        );
++}
++
+ static void writeopenlib(FILE *out, struct config *cfg)
+ {
+     switch (cfg->modtype)
+@@ -1598,10 +1685,10 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "           this library that got the same slot id. A dup is a copy of\n"
+                         "           the root it was made from, so its name pointer identifies\n"
+                         "           that root; anything else is stale and must not be reused. */\n"
+-                        "        if (dupbase->task != thistask\n"
++                        "        if ((dupbase->task != thistask && !dupbase->shared)\n"
+                         "            || ((struct Library *)newlib)->lib_Node.ln_Name != ((struct Library *)LIBBASE)->lib_Node.ln_Name)\n"
+                         "            newlib = NULL;\n"
+-                        "        else if (thistask->tc_Node.ln_Type == NT_PROCESS\n"
++                        "        else if (!dupbase->shared && thistask->tc_Node.ln_Type == NT_PROCESS\n"
+                         "                 && dupbase->retaddr != ((struct Process *)thistask)->pr_ReturnAddr\n"
+                         "        )\n"
+                         "            newlib = NULL;\n"
+@@ -1647,16 +1734,18 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->oldisown = oldisown;\n"
+                         "        dupbase->threadbase = FALSE;\n"
++                        "        dupbase->shared = FALSE;\n"
+                         "        dupbase->taskopencount = 1;\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
+                 );
+             fprintf(out,
+                     "\n"
+-                    "        if (!(set_open_rellibraries(newlib)\n"
++                    "        if (!(%s\n"
+                     "              && set_call_libfuncs(SETNAME(OPENLIB), 1, 1, newlib)\n"
+                     "             )\n"
+                     "        )\n"
+-                    "        {\n");
++                    "        {\n",
++                    opensforitself(cfg) ? "__GM_open_rellibraries(newlib, (IPTR)LIBBASE)" : "set_open_rellibraries(newlib)");
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                     "            __GM_SetPerTaskBase(oldisown ? oldpertaskbase : NULL);\n");
+@@ -1891,6 +1980,8 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+                 "\n"
+                 "        set_libexpunge(__GM_INITSETS, LIBBASE);\n"
+         );
++        if (opensforitself(cfg))
++            fprintf(out, "        __GM_forget_module((IPTR)LIBBASE);\n");
+         if (!(cfg->options & OPTION_NOAUTOLIB))
+             fprintf(out, "#ifdef GM_OOPBASE_FIELD\n"
+                          "        CloseLibrary((struct Library *)GM_OOPBASE_FIELD(LIBBASE));\n"

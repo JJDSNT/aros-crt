@@ -50,6 +50,7 @@ build() { # BASE : its sources into the tree, its libraries into systems/
 	rm -rf "$w/systems/$base"; mkdir -p "$w/systems/$base"/{Libs,C}
 	cp "$out"/{dos,stdc,stdcio,posixc}.library "$w/systems/$base/Libs/"
 	[[ $targets != *kernel-lddemon* ]] || { mkdir "$w/systems/$base/Devs"; cp "$out/../Devs/lddemon.resource" "$w/systems/$base/Devs/"; }
+	cp bin/linux-x86_64/tools/genmodule "$w/systems/$base/genmodule"	# for libraries that have to be linked again with it
 	echo "$base: 5e0716c030 with ${list}" > "$w/systems/$base/C/system.txt"
 	python3 -I "$here/which-base.py" "$w/systems/$base" --sums | sed "s/^/$base\t/; s/ /\t/" > "$w/built.new"; mv "$w/built.new" "$w/systems/$base/built.tsv"
 	say "$(python3 -I "$here/which-base.py" "$w/systems/$base")"

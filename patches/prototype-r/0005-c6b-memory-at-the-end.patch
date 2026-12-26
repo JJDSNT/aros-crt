@@ -1,0 +1,239 @@
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index fd4c3c54..f84cca3a 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -37,6 +37,11 @@ struct __stdc_memctx {
+     struct Task         *task;
+     APTR                retaddr;
+     ULONG               refcnt;
++    /* EXPERIMENT R.1: bases opened by other tasks of the program (threads);
++       the program has returned to its starter. The pool goes when both allow
++       it (pool is NULL then), the rest with the last base. */
++    ULONG               foreign;
++    BOOL                ended;
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+@@ -99,6 +104,7 @@ struct StdCIntBase {
+ 
+     /* malloc.c: pool shared per program */
+     struct __stdc_memctx        *memctx;
++    BOOL                        mem_foreign;    /* counted in memctx->foreign */
+ 
+     /* __stdc_startup.c: the task whose stack exit_jmpbuf belongs to, and
+        how exit() ends any other task (__stdc_set_taskexit()) */
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index a5b12fe8..f39cd8ae 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -15,6 +15,8 @@
+ extern APTR TaskResBase;
+ extern LONG __stdc_memslot, __stdc_errnoslot;
+ 
++void __stdc_memctx_end(struct __stdc_memctx *ctx); /* malloc.c */
++
+ static struct SignalSemaphore runsem;
+ static struct MinList saved;       /* callers' values, put aside now */
+ 
+@@ -38,8 +40,13 @@ static void enter(struct CRTRunSaved *s)
+ static void leave(struct CRTRunSaved *s)
+ {
+     LONG slot[2] = { __stdc_memslot, __stdc_errnoslot };
++    IPTR ctx = slot[0] > 0 ? GetTaskStorageSlot(slot[0]) : 0;
+     int i;
+ 
++    /* Left by the program: a library holds its base, or it used Exit(). */
++    if (ctx && ctx != (s ? s->rs_Value[0] : 0))
++        __stdc_memctx_end((struct __stdc_memctx *)ctx);
++
+     ObtainSemaphore(&runsem);
+     if (s)
+         Remove((struct Node *)&s->rs_Node);
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index 572dfea8..a176b522 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -10,6 +10,8 @@
+ #include <exec/memory.h>
+ #include <proto/exec.h>
+ 
++BOOL __stdc_pool_live(struct StdCIntBase *StdCBase, APTR pool); /* malloc.c */
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -58,7 +60,8 @@
+         }
+         else {
+             size += MALLOC_HDRSIZE;
+-            FreePooled (((struct __malloc_hdr *)mem)->pool, mem, size);
++            if (__stdc_pool_live((struct StdCIntBase *)__aros_getbase_StdCBase(), ((struct __malloc_hdr *)mem)->pool))
++                FreePooled (((struct __malloc_hdr *)mem)->pool, mem, size);
+         }
+     }
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index c6662e38..b77abee8 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -20,6 +20,8 @@
+ 
+ #include "debug.h"
+ 
++static APTR __stdc_running_pool(struct StdCIntBase *StdCBase);
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -57,6 +59,7 @@
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+     UBYTE *mem = NULL;
++    APTR pool = __stdc_running_pool(StdCBase);
+ 
+     /* Guard against (size + header) wrapping size_t, which would otherwise
+        under-allocate the block and let the caller overrun it. */
+@@ -66,10 +69,11 @@
+     }
+ 
+     /* Allocate the memory */
+-    mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
++    if(pool)
++        mem = AllocPooled(pool, size + MALLOC_HDRSIZE);
+     if(mem) {
+         ((struct __malloc_hdr *)mem)->size = size;
+-        ((struct __malloc_hdr *)mem)->pool = StdCBase->mempool;
++        ((struct __malloc_hdr *)mem)->pool = pool;
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;
+@@ -110,6 +114,61 @@ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+     return FALSE;
+ }
+ 
++/* The program is over and none of its threads is left. Call with the semaphore. */
++static void __stdc_memctx_drop(struct __stdc_memctx *ctx)
++{
++    if(ctx->ended && !ctx->foreign && ctx->pool) {
++        DeletePool(ctx->pool);
++        ctx->pool = NULL;
++    }
++}
++
++/* From __stdc_runhook.c: the run this context belongs to has ended. */
++void __stdc_memctx_end(struct __stdc_memctx *ctx)
++{
++    ObtainSemaphore(&__stdc_memsem);
++    if(__stdc_memctx_live(ctx)) {
++        ctx->ended = TRUE;
++        __stdc_memctx_drop(ctx);
++    }
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
++/* The pool malloc() takes from. A library may still hold a base of a run that
++   has ended; what it allocates then belongs to the run that calls it. */
++static APTR __stdc_running_pool(struct StdCIntBase *StdCBase)
++{
++    struct __stdc_memctx *ctx = StdCBase->memctx;
++    APTR pool = ctx ? ctx->pool : StdCBase->mempool;
++
++    if(!pool && __stdc_memslot > 0) {
++        ObtainSemaphore(&__stdc_memsem);
++        ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
++        if(__stdc_memctx_live(ctx))
++            pool = ctx->pool;
++        ReleaseSemaphore(&__stdc_memsem);
++    }
++    return pool;
++}
++
++/* May free() give a block back to this pool? Asked for bases of ended runs
++   only: their blocks may have gone with the run. */
++BOOL __stdc_pool_live(struct StdCIntBase *StdCBase, APTR pool)
++{
++    struct __stdc_memctx *it;
++    BOOL live = FALSE;
++
++    if(!StdCBase->memctx || StdCBase->memctx->pool)
++        return TRUE;
++    ObtainSemaphore(&__stdc_memsem);
++    ForeachNode(&__stdc_memctxs, it) {
++        if(pool && it->pool == pool)
++            live = TRUE;
++    }
++    ReleaseSemaphore(&__stdc_memsem);
++    return live;
++}
++
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
+     struct Task *me = FindTask(NULL);
+@@ -125,7 +184,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     ctx = NULL;
+     if(__stdc_memslot > 0)
+         ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
+-    if(!__stdc_memctx_live(ctx)
++    if(!__stdc_memctx_live(ctx) || !ctx->pool
+             || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
+         ctx = NULL;
+ 
+@@ -145,8 +204,12 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+             }
+         }
+     }
+-    if(ctx)
++    if(ctx) {
+         ctx->refcnt++;
++        StdCBase->mem_foreign = ctx->task != me;
++        if(StdCBase->mem_foreign)
++            ctx->foreign++;
++    }
+ 
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+@@ -171,14 +234,18 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+         return;
+ 
+     ObtainSemaphore(&__stdc_memsem);
++    if(StdCBase->mem_foreign)
++        ctx->foreign--;
+     if(--ctx->refcnt == 0) {
+         Remove((struct Node *)ctx);
+         if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+             SetTaskStorageSlot(__stdc_memslot, 0);
+         __stdc_run_forget(0, ctx);
+-        DeletePool(ctx->pool);
++        if(ctx->pool)
++            DeletePool(ctx->pool);
+         FreeMem(ctx, sizeof(*ctx));
+-    }
++    } else
++        __stdc_memctx_drop(ctx);
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+     StdCBase->memctx = NULL;
+@@ -254,7 +321,7 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+     ObtainSemaphore(&__stdc_memsem);
+     if(inherit) {
+         ctx = (struct __stdc_memctx *)GetParentTaskStorageSlot(__stdc_memslot);
+-        if(!__stdc_memctx_live(ctx))
++        if(!__stdc_memctx_live(ctx) || !ctx->pool)
+             ctx = NULL;
+     }
+     SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index b6db74ad..d4efc4cd 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -70,7 +70,9 @@ void __dos_run_leave(struct RunSaved *saved)
+     if (!reg)
+         return;
+     ObtainSemaphoreShared(&reg->sem);
+-    ForeachNode(&reg->hooks, hook)
++    /* The last to enter leaves first: posixc still needs its program's stdc. */
++    for (hook = (struct RunHook *)reg->hooks.mlh_TailPred; hook->node.mln_Pred;
++         hook = (struct RunHook *)hook->node.mln_Pred)
+     {
+         for (n = saved ? 0 : MAXRUNHOOKS; n < MAXRUNHOOKS && saved[n].hook != hook; n++);
+         hook->leave(n < MAXRUNHOOKS ? &saved[n] : NULL);

@@ -15,6 +15,8 @@ mkdir -p "$out"; out=$(cd "$out" && pwd); export here prog sys out LINES_SHOWN=6
 	for s in "$sys"/*/; do python3 -I "$here/which-base.py" "$s"; done
 	(cd "$prog" && find C Libs -type f ! -name '*.step' ! -name '*.shell' -exec sha256sum {} + | sort -k2)
 } > "$out/campaign.txt"
+# What was asked for: the judge looks for runs that are missing.
+awk -F'\t' -v t=" $* " 'NR==1 || t=="  " || index(t, " " $1 " ")' "${CASES:-$here/cases.tsv}" > "$out/cases.tsv"
 one() { # SYSTEM TEST CASE N COMMANDS
 	mkdir -p "$out/$1"; local r=$out/$1/$2-$3-$4 a=() c
 	while IFS= read -r c; do a+=("$c"); done <<< "${5// | /$'\n'}"

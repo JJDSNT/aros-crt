@@ -1,0 +1,1 @@
+shut SYS:out/b.txt quse tag=B lib=qone.library stream=SYS:out/log.txt ownprint=A1 file=SYS:out/mine.txt ownprint=L say=B1

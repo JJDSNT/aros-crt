@@ -6,6 +6,9 @@ T07	as_share	subject	QA-105 QA-054	Wait 8 | Run qdriver C:t07-as_share-2.step | 
 T07	bs_share	subject	QA-054	Wait 8 | Run qdriver C:t07-bs_share-2.step | qdriver C:t07-bs_share.step
 T07	cs_share	subject	QA-054	Wait 8 | qdriver C:t07-cs_share.step
 T07	pass_share	must pass	QA-105	Wait 8 | qdriver C:t07-pass_share.step
+T07	passs_share	must pass	QA-105	Wait 8 | qdriver C:t07-passs_share.step
+T07	wrong_share	wrong case	QA-105	Wait 8 | qdriver C:t07-wrong_share.step
+T07	wrongs_share	wrong case	QA-105	Wait 8 | qdriver C:t07-wrongs_share.step
 T08	a_share	subject	QA-043	Wait 8 | qdriver C:t08-a_share.step
 T08	b_share	subject	QA-043	Wait 8 | Run qdriver C:t08-b_share-2.step | qdriver C:t08-b_share.step
 T08	c_share	subject	QA-043	Wait 8 | Run qdriver C:t08-c_share-2.step | qdriver C:t08-c_share.step

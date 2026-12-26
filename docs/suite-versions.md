@@ -16,7 +16,8 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 1.4 | `c034a4c` | T05, T06, T13, T17 rest, T19 | [fifth](qualification-5.md) |
 | 1.5 | `86cc5e4`; T22 *c* `a998375` | T20 to T27, P1, B1 | [sixth](qualification-6.md) |
 | 2 | `9f11927` | the same tests; the three changes below | judged again as 2.1 |
-| **2.1** | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
+| 2.1 | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
+| **2.2** | this change | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21) |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -31,6 +32,18 @@ The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the 
 3. T22 *c* in its repaired form.
 
 No test was added for AROS itself.
+
+### What changed in suite 2.2
+
+*Reason:* the [independent review of T01 to T19](review-t01-t19.md), with one line for each finding. *No expectation changed.* No test was added.
+
+- **Judge:** missing, crashed or damaged runs can no longer give a *pass*; violations are not dropped when something else goes wrong too; T07, T12 and T14 give one verdict for each property; T13 has a verdict, as decided with QA-044; T06 says *not reproduced*; the limits of T03 allow for the noise of the measurement.
+- **Programs:** T05 looks for the thread that stays; T06 has another second wrong case; T14's child reports what it did; T17 *w, x* wait until the thread has failed; the driver counts failed programs in a loop and tells whether the owner in T18 got the memory of the library.
+- **Cases:** T07 has five more controls.
+- **`campaign.sh`** keeps the table of cases with the records.
+- **The judge has tests of its own** ([`judge-tests`](../tests/qualification/judge-tests)): records with a known right verdict.
+
+**Names of verdicts that changed:** T07 *x* is now *x, isolation* and *x, continuation*; T12 and T14 are split; T13 *x* is *x, exchange*.
 
 ## The bases
 
@@ -69,6 +82,10 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 **A fault in suite 2 itself, found while reading these values.** *Own file* compared the marks written with the marks found, and so called the run with 44 dead copies a *pass*. Its expectation had been worded rightly; the rule did not carry it out. The judge now asks that granted, writable and found be the same number. The programs did not change, so the stored runs were judged again. Because a verdict changed, this is **2.1**. In the same step the self-check S0 was added to the table of the third set, where it had been missing (it ran in the four other tables).
 
 **Conclusion:** the instruments are stable. `5e07+close1` is the common base from here. Limits: [maturity](suite-maturity.md).
+
+## Comparison with 2.1
+
+The records of 2.1 judged with the rules of 2.2: no violation disappears, none is new, except T13 *b one* (a crash during the exchange, now a failure as decided). The campaign of 2.2 follows this commit.
 
 ## Commits renamed on 2026-12-26
 

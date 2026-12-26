@@ -90,6 +90,7 @@ static int swap(int kind, int rounds)       /* 's' with L, 'o' own, 'l' lose; on
     return 0;
 }
 static int threadfd, threadhere, threadgot, threadrc;
+static volatile int threadfailed;
 static void *threadstep(void *arg)
 {
     char *w = arg, *v = strchr(w, '=');
@@ -97,6 +98,7 @@ static void *threadstep(void *arg)
     if (!strncmp(w, "lib-say", 7)) { threadrc = QFdWrite(threadfd, "L"); return NULL; }
     errno = 0; open("SYS:q-no-such-file", O_RDONLY); threadhere = errno;
     errno = 0; threadrc = !strcmp(w, "failown") ? open("SYS:q-no-such-file", O_RDONLY) : !strcmp(w, "failquiet") ? QFailQuiet() : QFail();
+    threadfailed = 1;
     Delay(10);                              /* main goes on meanwhile */
     threadgot = errno;
     return NULL;
@@ -108,7 +110,8 @@ static int inthread(char *step, int fd)
     threadfd = fd; errno = 77;
     if (pthread_create(&t, NULL, threadstep, step)) return -1;
     if (!strcmp(step, "failquiet")) close(999);
-    Delay(5);
+    for (int k = 0; k < 250 && !threadfailed; k++) Delay(1);
+    if (step[0] == 'f' && !threadfailed) note("%s step order FAILED\n", 0, 0, 0);
     mine = errno;
     pthread_join(t, NULL);
     if (step[0] == 'f') { note("%s thread %p %p main %p\n", threadhere, threadgot, mine); return threadrc == -1 ? 0 : -1; }

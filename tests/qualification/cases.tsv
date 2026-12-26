@@ -36,6 +36,8 @@ T07	as_one	subject	QA-105 QA-054	Wait 8 | Run qdriver C:t07-as_one-2.step | qdri
 T07	bs_one	subject	QA-054	Wait 8 | Run qdriver C:t07-bs_one-2.step | qdriver C:t07-bs_one.step
 T07	cs_one	subject	QA-054	Wait 8 | qdriver C:t07-cs_one.step
 T07	pass_one	must pass	QA-105	Wait 8 | qdriver C:t07-pass_one.step
+T07	passs_one	must pass	QA-105	Wait 8 | qdriver C:t07-passs_one.step
+T07	wrongs_one	wrong case	QA-105	Wait 8 | qdriver C:t07-wrongs_one.step
 T08	a_one	subject	QA-043	Wait 8 | qdriver C:t08-a_one.step
 T08	b_one	subject	QA-043	Wait 8 | Run qdriver C:t08-b_one-2.step | qdriver C:t08-b_one.step
 T08	c_one	subject	QA-043	Wait 8 | Run qdriver C:t08-c_one-2.step | qdriver C:t08-c_one.step
@@ -51,6 +53,9 @@ T07	as_each	subject	QA-105 QA-054	Wait 8 | Run qdriver C:t07-as_each-2.step | qd
 T07	bs_each	subject	QA-054	Wait 8 | Run qdriver C:t07-bs_each-2.step | qdriver C:t07-bs_each.step
 T07	cs_each	subject	QA-054	Wait 8 | qdriver C:t07-cs_each.step
 T07	pass_each	must pass	QA-105	Wait 8 | qdriver C:t07-pass_each.step
+T07	passs_each	must pass	QA-105	Wait 8 | qdriver C:t07-passs_each.step
+T07	wrong_each	wrong case	QA-105	Wait 8 | qdriver C:t07-wrong_each.step
+T07	wrongs_each	wrong case	QA-105	Wait 8 | qdriver C:t07-wrongs_each.step
 T08	a_each	subject	QA-043	Wait 8 | qdriver C:t08-a_each.step
 T08	b_each	subject	QA-043	Wait 8 | Run qdriver C:t08-b_each-2.step | qdriver C:t08-b_each.step
 T08	c_each	subject	QA-043	Wait 8 | Run qdriver C:t08-c_each-2.step | qdriver C:t08-c_each.step

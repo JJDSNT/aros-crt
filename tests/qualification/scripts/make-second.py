@@ -34,6 +34,10 @@ def library(f, lib, prog='quse'):
             case('T07', f'{name}{kind}_{f}', 'subject', 'QA-105 QA-054' if name == 'a' else 'QA-054',
                  *meet(how, lib, f'lib={lib} {op}={O}log.txt {wr}=A1', f'lib={lib} file={O}mine.txt atown {wr}=L say=B1', prog=prog))
     case('T07', f'pass_{f}', 'must pass', 'QA-105', [f'shut {O}b.txt {prog} tag=B lib={lib} own={O}log.txt ownwrite=A1 file={O}mine.txt ownwrite=L say=B1'])
+    # since suite 2.2: controls for the stream too, and a wrong case for each form
+    case('T07', f'passs_{f}', 'must pass', 'QA-105', [f'shut {O}b.txt {prog} tag=B lib={lib} stream={O}log.txt ownprint=A1 file={O}mine.txt ownprint=L say=B1'])
+    for kind, op, wr in (('', 'own', 'ownwrite'), ('s', 'stream', 'ownprint')):
+        if kind or f != 'one': case('T07', f'wrong{kind}_{f}', 'wrong case', 'QA-105', [f'shut {O}b.txt {prog} tag=B lib={lib} {op}={O}log.txt {wr}=A1 file={O}mine.txt say=L say=B1'])
     case('T08', f'a_{f}', 'subject', 'QA-043', [f'shut {O}a.txt {prog} tag=B lib={lib} file={O}mine.txt {P}'])
     case('T08', f'b_{f}', 'subject', 'QA-043', *meet('b', lib, f'lib={lib}', f'lib={lib} file={O}mine.txt {P}', prog=prog))
     case('T08', f'c_{f}', 'subject', 'QA-043', *meet('b', lib, f'lib={lib}', f'lib={lib} out {P}', 'mine.txt', prog))

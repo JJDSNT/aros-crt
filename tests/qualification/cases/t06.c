@@ -9,7 +9,7 @@
  *       (D06); "alone" is the form of suite 1, without that write.
  *       pass    a lock around both sequences
  *       wrong   WRONG CASE: the same, but now and then the mark is written to G directly
- *       lose    WRONG CASE: the same, but now and then a mark is counted and not written
+ *       lose    WRONG CASE: the same, but now and then a granted copy does not work
  */
 #include <proto/dos.h>
 #include "log.h"
@@ -43,7 +43,8 @@ static void *copier(void *arg)
         c = two ? dup2(number, 60) : fcntl(number, F_DUPFD, 40);
         if (c >= 0) {
             copied++;
-            if ((lose && copied % 50 == 0) || write(wrong && copied % 50 == 0 ? g : c, "M", 1) == 1) marked++;
+            if (lose && copied % 50 == 0) close(c);
+            if (write(wrong && copied % 50 == 0 ? g : c, "M", 1) == 1) marked++;
             close(c);
         }
         if (locked) pthread_mutex_unlock(&lock);

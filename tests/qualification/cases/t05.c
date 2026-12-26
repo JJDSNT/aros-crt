@@ -7,7 +7,9 @@
  *       wrong   WRONG CASE: the same, but main() never returns
  *   t05 watch                   run by somebody else, 10 s later
  */
+#include <exec/execbase.h>
 #include <proto/dos.h>
+#include <proto/exec.h>
 #include "log.h"
 #include <fcntl.h>
 #include <pthread.h>
@@ -25,9 +27,23 @@ static pthread_cond_t wake = PTHREAD_COND_INITIALIZER;
 static int ends[2], released;
 static volatile int blocks;
 
+/* Is there still a task at this address, with the name of a thread? */
+static int there(struct Task *t)
+{
+    struct List *lists[2] = { &SysBase->TaskReady, &SysBase->TaskWait };
+    struct Node *n;
+    int i, found = 0;
+    Disable();
+    for (i = 0; i < 2; i++) for (n = lists[i]->lh_Head; n->ln_Succ; n = n->ln_Succ)
+        if (n == &t->tc_Node && n->ln_Name && !strncmp(n->ln_Name, "pthread", 7)) found = 1;
+    Enable();
+    return found;
+}
+
 static void *worker(void *arg)
 {
     char c = 0, kind = *(char *)arg;
+    note("worker %p known %p\n", (IPTR)FindTask(NULL), !strncmp(FindTask(NULL)->tc_Node.ln_Name, "pthread", 7), 0);
     if (kind == 'c') pthread_mutex_lock(&lock);
     blocks = 1;
     if (kind == 'a') read(ends[0], &c, 1);
@@ -48,6 +64,15 @@ int main(int argc, char **argv)
         BPTR f = Lock(S("SYS:out/sig-ended"), SHARED_LOCK);
         if (f) UnLock(f);
         note("ended %p\n", f != BNULL, 0, 0);
+        {
+            char line[80], *p;
+            BPTR log = Open(S("SYS:out/t05.log"), MODE_OLDFILE);
+            IPTR a = 0;
+            while (log && FGets(log, line, 79)) if (!strncmp(line, "worker ", 7))
+                for (p = line + 7; *p && *p != ' '; p++) a = a * 16 + (*p <= '9' ? *p - '0' : (*p | 32) - 'a' + 10);
+            if (log) Close(log);
+            note("thread remains %p\n", a ? there((struct Task *)a) : 99, 0, 0);
+        }
         i = DeleteFile(S("RAM:held.txt")) != 0;
         note("deleted %p ioerr %p\n", i, i ? 0 : IoErr(), 0);
         return 0;

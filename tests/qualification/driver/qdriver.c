@@ -56,6 +56,7 @@ struct data {
     BPTR log, pending, last;      /* last: address of the last closed output */
     char *pendingname;
     UBYTE **own;
+    UBYTE *place;                 /* where the library of the last "loaded" was */
     LONG blocks;
 };
 
@@ -188,17 +189,18 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
             LOG((IPTR)"ran %s rc %p\n", (IPTR)program, (IPTR)rc);
         } else if (same(verb, "loop")) {
             LONG n = number(word(&rest)), warm = number(word(&rest)), k;
-            IPTR before = 0, after;
+            IPTR before = 0, after, failed = 0;
             word(&rest);
             Delay(100);
             for (k = 0; k < n + warm; k++) {
                 if (k == warm) before = AvailMem(MEMF_ANY);
-                run(SysBase, DOSBase, d, d->code[i], rest);
+                if (run(SysBase, DOSBase, d, d->code[i], rest)) failed++;
             }
             after = AvailMem(MEMF_ANY);
             LOG((IPTR)"loop runs %p missing %p\n", (IPTR)n, (IPTR)(before - after));
+            LOG((IPTR)"loop failed %p\n", failed);
         } else if (same(verb, "mem")) { Delay(10); LOG((IPTR)"mem %s %p\n", (IPTR)rest, (IPTR)AvailMem(MEMF_ANY)); }
-        else if (same(verb, "loaded")) { char *l = word(&rest); LOG((IPTR)"loaded %s %p\n", (IPTR)rest, inmemory(SysBase, l, FALSE)); }
+        else if (same(verb, "loaded")) { char *l = word(&rest); UBYTE *p; Forbid(); p = (UBYTE *)FindName(&SysBase->LibList, S(l)); Permit(); if (p) d->place = p; LOG((IPTR)"loaded %s %p\n", (IPTR)rest, inmemory(SysBase, l, FALSE)); }
         else if (same(verb, "unload")) inmemory(SysBase, rest, TRUE);
         else if (same(verb, "cd")) { BPTR l = Lock(S(rest), SHARED_LOCK); if (l) CurrentDir(l); }
         else if (same(verb, "outp")) LOG((IPTR)"output %s %p\n", (IPTR)rest, (IPTR)Output());
@@ -263,6 +265,8 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
                 while (k < n && (d->own[k] = AllocMem(512, MEMF_ANY | MEMF_CLEAR))) k++;
             d->blocks = k;
             LOG((IPTR)"owns %p\n", (IPTR)k);
+            for (k = n = 0; k < d->blocks; k++) if (d->place && d->place >= d->own[k] && d->place < d->own[k] + 512) n = 1;
+            LOG((IPTR)"owns the place of the library %p\n", (IPTR)n);
         } else if (same(verb, "check")) {
             LONG k, j, changed = 0;
             for (k = 0; k < d->blocks; k++) for (j = 0; j < 512; j++) if (d->own[k][j]) {

@@ -4,7 +4,9 @@
 usage: judge.py CAMPAIGN_DIR [--runs] [--controls]
 --controls shows only the controls of the complementary round, property by property.
 CAMPAIGN_DIR/<system>/<test>-<case>-<n>/ as run.sh leaves it.
-The rules are those of docs/first-test-set.md, fixed before the first run.
+The rules are those of docs/*-test-set.md, fixed before the first run; what has
+changed since, and why: docs/suite-versions.md. judge-tests/ tests this file.
+Runs that cases.tsv of the campaign asks for and that are missing are broken.
 Lines "record ..." describe internal circumstances: printed, never judged.
 
 One rule (function) for each test. Subject, "must pass" and "wrong case" go
@@ -19,14 +21,26 @@ def text(p):
     except OSError: return None
 def num(s): return int(s, 16)
 
+NOISE = 256     # bytes. Two readings of free memory around the same acts differ by up to 80 (suite 2.1)
+def safe(rule):
+    """A report with a missing or damaged line is a broken run, and does not stop the judge."""
+    def f(r, *a):
+        try: return rule(r, *a)
+        except (TypeError, ValueError, KeyError, IndexError, AttributeError, OSError, ZeroDivisionError) as e:
+            why = f'report missing or damaged ({type(e).__name__})'
+            return ('broken', why) if a else (None, why) if rule.__name__ in PAIRS else None
+    return f
+PAIRS = 't10a t09ab t09cd t05 t06 t17w t19 t13'.split()     # rules that also return the report
+
 class Run:
-    def __init__(s, path):
-        s.path, s.n = path, int(path.rsplit('-', 1)[1])
+    def __init__(s, path, commands=None):
+        s.path, s.n = path, int(path.rsplit('-', 1)[1]); s.missing = not os.path.isdir(path); files = [] if s.missing or not os.path.isdir(path + '/upper/out') else os.listdir(path + '/upper/out')
         s.out = lambda f: text(f'{path}/upper/out/{f}')
         s.trap = os.path.exists(f'{path}/trap')
-        s.done = bool(s.out('done.log')) and not s.trap
+        s.done = bool(s.out('done.log')) and not s.trap and not any('LOG LOCK TIMEOUT' in (s.out(f) or '') for f in files if f.endswith('.log'))
         s.log = s.out('driver.log') or ''; s.prog = s.out('prog.log') or ''
-        s.ended = s.done and 'LOG LOCK TIMEOUT' not in s.prog and ('driver ends' in s.log or not s.log) and 'error' not in s.log
+        driver = commands is not None and any(c.startswith('qdriver ') for c in commands.split(' | '))
+        s.ended = s.done and ('driver ends' in s.log or not s.log and not driver) and 'error' not in s.log
         m = re.findall(r'^record handle used again (\w+)', s.log, re.M); s.record = f'handle used again: {num(m[0])}' if m else ''
         t = re.findall(r'^record \w+ (task \w+ stack \w+)', s.prog, re.M)
         if len(t) > 1: s.record = 'same task and stack: ' + ('yes' if len(set(t)) == 1 else 'no')
@@ -42,6 +56,7 @@ def t01(r, case, ref):
     if not r.ended: return 'broken', 'begun: ' + ' '.join(re.findall(r'^begin (\w+)', r.prog, re.M)) + '; ended: ' + ' '.join(re.findall(r'^end (\w+)', r.prog, re.M))
     a, b = r.out('a.txt'), r.out('b.txt')
     if not used(r, case): return 'invalid', 'library not used or gone'
+    if 'end B' not in r.prog: return 'broken', 'B did not reach its end'
     return ('ok' if (a, b) == ('from-A\n', 'from-B\n') else 'differs'), f'file 1 {a!r}, file 2 {b!r}'
 
 def rights(r):
@@ -49,7 +64,7 @@ def rights(r):
     p = re.search(r'^prot new size \w+ bits (\w+)', r.log, re.M)
     return (num(m[1]), num(p[1])) if m and p else None
 def t02(r, case, ref):
-    if not r.ended or not rights(r): return 'broken', ''
+    if not r.ended or not rights(r) or 'end B' not in r.prog: return 'broken', ''
     if not used(r, case): return 'invalid', 'library not used or gone'
     alone = {rights(x) for x in ref['alone'] if x.ended}
     if len(alone) != 1 or None in alone: return 'broken', 'B alone gives no single value'
@@ -58,27 +73,30 @@ def t02(r, case, ref):
 
 def memory(r):
     m = {k: num(v) for k, v in re.findall(r'^mem (\w+) (\w+)', r.log, re.M)}
-    return m if len(m) == 14 else None
+    return m if set(m) == {'start', 'unloaded', *(str(i) for i in range(1, 13))} else None
+def usable(rs, case): return [memory(x) for x in rs if x.ended and memory(x) and valid03(x, case)]
 def growth(m): return [m[str(i)] - m[str(i + 1)] for i in range(1, 12)]
 def first(m): return m['start'] - m['1']
 def valid03(r, case):
     if case in ('a', 'nothing', 'wrong') and (r.fact('loaded after-first') != 1): return False
     return case == 'nothing' or len(re.findall(r'^left P\d+ 0*1$', r.prog, re.M)) == 12
 def margin(ref):
-    steps = [abs(x) for c in ('pass', 'nothing') for r in ref[c] if memory(r) for x in growth(memory(r))]
-    return max(steps, default=0)
+    # NOISE at least, and never more because a reference itself loses memory (t03a, t03b look at that)
+    return max([NOISE] + [abs(x) for m in usable(ref['pass'], 'pass') for x in growth(m)])
+def steady(ref, c): m = usable(ref[c], c); return bool(m) and all(sum(growth(x)) <= NOISE for x in m)
 def t03a(r, case, ref):
     if not r.ended or not memory(r): return 'broken', ''
     if not valid03(r, case): return 'invalid', ''
     g = growth(memory(r)); lost = sum(g)
-    clean = all(sum(growth(memory(x))) <= 0 for x in ref['pass'] if memory(x))
+    if not steady(ref, 'pass') or not steady(ref, 'nothing'): return 'broken', 'no usable reference, or the reference itself loses memory'
+    clean = all(sum(growth(x)) <= 0 for x in usable(ref['pass'], 'pass'))
     repeats = sum(x > 0 for x in g) >= 6 and clean
     return ('differs' if lost > margin(ref) or repeats else 'ok'), f'{lost / 11:.0f} bytes for each program (margin of the measurement {margin(ref)})'
 def t03b(r, case, ref):
     if not r.ended or not memory(r): return 'broken', ''
     if not valid03(r, case): return 'invalid', ''
-    system = [first(memory(x)) for x in ref['nothing' if case in ('a', 'wrong') else 'pass'] if memory(x)]
-    if not system: return 'broken', 'no reference'
+    c = 'nothing' if case in ('a', 'wrong') else 'pass'; system = [first(x) for x in usable(ref[c], c)]
+    if not system or not steady(ref, c): return 'broken', 'no reference'
     # In "must pass" no library is loaded: nothing may stay.
     base = statistics.median(system) if case in ('a', 'wrong') else 0
     kept = first(memory(r)) - base; m = memory(r)
@@ -89,7 +107,8 @@ def t04(r, case, ref):
     b, a = r.fact('psize before'), r.fact('psize after')
     if not r.ended or a is None: return 'broken', ''
     if b != 0 or not used(r, case) or (case == 'a' and r.fact('loaded after-unload') != 0): return 'invalid', f'before {b}'
-    return ('ok' if a == 0 else 'differs'), f'{a} bytes reached the disk without their owner' if case != 'wrong' else f'{a} bytes on the disk'
+    o = joined(r, 'other')      # the owner closes at the end: then the five bytes have to be there
+    return ('ok' if a == 0 and o == 'bytes' else 'differs'), (f'{a} bytes reached the disk without their owner' if case != 'wrong' else f'{a} bytes on the disk') + ('' if o == 'bytes' else f'; after the owner closed: {o!r}')
 
 def t11(r, case, ref):
     o = r.out('2.txt') or ''
@@ -98,20 +117,24 @@ def t11(r, case, ref):
     if any(x[1] < 50 for x in t) or any(x[0] == 0 for x in t) or len({x[0] for x in t}) < 4: return 'invalid', str(t)
     return ('ok' if not sum(x[2] for x in t) else 'differs'), f'{sum(x[2] for x in t)} of 400 values wrong; each thread overlapped in at least {min(x[1] for x in t)} of 100'
 
-def t12(r, case, ref):
+def t12(r, case, ref, part):
     o = [r.out(f'{i}.txt') or '' for i in (2, 4, 5)]
     if not r.done: return 'broken', ''
     if 'variable none' not in o[0] or 'System:S\n' in o[0]: return 'invalid', o[0]
-    ok = 'directory System:S\n' in o[1] and 'variable stays\n' in o[1] and o[2].strip() == 'System:S'
+    ok = {'directory': 'directory System:S\n' in o[1] and o[2].strip() == 'System:S', 'variable': 'variable stays\n' in o[1]}[part]
     return ('ok' if ok else 'differs'), 'next command: ' + '; '.join(o[1].split('\n')[:2]) + f'; Shell: {o[2].strip()}'
 
-def t14(r, case, ref):
+def t14(r, case, ref, part):
     o = r.out('2.txt') or ''; a, b = r.out('first.txt'), r.out('second.txt')
     m = re.search(r'^child (\w+) ended (\w+) code (\w+)', o, re.M)
     if not r.done or not m or 'closed' not in o: return 'broken', ''
     if 'opened 0000000000000001' not in o or num(m[1]) != 1: return 'invalid', o
     code = num(m[3]) & 0xffffffff
-    return ('ok' if num(m[2]) and code == 7 and (a, b) == ('for the first\n', 'for the second\n') else 'differs'), f'code {code}, file 1 {a!r}, file 2 {b!r}'
+    c = re.search(r'^child closed (\w+)', o, re.M)
+    if part == 'child' and not c: return 'broken', 'no report'
+    mark = (b or '').startswith('child\n')
+    ok = {'result': num(m[2]) and code == 7, 'parent': a == 'for the first\n' and (b or '').endswith('for the second\n'), 'child': mark and c and num(c[1]) == 1}[part]
+    return ('ok' if ok else 'differs'), {'result': f'code {code}', 'parent': f'file 1 {a!r}, file 2 {b!r}', 'child': f"dup2() {'worked' if mark else 'WITHOUT EFFECT'}, close() {'worked' if c and num(c[1]) == 1 else 'WITHOUT EFFECT'}"}[part]
 
 def joined(r, name):
     d = f'{r.path}/upper/out'
@@ -126,37 +149,43 @@ def t01c(r, case, ref):
 def met(r, case):
     """broken / invalid / None"""
     if not r.ended or 'end B' not in r.prog or 'error' in (r.out('second.log') or ''): return 'broken'
-    if any('step ' + x + ' FAILED' in r.prog for x in ('lib', 'signal', 'await', 'own', 'stream', 'file')): return 'invalid'
+    if any('step ' + x + ' FAILED' in r.prog for x in ('lib', 'signal', 'await', 'own', 'stream', 'file', 'atown')): return 'invalid'
+    # A has to have held the library while B ran, or to have left it in memory.
+    if case[0] == 'b' and r.test in ('T08', 'T17') and 'A step await ok' not in r.prog: return 'invalid'
+    if case[0] == 'd' and r.fact('loaded after-A') != 1: return 'invalid'
     return None
 def steps(r): return ', '.join(sorted(set(re.findall(r'^(\w+ step \S+ FAILED)', r.prog, re.M))))
-def t07(r, case, ref):
+def t07(r, case, ref, part):
     x = met(r, case)
     if x: return x, 'ended: ' + ' '.join(re.findall(r'^end (\w+)', r.prog, re.M)) + ' ' + steps(r)
-    if case not in ('wrong',) and not case.startswith('pass'):
+    if not case.startswith('wrong') and not case.startswith('pass'):
         n = re.search(r'^B place (\w+) own (\w+)', r.prog, re.M)
-        if not n or n[1] != n[2] or (case[0] != 'a' and r.fact('loaded after-A') != 1 and 'each' not in case): return 'invalid', 'number or library'
+        if not n or n[1] != n[2] or (case[0] != 'a' and r.fact('loaded after-A') != 1): return 'invalid', 'number or library'
     log, mine = r.out('log.txt'), r.out('mine.txt')
-    alien = mine != 'B1\n' or 'B1' in (log or ''); goes_on = log == 'A1\nL\n'
+    if 'end B' in r.prog and 'B step say FAILED' in r.prog and not mine: return 'invalid', 'B itself could not write'
+    alien = mine != 'B1\n' or 'B1' in (log or '') or bool(r.out('b.txt')); goes_on = log == 'A1\nL\n'
     owed = case[0] in 'apw'
-    return ('differs' if alien or (owed and not goes_on) else 'ok'), f"isolation {'VIOLATED' if alien else 'kept'}, own file {'goes on' if goes_on else 'DOES NOT GO ON' if owed else 'does not go on (not judged)'}: log {log!r}, B's file {mine!r} {steps(r)}".rstrip()
+    if part == 'continuation' and not owed: return 'ok' if goes_on else 'open', f'log {log!r}'
+    return ('differs' if (alien if part == 'isolation' else not goes_on) else 'ok'), f"log {log!r}, B's file {mine!r}, B's output {r.out('b.txt') or ''!r} {steps(r)}".rstrip()
 def t08(r, case, ref):
     x = met(r, case)
     if x: return x, steps(r)
-    if case == 'd_one' and r.fact('loaded after-A') != 1: return 'invalid', 'library gone'
     mine, a = r.out('mine.txt'), r.out('a.txt')
     return ('ok' if mine == 'P1\nL\nP2\n' and not a else 'differs'), f"client's file {mine!r}, A's output {a!r} {steps(r)}".rstrip()
 def t17(r, case, ref):
     x = met(r, case); m = re.search(r'^B errno (\w+) (\w+)', r.prog, re.M)
     if x or not m: return x or 'broken', steps(r)
     if not num(m[1]): return 'invalid', 'own failure gives no errno'
+    if re.search(r'^B step fail\w* FAILED', r.prog, re.M): return 'invalid', "the library's call did not report a failure"
     return ('ok' if m[1] == m[2] else 'differs'), f'own code {num(m[1])}, from the library {num(m[2])}'
 def t18(r, case, ref):
     m = re.search(r'^failed B (\w+) errno (\w+)', r.prog, re.M); c = r.fact('changed')
     if not r.ended or c is None or not m: return 'broken', ''
     if (case == 'a' and r.fact('loaded before') != 1) or r.fact('loaded after-unload') != 0 or r.fact('owns') != 16384 or not num(m[1]): return 'invalid', ''
+    if case == 'a' and r.fact('owns the place of the library') == 0: return 'invalid', 'the owner did not get the memory of the library'
     x = re.search(r'^record first change: (.*)', r.log, re.M)
     if x: r.record = 'first change at ' + re.sub(r'\b0+(?=\w)', '', x[1])
-    return ('ok' if not c and num(m[2]) == 9 else 'differs'), f'{c} bytes of the owner changed; errno read: {num(m[2])}'
+    return ('ok' if not c else 'differs'), f'{c} bytes of the owner changed; record, not judged: errno {num(m[2])}'
 
 # The third set. One run answers for several properties: {property: (state, facts)}
 def found(o, pattern, n=1):
@@ -195,29 +224,30 @@ def t09cd(r):
     x = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
     if not r.ended or 'parent ends' not in o:
         # The watchdog spoke and the end of data had not come: that is a result.
-        return ({'end of data': ('differs', 'did not come')}, o) if d and 'end of data' not in o and 'log unload' not in o and os.path.exists(f'{r.path}/upper/out/sig-late') and not r.trap else (None, o)
+        return ({'end of data': ('differs', 'did not come')}, o) if d and x(r'old pipe (\w+)') == 1 and x(r'library stays (\w+)') == 1 and 'end of data' not in o and 'log unload' not in o and os.path.exists(f'{r.path}/upper/out/sig-late') and not r.trap else (None, o)
     if x(r'old pipe (\w+)') != 1 or (x(r'library stays (\w+)') if d else 'idle begins' in o) != 1: return False, o
     if d: return {'end of data': verdict((x(r'end of data (\w+)'), found(o, r'end of data \w+ text (\S+)'), x(r'late (\w+)')), (1, 'line', 0))}, o
     return {'end of data': verdict((x(r'end of data (\w+)'), x(r'idle saw (\w+)')), (1, 1))}, o
 THIRD = [('T10', 'a', t10a), ('T09', 'a', t09ab), ('T09', 'b', t09ab), ('T09', 'c', t09cd), ('T09', 'd', t09cd), ('T09', 'e', t09cd)]
+def title(test, case, k): return f'{test} {case}, {k}' if k else f'{test} {case}'
 def third(runs):
     for test, case, rule in THIRD:
         if not runs[test][case]: continue
         table = collections.defaultdict(lambda: collections.defaultdict(list)); names = []; records = collections.Counter()
         for c in (f'pass_{case}', f'wrong_{case}', case):
             for r in runs[test][c]:
-                r.case = c; got, o = rule(r)
+                r.case = c; got, o = safe(rule)(r)
                 if c == case and r.record: records[r.record] += 1
                 if isinstance(got, dict):
                     for k, v in got.items():
                         table[c][k].append(v)
                         if k not in names: names.append(k)
                 else: table[c][None].append(('broken' if got is None else 'invalid', o.strip().split('\n')[-1]))
-        for k in names:
+        for k in names or ['']:
             row = lambda c: table[c][k] + table[c][None]
             good, wrong = combine(row(f'pass_{case}')), row(f'wrong_{case}'); seen = bool(wrong) and all(s == 'differs' for s, _ in wrong)
             v = combine(row(case)); note = '' if good.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {good}, wrong case {'reported' if seen else 'NOT reported'}; "
-            print(f"{test} {case}, {k}: {note}{v}\n    " + ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in row(case)).items()))
+            print(f"{title(test, case, k)}: {note}{v}\n    " + ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in row(case)).items()))
         for k, n in records.items(): print(f'    record, not judged: {k} ({n})')
 
 # The fourth set (docs/fourth-test-set.md)
@@ -226,25 +256,40 @@ def t05(r):
     o = r.out('t05.log') or ''; f = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
     if not r.ended or f(r'ended (\w+)') is None: return None, o
     if f(r'held (\w+)') != 1 or f(r'held \w+ blocked (\w+)') != 1 or (r.case[0] in 'pw' and f(r'joined (\w+)') != 1): return False, o
-    return {'ends': ('ok', 'ended') if f(r'ended (\w+)') else ('differs', 'did not end within 10 s'),
+    left = f(r'thread remains (\w+)')      # since suite 2.2
+    if left not in (None, 0, 1) or (left is not None and f(r'worker \w+ known (\w+)') != 1): return False, o
+    return {'ends': ('differs', 'did not end within 10 s') if not f(r'ended (\w+)') else ('differs', 'the program ended, its thread is still there') if left else ('ok', 'ended'),
             'file': ('ok', 'deleted') if f(r'deleted (\w+)') else ('differs', f"cannot be deleted, error {f(r'deleted .* ioerr (.*)')}")}, o
 def t06(r):
     o = r.out('t06.log') or ''; g = lambda p: num(found(o, p) or '0')
     if not r.ended or 'done' not in o: return None, o
-    if g(r'rounds (\w+)') == 0 or g(r'rounds \w+ failed (\w+)') or g(r'rounds .* leftout (\w+)') or not g(r'copier .* marks (\w+)'): return False, o
     m, f, w = g(r'G marks (\w+)'), g(r'F marks (\w+)'), g(r'copier .* marks (\w+)')
     r.record = f"rounds {g(r'rounds (\w+)')}, tries {g(r'copier tries (\w+)')}, copies {g(r'copier .* copies (\w+)')}, marks written {w}, found in F {f}, {g(r'ticks (\w+)') / 50:.0f} s"
-    out = {'foreign file': ('differs', f'{m} marks in G') if m else ('ok', 'no mark in G')}
+    # A violation that was seen counts, whatever else went wrong. Only "ok" needs the whole situation.
+    whole_ = g(r'rounds (\w+)') and not g(r'rounds \w+ failed (\w+)') and not g(r'rounds .* leftout (\w+)') and w
+    out = {'foreign file': ('differs', f'{m} marks in G') if m else ('ok', 'no mark in G') if whole_ else ('invalid', 'rounds failed or left out, or no mark written')}
     if 'form mixed' in o:       # since suite 2; before, the program had no such line
         c = g(r'copier .* copies (\w+)')
-        if c < 20: return False, o
-        out['own file'] = ('ok', 'every copy wrote to F') if c == w == f else ('differs', f'copies granted {c}, writable {w}, found in F {f}')
+        # Marks that were written and are missing in F are a record: two handles that append at once may overwrite each other.
+        out['own file'] = ('differs', f'of {c} copies granted, {c - w} could not be written to') if c != w else ('ok', f'every copy could be written to') if whole_ and c >= 20 else ('invalid', f'only {c} copies, or rounds failed or left out')
     return out, o
 def t17w(r):
     m = found(r.prog, r'B thread (\w+) (\w+) main (\w+)', 3)
-    if not m or not (second(r) or r.ended): return None, r.prog
-    if not num(m[0]) or 'step lib FAILED' in r.prog: return False, r.prog
+    if not m or not r.ended or 'end B' not in r.prog or (r.case[0] == 'x' and not second(r)): return None, r.prog
+    if not num(m[0]) or 'step order FAILED' in r.prog or 'step thread FAILED' in r.prog or (r.case[0] == 'x' and 'A step await ok' not in r.prog) or 'step lib FAILED' in r.prog: return False, r.prog
     return {'thread': ('ok' if m[0] == m[1] else 'differs', f'own code {num(m[0])}, from the library {num(m[1])}'), 'main': verdict(num(m[2]), 77)}, r.prog
+def t13(r):
+    m = found(r.prog, r'B swapped \w+ bad (\w+) missing (\w+)', 2); case = r.case[0]
+    if not m:       # decided with QA-044: a crash in the exchange itself is its failure
+        return ({'exchange': ('differs', 'crash during the exchange')}, r.prog) if r.trap and 'B step lib ok' in r.prog and (case != 'b' or 'A step signal ok' in r.prog) else (None, r.prog)
+    if not r.ended or (case == 'b' and not second(r)): return None, r.prog
+    if case == 'b' and 'A step await ok' not in r.prog: return False, r.prog
+    v = num(m[1]); v -= (v >> 63) << 64
+    a, b, u = r.fact('mem before'), r.fact('mem after'), r.fact('mem unloaded')
+    if None not in (a, b, u): r.record = f'missing after the end {a - b}, after the unloading {a - u}'
+    return {'exchange': ('ok' if not num(m[0]) and v <= NOISE else 'differs', f'bad {num(m[0])}, missing after 1000 more rounds {v}')}, r.prog
+def alone_signal(r):      # C leaves open whether a signal is SIG_DFL or SIG_IGN at the start: as in B alone
+    x = found(text(os.path.join(os.path.dirname(r.path), 'T19-pass-1/upper/out/t19.log')) or '', r'B errno \w+ default (\w+)'); return None if x is None else num(x)
 def t19(r):
     eighth = 12345          # A: srand(12345), then 7 numbers
     for _ in range(8): eighth = (eighth * 1103515245 + 12345) & 0xffffffff
@@ -253,45 +298,35 @@ def t19(r):
     if not r.ended or 'B ends' not in o: return None, o
     if case != 'pass' and (r.fact('loaded after-A') != 1 or 'library 0000000000000001' not in o or 'locale 0000000000000001' not in o): return False, o
     e, d, n = (num(v) for v in found(o, r'B errno (\w+) default (\w+) random (\w+)', 3))
-    out = {'errno': verdict(e, 0), 'locale': verdict(found(o, r'B locale (\S+)'), 'C'), 'signal': ('ok', 'default') if d else ('differs', 'not default'), 'random': ('differs', "goes on with A's sequence") if n == eighth else ('ok', "not A's sequence")}
+    out = {'errno': verdict(e, 0), 'locale': verdict(found(o, r'B locale (\S+)'), 'C'), 'signal': ('broken', 'B alone unknown') if alone_signal(r) is None else ('ok' if d == alone_signal(r) else 'differs', f"{'default' if d else 'not default'}, alone {'default' if alone_signal(r) else 'not default'}"), 'random': ('differs', "goes on with A's sequence") if n == eighth else ('ok', "not A's sequence (whether it is that of srand(1) is not judged)")}
     if case != 'n':
         before = o[:o.index('B errno')].count('exit A'); after = o.count('exit A') - before
         out['exit'] = verdict((before, after), (0, 0) if case == 'pass' else (1, 0))
     return out, o
 def fourth(runs):
-    def table(label, test, rule, case, good, wrong, absent=None):
+    def table(label, test, rule, case, good, wrong, absent=None, other={}):     # other: property -> its own wrong case
         if not runs[test][case]: return
         rows = {}
-        for c in (good, wrong, case):
+        for c in (good, wrong, *other.values(), case):
             rows[c] = []
-            for r in runs[test][c]: r.case = c; rows[c].append(rule(r))
+            for r in runs[test][c]: r.case = c; rows[c].append(safe(rule)(r))
         names = next((n for n in (list(dict.fromkeys(k for g, _ in rows[c] if g for k in g)) for c in (case, good)) if n), [''])
         for k in names:
             row = lambda c: [g.get(k, ('broken', 'no report')) if g else ('invalid' if g is False else 'broken', o.strip().split('\n')[-1]) for g, o in rows[c]]
-            p, w, v = combine(row(good)), row(wrong), combine(row(case)); seen = bool(w) and all(s == 'differs' for s, _ in w)
+            p, w, v = combine(row(good)), row(other.get(k, wrong)), combine(row(case)); seen = bool(w) and all(s == 'differs' for s, _ in w)
             if absent and v.startswith('pass'): v = v.replace('pass', absent)
             note = '' if p.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {p}, wrong case {'reported' if seen else 'NOT reported'}; "
-            print(f'{test} {label}, {k}: {note}{v}\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(f for _, f in row(case)).items()))
+            print(f'{title(test, label, k)}: {note}{v}\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(f for _, f in row(case)).items()))
         rec = [r.record for r in runs[test][case] if r.record]
-        for x in rec if test == 'T06' else []: print(f'    record, not judged: {x}')
+        for x in rec if test in ('T06', 'T13') else []: print(f'    record, not judged: {x}')
     for c in 'abc': table(c, 'T05', t05, c, f'pass_{c}', f'wrong_{c}')
     for c in 'ab':
-        new = runs['T06'][f'lose_{c}']
-        table(c, 'T06', t06, c, f'pass_{c}', f'wrong_{c}', None if new else 'not reproduced')
-        for r in new: r.case = f'lose_{c}'
-        if new:
-            x = [g if g else {} for g, _ in map(t06, new)]; seen = all(g.get('own file', ('',))[0] == 'differs' and g['foreign file'][0] == 'ok' for g in x)
-            print(f"T06 {c}, second wrong case (a lost mark): {'reported' if seen else 'NOT REPORTED: own file does not count'}")
+        table(c, 'T06', t06, c, f'pass_{c}', f'wrong_{c}', 'not reproduced', {'own file': f'lose_{c}'})
     for f in ('one', 'each'):
         for c in 'wx': table(f'{c}_{f}', 'T17', t17w, f'{c}_{f}', f'passw_{f}', f'wrongw_{f}')
     for c in 'an': table(c, 'T19', t19, c, 'pass', 'wrong')
-    for case in sorted(runs['T13']):
-        x = []
-        for r in runs['T13'][case]:
-            m = found(r.prog, r'B swapped \w+ bad (\w+) missing (\w+)', 2); a, b, u = r.fact('mem before'), r.fact('mem after'), r.fact('mem unloaded')
-            if m: v = num(m[1]); v -= (v >> 63) << 64
-            x.append(('crash: ' if r.trap else '') + (f'bad {num(m[0])}, missing after 1000 more rounds {v}' if m else 'did not finish') + (f', after the end {a - b}, after the unloading {a - u}' if None not in (a, b, u) else '') + ('' if r.ended and (second(r) or r.out('second.log') is None) else ', NOT ENDED'))
-        print(f'T13 {case}: reported\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(x).items()))
+    for f in ('one', 'each'):
+        for c in 'abw': table(f'{c}_{f}', 'T13', t13, f'{c}_{f}', f'pass_{f}', f'wrong_{f}')
 
 # The complementary round (docs/complementary-test-set.md). A rule returns
 # {property: (state, facts)}, False (situation did not arise) or None (broken).
@@ -416,28 +451,28 @@ def complement(runs):
         if only_controls:
             for c in filter(None, (good, wrong)):
                 for r in runs[test][c]:
-                    r.case = c; g = rule(r)
+                    r.case = c; g = safe(rule)(r)
                     print(f'  {test} {c}-{r.n}: ' + (', '.join(f'{k} {s}' for k, (s, _) in g.items()) if g else 'SITUATION DID NOT ARISE' if g is False else 'BROKEN'))
             return
         if not runs[test][case]: return
         rows = {}
         for c in (good, wrong, case):
             rows[c] = []
-            for r in runs[test][c] if c else (): r.case = c; rows[c].append(rule(r))
+            for r in runs[test][c] if c else (): r.case = c; rows[c].append(safe(rule)(r))
         names = next((n for n in (list(dict.fromkeys(k for g in rows[c] if g for k in g)) for c in (good or case, case)) if n), [''])
         for k in names:
             row = lambda c: [g.get(k, ('broken', 'no report')) if g else ('invalid', 'situation did not arise') if g is False else ('broken', 'crashed or did not end') for g in rows[c]]
             p, w, v = combine(row(good)), row(wrong), combine(row(case)); seen = bool(w) and all(s == 'differs' for s, _ in w)
             if reported: v = v.replace('FAIL', 'DIFFERS').replace('pass', 'as expected') + ', reported, no verdict'
             note = '' if good is None or p.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {p}, wrong case {'reported' if seen else 'NOT reported'}; "
-            print(f'{test} {case}, {k}: {note}{v}\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(str(f) for _, f in row(case)).items()))
+            print(f'{title(test, case, k)}: {note}{v}\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(str(f) for _, f in row(case)).items()))
         for k, n in collections.Counter(r.record for r in runs[test][case] if r.record).items(): print(f'    record, not judged: {k} ({n})')
     for c in ('o', 'r0', 'r'): table('T20', c, t20c, 'pass_o', 'wrong_o')
     for c in ('l_one', 'l_each'): table('T20', c, t20c, 'pass_' + c, 'wrong_' + c)
     for c in 'pqfktr': table('T21', c, t21c, 'pass_' + (c if c != 'r' else 'q'), 'wrong_' + (c if c != 'r' else 'q'))
     for a, b in zip(sorted(runs['T20']['o'], key=lambda r: r.n), sorted(runs['T20']['r'], key=lambda r: r.n)):
         if only_controls: break
-        a.case, b.case = 'o', 'r'; x, y = t20c(a), t20c(b)
+        a.case, b.case = 'o', 'r'; x, y = safe(t20c)(a), safe(t20c)(b)
         print(f'T20 QA-041, run {a.n}: ' + ('not comparable' if not x or not y else 'both forms alike' if all(x[k][0] == y[k][0] for k in x) else 'the forms DIFFER in: ' + ', '.join(k for k in x if x[k][0] != y[k][0])))
     for c in 'abc': table('T22', c, t22c, 'pass_' + c, 'wrong_' + c)
     for c in 'pn': table('T23', c, t23c, 'pass', 'wrong')
@@ -452,6 +487,7 @@ def complement(runs):
 def loss(r, case, ref):
     m = re.search(r'^loop runs (\w+) missing (\w+)', r.log, re.M)
     if not r.ended or not m: return 'broken', ''
+    if r.fact('loop failed'): return 'invalid', ''
     # T15: another task must hold the library, or every program counts as its first thread.
     if 'T15-a' in r.path and 'serving 0000000000000001' not in (r.out('server.log') or ''): return 'invalid', ''
     v = num(m[2]); v -= (v >> 63) << 64
@@ -463,11 +499,15 @@ def s0(r, case, ref):
     x = rights(r)
     return ('ok' if r.out('b.txt') == 'from-B\n' and x else 'differs'), f'umask {x[0]:03o}, bits {x[1]:x}' if x else ''
 
+asked, RUNS = {}, 0       # what the campaign was told to run
+if text(f'{root}/cases.tsv'):
+    for l in text(f'{root}/cases.tsv').rstrip('\n').split('\n')[1:]: l = l.split('\t'); asked[l[0], l[1]] = l[4]
+    RUNS = int(re.search(r'^cases .* runs (\d+)', text(f'{root}/campaign.txt'), re.M)[1])
 def load(system):
     runs = collections.defaultdict(lambda: collections.defaultdict(list)); d = f'{root}/{system}'
-    for x in sorted(os.listdir(d)):
-        m = re.fullmatch(r'(\w+)-(\w+)-(\d+)', x)
-        if m: runs[m[1]][m[2]].append(Run(f'{d}/{x}'))
+    there = {(m[1], m[2], int(m[3])) for m in (re.fullmatch(r'(\w+)-(\w+)-(\d+)', x) for x in os.listdir(d)) if m}
+    for t, c, n in sorted(there | {(t, c, n + 1) for t, c in asked for n in range(RUNS)}):
+        r = Run(f'{d}/{t}-{c}-{n}', asked.get((t, c))); r.test = t; runs[t][c].append(r)
     return runs
 
 def combine(rows):
@@ -478,23 +518,28 @@ def combine(rows):
     if c['invalid']: return f"INVALID ({c['invalid']} of {len(rows)})"
     return f'pass ({len(rows)} of {len(rows)})'
 
+def part(rule, p): return lambda r, case, ref: rule(r, case, ref, p)
 RULES = [('T01a', 'T01', 'a', t01), ('T01b', 'T01', 'b', t01), ('T02', 'T02', 'a', t02), ('T03a', 'T03', 'a', t03a), ('T03b', 'T03', 'a', t03b),
-         ('T04', 'T04', 'a', t04), ('T11', 'T11', 'a', t11), ('T12', 'T12', 'a', t12), ('T14', 'T14', 'a', t14)]
+         ('T04', 'T04', 'a', t04), ('T11', 'T11', 'a', t11), *((f'T12, {p}', 'T12', 'a', part(t12, p)) for p in ('directory', 'variable')), *((f'T14, {p}', 'T14', 'a', part(t14, p)) for p in ('parent', 'result', 'child'))]
 # test, its rule, and which "must pass" and "wrong case" belong to a subject
-SECOND = [('T01c', t01c), ('T07', t07), ('T08', t08), ('T17', t17), ('T18', t18)]
+SECOND = [('T01c', t01c, ''), ('T07', part(t07, 'isolation'), 'isolation'), ('T07', part(t07, 'continuation'), 'continuation'), ('T08', t08, ''), ('T17', t17, ''), ('T18', t18, '')]
 def control(cases, kind, case):
     form = case.split('_')[-1]
+    if case[1:2] == 's' and f'{kind}s_{form}' in cases: return f'{kind}s_{form}'      # T07 with a stream
     return f'{kind}_{form}' if f'{kind}_{form}' in cases else kind if kind in cases else None
 for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')):
     runs = load(system); print(f'== {system}')
-    def rows(rule, test, case): return [rule(r, case, runs[test]) for r in runs[test][case]]
+    lost = [f'{t}-{c}-{r.n}' for t in runs for c in runs[t] for r in runs[t][c] if r.missing]
+    if lost: print(f'MISSING, {len(lost)} runs that were asked for, counted as crashed: ' + ', '.join(lost))
+    if not asked: print('no table of cases with these records: missing runs cannot be noticed')
+    def rows(rule, test, case): return [safe(rule)(r, case, runs[test]) for r in runs[test][case]]
     def facts(rs):
         return ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in rs).items())
     ok = True
     for case in list(runs['S0']):
         v = combine(rows(s0, 'S0', case)); ok &= v.startswith('pass'); print(f'S0 {case}: {v}  {facts(rows(s0, "S0", case))}')
     if not runs['S0']: print('S0 not in this campaign: take it from one with the same programs and systems')
-    elif not ok: print('S0 FAILED: nothing below counts')
+    elif not ok: print('S0 FAILED: no verdicts'); continue
     for name, test, case, rule in RULES:
         if not runs[test][case]: continue
         rs = rows(rule, test, case); v = combine(rs)
@@ -502,19 +547,21 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
         wrong = rows(rule, test, 'wrong'); seen = bool(wrong) and all(s == 'differs' for s, _ in wrong)
         controls = seen and (good == 'in the test itself' or good.startswith('pass'))
         print(f"{name}: {v if controls else 'INCONCLUSIVE, controls: ' + v}\n    controls: must pass: {good}; wrong case: {'reported in all ' + str(len(wrong)) if seen else 'NOT REPORTED ' + combine(wrong)}\n    observed: {facts(rs)}")
+        if name == 'T01b' and v.startswith('pass'): print('    counts as inconclusive: B can get the handle of A again, and then writes to the right file by accident (T01c excludes that)')
         if name == 'T01b' and any(s == 'broken' for s, _ in rs): print('    crashes of T01b have a known origin (R0), but this run does not show it by itself')
         rec = collections.Counter(r.record for r in runs[test][case] if r.record)
         if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
         if show:
             for c in runs[test]:
                 for r, (s, f) in zip(runs[test][c], rows(rule, test, c)): print(f'      {c}-{r.n}: {s} {f}')
-    for test, rule in SECOND:
+    for test, rule, what in SECOND:
         for case in sorted(c for c in runs[test] if not c.startswith(('pass', 'wrong')) and c[0] not in 'wx'):
             rs = rows(rule, test, case); v = combine(rs); p, w = control(runs[test], 'pass', case), control(runs[test], 'wrong', case)
             good = not p or combine(rows(rule, test, p)).startswith('pass')
             seen = bool(w) and all(s == 'differs' for s, _ in rows(rule, test, w))
             note = '' if good and seen else 'INCONCLUSIVE, controls: ' + ('' if good else f'{p} {combine(rows(rule, test, p))} {facts(rows(rule, test, p))} ') + ('' if seen else f'{w} not reported ')
-            print(f'{test} {case}: {note}{v}\n    {facts(rs)}')
+            if what == 'continuation' and case[0] not in 'ap': print(f'{test} {case}, {what}: open, reported: {facts(rs)}'); continue
+            print(f'{title(test, case, what)}: {note}{v}\n    {facts(rs)}')
             rec = collections.Counter(r.record for r in runs[test][case] if r.record)
             if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
     third(runs); fourth(runs); complement(runs)

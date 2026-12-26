@@ -12,6 +12,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+static volatile int childclosed = -1;      /* vfork(): the child works in the memory of the parent */
+
 int main(int argc, char **argv)
 {
     volatile int wrong = argc > 1;
@@ -25,12 +27,17 @@ int main(int argc, char **argv)
     if (wrong) dup2(second, first);
     child = vfork();
     if (child == 0) {
-        dup2(second, first);
-        close(second);
+        if (!wrong) {
+            dup2(second, first);
+            write(first, "child\n", 6);     /* has to arrive in the second file */
+            close(second);
+        }
+        childclosed = fcntl(second, F_GETFD) == -1;
         _exit(wrong ? 8 : 7);
     }
     ended = waitpid(child, &status, 0);
     Printf("child %p ended %p code %p\n", (IPTR)(child > 0), (IPTR)(ended == child), (IPTR)(WIFEXITED(status) ? WEXITSTATUS(status) : -1));
+    Printf("child closed %p\n", (IPTR)childclosed);
     w1 = write(first, "for the first\n", 14);
     w2 = write(second, "for the second\n", 15);
     Printf("written %p %p\n", (IPTR)w1, (IPTR)w2);

@@ -155,3 +155,13 @@ Then follow a formal revision of the roadmap and a proposal for architectural ex
 - **The first prototype is the smallest form of R, as a strategy of experiment, not as an early choice.** M stays a real alternative. Faults of the shared core are not to be taken for insufficiencies of R or M.
 - **O stays a reference for comparison**, without a prototype for now.
 - A first release of the suite: [assessment](release-assessment.md) asked for. **No release and no contribution to upstream is authorized.**
+
+## 2026-12-26: after the prototype M.1
+
+- **M.2 is authorized:** T30 and two corrections (memory held by library and run; the bases left by `Exit()`). It remains an experiment.
+- **Shared memory** stays valid while it has legitimate owners, *and* is really recovered when their responsibility ends. Both halves have to be shown.
+- **`random_state_release`** is accepted *provisionally* as dependent on the earlier mechanism, if its original result is kept and the guarantee behind it is shown to hold.
+- All open points stay recorded, also results better than predicted whose cause is not known: [list](open-points.md).
+- **Regression runs in proportion to the change;** valid evidence is not repeated.
+- After M.2 its maturity is evaluated, with the aim of ending the architectural experiments and beginning the definitive implementation. That is the owner's decision.
+- No intervention upstream is authorized.

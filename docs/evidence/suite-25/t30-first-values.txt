@@ -1,0 +1,60 @@
+== 5e07+close1
+S0 not in this campaign: take it from one with the same programs and systems
+T30 v_one, valid: pass (2 of 2)
+    2x 1
+T30 v_one, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 v_each, valid: pass (2 of 2)
+    2x 1
+T30 v_each, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 u_one, comes back: pass (2 of 2)
+    1x 0 bytes missing for each program, the block has 20000 | 1x -0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 35900 (2)
+T30 e_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2500 (2)
+== 5e07+close1+R.1-c6c
+S0 not in this campaign: take it from one with the same programs and systems
+T30 v_one, valid: pass (2 of 2)
+    2x 1
+T30 v_one, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 v_each, valid: pass (2 of 2)
+    2x 1
+T30 v_each, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 u_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (2 of 2)
+    1x 0 bytes missing for each program, the block has 20000 | 1x -0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 7100 (2)
+T30 e_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2500 (2)
+== 5e07+close1+M.1-d
+S0 not in this campaign: take it from one with the same programs and systems
+T30 v_one, valid: FAIL (2 of 2)
+    2x 0
+T30 v_one, grown and freed: FAIL (2 of 2)
+    2x (0, 0)
+T30 v_each, valid: FAIL (2 of 2)
+    2x 0
+T30 v_each, grown and freed: FAIL (2 of 2)
+    2x (0, 0)
+T30 u_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 35800 (2)
+T30 e_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 34800 (2)

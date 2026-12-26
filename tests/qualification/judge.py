@@ -446,6 +446,23 @@ def t27c(r):
         return {'result': verdict(f(r'sorted (\w+)'), 1), 'context': verdict((f(r'context mask (\w+)'), f(r'context mask \w+ stream (\w+)'), whole(r, 'stream.txt')), (0o26, 1, 'before after'))} if r.case[0] != 'q' or f(r'sorted \w+ calls (\w+)') else False
     if f(r'first ran, calls (\w+)') is None or (r.case[0] == 'x' and not f(r'first ran, calls (\w+)')): return False
     return {'status': verdict(f(r'status (\w+)'), 5)}
+def t30c(r):       # a block that L gave to the program
+    o = r.out('t30.log') or ''; f = pick(o); part = r.case[0] if r.case[1] == '_' else r.case[-1]; signed = lambda v: v - ((v >> 63) << 64)
+    if part == 'v':
+        if f(r'whole (\w+)') is None: return None
+        if f(r'taken (\w+)') != 1 or (r.case[1] == '_' and f(r'gone (\w+)') != 1) or (f(r'others (\w+)') or 0) < 24: return False
+        out = {'valid': verdict(f(r'whole (\w+)'), 1), 'grown and freed': verdict((f(r'grown (\w+)'), f(r'freed (\w+)')), (1, 1))}
+        return None if (crashed(r) or 'main ends' not in o) and all(s == 'ok' for s, _ in out.values()) else out
+    if crashed(r) or r.fact('loop failed') or 'no library' in o or 'taken 0000000000000000' in o: return None
+    if part == 'u':
+        if r.case[1] == '_' and 'gone 0000000000000000' in o: return False
+        lost = signed(num(re.search(r'^loop runs \w+ missing (\w+)', r.log, re.M)[1])) / 10
+    else:
+        a, b, u = (r.fact('mem ' + x) for x in ('start', 'after', 'unloaded'))
+        if None in (a, b, u): return None
+        if r.fact('loaded end') != 0: return False
+        lost = (a - u) / 10; r.record = f'bytes for each program while the library stays: {round((a - b) / 10, -2):.0f}'
+    return {'comes back': ('ok' if lost < 10000 else 'differs', f'{round(lost, -2):.0f} bytes missing for each program, the block has 20000')}
 def t29c(r):       # the client's file lies on the number of the library's log, and the client passes that number to L
     o = r.prog
     if crashed(r) or 'end B' not in o: return None
@@ -502,6 +519,8 @@ def complement(runs):
     for c in 'mxq':
         for f in ('one', 'each'): table('T27', f'{c}_{f}', t27c, f'pass_{c}_{f}', f'wrong_{c}_{f}', True)
     for c in ('join', 'detach'): table('T28', c, t28c, 'pass', 'wrong')
+    for c in 'vue':
+        for f in ('one', 'each'): table('T30', f'{c}_{f}', t30c, f'pass_{c}', f'wrong_{c}')
     for f in ('one', 'each'): table('T29', f'c_{f}', t29c, f'pass_{f}', f'wrong_{f}')
     table('P1', 'a', p1c, None, None)
 

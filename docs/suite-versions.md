@@ -19,7 +19,8 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 2.1 | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
 | 2.2 | `3095543` | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21), [prototype R.1](prototype-r-results.md) |
 | 2.3 | `d463d84` | two blind places, found by faults in the prototype R.1; below | none: replaced before its first campaign |
-| **2.4** | the commit that adds this line | T07 no longer presupposes what only the present system does; T29; below | [comparison with 2.2](#comparison-with-22) |
+| 2.4 | `730adb3` | T07 no longer presupposes what only the present system does; T29; below | [comparison with 2.2](#comparison-with-22) |
+| **2.5** | the commit that adds this line | T30: a block that a library gives to a program; below | results of 2.4 stay valid |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -116,6 +117,14 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 - **T29, new, QA-043 and QA-105:** the client puts its file on the number of the library's log and then passes that number to the library. The text has to reach the client's file. *Reason:* T07 alone would let a system pass that solves the clash by always taking the library's side.
 
 Tried on the base and on R.1, two runs: T07 gives the verdicts of 2.2, T29 passes on both ([values](evidence/suite-23/t07-t29-first-values.txt)). *This change was made with line M in mind, so it is stated here before M exists: it takes no expectation back, and T29 is an additional demand on M.*
+
+### What changed in suite 2.5
+
+*Reason:* [M.1](prototype-m-results.md) lost a block that a library had given to a program, and the suite did not see it.
+
+- **T30, new, QA-044 and QA-007.** *v:* a block from a library is intact, can grow and be freed after the library was unloaded. *u, e:* a forgotten block comes back when library and program are both gone, in either order. How much stays while the library stays is a record without verdict.
+- It is a program of its own. **No other program or step changed** (compared byte by byte), so all results of 2.4 are carried over.
+- [First values](evidence/suite-25/t30-first-values.txt), two runs: base and R.1 pass all; M.1 fails *v* in both forms.
 
 ## Comparison with 2.2
 

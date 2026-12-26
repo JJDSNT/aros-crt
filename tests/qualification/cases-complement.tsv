@@ -96,3 +96,15 @@ T29	wrong_one	wrong case	QA-043 QA-105	Wait 8 | qdriver C:t29-wrong_one.step
 T29	c_each	subject	QA-043 QA-105	Wait 8 | qdriver C:t29-c_each.step
 T29	pass_each	must pass	QA-043 QA-105	Wait 8 | qdriver C:t29-pass_each.step
 T29	wrong_each	wrong case	QA-043 QA-105	Wait 8 | qdriver C:t29-wrong_each.step
+T30	v_one	subject	QA-044 QA-007	Wait 8 | qdriver C:t30-v_one.step
+T30	v_each	subject	QA-044 QA-007	Wait 8 | qdriver C:t30-v_each.step
+T30	u_one	subject	QA-044 QA-007	Wait 8 | qdriver C:t30-u_one.step
+T30	u_each	subject	QA-044 QA-007	Wait 8 | qdriver C:t30-u_each.step
+T30	e_one	subject	QA-044 QA-007	Wait 8 | qdriver C:t30-e_one.step
+T30	e_each	subject	QA-044 QA-007	Wait 8 | qdriver C:t30-e_each.step
+T30	pass_v	must pass	QA-044 QA-007	Wait 8 | qdriver C:t30-pass_v.step
+T30	pass_u	must pass	QA-044 QA-007	Wait 8 | qdriver C:t30-pass_u.step
+T30	pass_e	must pass	QA-044 QA-007	Wait 8 | qdriver C:t30-pass_e.step
+T30	wrong_v	wrong case	QA-044 QA-007	Wait 8 | qdriver C:t30-wrong_v.step
+T30	wrong_u	wrong case	QA-044 QA-007	Wait 8 | qdriver C:t30-wrong_u.step
+T30	wrong_e	wrong case	QA-044 QA-007	Wait 8 | qdriver C:t30-wrong_e.step

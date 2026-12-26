@@ -1,0 +1,49 @@
+# What is open after the prototypes
+
+One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
+
+## Results better than predicted, cause unknown
+
+*Kept because an unexplained improvement can disappear as it came, or hide a change of the measurement.*
+
+| | Seen | What we think, not shown |
+| --- | --- | --- |
+| P1 | T09 *d, e*, end of data: fail on the base, pass from R.1 on | the run's end closes the end of the pipe that a kept base held |
+| P2 | T20 *r* no longer crashes from M.1 on; 4 of 8 properties pass | libraries no longer give the thread the base of its program |
+| P3 | T27 *x one*, status: differs on base and R.1, as expected from M.1 on | the library's `exit()` path uses its own base |
+| P4 | `norootreltest`: 20 of 20 runs end with M.1, 14 of 20 on the base | the foreign flush of [ISSUE-0003](../AI_context/issues/ISSUE-0003.md) |
+| P5 | T15: no additional bytes, though predicted | the library of the test does not open `posixc` the way we thought |
+| P6 | T20 *r0*, stream at exit: undecided, passes from R.1 on | files are closed by the end of the run |
+
+## Of line M
+
+| | Open |
+| --- | --- |
+| M-1 | `select()` refuses a library's numbers (from 16384 on). No test |
+| M-2 | what clients forget stays while the library stays |
+| M-3 | libraries with a base for each client have to be linked again. *Idea, not tried:* `lddemon` sees every opening and could do it for them |
+| M-4 | stock libraries (`z1`, `png`, `jfif`) linked again with the changed genmodule: not tried |
+| M-5 | `vfork()`, `exec()` and a library's number; memory that `posixc` takes for a library (`opendir()`, `getcwd(NULL)`) belongs to the running program |
+| M-6 | C++ libraries whose constructors need a program |
+| M-7 | a library that opens a console file while one program runs and uses it from another |
+| M-8 | libraries in the kickstart are not loaded by `lddemon` |
+
+## Of the core
+
+| | Open |
+| --- | --- |
+| C-1 | end by `RemTask()`; plain tasks |
+| C-2 | a thread that is created but has not started when `main()` leaves |
+| C-3 | `free()` through the base of an ended run reads the header of a block that may be gone |
+| C-4 | cost in time (`errno`, start of a program, `malloc()` in a library) and memory for each library |
+| C-5 | more than one processor; m68k and others. On m68k `lddemon` initialises libraries in its own process |
+| C-6 | T20 *r*: mask, random, handler, exit function of a thread with `relbases.o` |
+| C-7 | hooks found by a name in a public list: is this the interface we want in the end? |
+
+## Independent repairs, not authorized
+
+T05 (blocked thread at the end), T21 *k, r* and T22 (keys), P1 (`pthread_sigmask()`), `exec()` and ignored signals, F05 and F06, C++.
+
+## Of the instruments
+
+`random_state_release` is classed provisionally as dependent on the earlier mechanism ([M.2](prototype-m2.md#random_state_release)). Data races in T05, T06 and T11 have to be repaired before more than one processor is looked at. The pair of compiler and guest cannot be downloaded by others, so nobody else has reproduced the results.

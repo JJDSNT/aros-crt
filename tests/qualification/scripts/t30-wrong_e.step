@@ -1,0 +1,8 @@
+loop 3 0 t30 qone.library lose
+unload qone.library
+mem start
+loop 10 0 t30 qone.library lose
+mem after
+unload qone.library
+loaded qone.library end
+mem unloaded

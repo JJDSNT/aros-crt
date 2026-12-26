@@ -42,5 +42,6 @@ done
 "${cc[@]}" -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quse"
 "${cc[@]}" -DTHREADS -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quset" -lpthread
 "${cc[@]}" -I"$out/gen/qone" "$here/cases/t27.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/t27"
+"${cc[@]}" -I"$out/gen/qone" "$here/cases/t30.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/t30"
 "${cc[@]}" -DUSE_Z "$here/cases/quse.c" -o "$out/C/qz" -lz1
 cp "$here"/scripts/*.step "$here"/scripts/*.shell "$out/C/"; [ -n "${KEEP_GEN:-}" ] || rm -r "$gen"

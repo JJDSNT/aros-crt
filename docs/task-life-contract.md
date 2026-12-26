@@ -1,48 +1,128 @@
-# Contract of the life of tasks: proposal
+# Contract of the life of tasks: proposal, second version
 
-2026-12-26. Decision D6 of the [passage to stage 4](contract-decisions.md#passage-to-stage-4-owner-2026-12-26). **For deliberation; nothing here is in force, and no test of S5 is run before the owner has decided.** It says what is owed, not how it is done. Based on the [principles](ownership-principles.md), E1, E2 and E7, and the catalogue.
+2026-12-26. Decision D6 of the [passage to stage 4](contract-decisions.md#passage-to-stage-4-owner-2026-12-26). **For deliberation; nothing here is in force, and no test of S5 is run before the owner has decided.** The first version (commit `863cf95`) is replaced after five remarks of the owner; [what was wrong in it](#what-the-first-version-had-wrong).
+
+Three things are kept apart throughout: **what is owed** (the contract), **what AROS cannot give today** (limits), and **what could do it** (possible mechanisms, none chosen).
 
 ## Words
 
-- **Run:** a program from the moment `dos.library` enters its code until it is over. A command of a Shell is a run; so is a program in a process of its own. *Being in the same task does not make two runs one.*
-- **Belongs to:** each task that uses the C library belongs to *one* run or to *one* library. That decides whose memory, files and settings it works with. `errno` is always the task's own.
-- **Known task:** the C library has been told of it or has seen it enter: pthreads, and tasks that opened the C library themselves. *A plain task that only borrows the program's bases is not known.*
+- **Run:** a program from the moment `dos.library` enters its code. Commands of one Shell are different runs, though the task is the same.
+- **Four questions about a task**, whose answers may differ: who *created* it; who is *responsible* for it, that is, ends it; on whose *behalf* it works now; in whose *context* it runs. **The creator decides none of the others.**
+- **Known task:** the C library has been told of it or has seen it enter.
+- **Legitimate user** of a resource: its owner, or somebody to whom it was handed or lent and whose time is not over.
 
-## The rules
+## Part 1. What is owed
 
-| | Rule | Ground | Scenarios |
-| --- | --- | --- | --- |
-| **L1** | A run ends when `main()` returns, or by `exit()`, `_exit()`, `Exit()`, `abort()` or a break. Whichever way, *what the run owned comes back, and the next run finds nothing of it* | C 5.1.2.2.3, 7.20.4; QA-001 to 007 | T16, T25 |
-| **L2** | **Order:** no new thread; threads end; exit functions, *only for `return` and `exit()`*; streams written, *the same*; files closed; memory last. What acts outside (locks, directory, output) ends at that moment | C 7.20.4.3 and 7.20.4.4; principle 5 | T25 |
-| **L3** | **A pthread belongs to whoever created it:** the run, or the library whose code called `pthread_create()` | principle 2; `libpthread` is linked into each module, so it is known there | QA-027, 056 |
-| **L4** | **End of a run with threads left.** They are cancelled. A thread that waits *through a function of the C library or of pthread* is woken. The run waits for them, *and none is removed by force*. No state is taken from under a thread that lives | POSIX: threads end with the process. Removing a task by force leaves its locks held | QA-036; T05, F28 |
-| **L5** | **A process or task that the program started itself** (`CreateNewProc()`) works with the program's things while the program runs. The program should wait for it | QA-034 | T23 |
-| **L6** | **If such a task lives longer and is known:** the run's memory stays until it has ended. Files, locks and settings end with `main()`, as in L2; its calls then fail cleanly. *If it is not known, nothing is owed to it* | ending too early destroys, too late wastes; E2 | QA-014, 070; T24 *b* |
-| **L7** | **Documented detaching hands the run on** (`detach.c`): the run is over when the second process is over, files included | documented interface; principle 2 | QA-069; T24 *a* |
-| **L8** | **A task of a library** works with the library's things, whoever's call created it, and goes on when that client ends. It may use a client's things only during a call that hands them over | principle 6; Mesa, OpenAL, Inference | QA-050, 053, 056 |
-| **L9** | **A library ends its own tasks before it can be unloaded.** While a pthread of it lives, unloading is *refused*, not waited for | code must not go while it runs; nobody may wait during a sweep (A6) | QA-056, 080 |
-| **L10** | **Exceptional end of one task.** `RemTask()` on a thread: the run must still be able to end (F29), and nothing is freed twice. What this task alone knew may stay until the run ends | QA-037 | none yet |
-| **L11** | **A task that has crashed and is suspended** has not ended. Its run's things stay. *Others are not disturbed* | nothing says that it is over | - |
-| **L12** | **Always, and before every rule above:** a run that is over never changes the state of a later one. *Harm that a task does by using memory it no longer has is outside* | E1, E7; QA-001, 014 | T24 *b* |
+### The end of a run
 
-## What this changes
-
-| | Today | By this contract |
+| | Rule | Ground |
 | --- | --- | --- |
-| blocked thread at the end (T05) | the program never ends | ends |
-| plain process after its command (T24 *b*) | crash, or works in the next command's state | memory valid, files closed, no effect on the next |
-| library's thread after the first client (S5) | works on the state of whoever loaded the library | works on the library's |
-| library unloaded while its threads live | waits in the sweep | refused |
+| **E1** | A run ends in **three steps, that need not fall together:** | [principle 4](ownership-principles.md#2-principles), refined |
+| | **1. Logical end.** `main()` has returned, or `exit()`, `_exit()`, `Exit()`, `abort()`, a break. The result is fixed. Nothing new can be begun in its name | C 5.1.2.2.3 |
+| | **2. Withdrawal.** Its state can no longer be *found* by anybody who has no right to it. **Complete before another run begins in the same task**, whatever step 3 is waiting for | QA-001 to 006, 009 |
+| | **3. Release**, for each resource by itself: when its last legitimate user is gone. *Not earlier, and then really* | QA-007; the owner on memory, M.2 |
+| **E2** | What acts outside (locks, current directory, unwritten output, settings of the console) ends with **step 1**, unless it was handed on | principle 5 |
+| **E3** | What was **handed on** has left the run and is not touched by its end: a block that a library gave or got by its interface; a descriptor passed on by `vfork()` or `exec()`. What was **lent** goes back. What is **shared** ends with the last one | principle 2; QA-044, 019, E2 |
+| **E4** | **Detaching** by the documented way is no exception: *the logical end moves* to the end of the second process | QA-069 |
+| **E5** | Exit functions and writing of streams: for `return` and `exit()` only | C 7.20.4.3, 7.20.4.4 |
 
-## Four questions for the owner
+### Tasks at the end of a run
 
-| | Question | Recommendation | Against it |
+| | Rule | Ground |
+| --- | --- | --- |
+| **T1** | **A program ends in bounded time.** Its threads end with it | QA-036; POSIX |
+| **T2** | No state is taken from under a task that lives and is a legitimate user | principle 4 |
+| **T3** | A known task of the program that lives on keeps the **memory** it uses (step 3 waits). Files that were not handed to it are closed; its calls on them fail cleanly | E1, E3; QA-014 |
+| **T4** | `RemTask()` on a thread or a crash of it does not stop the run from ending, and nothing is freed twice | QA-037, F29 |
+
+**T1 and T2 can collide**, when a thread cannot be made to end. Then *T2 goes first, and T1 is not met*. That is a **limit, not a fulfilment**: see L1.
+
+### Whose is a task
+
+| | Rule | Ground |
+| --- | --- | --- |
+| **W1** | Each task has **one responsible**: a run or a library. He ends it before he himself is gone | principle 1 |
+| **W2** | A task may work **on behalf of** a run for a time that the interface of the library fixes: a call, or from an opening function to a closing one. *Meanwhile it may use what the run handed over; afterwards not* | QA-050 |
+| **W3** | **A library's task goes on when the client ends**, and has the library's own memory and files | QA-056, 053 |
+| **W4** | While a library's task still works on behalf of a client, the library is a legitimate user of what was handed over. Memory stays (E1, step 3). *A library whose client can end without notice has to be able to take a clean failure* | E3, T3 |
+| **W5** | Its settings (umask, directory, locale) are not those of whoever happened to load the library | QA-055 |
+
+**Two kinds of thread in a library, one rule:** the worker of a decoder that runs a client's job, and the mixer that serves everybody, *both* have the library as their responsible. They differ in W2 only.
+
+### Unloading
+
+| | Rule | Ground |
+| --- | --- | --- |
+| **U1** | **A library is not unloaded while anything still depends on its code or on state inside it.** A client that has it open; a task of its own; a call in progress; a function that will be called later (exit function, destructor of a key, hook); an opening or closing under way | QA-080, 056, 057 |
+| **U2** | **Who depends only on data with an owner of its own does not hold the library:** a block given to a client outlives it | QA-044, T30 |
+| **U3** | Refusing is immediate. Nobody waits in a sweep, and between the question and the unloading nothing new may begin | QA-080, A6 |
+| **U4** | A library that is refused again and again shows by whom | D7 |
+
+### `errno`
+
+| | Rule | Ground |
+| --- | --- | --- |
+| **N1** | **One `errno` for each task *in each run*.** Two threads of a program do not share it, nor do two runs in one task | C11, POSIX; QA-010, 025; [T10](qualification-4.md) |
+| **N2** | A nested run begins with 0. Afterwards the outer run finds its own, **value and address** | C 7.5; QA-010 |
+| **N3** | A library called by a program sets the `errno` of its caller | QA-045 |
+| **N4** | A library's own task has one of its own; an error in it reaches a client only by the library's interface | QA-050 |
+| **N5** | The address of an ended run's `errno` is written to by nobody | QA-106, F15 |
+
+### Always
+
+**A run that is over never changes the state of a later one.** Damage by memory that somebody uses without a right to it is outside (E7).
+
+## Part 2. What AROS cannot give today
+
+**A declared limit is not an accepted one.** Each needs the owner's name in 4D.
+
+| | Limit | Which rule is not met | Why |
 | --- | --- | --- | --- |
-| **Q1** | A thread that *computes* and never reaches a point where it can be cancelled: does the program wait for ever? | **Yes.** It is the program's fault, it is visible, and force is worse | POSIX ends it. A limit in time would have to do something at its end, and there is nothing safe to do |
-| **Q2** | L6: keep the *memory* for a known task that lives longer? | **Yes** | memory stays as long as the task; the alternative "all ends with `main()`" is simpler and hits programs that work today by luck |
-| **Q3** | A task that a library starts with `CreateNewProc()`: the creator cannot be seen, the call looks like the program's | **the library has to say so**, by a means still to be designed; without it the task is the program's | a silent mistake is possible in old libraries |
-| **Q4** | L9: a library whose threads never end cannot be unloaded | **accept**, it is measurable, and the library's author can end them | today such a library is unloaded after a wait |
+| **L1** | A thread that computes and never comes to a point of cancellation holds its program for ever. So does one that waits by a function of `exec` or `dos` directly | **T1** | one memory for all: removing it leaves locks held and lists half changed. `pthread_cancel()` acts at points of cancellation only, *also for a thread that asked for the asynchronous kind* (read) |
+| **L2** | A task that is not known cannot be kept in view | T3 | a plain task that borrows bases tells nobody |
+| **L3** | Whether `CreateNewProc()` was called by a library or by the program cannot be seen | W1, for such tasks | same function, same task |
+| **L4** | On whose behalf a thread works cannot be seen at all | W2 | it is a matter of meaning |
+| **L5** | Hooks, interrupts and callbacks that a library has handed out are not visible to the C library | U1 | *the library has to keep itself open; the means exist* |
+| **L6** | A client that closes the library while a call of its own is still going on | U1 | breaks the rule of `CloseLibrary()` |
+
+**On L1.** QA-036 names threads that wait on a condition, a mutex or a pipe. For these T1 is owed in full, and *today it fails* (T05). For threads that compute there is no scenario; **proposed: a new one, QA-107, with the class *mandatory* and the state *not met, limit L1***. So it can never be counted as shown. What can be asked for even so: the program *says* which thread holds it; the thread ends at its next call of the C library; a user can see that the program is over logically.
+
+## Part 3. What could do it
+
+*Nothing chosen. Only to show that no rule asks for the impossible without saying so.*
+
+| For | Possible |
+| --- | --- |
+| T1 | make waiting in the C library a point of cancellation; a second look at the asynchronous kind, where the thread itself has promised to hold nothing |
+| W1 | `libpthread` is part of each module, so the code that called `pthread_create()` is known. **That gives a *default* for the responsible, no proof** |
+| W1, L3 | a statement by the library for `CreateNewProc()` |
+| W2 | *by default* a thread made during a call can use the client's numbers **until that run ends**, then they lead nowhere. Would serve QA-050 and QA-056 without a statement. **Not shown**; settings (W5) speak against taking everything over |
+| U1 | the count of openings, and a count of own threads and registered functions; `lddemon` already spares a library with an opening under way |
+
+**If the default for the responsible is wrong:** a thread wrongly taken for the library's keeps memory too long. One wrongly taken for the program's loses its state in the middle of its work. *So a library's thread counts as the library's until something else is said.*
+
+## Questions for the owner
+
+| | Question | Recommendation |
+| --- | --- | --- |
+| **Q1** | T1 as a guarantee, L1 as a limit *not met*, with QA-107 | yes |
+| **Q2** | three steps; memory stays for legitimate users, files not handed over are closed at step 1 | yes |
+| **Q3** | the responsible of a library's thread is the library, also when it works for a client; "on behalf of" is a relation of its own, limited in time | yes |
+| **Q4** | U1 in general, with U2 as its border; the library's author answers for L5 | yes |
+| **Q5** | N1 to N5 | yes |
+
+If they are accepted: QA-014 and QA-034 become grounded, QA-056 *mandatory* for pthreads; **classes change by a decision of the owner only.**
+
+## What the first version had wrong
+
+| | |
+| --- | --- |
+| "`errno` is always the task's own" | contradicted our own T10 and the finding that a task and a run are not the same |
+| L3, "a pthread belongs to whoever created it" | took the creator for the responsible, against our principle 1 and the table of five attributes |
+| Q1, "it is the program's fault" | presented a limit of the system as if the guarantee were met |
+| L6, L7 | one end for everything; detaching as an exception |
+| L9 | protected pthreads only |
 
 ## What it does not say
 
-How a run or a library is recognised; what a constructor of a library may do (to be asked in S5); what a group of libraries is (QA-067); `chdir()` and `setenv()` between threads (QA-032, 033); `exec()`.
+How a run or a library is recognised; constructors of a library; groups of libraries (QA-067); `chdir()` and `setenv()` between threads; `exit()` in a plain process (QA-035); keys and their destructors in plain tasks (QA-039); `exec()`.

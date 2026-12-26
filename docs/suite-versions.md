@@ -119,7 +119,15 @@ Tried on the base and on R.1, two runs: T07 gives the verdicts of 2.2, T29 passe
 
 ## Comparison with 2.2
 
-*Campaign running, 2026-12-26.*
+2400 runs, five for each case on `5e07+close1` and on R.1 (`…R.1-c6c`), side by side. No run is missing. [Verdicts of 2.4](../tests/qualification/expected/2.4), the reference for the lines that follow.
+
+| Question | Answer |
+| --- | --- |
+| Does a verdict change its sense? | **no**, on either system |
+| What differs at all? | on the base: T01b crashed once in five (known: 0 or 1 of 24); T07 *bs each* fails in 5 of 5, before in 4; T26 *d* did not crash, before once. T16 by 1 or 2 bytes |
+| T28, T29 | pass on both, all properties, 5 of 5 |
+
+So T23 *c* `errno` on R.1, whose *pass* did not count in 2.2, **counts now**.
 
 ## Comparison with 2.1
 

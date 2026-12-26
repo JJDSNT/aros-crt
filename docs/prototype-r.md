@@ -1,0 +1,136 @@
+# R.1: design of the smallest prototype
+
+2026-12-26, **before any code**. Line name: `5e07+close1+R.1`. It is an *experiment*: not a choice of architecture, not a candidate for upstream. Everything here that is not marked *read in the source* is a hypothesis the prototype has to try.
+
+## The question it has to answer
+
+Can the C library's state belong to **the run of a program**, with the start and end of the run seen by whoever starts it, **without** changing a public interface or the source of programs and libraries?
+
+It does *not* answer: whose is a number that a library keeps (that is step 2, M), or how long a library's own memory should live.
+
+## Where the present system decides, read in the source
+
+| Place | How it recognises "the same program" today |
+| --- | --- |
+| `OpenLib` of `posixc`, written by genmodule (`pertaskbase`) | task, and `pr_ReturnAddr` of the process |
+| `__init_memstuff()` in `stdc` | a second time, by itself: task and `pr_ReturnAddr`, in a slot of its own |
+| `__stdc_threaderrnoptr()` | by the task only; the first base it opened. **This is why `errno` of a nested or following program is wrong** |
+| `relbases.c` | by the task only; its table is never freed |
+| the end | the last `CloseLibrary()`. If a library that stays holds a base, there is no end |
+
+Three different keys for one question, and none of them is told about an end. `pr_ReturnAddr` is an address on a stack, and two programs started one after the other can have the same.
+
+## The core
+
+**C1. Record of the run.** Number never used again, the starter's record, count of tasks inside, list of memory pools, list of `posixc` bases, state *running / ended*. Kept by `stdc`, found through **one** storage slot of the task. Made on the first opening of `stdc` in a run.
+
+**C2. Notice of start and end.** `RunCommand()` puts the slot aside, clears it, runs the program, reports the end, puts it back. The process start in `dos.library` reports the end of a process's main program in the same way. `dos` knows nothing about C: it calls hooks found by name in the public semaphore list, as `pthread` finds those of `posixc` today (`crt.thread-hooks.v1`). *No public function, no packet, no change of a structure.* A hook that is registered while the program runs is called at its end too, so the first C program of the system is covered.
+
+**C3. Threads join.** The thread hook that exists puts the creator's record into the thread's slot and counts it. `detach.c` lets its second process join in the same way. All other new processes begin without a record.
+
+**C4. errno for each thread and run.** The slot of the task leads to a small cell for *this task in this run*: record and `errno`. The nested program gets a cell of its own; the old one comes back with C2.
+
+**C5. A block knows its pool.** The header of a block names the pool it came from, and `free()` and `realloc()` use that instead of the caller's. Size of the header: from 16 to 32 bytes on x86_64, to keep the alignment.
+
+**C6. The end.** When the program has returned to its starter *and* no thread is left inside: files of the record are closed on that process, while DOS may still be used; pools are deleted; the bases are marked *ended*. A marked base that a library still holds can be closed later, and then only its own memory is given back. It does not touch files, output or directory. If threads are left, the last one does this.
+
+**C7. A base of an ended run is never used again.** `OpenLib` compares the number of the run, not `pr_ReturnAddr`.
+
+### What the core does not contain
+
+| Not contained | Consequence, known beforehand |
+| --- | --- |
+| ends by `RemTask()`, plain tasks | nobody notices the end |
+| ending blocked threads | T05 stays as it is |
+| `exec()`, keys, slot numbers, `pthread_sigmask()` | T09, T21 *k*, T22, P1 stay as they are: independent repairs |
+| statement "for myself", high numbers | T07 after the client's end fails. **That is the line, not the core** |
+| other state of `stdc` with an owner: registered functions, locale beyond today's | stays with the base |
+| SMP, m68k | not looked at |
+
+## Points at risk
+
+1. **`exec()` and `vfork()`** find what they inherit through the *earlier base of the same task* (`__GM_GetBaseParent()`). If C2 clears the slot, that way is gone. The record names its starter's record, and the parent has to be found through it. *Most likely place of a regression*: T09, T14, norootreltest in B1.
+2. **Libraries of the guest are not built anew.** `freetype2.library` holds the base of the run that opened it. After C6 this is a marked base. A call through it, in a later run, must find the state of the run that is running, or fail without damage. For `posixc` the slot decides already; for `stdc` the pointer decides. **Whether that is enough is open.** T01, T04, T18 and T26 look at it.
+3. **C6 on the wrong process.** The last thread is a process, so DOS works there, but directory and output are its own.
+4. **Two C libraries of different age.** Block headers differ. The four libraries have to be exchanged together.
+5. **Cost.** One more access for each `errno`; 16 bytes more for each block. To be measured, not guessed.
+
+## How faults of the core are kept apart from faults of the line
+
+*The owner's condition: a fault of the shared core must not be taken for an insufficiency of R or M.*
+
+1. **The core has tests of its own**, before the suite: number of records after 100 programs, nested, detached, ended by `exit()`, `Exit()` and return; every start has one end; a thread that outlives `main()`; a block freed by another run; memory after the end.
+2. **In steps, each tried by itself:** C5 alone; then C1, C2, C7; then C6; then C3; then C4. A verdict that changes belongs to one step.
+3. **For every unexpected failure one question first:** *would M, on the same core, fail too?* If so, it is the core or this code. If only R, the line.
+
+| Result | Counts against |
+| --- | --- |
+| core test fails | this implementation |
+| T07 after the end, T27 *m* | R by definition |
+| T01, T03, T10, T11, T16, T19, T25 | core, hence R **and** M |
+| T08, T13, T23 *c* | core (C5) or the look-up in this implementation; to be examined |
+| T05, T09, T21 *k*, T22, P1 | nobody: independent |
+
+## Predictions
+
+Suite 2.2, against `5e07+close1`. Only what is expected to *change*, and what must not. Written before the code; they are not altered afterwards.
+
+| Test | `5e07+close1` | R.1 | Because of |
+| --- | --- | --- | --- |
+| T01 *a, c*, T02 | fail | **pass** | C2, C7 |
+| T03 *a* | fail | **pass** | C6 |
+| T03 *b* | fail | **pass**, *less sure*: a library keeps the memory of the marked base | C6 |
+| T04 | fail | **pass** | C6: a marked base writes nothing |
+| T05 | fail | fail | not contained |
+| T06 | not reproduced | the same | not touched |
+| T07 *a*, both forms | *one* pass, *each* fail | **pass** | the table belongs to the run |
+| T07 *b, c*, isolation | *b one* pass; the others fail | **fail**, all; *b one* **gets worse** | line R: the library's number is looked up in the next client's table |
+| T08 *b one, c one* | fail | **pass** | table of the run |
+| T08, others | pass | pass | |
+| T09, T12, T14 | as today | no change | risk 1 |
+| T10 *a* errno; *b* library | fail | **pass** | C4; C2 |
+| T11, T17 | pass | pass | C4 must not harm it |
+| T13 *b one* | fail | **pass** | C5 |
+| T13, others | pass | pass | |
+| T16 | loss | **0 bytes** at `Exit()` of a process or command; not for `RemTask()` | C2, C6 |
+| T18 | pass | pass | |
+| T19 errno | fail | **pass** | C4 |
+| T19 *a* locale | fail | **pass** | C7 |
+| T20 *o, l* | pass | pass | |
+| T20 *r0* stream at exit | fail | **undecided** | as *r* |
+| T20 *r* | crash | **undecided**: C3 gives the thread the record, but the table of `relbases.c` holds the base of the thread | risk |
+| T21 *k, r*, T22, P1 | fail | fail | not contained |
+| T21 *p, q, f, t* | pass | pass | C3 must not harm it |
+| T23 *n* errno | fail | **pass** | C4 |
+| T23 *c one* descriptor | fail | **pass** | table of the run |
+| T23, others | pass | pass | |
+| T24 *a* | pass | pass | C3; *the likeliest regression after T09* |
+| T25 *e, u* mask, errno, locale; *l* all | fail | **pass** | C2, C4, C6 |
+| T25, others | pass | pass | |
+| T26 *a* | pass | pass | C6 |
+| T26 *d* (reported) | differs | no difference | C6: a marked base does not touch the directory |
+| T27 *m* (reported) | intact | **lost** | line R by definition |
+| B1 | 130 of 131 constant | no regression | |
+
+**Regressions that are predicted:** T07 *b one* and T27 *m*. Both follow from the definition of R, and are the reason why M is the other alternative.
+
+**What would refute the core:** starts or ends that `RunCommand()` and the process start do not see; a stock library that keeps working only because the base of an ended run is still usable; or `exec()` and `vfork()` that cannot be kept without the caller's base in the slot.
+
+## Tests that a prototype has to be broken for
+
+[Rule 3](suite-maturity.md#rules-that-make-the-limits-bearable-in-stage-3): no *pass* counts there before the test has once noticed a fault that was put in.
+
+| Test | Fault put in |
+| --- | --- |
+| T23 *c* | the cell of one run is given to the other client |
+| T24 *a* | the detached process does not join: C6 happens when the starter returns |
+| T27 *q* | the table of the run is taken away during a callback |
+
+## Order of work
+
+1. The design and predictions are published (this document).
+2. Copy of the tree in a directory of its own; steps as above; core tests after each.
+3. Deliberate faults; then the whole suite, five runs for each case, `5e07+close1` beside it in the same campaign; 20 runs for T05, T06, T11, T20, T23; B1.
+4. Comparison with the predictions; every difference classed; report to the owner before step 2 (M) begins.
+
+The code is kept on a branch `experiment/r1-core` or as a patch file, and nowhere else. **It ends early** if the core cannot be made to pass its own tests without touching a public interface: that is then the result.

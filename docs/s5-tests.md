@@ -2,7 +2,9 @@
 
 2026-12-26, stage 4B. **Design and predictions, before any code of the tests.** Expectations come from the [contract of the life of tasks](task-life-contract.md) (rules in brackets) and the catalogue, not from a system. Subjects: `5e07+close1` and M.2-b, hosted x86_64, one processor. **Results on M.2 are preliminary** until they are repeated on the qualified base (owner, 2026-12-26).
 
-*The question behind all of them:* is there **one rule**, sayable in a sentence, by which the C library knows for whom code acts that no program is running? If not, the direction is open again.
+*The question behind all of them:* can three relations be kept apart, **who created** a task, **who is responsible** for it, **on whose behalf** it works now? [What each answer means for M](#what-the-results-mean-for-m).
+
+**Revised before any code, after two rounds of remarks by the owner.** The predictions of the first version stand unchanged; new cases have their own. What was changed: T31 *c* judged by contents, *c2*, *e*, *f* new, T32's unloading, the criterion for M.
 
 ## A new library for the tests
 
@@ -16,9 +18,13 @@ The client learns of the end of a job through signals of `exec`, never through t
 | --- | --- | --- | --- |
 | **T31 *a*** | **The worker goes on.** A opens the library; it starts a worker, which takes memory and opens a file; A sets umask, directory and its own open file, and ends. Other memory is taken and written over. B gives the worker a job | QA-056, 053, 055; E1, W1, W3, W5 | *worker*: does the job. *memory*, *file*: the library's, whole. **A's end**: A's file is closed and its lock free *while the worker lives*. *A's memory* is back. *B's state* and B's `errno` untouched |
 | **T31 *b*** | **Unloading.** Nobody has the library open, the worker lives; unloading is asked for; then the worker is stopped, and it is asked for again | QA-056, 080; U1, U3 | *refused* the first time, *at once* (below one second); the worker works on afterwards; *unloaded* the second time |
-| **T31 *c*** | **On behalf of A.** The worker reads from A's number, step by step, through signals. A ends in the middle, without a word. B opens a file, which gets the same number. The worker goes on reading | QA-050; W2, W4, E2 | before A's end: reads A's file. Afterwards: **a clean error; never B's file**. Memory that A handed over is still whole. The worker lives and does B's job |
+| **T31 *c*** | **On behalf of A.** The worker reads from A's number, step by step, through signals. A ends in the middle, without a word. B opens many files, so that low numbers are taken. The worker goes on reading | QA-050; W2, W4, E2 | **judged by what was read:** each file has a text of its own. Before A's end: A's text. Afterwards an *error*. **B's text: isolation broken. A's text: state kept without a right.** That B got the same number is likely, not required; it is recorded, for without it the result says less |
+| **T31 *c2*** | as *c*, but during A's call the library makes a copy with `dup()`, and the worker uses that | QA-050, 105; W2b | *three questions apart:* does the copy lead to A's file while A lives? Does it **still after A's end**? Can the library close it afterwards, and is the file free then? **`dup()` alone proves no ownership** |
+| **T31 *e*** | **A pool.** The worker was made during A's call. A and B both live; each has a file under the same number, if the system allows. The worker gets a job from A, then one from B, then one from A | QA-050, 046; **W2a** | each job reads *its client's* text. *The case nearest to Mesa, OpenAL and Inference* |
+| **T31 *e2*** | the same with a copy made in each client's call | W2a, W2b | the same |
+| **T31 *f*** | **A function of the program**, called by the worker while the program lives: it writes to the program's file and takes memory | QA-101; W2c | works with the program's things. *After the client has closed the library, it is not called any more:* the test library forgets it. **Not provoked:** a call after the program is over; it would jump into code that is gone, and shows nothing about the C library |
 | **T31 *d*** | as *c*, but the job is finished before A ends | QA-050 | A's file has everything; `errno` of worker and A are apart |
-| **T32** | **Two libraries.** `qgroup.library` uses `qwork.library`; the program uses both. A block made by one is freed through the other; both write to one file of the program | QA-051 | same contents; everything is back; both can be unloaded, in either order |
+| **T32** | **Two libraries.** `qgroup.library` uses `qwork.library`; the program uses both. A block made by one is freed through the other; both write to one file of the program | QA-051 | same contents; everything is back. **Unloading follows who depends on whom:** `qwork` is *refused* while `qgroup` is there and holds it, *unloaded* once nobody does. A refusal with a reason is right, one without is a failure; so is an unloading while somebody depends on it. Libraries that hold *each other* are QA-065, not this case |
 | **T33 *p*** | **Earliest code of a program.** A constructor calls `malloc()`, `open()`, sets `errno`; `main()` uses the results. Before it ran a program that left a library behind | QA-078, 001 | works; belongs to *this* program: after its end the memory is back, the file closed |
 | **T33 *l*** | **Constructor of a library**, form *one*: the same while the library is loaded by A. A ends, B uses the results | QA-058 in part, 055; W5 | works for B; umask and directory of A do not matter |
 | **T33 *m*** | the same, form *each*: no program is there and the C library is not open yet | QA-058 | *reported only:* what happens. The rule for it is not written |
@@ -63,6 +69,11 @@ By reading. *Less sure* is said where it is so.
 | T31 *c*, before A's end | reads | reads |
 | **T31 *c*, after** | reads A's file on, or B's | **reads A's file on:** not B's, but not a clean error either |
 | T31 *d* | pass | pass |
+| *c2*, copy while A lives | A's text | A's text |
+| *c2*, after A's end | A's text, *because the library keeps A's state* | **error**: the copy is made by the library's code, but in A's run; *less sure* |
+| **T31 *e*, B's job** | in form *one*: A's text, or whoever loaded the library | **A's text: wrong file.** The worker counts as a thread of A's run |
+| T31 *e2*, B's job | *less sure* | *less sure*: B's text if the copy gets a library's number, which leads to one place whoever asks |
+| T31 *f* | pass in *each*, *less sure* in *one* | program's file: fails, *less sure* |
 | T32 *one* | pass | pass; the brackets nest |
 | T32 *each* | *less sure* | *less sure* |
 | T33 *p* | pass | pass: `dos` tells the start before the first code |
@@ -72,7 +83,16 @@ By reading. *Less sure* is said where it is so.
 | T24 *b* | crash | crash |
 | T34 | does not end | does not end |
 
-**What would end the direction:** that a worker cannot be told from a program's thread although `libpthread` knows the module it is part of. **What only shows a fault of the prototype:** T31 *a, c* as predicted, for there the module is not *asked*, though it could be.
+## What the results mean for M
+
+| Seen | Then |
+| --- | --- |
+| The prototype fails, and the three relations *can* be kept apart | the design of M is revised |
+| It works only if the library **says** something | **an alternative of full value**, not a defeat: weighed with its costs (who has to change, what happens to a library that says nothing, whether a wrong statement is noticed) beside those of the others. The owner decides |
+| **No mechanism that exists today** can do it | *an insufficiency of the means, not of M*: what would be needed is described, and whether AROS could offer it |
+| A library's thread can go on *only* by keeping the state of a client that is over, or a client reaches another's things and **no conceivable means within M** prevents it | **the direction is open again** |
+
+The last two rows must not be confused. For the last one an *argument* is needed, why nothing within M can help; a failing test is not enough.
 
 ## Order
 

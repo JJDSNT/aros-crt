@@ -23,8 +23,8 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Class for acceptance | Meaning | Scenarios |
 | --- | --- | --- |
-| `mandatory` | guarantee; a violation excludes a solution | 55 |
-| `conditional` | mandatory where the stated condition holds | 5 |
+| `mandatory` | guarantee; a violation excludes a solution | 57 |
+| `conditional` | mandatory where the stated condition holds | 3 |
 | `preserve` | present behaviour with known users; may be lost only by a decision | 5 |
 | `proposed` | would be mandatory; waits for a decision | 13 |
 | `quality` | measured, no limit yet | 2 |
@@ -356,9 +356,9 @@ Role against coverage:
 | Need | Tasks belong to the run that started them |
 | Conditions | 1, 4 |
 | Situation | A starts a process, ends without waiting; B runs. The process goes on calling C functions |
-| Expected | B's state is unchanged, always. If the C library knows the process (it opened the library itself): the memory that it uses stays valid until it ends, and its calls on files that were not handed to it fail cleanly |
+| Expected | B's state is unchanged, always. If the process is a legitimate user of the memory it uses, that stays valid until it ends; its calls on files that were not handed to it fail cleanly |
 | Basis | `grounded`, medium, C: contract of the life of tasks (owner, 2026-12-26): E1, E2, T3 |
-| Class | `conditional` |
+| Class | `mandatory` |
 | Present system | `predicted` |
 | Open | AQ-10 |
 | Coverage | `probe`: slots:closed |
@@ -1111,10 +1111,10 @@ Role against coverage:
 | Origin | Mesa; OpenAL; Inference (source read) |
 | Need | Worker pools |
 | Conditions | 1, 4 |
-| Situation | The library starts pthreads while called by A; A ends; B uses them; unloading is asked for while they live |
+| Situation | The library starts tasks of its own while called by A; A ends; B uses them; unloading is asked for while they live |
 | Expected | They work, with the library's own memory and files. While they live, unloading is refused at once; they end before the library is unloaded |
 | Basis | `grounded`, medium, V,C: contract of the life of tasks (owner, 2026-12-26): W1, W3, U1, U3 |
-| Class | `conditional` |
+| Class | `mandatory` |
 | Present system | `unknown` |
 | Open | - |
 | Coverage | `none`: keys:mix |

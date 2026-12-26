@@ -96,7 +96,7 @@ Are two runs in one task, and two tasks of one run, told apart correctly?
 
 | Scenario | Class | Coverage | By | Gap | What is missing, and why it is placed there |
 | --- | --- | --- | --- | --- | --- |
-| [QA-014](catalogue.md#qa-014) A task that outlives its command does not reach the next command's state | conditional | none | T24 b, reported so far | during | crash, 5 of 5; gets a verdict by the contract (s5-tests.md) |
+| [QA-014](catalogue.md#qa-014) A task that outlives its command does not reach the next command's state | mandatory | none | T24 b, reported so far | during | crash, 5 of 5; gets a verdict by the contract (s5-tests.md) |
 | [QA-034](catalogue.md#qa-034) A process created with CreateNewProc() works for the program | preserve | part | upstream `errno_task` ran | during | plain processes as threads: assumption, AQ-12 |
 | [QA-040](catalogue.md#qa-040) pthread_self() differs between any two living tasks | mandatory | evidence | upstream `pthreadselftest` ran on three targets |  | adequate and repeatable; belongs to the baseline B1. Between two pthread libraries: not promised |
 | [QA-069](catalogue.md#qa-069) A program detaches from the Shell | mandatory | test | T24 a |  | a wrong solution was seen to fail only as a wrong case |
@@ -164,7 +164,7 @@ Does it survive its clients, and stay apart from them?
 | [QA-053](catalogue.md#qa-053) A library's own memory outlives its clients | proposed | part | T27 m, reported | decision | "no loss seen" does not show that the memory was kept |
 | [QA-054](catalogue.md#qa-054) A library's own files and streams outlive its clients | unresolved | test | T07 b, c | decision | judged for isolation only |
 | [QA-055](catalogue.md#qa-055) What a library creates for itself does not depend on who loaded it | proposed | evidence | openal F2 | decision | assumption; E5 |
-| [QA-056](catalogue.md#qa-056) A library's own threads go on after its clients | conditional | none | keys `mix` | during | own threads of a library |
+| [QA-056](catalogue.md#qa-056) A library's own threads go on after its clients | mandatory | none | keys `mix` | during | own threads of a library |
 | [QA-057](catalogue.md#qa-057) Exit functions that a library registers for itself | unresolved | open | openal | decision | AQ-04; C++ front |
 | [QA-058](catalogue.md#qa-058) Static C++ objects of a library | proposed | evidence | openal | independent | C++ front (ISSUE-0005) |
 | [QA-059](catalogue.md#qa-059) C++ exceptions inside a library | conditional | evidence | openal | independent | C++ front |

@@ -32,7 +32,7 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | --- | --- | --- |
 | **T1** | **A program ends in bounded time.** Its threads end with it | QA-036; POSIX |
 | **T2** | No state is taken from under a task that lives and is a legitimate user | principle 4 |
-| **T3** | A known task of the program that lives on keeps the **memory** it uses (step 3 waits). Files that were not handed to it are closed; its calls on them fail cleanly | E1, E3; QA-014 |
+| **T3** | A task that lives on and is a **legitimate user** keeps the **memory** it uses (step 3 waits). *Whether the C library can see it is no condition of this, but a limit (L2).* Files that were not handed to it are closed; its calls on them fail cleanly | E1, E3; QA-014 |
 | **T4** | `RemTask()` on a thread or a crash of it does not stop the run from ending, and nothing is freed twice | QA-037, F29 |
 
 **T1 and T2 can collide**, when a thread cannot be made to end. Then *T2 goes first, and T1 is not met*. That is a **limit, not a fulfilment**: see L1.
@@ -43,6 +43,9 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | --- | --- | --- |
 | **W1** | Each task has **one responsible**: a run or a library. He ends it before he himself is gone | principle 1 |
 | **W2** | A task may work **on behalf of** a run for a time that the interface of the library fixes: a call, or from an opening function to a closing one. *Meanwhile it may use what the run handed over; afterwards not* | QA-050 |
+| **W2a** | **On whose behalf is asked for each piece of work, not once for a task.** A worker that was made during a call of A may work for B next | owner, 2026-12-26; pools of workers |
+| **W2b** | **A copy of a descriptor is no owner by itself.** `dup()` in a client's call makes a second reference; *whose* it is has to be settled as for any other: does it live on when the client ends, who closes it, and is it counted as the library's? Only a reference that the library has really *acquired* stays valid after the client | E1, E3; owner |
+| **W2c** | **A function that a program gave** (callback) is lent like everything else: its code, its data and the run it belongs to have to be there. *That the library's thread lives on is no leave to call it after its program is over.* While it runs in the library's thread, it is the program's code: it works with the program's things | U1 the other way round; owner |
 | **W3** | **A library's task goes on when the client ends**, and has the library's own memory and files | QA-056, 053 |
 | **W4** | While a library's task still works on behalf of a client, the library is a legitimate user of what was handed over. Memory stays (E1, step 3). *When its client ends, the library has to deal with that, and touches nothing any more that is no longer its to use* | E3, T3 |
 | **W5** | Its settings (umask, directory, locale) are not those of whoever happened to load the library | QA-055 |
@@ -79,7 +82,8 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | | Limit | Which rule is not met | Why |
 | --- | --- | --- | --- |
 | **L1** | A thread that computes and never comes to a point of cancellation holds its program for ever. So does one that waits by a function of `exec` or `dos` directly | **T1** | one memory for all: removing it leaves locks held and lists half changed. `pthread_cancel()` acts at points of cancellation only, *also for a thread that asked for the asynchronous kind* (read) |
-| **L2** | A task that is not known cannot be kept in view | T3 | a plain task that borrows bases tells nobody |
+| **L2** | A legitimate user that the C library has never seen cannot be kept in view: **T3 is then not met** | T3 | a plain task that borrows bases tells nobody |
+| **L7** | A library that calls a function of a program that is over calls code that is no longer there. The C library does not see the call | W2c | *the library has to forget such functions when the client closes it; a client that left without closing is not announced to it* |
 | **L3** | Whether `CreateNewProc()` was called by a library or by the program cannot be seen | W1, for such tasks | same function, same task |
 | **L4** | On whose behalf a thread works cannot be seen at all | W2 | it is a matter of meaning |
 | **L5** | Hooks, interrupts and callbacks that a library has handed out are not visible to the C library | U1 | *the library has to keep itself open; the means exist* |
@@ -94,9 +98,9 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | For | Possible |
 | --- | --- |
 | T1 | make waiting in the C library a point of cancellation; a second look at the asynchronous kind, where the thread itself has promised to hold nothing |
-| W1 | `libpthread` is part of each module, so the code that called `pthread_create()` is known. **That gives a *default* for the responsible, no proof** |
+| W1 | `libpthread` is part of each module, so the code that called `pthread_create()` is known. That names the **creator**. It gives a *default* for the responsible, no proof, and says nothing about the beneficiary |
 | W1, L3 | a statement by the library for `CreateNewProc()` |
-| W2 | *by default* a thread made during a call can use the client's numbers **until that run ends**, then they lead nowhere. Would serve QA-050 and QA-056 without a statement. **Not shown**; settings (W5) speak against taking everything over |
+| W2 | *by default* a thread made during a call can use the client's numbers **until that run ends**, then they lead nowhere. Would serve QA-050 and QA-056 without a statement. **Not shown, and wrong for a pool of workers (W2a):** the worker's next job is for another client. A library can also take a reference of its own while the client's call is going on, for then the client is known; *possible, not shown*; settings (W5) speak against taking everything over |
 | U1 | the count of openings, and a count of own threads and registered functions; `lddemon` already spares a library with an opening under way |
 
 **If the default for the responsible is wrong:** a thread wrongly taken for the library's keeps memory too long. One wrongly taken for the program's loses its state in the middle of its work. *So a library's thread counts as the library's until something else is said.*
@@ -105,7 +109,7 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 
 The five questions of the draft were answered with yes (owner, 2026-12-26): T1 as a guarantee with L1 *not met*; three steps of an end; the library as the responsible of its threads; U1 with U2 as its border; N1 to N5. **Also accepted:** a surviving task keeps its memory, but its calls on files that were not handed to it fail; a library that works for a client has to deal with the client's end.
 
-In the [catalogue](qualification/catalogue.md): QA-107 new. QA-014 and QA-034 are grounded by this contract. QA-014 and QA-056 become *conditional*: the first for a task that is known, the second for pthreads; nothing is judged beyond that.
+In the [catalogue](qualification/catalogue.md): QA-107 new. QA-014 and QA-034 are grounded by this contract. **QA-014 and QA-056 are *mandatory* without a condition** (corrected the same day; for an hour they were conditional on what the C library can see, which is a property of an implementation). That only pthreads are tested makes the *coverage* partial, not the guarantee.
 
 ## What the first version had wrong
 

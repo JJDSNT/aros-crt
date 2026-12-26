@@ -74,8 +74,11 @@ Linked again, and shown to run the new mechanism: `bz2`; `z1` and `png` together
 | --- | --- | --- |
 | one observation with several processors | open. Hosted SMP does not count; look prepared, not run | **accepted by name by the owner**, or wait for a native platform. Known already: the prototype reads and counts in places that are not safe there. Definitive code has to be designed for several processors, qualified later |
 | **G2**, end by signal or break | open. By reading, `dos` tells the end after the command has returned, however it returned; not run | build the case in the first part of stage 4, or accept by name |
-| **G3**, a library's memory *stays* | answered in substance: T30 *v* passes on M.2 and failed on M.1, so it notices the loss | close it |
-| **G4**, faults put in on purpose | done on R.1, whose core M shares: T24 *a*, T27 *q*, T23 *c* noticed, but not `errno` in T23 *c*. Not repeated on M.2 | close for these, `errno` stays blind |
+| **G3**, a library's own memory *stays* after its client | [seen](evidence/prototype-m/m2-final/directed-checks.txt) once in check *h1*: client A ends, the library stays, 1.5 MB of other memory is written over, and the block is whole. The same check reports the loss on R.1, so it can fail. *Not in the suite, one run* | not yet: put *h1* into the suite, several runs, both forms |
+| *beside G3:* a block given to a client is valid after the library was unloaded | shown, T30 *v*, five runs, both forms; M.1 failed it | - |
+| **G4**, faults put in on purpose | **the tests** are shown to notice: T24 *a*, T27 *q*, T23 *c*, and since suite 2.3 its `errno` too ([R.1 with fault 1](evidence/suite-23/new-t23-on-four-systems.txt)). In suite 2.2 `errno` was blind. **Never put into M**, though the entry asks it of each prototype | not yet: the same faults once in M |
+
+*Corrected 2026-12-26 after the owner's question. The first version gave T30 v as evidence for G3, which is the reverse case, and called `errno` in T23 c still blind, which was true of suite 2.2 only.*
 
 ## The prototype's code
 

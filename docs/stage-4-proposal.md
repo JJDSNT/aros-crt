@@ -17,7 +17,7 @@
 | --- | --- | --- | --- |
 | **D1** | direction | **M**, on condition of 4B | 4B |
 | **D2** | several processors: nothing was observed | accept by name; design for them from the start; qualify on a mature native platform | D1 |
-| **D3** | G2, G3, G4 | G2: a case in 4B. G3: close. G4: close, `errno` stays named as blind | D1 |
+| **D3** | G2, G3, G4 | G2: a case in 4B. G3: check *h1* into the suite, then close. G4: the known faults once in M, then close ([why](prototype-m2-maturity.md#conditions-of-stage-3-that-are-not-met); corrected 2026-12-26) | D1 |
 | **D4** | is *h2* owed? | yes, where the interface hands blocks to clients | 4B |
 | **D5** | numbers and `select()`: S3, S4, or not offered | one divided space with a larger set; *who gives out the numbers goes with K1* (posixc alone or `fd.library`) | 4B |
 | **D6** | a task that outlives its command, and threads at the end of `main()` (QA-014, T05, F29) | the contract first; no code | 4B |

@@ -157,6 +157,68 @@ def t18(r, case, ref):
     if x: r.record = 'first change at ' + re.sub(r'\b0+(?=\w)', '', x[1])
     return ('ok' if not c and num(m[2]) == 9 else 'differs'), f'{c} bytes of the owner changed; errno read: {num(m[2])}'
 
+# The third set. One run answers for several properties: {property: (state, facts)}
+def found(o, pattern, n=1):
+    m = re.search(rf'^{pattern}', o, re.M)
+    return None if not m else m[1] if n == 1 else m.groups()
+def verdict(x, right): return ('broken', 'no report') if x is None else ('ok' if x == right else 'differs', f'{x}')
+def whole(r, name): return (r.out(name) or '').replace('\n', ' ').strip()
+def t10a(r):
+    o = r.out('t10.log') or ''
+    if not r.ended or 'A ends' not in o: return None, o
+    if num(found(o, r'A ready (\w+)') or '0') != 1 or (r.case != 'pass_a' and ('B ends' not in o or num(found(o, r'library stays (\w+)') or '0') != 1)): return False, o
+    x = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
+    was, now = found(o, r'A locale (?!after|was)(\S+)'), found(o, r'A locale after (\S+)')
+    order = [l for l in o.split('\n') if l in ('exit A', 'exit B', 'A ends', 'B ends')]
+    return {'mask': verdict(x(r'A mask (\w+)'), 0o27), 'locale': ('invalid', 'the system has no other locale') if was in (None, 'C') else verdict(now, was),
+            'errno': verdict(x(r'A goes on, errno (\w+)'), 77), 'signal': verdict(x(r'A handler own (\w+)'), 1),
+            'file': verdict((whole(r, 'file.txt'), whole(r, 'stream.txt')), ('before after',) * 2),
+            'exit': verdict(' / '.join(order), 'A ends / exit A' if r.case == 'pass_a' else 'B ends / exit B / A ends / exit A')}, o
+def t09ab(r):
+    o = r.out('t09.log') or ''; fork = r.case[-1] == 'a'
+    if not r.ended or 'new stream' not in o or (fork and 'parent ends' not in o): return None, o
+    if num(found(o, r'old files (\w+)') or '0') != 1 or 'FAILED' in o: return False, o
+    x = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
+    n = [m.start() for m in re.finditer('exit function', o)]; end = o.find('parent ends') if fork else len(o); early = sum(i < end for i in n)
+    out = {'mask': verdict(x(r'new mask (\w+)'), 0o27), 'directory': verdict(found(o, r'new directory (\S+)'), 'System:S'),
+           'variable': verdict(found(o, r'new variable (\S+)'), 'kept'), 'open': verdict(whole(r, 'kept.txt'), 'old new parent' if fork else 'old new'),
+           'closed': verdict(tuple(num(v) for v in found(o, r'new marked (\w+) errno (\w+)', 2)), (0, 9)),
+           'ignored': verdict(x(r'new ignored (\w+)'), 1), 'caught': verdict(x(r'new ignored \w+ caught (\w+)'), 0),
+           'exit functions': verdict(early, 0), 'flushed data': verdict(whole(r, 'flushed.txt'), 'flushed new'),
+           'result': verdict(x(r'old result (\w+)') if fork else r.fact('ran t09 rc'), 7)}
+    if fork: out['parent'] = verdict((x(r'parent mask (\w+)'), x(r'parent mask \w+ marked (\w+)'), found(o, r'parent directory (\S+)'), f'exit function {len(n) - early} times'), (0o27, 1, 'System:S', 'exit function 1 times'))
+    r.record = f'data that was not written out: file {whole(r, "pending.txt")!r}'
+    return out, o
+def t09cd(r):
+    o = r.out('t09.log') or ''; d = r.case[-1] == 'd'
+    x = lambda p: (lambda v: v if v is None else num(v))(found(o, p))
+    if not r.ended or 'parent ends' not in o:
+        # The watchdog spoke and the end of data had not come: that is a result.
+        return ({'end of data': ('differs', 'did not come')}, o) if d and 'end of data' not in o and 'log unload' not in o and os.path.exists(f'{r.path}/upper/out/sig-late') and not r.trap else (None, o)
+    if x(r'old pipe (\w+)') != 1 or (x(r'library stays (\w+)') if d else 'idle begins' in o) != 1: return False, o
+    if d: return {'end of data': verdict((x(r'end of data (\w+)'), found(o, r'end of data \w+ text (\S+)'), x(r'late (\w+)')), (1, 'line', 0))}, o
+    return {'end of data': verdict((x(r'end of data (\w+)'), x(r'idle saw (\w+)')), (1, 1))}, o
+THIRD = [('T10', 'a', t10a), ('T09', 'a', t09ab), ('T09', 'b', t09ab), ('T09', 'c', t09cd), ('T09', 'd', t09cd)]
+def third(runs):
+    for test, case, rule in THIRD:
+        if not runs[test][case]: continue
+        table = collections.defaultdict(lambda: collections.defaultdict(list)); names = []; records = collections.Counter()
+        for c in (f'pass_{case}', f'wrong_{case}', case):
+            for r in runs[test][c]:
+                r.case = c; got, o = rule(r)
+                if c == case and r.record: records[r.record] += 1
+                if isinstance(got, dict):
+                    for k, v in got.items():
+                        table[c][k].append(v)
+                        if k not in names: names.append(k)
+                else: table[c][None].append(('broken' if got is None else 'invalid', o.strip().split('\n')[-1]))
+        for k in names:
+            row = lambda c: table[c][k] + table[c][None]
+            good, wrong = combine(row(f'pass_{case}')), row(f'wrong_{case}'); seen = bool(wrong) and all(s == 'differs' for s, _ in wrong)
+            v = combine(row(case)); note = '' if good.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {good}, wrong case {'reported' if seen else 'NOT reported'}; "
+            print(f"{test} {case}, {k}: {note}{v}\n    " + ' | '.join(f'{n}x {f}' if n > 1 else str(f) for f, n in collections.Counter(f for _, f in row(case)).items()))
+        for k, n in records.items(): print(f'    record, not judged: {k} ({n})')
+
 def loss(r, case, ref):
     m = re.search(r'^loop runs (\w+) missing (\w+)', r.log, re.M)
     if not r.ended or not m: return 'broken', ''
@@ -224,6 +286,12 @@ for system in sorted(d for d in os.listdir(root) if os.path.isdir(f'{root}/{d}')
             print(f'{test} {case}: {note}{v}\n    {facts(rs)}')
             rec = collections.Counter(r.record for r in runs[test][case] if r.record)
             if rec: print('    record, not judged: ' + ', '.join(f'{k} ({n})' for k, n in rec.items()))
+    third(runs)
+    if runs['T10']['b']:
+        rs, p, w = (rows(t08, 'T10', c) for c in ('b', 'pass_b', 'wrong_b')); good = combine(p); seen = bool(w) and all(x == 'differs' for x, _ in w)
+        there = all(r.fact('loaded after-A') == 1 and 'end N' in r.prog for r in runs['T10']['b'])
+        note = '' if good.startswith('pass') and seen and there else f"INCONCLUSIVE, controls: must pass {good}, wrong case {'reported' if seen else 'NOT reported'}, situation {'arose' if there else 'DID NOT ARISE'}; "
+        print(f"T10 b, library: {note}{combine(rs)}\n    {facts(rs)}")
     for test in ('T15', 'T16'):
         for case in runs[test]:
             v = [f if s == 'value' else s for s, f in rows(loss, test, case)]

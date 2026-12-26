@@ -1,0 +1,19 @@
+test	case	role	entry	commands
+T10	a	subject	QA-010	Wait 8 | qdriver C:t10-a.step
+T10	wrong_a	wrong case	QA-010	Wait 8 | qdriver C:t10-wrong_a.step
+T10	pass_a	must pass	QA-010	Wait 8 | qdriver C:t10-pass_a.step
+T10	b	subject	QA-010 QA-043	Wait 8 | qdriver C:t10-b.step
+T10	pass_b	must pass	QA-010 QA-043	Wait 8 | qdriver C:t10-pass_b.step
+T10	wrong_b	wrong case	QA-010 QA-043	Wait 8 | qdriver C:t10-wrong_b.step
+T09	a	subject	QA-019 QA-020	Wait 8 | qdriver C:t09-a.step
+T09	wrong_a	wrong case	QA-019 QA-020	Wait 8 | qdriver C:t09-wrong_a.step
+T09	pass_a	must pass	QA-019 QA-020	Wait 8 | qdriver C:t09-pass_a.step
+T09	b	subject	QA-019 QA-020	Wait 8 | qdriver C:t09-b.step
+T09	wrong_b	wrong case	QA-019 QA-020	Wait 8 | qdriver C:t09-wrong_b.step
+T09	pass_b	must pass	QA-019 QA-020	Wait 8 | qdriver C:t09-pass_b.step
+T09	c	subject	QA-019	Wait 8 | qdriver C:t09-c.step
+T09	wrong_c	wrong case	QA-019	Wait 8 | qdriver C:t09-wrong_c.step
+T09	pass_c	must pass	QA-019	Wait 8 | qdriver C:t09-pass_c.step
+T09	d	subject	QA-019	Wait 8 | Run qdriver C:t09-d-2.step | qdriver C:t09-d.step
+T09	wrong_d	wrong case	QA-019	Wait 8 | Run qdriver C:t09-wrong_d-2.step | qdriver C:t09-wrong_d.step
+T09	pass_d	must pass	QA-019	Wait 8 | Run qdriver C:t09-pass_d-2.step | qdriver C:t09-pass_d.step

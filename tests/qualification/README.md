@@ -34,3 +34,7 @@ SDK=<build>/AROS/Developer GENMODULE=<of that revision> ./build.sh PROGRAMS
 ## The line dw2
 
 `build-dw2.sh` builds the same programs for the ABIv11 line, whose C library is another one, and two adapted forms of L (`library/qshare.*`). Run them with `GUEST=` its system and `CASES=` `cases.tsv` followed by the rows of `cases-dw2.tsv`. `judge.py` is the same for all systems. See [reference models](../../docs/reference-models.md).
+
+## The third set
+
+T09 and T10: `scripts/make-third.py` writes `cases-third.tsv`; run it with `CASES=`. One run answers for several properties, and the judge gives each a verdict of its own. Design: [third test set](../../docs/third-test-set.md).

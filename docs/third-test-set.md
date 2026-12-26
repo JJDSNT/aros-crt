@@ -92,3 +92,12 @@ POSIX `read()`: end of data when no process has the pipe open for writing. Seen 
 | *dw2n* | | as dw2, **d passes** |
 
 R1 changes nothing here in my reading; it does not take the base back from the library. Less sure: *b* in all systems, for no test of `exec()` without `vfork()` has been run by us.
+
+## Changes to the controls before the first run of a subject
+
+One run of the controls alone, on all three systems, came first. No subject had been run. Expectations and predictions are unchanged.
+
+- **Wrong case of *caught*:** it relied on `exec()` handing on an ignored signal. The new program now sets the wrong state itself.
+- **Must pass of *a*:** it contained a `vfork()`, which belongs to what is tested. Removed. *This control had shown, on dw2, that the exit function of a parent did not run after `vfork()`*; so the property **parent** is no blind prediction there.
+- ***exit functions*** counts only calls before the end of the parent; whether the parent's own runs belongs to **parent**.
+- **T10 b:** the nested program no longer sets a umask, only to shorten the command. The judged property is the library.

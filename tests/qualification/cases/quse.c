@@ -13,6 +13,7 @@
  *   say=TEXT                   the program writes to its file
  *   lib-say=TEXT               L writes to the program's file
  *   fail failquiet             errno after a failure in L, and in own code
+ *   nest=PROGRAM+ARGUMENTS     run a program in this process, as a Shell does
  *   signal=NAME await=NAME     files SYS:out/sig-NAME; 20 s at most
  */
 #include <proto/dos.h>
@@ -63,6 +64,16 @@ int main(int argc, char **argv)
         else if (!strcmp(w, "file")) r = fd = open(v, O_CREAT | O_WRONLY | O_TRUNC, 0666);
         else if (!strcmp(w, "out")) fd = 1;
         else if (!strcmp(w, "say")) r = say(fd, v);
+        else if (!strcmp(w, "nest")) {
+            char line[128], *p = strchr(v, '+');
+            BPTR code;
+            if (p) *p++ = 0; else p = "";
+            strcpy(line, p); strcat(line, "\n");
+            for (p = line; *p; p++) if (*p == '+') *p = ' ';
+            code = LoadSeg(S(v));
+            r = code ? RunCommand(code, 65536, (STRPTR)line, strlen(line)) : -1;
+            if (code) UnLoadSeg(code);
+        }
         else if (!strcmp(w, "signal") || !strcmp(w, "await")) {
             char name[48] = "SYS:out/sig-";
             BPTR f = BNULL;

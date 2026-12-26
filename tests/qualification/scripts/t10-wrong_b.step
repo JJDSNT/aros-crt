@@ -1,0 +1,2 @@
+shut SYS:out/a.txt quse tag=B file=SYS:out/mine.txt say=P1 nest=C:qprog+tag=N+use=freetype2.library lib=qeach.library own=SYS:out/l ownwrite=L say=P2
+loaded freetype2.library after-A

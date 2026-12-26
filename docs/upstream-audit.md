@@ -98,3 +98,7 @@ Read on 2026-12-25; nothing was built or run with them at that time (tests: see 
 Repeat before the next base is used: all R0 scenarios, `vfork`, `mempool`, `wait`, `waitpid`, `exec*`, `fd_concurrent`, `fd_reservation`, `stdio_closed`, `pipe_no_reader`, on x86_64 with one CPU first, then raspi-aarch64 SMP and m68k.
 
 Tested on 2026-12-25: [what these changes do with a retained base](crt-contracts.md#5-retained-base-and-upstreams-recent-changes). The predicted effects of `Flush()` and of the umask occur; `vfork()` without exec no longer traps.
+
+## Update 2026-12-26
+
+Pull requests of jonx, read by the owner's wish: [triage](upstream-prs-2026-12-26.md).

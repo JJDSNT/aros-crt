@@ -24,7 +24,7 @@ static void holds(void)
 int main(int argc, char **argv)
 {
     struct Library *b; struct Task *t; int i;
-    parent = FindTask(NULL); library = "mown.library";
+    TaskResBase = OpenResource("task.resource");     parent = FindTask(NULL); library = "mown.library";
     if (argc < 2) return 20;
     if (!strcmp(argv[1], "numbers")) { numbers(20); return 0; }
     position = atoi(argv[1]); what = argv[2][0];

@@ -41,3 +41,26 @@ Hosted x86_64, one processor; `5e07+close1`, M.2-b. The library is the own test 
 | P8 | numbers used up by 20 loads | 20 | 20 |
 | P9 | a library with `libpthread` stays loaded, 20 commands: bytes lost (R1 lost 528 for each) | 0 | 0: only slots of the C libraries are put aside |
 | P10 | how often `posixc` and `stdc` are open in an idle system: can they be unloaded at all? | never 0 | never 0. *True for this guest, no argument for others* |
+
+## Results
+
+One run of each case and system, 2026-12-26 ([base](evidence/slots-and-m/base.txt), [M.2](evidence/slots-and-m/m2.txt)). All as predicted. *The first attempt was thrown away:* every case crashed, the control P5 too, because the test had not opened `task.resource`.
+
+| | Seen | Answer |
+| --- | --- | --- |
+| P1 | M.2 crashes in `OpenLib`, as the base | **affected** |
+| P2 | survives. **The foreign address is put back into the slot when the library is closed**, so it stays for good | affected, harmless here |
+| P3 | the value was in the slot, both before and after; nothing visible | **not reproduced, not safe:** `OpenLib` takes the branch *in a run* because of a foreign value. Only `posixc` makes something of it, and `posixc` cannot be unloaded in this guest |
+| P4 | the same, nothing visible | not reproduced |
+| P5 | survives; on the base the address of the closed base stays in the slot, on M.2 it does not | control right |
+| P6 | crash ([M.1](evidence/prototype-m/m1-final/complement.txt); M.2 with the whole suite) | **affected**, by a value that `libpthread` really leaves |
+| P7 | 5 of 5 rounds survive | **not reproduced.** By the order in which numbers come back, the integer falls on the slot of P4 and an old address on that of P1. Another order gives P6. *It works by luck* |
+| P8 | see the files: the same for both | M does not make it better or worse |
+| P9 | `libpthread`: 0 bytes in 20 commands | what R1 suffered from does not happen in M: a different way of putting slots aside |
+| P10 | `posixc` and `stdc` are open in both | *true for this guest only* |
+
+**Answer: line M is affected.** By the rule set in advance the repair is a **prerequisite of stage 4**. It is not a new fault of M: the base has it too. But M rests more on it, for each call into `posixc` asks the slot first, and it adds a slot that is read without a check.
+
+**What a repair would have to give**, so that *safe* can be argued and not only observed: a number that is handed out reads NULL in every task, also in values put aside during a nested run (options A and B in [task storage slots](task-storage-slots.md#where-to-correct-it)). Checking in each user (option C) helps for bases, and *cannot* help for a plain value such as *in a run* or an errno address. *That is an argument for A or B, not yet a choice.*
+
+**What stays open:** more than one processor; systems where `posixc` or `stdc` are unloaded; an address that is used again for a context of `stdc`; whether A can be done without a race.

@@ -26,6 +26,7 @@ One list, kept up to date, so that nothing is lost between the prototypes and a 
 | M-5 | `vfork()`, `exec()` and a library's number; memory that `posixc` takes for a library (`opendir()`, `getcwd(NULL)`) belongs to the running program |
 | M-6 | C++ libraries whose constructors need a program |
 | M-7 | a library that opens a console file while one program runs and uses it from another |
+| M-9 | slot numbers used again: M is [affected](slots-and-m.md); its own slot *in a run* is read without a check |
 | M-8 | libraries in the kickstart are not loaded by `lddemon` |
 
 ## Of the core

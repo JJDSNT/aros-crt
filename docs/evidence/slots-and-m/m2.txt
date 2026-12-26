@@ -1,0 +1,22 @@
+commands:  
+      1 driver ends
+      1 loaded key 0000000000000001
+      2 loop failed 0000000000000000
+      1 loop runs 0000000000000014 missing 0000000000000000
+      1 loop runs 0000000000000014 missing 0000000000000430
+mslot-0-clean:   position 0 clean: slot 0 then 0, call as expected 1, survived 
+mslot-0-int:   position 0 int: slot 7e4 then 7e4, call as expected 1, survived 
+mslot-0-zero:   position 0 zero: slot 414a7da0 then 414a7da0, call as expected 1, survived 
+mslot-1-clean:   position 1 clean: slot 0 then 0, call as expected 1, survived 
+mslot-1-int: CRASH 
+mslot-1-zero:   position 1 zero: slot 42115da0 then 42115da0, call as expected 1, survived 
+mslot-2-clean:   position 2 clean: slot 0 then 0, call as expected 1, survived 
+mslot-2-int:   position 2 int: slot 7e4 then 7e4, call as expected 1, survived 
+mslot-2-zero:   position 2 zero: slot 41c61da0 then 41c61da0, call as expected 1, survived 
+natural:  
+      1 driver ends
+      5 loaded key 0000000000000000
+      5 loaded mown 0000000000000000
+      5 ran muse rc 0000000000000000
+open:   open: posixc 0000000000000003 stdc 000000000000001d stdcio 0000000000000006 
+    numbers: mown.library, 20 loads, not expunged 0, slot numbers used up 20 (highest 63)

@@ -1,6 +1,6 @@
 # R.1: design of the smallest prototype
 
-2026-12-26, **before any code**. Line name: `5e07+close1+R.1`. It is an *experiment*: not a choice of architecture, not a candidate for upstream. Everything here that is not marked *read in the source* is a hypothesis the prototype has to try.
+2026-12-26, **before any code**. **[Results](prototype-r-results.md).** Line name: `5e07+close1+R.1`. It is an *experiment*: not a choice of architecture, not a candidate for upstream. Everything here that is not marked *read in the source* is a hypothesis the prototype has to try.
 
 ## The question it has to answer
 
@@ -247,3 +247,5 @@ The campaign ran as announced: five runs of the suite ([verdicts](evidence/proto
 - The results of `c6b` with threads were obtained on this faulty system. **They do not count; all of R.1 is run again.**
 
 **Correction, [patch 0006](../patches/prototype-r/0006-c6b-the-end-of-a-thread-is-not-the-end-of-its-program.patch):** only the task that began a run can end it. *Expected:* the new case of the core's tests passes; `cunit-crt-uselocale` is as on the base; every verdict of the suite as with patch 0005.
+
+*Seen after the correction:* all as expected. Everything of R.1 was run again. **[Results, compared with the predictions](prototype-r-results.md).**

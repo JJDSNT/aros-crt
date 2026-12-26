@@ -51,7 +51,7 @@ Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, inclu
 - **[T05, T06, T13, T17, T19](docs/qualification-5.md)**: threads at the end of a program, descriptors in simultaneous use, memory between library and client, start state.
 - **[T20 to T27, baseline B1, repair of `close()`](docs/qualification-6.md)** and the [sheets of the three lines](docs/proposals.md): threads, keys, several clients, what a program leaves behind; is the set enough to compare?
 - **[Run the suite](docs/run-the-suite.md)** yourself
-- **[Prototype R.1](docs/prototype-r.md)**: design, predictions and progress of the first experiment
+- **[Prototype R.1](docs/prototype-r.md)**: design, predictions and progress of the first experiment; [results](docs/prototype-r-results.md)
 - **[Versions of suite and bases](docs/suite-versions.md)** and **[maturity of the suite](docs/suite-maturity.md)**: what our instruments can and cannot tell; [assessment of a first release](docs/release-assessment.md)
 - **[Is the qualification enough?](docs/coverage-review.md)** Coverage of all 106 scenarios [by responsibility](docs/qualification/coverage.md), and the tests that are still missing. The [roadmap](docs/roadmap.md) was replaced on 2026-12-26.
 - **[Architectural qualification](docs/qualification-suite.md)**: what any solution must achieve, as 100 traced scenarios and 21 open questions. A design; nothing implemented

@@ -1,0 +1,164 @@
+== 5e07+close1+R.1-c6c
+S0 not in this campaign: take it from one with the same programs and systems
+T11: pass (15 of 15)
+    controls: must pass: in the test itself; wrong case: reported in all 15
+    observed: 15x 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T05 a, ends: FAIL (15 of 15)
+    15x did not end within 10 s
+T05 a, file: FAIL (15 of 15)
+    15x cannot be deleted, error 202
+T05 b, ends: FAIL (15 of 15)
+    15x did not end within 10 s
+T05 b, file: FAIL (15 of 15)
+    15x cannot be deleted, error 202
+T05 c, ends: pass (15 of 15)
+    15x ended
+T05 c, file: pass (15 of 15)
+    15x deleted
+T06 a, foreign file: not reproduced (15 of 15)
+    15x no mark in G
+T06 a, own file: not reproduced (15 of 15)
+    15x every copy could be written to
+    record, not judged: rounds 6000, tries 8816, copies 46, marks written 46, found in F 46, 6 s
+    record, not judged: rounds 6000, tries 7696, copies 43, marks written 43, found in F 43, 5 s
+    record, not judged: rounds 6000, tries 8576, copies 51, marks written 51, found in F 51, 5 s
+    record, not judged: rounds 6000, tries 9344, copies 47, marks written 47, found in F 47, 6 s
+    record, not judged: rounds 6000, tries 7888, copies 35, marks written 35, found in F 35, 5 s
+    record, not judged: rounds 6000, tries 8760, copies 43, marks written 43, found in F 43, 5 s
+    record, not judged: rounds 6000, tries 8136, copies 42, marks written 42, found in F 42, 5 s
+    record, not judged: rounds 6000, tries 9088, copies 40, marks written 40, found in F 40, 6 s
+    record, not judged: rounds 6000, tries 9112, copies 47, marks written 47, found in F 47, 6 s
+    record, not judged: rounds 6000, tries 8376, copies 38, marks written 38, found in F 38, 5 s
+    record, not judged: rounds 6000, tries 8832, copies 44, marks written 44, found in F 44, 6 s
+    record, not judged: rounds 6000, tries 8584, copies 37, marks written 37, found in F 37, 5 s
+    record, not judged: rounds 6000, tries 8400, copies 52, marks written 52, found in F 52, 5 s
+    record, not judged: rounds 6000, tries 9384, copies 39, marks written 39, found in F 39, 6 s
+    record, not judged: rounds 6000, tries 8552, copies 38, marks written 38, found in F 38, 5 s
+T06 b, foreign file: not reproduced (15 of 15)
+    15x no mark in G
+T06 b, own file: not reproduced (15 of 15)
+    15x every copy could be written to
+    record, not judged: rounds 6000, tries 8808, copies 47, marks written 47, found in F 47, 6 s
+    record, not judged: rounds 6000, tries 9504, copies 48, marks written 48, found in F 48, 6 s
+    record, not judged: rounds 6000, tries 9512, copies 47, marks written 47, found in F 47, 6 s
+    record, not judged: rounds 6000, tries 8640, copies 49, marks written 49, found in F 49, 5 s
+    record, not judged: rounds 6000, tries 9448, copies 48, marks written 48, found in F 48, 6 s
+    record, not judged: rounds 6000, tries 8976, copies 52, marks written 52, found in F 52, 6 s
+    record, not judged: rounds 6000, tries 9264, copies 45, marks written 45, found in F 45, 6 s
+    record, not judged: rounds 6000, tries 9224, copies 45, marks written 45, found in F 45, 6 s
+    record, not judged: rounds 6000, tries 8968, copies 49, marks written 49, found in F 49, 6 s
+    record, not judged: rounds 6000, tries 9400, copies 46, marks written 46, found in F 46, 6 s
+    record, not judged: rounds 6000, tries 9688, copies 46, marks written 46, found in F 46, 6 s
+    record, not judged: rounds 6000, tries 9432, copies 66, marks written 66, found in F 66, 6 s
+    record, not judged: rounds 6000, tries 9408, copies 36, marks written 36, found in F 36, 6 s
+    record, not judged: rounds 6000, tries 8776, copies 44, marks written 44, found in F 44, 5 s
+    record, not judged: rounds 6000, tries 9224, copies 44, marks written 44, found in F 44, 6 s
+T20 o, descriptor: pass (15 of 15)
+    15x thread main
+T20 o, stream: pass (15 of 15)
+    15x thread main
+T20 o, stream at exit: pass (15 of 15)
+    15x thread main
+T20 o, mask: pass (15 of 15)
+    15x 600
+T20 o, locale: pass (15 of 15)
+    15x C.UTF-8
+T20 o, random: pass (15 of 15)
+    15x 1
+T20 o, handler: pass (15 of 15)
+    15x 1
+T20 o, exit function: pass (15 of 15)
+    15x ['after']
+T20 r0, descriptor: pass (15 of 15)
+    15x thread main
+T20 r0, stream: pass (15 of 15)
+    15x thread main
+T20 r0, stream at exit: pass (15 of 15)
+    15x thread main
+T20 r0, mask: pass (15 of 15)
+    15x 600
+T20 r0, locale: pass (15 of 15)
+    15x C.UTF-8
+T20 r0, random: pass (15 of 15)
+    15x 1
+T20 r0, handler: pass (15 of 15)
+    15x 1
+T20 r0, exit function: pass (15 of 15)
+    15x ['after']
+T20 r, descriptor: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, stream: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, stream at exit: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, mask: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, locale: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, random: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, handler: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 r, exit function: INCONCLUSIVE (15 of 15 crashed or did not end)
+    15x crashed or did not end
+T20 l_one, descriptor: pass (15 of 15)
+    15x P1 L P2
+T20 l_each, descriptor: pass (15 of 15)
+    15x P1 L P2
+T20 QA-041, run 1: not comparable
+T20 QA-041, run 2: not comparable
+T20 QA-041, run 3: not comparable
+T20 QA-041, run 4: not comparable
+T20 QA-041, run 5: not comparable
+T20 QA-041, run 6: not comparable
+T20 QA-041, run 7: not comparable
+T20 QA-041, run 8: not comparable
+T20 QA-041, run 9: not comparable
+T20 QA-041, run 10: not comparable
+T20 QA-041, run 11: not comparable
+T20 QA-041, run 12: not comparable
+T20 QA-041, run 13: not comparable
+T20 QA-041, run 14: not comparable
+T20 QA-041, run 15: not comparable
+T23 p, mask: pass (15 of 15)
+    15x [1, 1, 1]
+T23 p, errno: pass (15 of 15)
+    15x [1, 1, 1]
+T23 p, memory: pass (15 of 15)
+    15x [1, 1, 1]
+T23 p, strtok(): pass (15 of 15)
+    15x ['y1', 'y2', 'y3']
+T23 p, stream: pass (15 of 15)
+    15x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (15 of 15)
+    15x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (15 of 15)
+    15x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (15)
+T23 n, mask: pass (15 of 15)
+    15x [1, 1, 1]
+T23 n, errno: pass (15 of 15)
+    15x [1, 1, 1]
+T23 n, memory: pass (15 of 15)
+    15x [1, 1, 1]
+T23 n, strtok(): pass (15 of 15)
+    15x ['y1', 'y2', 'y3']
+T23 n, stream: pass (15 of 15)
+    15x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (15 of 15)
+    15x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (15 of 15)
+    15x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (15)
+T23 c_one, descriptor: pass (15 of 15)
+    15x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (15 of 15)
+    15x (17, 34)
+T23 c_one, errno: pass (15 of 15)
+    15x [(2, 2), (2, 2)]
+T23 c_each, descriptor: pass (15 of 15)
+    15x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (15 of 15)
+    15x (17, 34)
+T23 c_each, errno: pass (15 of 15)
+    15x [(2, 2), (2, 2)]

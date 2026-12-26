@@ -46,9 +46,10 @@ build() { # BASE : its sources into the tree, its libraries into systems/
 	list=$(awk -F'\t' -v b="$base" '$1==b{print $2}' "$here/recipes.tsv"); targets=$(awk -F'\t' -v b="$base" '$1==b{print $3}' "$here/recipes.tsv")
 	clean; for p in $list; do [ "$p" = - ] || git -C "$w/src" apply "$patches/$p"; done
 	cd "$b"; genmodule "$base"
-	for p in compiler-stdc compiler-posixc kernel-dos; do quiet "make-$base-$p" make -j"$jobs" $p-quick; done
+	for p in compiler-stdc compiler-posixc kernel-dos $(grep -ow kernel-lddemon <<< "$targets"); do quiet "make-$base-$p" make -j"$jobs" $p-quick; done
 	rm -rf "$w/systems/$base"; mkdir -p "$w/systems/$base"/{Libs,C}
 	cp "$out"/{dos,stdc,stdcio,posixc}.library "$w/systems/$base/Libs/"
+	[[ $targets != *kernel-lddemon* ]] || { mkdir "$w/systems/$base/Devs"; cp "$out/../Devs/lddemon.resource" "$w/systems/$base/Devs/"; }
 	echo "$base: 5e0716c030 with ${list}" > "$w/systems/$base/C/system.txt"
 	python3 -I "$here/which-base.py" "$w/systems/$base" --sums | sed "s/^/$base\t/; s/ /\t/" > "$w/built.new"; mv "$w/built.new" "$w/systems/$base/built.tsv"
 	say "$(python3 -I "$here/which-base.py" "$w/systems/$base")"

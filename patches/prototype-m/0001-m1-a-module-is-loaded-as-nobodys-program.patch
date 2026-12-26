@@ -1,0 +1,311 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+index f9443aee..848aa801 100644
+--- a/compiler/crt/common/__runhooks.h
++++ b/compiler/crt/common/__runhooks.h
+@@ -24,6 +24,10 @@
+ #include <proto/exec.h>
+ 
+ #define CRT_RUNHOOKS_SEMNAME "crt.run-hooks.v1"
++/* EXPERIMENT M.1: the same, called by lddemon.resource around the
++   initialisation of a module that it has loaded. What the module opens there is
++   its own, and no program's. */
++#define CRT_MODHOOKS_SEMNAME "crt.module-hooks.v1"
+ 
+ struct CRTRunHook;
+ struct CRTRunSaved
+@@ -44,23 +48,26 @@ struct CRTRunHooks
+     struct MinList         rh_Hooks;
+ };
+ 
+-static struct CRTRunHooks *__crt_runhooks(BOOL create)
++static struct CRTRunHooks *__crt_runhooks(const char *name, BOOL create)
+ {
+     struct CRTRunHooks *reg, *newreg;
++    int i;
+ 
+     Forbid();
+-    reg = (struct CRTRunHooks *)FindSemaphore((STRPTR)CRT_RUNHOOKS_SEMNAME);
++    reg = (struct CRTRunHooks *)FindSemaphore((STRPTR)name);
+     Permit();
+     if (reg || !create)
+         return reg;
+-    newreg = AllocMem(sizeof(*newreg), MEMF_PUBLIC | MEMF_CLEAR);
++    newreg = AllocMem(sizeof(*newreg) + 32, MEMF_PUBLIC | MEMF_CLEAR);
+     if (!newreg)
+         return NULL;
+     InitSemaphore(&newreg->rh_Sem);
+-    newreg->rh_Sem.ss_Link.ln_Name = (char *)CRT_RUNHOOKS_SEMNAME;
++    newreg->rh_Sem.ss_Link.ln_Name = (char *)(newreg + 1);
++    for (i = 0; name[i] && i < 31; i++)
++        ((char *)(newreg + 1))[i] = name[i];
+     NEWLIST((struct List *)&newreg->rh_Hooks);
+     Forbid();
+-    reg = (struct CRTRunHooks *)FindSemaphore((STRPTR)CRT_RUNHOOKS_SEMNAME);
++    reg = (struct CRTRunHooks *)FindSemaphore((STRPTR)name);
+     if (!reg)
+     {
+         AddSemaphore(&newreg->rh_Sem);
+@@ -69,13 +76,13 @@ static struct CRTRunHooks *__crt_runhooks(BOOL create)
+     }
+     Permit();
+     if (newreg)
+-        FreeMem(newreg, sizeof(*newreg));
++        FreeMem(newreg, sizeof(*newreg) + 32);
+     return reg;
+ }
+ 
+-static BOOL __crt_add_runhook(struct CRTRunHook *hook)
++static BOOL __crt_add_runhook(const char *name, struct CRTRunHook *hook)
+ {
+-    struct CRTRunHooks *reg = __crt_runhooks(TRUE);
++    struct CRTRunHooks *reg = __crt_runhooks(name, TRUE);
+ 
+     if (!reg)
+         return FALSE;
+@@ -85,9 +92,9 @@ static BOOL __crt_add_runhook(struct CRTRunHook *hook)
+     return TRUE;
+ }
+ 
+-static void __crt_rem_runhook(struct CRTRunHook *hook)
++static void __crt_rem_runhook(const char *name, struct CRTRunHook *hook)
+ {
+-    struct CRTRunHooks *reg = __crt_runhooks(FALSE);
++    struct CRTRunHooks *reg = __crt_runhooks(name, FALSE);
+ 
+     if (!reg || !hook->rh_Node.mln_Succ)
+         return;
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 00e45139..e17bfd00 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -147,6 +147,7 @@ struct PosixCIntBase {
+     struct MinNode run_thread;          /* a thread's base: in the list of threads */
+     struct PosixCIntBase *run_program;  /* and the base of its program */
+     BOOL run_ended;                     /* a program's: files go with the last thread */
++    BOOL module;                        /* EXPERIMENT M.1: opened by a module for itself */
+ };
+ 
+ /* flags; values of flags are power of two so they can be ORed together */
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 73c466ff..b800b415 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -10,6 +10,7 @@
+ #include <proto/exec.h>
+ #include <aros/symbolsets.h>
+ #include <stddef.h>
++#include <unistd.h>
+ 
+ #include "__posixc_intbase.h"
+ #include "../common/__runhooks.h"
+@@ -27,6 +28,7 @@ static void enter(struct CRTRunSaved *s)
+     struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
+ 
+     ObtainSemaphore(&runsem);
++    s->rs_Value[2] = (IPTR)FindTask(NULL);
+     s->rs_Value[1] = __GM_EnterRun(&s->rs_Value[0], base && (base->flags & EXEC_PARENT));
+     AddHead((struct List *)&saved, (struct Node *)&s->rs_Node);
+     ReleaseSemaphore(&runsem);
+@@ -104,6 +106,53 @@ static void leave(struct CRTRunSaved *s)
+     ReleaseSemaphore(&runsem);
+ }
+ 
++/* EXPERIMENT M.1: around the initialisation of a module that is loaded. */
++#define LOADING(task) ((IPTR)(task) | 1)
++static void enter_module(struct CRTRunSaved *s)
++{
++    enter(s);
++    s->rs_Value[2] = LOADING(FindTask(NULL));
++}
++
++static void leave_module(struct CRTRunSaved *s)
++{
++    struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_RunBase();
++    int i;
++
++    if (base && base != (struct PosixCIntBase *)(s ? s->rs_Value[0] : 0))
++    {
++        base->module = TRUE;
++        /* Input and output are those of whoever loads the module. */
++        for (i = 0; i < 3; i++)
++            close(i);
++    }
++    ObtainSemaphore(&runsem);
++    if (s)
++        Remove((struct Node *)&s->rs_Node);
++    __GM_LeaveRun(s ? s->rs_Value[0] : 0, s ? s->rs_Value[1] : 0);
++    ReleaseSemaphore(&runsem);
++}
++
++/* A base opened by a module while it is initialised is the module's. */
++static int __mark_module(struct PosixCIntBase *PosixCBase)
++{
++    IPTR me = LOADING(FindTask(NULL));
++    struct CRTRunSaved *s;
++
++    ObtainSemaphore(&runsem);
++    ForeachNode(&saved, s)
++    {
++        if (s->rs_Value[2] == me)
++            PosixCBase->module = TRUE;
++        /* the innermost of this task decides */
++        if ((s->rs_Value[2] & ~(IPTR)1) == (me & ~(IPTR)1))
++            break;
++    }
++    ReleaseSemaphore(&runsem);
++    return 1;
++}
++
++static struct CRTRunHook modhook = { .rh_Enter = enter_module, .rh_Leave = leave_module };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+ static int __init_runhook(struct PosixCIntBase *PosixCBase)
+@@ -111,12 +160,13 @@ static int __init_runhook(struct PosixCIntBase *PosixCBase)
+     InitSemaphore(&runsem);
+     NEWLIST((struct List *)&saved);
+     NEWLIST((struct List *)&threads);
+-    return __crt_add_runhook(&hook);
++    return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
+ }
+ 
+ static void __exit_runhook(struct PosixCIntBase *PosixCBase)
+ {
+-    __crt_rem_runhook(&hook);
++    __crt_rem_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
++    __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+ }
+ 
+ /* This base is about to be freed: no caller may get it back. */
+@@ -142,4 +192,5 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
+ 
+ ADD2INITLIB(__init_runhook, 5);
+ ADD2EXPUNGELIB(__exit_runhook, 5);
++ADD2OPENLIB(__mark_module, 10);
+ ADD2CLOSELIB(__forget_base, -120);
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index f39cd8ae..003ca101 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -73,18 +73,36 @@ void __stdc_run_forget(int which, APTR object)
+     ReleaseSemaphore(&runsem);
+ }
+ 
++/* EXPERIMENT M.1: a module has been initialised. The context that its stdc
++   base got is the module's: no end of a program touches it. */
++static void leave_module(struct CRTRunSaved *s)
++{
++    LONG slot[2] = { __stdc_memslot, __stdc_errnoslot };
++    int i;
++
++    ObtainSemaphore(&runsem);
++    if (s)
++        Remove((struct Node *)&s->rs_Node);
++    for (i = 0; i < 2; i++)
++        if (slot[i] > 0)
++            SetTaskStorageSlot(slot[i], s ? s->rs_Value[i] : 0);
++    ReleaseSemaphore(&runsem);
++}
++
++static struct CRTRunHook modhook = { .rh_Enter = enter, .rh_Leave = leave_module };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+ static int __init_runhook(struct StdCIntBase *StdCBase)
+ {
+     InitSemaphore(&runsem);
+     NEWLIST((struct List *)&saved);
+-    return __crt_add_runhook(&hook);
++    return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
+ }
+ 
+ static int __exit_runhook(struct StdCIntBase *StdCBase)
+ {
+-    __crt_rem_runhook(&hook);
++    __crt_rem_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
++    __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+     return 1;
+ }
+ 
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 2eaa468b..739a230f 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -312,12 +312,79 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+     return (struct Library*)node;
+ }
+ 
++/* EXPERIMENT M.1: tell the C libraries that a module is initialised in this
++   task. What it opens is its own, not that of the program that runs here. See
++   compiler/crt/common/__runhooks.h; nothing here knows C. */
++struct ModHook;
++struct ModSaved { struct MinNode node; struct ModHook *hook; IPTR value[3]; };
++struct ModHook { struct MinNode node; void (*enter)(struct ModSaved *); void (*leave)(struct ModSaved *); };
++struct ModHooks { struct SignalSemaphore sem; struct MinList hooks; };
++#define MAXMODHOOKS 4
++
++static struct ModHooks *modhooks(struct ExecBase *SysBase)
++{
++    struct ModHooks *reg;
++
++    Forbid();
++    reg = (struct ModHooks *)FindSemaphore("crt.module-hooks.v1");
++    Permit();
++    return reg;
++}
++
++static void mod_enter(struct ModSaved *saved, struct ExecBase *SysBase)
++{
++    struct ModHooks *reg = modhooks(SysBase);
++    struct ModHook *hook;
++    int n;
++
++    for (n = 0; n < MAXMODHOOKS; n++)
++    {
++        saved[n].hook = NULL;
++        saved[n].value[0] = saved[n].value[1] = saved[n].value[2] = 0;
++    }
++    if (!reg)
++        return;
++    n = 0;
++    ObtainSemaphoreShared(&reg->sem);
++    ForeachNode(&reg->hooks, hook)
++    {
++        if (n == MAXMODHOOKS)
++            break;
++        saved[n].hook = hook;
++        hook->enter(&saved[n++]);
++    }
++    ReleaseSemaphore(&reg->sem);
++}
++
++/* A hook that was not there before is of a C library that has just been loaded
++   itself: it gets NULL. */
++static void mod_leave(struct ModSaved *saved, struct ExecBase *SysBase)
++{
++    struct ModHooks *reg = modhooks(SysBase);
++    struct ModHook *hook;
++    int n;
++
++    if (!reg)
++        return;
++    ObtainSemaphoreShared(&reg->sem);
++    for (hook = (struct ModHook *)reg->hooks.mlh_TailPred; hook->node.mln_Pred;
++         hook = (struct ModHook *)hook->node.mln_Pred)
++    {
++        for (n = 0; n < MAXMODHOOKS && saved[n].hook != hook; n++);
++        hook->leave(n < MAXMODHOOKS ? &saved[n] : NULL);
++    }
++    ReleaseSemaphore(&reg->sem);
++}
++
+ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resname, struct Library *DOSBase, struct ExecBase *SysBase)
+ {
++    struct ModSaved saved[MAXMODHOOKS];
+     struct Library *tmplib;
+     if (!seglist)
+         return NULL;
++    mod_enter(saved, SysBase);
+     tmplib = LDInit(seglist, list, resname, SysBase);
++    mod_leave(saved, SysBase);
+     if (!tmplib)
+         UnLoadSeg(seglist);
+     return tmplib;

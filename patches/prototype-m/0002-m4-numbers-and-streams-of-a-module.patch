@@ -1,0 +1,333 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index f9d60b08..71698f57 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -93,6 +93,121 @@ static fdesc __fd_reserved;
+    Possible implementation should look carefully at performance impact.
+ */
+ 
++/* EXPERIMENT M.1: the files of modules, see MODULE_FD_FIRST. */
++struct module_fd { fdesc *desc; struct PosixCIntBase *module; };
++static struct module_fd *modfds;
++static int modfd_slots;
++static struct SignalSemaphore modfd_sem;
++
++IPTR __GM_CallBase(void);       /* written by genmodule */
++struct PosixCIntBase *__calling_module(void)
++{
++    struct PosixCIntBase *base = (struct PosixCIntBase *)__GM_CallBase();
++
++    /* The root base is a caller only while this library is loaded */
++    return base && base->module ? base : NULL;
++}
++
++static int __init_modfds(struct PosixCIntBase *PosixCBase)
++{
++    InitSemaphore(&modfd_sem);
++    return 1;
++}
++static int __expunge_modfds(struct PosixCIntBase *PosixCBase)
++{
++    FreeVec(modfds);
++    modfds = NULL;
++    modfd_slots = 0;
++    return 1;
++}
++ADD2INITLIB(__init_modfds, 1);
++ADD2EXPUNGELIB(__expunge_modfds, 1);
++
++static fdesc *__getmodfd(int fd)
++{
++    fdesc *desc;
++
++    ObtainSemaphore(&modfd_sem);
++    desc = fd - MODULE_FD_FIRST < modfd_slots ? modfds[fd - MODULE_FD_FIRST].desc : NULL;
++    ReleaseSemaphore(&modfd_sem);
++    return desc == FD_RESERVED ? NULL : desc;
++}
++
++static void __setmodfd(int fd, fdesc *desc)
++{
++    ObtainSemaphore(&modfd_sem);
++    if (fd - MODULE_FD_FIRST < modfd_slots)
++    {
++        modfds[fd - MODULE_FD_FIRST].desc = desc;
++        if (!desc)
++            modfds[fd - MODULE_FD_FIRST].module = NULL;
++    }
++    ReleaseSemaphore(&modfd_sem);
++}
++
++/* A number from the range for this module; wanted is one of its own that it
++   uses again, or __FD_FIRSTFREE. Everybody else is refused, as POSIX has it
++   for a number that dup2() cannot give. */
++static int __getmodfdslot(struct PosixCIntBase *PosixCBase, struct PosixCIntBase *module, int wanted, int start)
++{
++    int i = wanted == __FD_FIRSTFREE ? start - MODULE_FD_FIRST : wanted - MODULE_FD_FIRST;
++    int error = 0;
++
++    if (i < 0)
++        i = 0;
++    ObtainSemaphore(&modfd_sem);
++    if (wanted != __FD_FIRSTFREE)
++    {
++        if (!module || i >= modfd_slots || modfds[i].module != module)
++            error = EBADF;
++        else if (modfds[i].desc == FD_RESERVED)
++            error = EBUSY;
++        else if (modfds[i].desc)
++            close(wanted);
++    }
++    else
++    {
++        while (i < modfd_slots && modfds[i].desc)
++            i++;
++        if (i >= modfd_slots)
++        {
++            struct module_fd *more = i < 65536 ? AllocVec((i + 32) * sizeof(*more), MEMF_PUBLIC | MEMF_CLEAR) : NULL;
++            if (more)
++            {
++                if (modfds)
++                    CopyMem(modfds, more, modfd_slots * sizeof(*more));
++                FreeVec(modfds);
++                modfds = more;
++                modfd_slots = i + 32;
++            }
++            else
++                error = ENOMEM;
++        }
++    }
++    if (!error)
++    {
++        modfds[i].desc = FD_RESERVED;
++        modfds[i].module = module;
++    }
++    ReleaseSemaphore(&modfd_sem);
++    if (error)
++    {
++        __set_errno(PosixCBase, error);
++        return -1;
++    }
++    return i + MODULE_FD_FIRST;
++}
++
++/* The module closes its base: it is unloaded. */
++void __exit_module_fds(struct PosixCIntBase *module)
++{
++    int i;
++
++    for (i = 0; i < modfd_slots; i++)
++        if (modfds[i].module == module && modfds[i].desc && modfds[i].desc != FD_RESERVED)
++            close(i + MODULE_FD_FIRST);
++}
++
+ void __getfdarray(APTR *arrayptr, int *slotsptr)
+ {
+     struct PosixCIntBase *PosixCBase =
+@@ -134,6 +249,9 @@ fdesc *__getfdesc(register int fd)
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     fdesc *local;
+ 
++    if (fd >= MODULE_FD_FIRST)
++        return __getmodfd(fd);
++
+     /* Read the slot count and array entry atomically w.r.t. a grow. */
+     FD_LOCK(PosixCBase);
+     local = ((FD_SLOTS(PosixCBase)>fd) && (fd>=0)) ?
+@@ -171,7 +289,7 @@ const struct fd_hooks *__getfdhooks(int fd, APTR *datap)
+     fd_owner_t owner;
+     const struct fd_hooks *hooks;
+ 
+-    if (fd < 0 || !__fdlib_available(PosixCBase))
++    if (fd < 0 || fd >= MODULE_FD_FIRST || !__fdlib_available(PosixCBase))
+         return NULL;
+ 
+     FDBase = PosixCBase->PosixCFDBase;
+@@ -200,6 +318,12 @@ void __setfdesc(register int fd, fdesc *desc)
+     if (fd < 0)
+         return;
+ 
++    if (fd >= MODULE_FD_FIRST)
++    {
++        __setmodfd(fd, desc);
++        return;
++    }
++
+     /* Publish the slot pointer under the table guard so a concurrent grow
+        (which reallocates the array) cannot write into a stale array. */
+     fdesc *old;
+@@ -237,9 +361,13 @@ fdesc *__takefdesc(int fd)
+     fdesc *desc;
+ 
+     FD_LOCK(PosixCBase);
++    if (fd >= MODULE_FD_FIRST)
++        ObtainSemaphore(&modfd_sem);
+     desc = __getfdesc(fd);
+     if (desc)
+         __setfdesc(fd, NULL);
++    if (fd >= MODULE_FD_FIRST)
++        ReleaseSemaphore(&modfd_sem);
+     FD_UNLOCK(PosixCBase);
+ 
+     return desc;
+@@ -256,12 +384,16 @@ fcb *__retainfd(int fd)
+     fcb *f = NULL;
+ 
+     FD_LOCK(PosixCBase);
++    if (fd >= MODULE_FD_FIRST)
++        ObtainSemaphore(&modfd_sem);
+     desc = __getfdesc(fd);
+     if (desc)
+     {
+         f = desc->fcb;
+         __fcb_retain(f);
+     }
++    if (fd >= MODULE_FD_FIRST)
++        ReleaseSemaphore(&modfd_sem);
+     FD_UNLOCK(PosixCBase);
+ 
+     return f;
+@@ -362,6 +494,15 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     LONG error;
++    struct PosixCIntBase *module = __calling_module();
++
++    if (wanted_fd >= MODULE_FD_FIRST || (wanted_fd == __FD_FIRSTFREE && module))
++        return __getmodfdslot(PosixCBase, module, wanted_fd, startfd);
++    if (startfd >= MODULE_FD_FIRST)
++    {
++        __set_errno(PosixCBase, EINVAL);
++        return -1;
++    }
+ 
+     /* Hold the table guard across the grow/close below: the realloc+free
+        must not run while another Task is indexing the array. close() and
+@@ -769,10 +910,14 @@ fdesc *__alloc_fdesc(void)
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     fdesc * desc;
+ 
+-    desc = AllocPooled(FD_POOL(PosixCBase), sizeof(fdesc));
++    struct PosixCIntBase *module = __calling_module();
++    /* A module's outlives the program that runs now */
++    APTR pool = module ? module->internalpool : FD_POOL(PosixCBase);
++
++    desc = AllocPooled(pool, sizeof(fdesc));
+     if (desc)
+     {
+-        desc->allocpool = FD_POOL(PosixCBase);
++        desc->allocpool = pool;
+         desc->fdlocal = 0;
+     }
+ 
+@@ -1010,6 +1155,9 @@ void __exit_fd(struct PosixCIntBase *PosixCBase)
+ {
+     int i;
+ 
++    if (PosixCBase->module)
++        __exit_module_fds(PosixCBase);
++
+     /* A pthread worker shares its creator Process' descriptor table; the
+        creator owns and closes it, so a worker must not tear it down. */
+     if (__fd_owner(PosixCBase) != PosixCBase)
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index 81d3766f..5551e76f 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -119,6 +119,13 @@ typedef struct _fdesc
+ 
+ struct PosixCIntBase;
+ int __getfdslots(void);
++
++/* EXPERIMENT M.1: numbers of files that a module opens for itself. Each is
++   there once in the system and no program's table has it, so a number alone
++   says whose it is. */
++#define MODULE_FD_FIRST 16384
++struct PosixCIntBase *__calling_module(void);
++void __exit_module_fds(struct PosixCIntBase *module);
+ void __getfdarray(APTR *arrayptr, int *slotsptr);
+ void __setfdarray(APTR array, int slots);
+ void __setfdarraybase(struct PosixCIntBase *PosixCBase2);
+diff --git a/compiler/crt/posixc/__stdio.c b/compiler/crt/posixc/__stdio.c
+index 1eae88c0..6f5055e7 100644
+--- a/compiler/crt/posixc/__stdio.c
++++ b/compiler/crt/posixc/__stdio.c
+@@ -116,11 +116,20 @@ FILE *__stdio_file(int fd, int oflags)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    FILENODE *fn = AllocPooled(PosixCBase->internalpool, sizeof(FILENODE));
++    /* EXPERIMENT M.1: a stream that a module opens outlives this program */
++    struct PosixCIntBase *owner = fd >= MODULE_FD_FIRST ? __calling_module() : NULL;
++    FILENODE *fn;
++
++    if (!owner)
++        owner = PosixCBase;
++    fn = AllocPooled(owner->internalpool, sizeof(FILENODE));
+ 
+     if (!fn)
+         return NULL;
+-    AddTail((struct List *)&PosixCBase->stdio_files, (struct Node *)fn);
++    fn->owner = owner;
++    ObtainSemaphore(&owner->fd_sem);
++    AddTail((struct List *)&owner->stdio_files, (struct Node *)fn);
++    ReleaseSemaphore(&owner->fd_sem);
+     fn->File.flags = __oflags2sflags(oflags);
+     fn->File.fd = fd;
+     return FILENODE2FILE(fn);
+diff --git a/compiler/crt/posixc/__stdio.h b/compiler/crt/posixc/__stdio.h
+index 7191ef97..a8c97ccf 100644
+--- a/compiler/crt/posixc/__stdio.h
++++ b/compiler/crt/posixc/__stdio.h
+@@ -25,6 +25,7 @@
+ typedef struct
+ {
+     struct MinNode Node;
++    struct PosixCIntBase *owner; /* M.1: whose list and pool */
+     FILE File;
+ } FILENODE;
+ 
+diff --git a/compiler/crt/posixc/fclose.c b/compiler/crt/posixc/fclose.c
+index b9237f2a..ad296031 100644
+--- a/compiler/crt/posixc/fclose.c
++++ b/compiler/crt/posixc/fclose.c
+@@ -46,17 +46,19 @@
+ 
+ ******************************************************************************/
+ {
+-    struct PosixCIntBase *PosixCBase =
+-        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct PosixCIntBase *owner;
+     FILENODE * fn;
+ 
+     if (close(stream->fd) == -1)
+         return EOF;
+ 
+     fn = FILE2FILENODE (stream);
++    owner = fn->owner;
++    ObtainSemaphore(&owner->fd_sem);
+     Remove ((struct Node *)fn);
++    ReleaseSemaphore(&owner->fd_sem);
+ 
+-    FreePooled(PosixCBase->internalpool, fn, sizeof(FILENODE));
++    FreePooled(owner->internalpool, fn, sizeof(FILENODE));
+ 
+     return 0;
+ } /* fclose */
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 2e54599c..d06f8c16 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -340,6 +340,12 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "}\n"
+                     /* R.1: see compiler/crt/common/__runhooks.h */
+                     "static LONG __GM_runslot; /* not 0: a program run by RunCommand() in this task */\n"
++                    "static LONG __GM_BaseSlot;\n"
++                    "/* M.1: the base that the last call of this task came through */\n"
++                    "IPTR __GM_CallBase(void)\n"
++                    "{\n"
++                    "    return GetTaskStorageSlot(__GM_BaseSlot);\n"
++                    "}\n"
+                     "IPTR __GM_RunBase(void)\n"
+                     "{\n"
+                     "    return (IPTR)__GM_GetPerTaskBase();\n"

@@ -11,7 +11,7 @@ here = os.path.dirname(os.path.abspath(__file__)); d = sys.argv[1]
 def total(path):
     b = open(path, 'rb').read()
     return hashlib.sha256(re.sub(rb'(\$VER: [^\0\n]{1,80}?\()\d{1,2}\.\d{1,2}\.\d{4}\)', rb'\1date)', b)).hexdigest()
-have = {'Libs/' + f: total(f'{d}/Libs/{f}') for f in sorted(os.listdir(f'{d}/Libs'))}
+have = {f'{x}/{f}': total(f'{d}/{x}/{f}') for x in ('Libs', 'Devs') if os.path.isdir(f'{d}/{x}') for f in sorted(os.listdir(f'{d}/{x}'))}
 if '--sums' in sys.argv:
     for f, h in have.items(): print(f, h)
     sys.exit()

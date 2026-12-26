@@ -16,6 +16,7 @@ run=$1 limit=$2 dirs=$3; shift 3
 mkdir -p "$run"/{inputs/C,inputs/Libs,inputs/S,inputs/out,upper/Libs,ovl-work,merged,home}; run=$(cd "$run" && pwd); mkdir -m 700 "$run/xdg"
 IFS=: read -ra list <<< "$dirs"
 for d in "${list[@]}"; do
+	if [ -d "$d/Devs" ]; then mkdir -p "$run/upper/Devs"; cp "$d"/Devs/* "$run/upper/Devs/"; fi
 	if [ -d "$d/C" ]; then cp "$d"/C/* "$run/inputs/C/"; cp "$d"/Libs/* "$run/upper/Libs/"; else cp "$d"/* "$run/inputs/C/"; fi
 done
 {

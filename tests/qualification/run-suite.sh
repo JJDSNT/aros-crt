@@ -16,7 +16,7 @@ for t in ${TABLES:-instrument cases third fourth complement}; do
 	f=$here/cases-$t.tsv; [ "$t" != cases ] || f=$here/cases.tsv
 	echo "[$(date +%T)] $t"; CASES=$f "$here/campaign.sh" "$prog" "$sys" "$out/$t" "$runs" "$jobs"
 	python3 -I "$here/judge.py" "$out/$t" > "$out/verdicts-$t.txt"
-	for s in "$sys"/*/; do s=$(basename "$s"); base=$(python3 -I "$here/which-base.py" "$sys/$s"); base=${base##* base }
+	for s in "$sys"/*/; do s=$(basename "$s"); base=$(python3 -I "$here/which-base.py" "$sys/$s"); base=${base##* base }; base=${base%% (*}
 		want=$here/expected/$suite/$t.txt
 		if ! grep -qxF "== $base" "$want" 2> /dev/null; then echo "  $s ($base): nothing stored to compare with"; continue; fi
 		d=$(python3 -I "$here/compare.py" "$want:$base" "$out/verdicts-$t.txt:$s"); echo "$d" | sed "s/^/  $s: /"

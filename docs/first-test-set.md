@@ -1,11 +1,11 @@
 # The first set of executable tests: design
 
-Date: 2026-12-25. For the project owner's authorization. **Design only: nothing here was written as code or run.** It turns [catalogue](qualification/catalogue.md), [decisions](contract-decisions.md) and earlier experiments into tests that can be implemented. Rules for verdicts: [suite](qualification-suite.md#3-rules-for-a-verdict) and [method](architectural-tdd.md), unchanged.
+Date: 2026-12-25. **Authorized by the owner** up to the first comparison of upstream and R1; second version, with the owner's precisions, [listed at the end](#11-changes-in-the-second-version). **Expectations, thresholds and predictions were fixed here before any code was written or run.** The text turns [catalogue](qualification/catalogue.md), [decisions](contract-decisions.md) and earlier experiments into tests that can be implemented. Rules for verdicts: [suite](qualification-suite.md#3-rules-for-a-verdict) and [method](architectural-tdd.md), unchanged.
 
 ## 1. In short
 
-- **15 tests and a self-check**, in four groups: known failures, open questions on the present system, legitimate behaviour, and one comparison taken from R1.
-- **13 judge a guarantee. T13 and T15 do not**, and neither do parts of T07 and T08, because their expectation is an assumption or open. They report.
+- **16 tests and a self-check**, in four groups: known failures, open questions on the present system, legitimate behaviour, and comparisons taken from R1.
+- **13 judge a guarantee. T13, T15 and T16 do not**, and neither do parts of T07, because their expectation is an assumption or open. They report.
 - **Every test looks only at what a program can see:** contents and rights of files, return values, free memory, whether something ends.
 - **Three systems are compared:** upstream, upstream with the R1 restoration, later deadwood2's line. They are expected to fail in *different* places.
 - **Most provocations exist already** in R0, R1 and the `heir` programs. New are mainly a small test library, the judge, T05 to T09, and T11 and T12.
@@ -24,8 +24,8 @@ Date: 2026-12-25. For the project owner's authorization. **Design only: nothing 
 | **T04** | unloading a library leaves foreign files alone | QA-012 | mandatory | known: fails |
 | **T05** | a program ends although its thread is blocked | QA-036 | mandatory | predicted: does not end |
 | **T06** | a number that is closed and copied at once never leads to another file | QA-081 | mandatory | predicted: possible, rare |
-| **T07** | a library's own file: isolation and continuity | E1, QA-054 | E1 mandatory; after the client's end *open* | predicted: own file works; one case fails |
-| **T08** | a library uses its client's descriptor | QA-043, E1 | mandatory; one form *open* | predicted: works for the first client; a later one reaches the wrong file |
+| **T07** | a library's own file: isolation and continuity | QA-105, QA-054 | E1 mandatory; after the client's end *open* | predicted: own file works; one case fails |
+| **T08** | a library uses its client's descriptor | QA-043, E1 | mandatory | predicted: works for the first client; a later one reaches the wrong file |
 | **T09** | `exec()` closes what it has to close | QA-019 | mandatory | predicted: right after `vfork()`, wrong without it |
 | **T10** | a program finds its own state after a nested one | QA-010 | mandatory | known inside; visible effect unknown |
 | **T11** | each thread has its own errno; a caller sees a library's | QA-025, 045 | mandatory | predicted: holds |
@@ -33,15 +33,11 @@ Date: 2026-12-25. For the project owner's authorization. **Design only: nothing 
 | **T13** | memory passes between program and library | QA-044 | *preserve* | predicted: holds for the loading program |
 | **T14** | `vfork()` and `_exit()` | QA-021, 022 | mandatory | known: holds in part |
 | **T15** | loss for each command in a library with its own libpthread | R1 | *comparison* | known: 0 bytes; with R1: 528 |
+| **T16** | loss for each program that leaves by `Exit()` | R1 | *comparison* | known: 12.8 KB; with R1: 125 KB |
 
 **R0's central scenario** is T01 with T02 and T03. **The reference to R1** is the whole of group 1 with T15 (section 5).
 
-### Two entries proposed for the catalogue
-
-Not added yet; to be approved with this design:
-
-- **from E1:** *a library's own open file stays usable, and leads to no other file, while the program during whose call it was opened still runs.* Mandatory.
-- **precision of QA-019:** a descriptor marked close-on-exec is closed in the new program. The entry speaks of "closed and open descriptors" and does not name the mark.
+The catalogue was changed first: [QA-007, 019, 043 and 105](contract-decisions.md#2026-12-25-expectations-of-the-catalogue).
 
 ## 3. Common to all tests
 
@@ -54,7 +50,14 @@ Not added yet; to be approved with this design:
 | **Library L** | small, ours, in two forms: *one base for all* (as freetype2) and *one for each client* (as z1). Functions: open, write to and close a file of its own; write to a given number; create a file; return and take memory; fail with a known errno |
 | **Judge** | on the host. Reads logs and files, compares with the expectation, knows nothing of slots or bases |
 
-**Validity.** A test counts only if its situation arose. The driver records this apart from the result: did the library stay loaded; did both programs get the same task and stack; was the number really taken; was the handle's memory reused. Not arisen: *invalid*, for whatever system. **The validity record may look at such conditions of the environment; the verdict may not use them.**
+**Two things that must not be mixed** (the first version did):
+
+| | What it is | Rule |
+| --- | --- | --- |
+| **Situation** | what a user could describe: A used a library, it stayed loaded, A ended, B ran | must have arisen in **every** system, or the run is *invalid* |
+| **Provocation** | internal circumstances that make a *known* defect visible: same task and stack, memory of a handle used again | recorded, **never a condition for passing**. It has to be shown once that the same steps reveal the defect in a system that has it |
+
+So a design in which the circumstance cannot arise can pass. If a test passes, but its steps never revealed the defect in the system where it is known, the test is not qualified, and its *pass* says nothing.
 
 **Verdicts**
 
@@ -62,15 +65,18 @@ Not added yet; to be approved with this design:
 | --- | --- |
 | **pass** | the situation arose in every run and the expectation held |
 | **fail** | it arose and a run differs. One run suffices; the number is reported |
-| **invalid** | it did not arise |
-| **inconclusive** | crash, trap or time limit of unknown origin; the control failed; results vary without explanation |
+| **invalid** | the situation did not arise |
+| **inconclusive** | crash, trap or time limit of unknown origin; a control failed; results vary without explanation |
+| **not reproduced** | for races: the fault was sought and not seen. No *pass* |
 | **reported** | no guarantee is judged |
 
 - **Red** is a *fail* of a *grounded, mandatory* expectation in a test whose two controls worked. Nothing else.
 - **One passing test is not Green.** Green belongs to the whole of the applicable guarantees.
 - A crash is a *fail* only where its way from the violated expectation is shown.
 
-**Controls.** Each test needs one case in which it **must report a failure** and one in which it **must pass**. If either does not behave so, all results of the test are *inconclusive*. For group 3, which should pass today, the failing control is a wrong consumer or library. *Limit:* that shows that the test sees the wrong effect, not that it would find every fault of a C library behind it. Where deadwood2's line really differs, it becomes the better control.
+**Controls.** Each test has a case that **must pass**, and a *wrong case* that the judge **must report as failure by the same rule**: a program or driver that does the wrong thing on purpose. Both are independent of the system. If either behaves otherwise, the test is *inconclusive* on that system. *Limit:* the wrong case shows that the test sees the effect, not that it finds every fault behind it. That is what the known defects of the reference are for.
+
+**If a result differs from the prediction,** neither test nor expectation is adapted. The published prediction stays. The divergence is examined and classed as: fault of the test, of the prediction, question for the contract, **insufficient evidence**, or **inconclusive**. The last two are full answers; nothing is assigned too early.
 
 **Runs.** A fresh system for each run. Fixed cases: 5 runs. Races: section T06. Limit: 60 s for a run; a run took 10 to 19 s in R1. Numbers are fixed before the first run and not raised afterwards to reach a result.
 
@@ -106,21 +112,27 @@ Not added yet; to be approved with this design:
 
 | | |
 | --- | --- |
-| **Situation** | ten programs in one process; each allocates 1 MiB with `malloc()` and does not free it. The first uses L. Free memory is read after each |
-| **Expected** | from the third program on, missing memory grows by less than 10 % of what each one left |
-| **May vary** | a constant part for the library that stays, including what the *first* program left: that is reported apart, since it is open whether the first program's memory may stay so long |
-| **Must fail / pass** | present upstream: 1058 KiB for each (R0, 20 of 20) / the same without L: no growth (R1, `poolnone`) |
-| **Scope** | only memory that the *programs* allocate. What a library allocates is E3, open |
+| **Situation** | twelve programs in one process; each allocates 1 MiB with `malloc()` and leaves it. The first uses a library that stays. Free memory is read after each |
+| **T03a, growth** | after the first, no further program leaves anything behind |
+| **T03b, the first one** | its memory is back when it has ended, *although the library stays* |
+| **What belongs to the system** | the loaded library, and what it holds for itself, may stay. It is measured by the same steps with a first program that uses the library and leaves **nothing**. T03b is the difference of the two |
+| **Margin** | uncertainty of the *measurement* only: the largest spread seen in the controls (no library; and nothing left behind). **It is no permitted loss.** Loss for each program is given in bytes in every case. A loss that repeats is a failure, however small, unless the control without any library shows the same; then this is a finding about the control |
+| **Must pass** | the same without a library |
+| **Wrong case** | programs that take 1 MiB from the system and never return it: both parts have to report it |
+| **Known** | growth of 1058 KiB for each (R0); none with R1. The first program's memory stayed until the unloading *in both* (R1, `pool`) |
+| **Scope** | memory that the *programs* allocate. What a library allocates is E3, open |
 | **Reuse** | R0 `growth-*`, `r1driver pool` |
 
 **T04. Unloading and foreign files (QA-012)**
 
 | | |
 | --- | --- |
-| **Situation** | A writes to its output and uses L; A ends; its output is closed. The driver opens another file and leaves five bytes in the buffer. L is unloaded |
-| **Expected** | the five bytes reach the disk only when the driver closes or flushes |
-| **Valid if** | the new file got the memory of the old handle; otherwise *invalid* |
-| **Must fail / pass** | present upstream (15 of 15 runs) / without L |
+| **Situation** | A writes to its output and uses the library; A ends; its output is closed. Somebody else has a file open, with five bytes not written yet. The library is unloaded |
+| **Expected** | the five bytes reach the disk only when their owner closes or flushes |
+| **Must arise** | the library was loaded and is gone after the unloading; the bytes were pending before it. **Nothing else** |
+| **Provocation, recorded** | the new file got the memory of the old handle. The driver tries to bring this about |
+| **Must pass / wrong case** | the same without the library / the owner flushes at that moment |
+| **Known** | upstream fails (15 of 15), also with R1 (5 of 5) |
 | **Reuse** | `heir.c`, mode `flush` |
 
 ### Group 2: questions on the present system
@@ -130,7 +142,8 @@ Not added yet; to be approved with this design:
 | | |
 | --- | --- |
 | **Situation** | a pthread waits; `main()` returns. *a:* in `read()` on an empty pipe whose writing end the program itself holds. *b:* on a mutex that the main thread holds. *c:* on a condition |
-| **Expected** | the program returns within 10 s. A file that `main()` had open can be deleted afterwards |
+| **Expected** | the program ends. A file that `main()` had open can be deleted afterwards |
+| **10 s** | a parameter of the test, far above the control. **No limit of the contract and no measure of speed.** "Did not end within 10 s" is what a report says |
 | **May vary** | how the thread ends, and whether its cleanup functions run |
 | **Must fail / pass** | a program whose `main()` never returns: the watcher has to report it / the same program with threads that have ended |
 | **Prediction** | a and b do not end, c does (`__pthread_Exit_Func()`; c is handled in the source) |
@@ -142,10 +155,10 @@ Not added yet; to be approved with this design:
 
 | | |
 | --- | --- |
-| **Situation** | thread 1 repeats: copy number *n* to a high fixed number with `dup2()`, write a mark through it. Thread 2 repeats: open file F as *n*; close *n*; free a lower number; open file G, which takes the lower one; write; close |
-| **Expected** | each mark that was written successfully is in **F**. None is in G. `dup2()` may fail with `EBADF` |
+| **Situation** | thread 1 repeats: copy number *n* to a high number, write a mark through the copy, close it. *a:* with `fcntl(F_DUPFD)`. *b:* with `dup2()`. Thread 2 repeats: open file F as *n*; close *n*; free a lower number; open file G, which takes the lower one; write; close |
+| **Expected** | each mark that was written successfully is in **F**. None is in G. The copy may fail with `EBADF` |
 | **Why this form** | *n* never means G. So a mark in G cannot be a legitimate order of events. Rounds in which G got *n* are left out and counted |
-| **Ground** | POSIX.1-2024, 2.9.7: `close()`, `dup2()`, `open()`, `write()` are atomic to each other on files. **`dup()` is not in that list**, so the test uses `dup2()`; my earlier example with `dup()` was weaker |
+| **Ground** | the C library names POSIX.1-2008 for most of these functions, and 2001 for some. `close()`, `open()`, `write()` and `fcntl()` are in the list of functions that are atomic to each other on regular files in the editions of 2001, 2017 and 2024 (2.9.7). `dup2()` is in those of 2017 and 2024, not in 2001. `dup()` is in none. **So case a is the main one.** The first edition of 2008 itself was not read |
 | **Must fail / pass** | a program that itself writes a mark to G now and then / the same two threads with a lock around both sequences |
 | **Runs** | 3 systems of 45 s each, all with the same number of rounds, fixed after one trial for speed |
 | **Result** | a mark in G: *fail*. None: ***not reproduced***, never *pass* |
@@ -172,7 +185,10 @@ Not added yet; to be approved with this design:
 | **Situation** | a program opens a file, passes its number to L, L writes, the program goes on writing |
 | **Cases** | *a:* A, the program that loaded L. *b:* B in another process, while A still runs. *c:* as b, with number 1, B's own output. All with both forms of L |
 | **Expected** | both texts in the client's file, in order |
-| **If not** | text in *another* program's file: *fail* in every form (isolation). An error or nothing written: *fail* for L with a base for each client and in case a; for b and c with *one* base *reported*, since the ground of QA-043 are ported libraries that have a base for each client. **Whether it extends to the other form is to be decided**, before the run |
+| **If not** | *fail*, in every case and with both forms of L: L's interface offers this operation, and the contract of an interface does not depend on how it is built. Text in *another* program's file is a violation of isolation as well |
+| **Contract of L** | written in its header **before** the test: "writes to the descriptor of the calling program". Otherwise we would create the duty that we test |
+| **A real library** | z1 with `gzdopen()`, for a to c. It gives the expectation a ground outside our own code |
+| **Cause** | apart from the verdict. A failure says that the guarantee is not met, not whether the C library, the generated code or the way L is built is at fault |
 | **Must fail / pass** | an L that writes to its own file instead / the program writes both texts itself |
 | **Prediction** | upstream: a holds; b and c hold with a base for each client. With one base: b fails with an error, **c writes into A's output**. deadwood2's line: a to c fail |
 | **Reuse** | none; needs L |
@@ -203,27 +219,35 @@ Not added yet; to be approved with this design:
 
 **T15. A loss that a local improvement brings (R1).** 100 commands, each using a library with its own libpthread (`keyprobe.library`), memory before and after. **No guarantee is judged:** the memory was allocated in a library, and whether QA-007 covers it is open (E3). It is reported as a *difference to the unchanged system*. R1: 0 bytes without the restoration, 528 with it.
 
+**T16. Loss at `Exit()` (R1).** 50 programs that leave by dos.library `Exit()`; memory for each. *No guarantee is judged:* the documentation allows such a loss for the program itself (QA-008). Reported as a difference. R1: 12.8 KB before, 125 KB with the restoration.
+
+**Wrong case of T15 and T16:** programs that lose 512 bytes each; the measurement has to find them.
+
+**What this set does not see of R1.** Its gravest regression is that a program writes its `errno` into memory of somebody else after an unloading. We know it only by looking inside. The old probe (`r1driver expunge`) is run beside the set and reported as a **probe**. *The suite does not cover this yet.*
+
 **Self-check S0.** B alone, without A and L, passes T01 and T02, and an empty run ends in time. If S0 fails, no other result of that system counts.
 
-## 5. What the set has to be able to tell apart
+## 5. What the first comparison has to show
 
-| | Upstream | Upstream + R1 restoration | deadwood2's line |
+**Predictions, fixed before the first run.** *k*: known from earlier experiments with other programs; *p*: predicted.
+
+| | Upstream | Upstream + R1 | What it would show |
 | --- | --- | --- | --- |
-| T01, T02, T03 | **fail**, known | pass, known by the R0 and R1 probes | pass, read for T01; T02 and T03 not judged before |
-| T04 | **fail**, known | **fail**, known (5 of 5) | not judged |
-| T05, T06 | *fail / possible*, predicted | the same, not touched by R1 | not read |
-| T07 | fail in c, predicted | c passes, predicted | pass, read |
-| T08 | fail in c with one base, predicted | the same, predicted | **fail**, read |
-| T09 | fail in b, predicted | the same, predicted | descriptors handed on; the mark not read |
-| T10 | a passes, b unknown | pass, predicted | partly, read |
-| T11 | pass, read | pass | **fail**, read |
-| T12, T14 | unknown, in part known | the same | not read |
-| T13 | pass for the loading program, read | the same | *lost*, read |
-| T15 | 0, known | **528 bytes**, known | does not apply |
+| **T01a, T01b** output | fail (*k* inside, *p* here); b can also crash | pass *k* | improvement |
+| **T02** rights | fail *k* | pass *k* | improvement |
+| **T03a** growth | fail *k* | pass *k* | improvement |
+| **T03b** first program | fail *k* | **fail** *k* | insufficiency that stays |
+| **T04** foreign file | fail *k* | **fail** *k* | insufficiency that stays |
+| **T11** errno of threads | pass *p* | pass *p* | legitimate, kept |
+| **T12** Shell | pass *p* | pass *p* | legitimate, kept |
+| **T14** `vfork()` | pass *k* in part | pass *k* in part | legitimate, kept |
+| **T15** own libpthread | 0 bytes *k* | **528 bytes** *k* | regression |
+| **T16** `Exit()` | 12.8 KB *k* | **125 KB** *k* | regression |
+| *probe:* errno in foreign memory | no *k* | **yes** *k* | regression, not covered by the suite |
 
-- **R1 shows the use of the whole set.** By T01 to T03 alone it would look like the solution. T04 stays, and T15 is new. A test set that did not show this would be unfit.
-- **Upstream and deadwood2's line** should fail in opposite places: T01 to T03 against T08 and T11.
-- **The table holds predictions and knowledge, no wanted results.** It is fixed before the first run. A deviation is examined in both directions: wrong reading, wrong test, or wrong expectation.
+If the set does not show defects, improvements, insufficiencies, regressions *and* kept properties, it is unfit, whatever the single results are.
+
+**Later:** T05 and T06 fail or may fail in both. T07 fails in c without R1, passes with it. T08 fails with one base for all, for a later client. T09 fails in b. T10 a passes. deadwood2's line: T01 passes, T08 and T11 fail, T13 *lost*, by reading.
 
 ## 6. Systems and revisions
 
@@ -234,7 +258,11 @@ Not added yet; to be approved with this design:
 | **Third** | current upstream, fixed at that time | **before anything is said about "upstream today"**. `master` is 12 commits ahead (`ffe26671f1`); one of them, `c74bd51a17`, changes the reservation of descriptors, near T06. The gap of T06 itself is not touched by it |
 | **Later** | deadwood2's line: the binary release `ABIv11_2026.09` for linux-x86_64 with its SDK, or a build of `90b917a214`, the revision that was read | **no condition for beginning.** The release is older than that revision: the readings must be checked against it. Programs have to be compiled again, and L needs its own description file, since that line has one `crt.library`. Whether the release runs in our environment is untried |
 
-The guest is a mixture of two revisions. That was good enough for R1 and is recorded with each result. PR #2904 is not part of any of these systems.
+**Equal in everything but the object of comparison.** The first two systems differ in **one file**, `dos.library`, built from the same tree in the same way with and without the patch. Programs, libraries, guest, order and limits are the same files.
+
+**The composition is mixed, and is recorded in full** with each result: kernel, handlers and all other libraries from `d02e9b6ff6`; `posixc`, `stdc`, `stdcio` and `dos.library` from `5e0716c030`.
+
+**Different from the original R1 experiment:** programs are linked with the SDK of `5e0716c030`, including libpthread, which is linked into each program. R1 used the one of `d02e9b6ff6`. The test programs are new as well. **Old and new numbers are therefore not assumed to be comparable;** agreement or difference is reported. PR #2904 is in neither system.
 
 Other targets and more than one CPU follow when the set works here.
 
@@ -269,29 +297,35 @@ tests/qualification/
 | library with a description file | `keylib`, `cxxlib` | functions of L |
 | **not reused** | verdicts `isolation`, `fd1`, `bindings`, `stable` of R0; "ANOTHER base", "STILL NAMES IT" of R1 | they look inside; they stay probes |
 
-## 8. Order of implementation
+## 8. Order
 
-1. Driver, judge, system description, S0, and **T02** with both controls: the smallest complete way through everything.
-2. T01, T03, T04; then the same on the R1 system. **Stop and look:** does the set tell upstream from R1 as section 5 says? If not, repair the tests first.
-3. L; T07, T08, T13; T10 b.
-4. T05, T09, T14; T11, T12, T10 a; T15.
-5. T06 last: the most work for the least certain result.
-6. Current upstream. Then a report. deadwood2's line separately.
-
-**Done with this stage when** each test has a result with both controls, or a named reason why not; the table of section 5 is compared with what was seen; and nothing is claimed beyond the systems that ran.
+1. Driver, judge, systems, S0 and **T02** with both controls: one complete way.
+2. T01, T03, T04, T11, T12, T14, T15, T16; the probe beside them. Upstream and R1.
+3. **Stop. Results to the owner.** Everything below waits.
+4. L; T07, T08 with z1, T13, T10; T05, T09; T06 last.
+5. Current upstream. deadwood2's line in a stage of its own.
 
 ## 9. What this set does not show
 
 - **It selects no architecture.** It contains no test for E3 to E6, where the variants differ, and none for groups of modules, C++, sockets, Workbench start or detached programs.
-- **15 tests stand against 104 entries** of the catalogue; mandatory entries that are missing here are listed there.
+- **16 tests stand against 105 entries** of the catalogue; mandatory entries that are missing here are listed there.
 - It provokes conditions on purpose and says nothing about how often they occur.
 - One author wrote expectations, predictions and tests. Controls and the comparison with R1 are the remedy that we have; a second reader of the code before the first run would help.
 
-## 10. To be decided with the authorization
+## 10. Decided with the authorization
 
-| | Question | Suggestion |
+Catalogue changed; the contract of the interface decides in T08, not the number of bases; `5e0716c030` first, current upstream afterwards; writing and running the set locally up to the first comparison.
+
+## 11. Changes in the second version
+
+| | Changed | By |
 | --- | --- | --- |
-| **1** | The two proposed entries (section 2) | adopt both |
-| **2** | T08 with one base for all: is it a guarantee that a *later* client's descriptor works? | not yet; judge only isolation, report the rest |
-| **3** | First system: `5e0716c030`, then current upstream | yes |
-| **4** | Permission to write **and run** the set locally, steps 1 to 6, without deadwood2's line | needed for the next stage |
+| **T03** | divided into growth and first program; no tolerance of 10 %; what the system keeps is measured apart | owner; division and prediction for R1: author |
+| **Validity** | situation and provocation separated; a run is no longer invalid because an internal circumstance is missing | owner for T04; made general by the author |
+| **T05** | the limit is a parameter of the test | owner |
+| **T06** | `fcntl()` as main case; editions of POSIX named; *not reproduced* as a verdict of its own | owner; editions checked by the author |
+| **T08** | mandatory for each client and each form; written contract of L; z1; cause apart | owner; contract and cause: author |
+| **T16, probe** | added, so that all known regressions of R1 are looked at | author |
+| **First comparison** | with T11, T12 and T14, which should pass | owner asked for kept properties; choice by the author |
+| **Divergences** | *insufficient evidence* and *inconclusive* as classes | owner |
+| **Equal systems** | one file differs; differences from the old R1 recorded | owner |

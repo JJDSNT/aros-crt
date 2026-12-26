@@ -52,9 +52,11 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 | --- | --- | --- | --- | --- |
 | 1 | `contract`, this task and another | old values | NULL, NULL | as predicted |
 | - | `saved`: copy of `NewStackSwap()` | old value | NULL; wrong case is noticed | as predicted |
-| 2 | T22 *c* | crash | survives | as predicted |
+| 2 | T22 *c* | crash | survives, **verdict inconclusive** | behaviour as predicted; see below |
 | 5 | T22 *a* | fails | fails | as predicted, A-2 |
 | 6 | T22 *b*, another task | fails | passes | as predicted (*less sure*) |
 | 8 | places used up by 20 loads | 20 | 20 | as predicted |
+
+**T22 *c* has lost its wrong case.** Its wrong case plants a value in the same way as the defect does, so the repair makes it harmless too, and the judge rightly calls the test inconclusive. That the test can fail is shown by the control kernel only. Before it counts, it needs a wrong case that does not rest on the defect: a value stored under the *new* number.
 
 `slotprobe` compared numbers where it meant places; changed, with the same meaning on the unchanged kernel. `contract` and T22 *c* are its controls: they still fail there.

@@ -18,7 +18,8 @@ M={ # scenario: verdicts that belong to it
 25:'T11|T17 [wx]',37:'T21',38:'T22 [ab]',100:'P1',43:'T08|T10 b|T20 l|T23 c_\\w+, desc',44:'T13|T30 v',45:'T17',46:'T23 c',47:'T07|T08 d',105:'T07 a|T29',
 53:'T27 m',54:'T07 [bc]',11:'T26 a',12:'T04',13:'T26 d',60:'T22 b',87:'T22 [bc]',106:'T18',81:'T06',101:'T27 [xq]',14:'T24 b'}
 KNOWN={ # known without a verdict of the suite
-66:'a block that one client leaves with the library and another takes is lost when the library is unloaded (directed check h2)',
+66:'a block that one client leaves with the library and another takes is lost when the library is unloaded (check h2); no answer was owed before, by the contract it is',
+44:'a later client loses the block when the library is unloaded (check h2)',
 87:'a number that is used again (slots-and-m.md)',
 58:'C++ front, ISSUE-0005',59:'C++ front, ISSUE-0005'}
 LIMIT={7:'what clients forget stays while the library stays',44:'later clients in the same way: h2 is lost',105:'select() cannot take such a number',54:'only that nobody else is disturbed is judged',

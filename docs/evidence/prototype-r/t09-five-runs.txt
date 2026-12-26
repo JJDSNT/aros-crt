@@ -1,0 +1,18 @@
+== 5e07+close1+R.1-c2b
+S0 not in this campaign: take it from one with the same programs and systems
+T09 d, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+T09 e, end of data: FAIL (5 of 5)
+    5x (1, 'line', 1)
+== 5e07+close1+R.1-c6a
+S0 not in this campaign: take it from one with the same programs and systems
+T09 d, end of data: pass (5 of 5)
+    5x (1, 'line', 0)
+T09 e, end of data: pass (5 of 5)
+    5x (1, 'line', 0)
+== 5e07+close1+R.1-c6b
+S0 not in this campaign: take it from one with the same programs and systems
+T09 d, end of data: pass (5 of 5)
+    5x (1, 'line', 0)
+T09 e, end of data: pass (5 of 5)
+    5x (1, 'line', 0)

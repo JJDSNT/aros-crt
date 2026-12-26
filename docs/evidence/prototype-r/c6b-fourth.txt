@@ -1,0 +1,75 @@
+== 5e07+close1+R.1-c6b
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T05 a, ends: FAIL (1 of 1)
+    1x did not end within 10 s
+T05 a, file: FAIL (1 of 1)
+    1x cannot be deleted, error 202
+T05 b, ends: FAIL (1 of 1)
+    1x did not end within 10 s
+T05 b, file: FAIL (1 of 1)
+    1x cannot be deleted, error 202
+T05 c, ends: pass (1 of 1)
+    1x ended
+T05 c, file: pass (1 of 1)
+    1x deleted
+T06 a, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 a, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 8672, copies 44, marks written 44, found in F 44, 5 s
+T06 b, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 b, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 7272, copies 31, marks written 31, found in F 31, 5 s
+T17 w_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_one, main: pass (1 of 1)
+    1x 77
+T17 x_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_one, main: pass (1 of 1)
+    1x 77
+T17 w_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_each, main: pass (1 of 1)
+    1x 77
+T17 x_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_each, main: pass (1 of 1)
+    1x 77
+T19 a, errno: pass (1 of 1)
+    1x 0
+T19 a, locale: pass (1 of 1)
+    1x C
+T19 a, signal: pass (1 of 1)
+    1x default, alone default
+T19 a, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (1 of 1)
+    1x (1, 0)
+T19 n, errno: pass (1 of 1)
+    1x 0
+T19 n, locale: pass (1 of 1)
+    1x C
+T19 n, signal: pass (1 of 1)
+    1x default, alone default
+T19 n, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 75328, after the unloading 4096
+T13 b_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 75312, after the unloading 4096
+T13 a_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 29504, after the unloading 4272
+T13 b_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 29440, after the unloading 4256

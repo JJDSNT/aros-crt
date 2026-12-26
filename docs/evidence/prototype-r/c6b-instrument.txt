@@ -1,0 +1,5 @@
+== 5e07+close1+R.1-c6b
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+I1 locked: pass (1 of 1)   all records whole; expected: pass
+I1 unlocked: FAIL (1 of 1)   records lost or damaged; expected: FAIL in every run

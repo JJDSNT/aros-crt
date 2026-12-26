@@ -142,8 +142,9 @@ The code is kept on a branch `experiment/r1-core` or as a patch file, and nowher
 | Step | State |
 | --- | --- |
 | **C5**, a block knows its pool | **works, 2026-12-26** ([patch](../patches/prototype-r/0001-c5-block-knows-its-pool.patch), [verdicts](evidence/prototype-r)) |
-| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); with the [correction for threads](../patches/prototype-r/0003-c2-threads-keep-the-base-of-their-program.patch); **works**, one run of the whole suite, [results below](#progress). Next: C6 |
-| C6, C3, C4 | open |
+| C1, C2, C7 start and end of a run | [built](../patches/prototype-r/0002-c1c2c7-start-and-end-of-a-run.patch); with the [correction for threads](../patches/prototype-r/0003-c2-threads-keep-the-base-of-their-program.patch); **works**, one run of the whole suite, [results below](#progress) |
+| C6 end of a run | [files and directory](../patches/prototype-r/0004-c6a-files-and-directory-at-the-end.patch), [memory](../patches/prototype-r/0005-c6b-memory-at-the-end.patch); **works**, one run of the whole suite, [results below](#progress). After `Exit()` 46 KB stay |
+| C3, C4 | mostly done by the steps above; what is left is open |
 
 **C5.** Beside `5e07+close1` in the same campaign: T13 two runs; T03, T16, T21, T27 one run each. *Predicted: only T13 b one changes. Observed: only T13 b one changes*, from a crash in 2 of 2 to *pass* in 2 of 2. This is a first look, too few runs to call it qualified; the whole suite follows with the complete core.
 
@@ -193,3 +194,17 @@ The predictions above stay as they were written. Consequence for the comparison:
 **C6 b, memory** ([patch 0005](../patches/prototype-r/0005-c6b-memory-at-the-end.patch)). At the end the pool of the run is deleted, or with the last base that another task of the program opened. Through a base of an ended run, `malloc()` takes from the run that calls, and `free()` first asks whether the pool of the block still exists. *Known weakness:* for that it reads the header of a block that may be gone. The hooks are now called in reverse order at the end.
 
 *Expected before the first run:* T03 *b* passes. T16 *a* falls back to about 12800 bytes, **not to 0** as the table above says: the bases themselves stay, because nobody can tell a base that `Exit()` left behind from one that a library holds. T27 *m*, both forms: the library's memory is lost, by definition of R. Everything else in the suite as with patch 0004.
+
+*Seen* (whole suite, one run each, compared with patches 0001 to 0003; [verdicts](evidence/prototype-r/c6b-cases.txt), files `c6b-*`). Nothing in the suite got worse. T03 *b* passes, T27 *m one* loses the library's memory, both as expected. **Three things not as expected:**
+
+| Test | Expected | Seen | Class and reason |
+| --- | --- | --- | --- |
+| T16 *a* | about 12800 bytes | **46390** (`5e07+close1`: 12757; before C6: 124950) | *Prediction.* By reading: what stays are the bases, up to six for a program (`posixc`, and those of `stdc` and `stdcio` that each opens for itself), each with its table of functions. On the base the next program went on with them; that sharing was the fault behind T01 and T02. **So `Exit()` costs more than today**, about 34 KB for each program |
+| T09 *d, e*, end of data | unchanged | **pass** | *Prediction.* The new program uses a library that keeps its base, and with it the writing end of the pipe. It is closed at the end now: the same reason as T25 *l*. [Five runs](evidence/prototype-r/t09-five-runs.txt): 0 of 5 before C6, 5 of 5 from C6 a on |
+| T27 *m each* | lost | no loss seen | *Insufficient evidence.* As on the base. Such a library closes its own base with its client, so the memory should be freed already; the test only sees that nobody has written over it yet |
+
+**A way to give the 46 KB back, not tried:** the start code of a program gives its bases to `__posixc_startup()`. If the run remembered them, its end could close exactly these after `Exit()`. That is an addition to the design and is not made now.
+
+**[The core's own tests](../tests/prototype-r/README.md)** ([output](evidence/prototype-r/core-tests.txt), one run): 100 programs that return, call `exit()` or `Exit()` have 100 starts and 100 ends each; six nested programs end in the right order; the end of a process is told; a thread that outlives `main()` can still write to the program's file and finds its memory, and the file is closed when it leaves. The versions before C6 fail the last two, so the test can notice them.
+
+**Where the core stands.** Every *pass* that the table of predictions gives to C1, C2, C4, C5, C6 or C7 is there, but T07 *a* (line R) and the 0 bytes of T16. *Still open before the whole suite counts:* the deliberate faults (T23 *c*, T24 *a*, T27 *q*), five runs, B1, T20 *r*, `RemTask()`, a thread that has not started when `main()` leaves, and other libraries built with the changed genmodule.

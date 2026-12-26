@@ -37,11 +37,11 @@ int main(int argc, char **argv)
         note(F("A used %p directory %p\n"), l != NULL, ok);
         return 0;
     }
-    atexit(bye); before = there(lib);
+    note(F("registered %p\n"), atexit(bye) == 0); before = there(lib);
     f = fopen("SYS:out/stream.txt", "w"); fputs("before\n", f);
     m = malloc(5000); memset(m, 0x33, 5000);
     umask(026); setlocale(LC_ALL, "C.UTF-8"); errno = 77;
-    if (w[0] == 'r') { Forbid(); l = (struct Library *)FindName(&SysBase->LibList, S(lib)); if (l && !l->lib_OpenCnt) RemLibrary(l); Permit(); }
+    if (w[0] == 'r') { note(F("unloading\n"), 0); errno = 77; Forbid(); l = (struct Library *)FindName(&SysBase->LibList, S(lib)); if (l && !l->lib_OpenCnt) RemLibrary(l); Permit(); }
     else if (w[0] == 'w') { umask(0); setlocale(LC_ALL, "C"); errno = 1; fputs("alien\n", f); m[7] = 0; }
     found = errno; after = there(lib);
     note(F("loaded before %p after %p\n"), before, after);

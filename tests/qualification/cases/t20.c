@@ -59,7 +59,7 @@ int main(int argc, char **argv)
     if (kind == 'r') { if (pthread_create(&t, NULL, part, NULL) || pthread_join(t, NULL)) return 20; }
     else part(NULL);
     note(F("joined %p\n"), 1);
-    note(F("made %p %p %p registered %p\n"), fd >= 0, closed != NULL, left != NULL, registered);
+    note(F("made %p %p %p registered %p\n"), fd >= 0, closed != NULL, left != NULL, registered || wrong);
     note(F("mask %p\n"), stat("SYS:out/mask.txt", &st) ? 0xffff : st.st_mode & 0777);
     note(F("locale %s\n"), F(locale)); note(F("random %p\n"), number == fourth); note(F("handler %p\n"), handler);
     write(fd, "main\n", 5); close(fd);

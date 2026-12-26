@@ -1,1 +1,1 @@
-shut SYS:out/a.txt slotprobe victim qeach.library clean
+shut SYS:out/a.txt slotprobe cross qeach.library clean

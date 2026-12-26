@@ -21,7 +21,7 @@ static char LOG[] = "SYS:out/t23-0.log";
 static int me, late;
 static void bye(void) { note(F("exit function %s\n"), F(late ? "after" : "early")); }
 static void alien(void) { note(F("exit function alien\n"), 0); }
-static int tables(void) { int i, n = 0; for (i = 0; i < 256; i++) n = n * 3 + (isalpha(i) != 0) + 2 * (isspace(i) != 0) + toupper(i); return n; }
+static int tables(void) { int i; unsigned n = 0; for (i = 0; i < 256; i++) n = n * 3 + (isalpha(i) != 0) + 2 * (isspace(i) != 0) + (unsigned)toupper(i); return (int)(n & 0x7fffffff); }
 
 int main(int argc, char **argv)
 {
@@ -39,8 +39,8 @@ int main(int argc, char **argv)
     f = fopen(path, "w"); fprintf(f, "file %d\n", me);
     printf("out %d\n", me); fflush(stdout);
     block = malloc(5000); memset(block, me, 5000);
-    strtok(words, "-"); atexit(bye);
-    note(F("set %p\n"), f && block);
+    strtok(words, "-"); i = atexit(bye);
+    note(F("set %p\n"), f && block && !i);
     errno = 70 + me;
     if (argv[3][0] == 's') {
         give_signal(sig);

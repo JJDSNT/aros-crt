@@ -1,1 +1,1 @@
-shut SYS:out/a.txt t21 k pass
+shut SYS:out/a.txt t21 k pass 5000

@@ -18,7 +18,7 @@ struct Library *KeyProbeBase;
 static struct Task *parent;
 static pthread_key_t key;
 static char how;
-static volatile int step;
+static volatile int step, stored;
 static void *volatile seen;
 static void unload(const char *name)
 {
@@ -30,7 +30,7 @@ static void unload(const char *name)
 static void until(int n) { while (step < n) Delay(1); }
 static void *holder(void *arg)
 {
-    if (how != 'p') pthread_setspecific(key, (void *)0x222);
+    if (how != 'p') { pthread_setspecific(key, (void *)0x222); stored += pthread_getspecific(key) == (void *)0x222; } else stored++;
     step = 1; until(2);
     if (how == 'w') pthread_setspecific(key, (void *)0x222);
     seen = pthread_getspecific(key);
@@ -42,7 +42,7 @@ static void a(void)
     void *mine;
     pthread_key_t old;
     pthread_key_create(&key, NULL); old = key;
-    if (how != 'p') pthread_setspecific(key, (void *)0x111);
+    if (how != 'p') { pthread_setspecific(key, (void *)0x111); stored += pthread_getspecific(key) == (void *)0x111; } else stored++;
     if (pthread_create(&t, NULL, holder, NULL)) return;
     until(1);
     pthread_key_delete(key); pthread_key_create(&key, NULL);
@@ -55,7 +55,7 @@ static void a(void)
 static void survivor(void)
 {
     struct Library *b = OpenLibrary(S("keyprobe.library"), 0);
-    if (how != 'p') KeySet((APTR)0x777); else KeyGet();
+    if (how != 'p') { KeySet((APTR)0x777); stored += KeyGet() == (APTR)0x777; } else { KeyGet(); stored++; }
     CloseLibrary(b);
     Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
     b = OpenLibrary(S("keyprobe.library"), 0);
@@ -64,6 +64,9 @@ static void survivor(void)
     CloseLibrary(b);
     Forbid(); Signal(parent, SIGBREAKF_CTRL_E);
 }
+/* Another task stores a value first, as in a library that is in use. Without
+   that, libpthread does not look at the survivor's slot at all. */
+static void third(void) { KeySet((APTR)1); Forbid(); Signal(parent, SIGBREAKF_CTRL_E); }
 static void b(void)
 {
     struct Task *t;
@@ -76,6 +79,7 @@ static void b(void)
     Forbid(); there = FindName(&SysBase->LibList, S("keyprobe.library")) != NULL; Permit();
     note(F("unloaded %p\n"), !there);
     if (!(KeyProbeBase = OpenLibrary(S("keyprobe.library"), 0))) return;
+    CreateNewProcTags(NP_Entry, (IPTR)third, NP_Name, (IPTR)"t22 third", NP_StackSize, 65536, TAG_DONE); Wait(SIGBREAKF_CTRL_E);
     Signal(t, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E);
     note(F("other %p\n"), F(seen));
     CloseLibrary(KeyProbeBase);
@@ -85,6 +89,6 @@ int main(int argc, char **argv)
     if (argc < 3) return 20;
     parent = FindTask(NULL); how = argv[2][0];
     if (argv[1][0] == 'a') a(); else b();
-    note(F("done\n"), 0);
+    note(F("stored %p\ndone\n"), stored);
     return 0;
 }

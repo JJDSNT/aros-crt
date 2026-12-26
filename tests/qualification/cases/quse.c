@@ -20,6 +20,7 @@
  *                              fail, failquiet and failown main keeps an errno
  *                              thread=lib-say: L writes, handed the descriptor by the thread
  *   keep=TEXT kept keepnot     L keeps memory of its own; is it intact; free it too early
+ *   umask=OCTAL mask           set the umask; tell it
  *   nest=PROGRAM+ARGUMENTS     run a program in this process, as a Shell does
  *   signal=NAME await=NAME     files SYS:out/sig-NAME; 20 s at most
  */
@@ -33,6 +34,7 @@
 #include <pthread.h>
 #endif
 #include <unistd.h>
+#include <sys/stat.h>
 #ifdef USE_Z
 #include <zlib.h>
 #else
@@ -175,6 +177,8 @@ int main(int argc, char **argv)
         else if (!strcmp(w, "thread")) r = inthread(v, fd);
 #endif
         else if (!strcmp(w, "lib-say")) r = QFdWrite(fd, v);
+        else if (!strcmp(w, "umask")) umask(strtol(v, NULL, 8));
+        else if (!strcmp(w, "mask")) { mode_t m = umask(0); umask(m); note("%s mask %p\n", m, 0, 0); }
         else if (!strcmp(w, "keep")) r = QKeep(v);
         else if (!strcmp(w, "keepnot")) r = QKeepNot();
         else if (!strcmp(w, "kept")) { r = QKept(); note("%s kept %p\n", r, 0, 0); r = 0; }

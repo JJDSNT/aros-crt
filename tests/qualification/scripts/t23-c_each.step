@@ -1,1 +1,3 @@
-shut SYS:out/a.txt quse tag=A lib=qeach.library file=SYS:out/a-file.txt lib-say=A1 signal=1 await=2 lib-say=A2 fail signal=3 await=4
+shut SYS:out/a.txt quse tag=A lib=qeach.library file=SYS:out/a-file.txt umask=021 lib-say=A1 signal=1 await=2 say=a1 lib-say=A2 fail signal=3 await=4 mask
+await d2
+wait 25

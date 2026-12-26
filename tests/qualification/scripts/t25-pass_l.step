@@ -4,3 +4,4 @@ dir after
 loaded freetype2.library after-A
 signal gone
 await looked
+wait 25

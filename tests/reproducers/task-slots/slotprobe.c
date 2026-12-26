@@ -13,7 +13,8 @@
  *                                 expunged; LIBRARY is loaded and the same task
  *                                 opens it. The value is libpthread's own; only
  *                                 which number LIBRARY gets is arranged: its
- *                                 first new one, or with "1" its second
+ *                                 first new one, or with "1" its second; "clean":
+ *                                 the task clears its slot first (control)
  *   slotprobe highest             the highest slot number in use
  *   slotprobe closed [own]        a task opens posixc.library, another one closes
  *                                 that base and reuses its memory, and the task
@@ -124,12 +125,14 @@ static void victim(void)
 }
 
 static LONG found;
+static int cross_clean;
 static void self_then_open(void)
 {
     struct Library *b = OpenLibrary("keyprobe.library", 0);
     seen = (IPTR)KeySelf();
     CloseLibrary(b);
     for (found = 1; found < 64 && GetTaskStorageSlot(found) != seen; found++);
+    if (cross_clean && found < 64) SetTaskStorageSlot(found, 0);
     Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
     if ((b = OpenLibrary(library, 0))) CloseLibrary(b);
     done();
@@ -146,7 +149,7 @@ static void cross(int second)
     t = child(self_then_open); Wait(SIGBREAKF_CTRL_E);
     CloseLibrary(KeyProbeBase); flush();
     if (present(library) || present("keyprobe.library")) { printf("not expunged: case not reached\n"); return; }
-    if (found == 64) printf("no slot of the task holds the identifier\n");
+    if (found == 64 || !seen) { printf("no slot of the task holds the identifier: case not reached\n"); return; }
     n = AllocTaskStorageSlot(); spare = n == found ? AllocTaskStorageSlot() : n;
     for (i = 0; i < 64 && n != found; i++) n = AllocTaskStorageSlot();
     if (n != found) { printf("slot %ld was not given back\n", (long)found); return; }
@@ -217,7 +220,7 @@ int main(int argc, char **argv)
     TaskResBase = OpenResource("task.resource");
     if (argc < 2) return 20;
     if (!strcmp(argv[1], "contract")) contract();
-    else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross(argc > 3 ? atoi(argv[3]) : 0); }
+    else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross_clean = argc > 3 && !strcmp(argv[3], "clean"); cross(argc > 3 ? atoi(argv[3]) : 0); }
     else if (!strcmp(argv[1], "closed")) { clean = argc > 2; closed(); }
     else if (!strcmp(argv[1], "highest")) printf("highest slot number: %ld\n", (long)highest());
     else if (!strcmp(argv[1], "victim") && argc > 2) { library = argv[2]; clean = argc > 3; victim(); }

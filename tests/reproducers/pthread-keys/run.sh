@@ -57,7 +57,10 @@ while (b:=s.recv(4096)): f.write(b)" "$run/serial.log" &
 		grep -qaE "Trap signal|UserAlert|Program failed|Guru|Software Failure" "$run/serial.log" 2>/dev/null && { echo "TRAP" > "$run/trap"; sleep 5; break; }
 		sleep 0.2
 	done
-	sleep 0.5; echo "seconds=$((i / 5))" >> "$run/manifest.txt"
+	sleep 0.5
+	# a crash in the background, after the last command had ended
+	[ -f "$run/trap" ] || ! grep -qaE "Trap signal|UserAlert|Program failed|Guru|Software Failure" "$run/serial.log" || echo "TRAP, late" > "$run/trap"
+	echo "seconds=$((i / 5))" >> "$run/manifest.txt"
 ' bash "$run" "$lower" "$image" "$limit" $target "${EMU:-$HOME/emu/amiberry-dl/squashfs-root}" || true
 chmod -R u+rwx "$run/ovl-work" 2>/dev/null || true
 rmdir "$run/merged" 2>/dev/null || true

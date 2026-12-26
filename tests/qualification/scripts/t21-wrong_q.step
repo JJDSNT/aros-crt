@@ -1,1 +1,1 @@
-shut SYS:out/a.txt t21 q wrong
+shut SYS:out/a.txt t21 q wrong 5000

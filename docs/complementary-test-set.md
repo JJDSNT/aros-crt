@@ -123,7 +123,7 @@ Upstream's own tests in `crt/stdc`, `crt/posixc`, `library`, `misc/pthread*` at 
 
 ## Wrong ideas that have to be caught
 
-From the [review](coverage-review.md#3-would-the-set-unmask-wrong-solutions): state for each worker: T20 *r*. End noticed only by the program's own end code: T25. Run recognised by its code: T23. Everything ends when the Shell's call returns: T24. Client's state switched on and not put back: T23 *c*, T27. For each we have to **see a test fail**, by a system or by its wrong case; which of the two is said in the results.
+From the [review](coverage-review.md#3-would-the-set-unmask-wrong-solutions): state for each worker: T20 *r*. End noticed only by the program's own end code: T25. Run recognised by its code: **not caught** (see the review below). Everything ends when the Shell's call returns: T24. Client's state switched on and not put back: T23 *c*, T27. For each we have to **see a test fail**, by a system or by its wrong case; which of the two is said in the results.
 
 ## Changes before the first run of a subject
 
@@ -138,3 +138,33 @@ Only controls have run (twice in the final form, [log](evidence/complement/READM
 - **T26 *d*, output:** no wrong case; now a record.
 - **T27, wrong cases** do not use L any more. In the first form one of them showed the subject's own defect: after L had been used, `on_exit()` got status 0. **T27 *x* is no longer blind; I now expect it to differ.** The memory is overwritten before it is freed.
 - **T23:** character tables are a record, for no wrong case can change them.
+
+## Independent review, before the first run of a subject
+
+Two readers who had written none of it, of two model families, the second technically isolated: [task and reports](evidence/complement/review/task.md) ([1](evidence/complement/review/reader-1.md), [2](evidence/complement/review/reader-2.md)). **Both found faults that would have misled.** Predictions are unchanged, except where a line below says so.
+
+| Found | Answer |
+| --- | --- |
+| T22 *b* could not fail: libpthread reads the survivor's slot only after another task has stored something | a third task stores first |
+| T20 *l*: a failing write by L counted as "did not arise" | now a result |
+| T23 *p*: the guest could be shut down while runs 2 and 3 were still ending; undefined arithmetic in a record | first driver ends last; every driver must have ended, in all tests; unsigned |
+| T21: a loss below 32 bytes for each thread passed; "destructor" had no controls; wrong results in a thread counted as invalid | limit 8 bytes, below the smallest piece of memory; controls added; new property **work** (*without a wrong case*) |
+| T22 *c*: "must pass" was another program path; a time limit counted as a violation; the case could be missed unnoticed | `cross ... clean`; only a crash counts; missed cases are invalid |
+| T22 *a, b*: storing not verified, reuse of the number not shown | verified; shown as a record |
+| T23 *c*: own state of the clients not examined; errno 0 = 0 passed | own writes between the calls, **own mask**; a real error is required |
+| T24 *a*: overlap, end of the Shell and of the process were assumed; errno saved too early; two programs wrote one log | each is waited for and checked |
+| T27 *m*: a freed block that nobody overwrites looks intact; the wrong case read freed memory | reads "no loss seen"; the wrong case overwrites without freeing |
+| T27 *x, q*: exchanged memory too, which is QA-044; context after `qsort()` not examined | only a failing call; new property **context** |
+| Registration by `atexit()` may fail legally | required, else invalid |
+| P1 accepted a failed query | requires success. *A later pass of P1 will not show QA-100: a mask common to all threads would pass* |
+
+Answered by a statement, not by code:
+
+- **"A run is recognised by its code" is *not* caught by T23**, for each run loads its own copy. *I withdraw that claim.* It needs code that several runs share, and we know no supported way to build such a C program on x86_64. **Gap, for the owner to accept by name.** Such code cannot be excluded for other targets.
+- **T25 *s*:** ending by a signal or break is not covered. Gap.
+- **Grounds.** *umask* of the next program: not C99. The mask belongs to the program that set it (`umask()`, POSIX; condition 1); compared with B alone, not with a fixed number. ***rand()* in threads:** AROS documents "one seed value per stdc.library", normally one for each task (`stdc/rand.c`), and C99 knows no threads. POSIX requires no thread safety, but knows one sequence for the process. The expectation stands with that contradiction named. **T22 *b*** is judged by QA-087 alone.
+- **T26 *a*:** a crash stays *inconclusive* by the rule, with a record if it happened during the unloading.
+- **T27 *m_each*** had no prediction. By the source: loss, for the block belongs to a base that ends with A.
+- The wrong cases of T23, T24 and T26 damage the program's *own* state. They show that a difference is seen, not that every way of interference would be.
+
+**Second, short reading** by reader 1, of the changes: two results could still be filed as "did not arise" (T23 *c* and T20 *l* after a failing own write; T24 *a* if the program does not detach); one time limit still counted as a crash (T22 *c*); late crashes in the background were not noticed (all tests). Repaired. And a limit: *`malloc()` takes memory in pieces of 64 KiB, so 200 threads cannot show a small loss.* T21 now runs **5000** threads or tasks of each kind (*r*: 300). **work** became a record.

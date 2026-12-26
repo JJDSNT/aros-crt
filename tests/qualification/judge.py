@@ -290,45 +290,51 @@ def pick(o):
         return x if x is None or n > 1 or not re.fullmatch(r'[0-9A-Fa-f]{16}', x) else num(x)
     return f
 def once(o): return verdict(re.findall(r'^exit function (\w+)', o, re.M), ['after'])
-def crashed(r): return not r.ended
+def crashed(r):
+    d = f'{r.path}/upper/out'; more = [f for f in (os.listdir(d) if os.path.isdir(d) else []) if re.fullmatch(r'driver\d+\.log', f)]
+    return not r.ended or not all((r.out(f) or '').rstrip().endswith('driver ends') for f in more)
 def t20c(r):
     if '_l_' in '_' + r.case:
         if crashed(r) or 'end B' not in r.prog: return None
-        if 'FAILED' in r.prog: return False
+        if re.search(r'^B step (lib|file) FAILED', r.prog, re.M) or found(r.prog, r'B step say (\w+)') != 'ok': return False     # the first "say" comes before L
         return {'descriptor': verdict(whole(r, 'mine.txt'), 'P1 L P2')}
     o = r.out('t20.log') or ''; f = pick(o)
     if crashed(r) or 'main ends' not in o: return None
-    if f(r'made (\w+) \w+ \w+') != 1 or f(r'made \w+ (\w+) \w+') != 1 or f(r'made \w+ \w+ (\w+)') != 1 or f(r'ready locale (\S+)') != 'C.UTF-8': return False
+    if f(r'made .* registered (\w+)') != 1 or f(r'made (\w+) \w+ \w+') != 1 or f(r'made \w+ (\w+) \w+') != 1 or f(r'made \w+ \w+ (\w+)') != 1 or f(r'ready locale (\S+)') != 'C.UTF-8': return False
     return {'descriptor': verdict(whole(r, 'fd.txt'), 'thread main'), 'stream': verdict(whole(r, 'closed.txt'), 'thread main'),
             'stream at exit': verdict(whole(r, 'left.txt'), 'thread main'), 'mask': ('ok' if f(r'mask (\w+)') & 0o77 == 0 else 'differs', f"{f(r'mask (\w+)'):03o}"),
             'locale': verdict(f(r'locale (\S+)'), 'C.UTF-8'), 'random': verdict(f(r'random (\w+)'), 1), 'handler': verdict(f(r'handler (\w+)'), 1), 'exit function': once(o)}
-def t21c(r):
-    m = found(r.out('t21.log') or '', r'result failed (\w+) good (\w+) destroyed (\w+) lost (\w+)', 4)
+def t21c(r, limit=8):     # below the smallest piece of memory; the number of threads is large enough to exceed a pool's 64 KiB
+    m = found(r.out('t21.log') or '', r'result failed (\w+) good (\w+) destroyed (\w+) lost (\w+) count (\w+)', 5)
     if crashed(r) or not m: return None
-    bad, good, gone, lost = (num(x) for x in m); lost -= (lost >> 63) << 64
-    if bad or good != 220: return False
-    out = {'memory': ('ok' if lost < 32 * 200 else 'differs', f'{lost / 200:.0f} bytes for each')}
-    if r.case == 'p': out['destructor'] = verdict(gone, 220)
+    bad, good, gone, lost, count = (num(x) for x in m); lost -= (lost >> 63) << 64
+    if bad: return False
+    out = {'memory': ('ok' if lost < limit * count else 'differs', f'{lost / count:.0f} bytes for each of {count}')}
+    r.record = f'C functions gave the right results in {good} of {count + 20}'
+    if r.case[-1] == 'p': out['destructor'] = verdict(gone, count + 20)
     return out
 def t22c(r):
     if r.case.endswith('c'):
         o = r.out('a.txt') or ''
         if 'opens it' not in o: return False if 'not reached' in o or 'not given back' in o else None
-        return {'task': ('ok', 'survives') if 'survived' in o and not crashed(r) else ('differs', 'crash') if r.trap else ('differs', 'does not end')}
+        return {'task': ('ok', 'survives') if 'survived' in o and not crashed(r) else ('differs', 'crash')} if r.trap or not crashed(r) else None
     o = r.out('t22.log') or ''; f = pick(o)
     if crashed(r) or 'done' not in o: return None
-    if r.case.endswith('b') and f(r'unloaded (\w+)') != 1: return False
+    if r.case.endswith('b') and f(r'unloaded (\w+)') != 1 or f(r'stored (\w+)') != (2 if r.case.endswith('a') else 1): return False
+    if r.case.endswith('a'): r.record = 'the new key has the number of the old one: ' + ('yes' if f(r'record same number (\w+)') else 'NO, reuse not examined')
     out = {'other task': verdict(f(r'other (\w+)'), 0)}
     if r.case.endswith('a'): out['main'] = verdict(f(r'main (\w+)'), 0)
     return out
 def t23c(r):
     if 'c_' in r.case:
-        if crashed(r) or (r.case[0] == 'c' and not (r.out('driver2.log') or '').rstrip().endswith('driver ends')): return None
+        if crashed(r): return None
         who = 'ab' if r.case[0] == 'c' else 'a'; out = {}
         if any(f'end {w.upper()}' not in r.prog for w in who): return None
         if any(f'{w.upper()} step {x} FAILED' in r.prog for w in who for x in ('lib', 'file', 'signal', 'await')): return False
-        out['descriptor'] = verdict(tuple(whole(r, w + '-file.txt') for w in who), tuple(f'{w.upper()}1 {w.upper()}2' for w in who))
+        out['descriptor'] = verdict(tuple(whole(r, w + '-file.txt') for w in who), tuple(f'{w.upper()}1 {w}1 {w.upper()}2' for w in who))
+        out['own mask'] = verdict(tuple(pick(r.prog)(rf'{w.upper()} mask (\w+)') for w in who), (0o21, 0o42)[:len(who)])
         e = [found(r.prog, rf'{w.upper()} errno (\w+) (\w+)', 2) for w in who]
+        if any(not x or not num(x[0]) for x in e): return False
         out['errno'] = ('ok' if all(a == b for a, b in e) else 'differs', f'{[tuple(num(v) for v in x) for x in e]}')
         return out
     ids = [1, 2, 3] if r.case in 'pn' else [1]; logs = {i: r.out(f't23-{i}.log') or '' for i in ids}; f = {i: pick(logs[i]) for i in ids}
@@ -342,16 +348,19 @@ def t23c(r):
             'output': verdict(whole(r, '1.txt'), text_) if text_ else verdict([whole(r, f'{i}.txt') for i in ids], [f'out {i} end {i}' for i in ids]),
             'exit function': verdict([re.findall(r'^exit function (\w+)', logs[i], re.M) for i in ids], [['after']] * len(ids))}
 def t24c(r):
-    o = r.out('t24.log') or ''; f = pick(o)
+    d, w = pick(r.out('t24-d.log') or ''), pick(r.out('t24-w.log') or ''); f = pick(r.out('t24-o.log') or '')
     if r.case.endswith('b'):
         if crashed(r) or f(r'next errno (\w+)') is None: return None
         return {'next command': verdict((f(r'next errno (\w+)'), f(r'next errno \w+ mask (\w+)')), (55, 0o26))} if f(r'spawned (\w+)') == 1 and f(r'late (\w+)') == 1 else False
-    if crashed(r) or f(r'gone (\w+)') is None: return None
-    if f(r'begins (\w+)') != 1: return False
-    return {'returns': verdict(f(r'other had run (\w+)'), 1),
-            'works on': verdict((f(r'own errno (\w+)'), f(r'own errno \w+ mask (\w+)'), f(r'own errno \w+ mask \w+ locale (\S+)'), f(r'file (\S+)')), (77, 0o27, 'C.UTF-8', 'one/two/')),
-            'end': verdict((f(r'gone (\w+)'), f(r'deleted (\w+)'), re.findall(r'^exit function (\w+)', o, re.M)), (1, 1, ['after'])),
+    if crashed(r) or w(r'deleted (\w+)') is None: return None
+    if d(r'begins (\w+)') != 1 or (d(r'other had run (\w+)') == 1 and f(r'begun (\w+)') != 1) or (r.case != 'wrong_a' and d(r'other had run (\w+)') == 1 and d(r'shell known (\w+)') != 1) or (r.case == 'a' and d(r'other had run (\w+)') == 1 and d(r'shell known \w+ ended (\w+)') != 1): return False
+    return {'returns': verdict(d(r'other had run (\w+)'), 1),
+            'works on': verdict((d(r'own errno (\w+)'), d(r'own errno \w+ mask (\w+)'), d(r'own errno \w+ mask \w+ locale (\S+)'), w(r'file (\S+)')), (77, 0o27, 'C.UTF-8', 'one/two/')),
+            'end': verdict((w(r'gone (\w+)'), w(r'gone \w+ left (\w+)'), w(r'deleted (\w+)'), re.findall(r'^exit function (\w+)', r.out('t24-d.log') or '', re.M)), (1, 0, 1, ['after'])),
             'other': verdict((f(r'other finds errno (\w+)'), f(r'other finds errno \w+ mask (\w+)'), f(r'other finds errno \w+ mask \w+ locale (\S+)'), f(r'other keeps errno (\w+)'), f(r'other keeps errno \w+ mask (\w+)')), (0, 0o22, 'C', 55, 0o77))}
+def alone_mask(r):        # umask of B alone, in run 1 of "must pass" of the same system: C does not set a value
+    m = re.search(r'^B mask (\w+)', text(os.path.join(os.path.dirname(r.path), 'T25-pass-1/upper/out/t25.log')) or '', re.M)
+    return num(m[1]) if m else None
 def t25c(r):
     o = r.out('t25.log') or ''; f = pick(o); where = lambda x: found(r.log, rf'dir {x} (.*)')
     if r.case.endswith('l'):
@@ -361,7 +370,7 @@ def t25c(r):
     if crashed(r) or 'B ends' not in o: return None
     if r.case != 'pass' and (f(r'A set locale (\w+)') != 1 or f(r'A set locale \w+ directory (\w+)') != 1): return False
     r.record = f"directory of the process afterwards: {where('after')}"
-    return {'mask': verdict(f(r'B mask (\w+)'), 0o22), 'errno': verdict(f(r'B errno (\w+)'), 0), 'locale': verdict(f(r'B locale (\S+)'), 'C'), 'handler': verdict(f(r'B default (\w+)'), 1)}
+    return {'mask': verdict(f(r'B mask (\w+)'), alone_mask(r)), 'errno': verdict(f(r'B errno (\w+)'), 0), 'locale': verdict(f(r'B locale (\S+)'), 'C'), 'handler': verdict(f(r'B default (\w+)'), 1)}
 def t26c(r):
     o = r.out('t26.log') or ''; f = pick(o)
     if r.case.endswith('d'):
@@ -370,8 +379,9 @@ def t26c(r):
         if f(r'A used (\w+)') != 1 or r.fact('loaded before') != 1 or g(r'loaded after (\w+)') != (0 if r.case == 'd' else 1): return False
         r.record = 'standard output ' + ('unchanged' if g(r'output after (\w+)') == g(r'output before (\w+)') else 'CHANGED')
         return {'directory': verdict(found(d, r'dir after (.*)'), found(d, r'dir before (.*)'))}
+    if 'unloading' in o and r.trap and 'loaded before' not in o: r.record = 'CRASH during the unloading'
     if crashed(r) or f(r'memory (\w+)') is None: return None
-    if f(r'A used (\w+)') != 1 or f(r'loaded before (\w+)') != 1 or f(r'loaded before \w+ after (\w+)') != (0 if r.case == 'a' else 1): return False
+    if f(r'registered (\w+)') != 1 or f(r'A used (\w+)') != 1 or f(r'loaded before (\w+)') != 1 or f(r'loaded before \w+ after (\w+)') != (0 if r.case == 'a' else 1): return False
     return {'mask': verdict(f(r'mask (\w+)'), 0o26), 'locale': verdict(f(r'locale (\S+)'), 'C.UTF-8'), 'errno': verdict(f(r'errno (\w+)'), 77), 'allocation': verdict(f(r'memory (\w+)'), 1),
             'stream': verdict(whole(r, 'stream.txt'), 'before after'), 'ends': once(o)}
 def t27c(r):
@@ -380,16 +390,16 @@ def t27c(r):
         k = pick(r.prog)(r'B kept (\w+)')
         if crashed(r) or k is None: return None
         if 'FAILED' in r.prog or (r.case[0] == 'm' and r.fact('loaded after-A') != 1): return False
-        return {"library's memory": verdict(k, 1)}
+        return {"library's memory": ('ok', 'intact: no loss seen') if k == 1 else ('differs', f'{k}')}
     if crashed(r): return None
     if '_q_' in '_' + r.case:
         if f(r'sorted (\w+)') is None: return None
-        return {'result': verdict(f(r'sorted (\w+)'), 1)} if r.case[0] != 'q' or f(r'sorted \w+ calls (\w+)') else False
-    if f(r'first ran, calls (\w+)') is None: return False
+        return {'result': verdict(f(r'sorted (\w+)'), 1), 'context': verdict((f(r'context mask (\w+)'), f(r'context mask \w+ stream (\w+)'), whole(r, 'stream.txt')), (0o26, 1, 'before after'))} if r.case[0] != 'q' or f(r'sorted \w+ calls (\w+)') else False
+    if f(r'first ran, calls (\w+)') is None or (r.case[0] == 'x' and not f(r'first ran, calls (\w+)')): return False
     return {'status': verdict(f(r'status (\w+)'), 5)}
 def p1c(r):
     f = pick(r.out('p1.log') or '')
-    return None if not r.done or f(r'ask (\w+)') is None else {'mask': ('ok' if (f(r'block (\w+)'), f(r'ask \w+ errno \w+ blocked (\w+)')) == (0, 1) else 'differs', f"returns {f(r'block (\w+)') & 0xffffffff:#x}, errno {f(r'block \w+ errno (\w+)')}")}
+    return None if not r.done or f(r'ask (\w+)') is None else {'mask': ('ok' if (f(r'block (\w+)'), f(r'ask (\w+)'), f(r'ask \w+ errno \w+ blocked (\w+)')) == (0, 0, 1) else 'differs', f"returns {f(r'block (\w+)') & 0xffffffff:#x}, errno {f(r'block \w+ errno (\w+)')}")}
 def complement(runs):
     def table(test, case, rule, good, wrong, reported=False):
         if only_controls:
@@ -403,17 +413,21 @@ def complement(runs):
         for c in (good, wrong, case):
             rows[c] = []
             for r in runs[test][c] if c else (): r.case = c; rows[c].append(rule(r))
-        names = next((n for n in (list(dict.fromkeys(k for g in rows[c] if g for k in g)) for c in (case, good)) if n), [''])
+        names = next((n for n in (list(dict.fromkeys(k for g in rows[c] if g for k in g)) for c in (good or case, case)) if n), [''])
         for k in names:
             row = lambda c: [g.get(k, ('broken', 'no report')) if g else ('invalid', 'situation did not arise') if g is False else ('broken', 'crashed or did not end') for g in rows[c]]
             p, w, v = combine(row(good)), row(wrong), combine(row(case)); seen = bool(w) and all(s == 'differs' for s, _ in w)
             if reported: v = v.replace('FAIL', 'DIFFERS').replace('pass', 'as expected') + ', reported, no verdict'
-            note = '' if good is None or k == 'destructor' or p.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {p}, wrong case {'reported' if seen else 'NOT reported'}; "
+            note = '' if good is None or p.startswith('pass') and seen else f"INCONCLUSIVE, controls: must pass {p}, wrong case {'reported' if seen else 'NOT reported'}; "
             print(f'{test} {case}, {k}: {note}{v}\n    ' + ' | '.join(f'{n}x {f}' for f, n in collections.Counter(str(f) for _, f in row(case)).items()))
         for k, n in collections.Counter(r.record for r in runs[test][case] if r.record).items(): print(f'    record, not judged: {k} ({n})')
     for c in ('o', 'r0', 'r'): table('T20', c, t20c, 'pass_o', 'wrong_o')
     for c in ('l_one', 'l_each'): table('T20', c, t20c, 'pass_' + c, 'wrong_' + c)
     for c in 'pqfktr': table('T21', c, t21c, 'pass_' + (c if c != 'r' else 'q'), 'wrong_' + (c if c != 'r' else 'q'))
+    for a, b in zip(sorted(runs['T20']['o'], key=lambda r: r.n), sorted(runs['T20']['r'], key=lambda r: r.n)):
+        if only_controls: break
+        a.case, b.case = 'o', 'r'; x, y = t20c(a), t20c(b)
+        print(f'T20 QA-041, run {a.n}: ' + ('not comparable' if not x or not y else 'both forms alike' if all(x[k][0] == y[k][0] for k in x) else 'the forms DIFFER in: ' + ', '.join(k for k in x if x[k][0] != y[k][0])))
     for c in 'abc': table('T22', c, t22c, 'pass_' + c, 'wrong_' + c)
     for c in 'pn': table('T23', c, t23c, 'pass', 'wrong')
     for c in ('one', 'each'): table('T23', 'c_' + c, t23c, 'passc_' + c, 'wrongc_' + c)

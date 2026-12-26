@@ -15,7 +15,7 @@
  *   QFreeNot()          the same without freeing (for a wrong case)
  *   QKeep(text), QKept()  keeps a copy in memory of its own (1000 bytes with
  *                       the text at both ends); 1 if it is still intact, 0 if not, -1 if none
- *   QKeepNot()          frees that memory too early, as if used again (for a wrong case)
+ *   QKeepNot()          writes over it, as a new owner would (for a wrong case)
  *   QFailQuiet()        fails and hides errno (for a wrong case)
  */
 #include <exec/types.h>
@@ -58,7 +58,7 @@ int QKept(void)
     for (i = 32; i < 960; i++) if (kept[i] != 0x11) return 0;
     return !strcmp(kept, keptcopy) && !strcmp(kept + 960, keptcopy);
 }
-int QKeepNot(void) { volatile char *m = kept; int i; for (i = 0; i < 1000; i++) m[i] = 0x22; free(kept); return 0; }
+int QKeepNot(void) { volatile char *m = kept; int i; for (i = 0; i < 1000; i++) m[i] = 0x22; return 0; }
 int QFail(void) { return open("SYS:q-no-such-file", O_RDONLY); }
 int QFailQuiet(void) { int keep = errno, r = open("SYS:q-no-such-file", O_RDONLY); errno = keep; return r; }
 void *QAlloc(int size) { void *m = malloc(size); if (m) memset(m, 0xA5, size); return m; }

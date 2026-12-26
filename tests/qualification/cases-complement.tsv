@@ -42,11 +42,11 @@ T23	n	subject	QA-074 QA-102	Wait 8 | qdriver C:t23-n.step
 T23	pass	must pass	QA-074 QA-102	Wait 8 | qdriver C:t23-pass.step
 T23	wrong	wrong case	QA-074 QA-102	Wait 8 | qdriver C:t23-wrong.step
 T23	c_one	subject	QA-043 QA-045	Wait 8 | Run qdriver C:t23-c_one-2.step | qdriver C:t23-c_one.step
-T23	passc_one	must pass	QA-043 QA-045	Wait 8 | Run qdriver C:t23-passc_one-2.step | qdriver C:t23-passc_one.step
-T23	wrongc_one	wrong case	QA-043 QA-045	Wait 8 | Run qdriver C:t23-wrongc_one-2.step | qdriver C:t23-wrongc_one.step
+T23	passc_one	must pass	QA-043 QA-045	Wait 8 | qdriver C:t23-passc_one.step
+T23	wrongc_one	wrong case	QA-043 QA-045	Wait 8 | qdriver C:t23-wrongc_one.step
 T23	c_each	subject	QA-043 QA-045	Wait 8 | Run qdriver C:t23-c_each-2.step | qdriver C:t23-c_each.step
-T23	passc_each	must pass	QA-043 QA-045	Wait 8 | Run qdriver C:t23-passc_each-2.step | qdriver C:t23-passc_each.step
-T23	wrongc_each	wrong case	QA-043 QA-045	Wait 8 | Run qdriver C:t23-wrongc_each-2.step | qdriver C:t23-wrongc_each.step
+T23	passc_each	must pass	QA-043 QA-045	Wait 8 | qdriver C:t23-passc_each.step
+T23	wrongc_each	wrong case	QA-043 QA-045	Wait 8 | qdriver C:t23-wrongc_each.step
 T24	a	subject	QA-069	Wait 8 | Run Execute C:t24-a.shell | t24 watch
 T24	pass_a	must pass	QA-069	Wait 8 | Run Execute C:t24-pass.shell | Wait 2 | t24 other | t24 watch
 T24	wrong_a	wrong case	QA-069	Wait 8 | Run Execute C:t24-wrong.shell | Wait 2 | t24 otherwrong | t24 watch

@@ -1,1 +1,1 @@
-shut SYS:out/a.txt t21 p real
+shut SYS:out/a.txt t21 p real 5000

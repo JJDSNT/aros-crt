@@ -1,2 +1,3 @@
 log driver2
 shut SYS:out/2.txt t23 2 3 side
+signal d2

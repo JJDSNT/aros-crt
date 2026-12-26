@@ -2003,7 +2003,7 @@ Role against coverage:
 
 ### QA-106
 
-**A program does not change memory that somebody else owns**
+**Supported operations of the C library do not change memory of others**
 
 | | |
 | --- | --- |
@@ -2012,7 +2012,7 @@ Role against coverage:
 | Need | Nobody's cleanup is another's fault |
 | Conditions | 3, 5 |
 | Situation | A process uses a library, which is unloaded later by a command. Another owner allocates memory. A program runs and one of its C functions fails |
-| Expected | The owner's memory is unchanged, and the program reads the errno of its failure |
+| Expected | Supported operations of the C library do not unduly change memory that belongs to other consumers; legitimate sharing is preserved. Here: the owner's memory is unchanged, and the program reads the errno of its failure |
 | Basis | `grounded`, strong, D,C: autodoc of AllocMem(): memory belongs to the caller until it is freed; decisions E1 and E7 of the owner |
 | Class | `mandatory` |
 | Present system | `held` |

@@ -85,4 +85,14 @@ Adopted by the owner, recorded **before** any test was written or run, in a comm
 - **T15 and T16 stay comparisons** until their contract is decided.
 - **The 128 bytes** missing once after the unloading with R1 are recorded, and are no line of investigation of their own.
 
-**New entry QA-106:** a program does not change memory that somebody else owns. *Mandatory*, on the ground of exec's `AllocMem()` and of E1 and E7. **Wording and class are the author's** and wait for the owner's confirmation.
+**New entry QA-106:** a program does not change memory that somebody else owns. *Mandatory*, on the ground of exec's `AllocMem()` and of E1 and E7. *(Wording made precise and class confirmed below.)*
+
+## 2026-12-25: after the second comparison
+
+- **The [second comparison](qualification-2.md) is accepted** as a concluded step. It shows the limits of the *configurations examined*. **It does not show that sharing and isolation cannot be reconciled in general.**
+- **QA-106 is confirmed as mandatory**, in the owner's wording: *supported operations of the C library must not unduly change memory that belongs to other consumers; legitimate sharing is preserved.* No general protection of memory that the platform lacks (E7).
+- **T07 stays a failure.** A library is not written wrongly merely because it does not fit the present C library. Kept apart: the violation observed, the limits of the contract, who caused it. If documentation or another independent ground shows a legitimate restriction, the contract may be revised *explicitly*; the result is never set aside for it.
+- **Isolation is owed; continuity after the client's end stays undetermined** (E4).
+- **Current upstream:** the reference is brought up to date. A new posixc.library on the older image is named as exactly that, and is no qualification of current upstream as a whole.
+- **deadwood2's line** is a *reference model*: neither a solution chosen nor a reopening of the decision about per-opener bases. Kept apart: published version and revision read before; system and C library; default behaviour and behaviour that needs changes in the consumers.
+- No score, no ranking, no choice of an architecture.

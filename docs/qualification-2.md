@@ -1,6 +1,6 @@
 # Second comparison: own and shared resources of libraries
 
-2026-12-25. [Design and predictions](second-test-set.md), published before the code. [Evidence](evidence/qualification-2/README.md). Systems as in the [first comparison](qualification-1.md): upstream `5e0716c030`, and the same with R1. **For the owner's evaluation.**
+2026-12-25. [Design and predictions](second-test-set.md), published before the code. [Evidence](evidence/qualification-2/README.md). Systems as in the [first comparison](qualification-1.md): upstream `5e0716c030`, and the same with R1. **[Accepted](contract-decisions.md#2026-12-25-after-the-second-comparison) by the owner as a concluded step.** It shows limits of these configurations, *no general impossibility* of combining sharing and isolation.
 
 ## In short
 

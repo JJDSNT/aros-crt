@@ -86,3 +86,7 @@ T27	q_each	reported	QA-101	Wait 8 | qdriver C:t27-q_each.step
 T27	pass_q_each	must pass	QA-101	Wait 8 | qdriver C:t27-pass_q_each.step
 T27	wrong_q_each	wrong case	QA-101	Wait 8 | qdriver C:t27-wrong_q_each.step
 P1	a	subject	QA-100	Wait 8 | p1
+T28	join	subject	QA-027	Wait 8 | qdriver C:t28-join.step
+T28	detach	subject	QA-027	Wait 8 | qdriver C:t28-detach.step
+T28	pass	must pass	QA-027	Wait 8 | qdriver C:t28-pass.step
+T28	wrong	wrong case	QA-027	Wait 8 | qdriver C:t28-wrong.step

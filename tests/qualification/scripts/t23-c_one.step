@@ -1,3 +1,3 @@
-shut SYS:out/a.txt quse tag=A lib=qone.library file=SYS:out/a-file.txt umask=021 lib-say=A1 signal=1 await=2 say=a1 lib-say=A2 fail signal=3 await=4 mask
+shut SYS:out/a.txt quse tag=A lib=qone.library file=SYS:out/a-file.txt umask=021 lib-say=A1 signal=1 await=2 say=a1 lib-say=A2 failk signal=3 await=4 err mask
 await d2
 wait 25

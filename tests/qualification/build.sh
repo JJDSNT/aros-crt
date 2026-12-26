@@ -14,7 +14,7 @@ cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign)
 for p in qprog t09 t10 t12 t14 t23 t24 t25 t26 after3; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p"; done
 "${cc[@]}" -DAT_START "$here/cases/t09.c" -o "$out/C/t09s"
 "${cc[@]}" "$here/cases/logstress.c" -o "$out/C/logstress"; "${cc[@]}" -DLOG_WITHOUT_LOCK "$here/cases/logstress.c" -o "$out/C/logstress0"
-for p in t05 t06 t11 t19 t20 t21 p1 c6; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p" -lpthread; done
+for p in t05 t06 t11 t19 t20 t21 t28 p1 c6; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p" -lpthread; done
 "${cc[@]}" -c "$here/cases/t24.c" -o "$out/gen/t24.o"; "${gcc[@]}" -detach "$out/gen/t24.o" -o "$out/C/t24d"
 for p in t20 t21; do	# a C library base for each thread
 	"${cc[@]}" -c "$here/cases/$p.c" -o "$out/gen/$p.o"

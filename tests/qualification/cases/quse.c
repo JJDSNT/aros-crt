@@ -13,6 +13,8 @@
  *   say=TEXT                   the program writes to its file
  *   lib-say=TEXT               L writes to the program's file
  *   fail failquiet             errno after a failure in L, and in own code
+ *   failk failb          failure in L: no such file / no such number; errno is looked at
+ *   err                only by this step, so that another program can fail in between
  *   swap=N swapown=N swaplose=N   memory goes both ways between L and program;
  *                              own: without L; lose: L frees nothing;
  *                              swapfrom, swapgive: only from L, only to L
@@ -119,6 +121,7 @@ static int inthread(char *step, int fd)
 }
 #endif
 
+static __attribute__((unused)) int kepthere;
 int main(int argc, char **argv)
 {
     int i, fd = -1, r = 0;
@@ -184,6 +187,13 @@ int main(int argc, char **argv)
         else if (!strcmp(w, "keep")) r = QKeep(v);
         else if (!strcmp(w, "keepnot")) r = QKeepNot();
         else if (!strcmp(w, "kept")) { r = QKept(); note("%s kept %p\n", r, 0, 0); r = 0; }
+        else if (!strcmp(w, "failk") || !strcmp(w, "failb")) {     /* errno is looked at later, by "err" */
+            int bad = w[4] == 'b';
+            errno = 0; if (bad) close(999); else open("SYS:q-no-such-file", O_RDONLY);
+            kepthere = errno;
+            errno = 0; r = (bad ? QFdWrite(999, "x") : QFail()) == -1 ? 0 : -1;
+        }
+        else if (!strcmp(w, "err")) { int there = errno; note("%s errno %p %p\n", kepthere, there, 0); }
         else if (!strcmp(w, "fail") || !strcmp(w, "failquiet")) {
             int here, there;
             errno = 0; open("SYS:q-no-such-file", O_RDONLY); here = errno;

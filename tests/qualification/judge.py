@@ -381,6 +381,7 @@ def t23c(r):
         out['own mask'] = verdict(tuple(pick(r.prog)(rf'{w.upper()} mask (\w+)') for w in who), (0o21, 0o42)[:len(who)])
         e = [found(r.prog, rf'{w.upper()} errno (\w+) (\w+)', 2) for w in who]
         if any(not x or not num(x[0]) for x in e): return False
+        if len(e) == 2 and num(e[0][0]) == num(e[1][0]): return False       # two different errors, or a shared errno would not show
         out['errno'] = ('ok' if all(a == b for a, b in e) else 'differs', f'{[tuple(num(v) for v in x) for x in e]}')
         return out
     ids = [1, 2, 3] if r.case in 'pn' else [1]; logs = {i: r.out(f't23-{i}.log') or '' for i in ids}; f = {i: pick(logs[i]) for i in ids}
@@ -443,6 +444,14 @@ def t27c(r):
         return {'result': verdict(f(r'sorted (\w+)'), 1), 'context': verdict((f(r'context mask (\w+)'), f(r'context mask \w+ stream (\w+)'), whole(r, 'stream.txt')), (0o26, 1, 'before after'))} if r.case[0] != 'q' or f(r'sorted \w+ calls (\w+)') else False
     if f(r'first ran, calls (\w+)') is None or (r.case[0] == 'x' and not f(r'first ran, calls (\w+)')): return False
     return {'status': verdict(f(r'status (\w+)'), 5)}
+def t28c(r):       # a line is kept when a later step crashes: damage that was seen counts
+    f = pick(r.out('t28.log') or '')
+    if f(r'ran (\w+)') is None: return None
+    if f(r'ran (\w+)') != 1 or f(r'ran \w+ thread gone (\w+)') != 1 or (f(r'others (\w+)') or 0) < 24: return False
+    out = {"the program's block": verdict((f(r'mine (\w+)'), f(r'mine \w+ (\w+)')), (1, 1)), "the thread's block": verdict(f(r'theirs (\w+)'), 1),
+           'new block': verdict(f(r'new (\w+)'), 1), 'realloc()': verdict(f(r'grown (\w+)'), 1)}
+    if (crashed(r) or f(r'(main ends)') is None and 'main ends' not in (r.out('t28.log') or '')) and all(s == 'ok' for s, _ in out.values()): return None
+    return out
 def p1c(r):
     f = pick(r.out('p1.log') or '')
     return None if not r.done or f(r'ask (\w+)') is None else {'mask': ('ok' if (f(r'block (\w+)'), f(r'ask (\w+)'), f(r'ask \w+ errno \w+ blocked (\w+)')) == (0, 0, 1) else 'differs', f"returns {f(r'block (\w+)') & 0xffffffff:#x}, errno {f(r'block \w+ errno (\w+)')}")}
@@ -482,6 +491,7 @@ def complement(runs):
     table('T25', 'l', t25c, 'pass_l', 'wrong_l'); table('T26', 'a', t26c, 'pass_a', 'wrong_a'); table('T26', 'd', t26c, 'pass_d', 'wrong_d', True)
     for c in 'mxq':
         for f in ('one', 'each'): table('T27', f'{c}_{f}', t27c, f'pass_{c}_{f}', f'wrong_{c}_{f}', True)
+    for c in ('join', 'detach'): table('T28', c, t28c, 'pass', 'wrong')
     table('P1', 'a', p1c, None, None)
 
 def loss(r, case, ref):

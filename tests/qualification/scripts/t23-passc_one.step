@@ -1,1 +1,1 @@
-shut SYS:out/a.txt quse tag=A lib=qone.library file=SYS:out/a-file.txt umask=021 lib-say=A1 say=a1 lib-say=A2 fail mask
+shut SYS:out/a.txt quse tag=A lib=qone.library file=SYS:out/a-file.txt umask=021 lib-say=A1 say=a1 lib-say=A2 failk err mask

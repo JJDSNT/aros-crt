@@ -1,0 +1,56 @@
+== 5e07+close1
+S0 not in this campaign: take it from one with the same programs and systems
+T23 c_one, descriptor: FAIL (2 of 2)
+    2x ('a1', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+== 5e07+close1+R.1-c6b
+S0 not in this campaign: take it from one with the same programs and systems
+T23 c_one, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+== 5e07+close1+R.1-c6c
+S0 not in this campaign: take it from one with the same programs and systems
+T23 c_one, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+== 5e07+close1+R.1-f1
+S0 not in this campaign: take it from one with the same programs and systems
+T23 c_one, descriptor: FAIL (2 of 2)
+    2x ('A1 a1 A2', '')
+T23 c_one, own mask: FAIL (2 of 2)
+    2x (34, 34)
+T23 c_one, errno: FAIL (2 of 2)
+    2x [(2, 9), (9, 9)]
+T23 c_each, descriptor: FAIL (2 of 2)
+    2x ('A1 a1 A2', '')
+T23 c_each, own mask: FAIL (2 of 2)
+    2x (34, 34)
+T23 c_each, errno: FAIL (2 of 2)
+    2x [(2, 9), (9, 9)]

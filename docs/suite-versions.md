@@ -17,7 +17,8 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 1.5 | `86cc5e4`; T22 *c* `a998375` | T20 to T27, P1, B1 | [sixth](qualification-6.md) |
 | 2 | `9f11927` | the same tests; the three changes below | judged again as 2.1 |
 | 2.1 | `acd4c39` | only the judge: T06 *own file* | [stabilization](#stabilization-2026-12-26) |
-| **2.2** | `3095543` | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21) |
+| 2.2 | `3095543` | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21), [prototype R.1](prototype-r-results.md) |
+| **2.3** | the commit that adds this line | two blind places, found by faults in the prototype R.1; below | [comparison with 2.2](#comparison-with-22) |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 
@@ -82,6 +83,20 @@ Suite 2 on `5e07` and `5e07+close1`, 2 runs for each case, 892 runs; programs bu
 **A fault in suite 2 itself, found while reading these values.** *Own file* compared the marks written with the marks found, and so called the run with 44 dead copies a *pass*. Its expectation had been worded rightly; the rule did not carry it out. The judge now asks that granted, writable and found be the same number. The programs did not change, so the stored runs were judged again. Because a verdict changed, this is **2.1**. In the same step the self-check S0 was added to the table of the third set, where it had been missing (it ran in the four other tables).
 
 **Conclusion:** the instruments are stable. `5e07+close1` is the common base from here. Limits: [maturity](suite-maturity.md).
+
+### What changed in suite 2.3
+
+*Reason:* [two faults that 2.2 did not notice](suite-maturity.md#found-while-it-was-used). One had been put in on purpose, the other was real. *No expectation changed.*
+
+- **T28, new, QA-027** (memory passes between threads; the entry is in the catalogue, until now only an upstream test covered it, and that one did not notice the fault). Threads take blocks and end, joined or detached; then other memory is taken from the system and written over. The program's blocks, the thread's blocks, a new block and `realloc()` have to be right.
+- **T23 *c*, `errno`:** the two programs fail in different ways, and the first looks at its `errno` only after the second has failed. If both errors are the same, the case is *invalid*.
+- **Driver:** a step may have 238 characters, not 158. Longer ones were cut without a word.
+
+**Each was tried on a system with the fault before it was used** ([T28](evidence/suite-23/new-t28-on-four-systems.txt), [T23](evidence/suite-23/new-t23-on-four-systems.txt), two runs): both notice it (`…c6b` for T28, `…f1` for T23), and both pass on the base and on the corrected R.1.
+
+## Comparison with 2.2
+
+*Campaign running, 2026-12-26.*
 
 ## Comparison with 2.1
 

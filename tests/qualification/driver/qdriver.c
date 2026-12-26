@@ -45,12 +45,13 @@
 
 #define S(x) ((CONST_STRPTR)(x))
 #define MAXSTEPS 40
+#define LINE 240       /* a longer step is an unknown step, and stops the run */
 #define STACK 65536
 #define LOG(...) do { IPTR a_[] = { __VA_ARGS__ }; \
     VFPrintf(d->log, S((char *)a_[0]), (RAWARG)(a_ + 1)); Flush(d->log); } while (0)
 
 struct data {
-    char line[MAXSTEPS][160];
+    char line[MAXSTEPS][LINE];
     BPTR code[MAXSTEPS], kept[MAXSTEPS];
     char *keptname[MAXSTEPS];
     BPTR log, pending, last;      /* last: address of the last closed output */
@@ -101,7 +102,7 @@ static BPTR load(struct DosLibrary *DOSBase, const char *program)
 
 static LONG run(struct ExecBase *SysBase, struct DosLibrary *DOSBase, struct data *d, BPTR code, const char *args)
 {
-    char line[180], *p = line;
+    char line[LINE + 20], *p = line;
     while (*args) {
         if (d->own && args[0] == '@' && args[1] == 'o' && args[2] == 'w' && args[3] == 'n') {
             IPTR a = (IPTR)d->own[d->blocks / 2], k;
@@ -144,7 +145,7 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
     char logname[48] = "SYS:out/driver.log";
 
     if (!d || !f) return 20;
-    while (steps < MAXSTEPS && FGets(f, (STRPTR)d->line[steps], 158)) {
+    while (steps < MAXSTEPS && FGets(f, (STRPTR)d->line[steps], LINE - 2)) {
         char *p = d->line[steps];
         while (*p && *p != '\n') p++;
         *p = 0;
@@ -161,7 +162,7 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
 
     /* All code first: equal stacks then lie at equal places. */
     for (i = 0; i < steps; i++) {
-        char copy[160], *p = copy, *q = d->line[i], *verb;
+        char copy[LINE], *p = copy, *q = d->line[i], *verb;
         while ((*p++ = *q++));
         p = copy; verb = word(&p);
         if (same(verb, "loop")) { word(&p); word(&p); }

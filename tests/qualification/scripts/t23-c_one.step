@@ -1,0 +1,1 @@
+shut SYS:out/a.txt quse tag=A lib=qone.library file=SYS:out/a-file.txt lib-say=A1 signal=1 await=2 lib-say=A2 fail signal=3 await=4

@@ -1,0 +1,4 @@
+shut SYS:out/a.txt t26 use freetype2.library
+loaded freetype2.library before
+signal used
+await done

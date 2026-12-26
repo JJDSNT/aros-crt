@@ -1,0 +1,6 @@
+dir before
+shut SYS:out/a.txt t25 leave none
+dir after
+loaded freetype2.library after-A
+signal gone
+await looked

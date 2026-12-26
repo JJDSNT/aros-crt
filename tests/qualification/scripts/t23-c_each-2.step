@@ -1,0 +1,2 @@
+log driver2
+shut SYS:out/b.txt quse tag=B lib=qeach.library file=SYS:out/b-file.txt await=1 lib-say=B1 signal=2 await=3 lib-say=B2 fail signal=4

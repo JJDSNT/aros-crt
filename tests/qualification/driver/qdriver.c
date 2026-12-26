@@ -23,6 +23,8 @@
  *   wait TICKS
  *   signal NAME, await NAME a file SYS:out/sig-NAME; waits 20 s at most
  *   openclose LIBRARY       this process uses a library
+ *   cd PATH, dir LABEL      this process's directory: set (never undone), tell
+ *   outp LABEL              its standard output
  *   own KIB, check          own memory, blocks of 512 bytes, all zero; count
  *                           the bytes that somebody has changed. In ARGS,
  *                           @own is the address of one block
@@ -198,6 +200,14 @@ static int perform(struct ExecBase *SysBase, struct DosLibrary *DOSBase, char *s
         } else if (same(verb, "mem")) { Delay(10); LOG((IPTR)"mem %s %p\n", (IPTR)rest, (IPTR)AvailMem(MEMF_ANY)); }
         else if (same(verb, "loaded")) { char *l = word(&rest); LOG((IPTR)"loaded %s %p\n", (IPTR)rest, inmemory(SysBase, l, FALSE)); }
         else if (same(verb, "unload")) inmemory(SysBase, rest, TRUE);
+        else if (same(verb, "cd")) { BPTR l = Lock(S(rest), SHARED_LOCK); if (l) CurrentDir(l); }
+        else if (same(verb, "outp")) LOG((IPTR)"output %s %p\n", (IPTR)rest, (IPTR)Output());
+        else if (same(verb, "dir")) {
+            char where[100] = "none";
+            BPTR here = CurrentDir(BNULL); CurrentDir(here);
+            if (here) NameFromLock(here, (STRPTR)where, 100);
+            LOG((IPTR)"dir %s %s\n", (IPTR)rest, (IPTR)where);
+        }
         else if (same(verb, "pending")) {
             /* Tries to get the memory of the handle that was closed last. */
             BPTR other[8] = { BNULL };

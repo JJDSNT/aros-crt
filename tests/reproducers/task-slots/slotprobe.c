@@ -72,7 +72,16 @@ static void contract(void)
     SetTaskStorageSlot(slots[0], 0); FreeTaskStorageSlot(slots[0]);
 }
 
+#ifdef FLUSH_BY_NAME      /* the qualification: see cases/t22.c */
+static void flush_one(const char *name)
+{
+    struct Library *l;
+    Forbid(); l = (struct Library *)FindName(&SysBase->LibList, name); if (l && !l->lib_OpenCnt) RemLibrary(l); Permit();
+}
+static void flush(void) { flush_one(library); flush_one("keyprobe.library"); }
+#else
 static void flush(void) { FreeVec(AllocVec(~0UL >> 2, MEMF_ANY)); }
+#endif
 static int present(const char *name)
 {
     int p;

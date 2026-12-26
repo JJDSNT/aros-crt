@@ -1,0 +1,3 @@
+shut SYS:out/a.txt t25 set u
+shut SYS:out/b.txt t25 report
+dir after

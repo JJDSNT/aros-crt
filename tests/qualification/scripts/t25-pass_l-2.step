@@ -1,0 +1,4 @@
+log driver2
+await gone
+shut SYS:out/b.txt t25 look
+signal looked

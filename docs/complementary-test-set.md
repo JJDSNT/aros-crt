@@ -124,3 +124,17 @@ Upstream's own tests in `crt/stdc`, `crt/posixc`, `library`, `misc/pthread*` at 
 ## Wrong ideas that have to be caught
 
 From the [review](coverage-review.md#3-would-the-set-unmask-wrong-solutions): state for each worker: T20 *r*. End noticed only by the program's own end code: T25. Run recognised by its code: T23. Everything ends when the Shell's call returns: T24. Client's state switched on and not put back: T23 *c*, T27. For each we have to **see a test fail**, by a system or by its wrong case; which of the two is said in the results.
+
+## Changes before the first run of a subject
+
+Only controls have run (twice in the final form, [log](evidence/complement/README.md)). Expectations and predictions above are unchanged.
+
+- **T20 *r*, new case *r0*:** linked with `relbases.o` and *without any thread*, a program lost the stream that it had not closed. So *r* cannot supply its own "must pass". The controls for *r* are those of *o*; *r0* is judged as a subject of its own. **No longer blind there.**
+- **T21 *r*:** a thread that calls no C function already lost 33 KB. Its controls are those of *q*. **Not blind either.**
+- **T22 *b, c*:** the library was first unloaded by asking for all memory at once. That sometimes stopped the guest, also in a program without threads, early after the start. *Origin not determined; not followed.* Now only the library in question is removed, as in the earlier sets.
+- **T22 *c*, wrong case:** `slotprobe victim`, as announced: it crashes in every run. A crash counts as *differs* in this test only, since "the task survives" is what is expected.
+- **T25 *s*:** `raise(SIGTERM)` without a handler opens a requester and waits for a person. *s* now leaves by `_exit()`.
+- **T25 *l*, wrong case:** A changes the directory without `chdir()`, for that is undone even by `_exit()`.
+- **T26 *d*, output:** no wrong case; now a record.
+- **T27, wrong cases** do not use L any more. In the first form one of them showed the subject's own defect: after L had been used, `on_exit()` got status 0. **T27 *x* is no longer blind; I now expect it to differ.** The memory is overwritten before it is freed.
+- **T23:** character tables are a record, for no wrong case can change them.

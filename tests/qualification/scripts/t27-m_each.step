@@ -1,0 +1,6 @@
+shut SYS:out/a.txt quse tag=A lib=qeach.library keep=mine
+loaded qeach.library after-A
+shut SYS:out/0.txt qprog tag=F0 leave=200
+shut SYS:out/1.txt qprog tag=F1 leave=200
+shut SYS:out/2.txt qprog tag=F2 leave=200
+shut SYS:out/b.txt quse tag=B lib=qeach.library kept

@@ -1,0 +1,10 @@
+log driver2
+await used
+cd S:
+dir before
+outp before
+unload freetype2.library
+loaded freetype2.library after
+dir after
+outp after
+signal done

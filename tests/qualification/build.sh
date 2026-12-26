@@ -11,15 +11,22 @@ mkdir -p "$1"/{C,Libs,gen/{proto,clib,inline,defines}}; out=$(cd "$1" && pwd)
 gcc=("$pair/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "${SDK:?}")")
 cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign)
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver"
-for p in qprog t09 t10 t12 t14 after3; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p"; done
+for p in qprog t09 t10 t12 t14 t23 t24 t25 t26 after3; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p"; done
 "${cc[@]}" -DAT_START "$here/cases/t09.c" -o "$out/C/t09s"
-for p in t05 t06 t11 t19; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p" -lpthread; done
+for p in t05 t06 t11 t19 t20 t21 p1; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p" -lpthread; done
+"${cc[@]}" -c "$here/cases/t24.c" -o "$out/gen/t24.o"; "${gcc[@]}" -detach "$out/gen/t24.o" -o "$out/C/t24d"
+for p in t20 t21; do	# a C library base for each thread
+	"${cc[@]}" -c "$here/cases/$p.c" -o "$out/gen/$p.o"
+	"${gcc[@]}" -nostdc "$out/gen/$p.o" "$("${gcc[@]}" -print-file-name=relbases.o)" -lpthread -lposixc_rel -lstdcio_rel -lstdc_rel -o "$out/C/${p}r"
+done
 lib=$here/../reproducers/pthread-keys/keylib gen=$out/gen
 for m in writelibdefs writefiles writeincludes; do "${GENMODULE:?}" -c "$lib/keyprobe.conf" -d "$gen" $m keyprobe library; done
 for f in start end; do "${gcc[@]}" -O2 -w -I"$gen" -include keyprobe_libdefs.h -c "$gen/keyprobe_$f.c" -o "$gen/$f.o"; done
 "${cc[@]}" -Wno-int-to-pointer-cast -I"$gen" -c "$lib/module.c" -o "$gen/module.o"
 "${gcc[@]}" -nostartfiles "$gen/start.o" "$gen/module.o" "$gen/end.o" -o "$out/Libs/keyprobe.library" -lpthread
 "${cc[@]}" -I"$gen" "$here/cases/qkey.c" "$gen"/keyprobe_*_stub.c -o "$out/C/qkey"
+"${cc[@]}" -I"$gen" "$here/cases/t22.c" "$gen"/keyprobe_*_stub.c -o "$out/C/t22" -lpthread
+"${cc[@]}" -w -DFLUSH_BY_NAME -I"$gen" "$here/../reproducers/task-slots/slotprobe.c" "$gen"/keyprobe_*_stub.c -o "$out/C/slotprobe"
 # L in two forms: "qone" has one base for all, "qeach" one for each client, as z1.
 for l in qone qeach; do
 	g=$out/gen/$l; mkdir -p "$g"/{proto,clib,inline,defines}; opt= def=() rel=()
@@ -33,5 +40,6 @@ for l in qone qeach; do
 done
 "${cc[@]}" -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quse"
 "${cc[@]}" -DTHREADS -I"$out/gen/qone" "$here/cases/quse.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/quset" -lpthread
+"${cc[@]}" -I"$out/gen/qone" "$here/cases/t27.c" "$out"/gen/qone/qone_*_stub.c -o "$out/C/t27"
 "${cc[@]}" -DUSE_Z "$here/cases/quse.c" -o "$out/C/qz" -lz1
-cp "$here"/scripts/*.step "$out/C/"; [ -n "${KEEP_GEN:-}" ] || rm -r "$gen"
+cp "$here"/scripts/*.step "$here"/scripts/*.shell "$out/C/"; [ -n "${KEEP_GEN:-}" ] || rm -r "$gen"

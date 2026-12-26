@@ -1,0 +1,88 @@
+test	case	role	entry	commands
+S0	empty	self-check	-	Wait 8 | Echo ready
+S0	alone	self-check	-	Wait 8 | qdriver C:s0-alone.step
+T20	o	subject	QA-026 QA-028 QA-029 QA-030 QA-031 QA-041	Wait 8 | qdriver C:t20-o.step
+T20	r	subject	QA-026 QA-028 QA-029 QA-030 QA-031 QA-041	Wait 8 | qdriver C:t20-r.step
+T20	l_one	subject	QA-043	Wait 8 | qdriver C:t20-l_one.step
+T20	l_each	subject	QA-043	Wait 8 | qdriver C:t20-l_each.step
+T21	p	subject	QA-037	Wait 8 | qdriver C:t21-p.step
+T21	q	subject	QA-037	Wait 8 | qdriver C:t21-q.step
+T21	f	subject	QA-037	Wait 8 | qdriver C:t21-f.step
+T21	k	subject	QA-037	Wait 8 | qdriver C:t21-k.step
+T21	t	subject	QA-037	Wait 8 | qdriver C:t21-t.step
+T21	r	subject	QA-037	Wait 8 | qdriver C:t21-r.step
+T22	a	subject	QA-038	Wait 8 | qdriver C:t22-a.step
+T22	b	subject	QA-087 QA-060	Wait 8 | qdriver C:t22-b.step
+T20	pass_o	must pass	QA-026 QA-028 QA-029 QA-030 QA-031 QA-041	Wait 8 | qdriver C:t20-pass_o.step
+T20	r0	subject	QA-026 QA-028 QA-029 QA-030 QA-031 QA-041	Wait 8 | qdriver C:t20-r0.step
+T20	pass_l_one	must pass	QA-043	Wait 8 | qdriver C:t20-pass_l_one.step
+T20	pass_l_each	must pass	QA-043	Wait 8 | qdriver C:t20-pass_l_each.step
+T21	pass_p	must pass	QA-037	Wait 8 | qdriver C:t21-pass_p.step
+T21	pass_q	must pass	QA-037	Wait 8 | qdriver C:t21-pass_q.step
+T21	pass_f	must pass	QA-037	Wait 8 | qdriver C:t21-pass_f.step
+T21	pass_k	must pass	QA-037	Wait 8 | qdriver C:t21-pass_k.step
+T21	pass_t	must pass	QA-037	Wait 8 | qdriver C:t21-pass_t.step
+T22	pass_a	must pass	QA-038	Wait 8 | qdriver C:t22-pass_a.step
+T22	pass_b	must pass	QA-087 QA-060	Wait 8 | qdriver C:t22-pass_b.step
+T20	wrong_o	wrong case	QA-026 QA-028 QA-029 QA-030 QA-031 QA-041	Wait 8 | qdriver C:t20-wrong_o.step
+T20	wrong_l_one	wrong case	QA-043	Wait 8 | qdriver C:t20-wrong_l_one.step
+T20	wrong_l_each	wrong case	QA-043	Wait 8 | qdriver C:t20-wrong_l_each.step
+T21	wrong_p	wrong case	QA-037	Wait 8 | qdriver C:t21-wrong_p.step
+T21	wrong_q	wrong case	QA-037	Wait 8 | qdriver C:t21-wrong_q.step
+T21	wrong_f	wrong case	QA-037	Wait 8 | qdriver C:t21-wrong_f.step
+T21	wrong_k	wrong case	QA-037	Wait 8 | qdriver C:t21-wrong_k.step
+T21	wrong_t	wrong case	QA-037	Wait 8 | qdriver C:t21-wrong_t.step
+T22	wrong_a	wrong case	QA-038	Wait 8 | qdriver C:t22-wrong_a.step
+T22	wrong_b	wrong case	QA-087 QA-060	Wait 8 | qdriver C:t22-wrong_b.step
+T22	c	subject	QA-087	Wait 8 | qdriver C:t22-c.step
+T22	pass_c	must pass	QA-087	Wait 8 | qdriver C:t22-pass_c.step
+T22	wrong_c	wrong case	QA-087	Wait 8 | qdriver C:t22-wrong_c.step
+T23	p	subject	QA-074 QA-102	Wait 8 | Run qdriver C:t23-p-2.step | Run qdriver C:t23-p-3.step | qdriver C:t23-p.step
+T23	n	subject	QA-074 QA-102	Wait 8 | qdriver C:t23-n.step
+T23	pass	must pass	QA-074 QA-102	Wait 8 | qdriver C:t23-pass.step
+T23	wrong	wrong case	QA-074 QA-102	Wait 8 | qdriver C:t23-wrong.step
+T23	c_one	subject	QA-043 QA-045	Wait 8 | Run qdriver C:t23-c_one-2.step | qdriver C:t23-c_one.step
+T23	passc_one	must pass	QA-043 QA-045	Wait 8 | Run qdriver C:t23-passc_one-2.step | qdriver C:t23-passc_one.step
+T23	wrongc_one	wrong case	QA-043 QA-045	Wait 8 | Run qdriver C:t23-wrongc_one-2.step | qdriver C:t23-wrongc_one.step
+T23	c_each	subject	QA-043 QA-045	Wait 8 | Run qdriver C:t23-c_each-2.step | qdriver C:t23-c_each.step
+T23	passc_each	must pass	QA-043 QA-045	Wait 8 | Run qdriver C:t23-passc_each-2.step | qdriver C:t23-passc_each.step
+T23	wrongc_each	wrong case	QA-043 QA-045	Wait 8 | Run qdriver C:t23-wrongc_each-2.step | qdriver C:t23-wrongc_each.step
+T24	a	subject	QA-069	Wait 8 | Run Execute C:t24-a.shell | t24 watch
+T24	pass_a	must pass	QA-069	Wait 8 | Run Execute C:t24-pass.shell | Wait 2 | t24 other | t24 watch
+T24	wrong_a	wrong case	QA-069	Wait 8 | Run Execute C:t24-wrong.shell | Wait 2 | t24 otherwrong | t24 watch
+T24	b	reported	QA-014	Wait 8 | qdriver C:t24-b.step
+T24	pass_b	must pass	QA-014	Wait 8 | qdriver C:t24-pass_b.step
+T24	wrong_b	wrong case	QA-014	Wait 8 | qdriver C:t24-wrong_b.step
+T25	e	subject	QA-008	Wait 8 | qdriver C:t25-e.step
+T25	u	subject	QA-009	Wait 8 | qdriver C:t25-u.step
+T25	s	subject	QA-008	Wait 8 | qdriver C:t25-s.step
+T25	pass	must pass	QA-008 QA-009	Wait 8 | qdriver C:t25-pass.step
+T25	wrong	wrong case	QA-008 QA-009	Wait 8 | qdriver C:t25-wrong.step
+T25	l	subject	QA-004 QA-005 QA-006	Wait 8 | Run qdriver C:t25-l-2.step | qdriver C:t25-l.step
+T25	pass_l	must pass	QA-004 QA-005 QA-006	Wait 8 | Run qdriver C:t25-pass_l-2.step | qdriver C:t25-pass_l.step
+T25	wrong_l	wrong case	QA-004 QA-005 QA-006	Wait 8 | Run qdriver C:t25-wrong_l-2.step | qdriver C:t25-wrong_l.step
+T26	a	subject	QA-011	Wait 8 | qdriver C:t26-a.step
+T26	pass_a	must pass	QA-011	Wait 8 | qdriver C:t26-pass_a.step
+T26	wrong_a	wrong case	QA-011	Wait 8 | qdriver C:t26-wrong_a.step
+T26	d	reported	QA-013	Wait 8 | Run qdriver C:t26-d-2.step | qdriver C:t26-d.step
+T26	pass_d	must pass	QA-013	Wait 8 | Run qdriver C:t26-pass_d-2.step | qdriver C:t26-pass_d.step
+T26	wrong_d	wrong case	QA-013	Wait 8 | Run qdriver C:t26-wrong_d-2.step | qdriver C:t26-wrong_d.step
+T27	m_one	reported	QA-053	Wait 8 | qdriver C:t27-m_one.step
+T27	pass_m_one	must pass	QA-053	Wait 8 | qdriver C:t27-pass_m_one.step
+T27	wrong_m_one	wrong case	QA-053	Wait 8 | qdriver C:t27-wrong_m_one.step
+T27	x_one	reported	QA-101	Wait 8 | qdriver C:t27-x_one.step
+T27	pass_x_one	must pass	QA-101	Wait 8 | qdriver C:t27-pass_x_one.step
+T27	wrong_x_one	wrong case	QA-101	Wait 8 | qdriver C:t27-wrong_x_one.step
+T27	q_one	reported	QA-101	Wait 8 | qdriver C:t27-q_one.step
+T27	pass_q_one	must pass	QA-101	Wait 8 | qdriver C:t27-pass_q_one.step
+T27	wrong_q_one	wrong case	QA-101	Wait 8 | qdriver C:t27-wrong_q_one.step
+T27	m_each	reported	QA-053	Wait 8 | qdriver C:t27-m_each.step
+T27	pass_m_each	must pass	QA-053	Wait 8 | qdriver C:t27-pass_m_each.step
+T27	wrong_m_each	wrong case	QA-053	Wait 8 | qdriver C:t27-wrong_m_each.step
+T27	x_each	reported	QA-101	Wait 8 | qdriver C:t27-x_each.step
+T27	pass_x_each	must pass	QA-101	Wait 8 | qdriver C:t27-pass_x_each.step
+T27	wrong_x_each	wrong case	QA-101	Wait 8 | qdriver C:t27-wrong_x_each.step
+T27	q_each	reported	QA-101	Wait 8 | qdriver C:t27-q_each.step
+T27	pass_q_each	must pass	QA-101	Wait 8 | qdriver C:t27-pass_q_each.step
+T27	wrong_q_each	wrong case	QA-101	Wait 8 | qdriver C:t27-wrong_q_each.step
+P1	a	subject	QA-100	Wait 8 | p1

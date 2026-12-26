@@ -13,6 +13,9 @@
  *   QAlloc(size)        gives memory, bytes 0xA5, that the caller frees
  *   QFree(block, size)  frees the caller's memory; -1 if its bytes are not 0x5A
  *   QFreeNot()          the same without freeing (for a wrong case)
+ *   QKeep(text), QKept()  keeps a copy in memory of its own (1000 bytes with
+ *                       the text at both ends); 1 if it is still intact, 0 if not, -1 if none
+ *   QKeepNot()          frees that memory too early, as if used again (for a wrong case)
  *   QFailQuiet()        fails and hides errno (for a wrong case)
  */
 #include <exec/types.h>
@@ -41,6 +44,21 @@ int QOwnStream(const char *path) { stream = fopen(path, "w"); return own = strea
 int QOwnPrint(const char *text) { return stream && fputs(text, stream) >= 0 && fputs("\n", stream) >= 0 ? fflush(stream) : -1; }
 int QOwnNumber(void) { return own; }
 int QFdWrite(int fd, const char *text) { return line(fd, text); }
+static char *kept, keptcopy[32];
+int QKeep(const char *text)
+{
+    if (strlen(text) > 31 || !(kept = malloc(1000))) return -1;
+    memset(kept, 0x11, 1000); strcpy(kept, text); strcpy(kept + 960, text); strcpy(keptcopy, text);
+    return 0;
+}
+int QKept(void)
+{
+    int i;
+    if (!kept) return -1;
+    for (i = 32; i < 960; i++) if (kept[i] != 0x11) return 0;
+    return !strcmp(kept, keptcopy) && !strcmp(kept + 960, keptcopy);
+}
+int QKeepNot(void) { volatile char *m = kept; int i; for (i = 0; i < 1000; i++) m[i] = 0x22; free(kept); return 0; }
 int QFail(void) { return open("SYS:q-no-such-file", O_RDONLY); }
 int QFailQuiet(void) { int keep = errno, r = open("SYS:q-no-such-file", O_RDONLY); errno = keep; return r; }
 void *QAlloc(int size) { void *m = malloc(size); if (m) memset(m, 0xA5, size); return m; }

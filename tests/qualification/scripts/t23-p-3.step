@@ -1,0 +1,2 @@
+log driver3
+shut SYS:out/3.txt t23 3 3 side

@@ -1,0 +1,3 @@
+dir before
+shut SYS:out/a.txt t25 leave still
+dir after

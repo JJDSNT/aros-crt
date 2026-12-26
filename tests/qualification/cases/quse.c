@@ -18,6 +18,8 @@
  *                              swapfrom, swapgive: only from L, only to L
  *   thread=STEP                (built with THREADS) that step in a pthread; for
  *                              fail, failquiet and failown main keeps an errno
+ *                              thread=lib-say: L writes, handed the descriptor by the thread
+ *   keep=TEXT kept keepnot     L keeps memory of its own; is it intact; free it too early
  *   nest=PROGRAM+ARGUMENTS     run a program in this process, as a Shell does
  *   signal=NAME await=NAME     files SYS:out/sig-NAME; 20 s at most
  */
@@ -86,22 +88,23 @@ static int swap(int kind, int rounds)       /* 's' with L, 'o' own, 'l' lose; on
     note("%s swapped %p bad %p missing %p\n", rounds, bad, before);
     return 0;
 }
-static int threadhere, threadgot, threadrc;
+static int threadfd, threadhere, threadgot, threadrc;
 static void *threadstep(void *arg)
 {
     char *w = arg, *v = strchr(w, '=');
     if (!strncmp(w, "swap", 4)) { threadrc = swap(w[4] == '=' ? 's' : w[4], atoi(v + 1)); return NULL; }
+    if (!strncmp(w, "lib-say", 7)) { threadrc = QFdWrite(threadfd, "L"); return NULL; }
     errno = 0; open("SYS:q-no-such-file", O_RDONLY); threadhere = errno;
     errno = 0; threadrc = !strcmp(w, "failown") ? open("SYS:q-no-such-file", O_RDONLY) : !strcmp(w, "failquiet") ? QFailQuiet() : QFail();
     Delay(10);                              /* main goes on meanwhile */
     threadgot = errno;
     return NULL;
 }
-static int inthread(char *step)
+static int inthread(char *step, int fd)
 {
     pthread_t t;
     int mine;
-    errno = 77;
+    threadfd = fd; errno = 77;
     if (pthread_create(&t, NULL, threadstep, step)) return -1;
     if (!strcmp(step, "failquiet")) close(999);
     Delay(5);
@@ -169,9 +172,12 @@ int main(int argc, char **argv)
         }
 #ifdef THREADS
         else if (!strncmp(w, "swap", 4)) r = swap(w[4] ? w[4] : 's', atoi(v));
-        else if (!strcmp(w, "thread")) r = inthread(v);
+        else if (!strcmp(w, "thread")) r = inthread(v, fd);
 #endif
         else if (!strcmp(w, "lib-say")) r = QFdWrite(fd, v);
+        else if (!strcmp(w, "keep")) r = QKeep(v);
+        else if (!strcmp(w, "keepnot")) r = QKeepNot();
+        else if (!strcmp(w, "kept")) { r = QKept(); note("%s kept %p\n", r, 0, 0); r = 0; }
         else if (!strcmp(w, "fail") || !strcmp(w, "failquiet")) {
             int here, there;
             errno = 0; open("SYS:q-no-such-file", O_RDONLY); here = errno;

@@ -1,0 +1,3 @@
+shut SYS:out/a.txt t24 quiet
+shut SYS:out/b.txt t24 nextwrong
+wait 50

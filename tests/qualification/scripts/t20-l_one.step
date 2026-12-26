@@ -1,0 +1,1 @@
+shut SYS:out/a.txt quset tag=B lib=qone.library file=SYS:out/mine.txt say=P1 thread=lib-say say=P2

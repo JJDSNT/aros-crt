@@ -1,0 +1,2 @@
+shut SYS:out/a.txt t26 use freetype2.library
+shut SYS:out/b.txt t26 real freetype2.library

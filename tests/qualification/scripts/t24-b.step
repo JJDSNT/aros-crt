@@ -1,0 +1,3 @@
+shut SYS:out/a.txt t24 spawn
+shut SYS:out/b.txt t24 next
+wait 50

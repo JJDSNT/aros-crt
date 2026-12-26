@@ -1,0 +1,1 @@
+shut SYS:out/a.txt quse tag=A lib=qone.library file=SYS:out/a-file.txt lib-say=A1 file=SYS:out/other.txt lib-say=A2 failquiet

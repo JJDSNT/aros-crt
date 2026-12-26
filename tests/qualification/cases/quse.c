@@ -14,7 +14,8 @@
  *   lib-say=TEXT               L writes to the program's file
  *   fail failquiet             errno after a failure in L, and in own code
  *   swap=N swapown=N swaplose=N   memory goes both ways between L and program;
- *                              own: without L; lose: L frees nothing
+ *                              own: without L; lose: L frees nothing;
+ *                              swapfrom, swapgive: only from L, only to L
  *   thread=STEP                (built with THREADS) that step in a pthread; for
  *                              fail, failquiet and failown main keeps an errno
  *   nest=PROGRAM+ARGUMENTS     run a program in this process, as a Shell does
@@ -63,7 +64,7 @@ static int say(int fd, const char *text)
 
 #ifdef THREADS
 static unsigned char *own_alloc(int size) { unsigned char *m = malloc(size); if (m) memset(m, 0xA5, size); return m; }
-static int swap(int kind, int rounds)       /* 's' with L, 'o' own, 'l' lose */
+static int swap(int kind, int rounds)       /* 's' with L, 'o' own, 'l' lose; one way only: 'f' L gives, 'g' L frees */
 {
     int pass, i, k, bad = 0;
     IPTR before = 0;
@@ -71,13 +72,13 @@ static int swap(int kind, int rounds)       /* 's' with L, 'o' own, 'l' lose */
         if (pass) before = AvailMem(MEMF_ANY);
         for (i = 0; i < rounds; i++) {
             int size = 16 + i * 37 % 1985;
-            unsigned char *m = kind == 'o' ? own_alloc(size) : QAlloc(size);
+            unsigned char *m = kind == 'o' || kind == 'g' ? own_alloc(size) : QAlloc(size);
             if (!m) { bad++; continue; }
             for (k = 0; k < size; k++) if (m[k] != 0xA5) { bad++; break; }
             free(m);
             if (!(m = malloc(size))) { bad++; continue; }
             memset(m, 0x5A, size);
-            if (kind == 'o') free(m);
+            if (kind == 'o' || kind == 'f') free(m);
             else if (kind == 'l' ? QFreeNot(m, size) : QFree(m, size)) bad++;
         }
     }

@@ -1,0 +1,55 @@
+diff --git a/compiler/crt/posixc/close.c b/compiler/crt/posixc/close.c
+index e3bb257938..8f067f79cd 100644
+--- a/compiler/crt/posixc/close.c
++++ b/compiler/crt/posixc/close.c
+@@ -79,6 +79,7 @@
+        without waiting for a read that a Task is blocked in. When the count
+        reaches zero no other Task holds a reference, so releasing the lock
+        immediately before FreeVec() is safe. */
++    __setfdesc(fd, NULL);   /* DIAGNOSTIC: out of the table first */
+     if (__fcb_release(fdesc->fcb) == 0)
+     {
+         __fcb_lock(fdesc->fcb);
+@@ -142,8 +143,6 @@
+         FreeVec(fdesc->fcb);
+     }
+ 
+-    /* __setfdesc() looks at the descriptor it takes out of the table */
+-    __setfdesc(fd, NULL);
+     __free_fdesc(fdesc);
+ 
+     return 0;
+diff --git a/compiler/crt/posixc/dup2.c b/compiler/crt/posixc/dup2.c
+index 2e4a38c4b0..f7ceb7be25 100644
+--- a/compiler/crt/posixc/dup2.c
++++ b/compiler/crt/posixc/dup2.c
+@@ -5,6 +5,7 @@
+ */
+ 
+ #include <stdlib.h>
++#include <proto/exec.h>
+ #include <errno.h>
+ #include <libraries/fd.h>
+ #include "__fdesc.h"
+@@ -136,7 +137,12 @@ static int duplicate_fd(int oldfd, int newfd, int first_free)
+ 
+     /* Initialise new FD */
+     newfdesc->fdflags = 0;
+-    newfdesc->fcb = oldfdesc->fcb;
++    /* DIAGNOSTIC: look up again and retain in one step */
++    Forbid();
++    oldfdesc = __getfdesc(oldfd);
++    if (oldfdesc) { newfdesc->fcb = oldfdesc->fcb; __fcb_retain(newfdesc->fcb); }
++    Permit();
++    if (!oldfdesc) { __free_fdesc(newfdesc); errno = EBADF; return -1; }
+ 
+     /* Put new FD into its slot (and deallocate any FD previously there) */
+     int gotfd = first_free ? __getfreefdslot(newfd) : __getfdslot(newfd);
+@@ -150,7 +156,6 @@ static int duplicate_fd(int oldfd, int newfd, int first_free)
+ 
+     /* Bumping the shared fcb's reference count must be atomic against a
+        concurrent close() of another descriptor onto the same fcb. */
+-    __fcb_retain(newfdesc->fcb);
+     __setfdesc(gotfd, newfdesc);
+ 
+     return gotfd;

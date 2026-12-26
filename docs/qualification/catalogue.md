@@ -34,16 +34,16 @@ Numbers carry no meaning, tags are open, and a scenario may have several. Nothin
 
 | Present system | Meaning | Scenarios |
 | --- | --- | --- |
-| `failed` | seen failing in an experiment or an observed port | 26 |
+| `failed` | seen failing in an experiment or an observed port | 30 |
 | `reported` | failure reported upstream | 3 |
-| `predicted` | failure predicted from the source, not run | 14 |
+| `predicted` | failure predicted from the source, not run | 13 |
 | `held` | seen holding in a run of ours | 6 |
-| `unknown` | nothing run by us | 57 |
+| `unknown` | nothing run by us | 54 |
 
 | Coverage | Meaning | Scenarios |
 | --- | --- | --- |
-| `test` | an upstream test checks it | 18 |
-| `part` | a test checks part of it | 18 |
+| `test` | an upstream test checks it | 21 |
+| `part` | a test checks part of it | 15 |
 | `internal` | a test checks it by internals | 1 |
 | `probe` | only our experiments | 20 |
 | `none` | nothing | 49 |
@@ -52,8 +52,8 @@ Role against coverage:
 
 | | `test` | `part` | `internal` | `probe` | `none` |
 | --- | --- | --- | --- | --- | --- |
-| `fault` | 9 | 6 | 1 | 12 | 16 |
-| `keep` | 9 | 12 | 0 | 2 | 14 |
+| `fault` | 10 | 5 | 1 | 12 | 16 |
+| `keep` | 11 | 10 | 0 | 2 | 14 |
 | `workaround` | 0 | 0 | 0 | 1 | 4 |
 | `bound` | 0 | 0 | 0 | 2 | 0 |
 | `decide` | 0 | 0 | 0 | 3 | 15 |
@@ -161,9 +161,9 @@ Role against coverage:
 | Expected | B: locale "C", default or ignored signals, errno 0, none of A's exit functions run |
 | Basis | `grounded`, strong, N: C: program startup |
 | Class | `mandatory` |
-| Present system | `predicted` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `part`: stdc:locale_native (fresh program only) |
+| Coverage | `test`: stdc:locale_native (fresh program only); q5:T19 |
 
 ### QA-004
 
@@ -559,7 +559,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `held` |
 | Open | - |
-| Coverage | `test`: stdc:errno_task; posixc:open_errno; posixc:remove_errno; q1:T11 |
+| Coverage | `test`: stdc:errno_task; posixc:open_errno; posixc:remove_errno; q1:T11; q5:T17 |
 
 ### QA-026
 
@@ -755,9 +755,9 @@ Role against coverage:
 | Expected | The program ends in bounded time; nothing outside the program stays locked |
 | Basis | `grounded`, strong, N: POSIX: return from main() |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `part`: misc:pthreadcondexit |
+| Coverage | `test`: misc:pthreadcondexit; q5:T05 |
 
 ### QA-037
 
@@ -899,9 +899,9 @@ Role against coverage:
 | Expected | No damage, nothing lost This holds for a library that this program opens |
 | Basis | `assumption`, weak, C: comment in malloc.c |
 | Class | `preserve` |
-| Present system | `unknown` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `part`: posixc:mempool (bases of one program) |
+| Coverage | `test`: posixc:mempool (bases of one program); q5:T13 |
 
 ### QA-045
 
@@ -919,7 +919,7 @@ Role against coverage:
 | Class | `mandatory` |
 | Present system | `held` |
 | Open | - |
-| Coverage | `test`: q2:T17 |
+| Coverage | `test`: q2:T17; q5:T17 |
 
 ### QA-046
 
@@ -1565,9 +1565,9 @@ Role against coverage:
 | Expected | No number is given twice; no data goes to a foreign file |
 | Basis | `grounded`, medium, N,D: POSIX |
 | Class | `mandatory` |
-| Present system | `unknown` |
+| Present system | `failed` |
 | Open | - |
-| Coverage | `test`: posixc:fd_concurrent; posixc:fd_reservation; repro:fdtrace |
+| Coverage | `test`: posixc:fd_concurrent; posixc:fd_reservation; repro:fdtrace; q5:T06 |
 
 ### QA-082
 

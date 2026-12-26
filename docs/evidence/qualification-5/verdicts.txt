@@ -1,0 +1,146 @@
+== r1
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T05 a, ends: FAIL (5 of 5)
+    5x did not end within 10 s
+T05 a, file: FAIL (5 of 5)
+    5x cannot be deleted, error 202
+T05 b, ends: FAIL (5 of 5)
+    5x did not end within 10 s
+T05 b, file: FAIL (5 of 5)
+    5x cannot be deleted, error 202
+T05 c, ends: pass (5 of 5)
+    5x ended
+T05 c, file: pass (5 of 5)
+    5x deleted
+T06 a, foreign file: INCONCLUSIVE (3 of 3 crashed or did not end)
+    3x 
+T06 b, foreign file: INCONCLUSIVE (3 of 3 crashed or did not end)
+    3x 
+T17 w_one, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 w_one, main: pass (5 of 5)
+    5x 77
+T17 x_one, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 x_one, main: pass (5 of 5)
+    5x 77
+T17 w_each, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 w_each, main: pass (5 of 5)
+    5x 77
+T17 x_each, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 x_each, main: pass (5 of 5)
+    5x 77
+T19 a, errno: pass (5 of 5)
+    5x 0
+T19 a, locale: pass (5 of 5)
+    5x C
+T19 a, signal: pass (5 of 5)
+    5x default
+T19 a, random: pass (5 of 5)
+    5x not A's sequence
+T19 a, exit: pass (5 of 5)
+    5x (1, 0)
+T19 n, errno: FAIL (5 of 5)
+    5x 77
+T19 n, locale: pass (5 of 5)
+    5x C
+T19 n, signal: pass (5 of 5)
+    5x default
+T19 n, random: pass (5 of 5)
+    5x not A's sequence
+T13 a_each: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 27840, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 0, after the end 27824, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 27840, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 27824, after the unloading 4400
+T13 a_one: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 152656, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152672, after the unloading 4208 | 1x bad 0, missing after 1000 more rounds 0, after the end 152672, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152640, after the unloading 4208
+T13 b_each: reported
+    5x bad 0, missing after 1000 more rounds 0
+T13 b_one: reported
+    5x crash: did not finish, NOT ENDED
+T13 pass_each: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 27824, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 27824, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 0, after the end 27856, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 0, after the end 27808, after the unloading 4400
+T13 pass_one: reported
+    3x bad 0, missing after 1000 more rounds 0, after the end 152672, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152736, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152640, after the unloading 4224
+T13 w_each: reported
+    1x bad 0, missing after 1000 more rounds 0, after the end 27808, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds -16, after the end 27808, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 27840, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 27808, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 27856, after the unloading 4400
+T13 w_one: reported
+    3x bad 0, missing after 1000 more rounds 0, after the end 152672, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152672, after the unloading 4208 | 1x bad 0, missing after 1000 more rounds 0, after the end 152688, after the unloading 4224
+T13 wrong_each: reported
+    2x bad 0, missing after 1000 more rounds 1044480, after the end 27856, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 27824, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 27840, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 27808, after the unloading 4384
+T13 wrong_one: reported
+    1x bad 0, missing after 1000 more rounds 1044480, after the end 2171968, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 2171984, after the unloading 4224 | 2x bad 0, missing after 1000 more rounds 1044480, after the end 2172032, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 2172000, after the unloading 4224
+== upstream
+S0 alone: pass (5 of 5)  5x umask 022, bits 8802
+S0 empty: pass (5 of 5)  5x 
+T05 a, ends: FAIL (5 of 5)
+    5x did not end within 10 s
+T05 a, file: FAIL (5 of 5)
+    5x cannot be deleted, error 202
+T05 b, ends: FAIL (5 of 5)
+    5x did not end within 10 s
+T05 b, file: FAIL (5 of 5)
+    5x cannot be deleted, error 202
+T05 c, ends: pass (5 of 5)
+    5x ended
+T05 c, file: pass (5 of 5)
+    5x deleted
+T06 a, foreign file: INCONCLUSIVE (3 of 3 crashed or did not end)
+    3x 
+T06 b, foreign file: INCONCLUSIVE (3 of 3 crashed or did not end)
+    3x 
+T17 w_one, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 w_one, main: pass (5 of 5)
+    5x 77
+T17 x_one, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 x_one, main: pass (5 of 5)
+    5x 77
+T17 w_each, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 w_each, main: pass (5 of 5)
+    5x 77
+T17 x_each, thread: pass (5 of 5)
+    5x own code 2, from the library 2
+T17 x_each, main: pass (5 of 5)
+    5x 77
+T19 a, errno: FAIL (5 of 5)
+    5x 77
+T19 a, locale: FAIL (5 of 5)
+    5x C.UTF-8
+T19 a, signal: pass (5 of 5)
+    5x default
+T19 a, random: pass (5 of 5)
+    5x not A's sequence
+T19 a, exit: pass (5 of 5)
+    5x (1, 0)
+T19 n, errno: FAIL (5 of 5)
+    5x 77
+T19 n, locale: pass (5 of 5)
+    5x C
+T19 n, signal: pass (5 of 5)
+    5x default
+T19 n, random: pass (5 of 5)
+    5x not A's sequence
+T13 a_each: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 28064, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28080, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28112, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28112, after the unloading 4400
+T13 a_one: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 152832, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152784, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152816, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152800, after the unloading 4224
+T13 b_each: reported
+    5x bad 0, missing after 1000 more rounds 0
+T13 b_one: reported
+    5x crash: did not finish, NOT ENDED
+T13 pass_each: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 28112, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 0, after the end 28112, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28080, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28128, after the unloading 4400
+T13 pass_one: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 152784, after the unloading 4224 | 2x bad 0, missing after 1000 more rounds 0, after the end 152800, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152832, after the unloading 4224
+T13 w_each: reported
+    1x bad 0, missing after 1000 more rounds 0, after the end 28112, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28128, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28080, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28096, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 0, after the end 28112, after the unloading 4400
+T13 w_one: reported
+    2x bad 0, missing after 1000 more rounds 0, after the end 152784, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 0, after the end 152768, after the unloading 4224 | 2x bad 0, missing after 1000 more rounds 0, after the end 152816, after the unloading 4224
+T13 wrong_each: reported
+    1x bad 0, missing after 1000 more rounds 1044480, after the end 28080, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 28080, after the unloading 4384 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 28096, after the unloading 4400 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 28064, after the unloading 4368 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 28064, after the unloading 4384
+T13 wrong_one: reported
+    1x bad 0, missing after 1000 more rounds 1044480, after the end 2172144, after the unloading 4224 | 2x bad 0, missing after 1000 more rounds 1044480, after the end 2172096, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 2172128, after the unloading 4224 | 1x bad 0, missing after 1000 more rounds 1044480, after the end 2172112, after the unloading 4224

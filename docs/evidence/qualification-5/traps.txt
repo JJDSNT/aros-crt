@@ -1,0 +1,39 @@
+Traps, from serial.log (run | task | place)
+f4t06/r1/T06-a-1/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/r1/T06-a-2/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/r1/T06-a-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/r1/T06-b-1/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/r1/T06-b-2/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/r1/T06-b-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/upstream/T06-a-1/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/upstream/T06-a-2/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/upstream/T06-a-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/upstream/T06-b-1/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/upstream/T06-b-2/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4t06/upstream/T06-b-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+f4/r1/T13-b_one-1/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/r1/T13-b_one-2/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/r1/T13-b_one-3/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/r1/T13-b_one-4/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/r1/T13-b_one-5/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/upstream/T13-b_one-1/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/upstream/T13-b_one-2/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/upstream/T13-b_one-3/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/upstream/T13-b_one-4/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4/upstream/T13-b_one-5/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+f4diag/early/T06-b-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-a-2/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-a-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-a-4/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-a-5/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-b-1/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-b-2/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-b-3/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-b-4/ | RAM | Error: 0x80000002 - Hardware bus fault/address error Module ram-handler Segment 1 .text Offset 0x00000000000017A3 Function CmdWrite Offset 0x0000000000000053 
+d06/unchanged/D06-b-5/ | pthread thread #1               | Error: 0x01000008 - Semaphore in an illegal state Module kernel Segment 1 .text Offset 0x000000000000D7D0 Function _Exec_95_ReleaseSemaphore Offset 0x0000000000000060 
+d13/upstream/D13-from-1/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+d13/upstream/D13-from-2/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+d13/upstream/D13-from-3/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+d13/upstream/D13-give-1/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+d13/upstream/D13-give-2/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 
+d13/upstream/D13-give-3/ | qdriver | Error: 0x80000004 - Illegal instruction Module kernel Segment 1 .text Offset 0x00000000000074B2 

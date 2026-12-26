@@ -259,7 +259,7 @@ def fourth(runs):
         for c in (good, wrong, case):
             rows[c] = []
             for r in runs[test][c]: r.case = c; rows[c].append(rule(r))
-        names = list(dict.fromkeys(k for g, _ in rows[case] if g for k in g)) or ['']
+        names = next((n for n in (list(dict.fromkeys(k for g, _ in rows[c] if g for k in g)) for c in (case, good)) if n), [''])
         for k in names:
             row = lambda c: [g.get(k, ('broken', 'no report')) if g else ('invalid' if g is False else 'broken', o.strip().split('\n')[-1]) for g, o in rows[c]]
             p, w, v = combine(row(good)), row(wrong), combine(row(case)); seen = bool(w) and all(s == 'differs' for s, _ in w)

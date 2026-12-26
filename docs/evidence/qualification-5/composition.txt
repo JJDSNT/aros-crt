@@ -1,0 +1,27 @@
+# Fourth test set (2026-12-26)
+
+Guest: read-only image of the pair 2026-12-22-d02e9b6ff6-gcc10.5, one CPU, hosted x86_64.
+Systems upstream and r1: the files of ../qualification-4/composition.txt, unchanged.
+
+## Programs of the campaign (code c034a4c)
+5e2ecee19beecdb3d4c844785989866bbd077650ee2579124b2bd0e2314664f5  C/t05
+b3b2e7dfdcfe3ae8dda8449e51ad8386182e9fa1a5f63df742bcb7621fd8d267  C/t06
+3c33d069aa1748f6f4c6d49c96db1f96bb7d49448e33ab90e0e282806ddb5b39  C/t19
+5b05c70f2a21bcd1315cfb5a68c34a1de0b088bdc7d795068f9c407e5f3029ab  C/quset
+55ae341bd2e38e7b4bfb77ab59d90117ce914d8679c5bf3b7a75f2e1729ed3f9  C/qprog
+652d773ae8b2c4622d8c06a882f2e19bdb832c0e38df6df82da53acde598cee3  C/qdriver
+e555c588623136c6a7df2f2da21fe82a4f219eb9d8cd0ba964f87931ca8e1c16  Libs/keyprobe.library
+796c7fd2e6087bc327e503335baefa5cb7ffef50eb6d119897d10c88366f2087  Libs/qeach.library
+0bbfe3dd9e3fa2a1b5fb1fdc2b09f832e9467377bf7eacff21c8eeaa98a5ad25  Libs/qone.library
+
+## Diagnostics
+Libraries: upstream, with posixc.library built from the same tree.
+"early": close.c of t06-diagnostic.diff only. "both": the whole of it. After that the tree was put back,
+and the build gave the original posixc.library again, bit for bit.
+737333ffa806193c9bd69ec057004d7509a080ed6ec90bcbd79f64ec9af34d2a  both/Libs/posixc.library
+5aabc252ec2c35e10c2fbf4dbfeceaa2d1617e8981b293491ffc22a6f4447835  early/Libs/posixc.library
+867ec579f08e447f19249cf0a6bd722f9d171e5cf90bb3c2063bc772d1bab0f4  unchanged/Libs/posixc.library
+
+dc08d15899f052fe38cbb8a82294edaff527096e122fd9fb73b7a0e2bd26e409  C/t06
+eeeeedbed8a2428462e6193407698c9e96aacadad2b84c6c1e153595c386f668  C/quset
+(t06 'yield' and quset 'swapfrom', 'swapgive', 'swapown'; code of the commit with the results)

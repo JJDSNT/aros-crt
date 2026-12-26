@@ -4,6 +4,8 @@
  * another file. See docs/fourth-test-set.md. Reports to SYS:out/t06.log.
  *   t06 real|pass|wrong a|b ROUNDS     a: fcntl(F_DUPFD), b: dup2()
  *       pass    a lock around both sequences
+ *       yield   diagnostic: as real, but F is written to before close(), so that
+ *               copies also happen while the number is properly open
  *       wrong   WRONG CASE: the same, but now and then the mark is written to G directly
  */
 #include <proto/dos.h>
@@ -27,7 +29,7 @@ static void note(const char *format, IPTR a, IPTR b, IPTR c)
 #define G "T:t06-G"
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static volatile int number = -1, stop;
-static int locked, wrong, two, tries, copied, marked;
+static int locked, wrong, two, gives, tries, copied, marked;
 
 static void *copier(void *arg)
 {
@@ -64,7 +66,7 @@ int main(int argc, char **argv)
     int i, rounds, low, n, g, lost = 0, bad = 0;
     struct DateStamp a, z;
     if (argc < 4) return 20;
-    locked = argv[1][0] != 'r'; wrong = argv[1][0] == 'w'; two = argv[2][0] == 'b'; rounds = atoi(argv[3]);
+    locked = argv[1][0] == 'p' || argv[1][0] == 'w'; wrong = argv[1][0] == 'w'; two = argv[2][0] == 'b'; gives = argv[1][0] == 'y'; rounds = atoi(argv[3]);
     close(open(F, O_CREAT | O_WRONLY | O_TRUNC, 0666)); close(open(G, O_CREAT | O_WRONLY | O_TRUNC, 0666));
     DateStamp(&a);
     low = open("T:t06-low", O_CREAT | O_WRONLY, 0666);
@@ -74,6 +76,7 @@ int main(int argc, char **argv)
         n = open(F, O_WRONLY | O_APPEND);
         number = n;
         if (locked) { pthread_mutex_unlock(&lock); Delay(0); pthread_mutex_lock(&lock); }
+        if (gives) write(n, "f", 1);
         close(n);
         close(low);
         g = open(G, O_WRONLY | O_APPEND);

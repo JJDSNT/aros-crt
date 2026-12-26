@@ -1,0 +1,13 @@
+A	Start of a run	Does every run begin with the state that C, POSIX and AROS prescribe, whatever ran before and however it is started?
+B	End of a run	Is everything settled that the run held: output, files, locks, directory, memory? In time, and in every way of ending?
+C	Runs inside runs, and handing on	Does the outer run find its state again? Does exactly that pass to the inner one which should?
+D	Identity of runs, tasks and threads	Are two runs in one task, and two tasks of one run, told apart correctly?
+E	What the threads of a program share	Is state that a standard gives to the program reached by all its threads, however it was linked?
+F	What belongs to one thread	errno, thread-specific values, signal mask; how they begin, stay apart, and go
+G	A library and its client	Does what the client presents, and what it gets back, belong to the right client?
+H	A library's own state, and resident services	Does it survive its clients, and stay apart from them?
+I	Loading, unloading, reused references	Can nothing be reached through a reference whose object is gone or whose number was given out again?
+J	Simultaneous use	Do the guarantees hold when several act at once?
+K	Callbacks and borrowed context	Is the context of the caller put back, and nothing of it taken?
+L	Interface and existing software	Does everything that exists go on working?
+M	Cost and workarounds	What does it cost, and which workarounds become superfluous?

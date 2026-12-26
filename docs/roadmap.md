@@ -1,5 +1,7 @@
 # Roadmap
 
+> **2026-12-26: a [proposal for a revision](roadmap-proposal.md) is before the owner.** Until it is decided, this text stays as it is.
+
 > **Under review since 2026-12-25.** Experiments contradict some premises of these gates, above all the separation of R1 from storage (R2) and pthread values (R5): [assessment](roadmap-assessment.md). The table stays as it is.
 >
 > **Decision of the project owner, 2026-12-25.** The formal revision waits for the discussion on upstream #2100, which may clarify historical contracts, intentions, alternatives and constraints that we do not know yet. Until then the gates are neither redefined nor reorganised, and **R2 does not start automatically**. Technical reflection, recording new knowledge and conceptual work go on. The revision needs neither the issue to be closed nor full consensus: the owner and we decide together when the discussion has given enough, and then review the gates, their goals, dependencies and acceptance criteria.

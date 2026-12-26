@@ -9,7 +9,7 @@ Date: 2026-12-25, at the project owner's request. **Design only: nothing was imp
 | [Questions](qualification/questions.md) | 21 points at which no expected result could be written |
 | [Trace](qualification/trace.tsv) | the reverse way: 218 items, each with its scenarios or the reason why it has none |
 
-> **First executable tests:** [design](first-test-set.md), 2026-12-25; [first comparison](qualification-1.md) accepted; [second](qualification-2.md), own and shared resources of libraries, accepted; [third](qualification-3.md), the same tests on reference models, accepted; [fourth](qualification-4.md), T10 and T09, waits for evaluation.
+> **First executable tests:** [design](first-test-set.md), 2026-12-25; [first comparison](qualification-1.md) accepted; [second](qualification-2.md), own and shared resources of libraries, accepted; [third](qualification-3.md), the same tests on reference models, accepted; [fourth](qualification-4.md), T10 and T09, accepted; [fifth](qualification-5.md), the rest of the first plan. **[Coverage by responsibility](coverage-review.md).**
 
 ## Result
 

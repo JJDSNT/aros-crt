@@ -1,5 +1,7 @@
 # Third test set: results of T10 and T09
 
+**Accepted by the owner, 2026-12-26.** *Point 1 at the end was an oversight: [QA-003 already has it](contract-decisions.md#2026-12-26-after-t10-and-t09).*
+
 2026-12-26. [Design, grounds, predictions](third-test-set.md), published before the runs. [Evidence](evidence/qualification-4/README.md). *Pass* means: **the expected behaviour was observed in the valid runs made.** It does not show that there is no defect. No ranking, no choice.
 
 ## In short

@@ -1,0 +1,107 @@
+id	area	coverage	by	gap	note
+QA-001	A	T	T01, T01c	-	T01b sporadic crash: inconclusive
+QA-002	A	T	T02	-	user ids not judged
+QA-003	A	T	T19, T10	-	strtok() has nothing to expect. Found beside it: rand() has a wrong start in every program, independent
+QA-008	A	E	R1 `exitonly`, `exit`; T16 measures the loss	C	the next program's state after `Exit()` was seen only by looking inside. Way of ending on which lines that act at the program's own end differ from lines that act in dos.library: T25
+QA-009	A	E	R1 `unclosed`	C	as QA-008: T25
+QA-075	A	P	S0, all tests start from a script or with Run; upstream `runcommandredir`	D	Workbench start not tested
+QA-078	A	N		D	code before the program's start code: decisive for a line that announces a run there. A condition for each prototype, not for the comparison of the present systems
+QA-072	A	N		W	assumption; service without a command
+QA-004	B	N	predicted	C	effects outside, when a library holds the base: T25
+QA-005	B	N	predicted	C	as QA-004: T25
+QA-006	B	P	T01, T04 see output, not completeness of a file left open	C	as QA-004: T25
+QA-007	B	T	T03, T15, T16	-	memory allocated by a library: E3, open
+QA-036	B	T	T05	I	libpthread and wait conditions
+QA-077	B	O		W	AQ-03
+QA-084	B	N	upstream `termios_tty`, by reading	D	console settings
+QA-103	B	N		D	destructors after main(); order of ends in a prototype
+QA-035	B	O		W	exit() in a worker
+QA-010	C	T	T10	-	one level, RunCommand() only; deeper nesting goes to QA-074
+QA-015	C	P	T12, T09 directory and variable	D	redirection by upstream's tests
+QA-016	C	T	T12	-	
+QA-017	C	N		D	variables of `nix=yes` programs
+QA-018	C	O		W	AQ-01
+QA-019	C	T	T09	I	the two failures lie in exec() itself; ids not judged
+QA-020	C	P	T09	-	memory of the old image open (E3)
+QA-021	C	T	T14, T09	-	
+QA-022	C	T	T14	-	
+QA-023	C	P	T09 c, d: the end of data arrives	-	result of close() not judged
+QA-024	C	O	R0 `heir vfork`	W	AQ-21
+QA-076	C	N	upstream `system`, `systemtags`, by reading	D	goes with the upstream baseline (B1)
+QA-086	C	N	upstream `waitpid`, by reading	D	as QA-076
+QA-014	D	O	slots `closed`	W	a task that outlives its command. Reported in T24
+QA-034	D	P	upstream `errno_task` ran	D	plain processes as threads: assumption, AQ-12
+QA-040	D	E	upstream `pthreadselftest` ran on three targets	-	adequate and repeatable; belongs to the baseline B1. Between two pthread libraries: not promised
+QA-069	D	N		C	a program that detaches leaves its process, its Shell and its caller's view of "the end". Every line has to say what the run is then; nothing was ever run: T24
+QA-070	D	O		W	AQ-10
+QA-071	D	O		W	AQ-11
+QA-073	D	O		W	sessions
+QA-074	D	N	T10 has one nested level	C	same code several times: parallel, two levels, shared code. Tells identity by task, process, code and return address apart: T23
+QA-102	D	N		C	two programs with their own bases side by side and nested; same situation as QA-074, so T23 covers it. *Existing binaries* stay before acceptance
+QA-026	E	E	upstream `fd_concurrent` ran	C	the file outlives the thread that opened it: T20
+QA-027	E	E	upstream `mempool` ran; T13 w	-	adequate; baseline B1
+QA-028	E	N	predicted: fails with `relbases.o`	C	the opposite error to T11: too much separation. Without it a line that gives everything to the thread or the opening looks right: T20
+QA-029	E	N	predicted: fails with `relbases.o`	C	T20
+QA-030	E	N	predicted: fails with `relbases.o`	C	T20
+QA-031	E	N	predicted: fails with `relbases.o`	C	T20
+QA-032	E	O		W	AQ-02
+QA-033	E	O		W	AQ-02
+QA-041	E	N		C	both forms of linking in T20
+QA-025	F	T	T11, T17	-	plain tasks by upstream's `errno_task`
+QA-037	F	E	keys `leak`, `end`, `remove`, `process`; T15	C	loss for each ended thread or task. R1 turned contamination into such a loss, so it is the known way in which a defect moves: T21
+QA-038	F	E	keys `basic`, `threads`, `reload`	C	a new key shows old values. The fault is libpthread's own, a repair is independent; the test guards every line that stores something for each task: T22
+QA-039	F	O	keys `foreign`	W	destructors for foreign tasks
+QA-062	F	O	upstream `errno_task`	W	AQ-19
+QA-100	F	N	source: `pthread_sigmask()` returns ENOSYS	I	not implemented; signal masks have no effect to separate yet. A test would only repeat that
+QA-042	G	N		W	a FILE of the caller: assumption, no such library found
+QA-043	G	T	T08, T10 b	-	call from a pthread not tested: goes into T20
+QA-044	G	T	T13 reports	W	reported; crash with one base from another process. Raising it to mandatory is proposed; AQ-07
+QA-045	G	T	T17	-	
+QA-046	G	N	T08 b, T17 b overlap in time, not in one call	C	two clients of one library, with different state, taking turns: shows whether "for whom" is found by task, by opening or by module. Reported, as it is an assumption: T23
+QA-047	G	E	R0 `hold`, T07, T08 d	-	T08 d and T07 c judge its essence
+QA-048	G	O		W	AQ-08
+QA-049	G	O		W	AQ-18
+QA-050	G	N		W	assumption; a task of a library for a client
+QA-052	G	O	openal `ctxprobe`	W	
+QA-097	G	O		W	AQ-17
+QA-098	G	O		W	AQ-20
+QA-105	H	T	T07 a	-	
+QA-053	H	N		C	memory of a library after its client. The three lines (by run, by run and module, by opening) promise different things exactly here. Reported, as E4 is open: T27
+QA-054	H	T	T07 b, c	W	judged for isolation only
+QA-055	H	E	openal F2	W	assumption; E5
+QA-056	H	N	keys `mix`	D	own threads of a library
+QA-057	H	O	openal	W	AQ-04; C++ front
+QA-058	H	E	openal	I	C++ front (ISSUE-0005)
+QA-059	H	E	openal	I	C++ front
+QA-061	H	E	R0 `growth`; T03b with freetype2	-	T03b shows the consequence: the first program's memory stays
+QA-063	H	O		W	AQ-05
+QA-066	H	O		W	AQ-09
+QA-067	H	O		W	AQ-09
+QA-068	H	N		W	a driver that stays: assumption, against QA-009 (AQ-06)
+QA-011	I	E	R0 `late-close`, R1 `latenested`, `orphan`	C	an unloading while *another* program runs. Seen only through addresses; the known place where a late close changes a foreign binding: T26
+QA-012	I	T	T04	-	
+QA-013	I	N	predicted	C	directory of the process that causes an unloading: reported in T26, the same situation
+QA-051	I	N	upstream `usereltest`, by reading	D	libraries that use each other
+QA-060	I	E	keys `unload`, `reload`	C	with QA-038: T22
+QA-064	I	N		A	failures at each step of opening
+QA-065	I	E	upstream `usergroup_release`, counts opens	D	both can be unloaded
+QA-087	I	E	slots `cross`, `victim`, `pthread`	C	a slot number is given out again and shows a foreign value; crash demonstrated. Any line that uses slots inherits it: T22
+QA-106	I	T	T18	-	errno only; other kinds of state in T26
+QA-079	J	E	keys `first`; dos-handler-start	D	several tasks open at once. On one CPU rarely decisive; needed for every prototype with common tables, first test on SMP
+QA-080	J	N		D	unloading while others open: as QA-079
+QA-081	J	T	T06	I	the fault lies in the order of steps in close(). Sockets and vfork() at once: not covered
+QA-082	J	E	upstream `mempool`; keys `mix`	D	
+QA-085	J	E	keys `remove`	D	assumption
+QA-083	K	P	upstream `runcommandioerr`, by reading	D	assumption
+QA-101	K	N	predicted	C	a callback that enters another library while the C library is at work. A line that switches context at each call must put it back here: reported in T27
+QA-088	L	N		A	a list of real programs has to be chosen first
+QA-089	L	N		A	the snapshot of the present interface is taken now (B1), compared later
+QA-090	L	E	parts of upstream's tests ran	C	baseline B1: without results *before*, no later failure can be attributed
+QA-091	L	O		-	withdrawn: a variant, see roadmap
+QA-093	L	N		A	trial
+QA-099	M	O	keys `cost`	D	measure from the first prototype on
+QA-104	M	O		A	
+QA-092	M	O		A	trial, Mesa
+QA-094	M	E	inference-0029, openal	A	trial
+QA-095	M	N		A	trial
+QA-096	M	O		A	trial

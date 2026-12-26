@@ -38,3 +38,7 @@ SDK=<build>/AROS/Developer GENMODULE=<of that revision> ./build.sh PROGRAMS
 ## The third set
 
 T09 and T10: `scripts/make-third.py` writes `cases-third.tsv`; run it with `CASES=`. One run answers for several properties, and the judge gives each a verdict of its own. Design: [third test set](../../docs/third-test-set.md).
+
+## The fourth set
+
+T05, T06, T13, T17 (from a pthread) and T19: `scripts/make-fourth.py ROUNDS` writes `cases-fourth.tsv`. T06 crashes the guest on present systems; run it apart from the rest. Design: [fourth test set](../../docs/fourth-test-set.md).

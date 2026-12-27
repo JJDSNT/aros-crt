@@ -213,3 +213,13 @@ First experiments of S5 may run on M.2; their results are **preliminary** until 
 - **What the system enforces is kept apart from what the contract only asks for.** In one shared memory AROS can enforce little of the second.
 - **The slot repair does not go to upstream before F50 is resolved there:** with it the crash of F50 was seen more often ([T26 *d*](slots-repair.md#t26-d-the-crash)). Its qualification goes on, and is no condition for the deliberation on M.
 - **#2940** (metaneutrons): the crash and the limits of the repair are recorded apart; the end of the symptom is not taken for a resolution.
+
+## 2026-12-27: after stage 4B
+
+On the [evaluation](evaluation-4b.md). **M is not yet confirmed definitively:** first the architectural uncertainties that are left are to be reduced.
+
+- **Authorized, both as experiments:** (1) show that files can be closed without waiting under `Forbid()`, with the guarantees of the life cycle and the *legitimate flushes* kept; (2) try one real library with state of its own and one with workers, *and find out what they really need in sharing and handing over*.
+- **Agreed in principle:** the other recommendations, that is: a library owns what it keeps beyond a client; a thread is only what was created as one; `dup2()` to a library's number is refused and D5's restriction to newly compiled modules falls. **Condition: interfaces that legitimately provide for a transfer of ownership or for sharing are preserved.** So none of these rules may be used to declare such an interface unsupported.
+- **The limits of memory stay:** M4 5 KB, M6 8 KB, M5 0.
+- **Not authorized:** the complete definitive implementation, and anything upstream.
+- **Asked for at the end:** a new evaluation: which doubts are resolved, which can still compromise M, which can be passed on to the definitive implementation.

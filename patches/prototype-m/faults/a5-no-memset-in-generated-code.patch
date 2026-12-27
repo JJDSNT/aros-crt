@@ -1,0 +1,14 @@
+Correction for the prototype M.2, found on m68k (docs/a5-m68k.md). Goes on top of M.2 and s2.
+Without it a library with a base for each client crashes there while it is opened:
+"= { 0 }" becomes a call of memset(), and the C library is not open yet.
+
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ __GM_open_rellibraries @@
+-            "    struct __GM_ModSaved saved[4] = { { { 0 } } };\n"
++            "    struct __GM_ModSaved saved[4];\n"
++            "    volatile UBYTE *c_ = (volatile UBYTE *)saved;   /* no memset(): there is no C library yet */\n"
++            "    ULONG k_;\n"
+@@ __GM_forget_module @@
+-            "    struct Library *held[4] = { 0 };\n"
++            "    struct Library *held[4];\n"

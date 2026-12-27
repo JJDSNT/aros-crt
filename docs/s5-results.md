@@ -148,7 +148,7 @@ Owner, 2026-12-26. *No new scope;* four distinctions.
 
 ## Whose is a thread that a library creates
 
-2026-12-26. *Written before the build and the runs.* The largest unknown of S5: until now it was *possible, not shown* that creator, responsible and beneficiary can be kept apart within M.
+2026-12-26. *Idea and predictions were written before the build and the runs.* The largest unknown of S5: until now it was *possible, not shown* that creator, responsible and beneficiary can be kept apart within M.
 
 **Idea.** `libpthread` is linked into each program and each module. So the code that starts a thread tells whose it is: `lddemon` knows the segments of what it loads. **Experiment** [`w`](../patches/prototype-m/faults/s5-thread-of-a-module.patch), together with s5b, s2, s2p, s3:
 
@@ -170,8 +170,29 @@ Owner, 2026-12-26. *No new scope;* four distinctions.
 
 **If A's memory is not back,** something else of A holds it, and the question stays open.
 
+### Results
+
+2026-12-27, three runs of each case, both forms ([evidence](evidence/s5/thread-of-a-module.txt)). **All predictions held.**
+
+| Missing while the worker lives, form *one* | s5b | w |
+| --- | --- | --- |
+| A left nothing behind (*a0*) | 380 KB | 249 KB |
+| A left 200 KB behind (*a*) | 602 KB | **249 KB: A's memory is back** |
+| at the end (*a*) | 17 KB | **0** |
+
+- The worker's memory and file, blocks handed over by ways 1 to 3: whole. Files: as in s5b.
+- ***m* and *m0* are both lost now**, 3 of 3. The wrong reason for which *m* passed is gone.
+- **Whole suite, one run:** [the same verdicts](evidence/s5/w-suite.txt) as [M.2-b](evidence/s5/w-suite-control.txt), 60 lines; one reported number differs, 54 for 52 bytes. *Without the "share" libraries and T08 "a half".*
+
+**What it means.** *Creator, responsible and beneficiary can be kept apart within M*, for threads made with `pthread_create()`:
+
+| | Known by |
+| --- | --- |
+| creator, and by default the responsible | the code that started the thread. **No statement by the library** |
+| beneficiary | nobody but the library. Its way: a copy of the descriptor, made in the client's call |
+
+**Limits.** A task made by `CreateNewProc()` names nobody (L3). A library in the kickstart is not loaded by `lddemon`, so its code is not known. Unloading while a worker lives is still not refused (U1). The segments are found by a search through all modules at each new thread. One processor.
+
 ## Next
 
-1. T31 in Mesa's form; numbers 0 to 2 in *e*.
-2. Memory that is handed over (*m0*): what in the interface says so, and what it needs.
-3. T25 *b*, T27 *k*, T22 *c*, G4; T32, T33, T24 *b*, T34.
+S5 is closed for stage 4B. What follows from it: [evaluation](evaluation-4b.md).

@@ -1,5 +1,7 @@
 # How mature is M.2?
 
+> **Continued in the [evaluation at the end of 4B](evaluation-4b.md), 2026-12-27:** S2, S3 and S5 answered on the prototype, S4 open; G2, G3, G4 done.
+
 2026-12-26. Second of three texts. Asked by the owner: *can the phase of architectural experiments end, and the definitive implementation begin?* This is a recommendation; **the owner decides.**
 
 ## Answer

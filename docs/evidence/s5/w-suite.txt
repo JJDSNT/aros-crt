@@ -1,0 +1,60 @@
+T01a: pass (1 of 1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+T02: pass (1 of 1)
+T03a: pass (1 of 1)
+T03b: pass (1 of 1)
+T04: pass (1 of 1)
+T11: pass (1 of 1)
+T12, directory: pass (1 of 1)
+T12, variable: pass (1 of 1)
+T14, parent: pass (1 of 1)
+T14, result: pass (1 of 1)
+T14, child: pass (1 of 1)
+T01c a: pass (1 of 1)
+T07 an_each, isolation: pass (1 of 1)
+T07 an_one, isolation: pass (1 of 1)
+T07 as_each, isolation: pass (1 of 1)
+T07 as_one, isolation: pass (1 of 1)
+T07 bn_each, isolation: pass (1 of 1)
+T07 bn_one, isolation: pass (1 of 1)
+T07 bs_each, isolation: pass (1 of 1)
+T07 bs_one, isolation: pass (1 of 1)
+T07 cn_each, isolation: pass (1 of 1)
+T07 cn_one, isolation: pass (1 of 1)
+T07 cs_each, isolation: pass (1 of 1)
+T07 cs_one, isolation: pass (1 of 1)
+T07 an_each, continuation: pass (1 of 1)
+T07 an_one, continuation: pass (1 of 1)
+T07 as_each, continuation: pass (1 of 1)
+T07 as_one, continuation: pass (1 of 1)
+T07 bn_each, continuation: open, reported: log 'A1\nL\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\nL\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\nL\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\nL\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+T08 a_one: pass (1 of 1)
+T08 a_z1: pass (1 of 1)
+T08 b_each: pass (1 of 1)
+T08 b_one: pass (1 of 1)
+T08 b_z1: pass (1 of 1)
+T08 c_each: pass (1 of 1)
+T08 c_one: pass (1 of 1)
+T08 c_z1: pass (1 of 1)
+T08 d_each: pass (1 of 1)
+T08 d_one: pass (1 of 1)
+T08 d_z1: pass (1 of 1)
+T17 a_each: pass (1 of 1)
+T17 a_one: pass (1 of 1)
+T17 b_each: pass (1 of 1)
+T17 b_one: pass (1 of 1)
+T17 d_each: pass (1 of 1)
+T17 d_one: pass (1 of 1)
+T18 a: pass (1 of 1)
+T15 a: reported, bytes for each program: 0
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 54

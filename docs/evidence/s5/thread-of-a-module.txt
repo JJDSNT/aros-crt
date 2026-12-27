@@ -1,0 +1,57 @@
+5e07+close1+M.2-s5b    a     3x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 602k while the worker lives, 17k at the end
+5e07+close1+M.2-s5b    a0    3x held free 0 state errno 0 umask 022 System: missing 380k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    c     3x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-s5b    c2    3x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-s5b    e2    3x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-s5b    g     3x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-s5b    m     3x taken 1 own memory 1
+5e07+close1+M.2-s5b    m0    3x CRASH
+5e07+close1+M.2-s5b    mnone 3x missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    mown  3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-s5b    wcopy 3x taken 1 missing 585k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    wgrow 3x taken 1 missing 585k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    wown  3x taken 1 missing 585k while the worker lives, 0k at the end
+5e07+close1+M.2-w      a     3x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 249k while the worker lives, 0k at the end
+5e07+close1+M.2-w      a0    3x held free 0 state errno 0 umask 022 System: missing 249k while the worker lives, 0k at the end
+5e07+close1+M.2-w      c     3x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-w      c2    3x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-w      e2    3x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-w      g     3x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-w      m     3x CRASH
+5e07+close1+M.2-w      m0    3x CRASH
+5e07+close1+M.2-w      mnone 3x missing 137k while the worker lives, 0k at the end
+5e07+close1+M.2-w      mown  3x taken 1 missing 137k while the worker lives, 0k at the end
+5e07+close1+M.2-w      pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-w      wcopy 3x taken 1 missing 241k while the worker lives, 0k at the end
+5e07+close1+M.2-w      wgrow 3x taken 1 missing 249k while the worker lives, 0k at the end
+5e07+close1+M.2-w      wown  3x taken 1 missing 249k while the worker lives, 0k at the end
+== form mesa
+5e07+close1+M.2-s5b    a     3x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 593k while the worker lives, 17k at the end
+5e07+close1+M.2-s5b    a0    3x held free 0 state errno 0 umask 022 System: missing 372k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    c     3x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-s5b    c2    3x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-s5b    e2    3x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-s5b    g     3x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-s5b    m     3x taken 1 own memory 1
+5e07+close1+M.2-s5b    m0    3x CRASH
+5e07+close1+M.2-s5b    mnone 3x missing 190k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    mown  3x taken 1 missing 190k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-s5b    wcopy 3x taken 1 missing 576k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    wgrow 3x taken 1 missing 576k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    wown  3x taken 1 missing 576k while the worker lives, 0k at the end
+5e07+close1+M.2-w      a     3x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 240k while the worker lives, 0k at the end
+5e07+close1+M.2-w      a0    3x held free 0 state errno 0 umask 022 System: missing 232k while the worker lives, 0k at the end
+5e07+close1+M.2-w      c     3x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-w      c2    3x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-w      e2    3x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-w      g     3x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-w      m     3x CRASH
+5e07+close1+M.2-w      m0    3x CRASH
+5e07+close1+M.2-w      mnone 3x missing 128k while the worker lives, 0k at the end
+5e07+close1+M.2-w      mown  3x taken 1 missing 128k while the worker lives, 0k at the end
+5e07+close1+M.2-w      pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-w      wcopy 3x taken 1 missing 232k while the worker lives, 0k at the end
+5e07+close1+M.2-w      wgrow 3x taken 1 missing 240k while the worker lives, 0k at the end
+5e07+close1+M.2-w      wown  3x taken 1 missing 232k while the worker lives, 0k at the end

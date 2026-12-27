@@ -1,0 +1,215 @@
+# m68k, Amiberry 68030, one processor; numbers in hexadecimal. M = 5e0716c030 + s5b, s2, s2p, s3; control = the pair's image (5728b2fb7e).
+# Form each: built with the corrected genmodule. m68d = the same with a kernel that reports a wrong size in FreeVec(). J = 12 rounds of G in one guest, e = 20 programs that leave with Exit(), f = 20 rounds of store.
+== m68-M-one-a M-D
+clash library 4 own 5 dup2 ffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 4 errno 0
+library
+client
+== m68-M-one-a M-G  CRASH
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 0446f248
+[MM] Chunk allocator error
+[MM] Attempt to free 130928408 bytes at 0x07830b28
+[MM] The block does not belong to any MemHeader
+[MM] FreeMem() called from 0x00f851e0 by 'qdriver'
+== m68-M-one-a M-m
+loaded before 0
+kept 1 early memory 1 early file 10
+errno 2
+loaded before 1
+kept 1 early memory 1 early file 11
+errno 2
+== m68-M-one-b M-R
+reuse unloaded 19 same address e fresh 19 early 19 kept 19 wrote 19
+x
+== m68-M-one-b M-s
+number 4 set for 40 select says 1
+== m68-M-one-b M-t
+tidy unloaded 19 lost in 20 rounds 0
+== m68-M-one-c M-O
+opens unloaded 19 held after 20 rounds a770
+opens unloaded 19 held after 20 rounds a700
+mem start 0447ae50
+mem after 0447ae38
+== m68-M-one-c M-Y
+reuse unloaded 0 same address 18 fresh 1 early 19 kept 19 wrote 1
+x
+== m68-M-one-c M-c
+cycle unloaded 19 lost in 20 rounds a820
+== m68-M-one-d M-A
+aside unloaded 19 held after 20 rounds 20
+aside unloaded 19 held after 20 rounds b0
+mem start 0447ae38
+mem after 0447ae38
+== m68-M-one-d M-o
+outlive unloaded 1 block whole 1
+outlive freed
+== m68-M-one-x1 M-e
+mem start 04414748
+mem after 04413568
+== m68-M-one-x1 M-f
+     20 stored 1
+mem start 04414748
+mem after 043e0bd0
+== m68-M-each-a M-D
+clash library 3 own 4 dup2 ffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 3 errno 0
+library
+client
+== m68-M-each-a M-G  CRASH
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 04471388
+mem after 04471368
+[MM] Chunk allocator error
+[MM] Attempt to free 126109896 bytes at 0x078306d0
+[MM] The block does not belong to any MemHeader
+[MM] FreeMem() called from 0x00f851e0 by 'CLI'
+== m68-M-each-a M-m
+loaded before 0
+kept 1 early memory ffffffff early file fffffffe
+errno 2
+loaded before 1
+kept 1 early memory ffffffff early file fffffffe
+errno 2
+== m68-M-each-b M-O
+opens unloaded 19 held after 20 rounds 6e20
+opens unloaded 19 held after 20 rounds 6ee0
+mem start 0447cef8
+mem after 0447cdf8
+== m68-M-each-b M-R
+reuse unloaded 19 same address 8 fresh 19 early 19 kept 19 wrote 19
+x
+== m68-M-each-b M-s
+number 3 set for 40 select says 1
+== m68-control-one-a control-D
+clash library 4 own 5 dup2 4 errno 0
+clash same 0 wrote 8 ffffffff closes 0
+clash number free again: dup2 4 errno 0
+library
+== m68-control-one-a control-G
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 0446f698
+mem after 0446aba0
+== m68-control-one-a control-m
+loaded before 0
+kept 1 early memory 1 early file 10
+errno 2
+loaded before 1
+kept 1 early memory 1 early file 11
+errno 2
+== m68-control-one-b control-s
+number 4 set for 40 select says 0
+== m68-control-one-b control-t
+tidy unloaded 19 lost in 20 rounds 0
+== m68-control-one-x1 control-e
+mem start 0441c118
+mem after 043eb7d8
+== m68-control-one-x1 control-f
+     20 stored 1
+mem start 0441c118
+mem after 043efc18
+== m68d-M-one-j1 M-J
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+mem start 043fd008
+error no output in step 00000004
+== m68d-control-one-j1 control-J  CRASH
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 044049d8
+mem after 043d0598
+[MM] Chunk allocator error
+[MM] Attempt to free 131328816 bytes at 0x07848260
+[MM] The block does not belong to any MemHeader
+[MM] FreeMem() called from 0x00f9208a by 'qdriver'
+== m68d-M-one-d1 M-G
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 0446f248
+mem after 0446f228
+== m68d-M-one-y1 M-G
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 0446f248
+mem after 0446f228
+== m68d-M-one-y1 M-J  CRASH
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 043fd008
+Task : 0x07A9BEF0 - qdriver
+Error: 0x8100000C - Sanity check on memory list failed
+== m68d-M-each-y1 M-G
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 04471278
+mem after 04471368
+== m68d-M-each-y1 M-J  CRASH
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+mem start 043fd008
+#                       Task : 0x07826568 - input.device                       #
+#               Error: 0x81000005 - Corrupt memory list detected               #
+Function FreeCxStructure (0x079C70DC) Offset 0x0000007E
+Corrupted MemChunk 0x07d1e768 (next 0x000000a6, size 127247892)

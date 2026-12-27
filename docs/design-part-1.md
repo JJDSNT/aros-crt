@@ -1,6 +1,6 @@
 # Design of part 1: who runs, and whose is it
 
-2026-12-27. Part 1 of the [definitive implementation](evaluation-before-4c.md#order-proposed) (4C-1). **On paper, for the owner's judgement. No code exists, and none is written before that.** All names are provisional. *Read* = read in the source at `5e0716c030`; *proposed* = our choice; *expected* = to be shown.
+2026-12-27. Part 1 of the [definitive implementation](evaluation-before-4c.md#order-proposed) (4C-1). **[Approved](contract-decisions.md#2026-12-27-part-1-approved-implementation-begins) by the owner the same day.** The text up to *For the owner* is what was approved; what was made more precise before the code is [below](#precisions-before-the-code). All names are provisional. *Read* = read in the source at `5e0716c030`; *proposed* = our choice; *expected* = to be shown.
 
 ## In short
 
@@ -203,3 +203,73 @@ A small probe, C programs, and *a build of `task.resource` with stops*, so that 
 2. **A new C library needs the new `task.resource`.** Without it, it refuses to load and says so, and does not fall back to today's behaviour. Agreed?
 3. **The late opening by an old library** counts for the running program until the library is linked again. Acceptable as a limit of *old* binaries, to be judged with part 2?
 4. May the code of part 1 begin in the order above?
+
+## Precisions before the code
+
+2026-12-27, after the approval, for the four points the owner named. *Where they differ from the text above, these hold.*
+
+### The lock
+
+**One short lock for owners, contexts and lists of clients, and no semaphore in any owner.** Without SMP it is `Forbid()`, with SMP a spin lock with interrupts off, as `task.resource` guards its slots already.
+
+- *Why not a semaphore:* a task that is removed while it waits for one, or holds one, leaves it broken for everybody. And who waits breaks a `Forbid()`, while the end of a library happens under one (A6).
+- *What is done under it:* moving a node, counting, walking a short list. Never allocation, never foreign code, never a second lock. **So the order of locks (S6) has no subject here any more.** The locks of blocks and files (rule 4) belong to the C library, parts 2 and 3.
+- *Price:* one lock for all owners instead of one for each. To be measured when several processors can be.
+
+### Functions of a client while its library is unloaded
+
+| Danger | Answer |
+| --- | --- |
+| the library goes while its entry exists | it refuses while its counter `oc_Users` is not 0 |
+| **it goes while the last instructions of its function still run**: a function cannot itself say *I am done* | **`task.resource` counts down, after the function has returned.** The counting down is the last thing done |
+| the function is in a *program*, whose code is gone after its end | such an entry is marked *end only*: it is dropped before its one call, and never touched again |
+| the base is closed by somebody while the run ends | closing returns whether the caller is the last. If the end has begun, he is not, and must not free |
+| **the owner is gone, but a base opened in its name is still open** (the late opening by an old library) | contents go, **the base itself stays until it is closed**, by whoever comes last. No invalid reference. *Its price: a program that leaves by `Exit()` leaves its bases behind, each its own instead of a shared one. Part 2 has to settle that* |
+
+One function with three phases: `END` (once, in the run's task or marked as foreign), `GONE` (contents, memory only, any task), `FREE` (the base, only if nobody has it open).
+
+`FindOwnerClient()` counts the use in the same step, under the lock. *Found, and then freed by another thread before it was counted* cannot happen.
+
+### Ends at the same time
+
+- **CLOSING is entered once,** under the lock; a second caller sees it and does nothing.
+- Each client is moved to the list *ended* **before** its function is called. So a client is called once, and none is lost if the ending task is removed in the middle: whoever removes it goes on with the rest. *The function that was interrupted is not called again;* its `GONE` still comes.
+- **A task removed by another** has no `ETask` afterwards. Its contexts are therefore in a list of `task.resource`, and are looked for *after* exec has stopped it.
+
+### Circles
+
+**A holder never delays an end, only the release of a record.** So a circle cannot stop a program or a system; it can only keep memory. Against that: `END` lets go of all that a client holds of others; code of a program or library that remembers its owner enters as *end only* instead of holding; and the probe lists owners that are CLOSING and still held.
+
+### Numbers
+
+`UQUAD`, counted under the lock, never 0. A million runs a second would use it up in 584 000 years. **And nothing rests on it:** a pointer to an owner is always covered by a count, a context or an entry. The number is for messages and tests. *`cx_TaskID` is exec's, with 32 bits.* It is compared only between the stop of a task and the clearing of its contexts; to be wrong, 2³² tasks would have to be made in between.
+
+### Smaller things
+
+- `errno` lies in the context itself (two words for the C library), so a thread needs no further allocation.
+- `EndTaskContext()` also ends contexts above the given one, which a program left behind by `Exit()`.
+- The nine functions are *appended*. The four free places may once have had an owner; nobody has looked into that.
+- **Apart from its place:** the rules are in one file that knows neither the field nor exec's structures. Moving it to another module changes two macros and the table of functions. *The same file is compiled for the build machine* and tested there with real threads on several processors.
+
+## Step 1: `task.resource`. Predictions
+
+Written before the code.
+
+| | On the build machine, 8 threads, with ThreadSanitizer | |
+| --- | --- | --- |
+| H1 | owners begun, joined, held, ended, dropped at random; clients entered, found, released during the end | each client `END` at most once, `GONE` once if it was there at the end, `FREE` or *last* exactly once; nothing left; no race reported |
+| H2 | two ends at the same time; a removed ender whose rest is taken over | each client once |
+| H3 | the library goes as soon as its counter is 0 | no function of it runs afterwards |
+
+| | In a guest: `ownertest` | Control kernel | New |
+| --- | --- | --- | --- |
+| O1 | nested contexts: numbers differ, the outer one comes back, its two words unchanged, those of the inner one begin with 0 | no such function | right |
+| O2 | end by return, by a task that removes itself, by one that is removed: called once, marked own or foreign | - | right |
+| O3 | a second task holds the owner: `END` at once, `GONE` at its drop, in *its* task | - | right |
+| O4 | joining and entering refused when closing | - | right |
+| O5 | base still open after the end: contents gone, base there; last close frees | - | right |
+| O6 | 10 000 owners: memory back to the byte | - | right |
+| O7 | no memory for a context: refused, nothing changed | - | right |
+| O8 | time for begin and end | - | below 2 µs |
+
+**Faults put in on purpose,** each has to be found by at least one test: counter down before the call; client not moved before its call; release that ignores a running end; joining a closing owner; found without counting; contexts of a removed task forgotten.

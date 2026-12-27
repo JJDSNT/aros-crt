@@ -258,3 +258,15 @@ By the owner, on the [evaluation of the conditions](evaluation-before-4c.md). En
 - **M6 stays at 8 KB** until the ways to do without copied tables of functions have been examined ([E1](structural-efficiency.md#memory)). *Not counted as met, and not relaxed beforehand.*
 - **Slots, keys and `libpthread` are qualified independently,** with their dependencies kept. **A new base needs the owner's approval.**
 - **Experimental code is not promoted automatically. Nothing goes upstream without authorization.**
+
+## 2026-12-27: part 1 approved, implementation begins
+
+By the owner, on the [design of part 1](design-part-1.md).
+
+- **The design is approved and its implementation authorized,** in the order proposed, *Red* before code.
+- **`task.resource` and the field `iet_RT` are accepted.** The mechanism stays separable from its place, in case another has to be discussed with upstream.
+- **Without the infrastructure a C library refuses to load, and says so.** No silent return to the behaviour that is to be corrected.
+- **The limit of old libraries that open another one during a client's call is accepted provisionally,** *as long as it means no corruption, no access to what belongs to others and no invalid reference.* The final word depends on part 2.
+- **Special attention:** functions of an end when their library is unloaded; ends at the same time; circles of references; numbers of owners used again or used up.
+- **The aim is all of 4C,** with an evaluation after each part. The exploration of architectures is not opened again without evidence.
+- Independent corrections go on in their scope; a common base needs their dependencies weighed and the owner's approval. **Nothing goes upstream without authorization.**

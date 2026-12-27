@@ -72,7 +72,7 @@ Three lines were [worked out on paper](docs/proposals.md):
 
 **Next**
 
-1. Design of part 1, on paper: who runs and whose is it, start and end of a program, and the interface between `dos`, `lddemon`, genmodule and the C libraries.
+1. [Design of part 1](docs/design-part-1.md), on paper, *waiting for the owner's judgement*: who runs and whose is it, start and end of a program, and the interface between `dos`, `lddemon`, genmodule and the C libraries.
 2. Design of part 2: memory.
 3. Beside it, qualification of the independent corrections below.
 
@@ -85,9 +85,9 @@ Faults of the present system that do not depend on M. Each is qualified by itsel
 | Correction | Cause | State of the correction | Missing |
 | --- | --- | --- | --- |
 | [`close()` and its neighbours](docs/qualification-6.md#the-repair-of-close): crash when a descriptor is closed while a thread copies it | shown | **qualified for x86_64 with one processor only**; part of our test base | other targets, several processors |
-| [Storage slots](docs/slots-repair.md) that show the value of an earlier user | shown | candidate; no regression traced to it. *With it, another known crash (late flush) was seen more often* | remaining tests; the late flush settled before it goes upstream |
-| [Thread keys](AI_context/issues/ISSUE-0006.md) that show old values; records never freed | shown | candidate, no known regression on x86_64 and emulated AArch64 | m68k inconclusive; slots; together with the next |
-| [`libpthread` inside libraries](docs/libpthread-in-libraries.md): crash or hang of threads | shown | candidate; 224 runs as predicted | upstream's own tests, other targets, several processors, more libraries |
+| [Storage slots](docs/slots-repair.md) that show the value of an earlier user | shown | **qualified for x86_64 with one processor only**; not part of our test base. *With it, another known crash (late flush) was seen more often* | other targets, several processors; the late flush settled before it goes upstream |
+| [Thread keys](AI_context/issues/ISSUE-0006.md) that show old values; records never freed | shown | candidate, no known regression on x86_64 and emulated AArch64; [tested together with the next](docs/libpthread-in-libraries.md#results-1) | m68k inconclusive |
+| [`libpthread` inside libraries](docs/libpthread-in-libraries.md): crash or hang of threads | shown | candidate; alone and with the keys as predicted, upstream's own tests pass | other targets, several processors, more libraries, one case without a repair (F58) |
 | [Late flush](docs/slots-repair.md#f50-a-flush-that-is-right-must-stay) on the output of an ended program | shown | none of ours; upstream's open #2940 was tested | it stops the crash, not the reason for it |
 
 Others are known and wait: end of a program with blocked threads, `exec()`, `rand()`, `pthread_sigmask()`, C++ in libraries ([list](docs/roadmap.md#independent-repairs)). Patches: [overview](patches/README.md).

@@ -51,7 +51,7 @@
 
 ## Independent repairs, not authorized
 
-T05 (blocked thread at the end), T21 *k, r* and T22 (keys), P1 (`pthread_sigmask()`), `exec()` and ignored signals, F05 and F06, C++.
+T05 (blocked thread at the end), T21 *k, r* and T22 (keys; candidate, [tested with `libpthread`](libpthread-in-libraries.md#results-1)), P1 (`pthread_sigmask()`), `exec()` and ignored signals, F05 and F06, C++.
 
 ## Of the instruments
 

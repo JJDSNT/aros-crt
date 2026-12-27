@@ -1,0 +1,909 @@
+# keyprobe, keystress, upstream's pthread tests on 5e07+close1 (r-VARIANT-N-GROUP)
+[r-a-1-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-a-1-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[r-a-1-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[r-a-1-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+[r-a-1-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 528
+[r-a-1-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 528
+[r-a-1-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 527
+[r-a-1-mix] keystress mix 8: rc 0
+    mix: 978 pthreads, 966 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 6519, bytes lost 369616
+[r-a-1-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-a-1-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-a-1-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=00000000422adf60  RBP=00000000422adf70  RIP=0000000042292f7c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=00000000421b5ef0  RDX=000000004229d8c0
+    Task : 0x00000000421B5EF0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042292F7C
+    Module keyprobe.library Segment 1 .text (0x0000000042292D40) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042292F60) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-1-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-1-unload] keystress unload 10: DID NOT END
+    RUN INCOMPLETE
+[r-a-1-up] Wait 8: rc 0
+[r-a-1-up] dir PIPE:: rc 0
+[r-a-1-up] pthreadcondexit: rc 0
+[r-a-1-up] pthreadselftest: rc 0
+[r-a-1-up] pthreadspintest: rc 0
+[r-a-1-up] fd_concurrent: rc 0
+[r-a-1-up] pipe_no_reader: rc 0
+[r-a-1-up] remove_errno: rc 0
+[r-a-1-up] open_errno: rc 0
+[r-a-1-up] stdio_closed: rc 0
+[r-a-1-up] errno_task: rc 0
+[r-a-1-uptest] Wait 8: rc 0
+[r-a-1-uptest] pthreadtest: rc 0
+[r-a-2-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-a-2-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[r-a-2-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[r-a-2-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+[r-a-2-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 528
+[r-a-2-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 528
+[r-a-2-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 528
+[r-a-2-mix] keystress mix 8: rc 0
+    mix: 981 pthreads, 981 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 6539, bytes lost 378576
+[r-a-2-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-a-2-rnone] keyprobe reload none: DID NOT END
+    RUN INCOMPLETE
+[r-a-2-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000041c8df10  RBP=0000000041c8df20  RIP=0000000041c72f1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041b95ea0  RDX=0000000041c7d880
+    Task : 0x0000000041B95EA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041C72F1C
+    Module keyprobe.library Segment 1 .text (0x0000000041C72CE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000041C72F00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1580, slot numbers used up 0
+[r-a-2-up] Wait 8: rc 0
+[r-a-2-up] dir PIPE:: rc 0
+[r-a-2-up] pthreadcondexit: rc 0
+[r-a-2-up] pthreadselftest: rc 0
+[r-a-2-up] pthreadspintest: rc 0
+[r-a-2-up] fd_concurrent: rc 0
+[r-a-2-up] pipe_no_reader: rc 0
+[r-a-2-up] remove_errno: rc 0
+[r-a-2-up] open_errno: rc 0
+[r-a-2-up] stdio_closed: rc 0
+[r-a-2-up] errno_task: rc 0
+[r-a-2-uptest] Wait 8: rc 0
+[r-a-2-uptest] pthreadtest: rc 0
+[r-a-3-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-a-3-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[r-a-3-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[r-a-3-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+[r-a-3-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 528
+[r-a-3-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 528
+[r-a-3-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 528
+[r-a-3-mix] keystress mix 8: rc 0
+    mix: 981 pthreads, 981 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 6539, bytes lost 380176
+[r-a-3-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-a-3-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-a-3-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000043091f10  RBP=0000000043091f20  RIP=0000000043076f1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000042f99ea0  RDX=0000000043081880
+    Task : 0x0000000042F99EA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043076F1C
+    Module keyprobe.library Segment 1 .text (0x0000000043076CE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000043076F00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-3-rvalue] keyprobe reload value: DID NOT END
+    TRAP:
+        RSP=0000000042c2a790  RBP=0000000042c2a860  RIP=00000000413fdaa5
+        RAX=0000000000000004  RBX=0000000042b69900  RCX=0000000041400960  RDX=0000000042c20868
+    Task : 0x0000000042C20780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000413FDAA5
+    Module emul-handler Segment 1 .text (0x00000000413F99C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x00000000413FC760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+[r-a-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1584, slot numbers used up 0
+[r-a-3-up] Wait 8: rc 0
+[r-a-3-up] dir PIPE:: rc 0
+[r-a-3-up] pthreadcondexit: rc 0
+[r-a-3-up] pthreadselftest: rc 0
+[r-a-3-up] pthreadspintest: rc 0
+[r-a-3-up] fd_concurrent: rc 0
+[r-a-3-up] pipe_no_reader: rc 0
+[r-a-3-up] remove_errno: rc 0
+[r-a-3-up] open_errno: rc 0
+[r-a-3-up] stdio_closed: rc 0
+[r-a-3-up] errno_task: rc 0
+[r-a-3-uptest] Wait 8: rc 0
+[r-a-3-uptest] pthreadtest: rc 0
+[r-b-1-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-b-1-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[r-b-1-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[r-b-1-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+[r-b-1-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 528
+[r-b-1-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 528
+[r-b-1-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 528
+[r-b-1-mix] keystress mix 8: rc 0
+    mix: 987 pthreads, 987 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 6579, bytes lost 381744
+[r-b-1-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-b-1-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-b-1-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000042091f10  RBP=0000000042091f20  RIP=0000000042076f1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041f99ea0  RDX=00000000420818a0
+    Task : 0x0000000041F99EA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042076F1C
+    Module keyprobe.library Segment 1 .text (0x0000000042076CE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042076F00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-1-rvalue] keyprobe reload value: DID NOT END
+    RUN INCOMPLETE
+[r-b-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1582, slot numbers used up 0
+[r-b-1-up] Wait 8: rc 0
+[r-b-1-up] dir PIPE:: rc 0
+[r-b-1-up] pthreadcondexit: rc 0
+[r-b-1-up] pthreadselftest: rc 0
+[r-b-1-up] pthreadspintest: rc 0
+[r-b-1-up] fd_concurrent: rc 0
+[r-b-1-up] pipe_no_reader: rc 0
+[r-b-1-up] remove_errno: rc 0
+[r-b-1-up] open_errno: rc 0
+[r-b-1-up] stdio_closed: rc 0
+[r-b-1-up] errno_task: rc 0
+[r-b-1-uptest] Wait 8: rc 0
+[r-b-1-uptest] pthreadtest: rc 0
+[r-b-2-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-b-2-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[r-b-2-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[r-b-2-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+[r-b-2-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 528
+[r-b-2-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 528
+[r-b-2-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 528
+[r-b-2-mix] keystress mix 8: rc 0
+    mix: 981 pthreads, 981 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 6539, bytes lost 378576
+[r-b-2-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-b-2-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-b-2-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    TRAP:
+        RSP=00000000420e9790  RBP=00000000420e9860  RIP=0000000051060aa5
+        RAX=0000000000000004  RBX=0000000042028900  RCX=0000000051063960  RDX=00000000420df868
+    Task : 0x00000000420DF780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051060AA5
+    Module emul-handler Segment 1 .text (0x000000005105C9C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x000000005105F760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+[r-b-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1584, slot numbers used up 0
+[r-b-2-up] Wait 8: rc 0
+[r-b-2-up] dir PIPE:: rc 0
+[r-b-2-up] pthreadcondexit: rc 0
+[r-b-2-up] pthreadselftest: rc 0
+[r-b-2-up] pthreadspintest: rc 0
+[r-b-2-up] fd_concurrent: rc 0
+[r-b-2-up] pipe_no_reader: rc 0
+[r-b-2-up] remove_errno: rc 0
+[r-b-2-up] open_errno: rc 0
+[r-b-2-up] stdio_closed: rc 0
+[r-b-2-up] errno_task: rc 0
+[r-b-2-uptest] Wait 8: rc 0
+[r-b-2-uptest] pthreadtest: rc 0
+[r-b-3-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-b-3-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 1 time(s), value 0000000000000222
+[r-b-3-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000111, other 0000000000000222; new destructor ran 0 time(s), value 0000000000000000
+[r-b-3-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 528; destructors run 0 of 205
+[r-b-3-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 528
+[r-b-3-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 528
+[r-b-3-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 528
+[r-b-3-mix] keystress mix 8: rc 0
+    mix: 984 pthreads, 984 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 6559, bytes lost 380160
+[r-b-3-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-b-3-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-b-3-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000042b3cf10  RBP=0000000042b3cf20  RIP=0000000042b21f1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000042a44ea0  RDX=0000000042b2c8a0
+    Task : 0x0000000042A44EA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042B21F1C
+    Module keyprobe.library Segment 1 .text (0x0000000042B21CE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042B21F00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-3-rvalue] keyprobe reload value: DID NOT END
+    RUN INCOMPLETE
+[r-b-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1585, slot numbers used up 0
+[r-b-3-up] Wait 8: rc 0
+[r-b-3-up] dir PIPE:: rc 0
+[r-b-3-up] pthreadcondexit: rc 0
+[r-b-3-up] pthreadselftest: rc 0
+[r-b-3-up] pthreadspintest: rc 0
+[r-b-3-up] fd_concurrent: rc 0
+[r-b-3-up] pipe_no_reader: rc 0
+[r-b-3-up] remove_errno: rc 0
+[r-b-3-up] open_errno: rc 0
+[r-b-3-up] stdio_closed: rc 0
+[r-b-3-up] errno_task: rc 0
+[r-b-3-uptest] Wait 8: rc 0
+[r-b-3-uptest] pthreadtest: rc 0
+[r-d-1-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-d-1-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-d-1-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-d-1-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[r-d-1-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[r-d-1-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[r-d-1-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[r-d-1-mix] keystress mix 8: rc 0
+    mix: 987 pthreads, 987 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+[r-d-1-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-d-1-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-1-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-1-rvalue] keyprobe reload value: DID NOT END
+    TRAP:
+        RSP=0000000041535790  RBP=0000000041535860  RIP=00000000402b2aa5
+        RAX=0000000000000004  RBX=0000000041474900  RCX=00000000402b5960  RDX=000000004152b868
+    Task : 0x000000004152B780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000402B2AA5
+    Module emul-handler Segment 1 .text (0x00000000402AE9C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x00000000402B1760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+[r-d-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle -1, slot numbers used up 0
+[r-d-1-up] Wait 8: rc 0
+[r-d-1-up] dir PIPE:: rc 0
+[r-d-1-up] pthreadcondexit: rc 0
+[r-d-1-up] pthreadselftest: rc 0
+[r-d-1-up] pthreadspintest: rc 0
+[r-d-1-up] fd_concurrent: rc 0
+[r-d-1-up] pipe_no_reader: rc 0
+[r-d-1-up] remove_errno: rc 0
+[r-d-1-up] open_errno: rc 0
+[r-d-1-up] stdio_closed: rc 0
+[r-d-1-up] errno_task: rc 0
+[r-d-1-uptest] Wait 8: rc 0
+[r-d-1-uptest] pthreadtest: rc 0
+[r-d-2-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-d-2-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-d-2-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-d-2-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[r-d-2-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[r-d-2-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[r-d-2-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[r-d-2-mix] keystress mix 8: rc 0
+    mix: 993 pthreads, 992 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+[r-d-2-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-d-2-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-2-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-2-rvalue] keyprobe reload value: DID NOT END
+    RUN INCOMPLETE
+[r-d-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 1, slot numbers used up 0
+[r-d-2-up] Wait 8: rc 0
+[r-d-2-up] dir PIPE:: rc 0
+[r-d-2-up] pthreadcondexit: rc 0
+[r-d-2-up] pthreadselftest: rc 0
+[r-d-2-up] pthreadspintest: rc 0
+[r-d-2-up] fd_concurrent: rc 0
+[r-d-2-up] pipe_no_reader: rc 0
+[r-d-2-up] remove_errno: rc 0
+[r-d-2-up] open_errno: rc 0
+[r-d-2-up] stdio_closed: rc 0
+[r-d-2-up] errno_task: rc 0
+[r-d-2-uptest] Wait 8: rc 0
+[r-d-2-uptest] pthreadtest: rc 0
+[r-d-3-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-d-3-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-d-3-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-d-3-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[r-d-3-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[r-d-3-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[r-d-3-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[r-d-3-mix] keystress mix 8: rc 0
+    mix: 984 pthreads, 984 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+[r-d-3-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-d-3-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-3-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-3-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-d-3-up] Wait 8: rc 0
+[r-d-3-up] dir PIPE:: rc 0
+[r-d-3-up] pthreadcondexit: rc 0
+[r-d-3-up] pthreadselftest: rc 0
+[r-d-3-up] pthreadspintest: rc 0
+[r-d-3-up] fd_concurrent: rc 0
+[r-d-3-up] pipe_no_reader: rc 0
+[r-d-3-up] remove_errno: rc 0
+[r-d-3-up] open_errno: rc 0
+[r-d-3-up] stdio_closed: rc 0
+[r-d-3-up] errno_task: rc 0
+[r-d-3-uptest] Wait 8: rc 0
+[r-d-3-uptest] pthreadtest: rc 0
+[r-k-1-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-k-1-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-k-1-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-k-1-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[r-k-1-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[r-k-1-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[r-k-1-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[r-k-1-mix] keystress mix 8: rc 0
+    mix: 984 pthreads, 984 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+[r-k-1-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-k-1-rnone] keyprobe reload none: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-1-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-1-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-k-1-up] Wait 8: rc 0
+[r-k-1-up] dir PIPE:: rc 0
+[r-k-1-up] pthreadcondexit: rc 0
+[r-k-1-up] pthreadselftest: rc 0
+[r-k-1-up] pthreadspintest: rc 0
+[r-k-1-up] fd_concurrent: rc 0
+[r-k-1-up] pipe_no_reader: rc 0
+[r-k-1-up] remove_errno: rc 0
+[r-k-1-up] open_errno: rc 0
+[r-k-1-up] stdio_closed: rc 0
+[r-k-1-up] errno_task: rc 0
+[r-k-1-uptest] Wait 8: rc 0
+[r-k-1-uptest] pthreadtest: rc 0
+[r-k-2-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-k-2-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-k-2-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-k-2-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[r-k-2-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[r-k-2-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[r-k-2-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[r-k-2-mix] keystress mix 8: rc 0
+    mix: 990 pthreads, 990 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+[r-k-2-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-k-2-rnone] keyprobe reload none: DID NOT END
+    TRAP:
+        RSP=000000004178e790  RBP=000000004178e860  RIP=0000000050705aa5
+        RAX=0000000000000004  RBX=00000000416cd900  RCX=0000000050708960  RDX=0000000041784868
+    Task : 0x0000000041784780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000050705AA5
+    Module emul-handler Segment 1 .text (0x00000000507019C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x0000000050704760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+[r-k-2-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-2-unload] keystress unload 10: DID NOT END
+    TRAP:
+        RSP=000000004279e790  RBP=000000004279e860  RIP=0000000040a2daa5
+        RAX=0000000000000004  RBX=00000000426dd900  RCX=0000000040a30960  RDX=0000000042794868
+    Task : 0x0000000042794780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000040A2DAA5
+    Module emul-handler Segment 1 .text (0x0000000040A299C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x0000000040A2C760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+[r-k-2-up] Wait 8: rc 0
+[r-k-2-up] dir PIPE:: rc 0
+[r-k-2-up] pthreadcondexit: rc 0
+[r-k-2-up] pthreadselftest: rc 0
+[r-k-2-up] pthreadspintest: rc 0
+[r-k-2-up] fd_concurrent: rc 0
+[r-k-2-up] pipe_no_reader: rc 0
+[r-k-2-up] remove_errno: rc 0
+[r-k-2-up] open_errno: rc 0
+[r-k-2-up] stdio_closed: rc 0
+[r-k-2-up] errno_task: rc 0
+[r-k-2-uptest] Wait 8: rc 0
+[r-k-2-uptest] pthreadtest: rc 0
+[r-k-3-basic] keyprobe basic: rc 0
+    basic: pthread ok, its destructor ok, foreign task ok, initial task ok
+[r-k-3-basic] keyprobe threads: rc 0
+    pthread: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-k-3-basic] keyprobe foreign: rc 0
+    foreign task: same key number 1; new key reads: initial task 0000000000000000, other 0000000000000000; new destructor ran 0 time(s), value 0000000000000000
+[r-k-3-mem] keyprobe leak: rc 0
+    bytes lost per foreign task: control 0, with a value 0; destructors run 0 of 205
+[r-k-3-mem] keystress end: rc 0
+    end: bytes lost per task: control 0, with a value 0
+[r-k-3-mem] keystress remove: rc 0
+    remove: bytes lost per task: control 0, with a value 0
+[r-k-3-mem] keystress process: rc 0
+    process: bytes lost per task: control 0, with a value 0
+[r-k-3-mix] keystress mix 8: rc 0
+    mix: 981 pthreads, 981 foreign tasks, CPUs seen 0x1, errors 0x0, new keys with an old value 0, bytes lost 0
+[r-k-3-mix] keystress stall: rc 0
+    stall: RemTask() took 0 ms, destructor still running
+[r-k-3-rnone] keyprobe reload none: DID NOT END
+    TRAP:
+        RSP=0000000042b3d790  RBP=0000000042b3d860  RIP=0000000040966aa5
+        RAX=0000000000000004  RBX=0000000042a7c900  RCX=0000000040969960  RDX=0000000042b33868
+    Task : 0x0000000042B33780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000040966AA5
+    Module emul-handler Segment 1 .text (0x00000000409629C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x0000000040965760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+[r-k-3-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-3-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 1, slot numbers used up 0
+[r-k-3-up] Wait 8: rc 0
+[r-k-3-up] dir PIPE:: rc 0
+[r-k-3-up] pthreadcondexit: rc 0
+[r-k-3-up] pthreadselftest: rc 0
+[r-k-3-up] pthreadspintest: rc 0
+[r-k-3-up] fd_concurrent: rc 0
+[r-k-3-up] pipe_no_reader: rc 0
+[r-k-3-up] remove_errno: rc 0
+[r-k-3-up] open_errno: rc 0
+[r-k-3-up] stdio_closed: rc 0
+[r-k-3-up] errno_task: rc 0
+[r-k-3-uptest] Wait 8: rc 0
+[r-k-3-uptest] pthreadtest: rc 0
+# reload and unload on 5e07+close1+nf1 (without the late Flush of F50)
+[r-a-1-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000042c92f40  RBP=0000000042c92f50  RIP=0000000042c77f5c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=00000000424e1c40  RDX=0000000042c828a0
+    Task : 0x00000000424E1C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042C77F5C
+    Module keyprobe.library Segment 1 .text (0x0000000042C77D20) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042C77F40) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-1-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1584, slot numbers used up 0
+[r-a-2-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000041d6ef10  RBP=0000000041d6ef20  RIP=0000000041d53f1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041c76ea0  RDX=0000000041d5e880
+    Task : 0x0000000041C76EA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041D53F1C
+    Module keyprobe.library Segment 1 .text (0x0000000041D53CE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000041D53F00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1585, slot numbers used up 0
+[r-a-3-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000043605f10  RBP=0000000043605f20  RIP=00000000435eaf1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=000000004350dea0  RDX=00000000435f5880
+    Task : 0x000000004350DEA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000435EAF1C
+    Module keyprobe.library Segment 1 .text (0x00000000435EACE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x00000000435EAF00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-3-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1588, slot numbers used up 0
+[r-a-4-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000042678ff0  RBP=0000000042679000  RIP=000000004265dffc
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041ec7c40  RDX=0000000042668960
+    Task : 0x0000000041EC7C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004265DFFC
+    Module keyprobe.library Segment 1 .text (0x000000004265DDC0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x000000004265DFE0) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-4-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-4-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1580, slot numbers used up 0
+[r-a-5-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=00000000438b1fa0  RBP=00000000438b1fb0  RIP=0000000043896fbc
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000043100c40  RDX=00000000438a1900
+    Task : 0x0000000043100C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043896FBC
+    Module keyprobe.library Segment 1 .text (0x0000000043896D80) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000043896FA0) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-5-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-5-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1580, slot numbers used up 0
+[r-a-6-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000041eb0f10  RBP=0000000041eb0f20  RIP=0000000041e95f1c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041db8ea0  RDX=0000000041ea0880
+    Task : 0x0000000041DB8EA0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041E95F1C
+    Module keyprobe.library Segment 1 .text (0x0000000041E95CE0) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000041E95F00) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-a-6-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-a-6-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1580, slot numbers used up 0
+[r-b-1-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000042b16090  RBP=0000000042b160a0  RIP=0000000042afb09c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000042364c40  RDX=0000000042b05a20
+    Task : 0x0000000042364C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042AFB09C
+    Module keyprobe.library Segment 1 .text (0x0000000042AFAE60) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000042AFB080) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-1-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1582, slot numbers used up 0
+[r-b-2-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=00000000432adb50  RBP=00000000432adb60  RIP=0000000043292b5c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000042af9c40  RDX=000000004329d4e0
+    Task : 0x0000000042AF9C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043292B5C
+    Module keyprobe.library Segment 1 .text (0x0000000043292920) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000043292B40) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1584, slot numbers used up 0
+[r-b-3-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=00000000422cb050  RBP=00000000422cb060  RIP=00000000422b005c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000041b19c40  RDX=00000000422ba9e0
+    Task : 0x0000000041B19C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000422B005C
+    Module keyprobe.library Segment 1 .text (0x00000000422AFE20) Offset 0x000000000000023C
+    Function pthread_getspecific (0x00000000422B0040) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-3-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1584, slot numbers used up 0
+[r-b-4-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000043566050  RBP=0000000043566060  RIP=000000004354b05c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000043421d00  RDX=00000000435559e0
+    Task : 0x0000000043421D00 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004354B05C
+    Module keyprobe.library Segment 1 .text (0x000000004354AE20) Offset 0x000000000000023C
+    Function pthread_getspecific (0x000000004354B040) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-4-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-4-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1584, slot numbers used up 0
+[r-b-5-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=000000004373fe70  RBP=000000004373fe80  RIP=0000000043724e7c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=00000000436475b0  RDX=000000004372f800
+    Task : 0x00000000436475B0 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043724E7C
+    Module keyprobe.library Segment 1 .text (0x0000000043724C40) Offset 0x000000000000023C
+    Function pthread_getspecific (0x0000000043724E60) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-5-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-5-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1585, slot numbers used up 0
+[r-b-6-rself] keyprobe reload self: DID NOT END
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    TRAP:
+        RSP=0000000043759050  RBP=0000000043759060  RIP=000000004373e05c
+        RAX=00000000000007e4  RBX=0000000000000000  RCX=0000000042fa7c40  RDX=00000000437489e0
+    Task : 0x0000000042FA7C40 - keyprobe survivor
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004373E05C
+    Module keyprobe.library Segment 1 .text (0x000000004373DE20) Offset 0x000000000000023C
+    Function pthread_getspecific (0x000000004373E040) Offset 0x000000000000001C
+    RUN INCOMPLETE
+[r-b-6-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000007777
+[r-b-6-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 11, bytes lost per cycle 1585, slot numbers used up 0
+[r-d-1-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-1-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-d-2-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-d-3-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-3-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-d-4-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-4-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-4-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-d-5-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-5-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-5-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-d-6-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-6-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-d-6-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-k-1-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-1-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-1-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-k-2-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-2-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-2-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle -1, slot numbers used up 0
+[r-k-3-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-3-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-3-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-k-4-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-4-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-4-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-k-5-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-5-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-5-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0
+[r-k-6-rself] keyprobe reload self: rc 0
+    survivor's first pthread_self(): 00000000000007e4
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-6-rvalue] keyprobe reload value: rc 0
+    library still in memory after the flush: 0
+    survivor reads from the reloaded library: 0000000000000000
+[r-k-6-unload] keystress unload 10: rc 0
+    unload: 10 cycles, not expunged 0, survivor's wrong values 0, bytes lost per cycle 0, slot numbers used up 0

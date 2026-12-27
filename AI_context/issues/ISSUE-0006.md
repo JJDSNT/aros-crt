@@ -47,3 +47,5 @@ The first patches are superseded: 0001 doubled every value table, 0002 used up a
 Log: [results](../../docs/evidence/pthread-keys-rework/results.log). Contracts: [crt-contracts](../../docs/crt-contracts.md). Not qualified; nothing is submitted without the owner's authorization.
 
 2026-12-25, R1: if the storage slots are restored around `RunCommand()`, the unchanged libpthread in a resident library loses a value table (528 bytes) with **every command**; with the rework 0. This front is therefore a dependency of that approach ([results](../../docs/r1-results.md)).
+
+2026-12-27: **the rework and the corrections of `libpthread` (F54, F55) tested together** on x86_64 with one processor: [results](../../docs/libpthread-in-libraries.md#results-1). All as predicted; K3 needs no repair of the slots. Candidates, to be proposed together; m68k stays suspended as above.

@@ -66,8 +66,8 @@ They do not need the architecture. **Authorized for local work: `close()` since 
 | end of a program with blocked threads | T05 |
 | `exec()`: marked descriptors without `vfork()`; ignored signals | T09 |
 | thread keys that are used again (ISSUE-0006); *qualification going on* | T22 |
-| threads that a library makes, [`libpthread`](libpthread-in-libraries.md) (F54, F55); *qualification going on* | `tests/libpthread` |
-| storage slots that are used again (F25), [repair](slots-repair.md); *qualification going on, prerequisite of M* | T22 *b, c* |
+| threads that a library makes, [`libpthread`](libpthread-in-libraries.md) (F54, F55), and the keys with them; *[together as predicted](libpthread-in-libraries.md#results-1); other targets and real libraries missing* | `tests/libpthread` |
+| storage slots that are used again (F25), [repair](slots-repair.md); *[all points met on x86_64 with one processor](slots-repair.md#results-of-the-three-points); prerequisite of M; other targets open* | T22 *b, c* |
 | `rand()` without `srand()` | to be written |
 | `pthread_sigmask()` is missing: QA-100 is a guarantee **not met today**, for want of the function, not of the architecture | returns ENOSYS |
 | C++ in libraries (ISSUE-0005) | its own front, as decided |

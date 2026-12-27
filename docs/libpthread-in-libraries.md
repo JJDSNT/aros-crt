@@ -43,7 +43,7 @@
 | 0002, 0003 | need 0001; independent of each other |
 | M | needs none of them to be *right*, but real libraries with threads do not work without them. In M, who a module *is* comes from the same place: `__aros_modulebase` replaces the search through segments ([S7](smp-design.md#the-places)) |
 | keys (ISSUE-0006) | **G6 is not met and not touched here.** The loader's values now lie where those of all clients lie: they are not freed when a client ends (528 bytes, K2) and may be read after the library was loaded again (K3). Those are defects for *every* client today, with a [rework](../AI_context/issues/ISSUE-0006.md) of its own. *The three belong together before a library with threads and keys is called right* |
-| slots (F25) | K3 needs its repair |
+| slots (F25) | ~~K3 needs its repair~~ *Corrected 2026-12-27:* not with the rework of the keys, [shown](#results-1) |
 | destructors for clients | `libpthread` runs none for a task it did not make; documented there. For the loader too, before and after |
 | `norootrellibs` | in a library with this option its own base has *no* C library. `libpthread` already crashes there when it is loaded, seen with and without the corrections, one run each: **F58**, not touched. In the tree: `z1`, `lzma`, `bz2`, `usergroup`; none was seen to start threads |
 
@@ -118,3 +118,23 @@ Upstream's own `pthread` tests; the library `norootrellibs` (F58); AArch64 and m
 
 - *The instrument was wrong for K.* `tests/libpthread/run.sh` compiled `pthread.c` and `pthread_create.c` of the given source and took the rest from the installed library. Enough for our three patches, which change only these two; **the rework of the keys also changes `pthread_key_create.c`, `pthread_getspecific.c` and `pthread_setspecific.c`.** Seen because *key* still read the old value. Those runs are discarded. It now compiles everything. The predictions stand. *A control is added:* unchanged and *all* once more with the new form, expected as before.
 - *`keyprobe reload` and `keystress unload` flush memory, so they meet [F50](../AI_context/findings.md)*, which stops or crashes the unchanged system by itself. Some runs did not end, with and without K. So the same three commands run a second time on `5e07+close1+nf1`, where the late `Flush()` is left out (a diagnostic, no repair). *Expected there:* every run of K and *all+K* ends; unchanged and *all* fail only in *reload self*. **If a run of K does not end there, K has a fault of its own.**
+
+### Results
+
+2026-12-27. **All verdicts as predicted.** [Threads of a library](evidence/libpthread/with-keys.txt), 140 guests (four each for K and all+K, one each for the control); [keys](evidence/libpthread/with-keys-keyprobe.txt), three guests each, and six each without F50.
+
+| | Unchanged | K | all | all+K |
+| --- | --- | --- | --- | --- |
+| *key*, both forms (G6) | old value | **NULL** | old value | **NULL** |
+| *self, thread, worker* | wrong, crash or no end | the same | right | **right** |
+| bytes lost for each task | 528 | **0** | 528 | **0** |
+| after the library was loaded again: *value*; *self* | old value; crash | **NULL; NULL** | old value; crash | **NULL; NULL** |
+| *mix 8*: old values, bytes | 6 500, 370 000 | **0, 0** | 6 600, 380 000 | **0, 0** |
+| upstream's tests with threads | pass | pass | pass | pass |
+
+- **The two corrections work together, and each does its part alone.** With both, G1 to G6, K2 and K3 hold.
+- **K3 does not need the repair of the slots.** The table of [dependencies](#dependencies) is corrected by this.
+- *Less sure* had been whether *all* loses more memory than the unchanged library; it does not, in these cases.
+- **Runs that did not end** in the commands that flush memory (*none, value, unload*): 3 of 9, 3 of 9, 2 of 9, 2 of 9, in the order of the table. **Without F50's late flush: 0 of 12** (*value, unload*) for each of the four, and *self* ends for K and all+K in 6 of 6. So they come from F50, and not from the corrections. *Where a trap was reported it was in `emul-handler`; the others left none.*
+
+**Still missing:** F58 has no repair; Mesa and OpenAL linked again, `zstd` with K; AArch64 with these patches; m68k, where the question of [the reloads](../AI_context/issues/ISSUE-0006.md) is suspended; several processors; the cost of the list of foreign tasks with many tasks. At unloading, the rework takes its hook out under a semaphore, perhaps under `Forbid()` (A6): *by reading, no case yet*. **State: candidates, to be proposed together.**

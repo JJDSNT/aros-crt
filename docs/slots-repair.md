@@ -123,7 +123,7 @@ As predicted, with one precision: `printf()` leaves nothing in the buffer, so on
 - **M.2-b is right in all cases**, for there the end of the run flushes. *One processor, a few runs, a prototype.*
 - *Not run:* upstream's own tests with #2940; the error output; more than one program on the same output.
 
-**Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.
+**Still to do before it counts as qualified** (2026-12-26): a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own. *All three [done](#results-of-the-three-points) on 2026-12-27.*
 
 ## The three points that were missing
 
@@ -147,3 +147,25 @@ As predicted, with one precision: `printf()` leaves nothing in the buffer, so on
 *Least sure:* P1 on M.2-b, where every call into `posixc` asks the slot.
 
 **Correction of the test, the same day, after its first run.** It expected that `NewStackSwap()` puts the slots aside. *In `5e0716c030` that code exists but is switched off* ([`#if (0)`](task-storage-restoration.md)), so the expectation was wrong for every kernel, and it failed on all three alike. The test now calls `SaveTaskStorage()` and `RestoreTaskStorage()` itself. The predictions stand.
+
+### Results of the three points
+
+2026-12-27. [`slottest`](evidence/slots-repair/slottest.txt), one guest each; [T22 *c* and the cases of slots and M](evidence/slots-repair/missing-points.txt), four guests and one.
+
+| | k | repaired | repaired, M.2-b |
+| --- | --- | --- | --- |
+| `slottest` | 8 of 13 | **16 of 16** | **16 of 16** |
+| `slottest wrong` | 7 of 13 | 11 of 16 | 11 of 16 |
+| T22 *c* | crash, 4 of 4 | **survives, 4 of 4** | **survives, 4 of 4** |
+| T22 *wrong c* | crash, 4 of 4 | crash, 4 of 4 | crash, 4 of 4 |
+| integer in the number of the task's base | crash | **survives** | **survives** |
+| *new*, the same place | crash | crash | crash |
+| natural order; numbers used up by 20 loads | survives; 20 | the same | the same |
+
+**The repair does what it promises, and each test can fail without the defect.** Three details of the predictions were wrong:
+
+- The number of the task's base is at *position 1*, not 0. The verdicts are those foreseen for it.
+- *"Read NULL before the opening"* was thought wrongly. The program reads with the **old** number, and that finds the old value until something is stored in the place under a newer one. The guarantee concerns new numbers. The line *an old number reads NULL* [above](#the-form) holds only from then on. Harmless: an old number has no owner who may use it.
+- *P9, 0 bytes* was meant for `libpthread` and holds. The other loop, programs that leave by `Exit()`, loses 255 KB in 20 commands on both kernels and 1 KB on M.2-b: the retained bases, nothing of the slots.
+
+**State: on hosted x86_64 with one processor, all points set for its qualification are met.** *Open:* m68k and AArch64, where the size of a slot and the lock differ; several processors; cost in time of reading a slot. **Not a new base:** that is for the owner to decide.

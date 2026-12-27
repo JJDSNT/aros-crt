@@ -42,7 +42,7 @@ static const char *logpath;
 static void renew(void) { if ((kept = malloc(1000))) memset(kept, 0x5C, 1000); }
 static int whole(void) { int i; if (!kept) return -1; for (i = 0; i < 1000; i++) if (kept[i] != 0x5C) return 0; return 1; }
 static int get(int fd, char *to) { int n = read(fd, to, 6); return n < 0 ? -errno : n; }
-static int spun[4];
+static int spun[4], spinning;
 static void spin(int fd)
 {
     struct DateStamp a, b; char t[8]; int n;
@@ -68,7 +68,7 @@ static void *work(void *arg)
         else if (k == READ) r = get(job.fd, job.to);
         else if (k == WRITE) { r = write(job.fd, job.text, strlen(job.text)); if (r < 0) r = -errno; }
         else if (k == CALL) r = job.f(job.data);
-        else if (k == SPIN) { spin(job.fd); r = 0; }
+        else if (k == SPIN) { spin(job.fd); spinning = r = 0; }
         else if (k == STOP) { if (log_ >= 0) close(log_); log_ = -1; free(kept); kept = NULL; r = 0; }
         job.result = r; job.kind = 0;
         if (job.client) Signal(job.client, SIGBREAKF_CTRL_F);
@@ -111,10 +111,16 @@ int WCall(APTR f, APTR data) { return JOB(CALL, job.f = (int (*)(void *))f; job.
 int WLives(void) { return lives; }
 int WSpin(int fd)
 {
-    pthread_mutex_lock(&lock); job.fd = fd; job.client = NULL; job.kind = SPIN;
+    pthread_mutex_lock(&lock); job.fd = fd; job.client = NULL; job.kind = SPIN; spinning = 1;
     pthread_cond_signal(&more); pthread_mutex_unlock(&lock); return 0;
 }
-int WSpun(int *c) { pthread_mutex_lock(&lock); memcpy(c, spun, sizeof spun); pthread_mutex_unlock(&lock); return 0; }
+int WSpun(int *c)
+{
+    pthread_mutex_lock(&lock);
+    while (spinning) { pthread_mutex_unlock(&lock); Delay(1); pthread_mutex_lock(&lock); }
+    memcpy(c, spun, sizeof spun); pthread_mutex_unlock(&lock);
+    return 0;
+}
 static unsigned char *taken; static int takensize;
 int WTake(void *block, int size) { taken = block; takensize = size; return 0; }
 int WTaken(void) { int i; if (!taken) return -1; for (i = 0; i < takensize; i++) if (taken[i] != 0x44) return 0; free(taken); taken = NULL; return 1; }

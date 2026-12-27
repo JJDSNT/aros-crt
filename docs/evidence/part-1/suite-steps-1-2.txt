@@ -1,0 +1,5 @@
+suite 2.7, base 5e07+close1, one run each, 2026-12-27: control kernel against steps 1 and 2 of part 1 (patches 0001, 0002)
+== main
+58 the same, 58 and 58 verdicts
+== compl
+114 the same, 114 and 114 verdicts

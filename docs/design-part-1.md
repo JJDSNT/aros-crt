@@ -306,6 +306,8 @@ Written before the code.
 - `dos` calls itself 50.96. With an older `task.resource` it works as before and tells nobody; then a C library that needs owners must refuse.
 - *A mistake on the way:* a missing header made `IoErr()` a call without its base, and the first guest crashed. The build script now refuses such warnings.
 
+**Whole suite with steps 1 and 2:** [172 verdicts, none different](evidence/part-1/suite-steps-1-2.txt) from the control kernel, one run each.
+
 ## Step 3: `lddemon`
 
 2026-12-27, the same; [patch](../patches/part-1/0003-lddemon-a-library-is-its-own-owner.patch), test [`loadtest`](../tests/part-1/loadtest.c) with libraries made by hand, so that neither genmodule nor a C library takes part.

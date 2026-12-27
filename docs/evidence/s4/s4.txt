@@ -1,0 +1,239 @@
+#### nth one
+== 5e07+close1
+nth loader known 1
+  lost 1000 at 1
+  lost 230 at 4
+  lost 220 at 8
+nth tried 7 opened all the same 4 bad 0 bytes lost 1450
+#### nth each
+== 5e07+close1
+nth loader known 1
+  lost 1000 at 1
+nth tried 1 opened all the same 0 bad 0 bytes lost 1000
+#### nth one
+== 5e07+close1+M.2-b
+nth loader known 1
+  lost 1000 at 1
+  lost 3000 at 3
+  lost 3000 at 4
+  lost 3000 at 5
+  lost 3000 at 6
+  lost 3000 at 7
+  lost 3000 at 8
+  lost 3000 at 9
+  lost 33f0 at a
+  lost 33f0 at b
+  lost 33f0 at c
+  lost 13110 at d
+  lost 13110 at e
+  lost 13110 at f
+  lost 13110 at 10
+  lost 13110 at 11
+  lost 13110 at 15
+  lost 13110 at 16
+  lost 13110 at 17
+  lost 13120 at 18
+  lost 13110 at 19
+nth tried 18 opened all the same 9 bad 0 bytes lost de680
+#### nth each
+== 5e07+close1+M.2-b
+nth loader known 1
+  lost 1000 at 1
+  lost 3000 at 3
+  lost 3000 at 4
+  lost 3000 at 5
+  lost 3000 at 6
+  lost 3000 at 7
+  lost 3000 at 8
+  lost 3000 at 9
+  lost 33f0 at a
+  lost 3470 at b
+  lost 3400 at c
+  lost 13110 at d
+  lost 13110 at e
+  lost 13110 at f
+  lost 13120 at 10
+  lost 13110 at 11
+  lost 1b390 at 12
+  lost 13110 at 13
+  lost 13110 at 14
+  lost 13130 at 15
+nth tried 14 opened all the same 7 bad 0 bytes lost d38a0
+#### nth one
+== 5e07+close1+M.2-s2p
+nth loader known 1
+  lost 1000 at 1
+  lost 3000 at 3
+  lost 3000 at 4
+  lost 3000 at 5
+  lost 3000 at 6
+  lost 3000 at 7
+  lost 3000 at 8
+  lost 3000 at 9
+  lost 33f0 at a
+  lost 33f0 at b
+  lost 3400 at c
+  lost 4150 at d
+  lost 4160 at e
+  lost 4180 at f
+  lost 4180 at 10
+  lost 4180 at 11
+  lost 4160 at 12
+  lost 4130 at 13
+  lost 4170 at 17
+  lost 4170 at 18
+  lost 4160 at 19
+  lost 4150 at 1a
+  lost 4160 at 1b
+  lost 4150 at 1c
+nth tried 1b opened all the same c bad 0 bytes lost 54de0
+#### nth each
+== 5e07+close1+M.2-s2p
+nth loader known 1
+  lost 1000 at 1
+  lost 3000 at 3
+  lost 3000 at 4
+  lost 3000 at 5
+  lost 3000 at 6
+  lost 3000 at 7
+  lost 3000 at 8
+  lost 3000 at 9
+  lost 33f0 at a
+  lost 3460 at b
+  lost 33f0 at c
+  lost 4150 at d
+  lost 4170 at e
+  lost 4180 at f
+  lost 4150 at 10
+  lost 4150 at 11
+  lost 4130 at 12
+  lost 4140 at 13
+  lost c3f0 at 14
+  lost 4190 at 15
+  lost 4160 at 16
+  lost 4160 at 17
+nth tried 16 opened all the same 9 bad 0 bytes lost 54dd0
+#### nth one
+== 5e07+close1+M.2-s3
+nth loader known 1
+  lost 1000 at 1
+  lost 3000 at 3
+  lost 3000 at 4
+  lost 3000 at 5
+  lost 3000 at 6
+  lost 3000 at 7
+  lost 3000 at 8
+  lost 3000 at 9
+  lost 33f0 at a
+  lost 33f0 at b
+  lost 33f0 at c
+  lost 13110 at d
+  lost 13110 at e
+  lost 13110 at f
+  lost 13110 at 10
+  lost 13110 at 11
+  lost 13110 at 15
+  lost 13110 at 16
+  lost 13110 at 17
+  lost 13110 at 18
+  lost 13110 at 19
+nth tried 18 opened all the same 9 bad 0 bytes lost de670
+#### nth each
+== 5e07+close1+M.2-s3
+nth loader known 1
+  lost 1000 at 1
+  lost 3000 at 3
+  lost 3000 at 4
+  lost 3000 at 5
+  lost 3000 at 6
+  lost 3000 at 7
+  lost 3000 at 8
+  lost 3000 at 9
+  lost 33f0 at a
+  lost 3460 at b
+  lost 33f0 at c
+  lost 13110 at d
+  lost 13110 at e
+  lost 13110 at f
+  lost 13110 at 10
+  lost 13110 at 11
+  lost 1b390 at 12
+  lost 13110 at 13
+  lost 13110 at 14
+  lost 13110 at 15
+nth tried 14 opened all the same 7 bad 0 bytes lost d3850
+#### reuse, dirty, rival one
+== 5e07+close1+M.2-b
+reuse unloaded 19 same address 16 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 18 fresh 1 early 19 kept 19 wrote 19
+unloader waited 3
+rival came in between 1 listed 1 block whole 1 writes 5
+#### reuse, dirty, rival each
+== 5e07+close1+M.2-b
+reuse unloaded 19 same address 17 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 4 fresh 1 early 19 kept 19 wrote 19
+unloader waited 2
+rival came in between 1 listed 1 block whole 1 writes 5
+#### reuse, dirty, rival one
+== 5e07+close1+M.2-s2p
+reuse unloaded 19 same address 14 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 18 fresh 1 early 19 kept 19 wrote 19
+unloader waited 3
+rival came in between 1 listed 1 block whole 1 writes 5
+#### reuse, dirty, rival each
+== 5e07+close1+M.2-s2p
+reuse unloaded 19 same address 16 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 5 fresh 1 early 19 kept 19 wrote 19
+unloader waited 2
+rival came in between 1 listed 1 block whole 1 writes 5
+#### reuse, dirty, rival one
+== 5e07+close1+M.2-s3
+reuse unloaded 19 same address 17 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 18 fresh 1 early 19 kept 19 wrote 19
+unloader waited 3
+rival came in between 1 listed 1 block whole 1 writes 5
+#### reuse, dirty, rival each
+== 5e07+close1+M.2-s3
+CRASH in R
+reuse unloaded 0 same address 8 fresh 1 early 19 kept 19 wrote 19
+CRASH in V
+#### s3 corrected, one
+== 5e07+close1+M.2-s3
+reuse unloaded 19 same address 18 fresh 19 early 19 kept 19 wrote 19
+unloader waited 3
+rival came in between 1 listed 1 block whole 1 writes 5
+clash library 4 own 5 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 4 errno 0
+lib.txt: library 
+own.txt: client 
+number 4 set for 40 select says 1
+#### s3 corrected, each
+== 5e07+close1+M.2-s3
+unloader waited 2
+rival came in between 1 listed 1 block whole 1 writes 5
+clash library 3 own 4 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 3 errno 0
+lib.txt: library 
+own.txt: client 
+number 3 set for 40 select says 1
+#### s3 corrected, one
+== 5e07+close1+M.2-s3
+reuse unloaded 19 same address 18 fresh 19 early 19 kept 19 wrote 19
+#### s3 corrected, each
+== 5e07+close1+M.2-s3
+reuse unloaded 19 same address 17 fresh 19 early 19 kept 19 wrote 19
+#### s3 corrected, one
+== 5e07+close1+M.2-s3
+reuse unloaded 19 same address 17 fresh 19 early 19 kept 19 wrote 19
+#### s3 corrected, each
+== 5e07+close1+M.2-s3
+reuse unloaded 19 same address 17 fresh 19 early 19 kept 19 wrote 19
+#### base reuse
+reuse unloaded 19 same address 4 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 18 fresh 1 early 19 kept 19 wrote 19
+unloader waited 0
+reuse unloaded 19 same address 7 fresh 19 early 19 kept 19 wrote 19
+reuse unloaded 0 same address 7 fresh 1 early 19 kept 19 wrote 19
+unloader waited 0

@@ -1,0 +1,83 @@
+#### s3-each-1.log
+number 3 set for 40 select says 1
+clash library 3 own 4 dup2 3 errno 0
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 3 errno 0
+lib.txt: 
+own.txt: library client 
+#### s3-each-2.log
+number 3 set for 40 select says 1
+clash library 3 own 4 dup2 3 errno 0
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 3 errno 0
+lib.txt: 
+own.txt: library client 
+#### s3-one-1.log
+number 4 set for 40 select says 1
+clash library 4 own 5 dup2 4 errno 0
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 4 errno 0
+lib.txt: 
+own.txt: library client 
+#### s3-one-2.log
+number 4 set for 40 select says 1
+clash library 4 own 5 dup2 4 errno 0
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 4 errno 0
+lib.txt: 
+own.txt: library client 
+#### s3+M.2-b-each-1.log
+number 4000 set for 40 select says fffffffffffffffe
+clash library 4000 own 3 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 ffffffffffffffff errno 9
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-b-each-2.log
+clash library 4000 own 3 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 ffffffffffffffff errno 9
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-b-one-1.log
+number 4001 set for 40 select says fffffffffffffffe
+clash library 4001 own 3 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 ffffffffffffffff errno 9
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-b-one-2.log
+number 4001 set for 40 select says fffffffffffffffe
+clash library 4001 own 3 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 ffffffffffffffff errno 9
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-s3-each-1.log
+number 3 set for 40 select says 1
+clash library 3 own 4 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 3 errno 0
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-s3-each-2.log
+number 3 set for 40 select says 1
+clash library 3 own 4 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 3 errno 0
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-s3-one-1.log
+number 4 set for 40 select says 1
+clash library 4 own 5 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 4 errno 0
+lib.txt: library 
+own.txt: client 
+#### s3+M.2-s3-one-2.log
+number 4 set for 40 select says 1
+clash library 4 own 5 dup2 ffffffffffffffff errno 9
+clash same 0 wrote 8 7 closes 0
+clash number free again: dup2 4 errno 0
+lib.txt: library 
+own.txt: client 

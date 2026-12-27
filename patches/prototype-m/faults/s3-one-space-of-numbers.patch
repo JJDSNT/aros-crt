@@ -1,5 +1,5 @@
 diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
-index f4f20b6f..dce79e5d 100644
+index f4f20b6f..bcacd9e0 100644
 --- a/compiler/crt/posixc/__fdesc.c
 +++ b/compiler/crt/posixc/__fdesc.c
 @@ -147,6 +147,18 @@ static int __expunge_modfds(struct PosixCIntBase *PosixCBase)
@@ -81,21 +81,23 @@ index f4f20b6f..dce79e5d 100644
          return NULL;
  
      FDBase = PosixCBase->PosixCFDBase;
-@@ -342,9 +359,12 @@ void __setfdesc(register int fd, fdesc *desc)
+@@ -342,9 +359,14 @@ void __setfdesc(register int fd, fdesc *desc)
      if (fd < 0)
          return;
  
 -    if (fd >= MODULE_FD_FIRST)
 +    if (__is_modfd(fd))
      {
-+        struct Library *FDBase = PosixCBase->PosixCFDBase;
          __setmodfd(fd, desc);
 +        if (!desc && __fdlib_available(PosixCBase))
++        {
++            struct Library *FDBase = PosixCBase->PosixCFDBase;  /* only now is it sure to be open */
 +            FD_Free(fd, FD_OWNER_POSIXC);
++        }
          return;
      }
  
-@@ -390,12 +410,13 @@ fdesc *__takefdesc(int fd)
+@@ -390,12 +412,13 @@ fdesc *__takefdesc(int fd)
      fdesc *desc;
  
      FD_LOCK(PosixCBase);
@@ -111,7 +113,7 @@ index f4f20b6f..dce79e5d 100644
          ReleaseSemaphore(&modfd_sem);
      FD_UNLOCK(PosixCBase);
  
-@@ -413,7 +434,8 @@ fcb *__retainfd(int fd)
+@@ -413,7 +436,8 @@ fcb *__retainfd(int fd)
      fcb *f = NULL;
  
      FD_LOCK(PosixCBase);
@@ -121,7 +123,7 @@ index f4f20b6f..dce79e5d 100644
          ObtainSemaphore(&modfd_sem);
      desc = __getfdesc(fd);
      if (desc)
-@@ -421,7 +443,7 @@ fcb *__retainfd(int fd)
+@@ -421,7 +445,7 @@ fcb *__retainfd(int fd)
          f = desc->fcb;
          __fcb_retain(f);
      }
@@ -130,7 +132,7 @@ index f4f20b6f..dce79e5d 100644
          ReleaseSemaphore(&modfd_sem);
      FD_UNLOCK(PosixCBase);
  
-@@ -525,13 +547,13 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+@@ -525,13 +549,13 @@ static int __getfdslot_from(int wanted_fd, int startfd)
      LONG error;
      struct PosixCIntBase *module = __calling_module();
  

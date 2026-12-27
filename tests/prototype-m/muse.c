@@ -9,6 +9,8 @@
  *   muse fetch       a later client takes it;  fetchgone: and the library is unloaded
  *   muse select      select() for a file of the library's own
  *   muse tidy        as cycle, but the library first gives back what it keeps
+ *   muse aside       lives long and never opens it; 25 times a child loads it, uses it, forgets memory
+ *   muse opens       the same, and it opens the library each time as well
  *   muse cycle       loads, uses and unloads it 25 times: free memory at 5 and 25 */
 #define LOG "SYS:out/muse.log"
 #include "../qualification/cases/note.h"
@@ -43,6 +45,19 @@ int main(int argc, char **argv)
         note(*n == 't' ? F("tidy unloaded %p lost in 20 rounds %p\n") : F("cycle unloaded %p lost in 20 rounds %p\n"), gone, five - before);
         return 0;
     }
+    if (!strcmp(n, "aside") || !strcmp(n, "opens")) {     /* M5: a client that lives long */
+        IPTR five = 0, now = 0; int i, gone = 0;
+        for (i = 1; i <= 25; i++) {
+            struct Library *l;
+            if (*n == 'o' && !(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20;
+            system("muse round"); if (*n == 'o') CloseLibrary(MOwnBase);
+            Forbid(); if ((l = (struct Library *)FindName(&SysBase->LibList, S("mown.library")))) RemLibrary(l); Permit();
+            gone += !have(); now = AvailMem(MEMF_ANY); if (i == 5) five = now;
+        }
+        note(*n == 'o' ? F("opens unloaded %p held after 20 rounds %p\n") : F("aside unloaded %p held after 20 rounds %p\n"), gone, five - now);
+        return 0;
+    }
+    if (!strcmp(n, "round")) { if (!(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20; MKeep("first"); CloseLibrary(MOwnBase); return 0; }
     if (!strcmp(n, "exit")) { if (malloc(100)) Exit(0); return 20; }
     if (!strcmp(n, "outlive")) {
         struct Library *l; unsigned char *m, *o[24]; int i, ok = 1;

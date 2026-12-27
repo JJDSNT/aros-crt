@@ -1,0 +1,188 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+index 0d43842c..7b9d8837 100644
+--- a/compiler/crt/common/__runhooks.h
++++ b/compiler/crt/common/__runhooks.h
+@@ -33,6 +33,10 @@
+    got the first time it gets again, whoever its client is, until it is
+    forgotten. ch_Forget returns a library that the module has to close. */
+ #define CRT_CLIENTHOOKS_SEMNAME "crt.client-hooks.v1"
++/* EXPERIMENT S2: lddemon.resource tells that this task has opened a library;
++   rh_Enter gets a struct CRTClientSaved whose key is the library's ln_Name. The
++   module hooks' rh_Leave gets the same key for the module that was loaded. */
++#define CRT_OPENHOOKS_SEMNAME "crt.open-hooks.v1"
+ 
+ /* EXPERIMENT M.2: a program that left with Exit() has not closed what its start
+    code opened. rh_Leave names it in the array it is given, and whoever called
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 19e860ad..631bc1c7 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -48,6 +48,7 @@ struct __stdc_memctx {
+     BOOL                module;
+     BOOL                orphan;         /* the module has gone */
+     struct MinList      users;          /* the runs, struct __stdc_memuser */
++    IPTR                libname;        /* EXPERIMENT S2: ln_Name of the module, only compared */
+     IPTR                blocks;         /* of a module: not given back yet */
+     struct __stdc_memctx *lastuser;     /* one of them */
+     struct StdCIntBase  *program;       /* a run's: the base its start code opened */
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index 9b5817f7..5c71304d 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -17,6 +17,8 @@ extern LONG __stdc_memslot, __stdc_errnoslot;
+ 
+ struct StdCIntBase *__stdc_memctx_end(struct __stdc_memctx *ctx); /* malloc.c */
+ void __stdc_memctx_module(struct __stdc_memctx *ctx);
++void __stdc_memctx_named(struct __stdc_memctx *ctx, IPTR name);
++void __stdc_memctx_opened(IPTR name);
+ 
+ static struct SignalSemaphore runsem;
+ static struct MinList saved;       /* callers' values, put aside now */
+@@ -133,6 +135,7 @@ static void leave_client(struct CRTRunSaved *s, struct Library **closing)
+         m->key = key;
+         m->ctx = ctx;
+         __stdc_memctx_hold(ctx, 1);
++        __stdc_memctx_named(ctx, (IPTR)((struct Library *)key)->lib_Node.ln_Name);
+         AddTail((struct List *)&modules, (struct Node *)m);
+     }
+     leave_module(s, NULL);
+@@ -155,8 +158,20 @@ static struct Library *forget_client(IPTR key)
+     return NULL;
+ }
+ 
++static void leave_loaded(struct CRTRunSaved *s, struct Library **closing)
++{
++    IPTR ctx = __stdc_memslot > 0 ? GetTaskStorageSlot(__stdc_memslot) : 0;
++
++    if (s && ctx && ctx != s->rs_Value[0])
++        __stdc_memctx_named((struct __stdc_memctx *)ctx, ((struct CRTClientSaved *)s)->cs_Key);
++    leave_module(s, closing);
++}
++
++static void opened(struct CRTRunSaved *s) { __stdc_memctx_opened(((struct CRTClientSaved *)s)->cs_Key); }
++static struct CRTRunHook openhook = { .rh_Enter = opened };
++
+ static struct CRTClientHook clienthook = { { .rh_Enter = enter_client, .rh_Leave = leave_client }, forget_client };
+-static struct CRTRunHook modhook = { .rh_Enter = enter, .rh_Leave = leave_module };
++static struct CRTRunHook modhook = { .rh_Enter = enter, .rh_Leave = leave_loaded };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+ static int __init_runhook(struct StdCIntBase *StdCBase)
+@@ -165,11 +180,12 @@ static int __init_runhook(struct StdCIntBase *StdCBase)
+     NEWLIST((struct List *)&saved);
+     NEWLIST((struct List *)&modules);
+     return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook)
+-        && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
++        && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook) && __crt_add_runhook(CRT_OPENHOOKS_SEMNAME, &openhook);
+ }
+ 
+ static int __exit_runhook(struct StdCIntBase *StdCBase)
+ {
++    __crt_rem_runhook(CRT_OPENHOOKS_SEMNAME, &openhook);
+     __crt_rem_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
+     __crt_rem_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
+     __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index c4c44a0a..f25cfb60 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -227,6 +227,32 @@ void __stdc_memctx_module(struct __stdc_memctx *ctx)
+     ReleaseSemaphore(&__stdc_memsem);
+ }
+ 
++/* EXPERIMENT S2: a run has opened a module, so the module may give it memory
++   that others caused: from now on the run holds the module's blocks. */
++void __stdc_memctx_named(struct __stdc_memctx *ctx, IPTR name)
++{
++    ObtainSemaphore(&__stdc_memsem);
++    if(__stdc_memctx_live(ctx))
++        ctx->libname = name;
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
++void __stdc_memctx_opened(IPTR name)
++{
++    struct __stdc_memctx *it, *run;
++
++    if(__stdc_memslot <= 0 || !(run = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot)))
++        return;
++    ObtainSemaphore(&__stdc_memsem);
++    ForeachNode(&__stdc_memctxs, it) {
++        if(it->module && it->libname == name) {
++            __stdc_note_run(it, run);
++            break;
++        }
++    }
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
+ /* The program is over and none of its threads is left. Call with the semaphore. */
+ static void __stdc_memctx_drop(struct __stdc_memctx *ctx)
+ {
+@@ -394,7 +420,7 @@ static void __stdc_memctx_release(struct __stdc_memctx *ctx)
+     if(--ctx->refcnt == 0) {
+         /* Blocks of a module may still be in the hands of programs */
+         if(ctx->module && ctx->blocks && !IsListEmpty((struct List *)&ctx->users))
+-            ctx->orphan = TRUE;
++            ctx->orphan = TRUE, ctx->libname = 0;
+         else
+             __stdc_memctx_destroy(ctx);
+     } else
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 0c6f4c86..b87d91ec 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -316,7 +316,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+    task. What it opens is its own, not that of the program that runs here. See
+    compiler/crt/common/__runhooks.h; nothing here knows C. */
+ struct ModHook;
+-struct ModSaved { struct MinNode node; struct ModHook *hook; IPTR value[3]; };
++struct ModSaved { struct MinNode node; struct ModHook *hook; IPTR value[3]; IPTR key; };
+ struct ModHook { struct MinNode node; void (*enter)(struct ModSaved *); void (*leave)(struct ModSaved *, struct Library **); };
+ struct ModHooks { struct SignalSemaphore sem; struct MinList hooks; };
+ #define MAXMODHOOKS 4
+@@ -376,14 +376,35 @@ static void mod_leave(struct ModSaved *saved, struct ExecBase *SysBase)
+     ReleaseSemaphore(&reg->sem);
+ }
+ 
++/* EXPERIMENT S2: this task has opened a library */
++static void mod_opened(struct Library *library, struct ExecBase *SysBase)
++{
++    struct ModHooks *reg;
++    struct ModHook *hook;
++    struct ModSaved saved = { .key = (IPTR)library->lib_Node.ln_Name };
++
++    Forbid();
++    reg = (struct ModHooks *)FindSemaphore("crt.open-hooks.v1");
++    Permit();
++    if (!reg)
++        return;
++    ObtainSemaphoreShared(&reg->sem);
++    ForeachNode(&reg->hooks, hook)
++        hook->enter(&saved);
++    ReleaseSemaphore(&reg->sem);
++}
++
+ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resname, struct Library *DOSBase, struct ExecBase *SysBase)
+ {
+     struct ModSaved saved[MAXMODHOOKS];
+     struct Library *tmplib;
++    int n;
+     if (!seglist)
+         return NULL;
+     mod_enter(saved, SysBase);
+     tmplib = LDInit(seglist, list, resname, SysBase);
++    for (n = 0; n < MAXMODHOOKS; n++)
++        saved[n].key = tmplib ? (IPTR)tmplib->lib_Node.ln_Name : 0;
+     mod_leave(saved, SysBase);
+     if (!tmplib)
+         UnLoadSeg(seglist);
+@@ -694,6 +715,8 @@ AROS_LH2(struct Library *, OpenLibrary,
+ 
+     /* Call the EXEC's OpenLibrary function */
+     library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
++    if (library)
++        mod_opened(library, SysBase);
+ 
+     LDReleaseObject(object, SysBase);
+ 

@@ -1,0 +1,66 @@
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index 5c71304d..72e1f15b 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -118,8 +118,8 @@ static void enter_client(struct CRTRunSaved *s)
+     enter(s);
+     ObtainSemaphore(&runsem);
+     m = find_module(((struct CRTClientSaved *)s)->cs_Key);
+-    if (m && __stdc_memslot > 0)
+-        SetTaskStorageSlot(__stdc_memslot, (IPTR)m->ctx);
++    if (__stdc_memslot > 0)
++        SetTaskStorageSlot(__stdc_memslot, m ? (IPTR)m->ctx : 1);
+     ReleaseSemaphore(&runsem);
+ }
+ 
+@@ -130,7 +130,7 @@ static void leave_client(struct CRTRunSaved *s, struct Library **closing)
+     struct ModuleCtx *m;
+ 
+     ObtainSemaphore(&runsem);
+-    if (ctx && !find_module(key) && (m = AllocVec(sizeof(*m), MEMF_PUBLIC)))
++    if ((IPTR)ctx > 1 && !find_module(key) && (m = AllocVec(sizeof(*m), MEMF_PUBLIC)))
+     {
+         m->key = key;
+         m->ctx = ctx;
+@@ -171,7 +171,15 @@ static void opened(struct CRTRunSaved *s) { __stdc_memctx_opened(((struct CRTCli
+ static struct CRTRunHook openhook = { .rh_Enter = opened };
+ 
+ static struct CRTClientHook clienthook = { { .rh_Enter = enter_client, .rh_Leave = leave_client }, forget_client };
+-static struct CRTRunHook modhook = { .rh_Enter = enter, .rh_Leave = leave_loaded };
++/* EXPERIMENT S2: 1 in the slot says that a module is being loaded, and its pool shall be small */
++static void enter_loading(struct CRTRunSaved *s)
++{
++    enter(s);
++    if (__stdc_memslot > 0)
++        SetTaskStorageSlot(__stdc_memslot, 1);
++}
++
++static struct CRTRunHook modhook = { .rh_Enter = enter_loading, .rh_Leave = leave_loaded };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+ 
+ static int __init_runhook(struct StdCIntBase *StdCBase)
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index f25cfb60..fd8eb59d 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -336,9 +336,11 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     ObtainSemaphore(&__stdc_memsem);
+ 
+     /* A program started by RunCommand() sees its caller's slot */
++    BOOL loading;
+     ctx = NULL;
+     if(__stdc_memslot > 0)
+         ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
++    loading = (IPTR)ctx == 1;
+     if(!__stdc_memctx_live(ctx) || !ctx->pool
+             || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
+         ctx = NULL;
+@@ -346,7 +348,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     if(!ctx) {
+         ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
+         if(ctx) {
+-            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L);
++            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, loading ? 4096L : 65536L, loading ? 2048L : 4096L);
+             if(ctx->pool) {
+                 NEWLIST((struct List *)&ctx->users);
+                 ctx->task = me;

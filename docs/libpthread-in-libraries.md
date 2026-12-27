@@ -113,3 +113,8 @@ Upstream's own `pthread` tests; the library `norootrellibs` (F58); AArch64 and m
 | upstream's tests with threads | pass | pass | pass | **pass** |
 
 *Less sure:* `keyprobe` *leak* and *unload* with *all*, for there the loader's values move from the library into a slot, so it may lose 528 bytes more than unchanged.
+
+**Two additions while the runs were going on, 2026-12-27, before the runs they concern:**
+
+- *The instrument was wrong for K.* `tests/libpthread/run.sh` compiled `pthread.c` and `pthread_create.c` of the given source and took the rest from the installed library. Enough for our three patches, which change only these two; **the rework of the keys also changes `pthread_key_create.c`, `pthread_getspecific.c` and `pthread_setspecific.c`.** Seen because *key* still read the old value. Those runs are discarded. It now compiles everything. The predictions stand. *A control is added:* unchanged and *all* once more with the new form, expected as before.
+- *`keyprobe reload` and `keystress unload` flush memory, so they meet [F50](../AI_context/findings.md)*, which stops or crashes the unchanged system by itself. Some runs did not end, with and without K. So the same three commands run a second time on `5e07+close1+nf1`, where the late `Flush()` is left out (a diagnostic, no repair). *Expected there:* every run of K and *all+K* ends; unchanged and *all* fail only in *reload self*. **If a run of K does not end there, K has a fault of its own.**

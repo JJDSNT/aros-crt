@@ -88,4 +88,14 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 
 **By our rule the repair is not qualified while the origin of a failure in its tests is undetermined.** Next: a handler that reports what it was given and by whom. If a repair of its own is needed, it is qualified alone, and together with the slots (owner, 2026-12-26).
 
+### F50: a flush that is right must stay
+
+*Owner, 2026-12-26:* that the crash is gone is half of it. **What a program printed has to be complete, and before what the owner of its output writes next.** Cases ([test](../tests/reproducers/late-flush/order/run.sh)): the program ends by `return`, by `exit()`, with another `Output()` selected, or with a library that stays; the owner goes on with `Write()` or with `FPuts()`. Wrong case: a program that leaves its text in the buffer of `dos.library`; with `Write()` the order must be wrong.
+
+| Predicted | `5e07+close1` | diagnostic of F50 | #2940 | M.2-b |
+| --- | --- | --- | --- | --- |
+| `return`, `exit()` | right | right | right | right |
+| another `Output()` | right | right | **`Write()`: wrong order**, as its author says | right |
+| a library stays | **`Write()`: wrong order** | the same | the same | right |
+
 **Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.

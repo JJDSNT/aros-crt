@@ -235,3 +235,105 @@
        6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
     ok T1 each had a good base each time
     ok T2 nothing is left open, no orphan
+
+== cost on m68k, emulated 68030 (ccost). p1-control: unchanged; p1k: steps 1 to 3; p1q: and 4; p1r: and 5. k6: one guest at a time; k7: four side by side
+-- k6-p1-control-1
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    start and end of a program: 46600000 ns (233 ticks for 100)
+-- k6-p1-control-2
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 573333 ns (43 ticks for 1500)
+    start and end of a program: 46000000 ns (230 ticks for 100)
+-- k6-p1-control-3
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 586666 ns (44 ticks for 1500)
+    start and end of a program: 51400000 ns (257 ticks for 100)
+-- k6-p1k-1
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 45600000 ns (228 ticks for 100)
+-- k6-p1k-2
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 48000000 ns (240 ticks for 100)
+-- k6-p1k-3
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    start and end of a program: 43000000 ns (215 ticks for 100)
+-- k6-p1r-1
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 48600000 ns (243 ticks for 100)
+-- k6-p1r-2
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 533333 ns (40 ticks for 1500)
+    start and end of a program: 49400000 ns (247 ticks for 100)
+-- k6-p1r-3
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 36200000 ns (181 ticks for 100)
+-- k7-p1-control-1
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 560000 ns (42 ticks for 1500)
+    start and end of a program: 47000000 ns (235 ticks for 100)
+-- k7-p1-control-2
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 45600000 ns (228 ticks for 100)
+-- k7-p1-control-3
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 546666 ns (41 ticks for 1500)
+    start and end of a program: 49400000 ns (247 ticks for 100)
+-- k7-p1-control-4
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 43800000 ns (219 ticks for 100)
+-- k7-p1k-1
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 560000 ns (42 ticks for 1500)
+    start and end of a program: 36800000 ns (184 ticks for 100)
+-- k7-p1k-2
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 45600000 ns (228 ticks for 100)
+-- k7-p1k-3
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 533333 ns (40 ticks for 1500)
+    start and end of a program: 46600000 ns (233 ticks for 100)
+-- k7-p1k-4
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 533333 ns (40 ticks for 1500)
+    start and end of a program: 49800000 ns (249 ticks for 100)
+-- k7-p1q-1
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 51400000 ns (257 ticks for 100)
+-- k7-p1q-2
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 56200000 ns (281 ticks for 100)
+-- k7-p1q-3
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 60000000 ns (300 ticks for 100)
+-- k7-p1q-4
+    errno: 27000 ns (27 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    start and end of a program: 40600000 ns (203 ticks for 100)
+-- k7-p1r-1
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    start and end of a program: 39400000 ns (197 ticks for 100)
+-- k7-p1r-2
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 546666 ns (41 ticks for 1500)
+    start and end of a program: 47600000 ns (238 ticks for 100)
+-- k7-p1r-3
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 53800000 ns (269 ticks for 100)
+-- k7-p1r-4
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 47400000 ns (237 ticks for 100)

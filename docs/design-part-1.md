@@ -450,7 +450,7 @@ Nor is it certain to be noticed at all: only a later module *at the same address
 - **No verdict on a whole program.** With and without part 1, built from one tree, running side by side: 2.28 and 2.59 ms, *the new one faster*. Earlier runs gave 0.3 to 2.7 ms for the same thing. The noise is larger than what we look for. A first control, the pair's own ROM, was no control: even `FindTask()` differed.
 - x86_64: about 0.5 µs, allocations again half or more.
 
-**What can be saved, not done now:** owner and context in *one* block saves one allocation, at most a third. It keeps the invariants, if the block lives as long as the owner. Keeping blocks for the next program saves more, but holds memory. Neither is needed for correctness. **Taken up** in the efficiency step of part 1, after step 4, when a program *with* a C library can be measured; done if it lowers the whole by more than the noise and costs no memory.
+**What can be saved, not done now:** owner and context in *one* block saves one allocation, at most a third. It keeps the invariants, if the block lives as long as the owner. Keeping blocks for the next program saves more, but holds memory. Neither is needed for correctness. **Taken up** in the efficiency step of part 1, after step 4, when a program *with* a C library can be measured; done if it lowers the whole by more than the noise and costs no memory. **Looked at on 2026-12-27: not done,** [0.4 % of a start at most](evaluation-part-1.md#efficiency-step).
 
 ### Several processors: what the reference is
 

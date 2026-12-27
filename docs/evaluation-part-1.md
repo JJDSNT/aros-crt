@@ -43,14 +43,15 @@
 | the same without a C library | 2.8 to 3.0 µs | 3.2 to 3.4 | 2 µs more: **met** |
 | one `errno`, x86_64 | 15 to 16 ns | 11 to 12 | not slower: **met** |
 | memory for each run | - | 144 bytes | 256: **met** |
-| m68k, emulated | *being measured* | | no aim was set |
+| start and end of a C program, m68k emulated, 7 runs each | 43.8 to 51.4 ms, median 46.6 | 36.2 to 53.8, median 47.6 | none was set. **No difference to be seen;** the noise is larger |
+| one `errno`, m68k | 28 to 29 µs | 19 | not slower: **met** |
 
 ## Efficiency step
 
 | Looked at | Result |
 | --- | --- |
 | four mechanisms replaced by one | bases by `pr_ReturnAddr` and task; thread identity; the slot of `errno` with its blocks; notes of the opener in `stdc`. *The price: about 2100 lines added in all, documentation included; half of them in `task.resource`, a third in `lddemon`* |
-| owner and first context in one block | *open until the cost on m68k is known.* x86_64 gives no reason: the whole start is within the noise |
+| owner and first context in one block | **not done.** Its condition was a gain larger than the noise. At most 0.18 ms of 47 ms on m68k, 0.4 %; nothing measurable on x86_64 |
 | `stdc` opened three times for one owner (E2) | confirmed: 12.7 KB of the 34.4 of `posixc` are bases of `stdc` and `stdcio` of its own. **Part 2**, where F72 needs the same answer |
 | search in the list of all open bases (F73) | only when a base is opened. Short once there are no orphans |
 

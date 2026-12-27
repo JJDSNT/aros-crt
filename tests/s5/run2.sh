@@ -22,6 +22,7 @@ s wrong_b "log driver2" "$(t 1 ends keep)"; s wrong_b-2 "await kept" "$(t 2 ends
 E1="$(t 0 ends leave return)"
 s p       "$E1" "$(t 0 endsc early)" "mem start" "$(t 1 endsc early)" "mem after" "$(t 2 ends free)"
 s wrong_p "$E1" "$(t 1 ends early)" "$(t 2 ends free)"
+s b24 "$(t 1 ends spawn)" "$(t 2 ends next)" "wait 50"; s moved_24 "$(t 1 ends spawn)" "$(t 2 ends next moved)" "wait 50"; s shares_24 "$(t 1 ends spawn shares)" "$(t 2 ends next)" "wait 50"
 s pass_34 "$(t 1 ends compute point)"; s t34 "$(t 1 ends compute never)"
 u="t31 - unload"; w="$(t 0 t32 start)|$(t 0 t32 use)|$(t 0 t32 end)|$(t 0 $u qgroup.library)|$(t 0 $u qwork.library)|$(t 1 t32 start)|$(t 1 t32 use)|mem start"; IFS='|' read -ra w <<< "$w"
 z=("mem after" "$(t 3 t32 end)" "$(t 4 $u qwork.library)" "$(t 5 $u qgroup.library)")

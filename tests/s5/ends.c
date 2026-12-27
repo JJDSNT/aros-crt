@@ -3,6 +3,9 @@
  *                       written, a library that stays; then the end. break: CTRL-C to itself, then sigsuspend()
  *   ends keep           WRONG CASE of leave: goes on for 4 s, while another process looks
  *   ends look           another process or the next program: what is left
+ *   ends spawn           T24 b: a process that opens the C library itself outlives the command.
+ *                        "shares": WRONG CASE, it writes with the bases of the command that ended
+ *   ends next            the next command, while that process works; "moved": WRONG CASE
  *   ends early          T33 p: what a constructor made is used by main();  "none": WRONG CASE
  *   ends compute point|never    T34: a thread computes, with a point of cancellation or without */
 #define LOG "SYS:out/ends.log"
@@ -18,6 +21,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include <aros/libcall.h>
+#include <dos/dostags.h>
 /* abort() and the default action ask a person to press OK. Here the answer is given at once:
    EasyRequestArgs() of intuition.library is replaced until it has answered once, or the exit functions run. */
 static struct Library *intui; static APTR asked; static volatile int answered;
@@ -33,6 +37,22 @@ static void __attribute__((constructor)) first(void)
 }
 static volatile int point; static volatile unsigned long n;
 static void *work(void *a) { for (;;) { n++; if (point) pthread_testcancel(); } return a; }
+extern struct Library *StdCBase, *PosixCBase;
+static int parents, shares;
+static void stays(void)
+{
+    struct Library *c, *x; unsigned char *p; int i, ok = 1, f, w, e; mode_t m;
+    c = OpenLibrary(S("stdc.library"), 0); x = OpenLibrary(S("posixc.library"), 0); note(F("process has bases %p\n"), c && x);
+    give_signal("ready"); await_signal("next", 15);
+    if (!shares) { StdCBase = c; PosixCBase = x; }       /* the program has ended, its variables are free */
+    p = malloc(100000); if (p) memset(p, 0x51, 100000);
+    f = open("RAM:own.txt", O_CREAT | O_RDWR | O_TRUNC, 0666); w = write(f, "own\n", 4); m = umask(0);
+    errno = 0; i = write(parents, "late\n", 5); e = errno;
+    note(F("process own file %p mask %p program's number %p errno %p\n"), w, m, i, e);
+    for (i = 0; p && i < 100000; i++) ok &= p[i] == 0x51;
+    note(F("process memory %p\n"), p && ok); free(p); close(f); errno = 1; Forbid(); Permit(); give_signal("late");
+    if (!shares) { CloseLibrary(x); CloseLibrary(c); }
+}
 int main(int argc, char **argv)
 {
     char *w = argc > 1 ? argv[1] : "", *v = argc > 2 ? argv[2] : ""; int start = errno;
@@ -58,6 +78,17 @@ int main(int argc, char **argv)
         note(F("early memory %p file %p errno there %p\n"), ok, r, earlyerr);   /* neither given back */
     }
     if (!strcmp(w, "free")) { BPTR f = Lock(S("RAM:early.txt"), EXCLUSIVE_LOCK); note(F("early file free %p\n"), f != BNULL); if (f) UnLock(f); }
+    if (!strcmp(w, "spawn")) {
+        shares = v[0] != 0; parents = open("RAM:parents.txt", O_CREAT | O_RDWR | O_TRUNC, 0666);
+        note(F("spawned %p\n"), CreateNewProcTags(NP_Entry, (IPTR)stays, NP_Name, (IPTR)"ends stays", NP_StackSize, 65536, TAG_DONE) != NULL);
+        note(F("ready %p\n"), await_signal("ready", 10)); return 0;
+    }
+    if (!strcmp(w, "next")) {
+        int seen, kept; unsigned char *p = malloc(100000); int i, ok = p != NULL; mode_t m; BPTR f;
+        if (p) memset(p, 0x52, 100000); umask(026); errno = 55; give_signal("next"); seen = await_signal("late", 15); kept = errno; if (v[0]) kept = 1, umask(0);
+        m = umask(0); for (i = 0; ok && i < 100000; i++) ok = p[i] == 0x52;
+        f = Lock(S("RAM:parents.txt"), EXCLUSIVE_LOCK); note(F("late %p next errno %p mask %p memory %p"), seen, kept, m, ok); note(F(" program's file free %p\n"), f != BNULL); if (f) UnLock(f);
+    }
     if (!strcmp(w, "compute")) {
         pthread_t t; point = v[0] == 'p'; pthread_create(&t, NULL, work, NULL); Delay(25); note(F("computes %p, main returns\n"), n > 1000);
     }

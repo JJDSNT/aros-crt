@@ -124,6 +124,10 @@ Each test first with its controls, then on the base, then on M.2; two runs, five
 
 *Corrected before the repeat, 2026-12-26 (predictions unchanged):* the first runs of T25 *b* with a signal did not end on any system. `raise()` and `abort()` ask a person to press OK in a requester. The test now answers it. Its first form did not put the replaced function back when `abort()` ran no exit functions, so that form counts for nothing.
 
+### T24 *b*, the process that opens the C library itself, before the runs
+
+The old T24 *b* uses the bases of the *program* after its end, which the contract does not promise (T3). The subject of S5 opens its own ([test](../tests/s5/ends.c), `spawn`, `next`). **Predicted.** *Base:* it works, for its base is the one of the program that stays; it writes into the ended program's file, which is not free. *M.2-b, s5b:* own file, mask and memory work, the next command is untouched, the ended program's number gives an error and its file is free. *Less sure on M.2-b,* where a worker of a library kept a pointer to a base that is gone.
+
 ### G3 and G4, before the runs
 
 - **G3** (a library's own memory stays when its client has ended and the library has not): check *h1*, five runs for each form of the library. **Predicted:** M.2-b and s5b whole in all.

@@ -1,0 +1,107 @@
+# Step 5 (errno) on x86_64, one processor, 2026-12-27
+== stdc unchanged (step 4)
+[e2] Wait 15: rc 0
+[e2] etest: rc 10
+    NOT E2 value and address afterwards: 33 1
+    NOT E1 a program inside begins with 0: 77 0
+    NOT E2 value and address afterwards, inner one left by Exit(): 33 1
+    NOT E1 a program inside begins with 0: 77 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    NOT E5 a context on top has its own: 5 6
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    NOT E7 a library that is loaded leaves it alone: 55 0
+    E9 32 ns for each errno
+    6 wrong
+== step 5
+[e1] Wait 15: rc 0
+[e1] etest: rc 0
+    ok E2 value and address afterwards: 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E2 value and address afterwards, inner one left by Exit(): 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    ok E5 a context on top has its own: 0 5
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    ok E7 a library that is loaded leaves it alone: 5 0
+    E9 24 ns for each errno
+    0 wrong
+[e1] etest: rc 0
+    ok E2 value and address afterwards: 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E2 value and address afterwards, inner one left by Exit(): 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    ok E5 a context on top has its own: 0 5
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    ok E7 a library that is loaded leaves it alone: 5 0
+    E9 20 ns for each errno
+    0 wrong
+[e1] ouse memory: rc 0
+       before: 1 bases, 0 of them left by runs that have ended
+    ok M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[e1] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+[e1] pfiles stale: rc 0
+    ok C4 the parent closed posixc before: its own files: -1
+    ok C5 the parent closed it between two opens: -1
+    0 wrong
+[e1] ouse grow z: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 659200 bytes more, 41200 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+== cost, alone on the machine, three guests each by turns. 0 = 5e07+close1; P1-kz = steps 1 to 3; P1-m = step 4 before F73; P1-p = steps 4 (with F73) and 5
+-- 0
+    errno: 15 ns (15 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 108000 ns (27 ticks for 5000)
+    errno: 16 ns (16 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 108000 ns (27 ticks for 5000)
+    errno: 16 ns (16 ticks for 20000000)
+    malloc and free: 233 ns (35 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+-- P1-kz
+    errno: 14 ns (14 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 108000 ns (27 ticks for 5000)
+    errno: 14 ns (14 ticks for 20000000)
+    malloc and free: 220 ns (33 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+    errno: 15 ns (15 ticks for 20000000)
+    malloc and free: 220 ns (33 ticks for 3000000)
+    start and end of a program: 112000 ns (28 ticks for 5000)
+-- P1-m
+    errno: 14 ns (14 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 112000 ns (28 ticks for 5000)
+    errno: 15 ns (15 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+    errno: 14 ns (14 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+-- P1-p
+    errno: 11 ns (11 ticks for 20000000)
+    malloc and free: 206 ns (31 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+    errno: 12 ns (12 ticks for 20000000)
+    malloc and free: 206 ns (31 ticks for 3000000)
+    start and end of a program: 112000 ns (28 ticks for 5000)
+    errno: 11 ns (11 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)

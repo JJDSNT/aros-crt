@@ -634,6 +634,18 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 | **E9** | cost of one `errno` | | *not slower* |
 | **P12** | suite: T10 *errno* | FAIL | **pass**, nothing else |
 
+### Step 5: results
+
+[Output](evidence/part-1/step-5.txt), [patch](../patches/part-1/0005-stdc-errno-of-a-run.patch). *Red* before the change as predicted: E1, E2, E5, E7. **x86_64: all of `etest` right**, and the tests of step 4 as before.
+
+| Cost, x86_64, alone on the machine, three guests each | `5e07+close1` | steps 1 to 3 | step 4 | **steps 4 and 5** | limit |
+| --- | --- | --- | --- | --- | --- |
+| one `errno` | 15 to 16 ns | 14 to 15 | 14 to 15 | **11 to 12** | not slower |
+| `malloc()` and `free()` | 213 to 233 ns | 213 to 220 | 213 | **206 to 213** | |
+| start and end of a C program | 108 to 116 µs | 108 to 116 | 112 to 116 | **112 to 116** | 118 |
+
+*One tick of the clock is 4 µs in the last row*, so a smaller difference is not seen. Memory for a run: owner 80 bytes and context 64, **144 of the 256 allowed**, by size of the structures; none for a process without a C library.
+
 ### Creator, responsible, beneficiary
 
 2026-12-27, on a question of the owner. **Kept apart by the implementation, now shown by a test; the words here were not clear enough.** *In the name of* was used for two things.
@@ -713,7 +725,9 @@ Found by the measurement, *not caused by part 1*. In m68k AROS, `Exit()` begins 
 
 ### A library's client's file: a second regression in between (T08), to be resolved in part 3
 
-The suite on step 4, before the correction of F73, twice each: **T08 *a one* and *d one* go from pass to fail.** A library with *one* base writes to a number that its client gives it. Now `write()` fails, and the text is missing. Nothing is written elsewhere.
+The suite on step 4, before the correction of F73, twice each: **T08 *a one* and *d one* go from pass to fail.** A library with *one* base writes to a number that its client gives it. Now `write()` fails, and the text is missing.
+
+**It can also go to the wrong file.** T29 *c one*, 2 of 2: client and library both have number 3, `write()` succeeds, and *the client's text is in the library's log*. (Said here first: nothing is written elsewhere. Wrong; the complement had not been compared.) T20 *l one*, the same from a thread of the library, and T23 *c one* for the client that loaded it, fail like T08. These are all of the suite's changes for the worse.
 
 **Cause.** The library is an owner of its own since step 3, and since step 4 its `posixc` has a base of its own, with its own table of files. The client's number is not in it. Before, the library used the base of the program that happened to load it. So it worked for that first client; for the next one, *b* and *c*, it failed already.
 
@@ -722,7 +736,7 @@ The suite on step 4, before the correction of F73, twice each: **T08 *a one* and
 | **Predicted?** | *d one*: yes, in the [second test set](second-test-set.md#predictions), for any correction of T01. ***a one*: no.** Our predictions for part 1 (P12: no change) were wrong here |
 | **Legitimate?** | yes. QA-043 is a guarantee, and *a* worked. That it worked by accident does not make losing it acceptable |
 | **Whose task** | part 3, files: the number of a client has to lead to the client's file ([F09](../AI_context/findings.md)). The prototype of M passes all of T08, so this is *not* a limit of M |
-| **Rule** | **mandatory in part 3: T08 *a* to *d*, all forms. Step 4 goes into no base before.** The same rule as for F72 |
+| **Rule** | **mandatory in part 3: T08 *a* to *d*, T20 *l*, T23 *c*, T29 *c*, all forms, with their must-pass cases. Step 4 goes into no base before.** The same rule as for F72 |
 
 ## `RemLibrary()`: what a caller may rely on (F66)
 

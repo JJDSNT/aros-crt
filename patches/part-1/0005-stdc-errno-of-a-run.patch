@@ -1,0 +1,164 @@
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index fd4c3c54..54e11f48 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -105,9 +105,6 @@ struct StdCIntBase {
+     struct Task                 *startup_task;
+     void (*taskexit)(int);
+ 
+-    /* __stdc_threaderrno.c: the task that opened this base (NULL for the
+-       root base) */
+-    struct Task                 *opener_task;
+ 
+     /* __locale.c: the name setlocale(LC_ALL, NULL) returns when the
+        categories differ */
+diff --git a/compiler/crt/stdc/__stdc_threaderrno.c b/compiler/crt/stdc/__stdc_threaderrno.c
+index 9f11bf94..d9ee8750 100644
+--- a/compiler/crt/stdc/__stdc_threaderrno.c
++++ b/compiler/crt/stdc/__stdc_threaderrno.c
+@@ -3,33 +3,25 @@
+ 
+     Per-thread errno.
+ 
+-    errno has to belong to the thread (on AROS, the task) that reads and
+-    writes it. stdc.library
+-    gives every opener a base of its own, and a pthread worker opens its own
+-    (posixc's thread hook), but code reaches errno through whichever base its
+-    stubs name: in a worker, posixc writes the worker's base while a program
+-    linked with the plain stubs reads the program's (the main task's) base.
+-    A thread can also hold several bases (the program's, and the one posixc
+-    opened for itself). So errno is one location per calling thread, whatever
+-    base it is reached through: the errno of the first base the thread opened,
+-    and for a thread with no base of its own an int that lives as long as the
+-    thread.
++    errno belongs to one task in one run of a program. A task can be in
++    several runs, one inside the other, and a program can have several tasks,
++    so neither the task nor the program decides alone. It lies in the context
++    in which the calling task works (<resources/task.h>). A new context begins
++    with 0. When it ends, the one below is there again, value and address.
++
++    The base through which stdc is called has no part in this: a program, its
++    libraries and their threads reach stdc through different ones.
+ */
+ 
+ #include <proto/exec.h>
+ #include <proto/task.h>
+-#include <exec/memory.h>
++#include <resources/task.h>
+ #include <aros/symbolsets.h>
+ 
+ #include "__stdc_intbase.h"
+ 
+-#include <aros/debug.h>
+-
+ extern APTR TaskResBase;
+ 
+-/* Per thread: the thread's errno (an int *). 0 when allocating one failed. */
+-static LONG __stdc_errnoslot;
+-
+ /*****i**********************************************************************
+     NAME
+         int *__stdc_threaderrnoptr(
+@@ -38,18 +30,19 @@ static LONG __stdc_errnoslot;
+         void)
+ 
+     FUNCTION
+-        Return the calling thread's errno: that of the first base the
+-        thread opened, otherwise one kept for the thread until it exits.
++        Return the errno of the context in which the calling task works.
+         The same location whichever base it is called through.
+ 
+     INPUTS
+         None.
+ 
+     RESULT
+-        Pointer to the calling thread's errno.
++        Pointer to that errno. It is valid until the context ends.
+ 
+     NOTES
+         errno is *__stdc_geterrnoptr(), which calls this.
++        A task without a context gets one, which ends with the task. If
++        there is no memory for that, this is the errno in the base.
+ 
+     SEE ALSO
+         __stdc_geterrnoptr()
+@@ -57,71 +50,17 @@ static LONG __stdc_errnoslot;
+ *****************************************************************************/
+ int *__stdc_threaderrnoptr(void)
+ {
+-    struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    struct Task *me = FindTask(NULL);
+-    struct MemList tmpl, *ml;
+-    int *err;
+-
+-    /* A base nobody opened (the root base, library init) or no slot: the
+-       base's own errno */
+-    if (!StdCBase->opener_task || __stdc_errnoslot <= 0)
+-        return &StdCBase->StdCBase._errno;
+-
+-    err = (int *)GetTaskStorageSlot(__stdc_errnoslot);
+-    if (err)
+-        return err;
+-
+-    /* No base of its own: an errno that exec frees with the thread */
+-    tmpl.ml_NumEntries = 1;
+-    tmpl.ml_ME[0].me_Reqs = MEMF_PUBLIC | MEMF_CLEAR;
+-    tmpl.ml_ME[0].me_Length = sizeof(int);
+-    ml = NewAllocEntry(&tmpl, NULL);
+-    if (!ml)
+-        return &StdCBase->StdCBase._errno;
+-    err = ml->ml_ME[0].me_Addr;
+-    Forbid();
+-    AddHead(&me->tc_MemEntry, &ml->ml_Node);
+-    Permit();
+-    SetTaskStorageSlot(__stdc_errnoslot, (IPTR)err);
+-
+-    return err;
+-}
+-
+-static int __init_errnoslot(struct StdCIntBase *StdCBase)
+-{
+-    __stdc_errnoslot = AllocTaskStorageSlot();
+-    D(bug("[stdc] errno task storage slot %ld\n", (long)__stdc_errnoslot));
+-
+-    return 1;
+-}
+-
+-static int __exit_errnoslot(struct StdCIntBase *StdCBase)
+-{
+-    if (__stdc_errnoslot > 0)
+-        FreeTaskStorageSlot(__stdc_errnoslot);
+-    __stdc_errnoslot = 0;
+-
+-    return 1;
+-}
+-
+-/* A thread's first base holds the errno it uses through every base. */
+-static int __open_threaderrno(struct StdCIntBase *StdCBase)
+-{
+-    StdCBase->opener_task = FindTask(NULL);
+-    if (__stdc_errnoslot > 0 && !GetTaskStorageSlot(__stdc_errnoslot))
+-        SetTaskStorageSlot(__stdc_errnoslot, (IPTR)&StdCBase->StdCBase._errno);
++    struct TaskContext *context = CurrentTaskContext(TRUE);
+ 
+-    return 1;
++    if (!context)
++        return &((struct StdCIntBase *)__aros_getbase_StdCBase())->StdCBase._errno;
++    return (int *)&context->tcx_CData[0];
+ }
+ 
+-static void __close_threaderrno(struct StdCIntBase *StdCBase)
++/* Without contexts there is no errno that is right. Do not load. */
++static int __init_threaderrno(struct StdCIntBase *StdCBase)
+ {
+-    if (__stdc_errnoslot > 0 &&
+-        GetTaskStorageSlot(__stdc_errnoslot) == (IPTR)&StdCBase->StdCBase._errno)
+-        SetTaskStorageSlot(__stdc_errnoslot, 0);
++    return TASKRES_HASOWNERS(TaskResBase);
+ }
+ 
+-ADD2INITLIB(__init_errnoslot, 0);
+-ADD2EXPUNGELIB(__exit_errnoslot, 0);
+-ADD2OPENLIB(__open_threaderrno, 0);
+-ADD2CLOSELIB(__close_threaderrno, 0);
++ADD2INITLIB(__init_threaderrno, 0);

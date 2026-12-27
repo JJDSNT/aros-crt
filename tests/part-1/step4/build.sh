@@ -13,6 +13,7 @@ z=-lz1; [ -z "${NOZ:-}" ] || { z=; cc+=(-DNOZ); }
 "${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -fno-toplevel-reorder -nostartfiles "$here/pfiles.c" -o "$out/prog/C/pfiles"
 "${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -fno-toplevel-reorder -nostartfiles "$here/bsize.c" -o "$out/prog/C/bsize"
 "${cc[@]}" "$here/othread.c" "$out/obj/libpthread.a" -o "$out/prog/C/othread" "-L$out/obj" -lpthread
+"${cc[@]}" "$here/ccost.c" -o "$out/prog/C/ccost"
 "${cc[@]}" "$here/etest.c" "$out/obj/libpthread.a" -o "$out/prog/C/etest" "-L$out/obj" -lpthread
 "${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -nostartfiles -nostdlib "$here/zuse.c" -o "$out/prog/C/zuse"
 [ -n "${NOZ:-}" ] || "${cc[@]}" "$here/zfile.c" "$out/obj/libpthread.a" -o "$out/prog/C/zfile" "-L$out/obj" -lpthread -lz1

@@ -1,0 +1,23 @@
+diff --git a/arch/all-hosted/filesys/emul_handler/emul_handler.c b/arch/all-hosted/filesys/emul_handler/emul_handler.c
+index 7d78d9ba..3ce02a39 100644
+--- a/arch/all-hosted/filesys/emul_handler/emul_handler.c
++++ b/arch/all-hosted/filesys/emul_handler/emul_handler.c
+@@ -892,6 +892,18 @@ static void handlePacket(struct emulbase *emulbase, struct filehandle *fhv, stru
+   
+     DB2(bug("[emul] Got command %u\n", dp->dp_Type));
+ 
++    /* DIAGNOSTIC T26 d: what is this packet, and who sent it? */
++    if ((dp->dp_Type == ACTION_READ || dp->dp_Type == ACTION_WRITE || dp->dp_Type == ACTION_SEEK || dp->dp_Type == ACTION_END) && dp->dp_Arg1 < 4096)
++    {
++        IPTR *w = (IPTR *)dp; int i_;
++        struct Message *m_ = dp->dp_Link; struct Process *t_;
++        bug("[T26d] type %d\n", (int)dp->dp_Type); bug("[T26d] packet %p link %p port %p\n", dp, m_, dp->dp_Port);
++        for (i_ = -8; i_ < 20; i_++) bug("[T26d] %d: %p\n", i_, (APTR)w[i_]);
++        if (TypeOfMem(m_)) bug("[T26d] message name %p reply %p type %d length %d\n", m_->mn_Node.ln_Name, m_->mn_ReplyPort, m_->mn_Node.ln_Type, m_->mn_Length);
++        if (TypeOfMem(dp->dp_Port)) { struct Task *u_ = dp->dp_Port->mp_SigTask; bug("[T26d] port of task %p\n", u_); if (TypeOfMem(u_)) bug("[T26d] named %s\n", u_->tc_Node.ln_Name); }
++        ForeachNode(&SysBase->TaskReady, t_) bug("[T26d] ready %p %s\n", t_, ((struct Node *)t_)->ln_Name);
++        ForeachNode(&SysBase->TaskWait, t_) bug("[T26d] waits %p %s\n", t_, ((struct Node *)t_)->ln_Name);
++    }
+     switch(dp->dp_Type)
+     {
+     case ACTION_FINDINPUT:

@@ -47,3 +47,8 @@ cpu flags 0, supervisor stack 009fe000..00a00000, 8192 bytes; sp 009ffffa, 6 bel
 200 ended: moved 0 bytes, 6 below the top
 200 ended: moved 0 bytes, 6 below the top
 200 ended: moved 0 bytes, 6 below the top
+
+-- control, 68000 (read after two rounds)
+cpu flags 0, supervisor stack 009fe000..00a00000, 8192 bytes; sp 009fff8e, 114 below the top
+200 ended: moved 1200 bytes, 1314 below the top
+200 ended: moved 1200 bytes, 2514 below the top

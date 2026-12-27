@@ -1,0 +1,268 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+index 7b9d8837..98b0758b 100644
+--- a/compiler/crt/common/__runhooks.h
++++ b/compiler/crt/common/__runhooks.h
+@@ -61,6 +61,7 @@ struct CRTClientSaved
+ {
+     struct CRTRunSaved  cs_Saved;
+     IPTR                cs_Key;
++    BPTR                cs_Code;        /* EXPERIMENT W1: module hooks' rh_Leave only: its segments */
+ };
+ struct CRTClientHook
+ {
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 6cd34650..ef2087d8 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -168,7 +168,7 @@ struct PosixCIntBase {
+ #define PRETEND_CHILD 0x00000004
+ 
+ /* __threadhook.c: picks the malloc pool of the stdc bases this task opens */
+-void __posixc_inherit_mempool(struct StdCBase *StdCBase, int inherit);
++void __posixc_inherit_mempool(struct StdCBase *StdCBase, IPTR inherit);
+ 
+ /* __upath.c: frees the path buffers of other Tasks (upath_others) */
+ void __upath_free_others(struct PosixCIntBase *PosixCBase);
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index 357851fd..ff20d3a1 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -76,6 +76,7 @@ extern APTR TaskResBase;
+    __posixc_publish_stdbases() knows the opener is a worker. */
+ static LONG __posixc_threadbase_slot;
+ #define POSIXC_THREAD_OPENING ((IPTR)1)
++#define POSIXC_MODULE_THREAD_OPENING ((IPTR)2)  /* EXPERIMENT W1 */
+ 
+ /* EXPERIMENT R.1, written by genmodule: calls of this task that come through the
+    program's base stay with it, they do not go to the base of the thread. */
+@@ -88,15 +89,31 @@ static void posixc_thread_enter(void)
+     /* Runs in a freshly-created pthread worker: give it its own per-task
+        posixc base (inherited from the creator, descriptors routed there). */
+     struct Library *base;
++    /* EXPERIMENT W1: libpthread is part of each program and module, so the code
++       that calls here is of whoever has created this thread. A module's thread is
++       the module's: it has its memory, and the program does not wait for it. The
++       program's files are lent to it until the program ends. */
++    IPTR module = (IPTR)__builtin_return_address(0);
++    struct Library *stdc;
++
++    Forbid();
++    stdc = (struct Library *)FindName(&SysBase->LibList, (CONST_STRPTR)"stdc.library");
++    Permit();
++    if (stdc)
++        __posixc_inherit_mempool((struct StdCBase *)stdc, (IPTR)&module);
++    else
++        module = 0;
+ 
+     if (__posixc_threadbase_slot > 0)
+-        SetTaskStorageSlot(__posixc_threadbase_slot, POSIXC_THREAD_OPENING);
++        SetTaskStorageSlot(__posixc_threadbase_slot, module ? POSIXC_MODULE_THREAD_OPENING : POSIXC_THREAD_OPENING);
+     base = OpenLibrary((STRPTR)"posixc.library", 0);
+     if (__posixc_threadbase_slot > 0)
+         SetTaskStorageSlot(__posixc_threadbase_slot, (IPTR)base);
+     if (base)
+     {
+         __posixc_run_thread_enter((struct PosixCIntBase *)base);
++        if (module)
++            ((struct PosixCIntBase *)base)->run_program = NULL;
+         __GM_SetThreadBase((IPTR)base, TRUE, (IPTR)((struct PosixCIntBase *)base)->run_program);
+     }
+ }
+@@ -252,13 +269,13 @@ static int __posixc_publish_stdbases(struct PosixCIntBase *PosixCBase)
+ 
+ /* Calls stdc's __stdc_inherit_mempool() through the given base, which need
+    not be ours. The function came with stdc.library 0.50. */
+-void __posixc_inherit_mempool(struct StdCBase *StdCBase, int inherit)
++void __posixc_inherit_mempool(struct StdCBase *StdCBase, IPTR inherit)
+ {
+     struct Library *base = (struct Library *)StdCBase;
+ 
+     if (base && (base->lib_Version > 0 || base->lib_Revision >= 50))
+         AROS_LVO_CALL1NR(void,
+-            AROS_LCA(int, inherit, D0),
++            AROS_LCA(IPTR, inherit, D0),
+             struct StdCBase *, StdCBase, LVO__stdc_inherit_mempool, StdC);
+ }
+ 
+diff --git a/compiler/crt/stdc/__stdc_runhook.c b/compiler/crt/stdc/__stdc_runhook.c
+index 72e1f15b..a4125166 100644
+--- a/compiler/crt/stdc/__stdc_runhook.c
++++ b/compiler/crt/stdc/__stdc_runhook.c
+@@ -7,6 +7,7 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/task.h>
++#include <dos/bptr.h>
+ #include <aros/symbolsets.h>
+ 
+ #include "__stdc_intbase.h"
+@@ -158,12 +159,57 @@ static struct Library *forget_client(IPTR key)
+     return NULL;
+ }
+ 
++/* EXPERIMENT W1: which module does this code belong to? Its name as in a memory
++   context, or 0. The segments of a module that has gone are not looked at: with
++   it the name was taken out of its context, see __stdc_memctx_of_module(). */
++struct Loaded { struct MinNode node; IPTR name; BPTR code; };
++static struct MinList loaded;
++BOOL __stdc_module_named(IPTR name);    /* malloc.c */
++
++IPTR __stdc_module_of_code(IPTR address)
++{
++    struct Loaded *l;
++    IPTR name = 0;
++    BPTR seg;
++
++    ObtainSemaphore(&runsem);
++    ForeachNode(&loaded, l)
++    {
++        if (!__stdc_module_named(l->name))
++            continue;
++        for (seg = l->code; seg && !name; seg = AROS_SEG_NEXT(seg))
++            if (address - (IPTR)AROS_SEG_DATA(seg) < AROS_SEG_DATALEN(seg))
++                name = l->name;
++        if (name)
++            break;
++    }
++    ReleaseSemaphore(&runsem);
++    return name;
++}
++
++static void note_code(IPTR name, BPTR code)
++{
++    struct Loaded *l;
++
++    ObtainSemaphore(&runsem);
++    ForeachNode(&loaded, l)
++        if (l->name == name || !__stdc_module_named(l->name))
++            break;                      /* the record of a module that has gone */
++    if (!l->node.mln_Succ && (l = AllocVec(sizeof(*l), MEMF_PUBLIC)))
++        AddHead((struct List *)&loaded, (struct Node *)&l->node);
++    if (l)
++        l->name = name, l->code = code;
++    ReleaseSemaphore(&runsem);
++}
++
+ static void leave_loaded(struct CRTRunSaved *s, struct Library **closing)
+ {
+     IPTR ctx = __stdc_memslot > 0 ? GetTaskStorageSlot(__stdc_memslot) : 0;
+ 
+     if (s && ctx && ctx != s->rs_Value[0])
+         __stdc_memctx_named((struct __stdc_memctx *)ctx, ((struct CRTClientSaved *)s)->cs_Key);
++    if (s && ((struct CRTClientSaved *)s)->cs_Code)
++        note_code(((struct CRTClientSaved *)s)->cs_Key, ((struct CRTClientSaved *)s)->cs_Code);
+     leave_module(s, closing);
+ }
+ 
+@@ -187,6 +233,7 @@ static int __init_runhook(struct StdCIntBase *StdCBase)
+     InitSemaphore(&runsem);
+     NEWLIST((struct List *)&saved);
+     NEWLIST((struct List *)&modules);
++    NEWLIST((struct List *)&loaded);
+     return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook)
+         && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook) && __crt_add_runhook(CRT_OPENHOOKS_SEMNAME, &openhook);
+ }
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index fd8eb59d..21458fcb 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -100,6 +100,7 @@ static void __stdc_run_gone(struct __stdc_memctx *run);
+ extern APTR TaskResBase;
+ LONG __stdc_memslot;
+ void __stdc_run_forget(int which, APTR object);
++IPTR __stdc_module_of_code(IPTR address);
+ static struct MinList __stdc_memctxs;
+ static struct SignalSemaphore __stdc_memsem;
+ 
+@@ -237,6 +238,19 @@ void __stdc_memctx_named(struct __stdc_memctx *ctx, IPTR name)
+     ReleaseSemaphore(&__stdc_memsem);
+ }
+ 
++BOOL __stdc_module_named(IPTR name)
++{
++    struct __stdc_memctx *it;
++    BOOL found = FALSE;
++
++    ObtainSemaphore(&__stdc_memsem);
++    ForeachNode(&__stdc_memctxs, it)
++        if(name && it->module && it->libname == name)
++            found = TRUE;
++    ReleaseSemaphore(&__stdc_memsem);
++    return found;
++}
++
+ void __stdc_memctx_opened(IPTR name)
+ {
+     struct __stdc_memctx *it, *run;
+@@ -456,7 +470,7 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+         AROS_LH1(void, __stdc_inherit_mempool,
+ 
+ /*  SYNOPSIS */
+-        AROS_LHA(int, inherit, D0),
++        AROS_LHA(IPTR, inherit, D0),
+ 
+ /*  LOCATION */
+         struct StdCIntBase *, StdCBase, 22, StdC)
+@@ -495,6 +509,27 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+     if(__stdc_memslot <= 0)
+         return;
+ 
++    /* EXPERIMENT W1: more than 1 is the address of an IPTR with the code that has
++       created this thread. If that is a module's, the module's memory is used, and
++       the IPTR gets 1. Otherwise nothing happens, and it gets 0. */
++    if(inherit > 1) {
++        IPTR name = __stdc_module_of_code(*(IPTR *)inherit);
++
++        *(IPTR *)inherit = 0;
++        if(!name)
++            return;
++        ObtainSemaphore(&__stdc_memsem);
++        ForeachNode(&__stdc_memctxs, ctx) {
++            if(ctx->module && ctx->libname == name) {
++                SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
++                *(IPTR *)inherit = 1;
++                break;
++            }
++        }
++        ReleaseSemaphore(&__stdc_memsem);
++        return;
++    }
++
+     ObtainSemaphore(&__stdc_memsem);
+     if(inherit) {
+         ctx = (struct __stdc_memctx *)GetParentTaskStorageSlot(__stdc_memslot);
+diff --git a/compiler/crt/stdc/stdc.conf b/compiler/crt/stdc/stdc.conf
+index 4ead72f8..f37c7a07 100644
+--- a/compiler/crt/stdc/stdc.conf
++++ b/compiler/crt/stdc/stdc.conf
+@@ -79,7 +79,7 @@ int __stdc_initlocale(locale_t loc, int category_mask, const char * locale, loca
+ size_t __stdc_strftime_l(char * s, size_t maxsize, const char * format, const struct tm * timeptr, locale_t loc)
+ # Private to the C runtime. Register call, so posixc can call it through
+ # a base other than its own.
+-void __stdc_inherit_mempool(int inherit) (D0)
++void __stdc_inherit_mempool(IPTR inherit) (D0)
+ # How exit()/abort() end a task other than the program's (a pthread);
+ # private, for threading libraries.
+ void __stdc_set_taskexit(void (*taskexit)(int returncode))
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index b87d91ec..43c8faa4 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -316,7 +316,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+    task. What it opens is its own, not that of the program that runs here. See
+    compiler/crt/common/__runhooks.h; nothing here knows C. */
+ struct ModHook;
+-struct ModSaved { struct MinNode node; struct ModHook *hook; IPTR value[3]; IPTR key; };
++struct ModSaved { struct MinNode node; struct ModHook *hook; IPTR value[3]; IPTR key; BPTR code; };
+ struct ModHook { struct MinNode node; void (*enter)(struct ModSaved *); void (*leave)(struct ModSaved *, struct Library **); };
+ struct ModHooks { struct SignalSemaphore sem; struct MinList hooks; };
+ #define MAXMODHOOKS 4
+@@ -404,7 +404,7 @@ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resnam
+     mod_enter(saved, SysBase);
+     tmplib = LDInit(seglist, list, resname, SysBase);
+     for (n = 0; n < MAXMODHOOKS; n++)
+-        saved[n].key = tmplib ? (IPTR)tmplib->lib_Node.ln_Name : 0;
++        saved[n].key = tmplib ? (IPTR)tmplib->lib_Node.ln_Name : 0, saved[n].code = tmplib ? seglist : BNULL;
+     mod_leave(saved, SysBase);
+     if (!tmplib)
+         UnLoadSeg(seglist);

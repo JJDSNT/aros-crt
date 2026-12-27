@@ -146,6 +146,30 @@ Owner, 2026-12-26. *No new scope;* four distinctions.
 - **It is in the base**, so M did not bring it in; M.2-b keeps it. That s5b does not crash was **not** predicted, and is not explained. It is no proof that s5b is right: without a CLI the process has no table of its own there either.
 - **For the contract:** *thread* must be something that is stated when it is created, and not guessed from a missing CLI. **Not met, and what is missing is described.** It is the same centre as T31: who is responsible for a task.
 
+## Whose is a thread that a library creates
+
+2026-12-26. *Written before the build and the runs.* The largest unknown of S5: until now it was *possible, not shown* that creator, responsible and beneficiary can be kept apart within M.
+
+**Idea.** `libpthread` is linked into each program and each module. So the code that starts a thread tells whose it is: `lddemon` knows the segments of what it loads. **Experiment** [`w`](../patches/prototype-m/faults/s5-thread-of-a-module.patch), together with s5b, s2, s2p, s3:
+
+- a thread that a module's code created **uses the module's memory**, and the program does not wait for it;
+- the client's files are *lent* to it until the client ends (as in s5b);
+- a thread of a program: as before.
+
+*No statement by the library is needed.* Creator and responsible coincide here **by default**; on whose behalf it works is still not known to the system (W2), and is settled by a copy in the client's call.
+
+**Predicted**, forms *one* and *mesa*:
+
+| | s5b | w |
+| --- | --- | --- |
+| *mnone* and *a*: A's memory back at A's end while the worker lives (*wown, wcopy, wgrow*: the 200000 bytes) | **no** | **yes** |
+| the worker's own memory after A's end; blocks handed over by ways 1 to 3 | whole | whole |
+| *m0* and now **also *m*** (plain block of A's, kept beyond A) | *m* whole for a wrong reason, *m0* lost | **both lost:** the wrong reason is gone |
+| *c, c2, e2, g, pc* | error, or the right file | the same |
+| A program's own threads: T05, T20, T27, the whole suite | - | no change against M.2-b |
+
+**If A's memory is not back,** something else of A holds it, and the question stays open.
+
 ## Next
 
 1. T31 in Mesa's form; numbers 0 to 2 in *e*.

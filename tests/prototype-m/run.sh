@@ -40,7 +40,7 @@ printf 'shut SYS:out/a.txt muse clash\n' > "$out/prog/C/D.step"
 for k in first:r stale:w; do printf 'shut SYS:out/a.txt muse %s\nloaded mown.library after\nown 8192\nshut SYS:out/b.txt mnative\ncheck\nunload mown.library\nloaded mown.library end\ncheck\n' ${k%:*} > "$out/prog/C/${k#*:}.step"; done
 for s in "$@"; do n=$(basename "$s"); for t in ${ONLY:-m c t l o r w x n h g s}; do
 	more=(); [ ! -e "$out/prog/C/$t-2.step" ] || more=("Run qdriver C:$t-2.step")
-	{ "$here/../reproducers/pthread-keys/run.sh" "$out/$n-$t" 60 "$out/prog:$s" "Wait 8" "${more[@]}" "qdriver C:$t.step" > "$out/$n-$t.res" 2>&1 || true
+	{ "$here/../reproducers/pthread-keys/run.sh" "$out/$n-$t" "${LIMIT:-60}" "$out/prog:$s" "Wait 8" "${more[@]}" "qdriver C:$t.step" > "$out/$n-$t.res" 2>&1 || true
 	  rm -rf "$out/$n-$t"/{home,xdg,inputs,upper/Libs,upper/Devs}; } &
 done; wait; done      # one system at a time
 for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in ${ONLY:-m c t l o r w x n h g s}; do

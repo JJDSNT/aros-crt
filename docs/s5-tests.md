@@ -110,4 +110,16 @@ Each test first with its controls, then on the base, then on M.2; two runs, five
 - Controls on the base, form *one*, one run each: `pass_a`, `pass_b`, `pass_c` pass; `wrong_a` is noticed three times over (bytes, A's file not free, state), `wrong_c` by B's text.
 - *e*, *e2* and *f* have no control of their own: *e* is judged by contents, as *c* is, and shares its controls.
 
+## The rest of S5: predictions for the prototype with the owner of descriptors repaired
+
+2026-12-26, before the runs ([tests](../tests/s5/run2.sh)); the table above keeps its predictions, this adds **s5b** and what was left out:
+
+| | Base | M.2-b, s5b |
+| --- | --- | --- |
+| T25 *b* `raise(SIGINT)`, `abort()`, CTRL-C in `sigsuspend()` | as after `return`: lock and data kept, umask and directory passed on | lock free, data written, umask and directory right |
+| T33 *p* | constructor's memory and file work; *file not free, memory kept*, for a library stayed before | works; both back |
+| T34 | does not end | does not end |
+| T32 | same contents, `qwork` refused while `qgroup` holds it, then both go | the same |
+| T24 *b* | crash | crash |
+
 **Results and corrections:** [s5-results.md](s5-results.md). The predictions above stay as they were.

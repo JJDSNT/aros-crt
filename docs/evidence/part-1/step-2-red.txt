@@ -1,0 +1,19 @@
+NOT P1 a program finds a context, without asking for one
+NOT P2 end by return, no C library
+ok P11 IoErr() of the program is kept
+NOT P2 end by Exit()
+ok P11 and after Exit()
+NOT P2 end by return, C program
+NOT P2 end by exit()
+NOT P1 a program inside a program: three owners, each told at its own end
+NOT P2 a command of another Shell
+ok P2 a process returns
+NOT P2 told after pr_ExitCode, and before its files are closed
+ok P2 a process calls RemTask(NULL)
+ok P2 a process is removed by another
+   allocation 0 fails: -1, IoErr() 0
+NOT P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged
+   0 bytes missing
+ok P3 nothing lost, nor by 1000 programs
+   a program without a C library: 3000 ns
+runtest: 6 of 15

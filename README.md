@@ -1,76 +1,128 @@
 # AROS CRT
 
-Research, qualification and upstream contributions for the AROS C runtime (CRT), with emphasis on execution-context isolation, resident-library ownership, thread safety and lifecycle correctness.
+Research and qualification for the C runtime (CRT) of [AROS](https://github.com/aros-development-team/AROS): who owns the state of a C program or library, how long it lives, and what happens when one of them ends.
 
-## Motivation
+> **State, 2026-12-27.** The faults are reproduced, an architecture is chosen, and its prototypes work on one target. **There is no definitive implementation, and nothing here is ready for production.** The definitive code is not begun; the next step is its design. No code has been submitted upstream.
 
-A native resident library can retain the POSIXC base of its first client. When that program exits, another command in the same Shell may reuse the retained base, including state tied to the earlier program. This has been observed independently in Inference, Mesa/OpenGL and FreeType; similar ownership defects have also been addressed in other upstream libraries.
+## The problem
 
-The aim is to resolve the underlying ownership and lifetime contracts in AROS, not to introduce a competing CRT or require applications to work around residency by expunging libraries.
+A library of AROS can stay in memory after the program that loaded it has ended, and with it that program's C library base: its files, memory, `errno`, umask and streams. A later command in the same Shell can be given this old base. It then hangs, crashes, or writes to another program's files. This was seen independently in Inference, Mesa/OpenGL and FreeType ([root cause](docs/root-cause-analysis.md), [reproduced on current upstream](docs/r0-results.md)).
 
-## Status
+Behind it lies a missing rule: nothing in AROS states whose such state is, and when it ends.
 
-Gate R0 is closed: the defect is reproduced on upstream AROS `d02e9b6ff6`, including the already merged CRT fixes ([results](docs/r0-results.md)). No fix for it has been implemented. Candidate patches for separate faults in libpthread are experimental and not qualified. Nothing has been submitted upstream. The architecture below is a hypothesis to qualify, not an accepted ABI or design; the AROS community is consulted before R1 starts.
+**Goals**
 
-## Documentation
+- Correct this at its root, in AROS itself, and not in each program or library ([scope](docs/scope.md)).
+- Improve the present C library, not replace it: AROS's conventions and public interfaces are preserved. Some libraries will have to be linked again.
+- A C library that is more correct, more robust and, wherever possible, more efficient than today's ([decision](docs/contract-decisions.md#2026-12-27-efficiency-of-the-structure)).
 
-- [Root-cause analysis](docs/root-cause-analysis.md)
-- [Scope and the Inference workaround](docs/scope.md)
-- [R0 results: before and after](docs/r0-results.md)
-- [Upstream audit](docs/upstream-audit.md)
-- [Thread-specific keys in libpthread](docs/pthread-keys.md)
-- [Task storage restoration: history and evaluation](docs/task-storage-restoration.md)
-- [Architecture and alternatives](docs/architecture.md)
-- [Execution contexts](docs/execution-contexts.md)
-- [Resident library lifecycle](docs/resident-library-lifecycle.md)
-- [Compatibility and qualification](docs/compatibility.md)
-- [Findings from the OpenAL port](docs/openal-findings.md)
-- [C++ in resident libraries](docs/cxx-resident-libraries.md)
-- [Roadmap](docs/roadmap.md)
-- [Assessment by jonx of PomAROS](docs/community/jonx-pomaros-2026-12-24.md) and the [comment published on upstream #2100](docs/community/issue-2100-comment-draft.md)
-- [Research decisions](docs/adr/0001-research-before-design.md)
-- [R0 reproducers](tests/reproducers/r0/README.md) and [output layer test](tests/reproducers/r0/output-layer/README.md)
-- [Reproducers from the OpenAL port](tests/reproducers/openal/README.md)
-- [Original test plan](tests/reproducers/README.md)
-- **[R1 results](docs/r1-results.md)**: restoring the storage slots, alone and combined; [who owns what a slot names](docs/slot-ownership.md); [alternatives compared](docs/r1-alternatives.md)
-- **[Architectural basis, consolidated](docs/architectural-basis.md)**: start here. Need, sharing and duration as three responsibilities; conditions, determining questions, limits of the evidence
-- **[External software and the CRT](docs/external-software-survey.md)**, **[whose is each kind of state](docs/state-ownership.md)**, and **[is the foundation mature enough?](docs/foundation-maturity.md)**: a search for counterexamples, ownership for 22 kinds of state, and which gaps block which decision
-- **[What the workarounds say about the CRT](docs/workaround-patterns.md)**: five recurring families, the deficiency behind them, their cost, and what is not evidence
-- **[Architectural test-driven development](docs/architectural-tdd.md)**: the method; with the [review of every expectation](docs/evidence/expectation-review/README.md) and of the [contract](docs/contract-review.md)
-- **[Can we begin to formulate alternatives?](docs/readiness.md)**: the current assessment; with [the binary interface](docs/binary-interface.md) and [quality attributes](docs/quality-attributes.md)
-- **[Architectural alternatives](docs/alternatives.md)** and their **[confrontation](docs/alternatives-confrontation.md)**: two references and four designs, on paper; none is chosen
-- **[Can our method tell a good architecture from a bad one?](docs/meta-qualification.md)** Two evaluators, two real models, two rounds; and **[does our contract presuppose its own answer?](docs/circularity.md)**
-- **[Rules for judgements](docs/judgement-rules.md)** and **[what a check of them showed](docs/rules-check.md)**: reliable for finding violations, not yet for granting merits.
-- **[The space of alternatives, by responsibility](docs/responsibility-space.md)** and **[which questions must be decided first](docs/confrontation-questions.md)**: no architecture chosen.
-- **[Variants of the contract](docs/contract-variants.md)**, four accepted for the confrontation, and **[six compositions](docs/compositions.md)**, [reviewed](docs/composition-review.md) twice; [first phase of the confrontation](docs/confrontation-results.md) and its [supplement](docs/confrontation-supplement.md), and [second phase](docs/confrontation-second-phase.md) done. **[Integrated assessment](docs/confrontation-assessment.md)**, which closes the conceptual stage.
-- **[Decisions on the contract](docs/contract-decisions.md)** and the **[design of the first executable tests](docs/first-test-set.md)**: none chosen or ranked.
-- **[First comparison](docs/qualification-1.md)** of upstream and R1 by [executable tests](tests/qualification/README.md): R1 repairs three, leaves two failing, brings three regressions. Neither is acceptable.
-- **[Second comparison](docs/qualification-2.md)**: a library's own file and its clients' files. No form of the test library keeps all its promises on either system.
-- **[Third comparison](docs/qualification-3.md)**: current posixc.library and the published release of deadwood2's line as [reference models](docs/reference-models.md). That line keeps what upstream loses and the reverse; nothing is chosen.
-- **[T10 and T09](docs/qualification-4.md)**: a nested program, and what `exec()` hands on. Two guarantees of `exec()` fail on every system tested.
-- **[T05, T06, T13, T17, T19](docs/qualification-5.md)**: threads at the end of a program, descriptors in simultaneous use, memory between library and client, start state.
-- **[T20 to T27, baseline B1, repair of `close()`](docs/qualification-6.md)** and the [sheets of the three lines](docs/proposals.md): threads, keys, several clients, what a program leaves behind; is the set enough to compare?
-- **[Run the suite](docs/run-the-suite.md)** yourself
-- **[Prototype R.1](docs/prototype-r.md)**: design, predictions and progress of the first experiment; [results](docs/prototype-r-results.md); the second: [M.1](docs/prototype-m.md), [results](docs/prototype-m-results.md)
-- **[Versions of suite and bases](docs/suite-versions.md)** and **[maturity of the suite](docs/suite-maturity.md)**: what our instruments can and cannot tell; [assessment of a first release](docs/release-assessment.md)
-- **[Is the qualification enough?](docs/coverage-review.md)** Coverage of all 106 scenarios [by responsibility](docs/qualification/coverage.md), and the tests that are still missing. The [roadmap](docs/roadmap.md) was replaced on 2026-12-26.
-- **[Architectural qualification](docs/qualification-suite.md)**: what any solution must achieve, as 100 traced scenarios and 21 open questions. A design; nothing implemented
-- **[Adversarial review](docs/adversarial-review.md)** of the common cause and the responsibilities, with the present wording of the six conditions; **[principles for unusual runs](docs/ownership-principles.md)**
-- **[Ownership and lifetime in the current model](docs/ownership-lifetime-foundation.md)**: inventory, diagnosis, invariants, our propositions put to the test, conditions for a contract; and its [second-order review](docs/foundation-review.md): what decides the contract, what can wait, what escapes us
-- **[What resident libraries need from the CRT, and what it promises to programs](docs/crt-uses-and-guarantees.md)**: legitimate uses of the present model, guarantees and where they are carried out, by reading only
-- Proposals for the owner: [roadmap assessment](docs/roadmap-assessment.md), [roles of the architectures](docs/architecture-roles.md)
-- [Contracts by layer](docs/crt-contracts.md) and [reused storage slots](docs/task-storage-slots.md)
-- **[Register: qualified, experimental, inconclusive, suspended, refuted](AI_context/register.md)**
-- [Current state and issues](AI_context/current_state.md)
+## How we work
 
-## Scope
+Neither upstream's code nor our own counts as proof of what is right ([principles](AGENTS.md#principle-of-investigation-and-development)).
 
-The defect is to be fixed at its root cause in AROS, independently of any consumer. Inference is where it was found, and serves only as a regression reference; see [scope](docs/scope.md).
+1. **Expectations first.** What must happen is derived from standards, documented interfaces and needs of the system, and recorded in a [catalogue](docs/qualification/catalogue.md).
+2. **Red.** An executed, valid test shows that a guarantee is broken. A wrong case shows that the test can fail.
+3. **Predictions** are published before a run and are not changed afterwards, also when they were wrong.
+4. **Green** means all guarantees that apply, not only the one that started the work.
+5. **A cause counts as shown** only when an experiment that removes it removes the fault.
+6. **Prototypes are evidence, not code to be promoted.**
 
-DOS program execution, genmodule, task.resource, POSIXC/STDC/STD C I/O, pthread hooks and TLS, and the boundaries between them. Native AROS lifecycle and ABI compatibility come first; no external platform dependencies. Hosted x86_64 is the initial evidence target, with i386, m68k (big-endian), ARM/AArch64 and SMP qualification planned.
+The [method](docs/architectural-tdd.md) in full. The [test suite](docs/run-the-suite.md) covers the life of programs, threads and libraries; you can run it yourself. Its [limits](docs/suite-maturity.md) are documented.
 
-## Upstream
+## What the experiments showed
 
-The target is [AROS](https://github.com/aros-development-team/AROS). This repository records evidence, design decisions, tests and isolated candidate patches; it is not a forked runtime distribution.
+All on hosted x86_64 with one processor, unless stated. Many cases ran only a few times, so *rare failures may have been missed*.
 
-Original project material is MIT licensed. Imported AROS material and upstream-derived patches retain their applicable licenses and notices.
+| Subject | Result |
+| --- | --- |
+| **Today's system** | a later command gets an ended program's base; memory stays; a late close changes another program's base ([R0](docs/r0-results.md)) |
+| **Restoring the task's storage slots** around each command | ends contamination between programs, but brings regressions and does not settle what a library owns. *No solution by itself* ([R1](docs/r1-results.md)) |
+| **State by running program** (prototype R.1) | separates programs, but a library that serves several clients loses its own files and memory ([results](docs/prototype-r-results.md)) |
+| **State by program and library** (prototype M.2) | against the base, 39 of 205 judged verdicts better, none worse ([results](docs/prototype-m2-results.md)). *The suite did not see two weaknesses that direct checks found; both were worked on afterwards* |
+| **Unloading a library with open files** | possible without waiting while other tasks are held up, with all data kept ([experiment](docs/unloading-without-waiting.md)) |
+| **Two real libraries**, no source changed | `egl.library`: a client's memory comes back, the shared display stays. `zstd.library` with threads: another client's object is destroyed on the base (3 of 3) and right on M (4 of 4). *zstd needed two corrections in `libpthread`; EGL ran without a driver* ([results](docs/real-libraries-2.md)) |
+
+## The architecture: line M
+
+**In one sentence:** a program's state belongs to its run, a library has files and memory of its own, and a block that a library allocates for a client stays valid while either still holds it.
+
+Three lines were [worked out on paper](docs/proposals.md):
+
+| Line | What is created belongs to | Outcome |
+| --- | --- | --- |
+| **R** | the program that is running | tried; by its definition a library cannot keep anything of its own |
+| **M** | the run *and* the library | tried; **chosen** |
+| **O** | the opening through which the call came | not built by us, a reference: [deadwood2's line](docs/qualification-3.md), which goes this way, keeps what upstream loses and loses what upstream keeps |
+
+**Why M.** It is the only line tried here that keeps programs apart *and* lets a library keep state of its own, without changes to the source of programs and libraries. Conditions under which it would fall were written down beforehand; no experiment so far has refuted it. [What could still reshape it](docs/evaluation-m-uncertainties.md#2-what-can-still-compromise-m), above all several processors, is on record. The owner [confirmed it as the direction](docs/contract-decisions.md#2026-12-27-m-confirmed-as-the-direction) on 2026-12-27; the comparison is reopened only by new evidence.
+
+**What that does not mean.** The direction is confirmed, not an implementation. The prototype's code will not be taken over: reading it found [faults that no test had shown](docs/smp-design.md#the-places).
+
+## Roadmap
+
+| Stage | | State |
+| --- | --- | --- |
+| **0, 1** | test suite and complementary round | done |
+| **2** | three proposals on paper | done |
+| **3** | prototypes R.1, M.1, M.2 | done |
+| **4A, 4B** | ground, and open questions of the structure | 4B worked through and evaluated. Of 4A, the independent corrections and a new base are open |
+| **4C** | **definitive implementation** on x86_64 | **not begun.** Its conditions are [evaluated and accepted](docs/evaluation-before-4c.md) |
+| **5** | other targets, several processors, real programs | open; first observations only |
+| **6** | upstream, in small separate changes | open; each step needs the owner's authorization |
+
+**Next**
+
+1. Design of part 1, on paper: who runs and whose is it, start and end of a program, and the interface between `dos`, `lddemon`, genmodule and the C libraries.
+2. Design of part 2: memory.
+3. Beside it, qualification of the independent corrections below.
+
+Each design goes to the owner before its code. Later parts are files, threads, and loading with C++. Exact place to resume: [current state](AI_context/current_state.md#resume-here). Details: [roadmap](docs/roadmap.md).
+
+## Independent corrections
+
+Faults of the present system that do not depend on M. Each is qualified by itself. **None is accepted, adopted upstream or proposed there by us.**
+
+| Correction | Cause | State of the correction | Missing |
+| --- | --- | --- | --- |
+| [`close()` and its neighbours](docs/qualification-6.md#the-repair-of-close): crash when a descriptor is closed while a thread copies it | shown | **qualified for x86_64 with one processor only**; part of our test base | other targets, several processors |
+| [Storage slots](docs/slots-repair.md) that show the value of an earlier user | shown | candidate; no regression traced to it. *With it, another known crash (late flush) was seen more often* | remaining tests; the late flush settled before it goes upstream |
+| [Thread keys](AI_context/issues/ISSUE-0006.md) that show old values; records never freed | shown | candidate, no known regression on x86_64 and emulated AArch64 | m68k inconclusive; slots; together with the next |
+| [`libpthread` inside libraries](docs/libpthread-in-libraries.md): crash or hang of threads | shown | candidate; 224 runs as predicted | upstream's own tests, other targets, several processors, more libraries |
+| [Late flush](docs/slots-repair.md#f50-a-flush-that-is-right-must-stay) on the output of an ended program | shown | none of ours; upstream's open #2940 was tested | it stops the crash, not the reason for it |
+
+Others are known and wait: end of a program with blocked threads, `exec()`, `rand()`, `pthread_sigmask()`, C++ in libraries ([list](docs/roadmap.md#independent-repairs)). Patches: [overview](patches/README.md).
+
+## Limits, and requirements not met
+
+**Being listed here does not mean being accepted.**
+
+| Requirement | State |
+| --- | --- |
+| **M6:** a library in use costs at most 8 KB | **not met.** Prototype 35.5 and 29.1 KB, by form of library; the unchanged base 13.1 and 20.5 KB. The limit stays until ways to share the function tables are examined ([memory](docs/memory-within-limits.md)) |
+| **M5:** no growth in a program that never opened the library | met in one form; 13 bytes a round in the other, as on the base. Cause unknown |
+| **M4:** at most 5 KB held for each unloaded library that left something behind | met by the prototype, 2.0 KB. *Its way of allocating is not chosen:* effects on [speed and fragmentation](docs/pending-matters.md#p6-what-may-get-worse-without-pools) are to be measured |
+| **QA-107:** a program ends although one of its threads computes and never waits | **not met on any system tested**, no solution known; mandatory ([contract](docs/task-life-contract.md)) |
+| **Several processors** | [design on paper](docs/smp-design.md) only. Hosted SMP does not count as qualification |
+| **m68k** | the prototype's core ran; [damaged memory of unknown origin](docs/a5-m68k.md), also on the unchanged system |
+| **Processes that are not threads** | the new rule was tried; that it removes the known crash is [not shown](docs/processes-without-a-cli.md) |
+| **C++ in libraries; real programs; long use** | not run on the prototype |
+
+When each is taken up again, and what has to be shown: [pending matters](docs/pending-matters.md). All known defects: [findings](AI_context/findings.md).
+
+## Documents by subject
+
+| Subject | Begin with |
+| --- | --- |
+| Where things stand | [current state](AI_context/current_state.md), [register by maturity](AI_context/register.md), [decisions](docs/contract-decisions.md) |
+| The problem | [root cause](docs/root-cause-analysis.md), [upstream audit](docs/upstream-audit.md), [contracts by layer](docs/crt-contracts.md) |
+| Foundation | [architectural basis](docs/architectural-basis.md), [whose is each kind of state](docs/state-ownership.md), [what workarounds say](docs/workaround-patterns.md) |
+| Method and tests | [method](docs/architectural-tdd.md), [running the suite](docs/run-the-suite.md), [versions of suite and bases](docs/suite-versions.md) |
+| Line M | [proposals](docs/proposals.md), [M.2 results](docs/prototype-m2-results.md), [evaluation of 4B](docs/evaluation-4b.md), [what was uncertain](docs/evaluation-m-uncertainties.md) |
+| Definitive implementation | [evaluation](docs/evaluation-before-4c.md), [several processors](docs/smp-design.md), [efficiency](docs/structural-efficiency.md), [life of tasks](docs/task-life-contract.md) |
+| Everything else | **[index of all documents](docs/README.md)** |
+
+## Upstream and licence
+
+This repository holds evidence, decisions, tests and candidate patches; it is not a fork of AROS. Our findings were published in [a comment on #2100](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976). Any further step towards upstream needs the project owner's explicit authorization.
+
+Original material is under the [MIT licence](LICENSE). Imported AROS material and patches derived from it keep their own licences and notices.

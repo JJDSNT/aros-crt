@@ -4,6 +4,7 @@
  *                       give      make a dictionary object, leave its address for the next client
  *                       take      use the object of the client before
  *                       fill      other memory is written over
+ *                       flood     100 MB of it
  *                       lose      forget 200000 bytes
  *                       unload LIB   as the system does; counts Wait() under Forbid() */
 #define LOG "SYS:out/zuse.log"
@@ -24,6 +25,7 @@ int main(int argc, char **argv)
         char *w = argv[i];
         if (!strcmp(w, "unload")) { unload_library(argv[++i]); continue; }
         if (!strcmp(w, "fill")) { fill_memory(); continue; }
+        if (!strcmp(w, "flood")) { flood_memory(); continue; }
         if (!strcmp(w, "lose")) { char *p = malloc(200000); if (p) memset(p, 1, 200000); continue; }
         if (!ZSTDBase && !(ZSTDBase = OpenLibrary(S("zstd.library"), 0))) { note(F("no library\n"), 0); return 20; }
         if (!strcmp(w, "whole")) {

@@ -1,5 +1,6 @@
 #!/bin/bash
 # Two real libraries on each system given: docs/real-libraries-2.md. MIT licence.
+# THREAD=p|r  the base of a thread, by the changed files of libpthread in PTSRC (t-base-of-a-thread.patch)
 # usage: . sdk.env; [GENMODULE=SYSTEM/genmodule] [JOBS=1] [ONLY="e1 z2"] run.sh ZSTD_SOURCE/lib PROGRAMS NEW_OUT SYSTEM...
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); z=$(realpath -e "$1") programs=$(realpath -e "$2") out=$3; shift 3
@@ -12,6 +13,10 @@ for m in writelibdefs writefiles writeincludes; do "$GENMODULE" -c "$g/zstd.conf
 for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -D__ZSTD_NOLIBBASE__ -include zstd_libdefs.h -c "$g/zstd_$f.c" -o "$g/$f.o"; done
 export g
 for f in "$z"/{common,compress,decompress,dictBuilder}/*.c; do echo "$f"; done | xargs -P4 -I{} sh -c 'f=$1; shift; "$@" -c "$f" -o "$g/../obj/$(basename "$f" .c).o"' _ {} "${gcc[@]}" -O2 -w -include "$here/before.h" "${def[@]}"
+if [ -n "${THREAD:-}" ]; then
+	"${gcc[@]}" -O2 -w -I"$PTSRC" -idirafter "$PTREST" -c "$PTSRC/pthread_create.c" -o "$out/obj/pthread_create.o"
+	[ $THREAD != r ] || "${cc[@]}" -c "$here/rootbase.c" -o "$out/obj/rootbase.o"
+fi
 "${gcc[@]}" -nostartfiles "$g/start.o" "$out"/obj/*.o "$g/end.o" -o "$out/prog/Libs/zstd.library" -lpthread -lposixc_rel -lstdc_rel
 "${cc[@]}" -I"$g" "$here/zuse.c" "$g"/zstd_*_stub.c -o "$c/zuse"; "${cc[@]}" "$here/euse.c" -o "$c/euse" -lEGL; cp "$programs/C/qdriver" "$c/"
 s() { local n=$1 x; shift; for x; do echo "$x"; done > "$c/$n.step"; }
@@ -23,8 +28,12 @@ s e5 "$(t 1 euse A get debug error)" "$(t 2 euse - fill)" "$(t 3 euse B error)" 
 s z1 "$(t 0 zuse 0 whole)" "$(t u zuse u unload $Z)" "mem start" "$(t 1 zuse A whole)" "$(t 2 zuse B whole)" "mem after" "$(t u zuse u unload $Z)" "mem end"
 s z2 "$(t 0 zuse 0 whole)" "$(t u zuse u unload $Z)" "mem start" "$(t 1 zuse A leave)" "mem after" "$(t 2 zuse - fill)" "$(t 3 zuse B whole)" "$(t u zuse u unload $Z)" "mem end"
 s z4 "$(t 1 zuse A give)" "$(t 2 zuse - fill)" "$(t 3 zuse B take)" "$(t u zuse u unload $Z)"
-all="e1 e4 e5 z1 z2 z4"
-one() { local sys=$1 k=$2 r=$out/$(basename "$1")-$2; "$here/../reproducers/pthread-keys/run.sh" "$r" ${LIMIT:-60} "$out/prog:$sys" "Wait 8" "qdriver C:$k.step" > "$r.res" 2>&1 || true; rm -rf "$r"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
+U="$(t u zuse u unload $Z)"; X="$(t 1 zuse A leave)"
+s z6 "$(t 0 zuse 0 whole)" "$(t 1 zuse A leave)" "$(t 2 zuse - flood)" "$(t 3 zuse B whole)" "$U"
+s z7 "$(t 0 zuse 0 whole)" "$(t 1 zuse A give)" "$(t 2 zuse - flood)" "$(t 3 zuse B take)" "$U"
+s z8 "$X" "$U" "mem 1" "$X" "$U" "mem 2" "$X" "$U" "mem 3" "$X" "$U" "mem 4" "$X" "$U" "mem 5"
+all="e1 e4 e5 z1 z2 z4 z6 z7 z8"
+one() { local sys=$1 k=$2 r=$out/$(basename "$1")-$2; "$here/../reproducers/pthread-keys/run.sh" "$r" ${LIMIT:-60} "$out/prog:$sys" "Wait 8" "SetEnv SYS/GL ${GL:-none}" "qdriver C:$k.step" > "$r.res" 2>&1 || true; rm -rf "$r"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
 export -f one; export here out
 for y; do for k in ${ONLY:-$all}; do printf '%s\0' "$(realpath "$y")" $k; done; done | xargs -0 -n2 -P"${JOBS:-1}" bash -c 'one "$@"' _
 for y; do n=$(basename "$y"); echo "== $n"; for k in ${ONLY:-$all}; do r=$out/$n-$k

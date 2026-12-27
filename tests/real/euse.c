@@ -31,7 +31,8 @@ int main(int argc, char **argv)
             snprintf(t, sizeof t, "%p\n", d); if ((f = Open(S("SYS:out/display"), MODE_NEWFILE))) { Write(f, t, strlen(t)); Close(f); }
         } else if (!strcmp(w, "init")) {
             EGLint a = 0, b = 0, n = 0, r; EGLConfig c = NULL; EGLContext x = NULL; EGLint want[] = { EGL_RENDERABLE_TYPE, EGL_OPENGL_BIT, EGL_NONE };
-            if (!d) d = eglGetDisplay(EGL_DEFAULT_DISPLAY); r = eglInitialize(d, &a, &b); note(F("initialized %p, version %p.%p, error %p\n"), r, a, b, eglGetError());
+            if (!d) d = eglGetDisplay(EGL_DEFAULT_DISPLAY); 
+            r = eglInitialize(d, &a, &b); note(F("initialized %p, version %p.%p, error %p\n"), r, a, b, eglGetError());
             if (r) { eglBindAPI(EGL_OPENGL_API); eglChooseConfig(d, want, &c, 1, &n); if (n) x = eglCreateContext(d, c, EGL_NO_CONTEXT, NULL); note(F("configurations %p, context %p, error %p\n"), n, x != NULL, eglGetError()); }
         } else if (!strcmp(w, "debug")) {
             EGLint (*set)(EGLDEBUGPROCKHR, const EGLAttrib *) = (void *)eglGetProcAddress("eglDebugMessageControlKHR"); note(F("debug function %p\n"), set != NULL); if (set) note(F("set, answer %p\n"), set(message, NULL));

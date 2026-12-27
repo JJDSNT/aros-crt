@@ -76,3 +76,13 @@ Read in the headers and sources, for the owner's condition that legitimate trans
 *Limit of r, known beforehand:* a library that keeps a client's data **in the client's base** would not find it from the worker. It has to hand it over, as any argument.
 
 **E1 to E3 and E5 are run with GL switched off** (`SetEnv SYS/GL none`), for Mesa's 25 MB library takes more than a minute to load here. `egl.library` is unchanged and allows for it.
+
+## Three more cases, written before they were run
+
+In Z2 and Z4 **A itself had loaded the library.** On the base the library then holds A's C library for good, and so A's memory with it. That hides what is to be seen.
+
+| | Steps | Base, with *r* | u, with *r* |
+| --- | --- | --- | --- |
+| **Z6** | *another program* loads the library and ends; A gives work and leaves; much memory is written over; B works | **crash or damage:** the context is in A's memory, which goes with A | right |
+| **Z7** | the same, with the dictionary of Z4 | **wrong or a crash** | right |
+| **Z8** | Z2 five times over in one guest | the same memory each time | the same each time. *Seen in Z2: 256 bytes less after unloading on u, 0 on the base and M.2-b; whether once or each time is the question* |

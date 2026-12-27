@@ -46,7 +46,7 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 
 ## First results
 
-2026-12-26, two runs of T22, one of `slotprobe` ([record](evidence/slots-repair/first-values.txt)); [patch](../patches/slots/0001-task-a-slot-id-is-not-handed-out-twice.patch). **Not qualified yet:** whole suite, B1 and the cases on M are still to come.
+2026-12-26, two runs of T22, one of `slotprobe` ([record](evidence/slots-repair/first-values.txt)); [patch](../patches/slots/0001-task-a-slot-id-is-not-handed-out-twice.patch). **Not qualified yet:** see [regression](#regression) for what has been done since.
 
 | | Case | Control kernel | Repaired | |
 | --- | --- | --- | --- | --- |
@@ -60,3 +60,14 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 **T22 *c* has lost its wrong case.** Its wrong case plants a value in the same way as the defect does, so the repair makes it harmless too, and the judge rightly calls the test inconclusive. That the test can fail is shown by the control kernel only. Before it counts, it needs a wrong case that does not rest on the defect: a value stored under the *new* number.
 
 `slotprobe` compared numbers where it meant places; changed, with the same meaning on the unchanged kernel. `contract` and T22 *c* are its controls: they still fail there.
+
+## Regression
+
+2026-12-26, control kernel against repaired kernel, base `5e07+close1`, programs of 2.6: whole suite, two runs each, and upstream's own tests (B1), one run each. [Verdicts](evidence/slots-repair/suite-verdicts.txt).
+
+- **246 lines of verdicts compared. Those that changed are the ones expected:** T22 *b*, another task: fails, now passes. T22 *c*: failed, now *inconclusive*, as above.
+- T16 *a* differs by 1 byte, which is noise.
+- **T26 *d*: one of two runs crashed with the repair, none of two without.** In the file handler (`emul-handler`), after a library was unloaded by another process. The same case crashed in the file handler in [3 of 40 runs](qualification-6.md) without the repair. *So it is no sign of a regression, and two runs are too few to exclude one:* 20 runs on each kernel are to follow.
+- B1: 131 and 131 tests ended the same way. Text differs in six, by addresses, and in `pthreadtest` by the order in which threads print.
+
+**Still to do before it counts as qualified:** T26 *d* as said; a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.

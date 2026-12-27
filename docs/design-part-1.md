@@ -476,6 +476,29 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 **A correction:** above it says that no module needs a C library while the system starts. On AArch64 one does: the log says `Could not open ... "stdc.library"`, in upstream's image too. It is refused openly, and the system goes on without it.
 
+## Step 4: genmodule and `libpthread`. Predictions
+
+*2026-12-27, before any run. Tests: [`tests/part-1/step4`](../tests/part-1/step4). First what is there now (`5e07+close1`, `task.resource`, `dos` and `lddemon` of steps 1 to 3; genmodule and `libpthread` unchanged), then the change.*
+
+**The change, in short.** `libpthread` remembers whose it is when it is initialised: in a program that is the run, in a library the module, *the same line for both*. A new thread enters that owner before any other code runs in it, and leaves it last. genmodule finds the base for each task by the owner as well, not only by task and `pr_ReturnAddr`.
+
+| | Case | Now | After |
+| --- | --- | --- | --- |
+| **P8 a** | thread of a program, and a thread that this thread starts | no owner | **the run** |
+| **P8 b** | thread of a library | no owner | **the library, not the program that called** |
+| **P9** | ten commands of one Shell open `own.library` and leave by `Exit()`; an eleventh asks how many bases were made, and are there | **1 made, 1 there**: all share the first one's | **11 made**, each its own; 11 there |
+| **K1** | *to be kept:* one run opens it twice | one base | the same |
+| **K2** | *to be kept:* a nested command opens and closes it; the outer one opens it again | the outer base | the same |
+| **K3** | *to be kept:* the nested command has a base of its own | yes | the same |
+| **S1** | an end that may wait, in a process that sets up a library (F69), m68k | *Red still to be written* | goes to a process of its own |
+| **S2** | a boot module, or a driver without a resident, opens a C library *later* | *Red still to be written* | to be decided from what is seen |
+
+**Compatibility, by the [invariant](behavioural-compatibility.md):**
+
+- *What differs in cases that work today.* A program that relies on finding the base of an *earlier* program that left by `Exit()`: that is the defect, one program's state in another. Nothing else is meant to differ; K1 to K3 are there to show it.
+- *A price, known beforehand.* Today one base is left behind however many programs leave by `Exit()`. After the change **one for each**. That is new growth, in a case that is harmless today. [Part 2](#functions-of-a-client-while-its-library-is-unloaded) has to release them. **Until then step 4 must not go into a base by itself.**
+- *Not known:* a program that hands its base to another task, which opens the library again and expects the same one. By task that fails today too; *to be tested with the change*.
+
 ## `RemLibrary()`: what a caller may rely on (F66)
 
 *Design written on 2026-12-27 before the correction; [results](#f66-results) below.*

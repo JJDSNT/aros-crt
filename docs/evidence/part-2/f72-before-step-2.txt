@@ -1,0 +1,103 @@
+left cimp, left cexp: what programs leave that end by Exit(). 2026-12-27. 0, p1-control = without parts 1 and 2; P1-p, p1r = part 1; P2-a, p2a = with step 1
+[p2leftb0] Wait 8: rc 0
+[p2leftb0] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 124960 bytes, 124960 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 137712 bytes, 68856 for each; bases: stdc 6 stdcio 3 posixc 1
+       4 programs: 163216 bytes, 40804 for each; bases: stdc 10 stdcio 5 posixc 1
+       8 programs: 214224 bytes, 26778 for each; bases: stdc 18 stdcio 9 posixc 1
+       16 programs: 316272 bytes, 19767 for each; bases: stdc 34 stdcio 17 posixc 1
+    NOT zero: C:cimp
+[p2leftb0] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 130576 bytes, 130576 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 148976 bytes, 74488 for each; bases: stdc 8 stdcio 3 posixc 1
+       4 programs: 185776 bytes, 46444 for each; bases: stdc 14 stdcio 5 posixc 1
+       8 programs: 259376 bytes, 32422 for each; bases: stdc 26 stdcio 9 posixc 1
+       16 programs: 406512 bytes, 25407 for each; bases: stdc 50 stdcio 17 posixc 1
+    NOT zero: C:cexp
+[p2leftbP1-p] Wait 8: rc 0
+[p2leftbP1-p] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 125216 bytes, 125216 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 172416 bytes, 86208 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 266816 bytes, 66704 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 455616 bytes, 56952 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 833312 bytes, 52082 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2leftbP1-p] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 130848 bytes, 130848 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 183696 bytes, 91848 for each; bases: stdc 10 stdcio 4 posixc 2
+       4 programs: 289392 bytes, 72348 for each; bases: stdc 20 stdcio 8 posixc 4
+       8 programs: 500784 bytes, 62598 for each; bases: stdc 40 stdcio 16 posixc 8
+       16 programs: 923504 bytes, 57719 for each; bases: stdc 80 stdcio 32 posixc 16
+    NOT zero: C:cexp
+[p2leftbP2-a] Wait 8: rc 0
+[p2leftbP2-a] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 125488 bytes, 125488 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 250976 bytes, 125488 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 501952 bytes, 125488 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1003920 bytes, 125490 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2007872 bytes, 125492 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2leftbP2-a] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 131136 bytes, 131136 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 262272 bytes, 131136 for each; bases: stdc 10 stdcio 4 posixc 2
+       4 programs: 524544 bytes, 131136 for each; bases: stdc 20 stdcio 8 posixc 4
+       8 programs: 1049088 bytes, 131136 for each; bases: stdc 40 stdcio 16 posixc 8
+       16 programs: 2098080 bytes, 131130 for each; bases: stdc 80 stdcio 32 posixc 16
+    NOT zero: C:cexp
+[p2m-leftp1-control] Wait 5: rc 0
+[p2m-leftp1-control] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 24560 bytes, 24560 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 33344 bytes, 16672 for each; bases: stdc 6 stdcio 3 posixc 1
+       4 programs: 50912 bytes, 12728 for each; bases: stdc 10 stdcio 5 posixc 1
+       8 programs: 86048 bytes, 10756 for each; bases: stdc 18 stdcio 9 posixc 1
+       16 programs: 156320 bytes, 9770 for each; bases: stdc 34 stdcio 17 posixc 1
+    NOT zero: C:cimp
+[p2m-leftp1-control] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 28448 bytes, 28448 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 41120 bytes, 20560 for each; bases: stdc 8 stdcio 3 posixc 1
+       4 programs: 66464 bytes, 16616 for each; bases: stdc 14 stdcio 5 posixc 1
+       8 programs: 117152 bytes, 14644 for each; bases: stdc 26 stdcio 9 posixc 1
+       16 programs: 218528 bytes, 13658 for each; bases: stdc 50 stdcio 17 posixc 1
+    NOT zero: C:cexp
+[p2m-leftp1r] Wait 5: rc 0
+[p2m-leftp1r] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 24632 bytes, 24632 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 49072 bytes, 24536 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 98144 bytes, 24536 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 195904 bytes, 24488 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 391424 bytes, 24464 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2m-leftp1r] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 28520 bytes, 28520 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 56848 bytes, 28424 for each; bases: stdc 10 stdcio 4 posixc 2
+       4 programs: 113504 bytes, 28376 for each; bases: stdc 20 stdcio 8 posixc 4
+       8 programs: 226816 bytes, 28352 for each; bases: stdc 40 stdcio 16 posixc 8
+       16 programs: 453440 bytes, 28340 for each; bases: stdc 80 stdcio 32 posixc 16
+    NOT zero: C:cexp
+[p2m-leftp2a] Wait 5: rc 0
+[p2m-leftp2a] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 24664 bytes, 24664 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 49328 bytes, 24664 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 98656 bytes, 24664 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 197312 bytes, 24664 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 394624 bytes, 24664 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2m-leftp2a] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 28552 bytes, 28552 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 57104 bytes, 28552 for each; bases: stdc 10 stdcio 4 posixc 2
+       4 programs: 114208 bytes, 28552 for each; bases: stdc 20 stdcio 8 posixc 4
+       8 programs: 228416 bytes, 28552 for each; bases: stdc 40 stdcio 16 posixc 8
+       16 programs: 456832 bytes, 28552 for each; bases: stdc 80 stdcio 32 posixc 16
+    NOT zero: C:cexp

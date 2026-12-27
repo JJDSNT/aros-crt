@@ -45,7 +45,9 @@ Openings are counted one by one. If the program opened `posixc` a second time it
 
 **What can still be observed to differ:** a program that was linked with the library, hands *that* base to somebody else, and leaves by `Exit()` with its code unloaded. Today the base stays. It would no longer. *For it: the same program breaks as soon as it ends in the normal way.*
 
-## A conflict that is the owner's to decide
+## A conflict that was the owner's to decide
+
+> **Decided the same day:** way 1. The criterion is not narrowed, but [split in three](contract-decisions.md#2026-12-27-c-decided-f72-in-three-categories-f78-on-its-own): startup code 0 and 0, handovers kept whole, abandoned explicit openings counted apart. *What follows is the question as it was put.*
 
 **With this rule the measurement of F72 does not reach zero as it is written.** `ouse grow` and `mshare` have no startup code. They open libraries *by their own call* and leave by `Exit()`. That is the second row, the one that must be kept.
 

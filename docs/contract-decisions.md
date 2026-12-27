@@ -331,3 +331,21 @@ By the owner, on [step 0](step-0-part-2.md).
 - **C is not decided.** A child process does not mean that the base is used, and no child does not exclude a legitimate transfer. *One inexact link must not be replaced by another.* [Looked at anew](openings-and-responsibility.md); the owner decides.
 - **The steps that do not depend on C may be implemented,** in the proposed order, with our invariants, limits and method.
 - Suggestions in the discussion upstream are neither duties of the roadmap nor premises of the architecture. **Nothing goes into a base or upstream without the owner's approval.**
+
+## 2026-12-27: C decided; F72 in three categories; F78 on its own
+
+By the owner.
+
+- **C is approved in its new form:** [who took on the duty to close decides](openings-and-responsibility.md). The C library, the application and libraries each answer for their own openings.
+- **The criterion of F72 is not replaced by a narrower one. It has three parts,** and each is reported by itself:
+
+| | Openings | Has to be shown |
+| --- | --- | --- |
+| **F72-a** | made by the C library for the program (startup code) | **0 orphaned bases, 0 bytes abandoned** |
+| **F72-b** | explicit, and legitimately handed over | **kept whole** |
+| **F72-c** | explicit, and abandoned | **counted apart.** Neither taken for a handover, nor for something recovered |
+
+- **The growth from 34 to 113 KB is followed until it is resolved,** with losses that were hidden before kept apart from costs that our code adds. [Ledger](part-2-results.md#ledger-of-f72).
+- **F78 is an independent repair,** with [criteria and a time to take it up](part-2-results.md#found-f78-exec).
+- The evaluation of the comment on #2100 is accepted; the scope is not widened.
+- Step 2 and the following ones may go on in the agreed order. **Nothing goes into the common base or upstream without the owner's approval.**

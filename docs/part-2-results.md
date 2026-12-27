@@ -51,7 +51,13 @@ It belongs to part 3. *It is not repaired here, and stays a fault of the system 
 
 ### Found: F78, exec
 
-`CreatePool()` with TLSF does not notice that there is no memory for the index of the new pool, and then uses it. Shown on x86_64 with `CreatePool()` alone, without the C library. The test of the C library refuses a pool as a whole instead. *Independent of our work, not repaired; needs the owner's decision.*
+`CreatePool()` with TLSF does not notice that there is no memory for the index of the new pool, and then uses it. Shown on x86_64 with `CreatePool()` alone, without the C library. The test of the C library refuses a pool as a whole instead. **An independent repair, by the owner's decision.** Not part of any patch of part 2.
+
+| | |
+| --- | --- |
+| Accepted when | `CreatePool()` returns `NULL` if it has no memory for the index; whatever it had allocated is given back; `mown pool` right on x86_64 and AArch64; m68k, which has no TLSF, unchanged; pools that succeed are the same and cost the same; suite without new failures |
+| Taken up | **before the tests under memory pressure of step 5,** which would otherwise run into it. Until then such a crash is told from ours by `mown pool` |
+| Form | a patch of its own for `exec`; in the base or upstream only with the owner's approval |
 
 ### What can be observed to differ
 
@@ -65,6 +71,54 @@ It belongs to part 3. *It is not repaired here, and stays a fault of the system 
 
 An old `posixc` with the new `stdc`, or the reverse; suite on m68k and AArch64; weakly ordered memory; long use.
 
+## Ledger of F72
+
+[`left`](../tests/part-2/left.c) runs programs that leave by `Exit()`, and is told nothing about cleaning up. The first program counts too. *For F72-a:* [`cimp`](../tests/part-2/cimp.c), an ordinary C program that only its startup code opens anything for. *For F72-c:* the same, which also opens `stdc` and `posixc` itself and forgets them. *For F72-b:* `keep`.
+
+| **`cimp`, bytes** | Unchanged | Part 1 | Step 1 |
+| --- | --- | --- | --- |
+| x86_64, **first** program | 124 960 | 125 216 | 125 488 |
+| x86_64, each further one | **12 752** | 47 200 | 125 488 |
+| m68k, first | 24 560 | 24 632 | 24 664 |
+| m68k, each further one | 8 784 | 24 440 | 24 664 |
+| bases left by the first | 4 `stdc`, 2 `stdcio`, 1 `posixc` | the same | the same |
+
+**What was hidden, and what is ours.** The first program finds nothing to use again. It shows what one program really abandons, *on the unchanged system as well.*
+
+| Each program, x86_64 | Bytes | |
+| --- | --- | --- |
+| seen on the unchanged system | 12 752 | |
+| **hidden there:** the next program with the same stack address went on in the memory and the `posixc` of a dead one (F77) | 112 208 | not a cost of ours |
+| **added by our code** | **528** | part 1: 256, step 1: 272 |
+| together | 125 488 | |
+
+*m68k: 8 784 seen, 15 776 hidden, 104 ours.* The 34 448 and 112 736 above are the same thing for a program without startup code that opens `posixc` alone.
+
+| F72-c, `cexp`: more than `cimp`, step 1 | x86_64 | m68k |
+| --- | --- | --- |
+| each program | 5 648, 1 `stdc` | 3 888, 1 `stdc` |
+
+*Its second opening of `posixc` makes no base of its own, and shows only in the count of openings. The counting for F72-c has to see it.*
+
+## Step 2: one `stdc` and one `stdcio` for each owner
+
+Predictions, before anything was run with it, 2026-12-27.
+
+**Rule.** For each owner and task there is one base of `stdc` and one of `stdcio` that `posixc` and `stdcio` work with. The owner's first own opening gets that base. **Each further one gets a new base, as today.** Once given it is never given again.
+
+**One exception, for compatibility.** A program linked with relative bases uses the base of `posixc` without opening `stdc` itself. If it then opens `stdc` by hand, it must not get the state in which it already runs. *So a base in which a program was started is not given either.*
+
+| Predicted | |
+| --- | --- |
+| P1 | `cimp` leaves 1, 1 and 1 base instead of 4, 2 and 1 |
+| P2 | bytes for each program: x86_64 106 700, m68k 12 000, each within 10 % |
+| P3 | two explicit openings are two states, also in a program with startup code, and in one with relative bases |
+| P4 | files and unwritten output at `return` and `exit()` as before, in the same order |
+| P5 | start and end of a program are quicker, for five bases fewer are made and closed |
+| P6 | old programs run as they are; old `posixc` with new `stdc`, and the reverse, work and save nothing |
+| P7 | each allocation of a start fails in turn: nothing lost |
+| P8 | suite: no verdict differs from step 1 |
+
 ## Next
 
-Step 2, one `stdc` and `stdcio` for each owner. It does not depend on C. **For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.
+**For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.

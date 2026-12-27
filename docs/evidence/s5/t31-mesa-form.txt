@@ -1,0 +1,41 @@
+5e07+close1            a     3x held free 0 own memory 1 own memory 1 own memory 1 state errno 77 umask 077 RAM Disk: missing 499k while the worker lives, 0k at the end
+5e07+close1            a0    3x held free 0 state errno 77 umask 022 System: missing 294k while the worker lives, 0k at the end
+5e07+close1            b     3x unload there 0,0
+5e07+close1            c     3x A:A A:A B:A B:B same number 0 own memory 1
+5e07+close1            c2    3x A:A A:A B:A B:B same number 0 A's file free 0 own memory 1
+5e07+close1            d     3x 
+5e07+close1            e     3x A:A A:A B:error B:error A:A same number 0
+5e07+close1            e2    3x A:A A:A B:error B:error A:A same number 0
+5e07+close1            f     3x 
+5e07+close1            g     3x same number 0 spun A>0 B 0 other 0 error 0 own memory 1
+5e07+close1            m0    3x taken 1
+5e07+close1            p     3x print 6 print 6 outputs 'for A\n' 'for B\n' own memory 1
+5e07+close1            pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-b      a     3x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 593k while the worker lives, 17k at the end
+5e07+close1+M.2-b      a0    3x held free 0 state errno 0 umask 022 System: missing 372k while the worker lives, 0k at the end
+5e07+close1+M.2-b      b     3x unload there 0,0
+5e07+close1+M.2-b      c     3x A:A A:A B:B B:B same number 1 own memory 1
+5e07+close1+M.2-b      c2    3x A:A A:A B:A B:B same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-b      d     3x 
+5e07+close1+M.2-b      e     3x A:A A:A B:error B:error A:A same number 0
+5e07+close1+M.2-b      e2    3x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-b      f     3x 
+5e07+close1+M.2-b      g     3x same number 0 spun A>0 B>0 other>0 error>0 own memory 1
+5e07+close1+M.2-b      m0    2x CRASH
+5e07+close1+M.2-b      m0    1x taken 0
+5e07+close1+M.2-b      p     3x print 6 print 6 outputs 'for A\n' 'for B\n' own memory 1
+5e07+close1+M.2-b      pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-s5b    a     2x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 602k while the worker lives, 17k at the end
+5e07+close1+M.2-s5b    a     1x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 593k while the worker lives, 17k at the end
+5e07+close1+M.2-s5b    a0    3x held free 0 state errno 0 umask 022 System: missing 380k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    b     3x unload there 0,0
+5e07+close1+M.2-s5b    c     3x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-s5b    c2    3x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-s5b    d     3x 
+5e07+close1+M.2-s5b    e     3x A:A A:A B:error B:error A:A same number 0
+5e07+close1+M.2-s5b    e2    3x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-s5b    f     3x 
+5e07+close1+M.2-s5b    g     3x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-s5b    m0    3x CRASH
+5e07+close1+M.2-s5b    p     3x print 6 print -9 outputs 'for A\n' '' own memory 1
+5e07+close1+M.2-s5b    pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'

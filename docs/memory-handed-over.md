@@ -48,3 +48,20 @@ T31, `lose` 200000 bytes in A as well, so that keeping A's memory is seen. *own,
 ## Mesa's form, and printing for B
 
 `mesa3dgl.library` opens the C library for its root base (`rellib` without `norootrellibs`); `egl.library` has the form *one*. **Predicted** for M.2-b: Mesa's form can be loaded with `libpthread`, unlike *each*, and behaves as *one* does. *Less sure.* Printing for B by a copy of number 1 made in B's call (*pc*): B's output on M.2-b and s5b.
+
+## Results
+
+Three runs each ([memory](evidence/s5/memory-handed-over.txt), [Mesa's form](evidence/s5/t31-mesa-form.txt)). **All predictions held.**
+
+| | Base | M.2-b | s5b |
+| --- | --- | --- | --- |
+| block whole: *own, copy, grow*, **with and without a worker** | 18 of 18 | 18 of 18 | 18 of 18 |
+| A's 200000 bytes back at A's end, no worker | no | **yes** | **yes** |
+| the same, a worker lives | no | **no** | **no** |
+| *m0*, plain `malloc()` of the client, kept beyond the client | whole | **lost** | **lost** |
+
+- **Shown, on the prototype:** a block that the *library* allocated belongs to the library. This does not rest on a worker, and nothing else of the client is kept for it.
+- **Not met: a plain block of the client's that the library keeps beyond the client.** E1 and E3 ask for it where the interface says so. No such interface was found; the search was by words. **What would be needed:** a statement (way 4), or the rule *"what a library keeps beyond a client it has to own: allocate, copy or reallocate"*. Such a rule is one that the contract **asks for**, and the system **cannot enforce**: who breaks it reads memory that has gone. *For the owner's deliberation.*
+- **Not met: a worker keeps A's memory after A's end.** The thread counts as one of A's program. It is the same fault as in T31 *a*, and the open centre of S5: who is responsible for a thread.
+
+**Mesa's form** can be loaded with `libpthread` and gave the same as *one* in all 14 cases. **Printing for B by a copy of number 1** reaches B's output on all systems; by the bare number it is an error on s5b. *So a library can work for different clients, for files and output, if it makes a copy in the client's call.* That is known to the library's author, and to nobody else.

@@ -1,0 +1,27 @@
+5e07+close1            mcopy 3x taken 1 missing 404k while the worker lives, 0k at the end
+5e07+close1            mgrow 3x taken 1 missing 404k while the worker lives, 0k at the end
+5e07+close1            mnone 3x missing 404k while the worker lives, 0k at the end
+5e07+close1            mown  3x taken 1 missing 404k while the worker lives, 0k at the end
+5e07+close1            pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1            wcopy 2x taken 1 missing 507k while the worker lives, 0k at the end
+5e07+close1            wcopy 1x taken 1 missing 508k while the worker lives, 0k at the end
+5e07+close1            wgrow 2x taken 1 missing 508k while the worker lives, 0k at the end
+5e07+close1            wgrow 1x taken 1 missing 507k while the worker lives, 0k at the end
+5e07+close1            wown  2x taken 1 missing 508k while the worker lives, 0k at the end
+5e07+close1            wown  1x taken 1 missing 507k while the worker lives, 0k at the end
+5e07+close1+M.2-b      mcopy 3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-b      mgrow 3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-b      mnone 3x missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-b      mown  3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-b      pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-b      wcopy 3x taken 1 missing 593k while the worker lives, 0k at the end
+5e07+close1+M.2-b      wgrow 3x taken 1 missing 593k while the worker lives, 0k at the end
+5e07+close1+M.2-b      wown  3x taken 1 missing 593k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    mcopy 3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    mgrow 3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    mnone 3x missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    mown  3x taken 1 missing 198k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    pc    3x print 6 print 6 outputs 'for A\n' 'for B\n'
+5e07+close1+M.2-s5b    wcopy 3x taken 1 missing 585k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    wgrow 3x taken 1 missing 585k while the worker lives, 0k at the end
+5e07+close1+M.2-s5b    wown  3x taken 1 missing 593k while the worker lives, 0k at the end

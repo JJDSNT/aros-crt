@@ -1,0 +1,115 @@
+# slottest, hosted x86_64, one processor, 2026-12-27. One guest each. k: control kernel; slots1: repaired
+== n-plain-M.2-b+slots1
+[n-plain-M.2-b+slots1] slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    ok a new number reads NULL here
+    ok a new number reads NULL in a task that lives on
+    ok an old number does not replace a newer value
+    ok an old number reads NULL
+    ok a new task reads NULL, and its parent's value
+    ok a parent's old number reads NULL
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    ok a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 0 times, another place 1 time(s), read an old value 0 times, bytes -48
+    ok no number twice in 40000 uses
+    ok none of them reads an old value
+    16 of 16
+== n-plain-k
+[n-plain-k] slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok a new task reads NULL, and its parent's value
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 40000 times, another place 0 time(s), read an old value 40000 times, bytes 0
+    NOT no number twice in 40000 uses
+    NOT none of them reads an old value
+    8 of 13
+== n-plain-slots1
+[n-plain-slots1] slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    ok a new number reads NULL here
+    ok a new number reads NULL in a task that lives on
+    ok an old number does not replace a newer value
+    ok an old number reads NULL
+    ok a new task reads NULL, and its parent's value
+    ok a parent's old number reads NULL
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    ok a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 0 times, another place 1 time(s), read an old value 0 times, bytes -32
+    ok no number twice in 40000 uses
+    ok none of them reads an old value
+    16 of 16
+== n-wrong-M.2-b+slots1
+[n-wrong-M.2-b+slots1] slottest wrong: rc 0
+    NOT a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok an old number does not replace a newer value
+    ok an old number reads NULL
+    ok a new task reads NULL, and its parent's value
+    ok a parent's old number reads NULL
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 0 times, another place 1 time(s), read an old value 40000 times, bytes -32
+    ok no number twice in 40000 uses
+    NOT none of them reads an old value
+    11 of 16
+== n-wrong-k
+[n-wrong-k] slottest wrong: rc 0
+    NOT a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok a new task reads NULL, and its parent's value
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 40000 times, another place 0 time(s), read an old value 40000 times, bytes 0
+    NOT no number twice in 40000 uses
+    NOT none of them reads an old value
+    7 of 13
+== n-wrong-slots1
+[n-wrong-slots1] slottest wrong: rc 0
+    NOT a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok an old number does not replace a newer value
+    ok an old number reads NULL
+    ok a new task reads NULL, and its parent's value
+    ok a parent's old number reads NULL
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 0 times, another place 1 time(s), read an old value 40000 times, bytes -48
+    ok no number twice in 40000 uses
+    NOT none of them reads an old value
+    11 of 16

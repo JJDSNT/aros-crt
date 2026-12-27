@@ -69,7 +69,7 @@ struct OwnerClient {            /* lies in the client's own base: no allocation 
 | Compared with a slot | |
 | --- | --- |
 | writing cannot fail | a slot may need a longer array (A2) |
-| nested runs | `NewStackSwap()` copies the slots, and *without memory for the copy the caller's slots are lost when it returns* (read, `SaveTaskStorage()`). The field is not touched |
+| nested runs | today a nested run writes into the slots of its caller: the code in `NewStackSwap()` that would put them aside is switched off (read, `#if (0)` in `task_init.c`). Were it switched on, *the caller's slots would be lost whenever there is no memory for the copy*. The field needs no copy: the outer context is reached through `cx_Previous` |
 | 68k programs in the emulator | do not go through `NewStackSwap()`, but do go through `RunCommand()` |
 | old values in a number used again (F25) | cannot happen |
 | other tasks read it? | never. Whoever needs an owner of another task is *given* it, with a count |

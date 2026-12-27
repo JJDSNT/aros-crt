@@ -145,3 +145,5 @@ As predicted, with one precision: `printf()` leaves nothing in the buffer, so on
 | P8 numbers used up by 20 loads | 20 | 20: F26 is another fault | 20 |
 
 *Least sure:* P1 on M.2-b, where every call into `posixc` asks the slot.
+
+**Correction of the test, the same day, after its first run.** It expected that `NewStackSwap()` puts the slots aside. *In `5e0716c030` that code exists but is switched off* ([`#if (0)`](task-storage-restoration.md)), so the expectation was wrong for every kernel, and it failed on all three alike. The test now calls `SaveTaskStorage()` and `RestoreTaskStorage()` itself. The predictions stand.

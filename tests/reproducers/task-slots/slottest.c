@@ -20,15 +20,15 @@ static void tell(void) { Signal(parent, SIGBREAKF_CTRL_E); }
 static struct Task *other;
 static void lives(void) { other = FindTask(NULL); SetTaskStorageSlot(a, 0x222); tell(); Wait(SIGBREAKF_CTRL_F); r1 = fresh(b); Forbid(); tell(); }
 static void born(void) { r1 = GetTaskStorageSlot(b); r2 = GetParentTaskStorageSlot(b); r3 = GetParentTaskStorageSlot(a); Forbid(); tell(); }
-static IPTR inside(void)
+static void inside(void)
 {
     r1 = GetTaskStorageSlot(a);             /* what the caller had */
     SetTaskStorageSlot(a, 0x999);           /* is put back afterwards */
-    c = again(b); return 0;                 /* b is given back and handed out in here */
+    c = again(b);                 /* b is given back and handed out in here */
 }
 int main(int argc, char **argv)
 {
-    struct StackSwapStruct sss; struct StackSwapArgs args; UBYTE *st = AllocVec(65536, MEMF_ANY); int i, n, twice = 0, changed = 0; LONG old, first; ULONG before;
+    APTR copy; int i, n, twice = 0, changed = 0; LONG old, first; ULONG before;
     TaskResBase = OpenResource("task.resource"); parent = FindTask(NULL); wrong = argc > 1;
     a = AllocTaskStorageSlot();
     check("a number never used reads NULL", !fresh(a));
@@ -52,12 +52,11 @@ int main(int argc, char **argv)
     check("values survive a longer array", n == 24 && GetTaskStorageSlot(b) == 0x333);
     for (i = 24; i--;) FreeTaskStorageSlot(kept[i]);
     check("invalid numbers: refused, read NULL", !SetTaskStorageSlot(0, 1) && !SetTaskStorageSlot(-1, 1) && !GetTaskStorageSlot(-1) && GetTaskStorageSlot(b) == 0x333);
-    /* the copy that NewStackSwap() keeps */
+    /* a copy put aside. NewStackSwap() would do this itself, but that is switched off in 5e0716c030 */
     a = AllocTaskStorageSlot(); SetTaskStorageSlot(a, 0x555); SetTaskStorageSlot(b, 0x333);
-    memset(&args, 0, sizeof(args)); sss.stk_Lower = st; sss.stk_Upper = st + 65536; sss.stk_Pointer = sss.stk_Upper;
-    NewStackSwap(&sss, (LONG_FUNC)inside, &args);
-    check("a nested run sees the value, and its change is undone", r1 == 0x555 && GetTaskStorageSlot(a) == 0x555);
-    check("a number handed out inside reads NULL afterwards", PLACE(c) == PLACE(b) && !fresh(c));
+    copy = SaveTaskStorage(); inside(); RestoreTaskStorage(copy);
+    check("after SaveTaskStorage() the value is still there, and a change is undone", r1 == 0x555 && GetTaskStorageSlot(a) == 0x555);
+    check("a number handed out meanwhile reads NULL afterwards", PLACE(c) == PLACE(b) && !fresh(c));
     /* one place, given back until its uses are counted out */
     first = old = AllocTaskStorageSlot(); before = AvailMem(MEMF_ANY);
     for (n = 0; n < 40000; n++) {
@@ -67,8 +66,8 @@ int main(int argc, char **argv)
         holds += fresh(x) != 0; if (x < 1) break; old = x;
     }
     before -= AvailMem(MEMF_ANY);
-    printf("record 40000 uses: the same number %d times, another place %d time(s), read an old value %d times, bytes %ld\n", twice, changed, holds, (long)before);
+    printf("record 40000 uses: the same number %d times, another place %d time(s), read an old value %d times, bytes %ld\n", twice, changed, holds, (long)(LONG)before);
     check("no number twice in 40000 uses", !twice && n == 40000); check("none of them reads an old value", !holds);
-    FreeTaskStorageSlot(old); FreeTaskStorageSlot(a); FreeTaskStorageSlot(c); FreeVec(st);
+    FreeTaskStorageSlot(old); FreeTaskStorageSlot(a); FreeTaskStorageSlot(c);
     printf("%d of %d\n", all - bad, all); return 0;
 }

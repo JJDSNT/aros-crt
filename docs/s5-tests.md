@@ -130,6 +130,8 @@ The old T24 *b* uses the bases of the *program* after its end, which the contrac
 
 **The controls on the base refuted the first prediction:** the process crashes there. By the place (`AllocPooled()` with no pool) and by reading, `__init_fd()` lets *every* process without a CLI use the table of its creator, also one that is no thread, and nothing keeps that table. **New prediction, before the runs:** with a CLI (*cli*) the process has a table of its own, and works on all systems; the ended program's number is an error for it. If it crashes as well, the cause is another. Without a CLI: crash on the base and M.2-b; on s5b a clean error in place of its *own* file too, for its table was its creator's.
 
+**First runs count for nothing:** without a CLI it crashed in some and seemed to work in others on the same system, for memory that was given back keeps its contents until somebody takes it; and the program's number 3 was used again by the process for its own file. Now the next command takes and overwrites small blocks, and the program's file has number 40. *Predictions stay*, except s5b without a CLI: it crashes too, for the change clears the pointer only in bases of threads.
+
 ### G3 and G4, before the runs
 
 - **G3** (a library's own memory stays when its client has ended and the library has not): check *h1*, five runs for each form of the library. **Predicted:** M.2-b and s5b whole in all.

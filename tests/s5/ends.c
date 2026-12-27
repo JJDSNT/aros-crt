@@ -80,13 +80,14 @@ int main(int argc, char **argv)
     }
     if (!strcmp(w, "free")) { BPTR f = Lock(S("RAM:early.txt"), EXCLUSIVE_LOCK); note(F("early file free %p\n"), f != BNULL); if (f) UnLock(f); }
     if (!strcmp(w, "spawn")) {
-        shares = !strcmp(v, "shares"); parents = open("RAM:parents.txt", O_CREAT | O_RDWR | O_TRUNC, 0666);
+        shares = !strcmp(v, "shares"); parents = dup2(open("RAM:parents.txt", O_CREAT | O_RDWR | O_TRUNC, 0666), 40);
         note(F("spawned %p\n"), CreateNewProcTags(NP_Entry, (IPTR)stays, NP_Name, (IPTR)"ends stays", NP_StackSize, 65536, NP_Cli, !strcmp(v, "cli"), TAG_DONE) != NULL);
         note(F("ready %p\n"), await_signal("ready", 10)); return 0;
     }
     if (!strcmp(w, "next")) {
         int seen, kept; unsigned char *p = malloc(100000); int i, ok = p != NULL; mode_t m; BPTR f;
-        if (p) memset(p, 0x52, 100000); umask(026); errno = 55; give_signal("next"); seen = await_signal("late", 15); kept = errno; if (v[0]) kept = 1, umask(0);
+        if (p) memset(p, 0x52, 100000); { static APTR o[4000]; int k; for (k = 0; k < 4000; k++) if ((o[k] = AllocMem(16 + k % 60 * 16, MEMF_ANY))) memset(o[k], 0x5A, 16 + k % 60 * 16); }  /* what the program gave back gets a new owner */
+        umask(026); errno = 55; give_signal("next"); seen = await_signal("late", 15); kept = errno; if (v[0]) kept = 1, umask(0);
         m = umask(0); for (i = 0; ok && i < 100000; i++) ok = p[i] == 0x52;
         f = Lock(S("RAM:parents.txt"), EXCLUSIVE_LOCK); note(F("late %p next errno %p mask %p memory %p"), seen, kept, m, ok); note(F(" program's file free %p\n"), f != BNULL); if (f) UnLock(f);
     }

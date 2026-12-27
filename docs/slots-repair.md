@@ -67,7 +67,20 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 
 - **246 lines of verdicts compared. Those that changed are the ones expected:** T22 *b*, another task: fails, now passes. T22 *c*: failed, now *inconclusive*, as above.
 - T16 *a* differs by 1 byte, which is noise.
-- **T26 *d*: one of two runs crashed with the repair, none of two without.** In the file handler (`emul-handler`), after a library was unloaded by another process. The same case crashed in the file handler in [3 of 40 runs](qualification-6.md) without the repair. *So it is no sign of a regression, and two runs are too few to exclude one:* 20 runs on each kernel are to follow.
+- **T26 *d*: one of two runs crashed with the repair, none of two without.** In the file handler (`emul-handler`), after a library was unloaded by another process. The same case crashed in the file handler in [3 of 40 runs](qualification-6.md) without the repair. Followed up, see below.
+
+### T26 *d*: origin of the crash
+
+| Kernel and C library | Crashes |
+| --- | --- |
+| control | 0 of 2, 0 of 20, **3 of 20** |
+| **repaired** | 1 of 2, **4 of 20** |
+| control, but slot arrays as large as those of the repair (`TASKSTORAGEPUDDLE` 32), nothing else | 2 of 20 |
+| repaired, with M.2-b, which does not have the fault of the directory | **0 of 20**, directory right in all |
+
+*Every crash is at the same place,* `EmulHandlerMain` + 0x1345, where the handler takes the value 4 for a lock. **The repair is not its origin:** the control kernel crashes there too, and with M.2-b the repaired one does not. After the first two rounds (5 of 22 against 0 of 22) it looked otherwise.
+
+*Read in the code:* `__exit_chdir()` runs in whichever process closes the base. It gives that process the directory of a program that is over, and unlocks the process's own. So T26 *d*'s known fault leaves a lock that nobody may use any more. *Not shown:* the way from there to the value 4. *Whether the repair makes the crash more frequent* (5 of 22 against 3 of 42) cannot be told from these numbers; it would follow from another layout of memory.
 - B1: 131 and 131 tests ended the same way. Text differs in six, by addresses, and in `pthreadtest` by the order in which threads print.
 
-**Still to do before it counts as qualified:** T26 *d* as said; a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.
+**Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.

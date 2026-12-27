@@ -50,7 +50,7 @@ A real case against my rule: `tiff.library` has a base for each client. It opens
 
 ## 2. Who is responsible for an opening?
 
-**The code can be found.** In front of `OpenLibrary()` the address of the caller was right on x86_64, m68k and AArch64. In 34 kinds of openings on x86_64 and 28 on m68k none was left unknown.
+**The code can be found.** In front of `OpenLibrary()` the address of the caller was right on x86_64, m68k and AArch64. In 55 kinds of openings on x86_64 and 28 on m68k none was left unknown.
 
 **It is not enough.** Four cases from the tree and two tests:
 

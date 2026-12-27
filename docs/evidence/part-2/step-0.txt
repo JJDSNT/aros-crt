@@ -315,3 +315,68 @@ stdc.library | usergroup.library | C:whoami | 1
     single, 1 owners, 4 tasks: empty 0 bytes each
       34720 pairs a second, 115204 ns each; 0 failed; largest free 966241 KB, then 966388 KB; free pieces 0, then 0
       100 blocks of 100 bytes take 14400
+
+=== lighttab, x86_64 and m68k in full
+ok  srand, rand: two copies have a state each
+ok  malloc
+ok  strtol, and errno
+ok  snprintf, variable arguments and floating point
+ok  strtok, first
+ok  strtok goes on in its own copy
+ok  setlocale
+ok  posixc open
+ok  posixc write
+ok  posixc read
+ok  posixc close
+ok  posixc getcwd
+ok  nothing was written where the tables would be
+bytes: stdc table 4224 base 1344, posixc table 6496 base 1744
+0 wrong
+ok  srand, rand: two copies have a state each
+ok  malloc
+ok  strtol, and errno
+ok  snprintf, variable arguments and floating point
+ok  strtok, first
+ok  strtok goes on in its own copy
+ok  setlocale
+ok  posixc open
+ok  posixc write
+ok  posixc read
+ok  posixc close
+ok  posixc getcwd
+NOT nothing was written where the tables would be
+bytes: stdc table 4224 base 1344, posixc table 6496 base 1744
+1 wrong
+[p2m-a] lighttab: rc 0
+    ok  srand, rand: two copies have a state each
+    ok  malloc
+    ok  strtol, and errno
+    ok  snprintf, variable arguments and floating point
+    ok  strtok, first
+    ok  strtok goes on in its own copy
+    ok  setlocale
+    ok  posixc open
+    ok  posixc write
+    ok  posixc read
+    ok  posixc close
+    ok  posixc getcwd
+    ok  nothing was written where the tables would be
+    bytes: stdc table 3164 base 720, posixc table 4868 base 710
+    0 wrong
+[p2m-a] lighttab wrong: rc 10
+    ok  srand, rand: two copies have a state each
+    ok  malloc
+    ok  strtol, and errno
+    ok  snprintf, variable arguments and floating point
+    ok  strtok, first
+    ok  strtok goes on in its own copy
+    ok  setlocale
+    ok  posixc open
+    ok  posixc write
+    ok  posixc read
+    ok  posixc close
+    ok  posixc getcwd
+    NOT nothing was written where the tables would be
+    bytes: stdc table 3164 base 720, posixc table 4868 base 710
+    1 wrong
+[p2m-a] mshare same: DID NOT END

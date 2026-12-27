@@ -1,0 +1,1088 @@
+diff --git a/rom/task/mmakefile.src b/rom/task/mmakefile.src
+index 5fb53aff..d0995a88 100644
+--- a/rom/task/mmakefile.src
++++ b/rom/task/mmakefile.src
+@@ -60,6 +60,8 @@ TASKRES_FILES :=             \
+         task_init            \
+         task_execfuncs       \
+         task_support         \
++        owner                \
++        owner_core           \
+         $(TASKRES_FUNCS)
+ 
+ ifneq ($(ROM_OPTIMIZATION_CFLAGS),)
+diff --git a/rom/task/owner.c b/rom/task/owner.c
+new file mode 100644
+index 00000000..2ddf3e10
+--- /dev/null
++++ b/rom/task/owner.c
+@@ -0,0 +1,375 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Owners and contexts: the functions. The rules are in owner_core.c.
++*/
++
++#include <aros/debug.h>
++#include <exec/types.h>
++#include <aros/libcall.h>
++#include <dos/dosextens.h>
++#include <resources/task.h>
++
++#include "task_intern.h"
++#include "owner_place.h"
++
++#define OP ((struct OwnerPlace *)TaskResBase)
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH2(struct TaskContext *, BeginTaskContext,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR, owner, A0),
++        AROS_LHA(ULONG, kind, D0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 22, Task)
++
++/*  FUNCTION
++        Let the calling task work in the name of an owner: a new one, or
++        one that exists. The context lies on top of those the task has.
++
++    INPUTS
++        owner - an owner to join, or NULL for a new one.
++        kind - TOK_#?, for a new owner.
++
++    RESULT
++        The context, or NULL: no memory, or the owner is ending.
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    if (!GetETask(FindTask(NULL)))
++        return NULL;
++    return (struct TaskContext *)owner_Begin(OP, FindTask(NULL), owner, kind);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH2(APTR, EndTaskContext,
++
++/*  SYNOPSIS */
++        AROS_LHA(struct TaskContext *, context, A0),
++        AROS_LHA(BOOL, keep, D0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 23, Task)
++
++/*  FUNCTION
++        End a context of the calling task, and those that were left
++        above it. If it made its owner, the owner ends too: its clients
++        are called with OCP_END, and with OCP_GONE when nobody holds it
++        any more.
++
++    INPUTS
++        context - from BeginTaskContext().
++        keep - TRUE: the owner that this context made goes on.
++
++    RESULT
++        With keep, the owner, held for the caller, who has to call
++        EndTaskOwner() once. NULL if nobody had entered or held it; then
++        it is gone.
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    return owner_Leave(OP, FindTask(NULL), (struct TaskContextNode *)context, keep);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH1(struct TaskContext *, CurrentTaskContext,
++
++/*  SYNOPSIS */
++        AROS_LHA(BOOL, make, D0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 24, Task)
++
++/*  FUNCTION
++        In whose name the calling task works.
++
++    INPUTS
++        make - TRUE: begin a context with an owner of its own if the task has none. It ends with the process or the task.
++
++    RESULT
++        The uppermost context of the task, or NULL.
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    struct Task *me = FindTask(NULL);
++    struct TaskContextNode *ctx;
++
++    if (!GetETask(me))
++        return NULL;
++    ctx = PLACE_CONTEXT(OP, me);
++    if (!ctx && make)
++        ctx = owner_Begin(OP, me, NULL, me->tc_Node.ln_Type == NT_PROCESS ? TOK_RUN : TOK_TASK);
++    return (struct TaskContext *)ctx;
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH1(VOID, EndTaskOwner,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR, owner, A0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 25, Task)
++
++/*  FUNCTION
++        End an owner that EndTaskContext() has returned, and give up the
++        hold on it.
++
++    INPUTS
++        owner - the owner.
++
++    RESULT
++        -
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    owner_End(OP, owner, OCH_OWN);
++    owner_Drop(OP, owner);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH1(VOID, HoldTaskOwner,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR, owner, A0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 26, Task)
++
++/*  FUNCTION
++        Keep the record of an owner, and the contents of its clients,
++        until DropTaskOwner(). This does not delay its end.
++
++    INPUTS
++        owner - the owner.
++
++    RESULT
++        -
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    owner_Hold(OP, owner);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH1(VOID, DropTaskOwner,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR, owner, A0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 27, Task)
++
++/*  FUNCTION
++        Give up a hold. The last one releases the contents of the
++        clients, in the calling task.
++
++    INPUTS
++        owner - the owner.
++
++    RESULT
++        -
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    owner_Drop(OP, owner);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH2(BOOL, AddOwnerClient,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR, owner, A0),
++        AROS_LHA(struct OwnerClient *, client, A1),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 28, Task)
++
++/*  FUNCTION
++        Enter a client that is to hear of the end of an owner. It counts
++        as used once.
++
++    INPUTS
++        owner - the owner.
++        client - oc_Key, oc_Key2, oc_Function, oc_Users and oc_Flags are filled in.
++
++    RESULT
++        FALSE if the owner is ending.
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    return owner_Enter(OP, owner, client);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH3(struct OwnerClient *, FindOwnerClient,
++
++/*  SYNOPSIS */
++        AROS_LHA(APTR, owner, A0),
++        AROS_LHA(APTR, key, A1),
++        AROS_LHA(APTR, key2, A2),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 29, Task)
++
++/*  FUNCTION
++        Look for a client of an owner and count one more use of it, in
++        one step.
++
++    INPUTS
++        owner - the owner.
++        key, key2 - as in the client.
++
++    RESULT
++        The client, for which RemOwnerClient() has to be called once
++        more, or NULL.
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    return owner_Find(OP, owner, key, key2);
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH1(BOOL, RemOwnerClient,
++
++/*  SYNOPSIS */
++        AROS_LHA(struct OwnerClient *, client, A0),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 30, Task)
++
++/*  FUNCTION
++        One use less of a client.
++
++    INPUTS
++        client - a client that was entered or found.
++
++    RESULT
++        TRUE if the client belongs to the caller again: nobody uses it,
++        and nobody will call its function. If oc_Owner was gone before,
++        OCP_GONE has been called already. FALSE if it must not be
++        touched any more.
++
++    NOTES
++        Private to the system. See <resources/task.h>.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    return owner_Release(OP, client);
++
++    AROS_LIBFUNC_EXIT
++}
+diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
+new file mode 100644
+index 00000000..822074fb
+--- /dev/null
++++ b/rom/task/owner_core.c
+@@ -0,0 +1,378 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Owners and contexts: whose is what a task does now, and who hears of the
++    end of it.
++
++    The lock is short: nodes are moved and counted under it. Nothing is
++    allocated or freed, nobody's function is called and no other lock is taken
++    while it is held.
++*/
++
++#include <stddef.h>
++#include "owner_place.h"
++#include "owner_core.h"
++
++#define FIRST(l)        ((struct MinNode *)(l)->mlh_Head)
++#define IS_NODE(n)      ((n)->mln_Succ != NULL)
++
++static inline void list_New(struct MinList *l)
++{
++    l->mlh_Head = (struct MinNode *)&l->mlh_Tail;
++    l->mlh_Tail = NULL;
++    l->mlh_TailPred = (struct MinNode *)&l->mlh_Head;
++}
++static inline void list_AddHead(struct MinList *l, struct MinNode *n)
++{
++    n->mln_Succ = l->mlh_Head;
++    n->mln_Pred = (struct MinNode *)&l->mlh_Head;
++    l->mlh_Head->mln_Pred = n;
++    l->mlh_Head = n;
++}
++static inline void list_AddTail(struct MinList *l, struct MinNode *n)
++{
++    n->mln_Succ = (struct MinNode *)&l->mlh_Tail;
++    n->mln_Pred = l->mlh_TailPred;
++    l->mlh_TailPred->mln_Succ = n;
++    l->mlh_TailPred = n;
++}
++static inline void list_Remove(struct MinNode *n)
++{
++    n->mln_Pred->mln_Succ = n->mln_Succ;
++    n->mln_Succ->mln_Pred = n->mln_Pred;
++}
++
++void owner_Init(struct OwnerTable *ot)
++{
++    list_New(&ot->ot_Owners);
++    list_New(&ot->ot_Contexts);
++    ot->ot_Number = 0;
++}
++
++/*
++ * A context on top of those that the task has. Without an owner to join, a
++ * new owner, for whose end this context is responsible.
++ */
++struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, struct TaskOwner *join, ULONG kind)
++{
++    struct OwnerTable *ot = PLACE_TABLE(op);
++    struct TaskContextNode *ctx = place_Alloc(op, sizeof(*ctx));
++    struct TaskOwner *owner = join;
++
++    if (!ctx)
++        return NULL;
++    if (!join)
++    {
++        if (!(owner = place_Alloc(op, sizeof(*owner))))
++        {
++            place_Free(op, ctx, sizeof(*ctx));
++            return NULL;
++        }
++        owner->to_Kind = kind;
++        owner->to_State = TOS_OPEN;
++        list_New(&owner->to_Clients);
++        list_New(&owner->to_Ended);
++        ctx->tcn_Responsible = TRUE;
++    }
++    ctx->tcn_Public.tcx_Owner = owner;
++    ctx->tcn_Previous = PLACE_CONTEXT(op, me);
++    ctx->tcn_Task = me;
++    ctx->tcn_TaskID = PLACE_TASKID(me);
++
++    place_Lock(op);
++    if (join && join->to_State != TOS_OPEN)
++    {
++        place_Unlock(op);
++        place_Free(op, ctx, sizeof(*ctx));
++        return NULL;
++    }
++    if (!join)
++    {
++        owner->to_Number = ++ot->ot_Number;
++        list_AddTail(&ot->ot_Owners, &owner->to_Node);
++    }
++    owner->to_Holders++;
++    list_AddHead(&ot->ot_Contexts, &ctx->tcn_Node);
++    place_Unlock(op);
++
++    PLACE_CONTEXT(op, me) = ctx;
++    return ctx;
++}
++
++/*
++ * The logical end: every client hears of it once, the last one entered first.
++ * Each is moved before it is called, so if this task is removed meanwhile,
++ * whoever removes it can go on with the others.
++ */
++static void owner_Tell(struct OwnerPlace *op, struct TaskOwner *owner, ULONG how)
++{
++    for (;;)
++    {
++        struct OwnerClient *client;
++        void (*function)(struct OwnerClient *, ULONG, ULONG);
++
++        place_Lock(op);
++        client = (struct OwnerClient *)owner->to_Clients.mlh_TailPred;
++        if (client->oc_Node.mln_Pred == NULL)
++        {
++            place_Unlock(op);
++            return;
++        }
++        list_Remove(&client->oc_Node);
++        function = client->oc_Function;
++        if (client->oc_Flags & OCF_ENDONLY)
++        {
++            /* Its code may be gone after the call: not touched again */
++            client->oc_State = OCS_OUT;
++            client->oc_Owner = NULL;
++        }
++        else
++        {
++            client->oc_State = OCS_ENDED;
++            list_AddTail(&owner->to_Ended, &client->oc_Node);
++        }
++        place_Unlock(op);
++
++        function(client, OCP_END, how);
++    }
++}
++
++void owner_End(struct OwnerPlace *op, struct TaskOwner *owner, ULONG how)
++{
++    BOOL first;
++
++    place_Lock(op);
++    first = owner->to_State == TOS_OPEN;
++    owner->to_State = TOS_CLOSING;
++    place_Unlock(op);
++    if (first)
++        owner_Tell(op, owner, how);
++}
++
++/* The caller holds the owner already, or works in its name */
++void owner_Hold(struct OwnerPlace *op, struct TaskOwner *owner)
++{
++    place_Lock(op);
++    owner->to_Holders++;
++    place_Unlock(op);
++}
++
++/* Whoever takes the last count releases the contents, in any task */
++void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner)
++{
++    BOOL last;
++
++    place_Lock(op);
++    last = --owner->to_Holders == 0;
++    if (last)
++        list_Remove(&owner->to_Node);
++    place_Unlock(op);
++    if (!last)
++        return;
++
++    for (;;)
++    {
++        struct OwnerClient *client;
++        void (*function)(struct OwnerClient *, ULONG, ULONG);
++        ULONG *users;
++        BOOL unused;
++
++        place_Lock(op);
++        client = (struct OwnerClient *)FIRST(&owner->to_Ended);
++        if (!IS_NODE(&client->oc_Node))
++        {
++            place_Unlock(op);
++            break;
++        }
++        list_Remove(&client->oc_Node);
++        client->oc_State = OCS_GOING;
++        function = client->oc_Function;
++        users = client->oc_Users;
++        place_Unlock(op);
++
++        function(client, OCP_GONE, 0);
++
++        place_Lock(op);
++        client->oc_Owner = NULL;
++        client->oc_State = OCS_LEFT;
++        unused = client->oc_Uses == 0;
++        place_Unlock(op);
++        /* If it is still open, its last user may free it from here on */
++        if (unused)
++            function(client, OCP_FREE, 0);
++
++        /* The library may be unloaded from here on */
++        if (users)
++        {
++            place_Lock(op);
++            (*users)--;
++            place_Unlock(op);
++        }
++    }
++    place_Free(op, owner, sizeof(*owner));
++}
++
++static void owner_Unlink(struct OwnerPlace *op, struct TaskContextNode *ctx)
++{
++    place_Lock(op);
++    list_Remove(&ctx->tcn_Node);
++    place_Unlock(op);
++}
++
++/* Takes the uppermost context off the calling task */
++static struct TaskOwner *owner_Pop(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep)
++{
++    struct TaskOwner *owner = ctx->tcn_Public.tcx_Owner;
++
++    if (keep)
++    {
++        place_Lock(op);
++        /* Nobody has entered and nobody else holds it, so nobody knows it */
++        keep = owner->to_Holders > 1 || IS_NODE(FIRST(&owner->to_Clients));
++        place_Unlock(op);
++    }
++    if (ctx->tcn_Responsible && !keep)
++    {
++        owner_End(op, owner, OCH_OWN);
++        while (PLACE_CONTEXT(op, me) != ctx)            /* a client began one and left it */
++            owner_Pop(op, me, PLACE_CONTEXT(op, me), FALSE);
++    }
++    PLACE_CONTEXT(op, me) = ctx->tcn_Previous;
++    owner_Unlink(op, ctx);
++    place_Free(op, ctx, sizeof(*ctx));
++    if (keep)
++        return owner;                                   /* with the count of the context */
++    owner_Drop(op, owner);
++    return NULL;
++}
++
++/*
++ * Ends a context of the calling task, and those above it that were left behind.
++ * keep: do not end the owner but return it, if anybody knows it.
++ */
++struct TaskOwner *owner_Leave(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep)
++{
++    struct TaskContextNode *c;
++
++    for (c = PLACE_CONTEXT(op, me); c && c != ctx; c = c->tcn_Previous)
++        ;
++    if (!c)
++        return NULL;
++    while (PLACE_CONTEXT(op, me) != ctx)
++        owner_Pop(op, me, PLACE_CONTEXT(op, me), FALSE);
++    return owner_Pop(op, me, ctx, keep && ctx->tcn_Responsible);
++}
++
++void owner_LeaveAll(struct OwnerPlace *op, struct Task *me)
++{
++    while (PLACE_CONTEXT(op, me))
++        owner_Pop(op, me, PLACE_CONTEXT(op, me), FALSE);
++}
++
++/*
++ * Another task was stopped and will not run again. What it was responsible for
++ * ends here; an end that it had begun is carried on.
++ */
++void owner_TaskGone(struct OwnerPlace *op, struct Task *task, ULONG id)
++{
++    struct OwnerTable *ot = PLACE_TABLE(op);
++
++    for (;;)
++    {
++        struct TaskContextNode *ctx = NULL;
++        struct MinNode *n;
++        struct TaskOwner *owner;
++
++        place_Lock(op);
++        for (n = FIRST(&ot->ot_Contexts); IS_NODE(n); n = n->mln_Succ)
++        {
++            if (TCN(n)->tcn_Task == task && TCN(n)->tcn_TaskID == id)
++            {
++                ctx = TCN(n);
++                list_Remove(n);
++                if (ctx->tcn_Responsible)
++                    ((struct TaskOwner *)ctx->tcn_Public.tcx_Owner)->to_State = TOS_CLOSING;
++                break;
++            }
++        }
++        place_Unlock(op);
++        if (!ctx)
++            return;
++
++        owner = ctx->tcn_Public.tcx_Owner;
++        if (ctx->tcn_Responsible)
++            owner_Tell(op, owner, OCH_FOREIGN);
++        place_Free(op, ctx, sizeof(*ctx));
++        owner_Drop(op, owner);
++    }
++}
++
++BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client)
++{
++    BOOL ok;
++
++    place_Lock(op);
++    ok = owner->to_State == TOS_OPEN;
++    if (ok)
++    {
++        client->oc_Owner = owner;
++        client->oc_State = OCS_ENTERED;
++        client->oc_Uses = 1;
++        if (client->oc_Flags & OCF_ENDONLY)
++            client->oc_Users = NULL;
++        if (client->oc_Users)
++            (*client->oc_Users)++;
++        list_AddTail(&owner->to_Clients, &client->oc_Node);
++    }
++    place_Unlock(op);
++    return ok;
++}
++
++/* Found and counted in one step: it cannot go in between */
++struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2)
++{
++    struct MinNode *n;
++
++    place_Lock(op);
++    for (n = FIRST(&owner->to_Clients); IS_NODE(n); n = n->mln_Succ)
++    {
++        struct OwnerClient *client = (struct OwnerClient *)n;
++
++        if (client->oc_Key == key && client->oc_Key2 == key2)
++        {
++            client->oc_Uses++;
++            place_Unlock(op);
++            return client;
++        }
++    }
++    place_Unlock(op);
++    return NULL;
++}
++
++/*
++ * TRUE: this was the last use, and the client belongs to the caller again, with
++ * its contents if oc_State is OCS_OUT, without if it is OCS_LEFT.
++ * FALSE: others use it, or its owner is ending and will release it.
++ */
++BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client)
++{
++    BOOL mine = FALSE;
++
++    place_Lock(op);
++    if (--client->oc_Uses == 0)
++    {
++        if (client->oc_State == OCS_ENTERED)
++        {
++            list_Remove(&client->oc_Node);
++            client->oc_State = OCS_OUT;
++            client->oc_Owner = NULL;
++            if (client->oc_Users)
++                (*client->oc_Users)--;
++            mine = TRUE;
++        }
++        else if (client->oc_State == OCS_LEFT)
++            mine = TRUE;
++    }
++    place_Unlock(op);
++    return mine;
++}
+diff --git a/rom/task/owner_core.h b/rom/task/owner_core.h
+new file mode 100644
+index 00000000..89b8b56c
+--- /dev/null
++++ b/rom/task/owner_core.h
+@@ -0,0 +1,71 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Owners and contexts: the rules, apart from their place. What is needed from
++    outside is in owner_place.h: a short lock, memory, and a word in the task.
++*/
++
++#ifndef OWNER_CORE_H
++#define OWNER_CORE_H
++
++#include <exec/lists.h>
++#include <exec/nodes.h>
++#include <resources/task.h>
++
++/* A run of a program, or a loaded library */
++struct TaskOwner
++{
++    struct MinNode      to_Node;        /* ot_Owners */
++    UQUAD               to_Number;      /* never given twice, never 0 */
++    ULONG               to_Holders;
++    UBYTE               to_Kind;        /* TOK_#? */
++    UBYTE               to_State;       /* TOS_#? */
++    struct MinList      to_Clients;     /* to be told of the end, last entered first */
++    struct MinList      to_Ended;       /* have been told, contents still there */
++};
++
++#define TOS_OPEN        0
++#define TOS_CLOSING     1
++
++/* What a caller sees of a context comes first */
++struct TaskContextNode
++{
++    struct TaskContext  tcn_Public;
++    struct MinNode      tcn_Node;       /* ot_Contexts, newest first */
++    struct TaskContextNode *tcn_Previous;
++    struct Task         *tcn_Task;
++    ULONG               tcn_TaskID;
++    UBYTE               tcn_Responsible; /* its end is the end of the owner */
++};
++
++#define TCN(node) ((struct TaskContextNode *)((UBYTE *)(node) - offsetof(struct TaskContextNode, tcn_Node)))
++
++/* oc_State */
++#define OCS_OUT         0       /* belongs to no owner */
++#define OCS_ENTERED     1       /* in to_Clients */
++#define OCS_ENDED       2       /* in to_Ended; the owner releases it */
++#define OCS_GOING       3       /* its OCP_GONE is running */
++#define OCS_LEFT        4       /* the owner is gone, somebody still has it open */
++
++struct OwnerTable
++{
++    struct MinList      ot_Owners;
++    struct MinList      ot_Contexts;
++    UQUAD               ot_Number;
++};
++
++struct OwnerPlace;      /* what the lock, the memory and the task's word belong to */
++
++void owner_Init(struct OwnerTable *ot);
++struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, struct TaskOwner *join, ULONG kind);
++struct TaskOwner *owner_Leave(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep);
++void owner_LeaveAll(struct OwnerPlace *op, struct Task *me);
++void owner_TaskGone(struct OwnerPlace *op, struct Task *task, ULONG id);
++void owner_End(struct OwnerPlace *op, struct TaskOwner *owner, ULONG how);
++void owner_Hold(struct OwnerPlace *op, struct TaskOwner *owner);
++void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner);
++BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client);
++struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2);
++BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client);
++
++#endif /* OWNER_CORE_H */
+diff --git a/rom/task/owner_place.h b/rom/task/owner_place.h
+new file mode 100644
+index 00000000..6ce51d38
+--- /dev/null
++++ b/rom/task/owner_place.h
+@@ -0,0 +1,46 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Where owners and contexts live: what owner_core.c needs from outside.
++    To move them to another module, change this file and owner.c.
++*/
++
++#ifndef OWNER_PLACE_H
++#define OWNER_PLACE_H
++
++#include <proto/exec.h>
++#include "task_intern.h"
++
++#define PLACE_BASE(op)          ((struct TaskResBase *)(op))
++#define PLACE_TABLE(op)         (&PLACE_BASE(op)->trb_Owners)
++
++/* The uppermost context of the calling task. Only the task itself uses this. */
++#define PLACE_CONTEXT(op, me)   (*(struct TaskContextNode **)&GetIntETask(me)->iet_RT)
++#define PLACE_TASKID(task)      GetETaskID(task)
++
++#define place_Alloc(op, size)   AllocMem((size), MEMF_PUBLIC | MEMF_CLEAR)
++#define place_Free(op, m, size) FreeMem((m), (size))
++
++/* Not a semaphore: a task may be removed while it waits for one, and an end
++   may come under Forbid(), which waiting would break. */
++static inline void place_Lock(struct OwnerPlace *op)
++{
++#if defined(__AROSEXEC_SMP__)
++    Disable();
++    EXEC_SPINLOCK_LOCK(&PLACE_BASE(op)->trb_OwnersSpinLock, NULL, SPINLOCK_MODE_WRITE);
++#else
++    Forbid();
++#endif
++}
++
++static inline void place_Unlock(struct OwnerPlace *op)
++{
++#if defined(__AROSEXEC_SMP__)
++    EXEC_SPINLOCK_UNLOCK(&PLACE_BASE(op)->trb_OwnersSpinLock);
++    Enable();
++#else
++    Permit();
++#endif
++}
++
++#endif /* OWNER_PLACE_H */
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index a04ceff3..9027dbe7 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 1.8
++version 1.9
+ libbase TaskResBase
+ libbasetype struct TaskResBase
+ residentpri 100
+@@ -9,6 +9,8 @@ options noautoinit, noautolib
+ ##begin cdef
+ #include <utility/tagitem.h>
+ #include <utility/hooks.h>
++struct TaskContext;
++struct OwnerClient;
+ ##end cdef
+ 
+ ##begin cdefprivate
+@@ -35,4 +37,13 @@ IPTR GetParentTaskStorageSlot(LONG id) (D0)
+ BOOL AddTaskNotifyHook(struct Hook *hook) (A0)
+ VOID RemTaskNotifyHook(struct Hook *hook) (A0)
+ BOOL SetTaskAffinity(struct Task *task, APTR affinity) (A0, A1)
++struct TaskContext *BeginTaskContext(APTR owner, ULONG kind) (A0, D0)
++APTR EndTaskContext(struct TaskContext *context, BOOL keep) (A0, D0)
++struct TaskContext *CurrentTaskContext(BOOL make) (D0)
++VOID EndTaskOwner(APTR owner) (A0)
++VOID HoldTaskOwner(APTR owner) (A0)
++VOID DropTaskOwner(APTR owner) (A0)
++BOOL AddOwnerClient(APTR owner, struct OwnerClient *client) (A0, A1)
++struct OwnerClient *FindOwnerClient(APTR owner, APTR key, APTR key2) (A0, A1, A2)
++BOOL RemOwnerClient(struct OwnerClient *client) (A0)
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index ead27246..b6835716 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -79,4 +79,55 @@ struct TaskNotifyMsg
+ #define TNA_REMOVED                     (2)
+ #define TNA_FAILED                      (3)
+ 
++/*
++ * Owners and contexts. An owner is a run of a program or a loaded library. A
++ * context says in the name of which owner a task works now; a nested run puts
++ * one on top of its caller's. Private to the system: dos.library, lddemon,
++ * the C libraries and the code that genmodule writes.
++ *
++ * An owner that a caller names must be held by it, be that of one of its
++ * contexts, or have a client of its own entered. None of the functions waits,
++ * except for the clients that an end calls.
++ */
++/* Is it there? The base of an older task.resource says 0 */
++#define TASKRES_HASOWNERS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 30 * LIB_VECTSIZE)
++
++struct TaskContext
++{
++    APTR                tcx_Owner;              /* private                                      */
++    IPTR                tcx_CData[2];           /* for the C library; 0 when the context begins */
++};
++
++/* BeginTaskContext(): kinds of a new owner */
++#define TOK_RUN                         (0)
++#define TOK_MODULE                      (1)
++#define TOK_TASK                        (2)
++
++struct OwnerClient
++{
++    struct MinNode      oc_Node;
++    APTR                oc_Owner;               /* NULL when it has none, or its owner is gone  */
++    APTR                oc_Key;                 /* by which FindOwnerClient() finds it          */
++    APTR                oc_Key2;
++    void                (*oc_Function)(struct OwnerClient *client, ULONG phase, ULONG how);
++    ULONG               *oc_Users;              /* or NULL. Not 0: the code of oc_Function is
++                                                   needed. Counted down after its last call has
++                                                   returned, so the code may go when it is 0    */
++    ULONG               oc_Uses;                /* private                                      */
++    UBYTE               oc_State;               /* private                                      */
++    UBYTE               oc_Flags;               /* OCF_#?                                       */
++};
++
++/* The code of oc_Function lasts as long as the owner only: one call, OCP_END */
++#define OCF_ENDONLY                     (1 << 0)
++
++/* Phases. OCP_GONE and OCP_FREE come in any task, and must not wait */
++#define OCP_END                         (1)     /* the owner ends; let go of other owners       */
++#define OCP_GONE                        (2)     /* nobody uses the owner: release the contents  */
++#define OCP_FREE                        (3)     /* nobody has the client open: free it          */
++
++/* How an owner ends */
++#define OCH_OWN                         (0)     /* in the task that worked in its name          */
++#define OCH_FOREIGN                     (1)     /* that task was removed by the present one     */
++
+ #endif /* TASKRES_H */
+diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c
+index 322e4b3f..a74bd234 100644
+--- a/rom/task/task_execfuncs.c
++++ b/rom/task/task_execfuncs.c
+@@ -105,12 +105,19 @@ AROS_LH1(void, RemTask,
+     struct TaskListEntry *taskEntry, *tmpEntry;
+     struct TaskResBase *TaskResBase;
+     BOOL removed = FALSE;
++    ULONG taskid;
+ 
+     TaskResBase = (struct TaskResBase *)SysBase->lb_TaskResBase;
+ 
+     if (!findTask)
+         findTask = FindTask(NULL);
+ 
++    /* What this task was responsible for ends before it does, in its own
++       context. Another one's: when it has been stopped, below. */
++    taskid = GetETaskID(findTask);
++    if (findTask == FindTask(NULL) && GetETask(findTask))
++        owner_LeaveAll((struct OwnerPlace *)TaskResBase, findTask);
++
+     D(
+         bug("[TaskRes] %s(0x%p)\n", __func__, task);
+         if (findTask != task)
+@@ -166,6 +173,9 @@ AROS_LH1(void, RemTask,
+                     struct ExecBase *, SysBase);
+     }
+ 
++    /* Not reached by a task that removes itself */
++    owner_TaskGone((struct OwnerPlace *)TaskResBase, findTask, taskid);
++
+     return;
+ 
+     AROS_LIBFUNC_EXIT
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index a3a45bf6..c5d1f34b 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -15,6 +15,7 @@
+ #include "kernel_debug.h"
+ #endif
+ #include "task_intern.h"
++#include LC_LIBDEFS_FILE
+ 
+ extern APTR AROS_SLIB_ENTRY(NewAddTask, Task, 176)();
+ extern void AROS_SLIB_ENTRY(RemTask, Task, 48)();
+@@ -64,6 +65,16 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
+ 
++    owner_Init(&TaskResBase->trb_Owners);
++
++    /* Nobody else fills this in for a resource. TASKRES_HASOWNERS() asks for it. */
++    TaskResBase->trb_LibNode.lib_Version = VERSION_NUMBER;
++    TaskResBase->trb_LibNode.lib_Revision = REVISION_NUMBER;
++    TaskResBase->trb_LibNode.lib_NegSize = 30 * LIB_VECTSIZE;
++#if defined(__AROSEXEC_SMP__)
++    EXEC_SPINLOCK_INIT(&TaskResBase->trb_OwnersSpinLock);
++#endif
++
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */
+     freeTaskStorageSlot = AllocMem(sizeof(struct TaskStorageFreeSlot), MEMF_PUBLIC|MEMF_CLEAR);
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index d56bff64..5b8b66e1 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -38,6 +38,8 @@
+ /* Puddle size, in slots. Must be at least 1 */
+ #define TASKSTORAGEPUDDLE       16
+ 
++#include "owner_core.h"
++
+ struct TaskResBase
+ {
+     struct Library              trb_LibNode;
+@@ -57,6 +59,10 @@ struct TaskResBase
+     struct Library *            trb_UtilityBase;
+     struct SignalSemaphore      trb_NotifySem;                      /* Protects trb_NotifyHooks                                     */
+     struct MinList              trb_NotifyHooks;                    /* struct Hook nodes registered with AddTaskNotifyHook()        */
++    struct OwnerTable           trb_Owners;                         /* owner_core.c                                                 */
++#if defined(__AROSEXEC_SMP__)
++    spinlock_t                  trb_OwnersSpinLock;
++#endif
+ };
+ 
+ struct TaskListEntry

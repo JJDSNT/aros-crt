@@ -1,0 +1,58 @@
+tests/part-1/host/run.sh, 5000 rounds, 2026-12-27; patches/part-1/0001 on 5e0716c030
+as it is, thread sanitizer
+  rules: right
+  h1 8 5000 1: right
+  h1 8 5000 2: right
+  h1 3 5000 3: right
+  h2 2 500 1: right
+  h3 2 500 1: right
+as it is, address sanitizer
+  rules: right
+  h1 8 5000 1: right
+  h1 8 5000 2: right
+  h1 3 5000 3: right
+  h2 2 500 1: right
+  h3 2 500 1: right
+fault 1: the library's counter goes down before the call
+  rules: right
+  h1 8 1250 1: right
+  h1 8 1250 2: right
+  h1 3 1250 3: right
+  h2 2 125 1: right
+  h3 2 125 1: exit 1, WRONG line 57: !atomic_load(&lib->unloaded)
+fault 2: a client is moved after its call, not before
+  rules: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 1250 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 1250 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 1250 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 125 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h3 2 125 1: right
+fault 3: a release does not see that the end has begun
+  rules: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 8 1250 1: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 8 1250 2: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 3 1250 3: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h2 2 125 1: right
+  h3 2 125 1: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+fault 4: an owner that is ending can be joined
+  rules: exit 1, WRONG line 129: c == NULL
+  h1 8 1250 1: right
+  h1 8 1250 2: right
+  h1 3 1250 3: right
+  h2 2 125 1: right
+  h3 2 125 1: right
+fault 5: found without counting
+  rules: exit 1, WRONG line 136: owner_Find(P, OWNER(a), me, me) == NULL && x->c.oc_Uses == 2
+  h1 8 1250 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 1250 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 1250 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 125 1: right
+  h3 2 125 1: right
+fault 6: the contexts of a removed task are forgotten
+  rules: exit 1, WRONG line 120: ends == 1 && foreign == 1
+  h1 8 1250 1: right
+  h1 8 1250 2: right
+  h1 3 1250 3: right
+  h2 2 125 1: exit 1, WRONG line 268: atomic_load(&b[k]->ended) == 1 && atomic_load(&b[k]->gone) == 1
+  h3 2 125 1: right
+exit 0

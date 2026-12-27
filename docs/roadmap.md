@@ -28,7 +28,7 @@ The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26)
 | --- | --- | --- |
 | **4A** ground | slots, keys, `libpthread`, each by itself; then a new base | qualification going on; **base unchanged, `5e07+close1`**, until the owner decides |
 | **4B** structure | the open questions of M | **done**, [evaluation](evaluation-4b.md), [what was uncertain](evaluation-m-uncertainties.md), [three verifications](evaluation-before-4c.md) |
-| **4C-1** who runs, whose is it | identity, start and end of a program, interface between the components | **[design](design-part-1.md) written, waits for the owner**; no code before that |
+| **4C-1** who runs, whose is it | identity, start and end of a program, interface between the components | **[design](design-part-1.md) approved, being implemented**: `task.resource` done on x86_64, `dos` next |
 | **4C-2** memory | E1, E2, E8, E9, E11; M4 to M6; P6 | after the design of 4C-1 |
 | **4C-3** files, directory, processes | F52, F56, S9 to S11 | - |
 | **4C-4** threads, ends held up by others | F54, F55, S12, S16, QA-107 | - |

@@ -1,0 +1,319 @@
+/* Rules of owners and contexts (rom/task/owner_core.c) with real threads. MIT licence.
+   usage: owner_test CASE [THREADS ROUNDS SEED]      CASE: rules h1 h2 h3 */
+#include <stdio.h>
+#include <string.h>
+#include <stdatomic.h>
+#include <sched.h>
+#include <unistd.h>
+#include "owner_place.h"
+
+__thread int locked;
+static atomic_int errors;
+static struct OwnerPlace place = { .lock = PTHREAD_MUTEX_INITIALIZER }, *P = &place;
+
+void bad(const char *what, int line)
+{
+    if (atomic_fetch_add(&errors, 1) < 10) printf("  WRONG line %d: %s\n", line, what);
+}
+#define CHECK(x) do { if (!(x)) bad(#x, __LINE__); } while (0)
+
+/* A library: its code is there until it is unloaded */
+struct lib { ULONG users; atomic_int unloaded; };
+struct base { struct OwnerClient c; atomic_int ended, gone; int how; struct lib *lib; int leave; };
+static atomic_long made, freed, ends, foreign;
+static struct lib forever;
+static int slow;
+
+static void discard(struct base *b) { atomic_fetch_add(&freed, 1); free(b); }
+
+static void function(struct OwnerClient *c, ULONG phase, ULONG how)
+{
+    struct base *b = (struct base *)c;
+    struct lib *lib = b->lib;
+    int leave = b->leave && phase == OCP_END;
+
+    if (locked) bad("called with the lock", __LINE__);
+    CHECK(!atomic_load(&lib->unloaded));
+    if (phase == OCP_END)
+    {
+        CHECK(atomic_fetch_add(&b->ended, 1) == 0);
+        CHECK(!atomic_load(&b->gone));
+        atomic_fetch_add(&ends, 1);
+        if (how == OCH_FOREIGN) atomic_fetch_add(&foreign, 1);
+        b->how = how;
+        if (c->oc_Flags & OCF_ENDONLY) discard(b);
+    }
+    else if (phase == OCP_GONE)
+    {
+        CHECK(atomic_load(&b->ended) == 1);
+        CHECK(atomic_fetch_add(&b->gone, 1) == 0);
+    }
+    else
+    {
+        CHECK(atomic_load(&b->gone) == 1);
+        discard(b);
+    }
+    if (slow) usleep(slow);
+    CHECK(!atomic_load(&lib->unloaded));        /* the last instructions */
+    if (leave) pthread_exit(NULL);              /* removed in the middle of an end */
+}
+
+static struct base *new(struct lib *lib, APTR key, int flags)
+{
+    struct base *b = calloc(1, sizeof(*b));
+    b->lib = lib; b->c.oc_Function = function; b->c.oc_Key = key; b->c.oc_Flags = flags;
+    b->c.oc_Users = &lib->users;
+    atomic_fetch_add(&made, 1);
+    return b;
+}
+static struct base *enter(struct TaskOwner *o, struct lib *lib, APTR key, int flags)
+{
+    struct base *b = new(lib, key, flags);
+    if (owner_Enter(P, o, &b->c)) return b;
+    discard(b); return NULL;
+}
+static void release(struct base *b)
+{
+    if (!owner_Release(P, &b->c)) return;
+    CHECK(b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended));
+    discard(b);
+}
+#define OWNER(ctx) ((struct TaskOwner *)(ctx)->tcn_Public.tcx_Owner)
+static atomic_uint ids = 1;
+static struct Task *task(void) { struct Task *t = calloc(1, sizeof(*t)); t->id = atomic_fetch_add(&ids, 1); return t; }
+static void nothing_left(void)
+{
+    CHECK(place.table.ot_Owners.mlh_Head->mln_Succ == NULL);
+    CHECK(place.table.ot_Contexts.mlh_Head->mln_Succ == NULL);
+    CHECK(place.blocks == 0);
+    CHECK(made == freed);
+    CHECK(forever.users == 0);
+}
+
+static void rules(void)
+{
+    struct Task *me = task(), *other = task();
+    struct TaskContextNode *a, *b, *c;
+    struct TaskOwner *o;
+    struct base *x, *y;
+    int i;
+
+    /* O1 */
+    a = owner_Begin(P, me, NULL, TOK_RUN); a->tcn_Public.tcx_CData[0] = 77;
+    b = owner_Begin(P, me, NULL, TOK_RUN);
+    CHECK(OWNER(a)->to_Number && OWNER(a)->to_Number != OWNER(b)->to_Number);
+    CHECK(b->tcn_Public.tcx_CData[0] == 0 && b->tcn_Public.tcx_CData[1] == 0);
+    owner_Leave(P, me, b, FALSE);
+    CHECK(me->context == a && a->tcn_Public.tcx_CData[0] == 77);
+    b = owner_Begin(P, me, NULL, TOK_RUN); c = owner_Begin(P, me, OWNER(b), 0);     /* left behind */
+    x = enter(OWNER(c), &forever, &forever, 0);
+    owner_Leave(P, me, a, FALSE);
+    CHECK(me->context == NULL); release(x); nothing_left();
+    CHECK(ends == 1);
+
+    /* O2: removes itself; is removed */
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, NULL, 0); ends = foreign = 0;
+    owner_LeaveAll(P, me); CHECK(ends == 1 && foreign == 0); release(x); nothing_left();
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, NULL, 0); ends = foreign = 0;
+    b = owner_Begin(P, other, NULL, TOK_RUN); y = enter(OWNER(b), &forever, NULL, 0);
+    owner_TaskGone(P, me, me->id + 1000); CHECK(ends == 0);       /* another task at that address */
+    owner_TaskGone(P, me, me->id); me->context = NULL; CHECK(ends == 1 && foreign == 1);
+    owner_LeaveAll(P, other); CHECK(ends == 2 && foreign == 1); release(x); release(y); nothing_left();
+
+    /* O3, O4 */
+    a = owner_Begin(P, me, NULL, TOK_RUN); o = OWNER(a); x = enter(o, &forever, NULL, 0);
+    b = owner_Begin(P, other, o, 0); CHECK(b && OWNER(b) == o);
+    owner_Leave(P, me, a, FALSE);
+    CHECK(atomic_load(&x->ended) == 1 && !atomic_load(&x->gone));
+    CHECK(enter(o, &forever, NULL, 0) == NULL);
+    c = owner_Begin(P, me, o, 0); CHECK(c == NULL); if (c) owner_Leave(P, me, c, FALSE);
+    i = freed; release(x); CHECK(freed == i);              /* closed before the last holder has gone */
+    owner_Leave(P, other, b, FALSE); CHECK(freed == i + 1); nothing_left();
+
+    /* O5: still open after the end; found and counted */
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, me, 0);
+    y = (struct base *)owner_Find(P, OWNER(a), me, NULL); CHECK(x == y);
+    CHECK(owner_Find(P, OWNER(a), me, me) == NULL && x->c.oc_Uses == 2);
+    release(y); CHECK(atomic_load(&x->ended) == 0 && forever.users == 1);
+    i = freed; owner_Leave(P, me, a, FALSE);
+    CHECK(freed == i && atomic_load(&x->gone) == 1 && x->c.oc_Owner == NULL && forever.users == 0);
+    release(x); CHECK(freed == i + 1); nothing_left();
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, me, 0);
+    ends = 0; release(x); owner_Leave(P, me, a, FALSE); CHECK(ends == 0); nothing_left();
+
+    /* kept: nobody knows it, somebody does */
+    a = owner_Begin(P, me, NULL, TOK_MODULE); CHECK(owner_Leave(P, me, a, TRUE) == NULL); nothing_left();
+    a = owner_Begin(P, me, NULL, TOK_MODULE); x = enter(OWNER(a), &forever, NULL, 0); ends = 0;
+    o = owner_Leave(P, me, a, TRUE); CHECK(o && ends == 0 && me->context == NULL);
+    owner_End(P, o, OCH_OWN); owner_End(P, o, OCH_OWN); CHECK(ends == 1); owner_Drop(P, o); release(x); nothing_left();
+
+    /* last entered, first told; a function that lasts as long as its program */
+    a = owner_Begin(P, me, NULL, TOK_RUN); ends = 0;
+    enter(OWNER(a), &forever, NULL, OCF_ENDONLY); x = enter(OWNER(a), &forever, NULL, 0);
+    CHECK(forever.users == 1); owner_Leave(P, me, a, FALSE); CHECK(ends == 2); release(x); nothing_left();
+
+    /* O6, O7 */
+    for (i = 0; i < 10000; i++) { a = owner_Begin(P, me, NULL, TOK_RUN); owner_Leave(P, me, a, FALSE); }
+    nothing_left();
+    for (i = 1; i <= 2; i++) { place.fail = i; CHECK(owner_Begin(P, me, NULL, TOK_RUN) == NULL); place.fail = 0; CHECK(!me->context); nothing_left(); }
+    free(me); free(other);
+}
+
+/* H1: owners are published; other threads join them while their maker ends them */
+static pthread_mutex_t shelf_lock = PTHREAD_MUTEX_INITIALIZER;
+static struct TaskOwner *shelf[4];
+static int rounds;
+static struct TaskOwner *swap(int i, struct TaskOwner *o)
+{
+    struct TaskOwner *old;
+    pthread_mutex_lock(&shelf_lock); old = shelf[i]; shelf[i] = o; pthread_mutex_unlock(&shelf_lock);
+    return old;                                                 /* with its hold */
+}
+static void work(struct TaskOwner *o, unsigned *seed)
+{
+    struct base *mine[4] = { 0 }, *b;
+    int i;
+    for (i = 0; i < 4; i++)
+    {
+        APTR key = &shelf[rand_r(seed) % 4];
+        b = (struct base *)owner_Find(P, o, key, NULL);
+        if (!b) b = enter(o, &forever, key, 0);
+        if (b) CHECK(!atomic_load(&b->gone));                   /* its contents, while we work for o */
+        mine[i] = b;
+        if (rand_r(seed) % 4 == 0) enter(o, &forever, NULL, OCF_ENDONLY);
+        if (rand_r(seed) % 8 == 0) sched_yield();
+    }
+    for (i = 0; i < 4; i++)
+        if (mine[i]) { CHECK(!atomic_load(&mine[i]->gone)); release(mine[i]); }
+}
+static void *h1_thread(void *arg)
+{
+    unsigned seed = (uintptr_t)arg;
+    struct Task *me = task();
+    int i;
+    for (i = 0; i < rounds; i++)
+    {
+        if (rand_r(&seed) % 2)
+        {
+            struct TaskContextNode *ctx = owner_Begin(P, me, NULL, TOK_RUN);
+            struct TaskOwner *o = OWNER(ctx), *old;
+            struct base *late = rand_r(&seed) % 4 ? NULL : enter(o, &forever, NULL, 0);
+            owner_Hold(P, o);
+            if ((old = swap(rand_r(&seed) % 4, o))) owner_Drop(P, old);
+            work(o, &seed);
+            owner_Leave(P, me, ctx, FALSE);
+            if (late) release(late);                            /* open beyond the end */
+        }
+        else
+        {
+            struct TaskOwner *o = swap(rand_r(&seed) % 4, NULL);
+            struct TaskContextNode *ctx;
+            if (!o) continue;
+            if ((ctx = owner_Begin(P, me, o, 0))) { work(o, &seed); owner_Leave(P, me, ctx, FALSE); }
+            if (rand_r(&seed) % 8 == 0) owner_End(P, o, OCH_OWN);
+            owner_Drop(P, o);
+        }
+    }
+    free(me); return NULL;
+}
+static void all(int n, void *(*f)(void *), unsigned seed)
+{
+    pthread_t t[64]; int i;
+    for (i = 0; i < n; i++) pthread_create(&t[i], NULL, f, (void *)(uintptr_t)(seed + i));
+    for (i = 0; i < n; i++) pthread_join(t[i], NULL);
+}
+
+/* H2: two ends at once; the ending thread goes away inside a client's function */
+static struct TaskOwner *common;
+static pthread_barrier_t barrier;
+static void *h2_end(void *arg) { pthread_barrier_wait(&barrier); owner_End(P, common, OCH_OWN); owner_Drop(P, common); return NULL; }
+static struct Task *victim;
+static void h2(unsigned seed)
+{
+    int i, k; pthread_t t[2];
+    for (i = 0; i < rounds; i++)
+    {
+        struct Task *me = task(); struct TaskContextNode *ctx = owner_Begin(P, me, NULL, TOK_RUN);
+        common = OWNER(ctx); ends = 0;
+        for (k = 0; k < 5; k++) enter(common, &forever, NULL, OCF_ENDONLY);
+        owner_Hold(P, common); owner_Hold(P, common); pthread_barrier_init(&barrier, NULL, 2);
+        for (k = 0; k < 2; k++) pthread_create(&t[k], NULL, h2_end, NULL);
+        for (k = 0; k < 2; k++) pthread_join(t[k], NULL);
+        CHECK(ends == 5); owner_Leave(P, me, ctx, FALSE); CHECK(ends == 5); free(me);
+    }
+    nothing_left();
+}
+/* the clients stay open, so that they are there at the end */
+static void *h2_leaver(void *arg)
+{
+    struct TaskContextNode *ctx = owner_Begin(P, victim, NULL, TOK_RUN);
+    struct base *b; int i, at = (uintptr_t)arg % 5;
+    struct base **out = calloc(5, sizeof(*out));
+    for (i = 0; i < 5; i++) { b = new(&forever, NULL, 0); b->leave = i == at; out[i] = b; owner_Enter(P, OWNER(ctx), &b->c); }
+    common = (struct TaskOwner *)out;
+    owner_Leave(P, victim, ctx, FALSE);
+    bad("the end was not left", __LINE__); return NULL;
+}
+static void h2_removed(void)
+{
+    int i, k;
+    for (i = 0; i < rounds; i++)
+    {
+        pthread_t t; struct base **b;
+        victim = task(); ends = foreign = 0;
+        pthread_create(&t, NULL, h2_leaver, (void *)(uintptr_t)i); pthread_join(t, NULL);
+        owner_TaskGone(P, victim, victim->id);
+        CHECK(ends == 5 && foreign == i % 5);           /* those before it in the order of calls: own */
+        b = (struct base **)common;
+        for (k = 0; k < 5; k++) { CHECK(atomic_load(&b[k]->ended) == 1 && atomic_load(&b[k]->gone) == 1); release(b[k]); }
+        free(b); free(victim); nothing_left();
+    }
+}
+
+/* H3: unloaded as soon as nobody needs its code */
+static struct lib *loaded;
+static void *h3_unload(void *arg)
+{
+    struct lib *lib = loaded; ULONG users;
+    do { place_Lock(P); users = lib->users; if (!users) atomic_store(&lib->unloaded, 1); place_Unlock(P); } while (users);
+    return NULL;
+}
+static void h3(void)
+{
+    int i; struct Task *me = task(); slow = 50;
+    for (i = 0; i < rounds; i++)
+    {
+        pthread_t t; struct TaskContextNode *ctx = owner_Begin(P, me, NULL, TOK_RUN);
+        struct base *b; loaded = calloc(1, sizeof(*loaded));
+        b = enter(OWNER(ctx), loaded, NULL, 0); 
+        pthread_create(&t, NULL, h3_unload, NULL);
+        /* closed while the end runs: the owner releases it */
+        if (i % 2) { owner_Hold(P, OWNER(ctx)); common = OWNER(ctx); owner_Leave(P, me, ctx, FALSE); release(b); owner_Drop(P, common); }
+        else { owner_Leave(P, me, ctx, FALSE); pthread_join(t, NULL); release(b); }
+        if (i % 2) pthread_join(t, NULL);
+        free(loaded);
+    }
+    slow = 0; free(me); nothing_left();
+}
+
+int main(int argc, char **argv)
+{
+    int n = argc > 2 ? atoi(argv[2]) : 8, i; unsigned seed = argc > 4 ? atoi(argv[4]) : 1;
+    rounds = argc > 3 ? atoi(argv[3]) : 1000;
+    setvbuf(stdout, NULL, _IONBF, 0);
+    if (argc < 2) return 2;
+    owner_Init(&place.table);
+    if (!strcmp(argv[1], "rules")) rules();
+    else if (!strcmp(argv[1], "h1"))
+    {
+        all(n, h1_thread, seed);
+        for (i = 0; i < 4; i++) if (shelf[i]) owner_Drop(P, shelf[i]);
+        nothing_left();
+        printf("  %ld clients, %ld ends told\n", (long)made, (long)ends);
+    }
+    else if (!strcmp(argv[1], "h2")) { h2(seed); h2_removed(); }
+    else if (!strcmp(argv[1], "h3")) h3();
+    else return 2;
+    printf("%s: %s\n", argv[1], errors ? "WRONG" : "right");
+    return errors != 0;
+}

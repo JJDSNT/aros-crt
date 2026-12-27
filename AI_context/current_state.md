@@ -2,10 +2,10 @@
 
 ## Resume here
 
-*State of 2026-12-27, second session. Nothing is running, nothing is half done.*
+*State of 2026-12-27, third session.*
 
-1. **The [design of part 1](../docs/design-part-1.md) waits for the owner's judgement**, with four questions at its end. No code before that. Owners and contexts in `task.resource`; nobody is found by name.
-2. **Accepted:** write it anew in the order the design gives, *Red* first. **Changed:** alter the design first.
+1. **[Part 1](../docs/design-part-1.md) is approved and being implemented**, [decision](../docs/contract-decisions.md#2026-12-27-part-1-approved-implementation-begins). Step 1, `task.resource`, is [done on x86_64 with one processor](../docs/design-part-1.md#step-1-results).
+2. **Next: step 2, `dos`** (P2, P3, P11), with m68k; then `lddemon`, genmodule and `libpthread`, `errno`, all together. Patches in [`patches/part-1`](../patches/part-1), tests in [`tests/part-1`](../tests/part-1). An evaluation for the owner follows part 1.
 3. **Then the design of part 2**, memory: E1, E2, E8, E9, E11 and [P6](../docs/pending-matters.md#p6-what-may-get-worse-without-pools), numbers for "significant" first, and the late opening by old libraries. **M6 stays at 8 KB, not met.**
 4. **Independent corrections:** slots [qualified on x86_64 with one processor](../docs/slots-repair.md#results-of-the-three-points); keys and `libpthread` [tested together, as predicted](../docs/libpthread-in-libraries.md#results-1), candidates. *Next there:* F58, real libraries linked again, AArch64. A new base only with the owner's approval; until then `5e07+close1`.
 5. **Do not** take over code of the prototype, open anything upstream, or close an entry of the [pending matters](../docs/pending-matters.md) without its criterion.

@@ -1,0 +1,147 @@
+tests/part-1/ownertest.c and tests/reproducers/task-slots/slottest.c, hosted x86_64, one processor, 2026-12-27
+== system 5e07+close1+k, run 
+ownertest: rc 20
+    NOT there: task.resource 0.0 has no owners
+    ownertest: 0 of 1
+slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok a new task reads NULL, and its parent's value
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 40000 times, another place 0 time(s), read an old value 40000 times, bytes -16
+    NOT no number twice in 40000 uses
+    NOT none of them reads an old value
+    8 of 13
+== system 5e07+close1+P1-a, run 1
+ownertest: rc 0
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 440 ns
+    ok O8 below 2 us
+       with one client: 660 ns
+       CurrentTaskContext(): 4000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 20 of 20
+slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok a new task reads NULL, and its parent's value
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 40000 times, another place 0 time(s), read an old value 40000 times, bytes 0
+    NOT no number twice in 40000 uses
+    NOT none of them reads an old value
+    8 of 13
+== system 5e07+close1+P1-a, run 2
+ownertest: rc 0
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 420 ns
+    ok O8 below 2 us
+       with one client: 620 ns
+       CurrentTaskContext(): 5000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 20 of 20
+slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok a new task reads NULL, and its parent's value
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 40000 times, another place 0 time(s), read an old value 40000 times, bytes 0
+    NOT no number twice in 40000 uses
+    NOT none of them reads an old value
+    8 of 13
+== system 5e07+close1+P1-a, run 3
+ownertest: rc 0
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 440 ns
+    ok O8 below 2 us
+       with one client: 600 ns
+       CurrentTaskContext(): 4000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 20 of 20
+slottest: rc 0
+    ok a number never used reads NULL
+    ok a value comes back
+    ok another task's value does not change mine
+    ok (the place is used again)
+    NOT a new number reads NULL here
+    NOT a new number reads NULL in a task that lives on
+    ok a new task reads NULL, and its parent's value
+    ok values survive a longer array
+    ok invalid numbers: refused, read NULL
+    ok after SaveTaskStorage() the value is still there, and a change is undone
+    NOT a number handed out meanwhile reads NULL afterwards
+    record 40000 uses: the same number 40000 times, another place 0 time(s), read an old value 40000 times, bytes 0
+    NOT no number twice in 40000 uses
+    NOT none of them reads an old value
+    8 of 13

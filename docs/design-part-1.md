@@ -273,3 +273,21 @@ Written before the code.
 | O8 | time for begin and end | - | below 2 µs |
 
 **Faults put in on purpose,** each has to be found by at least one test: counter down before the call; client not moved before its call; release that ignores a running end; joining a closing owner; found without counting; contexts of a removed task forgotten.
+
+## Step 1: results
+
+2026-12-27, hosted x86_64, one processor. [Patch](../patches/part-1/0001-task-owners-and-contexts.patch), tests in [`tests/part-1`](../tests/part-1), records: [build machine](evidence/part-1/step-1-host.txt), [guest](evidence/part-1/step-1-guest.txt).
+
+| | | |
+| --- | --- | --- |
+| H1-H3 | as predicted | 8 threads; no race for ThreadSanitizer, no use after release for AddressSanitizer |
+| Six faults | **each found** | the joining of an ending owner by the deterministic case only, not by chance |
+| O1-O7 | control kernel: no such functions. New: **20 of 20,** three runs | 10 000 owners: 0 bytes left |
+| O8 | 0.36 to 0.44 µs for begin and end, 0.48 to 0.66 µs with one client | limit was 2 µs. `CurrentTaskContext()`: 4 to 5 ns |
+| Slots | same verdicts as before, 8 of 13 | their repair is not in this patch |
+
+**Found on the way: `task.resource` did not say its version.** genmodule fills in neither version nor size for a resource, so a client could not see whether the functions are there; my own test jumped to address 0 on the control kernel. The new one fills them in, an old one reads as 0. Version 1.9 is for people and messages; what decides is the size, because it shows that the functions are there. For all resources together that would be a repair of genmodule: F59 in the [findings](../AI_context/findings.md), not part of this. *Refusing openly, as decided, rests on this:* `TASKRES_HASOWNERS()`.
+
+**Order of work, honestly:** the rules and their test for the build machine were written together. *Red* is the control kernel, which has no such functions, and the six faults; not a run of the test before the code.
+
+**Limits.** A task removed by another between two of the short sections can leave one record behind, as any `RemTask()` on a task at work leaves things behind. Several processors: only the rules, on the build machine; the variant of `task.resource` with a spin lock is not built yet. m68k: with step 2.

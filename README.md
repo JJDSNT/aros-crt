@@ -72,7 +72,7 @@ Three lines were [worked out on paper](docs/proposals.md):
 
 **Next**
 
-1. [Design of part 1](docs/design-part-1.md), on paper, *waiting for the owner's judgement*: who runs and whose is it, start and end of a program, and the interface between `dos`, `lddemon`, genmodule and the C libraries.
+1. [Design of part 1](docs/design-part-1.md), *approved and being implemented* ([patches](patches/part-1)): who runs and whose is it, start and end of a program, and the interface between `dos`, `lddemon`, genmodule and the C libraries.
 2. Design of part 2: memory.
 3. Beside it, qualification of the independent corrections below.
 

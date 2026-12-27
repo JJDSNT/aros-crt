@@ -16,9 +16,26 @@ The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26)
 | **1** Complementary round | T20 to T27, baseline B1; design ([T20 to T27](complementary-test-set.md)), tests and controls read by an independent reviewer *before* the first run of a subject | **done, 2026-12-26** ([results](qualification-6.md)); accepted; four gaps [accepted provisionally](../AI_context/findings.md#gaps-accepted-provisionally) | the four [criteria of sufficiency](coverage-review.md#7-when-it-is-enough) hold. **One round only** | |
 | **2** Proposals on paper | one sheet for each line; no implementation | **sheets done, 2026-12-26** ([proposals](proposals.md)); the owner chose the smallest form of R first, M stays an alternative, O a reference | each sheet has the six entries below; predictions for *every* test are published; owner has chosen which are tried | the solution |
 | **3** Experiments | the smallest prototype of each chosen line | 1 done, sheet accepted. **[Design of R.1 with predictions](prototype-r.md) done; done, [results](prototype-r-results.md), 2026-12-26; owner lets it go on: suite 2.4, then [M.1](prototype-m.md), done, [results](prototype-m-results.md)**; M.2 done, 2026-12-26: [results](prototype-m2-results.md), [maturity](prototype-m2-maturity.md). **Accepted; M is the provisional direction** | whole set run on each, compared with its own predictions; causes of each failure sorted into *the line* or *this implementation*; owner has chosen a direction, or none | acceptance |
-| **4** Development | the chosen direction, x86_64, one CPU. **4A (ground) and 4B (structure) begun 2026-12-26**, 4B worked through 2026-12-27 ([evaluation](evaluation-4b.md)); two further experiments done ([evaluation](evaluation-m-uncertainties.md)); **M confirmed, three verifications done, [evaluation](evaluation-before-4c.md)**; 4C not authorized: [plan](stage-4-proposal.md), [decisions](contract-decisions.md#passage-to-stage-4-owner-2026-12-26) | 3 decided | **Green:** every mandatory scenario of the catalogue that applies is shown, no regression against B1, *during* gaps closed, each open point accepted by name | other targets |
+| **4** Development | M, the chosen direction, x86_64, one CPU. [Parts and their state](#stage-4-in-parts) | 3 decided: **yes, [M confirmed](contract-decisions.md#2026-12-27-m-confirmed-as-the-direction)** | **Green:** every mandatory scenario of the catalogue that applies is shown, no regression against B1, *during* gaps closed, each open point accepted by name | other targets |
 | **5** Targets and existing software | SMP, m68k, AArch64; real programs | first findings already in 3; in full after 4 | the same guarantees on every target; *before acceptance* gaps closed; interface compared; costs reported and accepted | |
 | **6** Upstream | separate, small, explained changes | 5 done, **and the owner's explicit authorization for each step** | decided there | |
+
+### Stage 4 in parts
+
+*State of 2026-12-27. Order and contents [accepted by the owner](contract-decisions.md#2026-12-27-the-evaluation-is-accepted).*
+
+| Part | | State |
+| --- | --- | --- |
+| **4A** ground | slots, keys, `libpthread`, each by itself; then a new base | qualification going on; **base unchanged, `5e07+close1`**, until the owner decides |
+| **4B** structure | the open questions of M | **done**, [evaluation](evaluation-4b.md), [what was uncertain](evaluation-m-uncertainties.md), [three verifications](evaluation-before-4c.md) |
+| **4C-1** who runs, whose is it | identity, start and end of a program, interface between the components | **design in work, on paper**; no code before the owner has judged it |
+| **4C-2** memory | E1, E2, E8, E9, E11; M4 to M6; P6 | after the design of 4C-1 |
+| **4C-3** files, directory, processes | F52, F56, S9 to S11 | - |
+| **4C-4** threads, ends held up by others | F54, F55, S12, S16, QA-107 | - |
+| **4C-5** loading, unloading, C++ | S13, S14, P1 | - |
+| **4D** acceptance | [criteria](stage-4-proposal.md#4d-accepted-when) | - |
+
+Each part: design with predictions → the owner → *Red* → code written anew → *Green* → efficiency looked at.
 
 ### The sheet of a proposal (stage 2)
 
@@ -41,23 +58,23 @@ The discussion on #2100 no longer holds up our internal work (owner, 2026-12-26)
 
 ## Independent repairs
 
-They do not need the architecture. **`close()` is authorized for local work since 2026-12-26; the others wait for the owner.** Each has its own Red and controls already, or a named one to write.
+They do not need the architecture. **Authorized for local work: `close()` since 2026-12-26; slots, keys and `libpthread` since 2026-12-27. The others wait for the owner.** Each has its own Red and controls already, or a named one to write.
 
 | Subject | Red |
 | --- | --- |
 | `close()` leaves the number in the table until the handle is closed | T06, cause shown. *The most serious: ordinary threaded use can crash the system* |
 | end of a program with blocked threads | T05 |
 | `exec()`: marked descriptors without `vfork()`; ignored signals | T09 |
-| thread keys that are used again (ISSUE-0006, patches exist, not qualified) | T22 |
+| thread keys that are used again (ISSUE-0006); *qualification going on* | T22 |
+| threads that a library makes, [`libpthread`](libpthread-in-libraries.md) (F54, F55); *qualification going on* | `tests/libpthread` |
+| storage slots that are used again (F25), [repair](slots-repair.md); *qualification going on, prerequisite of M* | T22 *b, c* |
 | `rand()` without `srand()` | to be written |
 | `pthread_sigmask()` is missing: QA-100 is a guarantee **not met today**, for want of the function, not of the architecture | returns ENOSYS |
 | C++ in libraries (ISSUE-0005) | its own front, as decided |
 
 **They must not disturb the comparison.** Either a repair goes into the common base before stage 3 begins, for all lines and under a new name for the base, or it waits until stage 3 has ended.
 
-**State, 2026-12-26:** [qualified for x86_64 with one CPU](qualification-6.md#the-repair-of-close), not adopted into the base.
-
-**`close()`:** the diagnostic library is no solution by itself; a second gap in `dup()` has to be examined. The original stays the reference. A corrected base gets a name of its own, goes through the regression suite, and only then becomes the base of *all* lines alike.
+**`close()`:** [qualified for x86_64 with one CPU](qualification-6.md#the-repair-of-close), and since 2026-12-26 part of the common base of our experiments, `5e07+close1`. The original stays the reference. Other targets and several processors are missing.
 
 ## Pending matters
 

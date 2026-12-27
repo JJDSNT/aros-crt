@@ -1,0 +1,11 @@
+--- a/compiler/crt/posixc/__fdesc.c	2026-12-26 21:48:01.773450623 -0300
++++ b/compiler/crt/posixc/__fdesc.c	2026-12-26 21:48:01.775465090 -0300
+@@ -329,7 +329,7 @@
+             /* The handle belongs to someone else and stays open: what was
+                written through it must not stay behind in its buffer, to
+                come out after what its owner writes next. */
+-            Flush(f->handle);
++            if (((struct PosixCIntBase *)__aros_getbase_PosixCBase())->upath_task == FindTask(NULL)) Flush(f->handle);
+         }
+ 
+ 

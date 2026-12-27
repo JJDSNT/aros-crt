@@ -1,0 +1,66 @@
+Upstream pull request #2940, "posixc: leave the first opener's Output() alone at expunge",
+by metaneutrons, head c9f780a3e7, open on 2026-12-26. Not ours. Moved from close.c to
+__fdesc.c, where the close() candidate has that code; its test is left out. For local tests only.
+
+--- a/compiler/crt/posixc/__fdesc.c	2026-12-26 21:48:01.823990309 -0300
++++ b/compiler/crt/posixc/__fdesc.c	2026-12-26 21:48:01.825548367 -0300
+@@ -267,6 +267,15 @@
+     return f;
+ }
+ 
++/* #2940: is fh the output or error stream the calling process has now? */
++static BOOL is_process_handle(BPTR fh)
++{
++    const struct Process *me = (const struct Process *)FindTask(NULL);
++
++    return me->pr_Task.tc_Node.ln_Type == NT_PROCESS
++        && (fh == me->pr_COS || fh == me->pr_CES);
++}
++
+ /* Give up one reference; the last one closes the handle. */
+ void __fcb_drop(fcb *f)
+ {
+@@ -329,7 +338,11 @@
+             /* The handle belongs to someone else and stays open: what was
+                written through it must not stay behind in its buffer, to
+                come out after what its owner writes next. */
+-            Flush(f->handle);
++            /* #2940: a library's base can outlive that owner. While a base goes
++               away, flush only what is still this process's. */
++            if (!(((struct PosixCIntBase *)__aros_getbase_PosixCBase())->flags & EXIT_FD)
++                || is_process_handle(f->handle))
++                Flush(f->handle);
+         }
+ 
+ 
+@@ -1015,6 +1028,8 @@
+     if (__fd_owner(PosixCBase) != PosixCBase)
+         return;
+ 
++    PosixCBase->flags |= EXIT_FD;
++
+     i = FD_SLOTS(PosixCBase);
+     while (i)
+     {
+--- a/compiler/crt/posixc/__posixc_intbase.h	2026-12-26 21:48:01.827522592 -0300
++++ b/compiler/crt/posixc/__posixc_intbase.h	2026-12-26 21:48:01.829175067 -0300
+@@ -158,6 +158,10 @@
+    process until execve() is called. */
+ #define PRETEND_CHILD 0x00000004
+ 
++/* Set by __exit_fd() while it closes the descriptors of a base that is
++   going away. */
++#define EXIT_FD 0x00000008
++
+ /* __threadhook.c: picks the malloc pool of the stdc bases this task opens */
+ void __posixc_inherit_mempool(struct StdCBase *StdCBase, int inherit);
+ 
+--- a/compiler/crt/posixc/posixc.conf	2026-12-26 21:48:01.831054326 -0300
++++ b/compiler/crt/posixc/posixc.conf	2026-12-26 21:48:01.832663993 -0300
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.57
++version 0.58
+ basename PosixC
+ libbasetypeextern struct PosixCBase
+ libbasetype struct PosixCIntBase

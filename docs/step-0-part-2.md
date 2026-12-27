@@ -65,6 +65,8 @@ A real case against my rule: `tiff.library` has a base for each client. It opens
 
 The first and the last were run as [`keep`](../tests/part-2/keep.c): **both work today**, on the unchanged system and with part 1, on x86_64 and m68k; with part 1 on AArch64. *My proposal would have broken both.* They are guards for F72 from now on.
 
+> **Withdrawn the same day, on the owner's objection:** condition 4 uses the tree of processes, which says nothing certain about who uses a base. [New proposal](openings-and-responsibility.md).
+
 **Proposed instead of C: release only if all the evidence agrees,** otherwise keep and count.
 
 | Asked at the end of a run | Seen by |

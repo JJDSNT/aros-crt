@@ -321,3 +321,13 @@ By the owner, on the [design of part 2](design-part-2.md). **No implementation i
 - **Performance** is more than the time of `malloc()` and `free()`: contention, scaling, fragmentation, shortage of memory, m68k above all.
 - **A, D and E are approved, with these reservations. B and C stay provisional** until their premises are shown.
 - The aim: solve the structural problems of the C library, keep all invariants, remove existing inefficiency where possible, and put no new restriction on clients.
+
+## 2026-12-27: step 0 of part 2 accepted; B decided, C still open
+
+By the owner, on [step 0](step-0-part-2.md).
+
+- **B is approved** in its new form: the first responsible is whoever the base was opened *for*, and the interface may hand a block on.
+- **Short bases are approved as a step of their own,** *with attention to old and new modules working together.*
+- **C is not decided.** A child process does not mean that the base is used, and no child does not exclude a legitimate transfer. *One inexact link must not be replaced by another.* [Looked at anew](openings-and-responsibility.md); the owner decides.
+- **The steps that do not depend on C may be implemented,** in the proposed order, with our invariants, limits and method.
+- Suggestions in the discussion upstream are neither duties of the roadmap nor premises of the architecture. **Nothing goes into a base or upstream without the owner's approval.**

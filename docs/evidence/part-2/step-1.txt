@@ -1,0 +1,414 @@
+Step 1 of part 2, 2026-12-27. Systems: P1-p, p1r, p1q = part 1; P2-a, p2a = with step 1; 0, p1-control = without parts 1 and 2. Programs: tests/part-2, tests/part-1/step4
+
+=== Red, on part 1 (mown fail was not valid yet: see g2, g3)
+[p2red1] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2red1] mown spill: rc 10
+       the program that ended as it should left 204800 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2red1] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2red1] mown fail: rc 10
+       58 allocations failed in turn
+    NOT fail: nothing is lost
+[p2red1] mown nested: DID NOT END
+    TRAP:
+        RSP=0000000049ade620  RBP=0000000049ade710  RIP=00000000505cd4b2
+        RAX=0000000000000021  RBX=0000000049ade680  RCX=000071a11bd1c484  RDX=000071a11be04563
+    Task : 0x0000000041BE7C00 - mown
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000505CD4B2
+    Module kernel Segment 1 .text (0x00000000505C6000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+[a64-p2red1] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[a64-p2red1] mown spill: rc 10
+       the program that ended as it should left 204800 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[a64-p2red1] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[a64-p2red1] mown fail: rc 10
+       58 allocations failed in turn
+    NOT fail: nothing is lost
+[a64-p2red1] mown nested: DID NOT END
+    TRAP:
+    Task : 0x000000000039BA50 - mown
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000F800A244
+    RUN INCOMPLETE
+[p2m-red1] Wait 5: rc 0
+[p2m-red1] mown wrong: rc 10
+       the program that ended as it should left 200000 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-red1] mown spill: rc 10
+       the program that ended as it should left 200120 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-red1] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2m-red1] mown fail: rc 10
+       58 allocations failed in turn
+    NOT fail: nothing is lost
+[p2m-red1] mown nested: DID NOT END
+    TRAP:
+    Task : 0x07B06E40 - mown
+    Error: 0x0100000F - Memory header not located
+    PC   : 0x00F8915A
+    RUN INCOMPLETE
+
+=== Green, on step 1 (mown fail not valid yet)
+[p2g1] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2g1] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2g1] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2g1] mown fail: rc 10
+       one opening asks 10000 times for memory
+       198 allocations failed in turn
+    NOT fail: nothing is lost
+[p2g1] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[p2g1] keep resident: rc 0
+    stays
+[p2g1] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2g1] keep heir: rc 0
+    handed over
+[p2g1] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[a64-p2g1] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[a64-p2g1] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[a64-p2g1] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[a64-p2g1] mown fail: rc 10
+       one opening asks 10000 times for memory
+       198 allocations failed in turn
+    NOT fail: nothing is lost
+[a64-p2g1] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[a64-p2g1] keep resident: rc 0
+    stays
+[a64-p2g1] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[a64-p2g1] keep heir: rc 0
+    handed over
+[a64-p2g1] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-g1] Wait 5: rc 0
+[p2m-g1] mown wrong: rc 10
+       the program that ended as it should left 200000 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-g1] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-g1] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2m-g1] mown fail: rc 10
+       one opening asks 10000 times for memory
+       198 allocations failed in turn
+    NOT fail: nothing is lost
+[p2m-g1] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[p2m-g1] keep resident: rc 0
+    stays
+[p2m-g1] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2m-g1] keep heir: rc 0
+    handed over
+[p2m-g1] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+
+=== mown fail, valid; mown pool = exec alone (F78)
+[p2g2o] mown fail: DID NOT END
+       one opening asks 11 times for memory
+    TRAP:
+        RSP=0000000043394e40  RBP=0000000043394ec0  RIP=0000000051959225
+        RAX=00000000ffffffff  RBX=0000000000000022  RCX=0000000000000002  RDX=0000000000000002
+    Task : 0x00000000430D4D30 - mown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051959225
+    Module kernel Segment 1 .text (0x0000000051955000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000051959180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+[p2g3] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[p2g3] mown pool: DID NOT END
+       CreatePool() without its allocation 1
+    TRAP:
+        RSP=00000000433b6df0  RBP=00000000433b6e70  RIP=0000000040cad225
+        RAX=00000000ffffffff  RBX=0000000000011000  RCX=000000000000000c  RDX=0000000000000000
+    Task : 0x0000000042B29170 - mown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000040CAD225
+    Module kernel Segment 1 .text (0x0000000040CA9000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000040CAD180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+[a64-p2g3] mown fail: rc 0
+       one opening asks 13 times for memory
+       13 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-p2g3] mown pool: rc 0
+       CreatePool() without its allocation 1
+       gives 00000000007a1320
+       CreatePool() without its allocation 2
+       gives 00000000007a1320
+       CreatePool() without its allocation 3
+       gives 00000000007a1320
+       CreatePool() without its allocation 4
+       gives 00000000007a1320
+       CreatePool() without its allocation 5
+       gives 00000000007a1320
+[p2m-g3] Wait 5: rc 0
+[p2m-g3] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-g3] mown pool: rc 0
+       CreatePool() without its allocation 1
+       gives 078318d8
+       CreatePool() without its allocation 2
+       gives 078318d8
+       CreatePool() without its allocation 3
+       gives 078318d8
+       CreatePool() without its allocation 4
+       gives 078318d8
+       CreatePool() without its allocation 5
+       gives 078318d8
+
+=== mrace, mshare
+[a64-p2r1] mrace 3000: rc 0
+    ok  race: 0 damaged, 0 refused; 70 ticks
+[a64-p2r1] mshare same: rc 0
+       base 00000000007b95f0 memory 00000000003d0730 pool 0000000000761310 used by 1 bases
+       base 000000000095fc00 memory 00000000007b2170 pool 0000000000772320 used by 1 bases
+       base 00000000008053f0 memory 00000000007b1d00 pool 0000000000783330 used by 1 bases
+       base 0000000000808990 memory 000000000080a880 pool 0000000000794340 used by 1 bases
+       base 00000000007a83e0 memory 000000000080a9f0 pool 0000000000a15c00 used by 1 bases
+       base 00000000007ab980 memory 0000000000808ea0 pool 0000000000a26c10 used by 1 bases
+       base 00000000007aef20 memory 0000000000809010 pool 0000000000a37c20 used by 1 bases
+       base 0000000000a4bcc0 memory 00000000007bd810 pool 0000000000a4c1d0 used by 1 bases
+    same: 8 programs left 673536 bytes
+[a64-p2r1] mrace 3000: rc 0
+    ok  race: 0 damaged, 0 refused; 16 ticks
+[p2m-r1] Wait 5: rc 0
+[p2m-r1] mrace 3000: rc 0
+    ok  race: 0 damaged, 0 refused; 440 ticks
+[p2m-r1] mshare same: rc 0
+       base 0783158c memory 07831860 pool 07831908 used by 1 bases
+       base 0784b44c memory 078319a0 pool 07831a48 used by 1 bases
+       base 0784c37c memory 0784c650 pool 0784c6f8 used by 1 bases
+       base 07d0544c memory 0784c730 pool 0784c7d8 used by 1 bases
+       base 07cf54a4 memory 07cf5778 pool 07cf5820 used by 1 bases
+       base 07d1777c memory 07d17a50 pool 07d17af8 used by 1 bases
+       base 07d077d4 memory 07d07aa8 pool 07d07b50 used by 1 bases
+       base 07d29bd4 memory 07d29ea8 pool 07d29f50 used by 1 bases
+    same: 8 programs left 77952 bytes
+[p2m-r1] mrace 3000: DID NOT END
+    RUN INCOMPLETE
+(the last one above ran out of time: starting the guest took over a minute. With more time, 8 of 8:)
+[p2m-w1] Wait 5: rc 0
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 148 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 148 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 148 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 152 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 148 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 141 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 151 ticks
+[p2m-w1] mrace 1000: rc 0
+    ok  race: 0 damaged, 0 refused; 140 ticks
+
+=== cost, x86_64, three runs by turns
+-- 0
+    errno: 18 ns (18 ticks for 20000000)
+    errno: 18 ns (18 ticks for 20000000)
+    errno: 18 ns (18 ticks for 20000000)
+    malloc and free: 246 ns (37 ticks for 3000000)
+    malloc and free: 246 ns (37 ticks for 3000000)
+    malloc and free: 260 ns (39 ticks for 3000000)
+    start and end of a program: 124000 ns (31 ticks for 5000)
+    start and end of a program: 124000 ns (31 ticks for 5000)
+    start and end of a program: 140000 ns (35 ticks for 5000)
+-- P1-p
+    errno: 12 ns (12 ticks for 20000000)
+    errno: 12 ns (12 ticks for 20000000)
+    errno: 13 ns (13 ticks for 20000000)
+    malloc and free: 233 ns (35 ticks for 3000000)
+    malloc and free: 240 ns (36 ticks for 3000000)
+    malloc and free: 240 ns (36 ticks for 3000000)
+    start and end of a program: 124000 ns (31 ticks for 5000)
+    start and end of a program: 124000 ns (31 ticks for 5000)
+    start and end of a program: 124000 ns (31 ticks for 5000)
+-- P2-a
+    errno: 12 ns (12 ticks for 20000000)
+    errno: 12 ns (12 ticks for 20000000)
+    errno: 13 ns (13 ticks for 20000000)
+    malloc and free: 226 ns (34 ticks for 3000000)
+    malloc and free: 226 ns (34 ticks for 3000000)
+    malloc and free: 233 ns (35 ticks for 3000000)
+    start and end of a program: 120000 ns (30 ticks for 5000)
+    start and end of a program: 124000 ns (31 ticks for 5000)
+    start and end of a program: 132000 ns (33 ticks for 5000)
+[p2m-c3] ccost: rc 0
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 48000000 ns (240 ticks for 100)
+[p2m-c1] ccost: rc 0
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 533333 ns (40 ticks for 1500)
+    start and end of a program: 37400000 ns (187 ticks for 100)
+[p2m-c2] ccost: rc 0
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    start and end of a program: 48800000 ns (244 ticks for 100)
+
+=== left behind
+[p2z0] bsize p: rc 0
+    posixc.library: 112464 bytes, of these vectors 6496, base 1744
+    z1.library: 6752 bytes, of these vectors 784, base 328
+    together 119216 bytes
+[p2z0] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and -323232 bytes more, -20202 bytes for each
+    NOT G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 551168 bytes more, 34448 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2z0] ouse grow z: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 659200 bytes more, 41200 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2z0] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     238959792      12689760     251649552     124648768
+    total    255725744      14674933     270400677     124648768
+[p2z0] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 551168 bytes more, 34448 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2z1] bsize p: rc 0
+    posixc.library: 112688 bytes, of these vectors 6496, base 1744
+    z1.library: 6752 bytes, of these vectors 784, base 328
+    together 119440 bytes
+[p2z1] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and -323296 bytes more, -20206 bytes for each
+    NOT G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 1803776 bytes more, 112736 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2z1] ouse grow z: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 1911808 bytes more, 119488 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2z1] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     235117776      16531776     251649552     124874400
+    total    251883728      18517013     270400741     124874400
+[p2z1] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 1803760 bytes more, 112735 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2m-z0] Wait 5: rc 0
+[p2m-z0] bsize p: rc 0
+    posixc.library: 15848 bytes, of these vectors 4868, base 710
+    z1.library: 4536 bytes, of these vectors 584, base 62
+    together 20384 bytes
+[p2m-z0] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and -288 bytes more, -18 bytes for each
+    NOT G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 250496 bytes more, 15656 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[p2m-z1] Wait 5: rc 0
+[p2m-z1] bsize p: rc 0
+    posixc.library: 15880 bytes, of these vectors 4868, base 710
+    z1.library: 4536 bytes, of these vectors 584, base 62
+    together 20416 bytes
+[p2m-z1] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 254080 bytes more, 15880 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+
+=== the crash after Avail FLUSH (F50): runs that did not end
+0: 7 of 38. P1-p: 1 of 38, 6 of 40. P2-a: 6 of 38, 5 of 40, 4 of 40, 7 of 60. P2-a without the late flush: 0 of 60
+
+=== origins
+[p2o] Wait 3: rc 0
+[p2o] origins C:leaves: rc 0
+    C:leaves: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[a64-p2o] Wait 3: rc 0
+[a64-p2o] origins C:leaves: rc 0
+    C:leaves: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[p2m-o] Wait 5: rc 0
+[p2m-o] origins C:leaves: rc 0
+    C:leaves: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4

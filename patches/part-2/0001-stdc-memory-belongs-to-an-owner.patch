@@ -1,0 +1,516 @@
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index 907ecab1..e1b6f873 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -72,10 +72,7 @@ static struct CRTThreadHook __posixc_threadhook;
+  * pthread workers under lavapipe, 2026-09-16).  A private task-storage slot
+  * keeps the opened base out of reach of the offset-table traffic. */
+ extern APTR TaskResBase;
+-/* Holds POSIXC_THREAD_OPENING while posixc_thread_enter() opens the base, so
+-   __posixc_publish_stdbases() knows the opener is a worker. */
+ static LONG __posixc_threadbase_slot;
+-#define POSIXC_THREAD_OPENING ((IPTR)1)
+ 
+ static void posixc_thread_enter(void)
+ {
+@@ -83,8 +80,6 @@ static void posixc_thread_enter(void)
+        posixc base (inherited from the creator, descriptors routed there). */
+     struct Library *base;
+ 
+-    if (__posixc_threadbase_slot > 0)
+-        SetTaskStorageSlot(__posixc_threadbase_slot, POSIXC_THREAD_OPENING);
+     base = OpenLibrary((STRPTR)"posixc.library", 0);
+     if (__posixc_threadbase_slot > 0)
+         SetTaskStorageSlot(__posixc_threadbase_slot, (IPTR)base);
+@@ -217,12 +212,10 @@ static int __posixc_publish_stdbases(struct PosixCIntBase *PosixCBase)
+        behaviour there is unchanged. */
+     struct PosixCIntBase *pPosixCBase =
+         (struct PosixCIntBase *)__GM_GetBaseParent(PosixCBase);
+-    BOOL worker = __posixc_threadbase_slot > 0
+-        && GetTaskStorageSlot(__posixc_threadbase_slot) == POSIXC_THREAD_OPENING;
+ 
+-    /* A pthread worker and the vfork() child belong to their creator's
+-       program, so their stdc bases take its malloc pool. */
+-    if (pPosixCBase && (worker || (pPosixCBase->flags & VFORK_PARENT)))
++    /* A pthread worker works in the name of its program, so stdc finds the
++       memory itself. The vfork() child does not, but shares its parent's. */
++    if (pPosixCBase && (pPosixCBase->flags & VFORK_PARENT))
+         __posixc_inherit_mempool(pPosixCBase->PosixCBase.StdCBase, 1);
+ 
+     if (PosixCBase->PosixCBase.StdCBase == NULL)
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index ce0290d2..b3377f16 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -1,6 +1,9 @@
+ #ifndef ___MEMALIGN_H
+ #define ___MEMALIGN_H
+ 
++#include <exec/types.h>
++#include <stddef.h>
++
+ #include <aros/cpu.h>
+ 
+ /* malloc() keeps the size of a block in front of it. The pools hand out
+@@ -13,6 +16,17 @@
+ #define MALLOC_ALIGN   (AROS_WORSTALIGN > 8 ? AROS_WORSTALIGN : 8)
+ #define MALLOC_HDRSIZE ((sizeof(size_t) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
++/* In front of each block: its size, and to whose memory it belongs. The second
++   lies in what was padding, so blocks are neither larger nor aligned otherwise.
++   It makes free() right through any base, whoever allocated the block. */
++struct __stdc_memctx;
++struct __stdc_memhead {
++    size_t size;
++    struct __stdc_memctx *ctx;
++};
++_Static_assert(sizeof(struct __stdc_memhead) <= MALLOC_HDRSIZE, "no room in front of a block");
++#define MALLOC_HEAD(mem) ((struct __stdc_memhead *)((UBYTE *)(mem) - MALLOC_HDRSIZE))
++
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+    the pointer to the malloc() block it lies in sits in front of the mark. */
+ #define MEMALIGN_MAGIC ((size_t) 0x57E2CB09)
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 54e11f48..28150bd5 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -23,25 +23,30 @@
+ #include <locale.h>
+ 
+ #include <time.h>
++#include <resources/task.h>
+ 
+ /* Some structs that are defined privately */
+ struct signal_func_data;
+ 
+-/* malloc.c: what all the bases of one program share (the program's own
+-   base, its pthread workers', its vfork() child's): the malloc pool, and
+-   the global locale setlocale() changes. Found through a task storage
+-   slot and freed with the program's last base. */
++/* malloc.c: what all the bases of one owner share. An owner is a run of a
++   program, with its threads, or a loaded library (<resources/task.h>): the
++   memory of malloc(), and the global locale setlocale() changes. */
+ struct __stdc_memctx {
+-    struct MinNode      node;
++    struct OwnerClient  client;         /* of the owner; counts the bases */
++    struct SignalSemaphore lock;        /* for the three below */
+     APTR                pool;
+-    struct Task         *task;
+-    APTR                retaddr;
+-    ULONG               refcnt;
+-    /* __locale.c: the program's global locale, set up by its first base */
++    IPTR                blocks;         /* handed out and not freed */
++    BOOL                closed;         /* no base any more: goes with its last block */
++    BOOL                alone;          /* the owner is ending: for one base only */
++    BOOL                outlives;       /* a library's: what it gave away stays valid */
++    /* __locale.c: the owner's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+ };
+ 
++/* Gives a block back to the memory it came from. Not for aligned_alloc()'s */
++void __stdc_memfree(void *memory);
++
+ struct StdCIntBase {
+     struct StdCBase             StdCBase;
+     struct StdCIntBase          *StdCRootBase;
+@@ -58,7 +63,6 @@ struct StdCIntBase {
+     int                         flags;
+ 
+     /* stdlib.h */
+-    APTR                        mempool;
+     unsigned int                srand_seed;
+     unsigned int                arc4_fallbackctr;       // arc4random() fallback when entropy.resource is absent
+ 
+@@ -97,7 +101,7 @@ struct StdCIntBase {
+     /* locale: StdCBase.__locale_cur points to the program's global
+        locale (memctx->lc_global) */
+ 
+-    /* malloc.c: pool shared per program */
++    /* malloc.c: memory shared per owner */
+     struct __stdc_memctx        *memctx;
+ 
+     /* __stdc_startup.c: the task whose stack exit_jmpbuf belongs to, and
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index a16013ca..3d32dcca 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -46,22 +46,9 @@
+ {
+     if (memory)
+     {
+-        struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-
+-        unsigned char *mem;
+-        size_t         size;
+-
+-        mem = ((UBYTE *)memory) - MALLOC_HDRSIZE;
+-
+-        size = *((size_t *) mem);
+-        if (size == MEMALIGN_MAGIC) {
+-            mem -= AROS_ALIGN(sizeof(void *));
+-            free(((void **) mem)[0]);
+-        }
+-        else {
+-            size += MALLOC_HDRSIZE;
+-            FreePooled (StdCBase->mempool, mem, size);
+-        }
++        if (MALLOC_HEAD(memory)->size == MEMALIGN_MAGIC)
++            memory = *(void **)((UBYTE *)MALLOC_HEAD(memory) - AROS_ALIGN(sizeof(void *)));
++        __stdc_memfree(memory);
+     }
+ 
+ } /* free */
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index a9d37495..0a2b7554 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -10,10 +10,10 @@
+ #include <errno.h>
+ #include <stdint.h>
+ #include <dos/dos.h>
+-#include <dos/dosextens.h>
+ #include <exec/memory.h>
+ #include <proto/exec.h>
+ #include <proto/task.h>
++#include <resources/task.h>
+ #include <aros/symbolsets.h>
+ #include <aros/libcall.h>
+ #include <aros/debug.h>
+@@ -32,15 +32,17 @@
+ 
+ /*  FUNCTION
+         Allocate size bytes of memory and return the address of the
+-        first byte.
++        first byte. The memory belongs to the owner of the stdc.library base
++        in use: a program that is run, or a library that is loaded.
+ 
+     INPUTS
+         size - How much memory to allocate.
+ 
+     RESULT
+         A pointer to the allocated memory or NULL. If you don't need the
+-        memory anymore, you can pass this pointer to free(). If you don't,
+-        the memory will be freed for you when the application exits.
++        memory anymore, you can pass this pointer to free(), in any program
++        or library. If you don't, the memory of a program will be freed for
++        you when the application exits.
+ 
+     NOTES
+ 
+@@ -56,7 +58,8 @@
+ ******************************************************************************/
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    UBYTE *mem = NULL;
++    struct __stdc_memctx *ctx;
++    UBYTE *mem;
+ 
+     /* Guard against (size + header) wrapping size_t, which would otherwise
+        under-allocate the block and let the caller overrun it. */
+@@ -65,11 +68,16 @@
+         return NULL;
+     }
+ 
+-    /* Allocate the memory */
+-    mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
++    ctx = StdCBase->memctx;
++    ObtainSemaphore(&ctx->lock);
++    mem = AllocPooled(ctx->pool, size + MALLOC_HDRSIZE);
++    if(mem)
++        ctx->blocks++;
++    ReleaseSemaphore(&ctx->lock);
+     if(mem) {
+-        *((size_t *)mem) = size;
+         mem += MALLOC_HDRSIZE;
++        MALLOC_HEAD(mem)->size = size;
++        MALLOC_HEAD(mem)->ctx = ctx;
+     } else
+         errno = ENOMEM;
+ 
+@@ -78,80 +86,95 @@
+ } /* malloc */
+ 
+ 
+-/* Besides the program's own base, stdcio opens a stdc base of its own, and
+-   so does posixc for pthread workers and the vfork() child. All bases of one
+-   program share one pool, so memory may cross between them. The pool is
+-   found through a task storage slot and dies with its last base. */
++/* All bases of one owner share its memory: the program's own base, those that
++   stdcio and posixc open for it, and those of its threads. A library that is
++   loaded is an owner too, so its memory is not that of the program for which
++   it was loaded. task.resource knows the owner of the calling task, and tells
++   when its record goes. */
+ extern APTR TaskResBase;
+-static LONG __stdc_memslot;
+-static struct MinList __stdc_memctxs;
+-static struct SignalSemaphore __stdc_memsem;
++static struct SignalSemaphore __stdc_memsem;    /* one memory for each owner */
++static ULONG __stdc_memusers;                   /* task.resource may call us */
++#define MEMKEY ((APTR)&__stdc_memsem)
+ 
+-static APTR __stdc_retaddr(struct Task *task)
++static void __stdc_memctx_destroy(struct __stdc_memctx *ctx)
+ {
+-    if(task->tc_Node.ln_Type != NT_PROCESS)
+-        return NULL;
+-    return ((struct Process *)task)->pr_ReturnAddr;
++    DeletePool(ctx->pool);
++    FreeMem(ctx, sizeof(*ctx));
+ }
+ 
+-/* Slots may name a context that has since been freed */
+-static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
++/* No base uses it any more. What a program did not free goes now. What a
++   library did not may be in the hands of a program, and goes with free(). */
++static void __stdc_memctx_unused(struct __stdc_memctx *ctx)
+ {
+-    struct __stdc_memctx *it;
++    BOOL gone = TRUE;
+ 
+-    if(ctx) {
+-        ForeachNode(&__stdc_memctxs, it) {
+-            if(it == ctx)
+-                return TRUE;
+-        }
++    if(ctx->outlives) {
++        ObtainSemaphore(&ctx->lock);
++        ctx->closed = TRUE;
++        gone = ctx->blocks == 0;
++        ReleaseSemaphore(&ctx->lock);
+     }
+-    return FALSE;
++    if(gone)
++        __stdc_memctx_destroy(ctx);
++}
++
++void __stdc_memfree(void *memory)
++{
++    struct __stdc_memhead *head = MALLOC_HEAD(memory);
++    struct __stdc_memctx *ctx = head->ctx;
++    BOOL gone;
++
++    ObtainSemaphore(&ctx->lock);
++    FreePooled(ctx->pool, head, head->size + MALLOC_HDRSIZE);
++    gone = --ctx->blocks == 0 && ctx->closed;
++    ReleaseSemaphore(&ctx->lock);
++    if(gone)
++        __stdc_memctx_destroy(ctx);
++}
++
++/* The end of the owner is not the end of its bases: a program can leave
++   without closing them. So only the last phase counts. */
++static void __stdc_memctx_owner(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    if(phase == OCP_FREE)
++        __stdc_memctx_unused((struct __stdc_memctx *)client);
+ }
+ 
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
+-    struct Task *me = FindTask(NULL);
+-    struct __stdc_memctx *ctx;
++    struct TaskContext *context = CurrentTaskContext(TRUE);
++    struct __stdc_memctx *from, *ctx;
++    APTR owner;
+ 
+-    D(bug("[%s] %s: task(0x%p), StdCBase(0x%p)\n", STDCNAME, __func__,
+-          me, StdCBase
+-         ));
++    if(!context)
++        return 0;
+ 
+     ObtainSemaphore(&__stdc_memsem);
+ 
+-    /* A program started by RunCommand() sees its caller's slot */
+-    ctx = NULL;
+-    if(__stdc_memslot > 0)
+-        ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
+-    if(!__stdc_memctx_live(ctx)
+-            || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
+-        ctx = NULL;
+-
+-    if(!ctx) {
+-        ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
+-        if(ctx) {
+-            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L);
+-            if(ctx->pool) {
+-                ctx->task = me;
+-                ctx->retaddr = __stdc_retaddr(me);
+-                AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
+-                if(__stdc_memslot > 0)
+-                    SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+-            } else {
+-                FreeMem(ctx, sizeof(*ctx));
+-                ctx = NULL;
+-            }
++    /* The child of vfork() works with the memory of its parent, who waits */
++    from = (struct __stdc_memctx *)context->tcx_CData[1];
++    owner = from ? from->client.oc_Owner : context->tcx_Owner;
++
++    ctx = owner ? (struct __stdc_memctx *)FindOwnerClient(owner, MEMKEY, NULL) : NULL;
++    if(!ctx && (ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR))) {
++        if((ctx->pool = CreatePool(MEMF_ANY, 65536L, 4096L))) {
++            InitSemaphore(&ctx->lock);
++            ctx->outlives = context->tcx_Kind == TOK_MODULE;
++            ctx->client.oc_Key = MEMKEY;
++            ctx->client.oc_Function = __stdc_memctx_owner;
++            ctx->client.oc_Users = &__stdc_memusers;
++            ctx->alone = !AddOwnerClient(context->tcx_Owner, &ctx->client);
++        } else {
++            FreeMem(ctx, sizeof(*ctx));
++            ctx = NULL;
+         }
+     }
+-    if(ctx)
+-        ctx->refcnt++;
+ 
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+     StdCBase->memctx = ctx;
+-    StdCBase->mempool = ctx ? ctx->pool : NULL;
+ 
+-    D(bug("[%s] %s: StdCBase->mempool(0x%p)\n", STDCNAME, __func__, StdCBase->mempool));
++    D(bug("[%s] %s: StdCBase(0x%p), memctx(0x%p)\n", STDCNAME, __func__, StdCBase, ctx));
+ 
+     return ctx != NULL;
+ }
+@@ -161,46 +184,28 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+ {
+     struct __stdc_memctx *ctx = StdCBase->memctx;
+ 
+-    D(bug("[%s] %s: task(0x%p), StdCBase(0x%p), acb_mempool(0x%p)\n", STDCNAME, __func__,
+-          FindTask(NULL), StdCBase, StdCBase->mempool
+-         ));
+-
+     if(!ctx)
+         return;
+-
+-    ObtainSemaphore(&__stdc_memsem);
+-    if(--ctx->refcnt == 0) {
+-        Remove((struct Node *)ctx);
+-        if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+-            SetTaskStorageSlot(__stdc_memslot, 0);
+-        DeletePool(ctx->pool);
+-        FreeMem(ctx, sizeof(*ctx));
+-    }
+-    ReleaseSemaphore(&__stdc_memsem);
+-
+     StdCBase->memctx = NULL;
+-    StdCBase->mempool = NULL;
++
++    /* FALSE: other bases use it, or task.resource will call us */
++    if(ctx->alone || RemOwnerClient(&ctx->client))
++        __stdc_memctx_unused(ctx);
+ }
+ 
+ 
+-static int __init_memslot(struct StdCIntBase *StdCBase)
++static int __init_memlock(struct StdCIntBase *StdCBase)
+ {
+-    NEWLIST((struct List *)&__stdc_memctxs);
+     InitSemaphore(&__stdc_memsem);
+-    /* Without a slot (0) every base keeps a pool of its own */
+-    __stdc_memslot = AllocTaskStorageSlot();
+ 
+     return 1;
+ }
+ 
+ 
+-static int __exit_memslot(struct StdCIntBase *StdCBase)
++/* Memory that outlives its library needs none of our code to stay */
++static int __exit_memlock(struct StdCIntBase *StdCBase)
+ {
+-    if(__stdc_memslot > 0)
+-        FreeTaskStorageSlot(__stdc_memslot);
+-    __stdc_memslot = 0;
+-
+-    return 1;
++    return __stdc_memusers == 0;
+ }
+ 
+ /*****************************************************************************
+@@ -215,21 +220,21 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+         struct StdCIntBase *, StdCBase, 22, StdC)
+ 
+ /*  FUNCTION
+-        Decide which pool the stdc.library bases this task opens from now
+-        on will use.
++        Decide whose memory the stdc.library bases that this task opens from
++        now on will use.
+ 
+     INPUTS
+-        inherit - non-zero to share the pool of the task that created this
+-                  one, zero to have the next base create a pool of its own.
++        inherit - non-zero for the memory of the base through which this is
++                  called, zero for that of the owner this task works for.
+ 
+     RESULT
+         -
+ 
+     NOTES
+         This function is private to the C runtime. posixc.library calls it
+-        for pthread workers and for the vfork() child, which belong to the
+-        program of their creator. Any stdc.library base may be used for the
+-        call. Available from stdc.library 0.50.
++        for the vfork() child, which is an owner of its own but works with
++        the memory of its parent until it has a program to run. The parent
++        must wait for as long. Available from stdc.library 0.50.
+ 
+     EXAMPLE
+ 
+@@ -243,24 +248,16 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+ {
+     AROS_LIBFUNC_INIT
+ 
+-    struct __stdc_memctx *ctx = NULL;
++    struct TaskContext *context = CurrentTaskContext(TRUE);
+ 
+-    if(__stdc_memslot <= 0)
+-        return;
+-
+-    ObtainSemaphore(&__stdc_memsem);
+-    if(inherit) {
+-        ctx = (struct __stdc_memctx *)GetParentTaskStorageSlot(__stdc_memslot);
+-        if(!__stdc_memctx_live(ctx))
+-            ctx = NULL;
+-    }
+-    SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+-    ReleaseSemaphore(&__stdc_memsem);
++    if(context)
++        context->tcx_CData[1] = inherit ? (IPTR)StdCBase->memctx : 0;
+ 
+     AROS_LIBFUNC_EXIT
+ } /* __stdc_inherit_mempool */
+ 
+ ADD2OPENLIB(__init_memstuff, 0);
+ ADD2CLOSELIB(__exit_memstuff, 0);
+-ADD2INITLIB(__init_memslot, 0);
+-ADD2EXPUNGELIB(__exit_memslot, 0);
++ADD2INITLIB(__init_memlock, 0);
++/* Before the others, which cannot be undone */
++ADD2EXPUNGELIB(__exit_memlock, 100);
+diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
+index cf10d29c..0c8cb191 100644
+--- a/rom/task/owner_core.c
++++ b/rom/task/owner_core.c
+@@ -76,6 +76,7 @@ struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, stru
+         ctx->tcn_Responsible = TRUE;
+     }
+     ctx->tcn_Public.tcx_Owner = owner;
++    ctx->tcn_Public.tcx_Kind = owner->to_Kind;
+     ctx->tcn_Previous = PLACE_CONTEXT(op, me);
+     ctx->tcn_Task = me;
+     ctx->tcn_TaskID = PLACE_TASKID(me);
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 7c3daae9..83e53937 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -97,6 +97,7 @@ struct TaskContext
+ {
+     APTR                tcx_Owner;              /* private                                      */
+     IPTR                tcx_CData[2];           /* for the C library; 0 when the context begins */
++    ULONG               tcx_Kind;               /* TOK_#?, of the owner                         */
+ };
+ 
+ /* BeginTaskContext(): kinds of a new owner */

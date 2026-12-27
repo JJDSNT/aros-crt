@@ -1,0 +1,123 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 0f58d401..c9c06396 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -857,10 +857,10 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+                closed stdin has no fcb to mark and must remain closed. */
+             FD_ARRAY(PosixCBase)[STDIN_FILENO]->fcb->privflags |= _FCB_FLUSHONREAD;
+ 
+-        return res;
++        return res ? res : __posixc_open_failed(PosixCBase);
+     }
+     else
+-        return __init_stdfiles(PosixCBase);
++        return __init_stdfiles(PosixCBase) ? 1 : __posixc_open_failed(PosixCBase);
+ }
+ 
+ void __exit_fd(struct PosixCIntBase *PosixCBase)
+@@ -875,7 +875,9 @@ void __exit_fd(struct PosixCIntBase *PosixCBase)
+     i = FD_SLOTS(PosixCBase);
+     while (i)
+     {
+-        if (FD_ARRAY(PosixCBase)[--i])
++        /* Not a number that is only reserved. close() would set errno, and if
++           the opening of this base failed there is no stdc.library yet. */
++        if (__getfdesc(--i))
+             close(i);
+     }
+ }
+diff --git a/compiler/crt/posixc/__posixc_init.c b/compiler/crt/posixc/__posixc_init.c
+index 9a5e71f7..fa3c40c8 100644
+--- a/compiler/crt/posixc/__posixc_init.c
++++ b/compiler/crt/posixc/__posixc_init.c
+@@ -12,6 +12,7 @@
+ #include <libraries/posixc.h>
+ 
+ #include "__posixc_intbase.h"
++#include "__fdesc.h"
+ 
+ /* We handle StdCBase */
+ const ULONG __aros_rellib_base_StdCBase = 0;
+@@ -43,5 +44,15 @@ static void __posixc_close(struct PosixCIntBase *PosixCBase)
+     DeletePool(PosixCBase->internalpool);
+ }
+ 
++/* OpenLib does not call the close hooks if an open hook fails. Those that can
++   fail after __posixc_open() call this. */
++int __posixc_open_failed(struct PosixCIntBase *PosixCBase)
++{
++    __exit_fd(PosixCBase);
++    DeletePool(PosixCBase->internalpool);
++    PosixCBase->internalpool = NULL;
++    return 0;
++}
++
+ ADD2OPENLIB(__posixc_open, -50);
+ ADD2CLOSELIB(__posixc_close, -50);
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 2ed05b49..2f366fc0 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -161,6 +161,13 @@ struct PosixCIntBase {
+ /* __threadhook.c: picks the malloc pool of the stdc bases this task opens */
+ void __posixc_inherit_mempool(struct StdCBase *StdCBase, int inherit);
+ 
++/* __fdesc.c */
++void __exit_fd(struct PosixCIntBase *PosixCBase);
++
++/* __posixc_init.c: for an open hook that fails; gives back what the earlier
++   ones took. Returns 0 */
++int __posixc_open_failed(struct PosixCIntBase *PosixCBase);
++
+ /* __upath.c: frees the path buffers of other Tasks (upath_others) */
+ void __upath_free_others(struct PosixCIntBase *PosixCBase);
+ 
+diff --git a/compiler/crt/posixc/__stdio.c b/compiler/crt/posixc/__stdio.c
+index 1eae88c0..98da7a75 100644
+--- a/compiler/crt/posixc/__stdio.c
++++ b/compiler/crt/posixc/__stdio.c
+@@ -150,6 +150,7 @@ int __init_stdio(struct PosixCIntBase *PosixCIntBase)
+         !(PosixCBase->_stderr = __stdio_standard(STDERR_FILENO, O_WRONLY | O_APPEND))
+     )
+     {
++        __posixc_open_failed(PosixCIntBase);
+         SetIoErr(ERROR_NO_FREE_STORE);
+         return 0;
+     }
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 09d6817c..567a9a4e 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -1555,6 +1555,8 @@ static void writeclosedup(FILE *out, struct config *cfg)
+ 
+ static void writeopenlib(FILE *out, struct config *cfg)
+ {
++    struct stringlist *sl;
++
+     if ((cfg->options & OPTION_DUPBASE) && !(cfg->options & OPTION_NOOPENCLOSE))
+         writeclosedup(out, cfg);
+     switch (cfg->modtype)
+@@ -1746,6 +1748,12 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "        dupbase->oldbase = oldbase;\n"
+                     "        __aros_setoffsettable((char *)newlib);\n"
+             );
++            /* The copy has the root's: they are not ours to close */
++            for (sl = cfg->rellibs; sl; sl = sl->next)
++                fprintf(out,
++                        "        *(struct Library **)((char *)newlib + AROS_RELLIB_OFFSET_%s) = NULL;\n"
++                        , upname(sl->s)
++                );
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                         "        /* Under which base? That of this task, or else what it had from\n"
+@@ -1806,7 +1814,9 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "              && set_call_libfuncs(SETNAME(OPENLIB), 1, 1, newlib)\n"
+                     "             )\n"
+                     "        )\n"
+-                    "        {\n");
++                    "        {\n"
++                    "            set_close_rellibraries(newlib);\n"
++                    "            __aros_setoffsettable((char *)oldbase);\n");
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                     "            __GM_SetPerTaskBase(oldpertaskbase);\n"

@@ -18,7 +18,19 @@ By the [design](design-part-2.md) as corrected by [step 0](step-0-part-2.md). In
 | `keep`: guards for F72 | right | right, 3 targets |
 | `mrace`: 4 threads exchange blocks | not compared on AArch64 | none damaged; m68k 8 of 8, AArch64 2 of 2 |
 
-**Suite 2.7 on x86_64, 184 cases for each system, one run: no verdict differs from part 1,** for better or worse. *That the new libraries were in use was checked by checksum.* Its programs were built before part 1. Not run on m68k and AArch64.
+> **Corrected on 2026-12-27.** Here stood that *no verdict of the suite differs from part 1*. **That was wrong.** Each file of verdicts holds both systems, and I had compared two whole files, which are always the same. Compared system by system, 7 cases differ, **and two of them are worse.**
+
+**Suite 2.7 on x86_64, 184 cases for each system, against part 1.** Step 1 was run twice, with the same verdicts.
+
+| | Part 1 | Step 1 |
+| --- | --- | --- |
+| T03a, T03b: memory of the programs that used a library | fail | **pass** |
+| T25 *e* and *u*, locale of a library's program | fail | **pass** |
+| T26 *d* | did not end | as expected |
+| **T30 *e_one*:** a program forgets a block that a library gave it; comes back when the library goes | pass | **FAIL:** 28 700 bytes for each program |
+| **T30 *u_one*:** the same, library loaded and unloaded each time | pass | **FAIL:** 78 300 bytes for each program |
+
+**The two failures are a regression of ours, F79.** A library's memory now stays until its *last block* is released. If the program that has the block ended without `free()`, nobody will do that. Before, the memory went with the program, together with blocks that others still used: that was the fault repaired here. *Step 4 (holders) has to resolve it, and T30 u and e were its criterion from the start.* **Until then step 1 is not qualified.** Programs of the suite were built before part 1. Not run on m68k and AArch64.
 
 | Cost | Unchanged | Part 1 | Step 1 | Limit |
 | --- | --- | --- | --- | --- |
@@ -119,6 +131,60 @@ Predictions, before anything was run with it, 2026-12-27.
 | P7 | each allocation of a start fails in turn: nothing lost |
 | P8 | suite: no verdict differs from step 1 |
 
+### Results of step 2
+
+2026-12-27. [Output](evidence/part-2/step-2.txt). Libraries `stdc` 0.56, `stdcio` 0.13, `posixc` 0.57.
+
+| | Predicted | Found |
+| --- | --- | --- |
+| P1, bases left by `cimp` | 1, 1, 1 | **1, 1, 1** on x86_64, m68k, AArch64 (was 4, 2, 1) |
+| P2, bytes for each | x86_64 106 700, m68k 12 000 | **107 344 and 12 112.** AArch64 105 984 |
+| P3, two openings, two states | yes | yes, 3 targets, also with relative bases ([`ctwo`](../tests/part-2/ctwo.c)) |
+| P4, order of the output at the end | as before | the same lines in the same order, 3 targets |
+| P5, start and end quicker | yes | **x86_64 116 to 96 µs** (median of 3; limit 118: *met for the first time*). **m68k 41 to 24 ms** (one run; unchanged system 49) |
+| P6, old and new together | works, saves nothing | works: old `posixc`; old `stdc` and `stdcio`; old `stdcio` alone. *The first saves a little* |
+| P7, each allocation fails in turn | nothing lost | **not at first,** see below |
+| P8, suite against step 1 | no verdict differs | **none of 177**, compared system by system |
+
+`malloc()` and `free()`: x86_64 213 ns (unchanged 226), m68k 507 to 520 µs (520 to 547).
+
+**A first measurement was void:** the build did not make `stdcio`, and the old one was tested. It showed 3, 2 and 1.
+
+#### An opening that fails gives back what it took
+
+P7 found an old loss, on the unchanged system as well: if memory runs out *in the middle* of opening `posixc`, its empty pool stays, 12 288 bytes. S4 had seen it, and the design asks part 2 for zero. Likewise a library that opens others for each client (`z1`) left those open: 107 KB. `OpenLib`, as genmodule writes it, undid nothing.
+
+*Patch 0003:* genmodule closes what this opening opened, and `posixc` gives back its own. **My first version of it crashed on all three targets:** `close()` on a number that is only reserved set `errno`, before there was a `stdc`. Corrected.
+
+| Allocations that fail in turn, nothing lost | x86_64 | m68k | AArch64 |
+| --- | --- | --- | --- |
+| `stdc` alone | 11 | 11 | 13 |
+| `posixc`, `stdcio`, `stdc` | 31 | 30 | 47 |
+| `z1` | 41 | 40 | 59 |
+
+**One thing is open:** in one of nine m68k guests, 288 and 280 bytes were missing after the 12th failure. Not seen again in four more guests with the same commands. *Cause not known.*
+
+**A library has to be linked again to have this repair,** as any change of genmodule. An old one loses as before.
+
+#### Ledger after step 2
+
+| `cimp`, each program, bytes | Unchanged, first | Step 1 | **Step 2** |
+| --- | --- | --- | --- |
+| x86_64 | 124 960 | 125 488 | **107 344** |
+| m68k | 24 560 | 24 664 | **12 112** |
+
+*F72-c, `cexp`:* 113 104 on x86_64 and 16 048 on m68k, with 2 `stdc`, 1 `stdcio`, 1 `posixc`. **F72-a is not zero yet: that is step 3.**
+
+### What can be observed to differ
+
+| | Judged |
+| --- | --- |
+| program, `posixc` and `stdcio` have the same `stdc` from the start | *old programs exchanged the bases themselves at their start, to the same end* |
+| the first `OpenLibrary("stdc.library")` can give a base that `posixc` already uses | only if no program runs in it |
+| if a program opens `posixc` itself and forgets it, its `stdcio` stays open too, until `posixc` goes | to be looked at with F72-c |
+
 ## Next
+
+**Step 3, F72,** by the approved rule for C. Then step 4, which has to end F79.
 
 **For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.

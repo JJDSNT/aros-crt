@@ -1,0 +1,399 @@
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index e1b6f873..4cfd0419 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -37,6 +37,7 @@
+ #include <defines/stdc_LVO.h>
+ #include <exec/semaphores.h>
+ #include <exec/lists.h>
++#include <resources/task.h>
+ #include <aros/symbolsets.h>
+ 
+ #include "__posixc_intbase.h"
+@@ -181,6 +182,22 @@ static void __posixc_threadhook_expunge(struct PosixCIntBase *PosixCBase)
+ ADD2INITLIB(__posixc_threadhook_init, 0);
+ ADD2EXPUNGELIB(__posixc_threadhook_expunge, 0);
+ 
++/* Opens a library to work for the opener of posixc. That one gets the same
++   base when it opens the library itself: program and posixc then have one
++   stdc and one stdcio. An older library does not look at the name. */
++static struct Library *__open_for_opener(CONST_STRPTR name)
++{
++    struct TaskContext *context = CurrentTaskContext(TRUE);
++    struct Library *library;
++
++    if (context)
++        context->tcx_Member = name;
++    library = OpenLibrary(name, 0);
++    if (context)
++        context->tcx_Member = NULL;
++    return library;
++}
++
+ /*
+  * Publish posixc's own per-task stdc/stdcio rellib bases in the public base
+  * fields.  __posixc_startup() (which normally does this) is only linked into
+@@ -220,10 +237,10 @@ static int __posixc_publish_stdbases(struct PosixCIntBase *PosixCBase)
+ 
+     if (PosixCBase->PosixCBase.StdCBase == NULL)
+         PosixCBase->PosixCBase.StdCBase = PosixCBase->own_stdcbase =
+-            (struct StdCBase *)OpenLibrary((CONST_STRPTR)"stdc.library", 0);
++            (struct StdCBase *)__open_for_opener((CONST_STRPTR)"stdc.library");
+     if (PosixCBase->PosixCBase.StdCIOBase == NULL)
+         PosixCBase->PosixCBase.StdCIOBase = PosixCBase->own_stdciobase =
+-            (struct StdCIOBase *)OpenLibrary((CONST_STRPTR)"stdcio.library", 0);
++            (struct StdCIOBase *)__open_for_opener((CONST_STRPTR)"stdcio.library");
+ 
+     return TRUE;
+ }
+diff --git a/compiler/crt/posixc/posixc.conf b/compiler/crt/posixc/posixc.conf
+index bda8a228..e10b607b 100644
+--- a/compiler/crt/posixc/posixc.conf
++++ b/compiler/crt/posixc/posixc.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.56
++version 0.57
+ basename PosixC
+ libbasetypeextern struct PosixCBase
+ libbasetype struct PosixCIntBase
+diff --git a/compiler/crt/stdc/__stdc_startup.c b/compiler/crt/stdc/__stdc_startup.c
+index 1dc4de7b..77e1ab43 100644
+--- a/compiler/crt/stdc/__stdc_startup.c
++++ b/compiler/crt/stdc/__stdc_startup.c
+@@ -350,3 +350,11 @@
+ 
+     StdCBase->taskexit = taskexit;
+ }
++
++/* genmodule, option ownerbase. A program that is linked with relative bases
++   works with posixc's base and does not open one itself. If it opens stdc by
++   hand, that must not be the state in which it already runs. */
++BOOL __ownerbase_maygive(struct StdCIntBase *StdCBase)
++{
++    return StdCBase->startup_errorptr == NULL;
++}
+diff --git a/compiler/crt/stdc/__stdcio_init.c b/compiler/crt/stdc/__stdcio_init.c
+index 366ab9b5..0afe2f89 100644
+--- a/compiler/crt/stdc/__stdcio_init.c
++++ b/compiler/crt/stdc/__stdcio_init.c
+@@ -5,8 +5,18 @@
+ */
+ #include <aros/symbolsets.h>
+ 
++#include <proto/stdc.h>
+ #include <proto/stdcio.h>
+ 
++#include "__stdcio_intbase.h"
++
++/* genmodule, option ownerbase: not if a program already runs with this base,
++   as its stdc.library knows. See __stdc_startup.c. */
++BOOL __ownerbase_maygive(struct StdCIOIntBase *StdCIOBase)
++{
++    return __stdc_get_errorptr() == NULL;
++}
++
+ #if (0)
+ /* Set StdCBase offset */
+ const ULONG __aros_rellib_base_StdCBase = 0;
+diff --git a/compiler/crt/stdc/stdc.conf b/compiler/crt/stdc/stdc.conf
+index 4ead72f8..faddca98 100644
+--- a/compiler/crt/stdc/stdc.conf
++++ b/compiler/crt/stdc/stdc.conf
+@@ -1,11 +1,11 @@
+ ##begin config
+-version 0.55
++version 0.56
+ basename StdC
+ libbasetypeextern struct StdCBase
+ libbasetype struct StdCIntBase
+ seglist_field StdCSegList
+ rootbase_field StdCRootBase
+-options peropenerbase,rellinklib
++options peropenerbase,ownerbase,rellinklib
+ ##end config
+ 
+ ##begin cdef
+diff --git a/compiler/crt/stdc/stdcio.conf b/compiler/crt/stdc/stdcio.conf
+index 0d685908..b03c07eb 100644
+--- a/compiler/crt/stdc/stdcio.conf
++++ b/compiler/crt/stdc/stdcio.conf
+@@ -1,9 +1,9 @@
+ ##begin config
+-version 0.12
++version 0.13
+ basename StdCIO
+ libbasetypeextern struct StdCIOBase
+ libbasetype struct StdCIOIntBase
+-options peropenerbase,rellinklib
++options peropenerbase,ownerbase,rellinklib
+ rellib stdc
+ ##end config
+ 
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 83e53937..2c5bcdea 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -98,6 +98,10 @@ struct TaskContext
+     APTR                tcx_Owner;              /* private                                      */
+     IPTR                tcx_CData[2];           /* for the C library; 0 when the context begins */
+     ULONG               tcx_Kind;               /* TOK_#?, of the owner                         */
++    CONST_STRPTR        tcx_Member;             /* A library sets this to the name of another
++                                                   one just before it opens that to work for its
++                                                   own opener, and to NULL after. For libraries
++                                                   with option ownerbase of genmodule           */
+ };
+ 
+ /* BeginTaskContext(): kinds of a new owner */
+diff --git a/tools/genmodule/config.c b/tools/genmodule/config.c
+index b0e1e835..6bfb8da2 100644
+--- a/tools/genmodule/config.c
++++ b/tools/genmodule/config.c
+@@ -1000,7 +1000,8 @@ static void readsectionconfig(struct config *cfg, struct classinfo *cl, struct i
+                         "noautolib", "noexpunge", "noresident", "peropenerbase",
+                         "pertaskbase", "includes", "noincludes", "nostubs",
+                         "autoinit", "noautoinit", "resautoinit", "noinittable", "noresstruct", "nofunctable",
+-                        "noopenclose", "selfinit", "rellinklib", "noclassquery", "norootrellibs"
++                        "noopenclose", "selfinit", "rellinklib", "noclassquery", "norootrellibs",
++                        "ownerbase"
+                     };
+                     const unsigned int optionnums = sizeof(optionnames)/sizeof(char *);
+                     int optionnum;
+@@ -1096,6 +1097,9 @@ static void readsectionconfig(struct config *cfg, struct classinfo *cl, struct i
+                         case 19: /* norootrellibs */
+                             cfg->options |= OPTION_NOROOTRELLIBS;
+                             break;
++                        case 20: /* ownerbase */
++                            cfg->options |= OPTION_OWNERBASE;
++                            break;
+                         }
+                         while (isspace(*s)) s++;
+                     } while(*s !='\0');
+@@ -1372,6 +1376,11 @@ static void readsectionconfig(struct config *cfg, struct classinfo *cl, struct i
+             exitfileerror(20, "option norootrellibs only valid with option peropenerbase or pertaskbase\n");
+         if ((cfg->options & OPTION_NOROOTRELLIBS) && cfg->rellibs == NULL)
+             exitfileerror(20, "option norootrellibs given but the module has no rellib\n");
++        if ((cfg->options & OPTION_OWNERBASE)
++            && (!(cfg->options & OPTION_DUPBASE) || (cfg->options & OPTION_PERTASKBASE)))
++            exitfileerror(20, "option ownerbase only valid with option peropenerbase\n");
++        if ((cfg->options & OPTION_OWNERBASE) && cfg->rellibs && cfg->rellibs->next)
++            exitfileerror(20, "option ownerbase allows one rellib only\n");
+ 
+         /* Set default date to current date */
+         if (cfg->datestring == NULL)
+diff --git a/tools/genmodule/config.h b/tools/genmodule/config.h
+index bf0f991e..874a881e 100644
+--- a/tools/genmodule/config.h
++++ b/tools/genmodule/config.h
+@@ -64,7 +64,8 @@ enum optionbit {
+     BIT_STACKCALL,
+     BIT_RELLINKLIB,
+     BIT_NOCLASSQUERY,
+-    BIT_NOROOTRELLIBS
++    BIT_NOROOTRELLIBS,
++    BIT_OWNERBASE
+ };
+ 
+ enum optionflags
+@@ -116,6 +117,16 @@ enum optionflags
+      * the first open of the module.
+      */
+     OPTION_NOROOTRELLIBS = (1 << BIT_NOROOTRELLIBS),
++    /*
++     * ownerbase: with peropenerbase. A library that works for its opener, as
++     * posixc does with stdc, says so in tcx_Member (<resources/task.h>)
++     * before it opens this one. It gets the one base that all such libraries
++     * share for an owner and a task. The first other opening by that owner in
++     * that task gets it as well, if __ownerbase_maygive(), which the module
++     * has to supply, does not object. Every further opening gets a base of
++     * its own. The rellib of such a module is opened in that way too.
++     */
++    OPTION_OWNERBASE    = (1 << BIT_OWNERBASE),
+ };
+ 
+ enum coptionbit {
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index fb57438c..09d6817c 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -311,9 +311,42 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "    ULONG parentid;\n"
+             );
+         }
++        if (cfg->options & OPTION_OWNERBASE)
++        {
++            fprintf(out,
++                    "    struct OwnerClient client;       /* if shared */\n"
++                    "    BOOL failed;\n"
++                    "    BOOL shared;                     /* the base its owner's libraries work with */\n"
++                    "    BOOL given;                      /* somebody else has it too: to nobody more */\n"
++            );
++        }
+         fprintf(out,
+                 "};\n"
+         );
++        if (cfg->options & OPTION_OWNERBASE)
++        {
++            fprintf(out,
++                    "/* Bases that task.resource knows, and may still call us for */\n"
++                    "static ULONG GM_UNIQUENAME(clients);\n"
++                    "/* Whether the program or library that opens this one may get the base\n"
++                    "   that its other libraries share. In the module. */\n"
++                    "extern BOOL __ownerbase_maygive(LIBBASETYPEPTR base);\n"
++                    "/* Whether a library opens this one to work for its own opener */\n"
++                    "static BOOL __GM_ForMember(struct TaskContext *context, struct Library *root)\n"
++                    "{\n"
++                    "    CONST_STRPTR a = context->tcx_Member, b = (CONST_STRPTR)root->lib_Node.ln_Name;\n"
++                    "\n"
++                    "    if (!a)\n"
++                    "        return FALSE;\n"
++                    "    while (*a && *a == *b)\n"
++                    "        a++, b++;\n"
++                    "    if (*a != *b)\n"
++                    "        return FALSE;\n"
++                    "    context->tcx_Member = NULL;\n"
++                    "    return TRUE;\n"
++                    "}\n"
++            );
++        }
+         if (cfg->options & OPTION_PERTASKBASE)
+         {
+             if (!taskresbase)
+@@ -1491,7 +1524,7 @@ static void writeclosedup(FILE *out, struct config *cfg)
+             "}\n"
+             "\n"
+     );
+-    if (cfg->options & OPTION_PERTASKBASE)
++    if (cfg->options & (OPTION_PERTASKBASE | OPTION_OWNERBASE))
+         fprintf(out,
+                 "#define __GM_DUPBASE(c) ((struct __GM_DupBase *)((UBYTE *)(c) - offsetof(struct __GM_DupBase, client)))\n"
+                 "/* task.resource calls this when an owner ends. A base that is still open\n"
+@@ -1500,13 +1533,21 @@ static void writeclosedup(FILE *out, struct config *cfg)
+                 "static void GM_UNIQUENAME(OwnerEnds)(struct OwnerClient *client, ULONG phase, ULONG how)\n"
+                 "{\n"
+                 "    LIBBASETYPEPTR LIBBASE = (LIBBASETYPEPTR)__GM_DUPBASE(client);\n"
++                "    char *table;\n"
+                 "\n"
+                 "    if (phase != OCP_FREE)\n"
+                 "        return;\n"
+                 "    if (__GM_DUPBASE(client)->failed)\n"
++                "    {\n"
+                 "        __freebase(LIBBASE);\n"
+-                "    else\n"
+-                "        GM_UNIQUENAME(CloseDup)(LIBBASE);\n"
++                "        return;\n"
++                "    }\n"
++                "    /* This may be any task. The base that it uses is not ours to change */\n"
++                "    table = __aros_getoffsettable();\n"
++                "    __aros_setoffsettable((char *)LIBBASE);\n"
++                "    GM_UNIQUENAME(CloseDup)(LIBBASE);\n"
++                "    if (table != (char *)LIBBASE)\n"
++                "        __aros_setoffsettable(table);\n"
+                 "}\n"
+                 "\n"
+         );
+@@ -1645,6 +1686,36 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "    if (client)\n"
+                         "        newlib = (struct Library *)__GM_DUPBASE(client);\n"
+                 );
++            if (cfg->options & OPTION_OWNERBASE)
++                fprintf(out,
++                        "    /* See ownerbase in genmodule's config.h. The task is told by its\n"
++                        "       number, for its address can be used again. */\n"
++                        "    APTR taskid = (APTR)(IPTR)GetETaskID(FindTask(NULL));\n"
++                        "    struct TaskContext *context = CurrentTaskContext(TRUE);\n"
++                        "    BOOL member = context && __GM_ForMember(context, (struct Library *)LIBBASE);\n"
++                        "    BOOL share = FALSE;\n"
++                        "    if (context)\n"
++                        "    {\n"
++                        "        struct OwnerClient *client = FindOwnerClient(context->tcx_Owner, LIBBASE, taskid);\n"
++                        "        if (client)\n"
++                        "        {\n"
++                        "            struct __GM_DupBase *found = __GM_DUPBASE(client);\n"
++                        "            __aros_setoffsettable((char *)found);\n"
++                        "            if (member || (!found->given && __ownerbase_maygive((LIBBASETYPEPTR)found)))\n"
++                        "            {\n"
++                        "                if (!member)\n"
++                        "                    found->given = TRUE;\n"
++                        "                newlib = (struct Library *)found;\n"
++                        "            }\n"
++                        "            else if (RemOwnerClient(client))\n"
++                        "                /* Others closed it meanwhile */\n"
++                        "                GM_UNIQUENAME(CloseDup)((LIBBASETYPEPTR)found);\n"
++                        "            __aros_setoffsettable((char *)oldbase);\n"
++                        "        }\n"
++                        "        else\n"
++                        "            share = TRUE;\n"
++                        "    }\n"
++                );
+ 
+             fprintf(out,
+                     "\n"
+@@ -1708,6 +1779,27 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        }\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
+                 );
++            if (cfg->options & OPTION_OWNERBASE)
++            {
++                fprintf(out,
++                        "        dupbase->given = !member;\n"
++                        "        if (share)\n"
++                        "        {\n"
++                        "            dupbase->client.oc_Key = LIBBASE;\n"
++                        "            dupbase->client.oc_Key2 = taskid;\n"
++                        "            dupbase->client.oc_Function = GM_UNIQUENAME(OwnerEnds);\n"
++                        "            dupbase->client.oc_Users = &GM_UNIQUENAME(clients);\n"
++                        "            /* If its owner is ending, it is for this opening only */\n"
++                        "            dupbase->shared = AddOwnerClient(context->tcx_Owner, &dupbase->client);\n"
++                        "        }\n"
++                );
++                if (cfg->rellibs)
++                    fprintf(out,
++                            "        if (context)\n"
++                            "            context->tcx_Member = (CONST_STRPTR)\"%s.library\";\n"
++                            , cfg->rellibs->s
++                    );
++            }
+             fprintf(out,
+                     "\n"
+                     "        if (!(set_open_rellibraries(newlib)\n"
+@@ -1720,6 +1812,16 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "            __GM_SetPerTaskBase(oldpertaskbase);\n"
+                     "            dupbase->failed = TRUE;\n"
+                     "            if (RemOwnerClient(&dupbase->client))\n");
++            if (cfg->options & OPTION_OWNERBASE)
++            {
++                if (cfg->rellibs)
++                    fprintf(out,
++                        "            if (context)\n"
++                        "                context->tcx_Member = NULL;\n");
++                fprintf(out,
++                    "            dupbase->failed = TRUE;\n"
++                    "            if (!dupbase->shared || RemOwnerClient(&dupbase->client))\n");
++            }
+             fprintf(out,
+                     "            __freebase(newlib);\n"
+                     "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+@@ -1835,6 +1937,13 @@ static void writecloselib(FILE *out, struct config *cfg)
+                     "    if (!RemOwnerClient(&((struct __GM_DupBase *)LIBBASE)->client))\n"
+                     "        return BNULL;\n"
+             );
++        if (cfg->options & OPTION_OWNERBASE)
++            fprintf(out,
++                    "    /* As with pertaskbase, if others may have it too */\n"
++                    "    if (((struct __GM_DupBase *)LIBBASE)->shared\n"
++                    "        && !RemOwnerClient(&((struct __GM_DupBase *)LIBBASE)->client))\n"
++                    "        return BNULL;\n"
++            );
+         fprintf(out,
+                 "    GM_UNIQUENAME(CloseDup)(LIBBASE);\n"
+                 "    LIBBASE = rootbase;\n"
+@@ -1928,7 +2037,7 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+                 "\n"
+                 "        set_libexpunge(__GM_INITSETS, LIBBASE);\n",
+                 /* task.resource may still have to return from OwnerEnds() */
+-                (cfg->options & OPTION_PERTASKBASE) ? " && GM_UNIQUENAME(clients) == 0" : ""
++                (cfg->options & (OPTION_PERTASKBASE | OPTION_OWNERBASE)) ? " && GM_UNIQUENAME(clients) == 0" : ""
+         );
+         if (!(cfg->options & OPTION_NOAUTOLIB))
+             fprintf(out, "#ifdef GM_OOPBASE_FIELD\n"

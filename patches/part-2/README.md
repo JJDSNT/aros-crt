@@ -4,6 +4,8 @@
 
 | | | State |
 | --- | --- | --- |
-| `0001` | `stdc`: a block names the memory it came from; the memory belongs to an owner, not to a task and an address. `task.resource`: a context says what kind of owner it has. `posixc`: threads need no arrangement any more | step 1, [*Green* on x86_64, m68k and AArch64](../../docs/part-2-results.md) |
+| `0001` | `stdc`: a block names the memory it came from; the memory belongs to an owner, not to a task and an address. `task.resource`: a context says what kind of owner it has. `posixc`: threads need no arrangement any more | step 1. [Own tests right on three targets](../../docs/part-2-results.md), **but not qualified:** regression F79, to be ended by step 4 |
+| `0002` | one `stdc` and one `stdcio` for each owner and task. genmodule: option `ownerbase` | step 2, [as predicted on three targets](../../docs/part-2-results.md#results-of-step-2) |
+| `0003` | genmodule, `posixc`: an opening that fails gives back what it took (F80) | step 2; libraries have to be linked again |
 
 Tests: [`tests/part-2`](../../tests/part-2).

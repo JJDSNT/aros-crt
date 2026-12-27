@@ -4,6 +4,8 @@
  *  mown two     two openings in one run: two states for rand(), memory that may cross
  *  mown late    the block of a program that was run and has ended is NOT asked for: only that the others stay whole
  *  mown fail    each allocation of an opening is made to fail in turn: it opens or not, and nothing is lost
+ *  mown fall    the same for posixc, stdcio and stdc, as a program with startup code opens them
+ *  mown falz    the same for z1, which opens others when it is opened
  *  mown pool    F78, exec alone: CreatePool() while each of its allocations fails
  *  mown wrong   wrong case: 200000 bytes are lost on purpose, and have to be reported */
 #include "probe.h"
@@ -27,7 +29,7 @@ asm(".text\n.align 2\nlight:\n ldr x17,=LT_code\n ldr x17,[x17]\n ldr x16,=LT_ba
 #define SRand(b, n) CALL(b, L_srand, void (*)(unsigned))(n)
 #define Rand(b) CALL(b, L_rand, int (*)(void))()
 enum { L_rand = 322, L_srand, L_free = 325, L_malloc, L_aligned, L_realloc };
-static int bad; static void check(const char *what, int ok) { if (!ok) bad = 1; say(S("%s %s\n"), S(ok ? "ok " : "NOT"), S(what)); }
+static int wide, bad; static void check(const char *what, int ok) { if (!ok) bad = 1; say(S("%s %s\n"), S(ok ? "ok " : "NOT"), S(what)); }
 static void fill(UBYTE *m, int n, int v) { int i; for (i = 0; i < n; i++) m[i] = (UBYTE)(i * 7 + v); }
 static int whole(UBYTE *m, int n, int v) { int i; if (!m) return 0; for (i = 0; i < n; i++) if (m[i] != (UBYTE)(i * 7 + v)) return 0; return 1; }
 static struct { UBYTE *give, *grow, *align, *back; int right; } *box;
@@ -45,7 +47,7 @@ static LONG run(char *args, ULONG length)
     if (args[0] == 'X') { p = Malloc(b, 100); fill(p, 100, 1); LEAVE(); }                       /* as a child: leaves by Exit() */
     if (args[0] == 'Y') { p = Malloc(b, 200000); if (p) fill(p, 200000, 2); CloseLibrary(b); return 0; }
     if (args[0] == 'Z') { p = AllocMem(200000, MEMF_ANY); CloseLibrary(b); return 0; }
-    if (args[0] == 'F') { left = turn; if ((c = OpenLibrary("stdc.library", 0))) { p = Malloc(c, 50); if (p) Free(c, p); CloseLibrary(c); } reached = left; left = 0; return 0; }
+    if (args[0] == 'F') { struct Library *e = NULL, *f = NULL; left = turn; if (wide == 2) e = OpenLibrary("z1.library", 0); else if (wide) { e = OpenLibrary("posixc.library", 0); f = OpenLibrary("stdcio.library", 0); } if ((c = OpenLibrary("stdc.library", 0))) { p = Malloc(c, 50); if (p) Free(c, p); CloseLibrary(c); } if (f) CloseLibrary(f); if (e) CloseLibrary(e); reached = left; left = 0; return 0; }
     if (args[0] == 'O') { CloseLibrary(b); return 0; }
     if (args[0] == 'N') { box = 0; for (i = 1, m = 0; args[i] >= '0'; i++) m = m * 16 + (args[i] <= '9' ? args[i] - '0' : args[i] - 'a' + 10); box = (void *)m;
         box->right = whole(box->give, 3000, 3) && whole(box->grow, 3000, 4) && whole(box->align, 3000, 5); Free(b, box->give); box->grow = Realloc(b, box->grow, 9000); box->right &= whole(box->grow, 3000, 4); Free(b, box->align); Free(b, box->grow);
@@ -64,7 +66,7 @@ static LONG run(char *args, ULONG length)
         FreeMem(box, sizeof *box); }
     else if (args[0] == 't') { int x, y; c = OpenLibrary("stdc.library", 0); SRand(b, 5); SRand(c, 5); x = Rand(b); Rand(b); Rand(b); y = Rand(c); check("two: each opening has a state of its own", c != b && x == y);
         p = Malloc(b, 5000); fill(p, 5000, 1); q = Malloc(c, 5000); fill(q, 5000, 2); Free(c, p); check("two: memory may cross", whole(q, 5000, 2)); CloseLibrary(c); check("two: a block stays when the opening it came through is closed", whole(q, 5000, 2)); Free(b, q); }
-    else if (args[0] == 'f') { int n, opened = 0, lost = 0; UnLoadSeg(seg); seg = Cli()->cli_Module; /* ourselves: the counters are common */ me = FindTask(NULL); old = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poor, Exec, 33)); oldpool = SetFunction((struct Library *)SysBase, -116 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poorpool, Exec, 116)); turn = 10000; go(seg, "F\n"); say(S("   one opening asks %id times for memory\n"), (IPTR)10000 - reached);
+    else if (args[0] == 'f') { int n, opened = 0, lost = 0; wide = args[2] != 'l' ? 0 : args[3] == 'z' ? 2 : 1; UnLoadSeg(seg); seg = Cli()->cli_Module; /* ourselves: the counters are common */ me = FindTask(NULL); old = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poor, Exec, 33)); oldpool = SetFunction((struct Library *)SysBase, -116 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poorpool, Exec, 116)); turn = 10000; go(seg, "F\n"); say(S("   one opening asks %id times for memory\n"), (IPTR)10000 - reached);
         turn = 0; for (i = 0; i < 2; i++) go(seg, "F\n"); for (n = 1; n < 200 && !opened; n++) { m = AvailMem(MEMF_ANY); turn = n; go(seg, "F\n"); opened = reached; m -= AvailMem(MEMF_ANY); if (m) { lost = 1; say(S("   allocation %id fails: %id bytes lost\n"), (IPTR)n, m); } }
         SetFunction((struct Library *)SysBase, -116 * LIB_VECTSIZE, oldpool); SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old); say(S("   %id allocations failed in turn\n"), (IPTR)n - 2); check("fail: nothing is lost", !lost && opened); seg = BNULL; }
     UnLoadSeg(seg); CloseLibrary(b); return bad ? 10 : 0;

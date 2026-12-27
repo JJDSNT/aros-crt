@@ -1,0 +1,1260 @@
+Step 2 of part 2, 2026-12-27. P2-a, p2a = step 1; P2-c = step 2 without the repair of failed openings; P2-d = first version of it; P2-e, p2e = as it is now; 0, p1-control = without parts 1 and 2
+
+=== Red and unchanged
+[p2s2P2-a] Wait 6: rc 0
+[p2s2P2-a] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 125488 bytes, 125488 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 250976 bytes, 125488 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 501952 bytes, 125488 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1003904 bytes, 125488 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2007808 bytes, 125488 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2s2P2-a] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 131120 bytes, 131120 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 262240 bytes, 131120 for each; bases: stdc 10 stdcio 4 posixc 2
+       4 programs: 524480 bytes, 131120 for each; bases: stdc 20 stdcio 8 posixc 4
+       8 programs: 1048992 bytes, 131124 for each; bases: stdc 40 stdcio 16 posixc 8
+       16 programs: 2098048 bytes, 131128 for each; bases: stdc 80 stdcio 32 posixc 16
+    NOT zero: C:cexp
+[p2s2P2-a] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s2P2-a] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s2P2-a] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s2P2-a] mown fall: rc 10
+       one opening asks 55 times for memory
+       allocation 5 fails: 12288 bytes lost
+       allocation 6 fails: 12288 bytes lost
+       allocation 7 fails: 12288 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       55 allocations failed in turn
+    NOT fail: nothing is lost
+[p2s2P2-a] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2s2P2-a] Type T:ctwo2: rc 0
+    
+
+=== unchanged
+[p2s20] Wait 6: rc 0
+[p2s20] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 124960 bytes, 124960 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 137712 bytes, 68856 for each; bases: stdc 6 stdcio 3 posixc 1
+       4 programs: 163216 bytes, 40804 for each; bases: stdc 10 stdcio 5 posixc 1
+       8 programs: 214224 bytes, 26778 for each; bases: stdc 18 stdcio 9 posixc 1
+       16 programs: 316256 bytes, 19766 for each; bases: stdc 34 stdcio 17 posixc 1
+    NOT zero: C:cimp
+[p2s20] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 130576 bytes, 130576 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 148960 bytes, 74480 for each; bases: stdc 8 stdcio 3 posixc 1
+       4 programs: 185760 bytes, 46440 for each; bases: stdc 14 stdcio 5 posixc 1
+       8 programs: 259360 bytes, 32420 for each; bases: stdc 26 stdcio 9 posixc 1
+       16 programs: 406512 bytes, 25407 for each; bases: stdc 50 stdcio 17 posixc 1
+    NOT zero: C:cexp
+[p2s20] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s20] ctwo exit: rc 3
+    NOT errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s20] ctwor: rc 3
+    NOT errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s20] mown fall: rc 10
+       one opening asks 55 times for memory
+       allocation 5 fails: 12288 bytes lost
+       allocation 6 fails: 12288 bytes lost
+       allocation 7 fails: 12288 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       55 allocations failed in turn
+    NOT fail: nothing is lost
+[p2s20] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2s20] Type T:ctwo2: rc 0
+    
+
+=== without the repair
+[p2cx] Wait 15: rc 0
+[p2cx] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 107344 bytes, 107344 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 214688 bytes, 107344 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 429376 bytes, 107344 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 858752 bytes, 107344 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 1717600 bytes, 107350 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2cx] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 113104 bytes, 113104 for each; bases: stdc 2 stdcio 1 posixc 1
+       2 programs: 226208 bytes, 113104 for each; bases: stdc 4 stdcio 2 posixc 2
+       4 programs: 452448 bytes, 113112 for each; bases: stdc 8 stdcio 4 posixc 4
+       8 programs: 904928 bytes, 113116 for each; bases: stdc 16 stdcio 8 posixc 8
+       16 programs: 1809792 bytes, 113112 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[p2cx] mown fall: rc 10
+       one opening asks 31 times for memory
+       allocation 5 fails: 12288 bytes lost
+       allocation 6 fails: 12288 bytes lost
+       allocation 7 fails: 12288 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       31 allocations failed in turn
+    NOT fail: nothing is lost
+[p2cx] mown falz: rc 10
+       one opening asks 41 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+       allocation 8 fails: 12288 bytes lost
+    mown: Could not open version 0 or higher of library "posixc.library".
+       allocation 9 fails: 12288 bytes lost
+    mown: Could not open version 0 or higher of library "posixc.library".
+       allocation 10 fails: 12288 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 31 fails: 107312 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 32 fails: 107296 bytes lost
+       41 allocations failed in turn
+    NOT fail: nothing is lost
+
+=== first version, x86_64 (crash in mown fall)
+[p2s2d] Wait 6: rc 0
+[p2s2d] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 107344 bytes, 107344 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 214688 bytes, 107344 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 429376 bytes, 107344 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 858752 bytes, 107344 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 1717584 bytes, 107349 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2s2d] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 113104 bytes, 113104 for each; bases: stdc 2 stdcio 1 posixc 1
+       2 programs: 226208 bytes, 113104 for each; bases: stdc 4 stdcio 2 posixc 2
+       4 programs: 452448 bytes, 113112 for each; bases: stdc 8 stdcio 4 posixc 4
+       8 programs: 904928 bytes, 113116 for each; bases: stdc 16 stdcio 8 posixc 8
+       16 programs: 1809824 bytes, 113114 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[p2s2d] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s2d] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s2d] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2s2d] mown fall: DID NOT END
+       one opening asks 31 times for memory
+[p2s2d] mown falz: DID NOT END
+[p2s2d] mown fail: DID NOT END
+[p2s2d] mown two: DID NOT END
+[p2s2d] mown spill: DID NOT END
+[p2s2d] mown nested: DID NOT END
+    TRAP:
+        RSP=0000000043181d98  RBP=0000000043181dc0  RIP=00000000426f7d29
+        RAX=00000000426f7d00  RBX=0000000000000002  RCX=0000000000000006  RDX=0000000000000006
+    Task : 0x00000000427D52A0 - mown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000426F7D29
+    Module posixc.library Segment 1 .text (0x00000000426CE820) Offset 0x0000000000029509
+    Function ____stdc_threaderrnoptr_StdCBase_relwrapper (0x00000000426F7D00) Offset 0x0000000000000029
+    RUN INCOMPLETE
+
+=== first version, AArch64
+[a64-p2s2d] Wait 6: rc 0
+[a64-p2s2d] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 105984 bytes, 105984 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 211968 bytes, 105984 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 423968 bytes, 105992 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 847920 bytes, 105990 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 1695840 bytes, 105990 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2s2d] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 111616 bytes, 111616 for each; bases: stdc 2 stdcio 1 posixc 1
+       2 programs: 223232 bytes, 111616 for each; bases: stdc 4 stdcio 2 posixc 2
+       4 programs: 446496 bytes, 111624 for each; bases: stdc 8 stdcio 4 posixc 4
+       8 programs: 892976 bytes, 111622 for each; bases: stdc 16 stdcio 8 posixc 8
+       16 programs: 1785952 bytes, 111622 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[a64-p2s2d] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-p2s2d] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-p2s2d] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-p2s2d] mown fall: DID NOT END
+       one opening asks 47 times for memory
+[a64-p2s2d] mown falz: DID NOT END
+[a64-p2s2d] mown fail: DID NOT END
+[a64-p2s2d] mown two: DID NOT END
+[a64-p2s2d] mown spill: DID NOT END
+[a64-p2s2d] mown nested: DID NOT END
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0xffffffffffffef88 PC=0x00000000009bb324
+    Task : 0x000000000039BA60 - mown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000009BB324
+    RUN INCOMPLETE
+
+=== now, x86_64
+[p2s2e] Wait 6: rc 0
+[p2s2e] mown fall: rc 0
+       one opening asks 31 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       31 allocations failed in turn
+    ok  fail: nothing is lost
+[p2s2e] mown falz: rc 0
+       one opening asks 41 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       41 allocations failed in turn
+    ok  fail: nothing is lost
+[p2s2e] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[p2s2e] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2s2e] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2s2e] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[p2s2e] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2s2e] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+
+=== now, AArch64 (posixc without 0002 here, z1 old: see the next)
+[a64-p2s2e] Wait 6: rc 0
+[a64-p2s2e] mown fall: rc 0
+       one opening asks 97 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       59 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-p2s2e] mown falz: rc 10
+       one opening asks 70 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 35 fails: 105936 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 36 fails: 105936 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 37 fails: 105936 bytes lost
+       66 allocations failed in turn
+    NOT fail: nothing is lost
+[a64-p2s2e] mown fail: rc 0
+       one opening asks 13 times for memory
+       13 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-p2s2e] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[a64-p2s2e] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[a64-p2s2e] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[a64-p2s2e] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[a64-p2s2e] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+
+=== now, AArch64
+[a64-p2s2f] Wait 6: rc 0
+[a64-p2s2f] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 105984 bytes, 105984 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 211968 bytes, 105984 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 423968 bytes, 105992 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 847920 bytes, 105990 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 1695840 bytes, 105990 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2s2f] mown fall: rc 0
+       one opening asks 47 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       47 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-p2s2f] mown falz: rc 0
+       one opening asks 63 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       59 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== old posixc
+[p2mp] Wait 6: rc 0
+[p2mp] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 114608 bytes, 114608 for each; bases: stdc 2 stdcio 2 posixc 1
+       2 programs: 229216 bytes, 114608 for each; bases: stdc 4 stdcio 4 posixc 2
+       4 programs: 458432 bytes, 114608 for each; bases: stdc 8 stdcio 8 posixc 4
+       8 programs: 916864 bytes, 114608 for each; bases: stdc 16 stdcio 16 posixc 8
+       16 programs: 1833776 bytes, 114611 for each; bases: stdc 32 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2mp] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2mp] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2mp] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2mp] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2mp] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+
+=== old stdc and stdcio
+[p2ms] Wait 6: rc 0
+[p2ms] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 125488 bytes, 125488 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 250976 bytes, 125488 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 501952 bytes, 125488 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1003904 bytes, 125488 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2007808 bytes, 125488 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2ms] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2ms] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2ms] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2ms] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2ms] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+
+=== old stdcio
+[p2mi] Wait 6: rc 0
+[p2mi] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 120240 bytes, 120240 for each; bases: stdc 3 stdcio 2 posixc 1
+       2 programs: 240480 bytes, 120240 for each; bases: stdc 6 stdcio 4 posixc 2
+       4 programs: 480960 bytes, 120240 for each; bases: stdc 12 stdcio 8 posixc 4
+       8 programs: 961920 bytes, 120240 for each; bases: stdc 24 stdcio 16 posixc 8
+       16 programs: 1923920 bytes, 120245 for each; bases: stdc 48 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[p2mi] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2mi] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2mi] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2mi] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2mi] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+
+=== m68k s2d
+[p2m-s2d] Wait 5: rc 0
+[p2m-s2d] Wait 6: rc 0
+[p2m-s2d] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-s2d] left cexp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 16048 bytes, 16048 for each; bases: stdc 2 stdcio 1 posixc 1
+       2 programs: 32096 bytes, 16048 for each; bases: stdc 4 stdcio 2 posixc 2
+       4 programs: 64192 bytes, 16048 for each; bases: stdc 8 stdcio 4 posixc 4
+       8 programs: 128384 bytes, 16048 for each; bases: stdc 16 stdcio 8 posixc 8
+       16 programs: 256768 bytes, 16048 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[p2m-s2d] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-s2d] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-s2d] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-s2d] mown fall: DID NOT END
+       one opening asks 30 times for memory
+[p2m-s2d] mown falz: DID NOT END
+[p2m-s2d] mown fail: DID NOT END
+[p2m-s2d] mown two: DID NOT END
+[p2m-s2d] mown spill: DID NOT END
+[p2m-s2d] mown nested: DID NOT END
+    TRAP:
+    Task : 0x07AD2460 - mown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0xFFFFF3A6
+    RUN INCOMPLETE
+
+=== m68k s2e
+[p2m-s2e] Wait 5: rc 0
+[p2m-s2e] Wait 6: rc 0
+[p2m-s2e] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-s2e] mown falz: rc 10
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 30 fails: 12088 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+       allocation 31 fails: 12088 bytes lost
+       40 allocations failed in turn
+    NOT fail: nothing is lost
+[p2m-s2e] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-s2e] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2m-s2e] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-s2e] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[p2m-s2e] mown wrong: rc 10
+       the program that ended as it should left 200000 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-s2e] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+
+=== m68k s2f
+[p2m-s2f] Wait 5: rc 0
+[p2m-s2f] Wait 6: rc 0
+[p2m-s2f] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-s2f] mown fall: rc 10
+       one opening asks 30 times for memory
+       allocation 12 fails: 288 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    NOT fail: nothing is lost
+[p2m-s2f] mown falz: rc 10
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+       allocation 12 fails: 280 bytes lost
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    NOT fail: nothing is lost
+
+=== m68k f1
+[p2m-f1] Wait 5: rc 0
+[p2m-f1] Wait 6: rc 0
+[p2m-f1] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f1] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f1] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f1] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== m68k f2
+[p2m-f2] Wait 5: rc 0
+[p2m-f2] Wait 6: rc 0
+[p2m-f2] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f2] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f2] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f2] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== m68k f3
+[p2m-f3] Wait 5: rc 0
+[p2m-f3] Wait 6: rc 0
+[p2m-f3] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-f3] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f3] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f3] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== m68k f4
+[p2m-f4] Wait 5: rc 0
+[p2m-f4] Wait 6: rc 0
+[p2m-f4] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-f4] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f4] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== m68k f5
+[p2m-f5] Wait 5: rc 0
+[p2m-f5] Wait 6: rc 0
+[p2m-f5] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-f5] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f5] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== m68k f6
+[p2m-f6] Wait 5: rc 0
+[p2m-f6] Wait 6: rc 0
+[p2m-f6] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-f6] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f6] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== m68k f7
+[p2m-f7] Wait 5: rc 0
+[p2m-f7] Wait 6: rc 0
+[p2m-f7] left cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12112 bytes, 12112 for each; bases: stdc 1 stdcio 1 posixc 1
+       2 programs: 24224 bytes, 12112 for each; bases: stdc 2 stdcio 2 posixc 2
+       4 programs: 48448 bytes, 12112 for each; bases: stdc 4 stdcio 4 posixc 4
+       8 programs: 96896 bytes, 12112 for each; bases: stdc 8 stdcio 8 posixc 8
+       16 programs: 193792 bytes, 12112 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-f7] mown fall: rc 0
+       one opening asks 30 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       30 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-f7] mown falz: rc 0
+       one opening asks 40 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       40 allocations failed in turn
+    ok  fail: nothing is lost
+
+=== suite, compared system by system (tests/qualification/verdicts.py)
+main: a-main-P2-a.txt P1-p a-main-P2-a.txt P2-a
+P1-p 62 cases; P2-a 62 cases
+ DIFFERS T03a | FAIL (1 of 1) | pass (1 of 1)
+       ['controls: must pass: pass (1 of 1); wrong case: reported in all 1', 'observed: 1114112 bytes for each program (margin of the measurement 256)', 'record, not judged: same task and stack: yes (1)'] 
+       ['controls: must pass: pass (1 of 1); wrong case: reported in all 1', 'observed: 0 bytes for each program (margin of the measurement 256)', 'record, not judged: same task and stack: yes (1)']
+ DIFFERS T03b | FAIL (1 of 1) | pass (1 of 1)
+       ['controls: must pass: pass (1 of 1); wrong case: reported in all 1', "observed: 1114112 bytes of the first program stay (library's own: 948160; margin 256); missing after the unloading 0", 'record, not judged: same task and stack: yes (1)'] 
+       ['controls: must pass: pass (1 of 1); wrong case: reported in all 1', "observed: 16 bytes of the first program stay (library's own: 948464; margin 256); missing after the unloading 0", 'record, not judged: same task and stack: yes (1)']
+2 verdicts differ
+main: a-main-P2-a.txt P2-a b-main-P2-a.txt P2-a
+P2-a 62 cases; P2-a 62 cases
+0 verdicts differ
+main: b-main-P2-e.txt P2-a b-main-P2-e.txt P2-e
+P2-a 62 cases; P2-e 62 cases
+0 verdicts differ
+compl: a-compl-P2-a.txt P1-p a-compl-P2-a.txt P2-a
+P1-p 115 cases; P2-a 115 cases
+ DIFFERS T25 e, locale | FAIL (1 of 1) | pass (1 of 1)
+       ['1x C.UTF-8'] 
+       ['1x C']
+ DIFFERS T25 u, locale | FAIL (1 of 1) | pass (1 of 1)
+       ['1x C.UTF-8'] 
+       ['1x C']
+ DIFFERS T26 d, directory | INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict | as expected (1 of 1), reported, no verdict
+       ['1x crashed or did not end'] 
+       ['1x System:S', 'record, not judged: standard output unchanged (1)']
+ DIFFERS T30 e_one, comes back | pass (1 of 1) | FAIL (1 of 1)
+       ['1x 0 bytes missing for each program, the block has 20000', 'record, not judged: bytes for each program while the library stays: 35900 (1)'] 
+       ['1x 28700 bytes missing for each program, the block has 20000', 'record, not judged: bytes for each program while the library stays: 36000 (1)']
+ DIFFERS T30 u_one, comes back | pass (1 of 1) | FAIL (1 of 1)
+       ['1x -0 bytes missing for each program, the block has 20000'] 
+       ['1x 78300 bytes missing for each program, the block has 20000']
+5 verdicts differ
+compl: a-compl-P2-a.txt P2-a b-compl-P2-a.txt P2-a
+P2-a 115 cases; P2-a 115 cases
+0 verdicts differ
+compl: b-compl-P2-e.txt P2-a b-compl-P2-e.txt P2-e
+P2-a 115 cases; P2-e 115 cases
+0 verdicts differ
+
+=== cost
+-- 0
+    errno: 16 ns (16 ticks for 20000000)
+    errno: 16 ns (16 ticks for 20000000)
+    errno: 17 ns (17 ticks for 20000000)
+    malloc and free: 226 ns (34 ticks for 3000000)
+    malloc and free: 226 ns (34 ticks for 3000000)
+    malloc and free: 233 ns (35 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+-- P2-a
+    errno: 11 ns (11 ticks for 20000000)
+    errno: 12 ns (12 ticks for 20000000)
+    errno: 12 ns (12 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    malloc and free: 220 ns (33 ticks for 3000000)
+    malloc and free: 220 ns (33 ticks for 3000000)
+    start and end of a program: 116000 ns (29 ticks for 5000)
+    start and end of a program: 120000 ns (30 ticks for 5000)
+    start and end of a program: 120000 ns (30 ticks for 5000)
+-- P2-e
+    errno: 11 ns (11 ticks for 20000000)
+    errno: 11 ns (11 ticks for 20000000)
+    errno: 12 ns (12 ticks for 20000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    malloc and free: 213 ns (32 ticks for 3000000)
+    malloc and free: 220 ns (33 ticks for 3000000)
+    start and end of a program: 92000 ns (23 ticks for 5000)
+    start and end of a program: 96000 ns (24 ticks for 5000)
+    start and end of a program: 96000 ns (24 ticks for 5000)
+-- m68k p1-control
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 533333 ns (40 ticks for 1500)
+    errno: 29000 ns (29 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    errno: 28000 ns (28 ticks for 20000)
+    malloc and free: 546666 ns (41 ticks for 1500)
+    start and end of a program: 49400000 ns (247 ticks for 100)
+-- m68k p2a
+    errno: 18000 ns (18 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    start and end of a program: 41200000 ns (206 ticks for 100)
+-- m68k p2e
+    errno: 19000 ns (19 ticks for 20000)
+    malloc and free: 520000 ns (39 ticks for 1500)
+    errno: 18000 ns (18 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    errno: 18000 ns (18 ticks for 20000)
+    malloc and free: 506666 ns (38 ticks for 1500)
+    start and end of a program: 23600000 ns (118 ticks for 100)

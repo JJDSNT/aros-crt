@@ -20,7 +20,8 @@ The number is in [`tests/qualification/VERSION`](../tests/qualification/VERSION)
 | 2.2 | `3095543` | corrections after the review of T01 to T19; below | [comparison with 2.1](#comparison-with-21), [prototype R.1](prototype-r-results.md) |
 | 2.3 | `d463d84` | two blind places, found by faults in the prototype R.1; below | none: replaced before its first campaign |
 | 2.4 | `730adb3` | T07 no longer presupposes what only the present system does; T29; below | [comparison with 2.2](#comparison-with-22) |
-| **2.5** | the commit that adds this line | T30: a block that a library gives to a program; below | results of 2.4 stay valid |
+| 2.5 | suite of 2026-12-26 | T30: a block that a library gives to a program; below | results of 2.4 stay valid |
+| **2.7** | the commit that adds this line | T22 *c*: its wrong case stores under the number now in use, for the old one was made harmless by the [repair of the slots](slots-repair.md#the-three-points-that-were-missing). `slotprobe` compares places. *Only T22 c, pass c and wrong c run again.* 2.6 was the local name of the programs with the second change | results of 2.5 stay valid |
 
 The numbers 1.1 to 1.5 were given afterwards. The sets were built one after the other and did not change earlier cases, except where the results say so.
 

@@ -14,7 +14,7 @@ one() { "$here/../reproducers/pthread-keys/run.sh" "$out/$1" 60 "$out/prog:$s" "
 export -f one; export here out s
 printf 'shut SYS:out/a.txt qkey\nunload keyprobe.library\nloaded keyprobe.library key\nshut SYS:out/b.txt muse second\nunload mown.library\nloaded mown.library mown\n%.0s' 1 2 3 4 5 > "$c/p7.step"
 printf 'shut SYS:out/a.txt qkey\nloop 20 3 qkey\nloaded keyprobe.library key\nloop 20 3 muse exit\n' > "$c/p9.step"
-{ for n in 0 1 2; do for v in int zero clean; do echo "mslot-$n-$v mslot $n $v"; done; done
+{ for n in 0 1 2; do for v in int zero clean new; do echo "mslot-$n-$v mslot $n $v"; done; done
   echo "numbers mslot numbers"; echo "natural qdriver C:p7.step"; echo "commands qdriver C:p9.step"; echo "open mcount"; } |
 	xargs -P "${JOBS:-2}" -L 1 bash -c 'n=$1; shift; one "$n" "$*"' _
 for r in "$out"/*.res; do n=$(basename "$r" .res); echo "$n: $([ ! -e "$out/$n/trap" ] || echo CRASH) $(grep -aE 'position|numbers|open:|not ' "$r" | tr -s ' ' | head -2 | tr '\n' ' ')"; [ ! -e "$out/$n/upper/out/driver.log" ] || grep -aE "loop|loaded|muse|ends" "$out/$n/upper/out/driver.log" | sort | uniq -c; done

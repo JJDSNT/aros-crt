@@ -124,3 +124,24 @@ As predicted, with one precision: `printf()` leaves nothing in the buffer, so on
 - *Not run:* upstream's own tests with #2940; the error output; more than one program on the same output.
 
 **Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.
+
+## The three points that were missing
+
+2026-12-27. **Predictions, written before the runs.** *k*: the control kernel, built like the repaired one without the repair.
+
+1. **`task.resource` by itself:** [`slottest`](../tests/reproducers/task-slots/slottest.c). New numbers read here, in a task that lives on, in a new one, and after `NewStackSwap()`; old numbers cannot write; a longer array; invalid numbers; one place used 40 000 times. *Wrong case:* a value is stored under each new number just before it is read.
+2. **A wrong case for T22 *c*** that does not rest on the defect: once the library is loaded, the task stores the integer under the number that the library *now* has. [Suite 2.7](suite-versions.md); no other case changes.
+3. **The cases of [slots and M](slots-and-m.md#runs-and-predictions)** with the repaired kernel, with the same wrong case (*new*).
+
+| | k | repaired | repaired, M.2-b |
+| --- | --- | --- | --- |
+| `slottest` | new numbers read old values, in all four places; the 40 000 uses give one number again and again | **all right**; after 32 768 uses another place, once | the same |
+| `slottest wrong` | not right | **not right**, in the same four places and the last | the same |
+| T22 *c*; *wrong c* | crash; crash | **survives; crash** | the same |
+| P1 integer, number of the task's base | crash | **survives, reads NULL** | **survives** |
+| P2 to P5, positions 1 and 2 | survive | survive, *read NULL before the opening* | the same |
+| *new*, position 0 | crash | crash | crash |
+| P7 in the natural order; P9 bytes of 20 commands | survives; 0 | the same | the same |
+| P8 numbers used up by 20 loads | 20 | 20: F26 is another fault | 20 |
+
+*Least sure:* P1 on M.2-b, where every call into `posixc` asks the slot.

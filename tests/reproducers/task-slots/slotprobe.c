@@ -7,6 +7,9 @@
  *                                 number the freshly loaded LIBRARY then gets;
  *                                 the task opens and closes the library.
  *                                 "clean": it clears the slot first (control)
+ *                                 "new": WRONG CASE that does not rest on the
+ *                                 defect: it stores the integer once the library
+ *                                 is loaded, under the numbers now in use
  *   slotprobe pthread [clean]     the same with keyprobe.library (libpthread)
  *   slotprobe cross LIBRARY       nothing artificial: a task asks for its
  *                                 pthread_self() in keyprobe.library, which is
@@ -45,7 +48,8 @@ static LONG slots[SLOTS];
    place is what is used again. Elsewhere it is the number itself. */
 #define PLACE(n) ((n) & 0xffff)
 static const char *library;
-static int clean, use_keys;
+static int clean, use_keys, under_new;
+static LONG step;           /* from a number to the next use of its place: 0 where numbers are not counted */
 static IPTR seen;
 
 static struct Task *child(void (*entry)(void))
@@ -121,10 +125,16 @@ static void survivor(void)
     for (i = 0; i < SLOTS; i++) SetTaskStorageSlot(slots[i], LEFTOVER);
     if (clean) for (i = 0; i < SLOTS; i++) SetTaskStorageSlot(slots[i], 0);
     Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
+    if (under_new) for (i = 0; i < SLOTS; i++) SetTaskStorageSlot(slots[i] + step, LEFTOVER);
     b = OpenLibrary(library, 0);
     if (b && use_keys) seen = (IPTR)KeyGet();
     if (b) CloseLibrary(b);
     done();
+}
+static void find_step(void)
+{
+    LONG a = AllocTaskStorageSlot(), b;
+    FreeTaskStorageSlot(a); b = AllocTaskStorageSlot(); step = b - a; FreeTaskStorageSlot(b);
 }
 static void victim(void)
 {
@@ -135,12 +145,13 @@ static void victim(void)
     if (!(b = OpenLibrary(library, 0))) { printf("no %s\n", library); return; }
     CloseLibrary(b); flush();
     if (present(library)) { printf("%s was not expunged: case not reached\n", library); return; }
+    find_step();
     for (i = 0; i < SLOTS; i++) slots[i] = AllocTaskStorageSlot();
     t = child(survivor); Wait(SIGBREAKF_CTRL_E);
     for (i = 0; i < SLOTS; i++) FreeTaskStorageSlot(slots[i]);
     KeyProbeBase = b = OpenLibrary(library, 0);
     if (use_keys) { child(first_user); Wait(SIGBREAKF_CTRL_E); }
-    printf("%s loaded; the other task (%s) opens it\n", library, clean ? "slots cleared" : "leftovers in its slots"); fflush(stdout);
+    printf("%s loaded; the other task (%s) opens it\n", library, under_new ? "integers under the new numbers" : clean ? "slots cleared" : "leftovers in its slots"); fflush(stdout);
     Signal(t, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E);
     if (use_keys) printf("its key reads 0x%lx\n", (unsigned long)seen);
     printf("survived\n");
@@ -248,7 +259,7 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[1], "cross") && argc > 2) { library = argv[2]; cross_clean = argc > 3 && !strcmp(argv[argc - 1], "clean"); cross(argc > 3 ? atoi(argv[3]) : 0); }
     else if (!strcmp(argv[1], "closed")) { clean = argc > 2; closed(); }
     else if (!strcmp(argv[1], "highest")) printf("highest slot number: %ld\n", (long)highest());
-    else if (!strcmp(argv[1], "victim") && argc > 2) { library = argv[2]; clean = argc > 3; victim(); }
+    else if (!strcmp(argv[1], "victim") && argc > 2) { library = argv[2]; under_new = argc > 3 && !strcmp(argv[3], "new"); clean = argc > 3 && !under_new; victim(); }
     else if (!strcmp(argv[1], "pthread")) { library = "keyprobe.library"; use_keys = 1; clean = argc > 2; victim(); }
     else if (!strcmp(argv[1], "numbers") && argc > 3) { library = argv[2]; numbers(atoi(argv[3])); }
     return 0;

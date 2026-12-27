@@ -1,6 +1,7 @@
 /* Original project material, MIT licence. A value left in ONE slot whose number
  * mown.library (form "each") then gets. docs/slots-and-m.md, P1 to P5 and P8.
  *   mslot POSITION int|zero|clean    0: the first number the library asks for, ...
+ *   mslot POSITION new              WRONG CASE: the integer under the number the library now has
  *   mslot numbers */
 #define FLUSH_BY_NAME
 #define main slotprobe_main
@@ -16,6 +17,7 @@ static void holds(void)
     LONG n = slots[SLOTS - 1 - position];       /* handed out last-freed first */
     SetTaskStorageSlot(n, what == 'i' ? LEFTOVER : what == 'z' ? (IPTR)zeros : 0);
     Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F);
+    if (what == 'n') { n += step; SetTaskStorageSlot(n, LEFTOVER); }
     before = GetTaskStorageSlot(n);
     if ((MOwnBase = OpenLibrary(library, 0))) { seen = MErrno() == -1; CloseLibrary(MOwnBase); }
     after = GetTaskStorageSlot(n);
@@ -31,6 +33,7 @@ int main(int argc, char **argv)
     if (!(b = OpenLibrary(library, 0))) return 20;
     CloseLibrary(b); flush();
     if (present(library)) { printf("not unloaded\n"); return 10; }
+    find_step();
     for (i = 0; i < SLOTS; i++) slots[i] = AllocTaskStorageSlot();
     t = child(holds); Wait(SIGBREAKF_CTRL_E);
     for (i = 0; i < SLOTS; i++) FreeTaskStorageSlot(slots[i]);

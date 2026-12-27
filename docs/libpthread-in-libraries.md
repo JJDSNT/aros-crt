@@ -91,3 +91,25 @@ Four runs of each case, 224 in all, on the unchanged C libraries ([all lines](ev
 ### What is missing before it is qualified
 
 Upstream's own `pthread` tests; the library `norootrellibs` (F58); AArch64 and m68k; several processors ([S16](smp-design.md#the-places)); the other libraries that use `libpthread` (Mesa, OpenAL), linked again; the three subjects G6, K2 and K3 together with these patches. **State: cause shown, correction tested, *candidate*.**
+
+## Together with the correction of the keys
+
+2026-12-27, authorized with the independent qualifications. **Predictions, written before any run.** *K* is the [rework of the keys](../patches/pthread-keys/rework/) alone (0001, 0002); *all+K* is that, and then our three patches. They apply one after the other without a conflict.
+
+**Found by reading, and it changes a dependency:** the rework takes the values of foreign tasks out of the storage slots and into a list of `libpthread`'s own, with a hook that hears of the end of a task. With it *no code of `libpthread` uses a slot any more*. So K2 and K3 should go with G6, and **K3 does not need the repair of the slots**, against what the table above says. The loader, a client like others since 0002, should gain the most: its values are freed when it ends.
+
+| Case | Unchanged | K | all | **all+K** |
+| --- | --- | --- | --- | --- |
+| *key* (G6) | old value | NULL | old value | **NULL** |
+| *self*, *thread*, *worker*: G2 to G5 | broken | broken as unchanged | right | **right** |
+| form *each*: a thread starts | crash | crash | right | **right** |
+| *own*, 104 checks | right | right | right | **right** |
+| `keyprobe` *threads*, *foreign*: new key | old values | NULL | old values | **NULL** |
+| `keyprobe leak`, `keystress` *end, remove, process*: bytes for each task (K2) | 528 | 0 | 528 | **0** |
+| `keyprobe reload value` (K3) | old value | NULL | old value | **NULL** |
+| `keyprobe reload self` (K3) | crash | NULL | crash | **NULL** |
+| `keystress unload 10`: wrong values of the survivor | 10 or 11 | 0 | the same | **0** |
+| `keystress mix 8` | old values, bytes lost | 0, 0, 0 | as unchanged | **0, 0, 0** |
+| upstream's tests with threads | pass | pass | pass | **pass** |
+
+*Less sure:* `keyprobe` *leak* and *unload* with *all*, for there the loader's values move from the library into a slot, so it may lose 528 bytes more than unchanged.

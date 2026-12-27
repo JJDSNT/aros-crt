@@ -514,7 +514,7 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 | `task.resource` without owners | - | library is not loaded; a program with threads does not start and **says why** |
 | [`tests/libpthread`](../tests/libpthread) | F54 and F55 fail | the same; **with their [own corrections](../patches/libpthread) all 14 right** |
 
-**My prediction for *before* was wrong.** I expected one base for all ten. They share one only if the stack of the command comes back to the same address, *so what a program finds depends on where memory was free*. It also corrects the price named above: **today one base for almost each such program is left behind already.** The change adds only those that were shared by accident. That part 2 has to release them stays.
+**My prediction for *before* was wrong.** I expected one base for all ten. They share one only if the stack of the command comes back to the same address, *so what a program finds depends on where memory was free*. *On x86_64* almost each such program leaves a base behind already. **On m68k the prediction was right:** the stack comes back to the same place, all share one base, and after the change there is one for each. *So the growth is real there, where memory is short,* and part 2 has to release them before any of this goes into a base.
 
 **Three faults of my own test,** each corrected before anything was concluded: wrong widths in `VPrintf()` (*0 made*); a call through a base that had just been freed (*crash, after the change only: before, the memory had not been used again*); functions called that an old `task.resource` does not have.
 
@@ -526,7 +526,24 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 **With the corrections of keys and `libpthread`:** three places conflict as text, not in what they do; both sides are kept.
 
-**Not done yet:** the real libraries (`posixc`, `z1` and the others with a base for each task) linked again; S1 and S2; memory failing; m68k; several processors; cost. *Seen in passing, not changed:* if `OpenLib` fails, the slot of the current base goes on naming the freed one, as in the unchanged genmodule.
+### Step 4: real libraries, S1, S2, failing memory, other targets
+
+2026-12-27. [Evidence](evidence/part-1/step-4b.txt).
+
+| | Result |
+| --- | --- |
+| **Real libraries.** `posixc`, `z1`, `png`, `jfif`, `tiff`, `lzma`, `zstd`, `bz2`, `usergroup` linked again ([`libbuild.sh`](../tests/part-1/libbuild.sh)) | **P9 with `z1`: ten programs had 5 bases, now 10.** A file written and read through `z1` by a program, by its thread, and through a descriptor of the program: right before and after |
+| *One base more of `z1` and `posixc` from the start on* | explained: a program of the start has `png` open. The *module* `png` and that *program* shared one by accident; now each has its own, as [designed](#libraries-as-owners). After a flush it is gone |
+| **S1** an end that waits, while a library is set up | **right already, no code needed.** A library is always set up under `Forbid()`, so an end that says that it may wait goes to a process of its own. On m68k one that does *not* say so waits in vain: the test can fail (S7 of `loadtest`) |
+| **S2** a library opens another one *later*, in the call of a program that then ends | the program's name, as foreseen; **what it opened goes on working** for later programs, memory and files, as before. *To be kept in part 2,* which releases contents: this test guards it |
+| **Failing memory** | each allocation of `OpenLibrary()` fails once: refused, no base left over. A thread that cannot join does not run, `pthread_join()` says `PTHREAD_CANCELED`, the next one works |
+| **m68k** (all but `z1`) | *Green*; before: P8 fails, P9 one base for all |
+| **AArch64, four processors** | *Green*, with `z1` in its old form |
+| `Avail FLUSH` | stops the guest now and then, also without part 1: F50, on record |
+
+*Faults of my tests on the way, corrected:* the first function of a program without startup code is its entry; on m68k nobody promises `SysBase` in A6 at the entry of a program; the failing memory hit `dos`, and once the starting Wanderer, instead of the thread.
+
+**Not done yet:** the whole suite with a control; cost; races on several processors made on purpose. *Seen in passing, not changed:* if `OpenLib` fails, the slot of the current base goes on naming the freed one, as in the unchanged genmodule.
 
 ## `RemLibrary()`: what a caller may rely on (F66)
 

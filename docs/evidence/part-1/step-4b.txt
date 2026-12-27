@@ -1,0 +1,328 @@
+Step 4, second part, 2026-12-27. Programs: tests/part-1/step4, tests/part-1/loadtest.c. P1-kz: steps 1 to 3, libraries unchanged. P1-m: nine libraries linked again.
+
+== P9 with z1, before (P1-kz)
+zfile: rc 0
+    ok Z1 written and read back
+    ok Z2 the same in a thread
+    ok Z3 a descriptor of the program is read by the library
+zuse bases: rc 0
+    base 41BDA660, z1 2 bases, posixc 3
+zuse exit: rc 0
+    base 4989CC00, z1 2 bases, posixc 3
+zuse exit: rc 0
+    base 41DEEAD0, z1 3 bases, posixc 4
+zuse exit: rc 0
+    base 41DEEAD0, z1 3 bases, posixc 4
+zuse exit: rc 0
+    base 41CF8420, z1 4 bases, posixc 5
+zuse exit: rc 0
+    base 41CF8420, z1 4 bases, posixc 5
+zuse exit: rc 0
+    base 41CE7EF0, z1 5 bases, posixc 6
+zuse exit: rc 0
+    base 49986E70, z1 6 bases, posixc 7
+zuse exit: rc 0
+    base 49986E70, z1 6 bases, posixc 7
+zuse exit: rc 0
+    base 49986E70, z1 6 bases, posixc 7
+zuse exit: rc 0
+    base 49986E70, z1 6 bases, posixc 7
+zuse bases: rc 0
+    base 49986E70, z1 6 bases, posixc 7
+zfile: rc 0
+    ok Z1 written and read back
+    ok Z2 the same in a thread
+    ok Z3 a descriptor of the program is read by the library
+
+== P9 with z1, after (P1-m)
+zfile: rc 0
+    ok Z1 written and read back
+    ok Z2 the same in a thread
+    ok Z3 a descriptor of the program is read by the library
+zuse bases: rc 0
+    base 43219EB0, z1 3 bases, posixc 4
+zuse exit: rc 0
+    base 4321A1A0, z1 3 bases, posixc 4
+zuse exit: rc 0
+    base 43010D70, z1 4 bases, posixc 5
+zuse exit: rc 0
+    base 430FEA90, z1 5 bases, posixc 6
+zuse exit: rc 0
+    base 4331ABF0, z1 6 bases, posixc 7
+zuse exit: rc 0
+    base 43357E70, z1 7 bases, posixc 8
+zuse exit: rc 0
+    base 4395A5C0, z1 8 bases, posixc 9
+zuse exit: rc 0
+    base 4330A080, z1 9 bases, posixc 10
+zuse exit: rc 0
+    base 43941FD0, z1 10 bases, posixc 11
+zuse exit: rc 0
+    base 42910730, z1 11 bases, posixc 12
+zuse exit: rc 0
+    base 4293D740, z1 12 bases, posixc 13
+zuse bases: rc 0
+    base 43063670, z1 13 bases, posixc 14
+zfile: rc 0
+    ok Z1 written and read back
+    ok Z2 the same in a thread
+    ok Z3 a descriptor of the program is read by the library
+
+== who has z1 open, before; Avail FLUSH stopped it (F50)
+zuse who: rc 0
+    base 417C0D80, z1 2 bases, posixc 3
+      png.library is there, open 1
+      stdc.library is there, open 23
+Avail FLUSH: DID NOT END
+zuse who: DID NOT END
+ouse close: DID NOT END
+zuse who: DID NOT END
+zuse who: DID NOT END
+    TRAP:
+        RSP=00000000410c3c40  RBP=00000000410c3d10  RIP=000000005003c2c5
+        RAX=0000000000000004  RBX=0000000041002900  RCX=000000005003f180  RDX=00000000410b9d18
+    Task : 0x00000000410B9C30 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000005003C2C5
+    Module emul-handler Segment 1 .text (0x00000000500381E0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x000000005003AF80) Offset 0x0000000000001345
+    RUN INCOMPLETE
+
+== who has z1 open, after
+zuse who: rc 0
+    base 430D46F0, z1 3 bases, posixc 4
+      png.library is there, open 1
+      stdc.library is there, open 26
+Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     242050160       9599392     251649552     134700704
+    total    258818608      11581552     270400160     134700704
+zuse who: rc 0
+    base 42D9DDB0, z1 1 bases, posixc 2
+      stdc.library is there, open 19
+ouse close: rc 0
+zuse who: rc 0
+    base 4333A1D0, z1 2 bases, posixc 4
+      png.library is there, open 1
+      stdc.library is there, open 27
+      own.library is there, open 0
+zuse who: rc 0
+    base 42DD50D0, z1 3 bases, posixc 5
+      png.library is there, open 1
+      stdc.library is there, open 32
+      own.library is there, open 0
+
+== S2 before
+ouse open: rc 0
+    ok S2 the library opened another one in our call
+zuse bases: rc 0
+    base 425F1060, z1 3 bases, posixc 4
+ouse use: rc 0
+       use 3
+    ok S2 what it opened in the call of a run that has ended works
+ouse exit: rc 0
+    base 427C4350, 3 made, 1 there; run ends at 429709D0
+ouse use: rc 0
+       use 3
+    ok S2 what it opened in the call of a run that has ended works
+zuse bases: rc 0
+    base 428D9D30, z1 3 bases, posixc 4
+
+== S2 after
+ouse open: rc 0
+    ok S2 the library opened another one in our call
+zuse bases: rc 0
+    base 41AEC060, z1 4 bases, posixc 6
+ouse use: rc 0
+       use 3
+    ok S2 what it opened in the call of a run that has ended works
+ouse exit: rc 0
+    base 4989B310, 3 made, 1 there; run ends at 49A478D0
+ouse use: rc 0
+       use 3
+    ok S2 what it opened in the call of a run that has ended works
+zuse bases: rc 0
+    base 498E82C0, z1 4 bases, posixc 6
+
+== failing memory before
+othread memory: rc 10
+       works: create 0, ran 1, for nobody
+       fails: create 0, ran 1, for nobody
+    NOT M3 a thread that cannot join does not run, its joiner is told, and the next one works: 40 of 40 wrong
+othread: rc 10
+    NOT P8 a thread of a program runs in the name of the run
+    NOT P8 a thread that this thread starts, too
+ouse memory: rc 0
+       4 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== failing memory after (the first version of M3: one failure went to the starting Wanderer)
+othread memory: rc 10
+       works: create 0, ran 1, for the run
+       fails: create 0, ran 0, PTHREAD_CANCELED
+    NOT M3 a thread that cannot join does not run, its joiner is told, and the next one works: 1 of 40 wrong
+othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+ouse memory: rc 0
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== S1 on m68k (S7), with S6
+Wait 10: rc 0
+loadtest 6: rc 0
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+       12 rounds, 9 times at the address of the one before
+    ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+       12 rounds, 23 times at the address of the one before
+    ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+       60 rounds, 32 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    ok S7 a an end that waits, while a library is set up: once, and what it waits for is served
+       an end that does not say that it waits: waited in vain
+    ok S7 b it does not say so: told once all the same
+    ok S4 h segments of a library that is still there are not freed
+    ok S4 h and it goes as usual later
+    loadtest: 10 of 10
+
+== m68k before
+Wait 10: rc 0
+ouse close: rc 0
+ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+ouse late: rc 0
+    ok L1 entered
+ouse bases: rc 0
+    base 7831DCC: 6 made, 1 there, this one included; run ends at 7CF2B7C
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 7831DCC, now 7831DCC, 1 there
+    ok K3 the command had a base of its own
+ouse thread: rc 10
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    NOT P8 its thread runs in the name of the library
+ouse memory: rc 0
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse exit: rc 0
+    base 7831F24, 1 made, 1 there; run ends at 7CF2B7C
+ouse exit: rc 0
+    base 7831F24, 1 made, 1 there; run ends at 7CF2B7C
+ouse exit: rc 0
+    base 7831F24, 1 made, 1 there; run ends at 7CF2B7C
+ouse bases: rc 0
+    base 7831F24: 1 made, 1 there, this one included; run ends at 7CF2B7C
+
+== m68k after
+Wait 10: rc 0
+ouse close: rc 0
+ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+ouse late: rc 0
+    ok L1 entered
+ouse bases: rc 0
+    base 78483FC: 6 made, 1 there, this one included; run ends at 7CF0E34
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 7831F6C, now 7831F6C, 1 there
+    ok K3 the command had a base of its own
+ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+ouse memory: rc 0
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse exit: rc 0
+    base 78321DC, 1 made, 1 there; run ends at 7CF0E34
+ouse exit: rc 0
+    base 78443B4, 2 made, 2 there; run ends at 7CF0E34
+ouse exit: rc 0
+    base 7832274, 3 made, 3 there; run ends at 7CF0E34
+ouse bases: rc 0
+    base 7832364: 4 made, 4 there, this one included; run ends at 7CF0E34
+
+== AArch64, four processors
+Wait 5: rc 0
+ouse close: rc 0
+ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+ouse late: rc 0
+    ok L1 entered
+ouse bases: rc 0
+    base 96B2A0: 6 made, 1 there, this one included; run ends at 9F0820
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 96B2A0, now 96B2A0, 1 there
+    ok K3 the command had a base of its own
+ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+ouse memory: rc 0
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+othread memory: rc 0
+       0 works: create 0, ran 1, for the run, asked by nobody
+       1 fails: create 0, ran 0, PTHREAD_CANCELED, asked by pthread thread #1              
+    ok M3 a thread that cannot join does not run, its joiner is told, and the next one works: 0 of 40 wrong
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== AArch64, four processors, second part
+Wait 5: rc 0
+ouse exit: rc 0
+    base 96B2D0, 1 made, 1 there; run ends at 7A11D0
+ouse exit: rc 0
+    base 897B70, 2 made, 2 there; run ends at 9F0850
+ouse exit: rc 0
+    base 7BBA80, 3 made, 3 there; run ends at 9F0850
+ouse exit: rc 0
+    base 7BBBA0, 4 made, 4 there; run ends at 9F0850
+ouse bases: rc 0
+    base 7A2410: 5 made, 5 there, this one included; run ends at 9F0850
+ouse open: rc 0
+    ok S2 the library opened another one in our call
+ouse use: rc 0
+       use 3
+    ok S2 what it opened in the call of a run that has ended works
+zfile: rc 0
+    ok Z1 written and read back
+    ok Z2 the same in a thread
+    ok Z3 a descriptor of the program is read by the library
+zuse who: rc 0
+    base 962F80, z1 1 bases, posixc 2
+      stdc.library is there, open 10
+      own.library is there, open 4

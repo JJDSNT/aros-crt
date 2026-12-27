@@ -5,22 +5,34 @@
  *   ouse thread    in whose name a thread of the library runs
  *   ouse hand      a process made by hand: opens it itself; is given our base and closes it for us
  *   ouse late      does not close it: a client closes it when the run ends. "bases" afterwards must not count it
+ *   ouse open      S2: own.library opens z1.library now, in our call, and keeps it. We end
+ *   ouse use       another run calls own.library, which uses it: memory (1) and a file (2)
+ *   ouse memory    own.library is there; each allocation while we open it fails once
  *   ouse flush     is it unloaded when nobody has it open */
 #include <aros/asmcall.h>
 #include <exec/execbase.h>
 #include <dos/dos.h>
 #include <dos/dostags.h>
+#ifdef __mc68000         /* there nobody promises it in A6 */
+#define ENTRY_SYSBASE(a6) (*(struct ExecBase *volatile *)4)
+#else
+#define ENTRY_SYSBASE(a6) (a6)
+#endif
 #define __NOLIBBASE__
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/task.h>
 #include <resources/task.h>
-struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); void *OOwner(void); int OThread(void **);
-static void helper(void); static void late(struct OwnerClient *, ULONG, ULONG);
-static struct ExecBase *Sys; static struct Task *parent; static struct Library *volatile theirs, *given; static struct OwnerClient closer;
-AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, length, D0), AROS_UFHA(struct ExecBase *, SysBase, A6))
+struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); void *OOwner(void); int OThread(void **); int OLazy(void); int OUse(void);
+static void helper(void); static void holder(void); static struct Task *volatile helper_task; static void late(struct OwnerClient *, ULONG, ULONG);
+static struct ExecBase *Sys; static APTR old_alloc; static struct Task *poor; static int at;
+/* only declared here: the first function of this file is the entry */
+static AROS_LD2(APTR, no_memory, AROS_LDA(IPTR, n, D0), AROS_LDA(ULONG, r, D1), struct ExecBase *, SysBase, 33, Exec);
+ static struct Task *parent; static struct Library *volatile theirs, *given; static struct OwnerClient closer;
+AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, length, D0), AROS_UFHA(struct ExecBase *, entry_a6, A6))
 {
     AROS_USERFUNC_INIT
+    struct ExecBase *SysBase = ENTRY_SYSBASE(entry_a6);
     struct DosLibrary *DOSBase; char c = args[0]; LONG rc = 0; APTR TaskResBase = OpenResource("task.resource"); struct TaskContext *x;
 #define say(...) do { IPTR v[] = { __VA_ARGS__, 0 }; VPrintf((CONST_STRPTR)v[0], (void *)(v + 1)); Flush(Output()); } while (0)
 #define check(t, ok) do { int o = (ok); if (!o) rc = 10; say((IPTR)"%s %s\n", (IPTR)(o ? "ok" : "NOT"), (IPTR)t); } while (0)
@@ -29,6 +41,20 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
     if (c == 'f') {
         struct Node *n; Forbid(); n = FindName(&SysBase->LibList, "own.library"); if (n) RemLibrary((struct Library *)n); n = FindName(&SysBase->LibList, "own.library"); Permit();
         check("F it is unloaded when nobody has it open", !n); return rc; }
+    if (c == 'm') {
+        int k, refused = 0, wrong = 0, live = 0;
+        /* somebody else has it open, so that it is there, and can be asked how many bases there are */
+        parent = FindTask(NULL); if (!CreateNewProcTags(NP_Entry, (IPTR)holder, NP_Name, (IPTR)"ouse holder", TAG_DONE)) return 20;
+        Wait(SIGBREAKF_CTRL_E); OwnBase = theirs; if (!OwnBase) return 20;
+        for (k = 0; k < 200; k++) {
+            struct Library *l; at = k; old_alloc = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(no_memory, Exec, 33)); poor = FindTask(NULL);
+            l = OpenLibrary("own.library", 0); poor = NULL; SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old_alloc);
+            if (!l) refused++; else { wrong += l == theirs; CloseLibrary(l); }
+            live |= OLive() != 1; if (at >= 0) break; }
+        say((IPTR)"   %id allocations, %id times refused\n", k, refused);
+        check("M1 refused, or a base of our own; none is left over", k > 0 && k < 200 && refused && !wrong && !live);
+        OwnBase = OpenLibrary("own.library", 0); check("M2 with memory it opens", OwnBase && OBase() == OwnBase && OLive() == 2); if (OwnBase) CloseLibrary(OwnBase);
+        Signal(helper_task, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E); return rc; }
     if (!(OwnBase = OpenLibrary("own.library", 0))) { say((IPTR)"no own.library\n"); return 20; }
     if (c == 'e') { say((IPTR)"base %ix, %id made, %id there; run ends at %ix\n", (IPTR)OwnBase, OMade(), OLive(), (IPTR)((struct Process *)FindTask(NULL))->pr_ReturnAddr); Exit(0); }
     if (c == 'c') { CloseLibrary(OwnBase); return 0; }
@@ -40,6 +66,8 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
         l = OpenLibrary("own.library", 0); check("K2 afterwards the outer one has its base again", l == first && OLive() == n); if (l) CloseLibrary(l);
         say((IPTR)"   first %ix, now %ix, %id there\n", (IPTR)first, (IPTR)l, OLive());
         check("K3 the command had a base of its own", OMade() == m + 1); }
+    if (c == 'o') check("S2 the library opened another one in our call", OLazy());
+    if (c == 'u') { int u = OUse(); say((IPTR)"   use %id\n", u); check("S2 what it opened in the call of a run that has ended works", u == 3); }
     if (c == 'h') {
         int n = OLive(); struct Library *again; parent = FindTask(NULL); given = OwnBase;
         if (!CreateNewProcTags(NP_Entry, (IPTR)helper, NP_Name, (IPTR)"ouse helper", TAG_DONE)) return 20;
@@ -69,3 +97,16 @@ static void helper(void)
     Forbid(); Signal(parent, SIGBREAKF_CTRL_E);
 }
 static void late(struct OwnerClient *client, ULONG phase, ULONG how) { struct ExecBase *SysBase = Sys; if (phase == OCP_END) CloseLibrary(given); }
+static void holder(void)
+{
+    struct ExecBase *SysBase = Sys; struct Library *l = OpenLibrary("own.library", 0);
+    helper_task = FindTask(NULL); theirs = l; Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F); if (l) CloseLibrary(l);
+    Forbid(); Signal(parent, SIGBREAKF_CTRL_E);
+}
+static AROS_LH2(APTR, no_memory, AROS_LHA(IPTR, n, D0), AROS_LHA(ULONG, r, D1), struct ExecBase *, SysBase, 33, Exec)
+{
+    AROS_LIBFUNC_INIT
+    if (poor && FindTask(NULL) == poor && at-- == 0) return NULL;
+    return AROS_CALL2(APTR, old_alloc, AROS_LCA(IPTR, n, D0), AROS_LCA(ULONG, r, D1), struct ExecBase *, SysBase);
+    AROS_LIBFUNC_EXIT
+}

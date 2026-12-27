@@ -35,12 +35,17 @@ static void loads(void) { int i; struct Library *l; for (i = 0; i < 150; i++) { 
 #define OCF_MAYWAIT 2
 #endif
 static ULONG users; static struct counted { struct OwnerClient c; int end, gone, waits, opened; } mark;
+/* an end that waits for another process, which needs a library from disk. Not for ever: 0 in mark.opened says that it was in vain */
+static volatile int opener_done;
+static void opener(void) { struct Library *l; if ((l = OpenLibrary("l9.library", 0))) CloseLibrary(l); Forbid(); opener_done = 1 + (l != NULL); }
+static void waits_for_opener(void) { int i; opener_done = 0; if (!CreateNewProcTags(NP_Entry, (IPTR)opener, NP_Name, (IPTR)"loadtest S7", TAG_DONE)) return; for (i = 0; i < 150 && !opener_done; i++) Delay(1); mark.opened += opener_done == 2; }
 static void counted_ends(struct OwnerClient *c, ULONG phase, ULONG how)
 {
     if (phase == OCP_END) {
         mark.end++;
         /* waits, and needs lddemon and dos: opens a library that is on disk only */
         if (mark.waits == 2) { unload("l0.library"); return; }
+        if (mark.waits == 3) { waits_for_opener(); return; }
         if (mark.waits) { struct Library *l; Delay(5); if ((l = OpenLibrary("l3.library", 0))) { mark.opened++; CloseLibrary(l); } }
     } else if (phase == OCP_GONE) mark.gone++; }
 static AROS_UFH2(void, freefunc, AROS_UFHA(APTR, m, A1), AROS_UFHA(ULONG, n, D0)) { AROS_USERFUNC_INIT FreeMem(m, n); AROS_USERFUNC_EXIT }
@@ -117,6 +122,7 @@ static BPTR set_up(int k, BOOL rom)     /* the segments; rom: InitResident() is 
 static void enters_mark(int k) { if (k == FAILS && AddOwnerClient(CurrentTaskContext(FALSE)->tcx_Owner, &mark.c)) sh.inits++; }
 static BPTR inner; static int inner_kind;
 static void sets_up(int k) { if (k == EMPTY) inner = set_up(inner_kind, FALSE); }
+static void removes_l0(int k) { if (k == EMPTY) unload("l0.library"); }
 static struct TaskContext *ctx(void) { return CurrentTaskContext(FALSE); }
 static APTR old_alloc; static struct Task *poor; static int at;
 static AROS_LH2(APTR, no_memory, AROS_LHA(IPTR, n, D0), AROS_LHA(ULONG, r, D1), struct ExecBase *, SysBase, 33, Exec)
@@ -310,6 +316,13 @@ int main(int argc, char **argv)
       fresh(); s6_done = s6_left = s6_same = s6_rounds = 0; running = 3; for (k = 0; k < 3; k++) task(others); task(in_and_out); s6_until(1); for (n = 0; n < 500 && running; n++) Delay(1);
       printf("   %d rounds, %d times at the address of the one before, %d times still there\n", s6_rounds, s6_same, s6_left);
       check("S6 e three others open libraries: always gone at the return", s6_done == 1 && !running && s6_rounds == 60 && !s6_left && !L[HOLDS].broken); unload("l3.library"); }
+    /* S7: while a library is set up, another one goes, whose end waits for a process that needs lddemon (F69). On m68k the set-up runs in lddemon's own process.
+     * k 0: the end says that it may wait. 1: it does not say so, the wrong case: on m68k it waits in vain */
+    { int k; for (k = 0; k < 2; k++) {
+        l = prepare(3); if (k) mark.c.oc_Flags = 0; sh.during = removes_l0; l = OpenLibrary("l3.library", 0); sh.during = NULL; for (n = 0; n < 300 && !mark.gone; n++) Delay(1);
+        i = l && mark.end == 1 && mark.gone == 1 && !users && L[PLAIN].end == 1 && !L[PLAIN].broken; if (l) CloseLibrary(l);
+        for (n = 0; n < 300 && !opener_done; n++) Delay(1); if (k) printf("   an end that does not say that it waits: %s\n", mark.opened ? "served" : "waited in vain");
+        check(k ? "S7 b it does not say so: told once all the same" : "S7 a an end that waits, while a library is set up: once, and what it waits for is served", i && (k || mark.opened == 1)); RemOwnerClient(&mark.c); unload("l3.library"); unload("l9.library"); } }
     /* against the contract: segments of a library that is in use. Last, because it may bring the guest down */
     prepare(0); l = OpenLibrary("l0.library", 0); i = UnLoadSeg(L[PLAIN].seg);
     check("S4 h segments of a library that is still there are not freed", !i && !L[PLAIN].end && !mark.end && !overwritten(L[PLAIN].canary));

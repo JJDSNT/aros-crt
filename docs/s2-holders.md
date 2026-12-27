@@ -37,7 +37,7 @@ Two runs each ([evidence](evidence/s2/s2.txt)); one run, *one s2* part G, did no
 | the same, s2p | within 5 KB | **refuted: 16.7 KB** |
 | M6, form *one* | within 8 KB | **refuted: 30 KB**; s2 36 KB. Form *each* 2.5 KB |
 
-**Why 16.7 KB.** The assumption "one page for a pool" was wrong. Measured by itself, an *empty* pool of `exec` costs 12 KB with puddles of 1 KB, 16 KB with 4 KB, 76 KB with 64 KB. So **no pool for each module can keep to the limit.** The limit is not changed.
+**Why 16.7 KB.** The assumption "one page for a pool" was wrong. Measured by itself, an *empty* pool of `exec` costs 12 KB with puddles of 1 KB, 16 KB with 4 KB, 76 KB with 64 KB. So **no pool for each module can keep to the limit.** *(Corrected 2026-12-27: true with the memory manager TLSF only; on m68k an empty pool costs [104 bytes](design-part-2.md#found-while-preparing).)* The limit is not changed.
 
 ## What follows
 

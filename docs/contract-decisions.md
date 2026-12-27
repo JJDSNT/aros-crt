@@ -302,3 +302,11 @@ Two remarks of the project owner on step 4, to keep what was decided. The step i
 
 - **Creator, responsible and beneficiary of a thread are three roles.** A thread of a library can belong to the library and do work for different clients. *Ownership is not the context of execution.* [Checked and tested](design-part-1.md#creator-responsible-beneficiary): the implementation keeps them apart.
 - **Bases left behind by programs that leave by `Exit()`** are an intermediate regression that is measured and must be resolved in part 2 ([F72](../AI_context/findings.md)). Recovering them is not an optional optimisation, and the growth is not an inherent cost of architecture M.
+
+## 2026-12-27: part 1 is closed as qualified within its limits
+
+By the owner, on the [evaluation](evaluation-part-1.md).
+
+- **Part 1 is closed as qualified within the limits documented there. It goes into no base;** that is not authorized.
+- **F72 (part 2) and F76 (part 3) stay mandatory,** with their criteria of acceptance as they are.
+- **The design of part 2 may begin;** alternatives, benefits, costs, risks, compatibility and criteria come to the owner before any implementation. [Design](design-part-2.md).

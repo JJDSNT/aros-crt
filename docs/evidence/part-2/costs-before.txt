@@ -1,0 +1,25 @@
+What a pool of exec and a set of C bases cost. 2026-12-27, one run each. tests/part-1/poolcost.c, tests/part-1/step4/bsize.c
+== hosted x86_64, P1-p
+puddle 65536 empty 77824 one 77824 three 77824 left 4096
+puddle 4096 empty 16384 one 16384 three 16384 left 0
+puddle 1024 empty 12288 one 12288 three 12288 left 0
+posixc.library: 112448 bytes, of these vectors 6496, base 1744
+z1.library: 6752 bytes, of these vectors 784, base 328
+together 119200 bytes
+stdc.library: 83632 bytes, of these vectors 4224, base 1344
+stdcio.library: 7072 bytes, of these vectors 672, base 744
+posixc.library: 34448 bytes, of these vectors 6496, base 1744
+z1.library: 6752 bytes, of these vectors 784, base 328
+together 131904 bytes
+== m68k, emulated, p1r
+    puddle 65536 empty 104 one 320 three 3704 left 4384
+    puddle 4096 empty 104 one 320 three 3704 left 0
+    puddle 1024 empty 104 one 320 three 3704 left 0
+    posixc.library: 15848 bytes, of these vectors 4868, base 710
+    z1.library: 4536 bytes, of these vectors 584, base 62
+    together 20384 bytes
+    stdc.library: 4080 bytes, of these vectors 3164, base 720
+    stdcio.library: 4872 bytes, of these vectors 504, base 474
+    posixc.library: 15656 bytes, of these vectors 4868, base 710
+    z1.library: 4536 bytes, of these vectors 584, base 62
+    together 29144 bytes

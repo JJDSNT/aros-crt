@@ -547,6 +547,42 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 **Overlooked, found afterwards: [F73](upstream-prs-2026-12-27.md#2904-against-step-4).** The *parent* of a base is still followed by address, also when it has been closed. Step 4 is not Green before that is corrected.
 
+### The parent of a base (F73)
+
+2026-12-27. *Design and predictions, before any run of the correction.*
+
+**Origin.** Diagnosis and test are by **metaneutrons**, upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904) (open). A task without a base opens under the base of its parent task. That address is written into the task's slot, stays there when the parent closes its base, and is followed by the next open. [The test, unchanged, with author and licence](../tests/upstream/pr-2904/README.md); [its result with step 4](evidence/part-1/pr-2904.txt).
+
+**What we take, what we write ourselves, and why.** The *principle* is the same: no address from a slot is followed before it is found among the open bases. The code is our own, for these reasons:
+
+| | #2904 | Here | Reason |
+| --- | --- | --- | --- |
+| **who a base belongs to** | address of the task | number of the task | an address is used again; step 4 has no field for the address any more |
+| **when a base goes** | at its close, one at a time under `lddemon` | *also* when an owner is released, in any task | a list protected by `Forbid()` does not suffice with several processors. The records of `task.resource` have the right lock |
+| **where the list is** | in each library | once, in `task.resource` | there each open base has a record already |
+| **an inherited parent after a close** | dropped | **kept, while it is open and belongs to an ancestor** | see C7: a process can lose files that it can use today |
+
+*Corrected:* [the inventory](upstream-prs-2026-12-27.md#2904-against-step-4) said that a list is probably not needed, since `task.resource` knows the open bases. **Not all:** a base that is open longer than its owner lives is on no list of an owner. So `task.resource` gets one list of all clients, and one private function that says whether a client is still there, and for whom.
+
+**Why not look the parent up by owner?** That would be narrower than today. A library's worker can have as parent a base that belongs to another owner than its creator's present one. Which base is the parent is a question of files, so of part 3. *Here only the validity changes, not the choice.*
+
+**Rule.** An address from the task's slot counts if it is an open base of this library and belongs to this task (then it is restored at the close) or to an ancestor. Otherwise the parent's slot is asked, under the same rule. `__GM_GetBaseParent()` asks again each time.
+
+| | Situation (`pfiles`, `pertaskparenttest`) | Today | Predicted |
+| --- | --- | --- | --- |
+| test of #2904 | parent open; closed; memory used again by others | 2 right, 3 wrong | **all right** |
+| **C1** | a process without a CLI uses its parent's open files | yes | yes |
+| **C2** | also after closing `posixc` and opening it again | yes | yes |
+| **C3** | a process with a CLI has its own | yes | yes |
+| **C6** | the child of that process uses them too | yes | yes |
+| **C7** | the same, when that process has closed `posixc` meanwhile | yes, by the inherited address in its slot | **yes**; *with #2904: no* |
+| **C8** | the same, when it never opened `posixc` | no, its own | its own |
+| **C9** | the parent closed and opened again, the child opens for the first time | the new files | the new files |
+| **C4** | the parent closed, the child opens for the first time | its own, as the parent's slot is empty | its own |
+| **C5** | the parent closed between two opens of the child | a freed base is used: wrong files or a crash | **its own** |
+
+*Stays open, for part 3:* a parent that closes **while** the child uses its files. #2904 says the same of itself.
+
 ### Creator, responsible, beneficiary
 
 2026-12-27, on a question of the owner. **Kept apart by the implementation, now shown by a test; the words here were not clear enough.** *In the name of* was used for two things.

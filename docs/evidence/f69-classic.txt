@@ -1,0 +1,222 @@
+tests/reproducers/classic-libinit: the same three hunk files (68000 code, no C library) everywhere. 2026-12-27.
+
+== AmigaOS 3.1: Kickstart, exec 40.10, emulated A1200
+exec 40.10, dos 40.3, stack 16384
+case 0: plain
+  opened 1, set up 1 times, by "ramlib"
+case 1: init opens another library itself
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+case 2: init waits for a process that opens another library from disk
+  opened 1, set up 1 times, by "ramlib"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+case 3: init waits for a process that opens a library that is in memory
+  opened 1, set up 1 times, by "ramlib"
+  the init went on (5 ticks); the process got its library: 1, while the init ran
+case 4: init waits for a process that opens this same library
+  opened 1, set up 1 times, by "ramlib"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+  the same base: 1
+case 5: a circle: a opens b, b opens a
+  STILL NOT BACK after 10 s: a set up 2 times (ended 0), b 2 times
+(the guest did not go on; stopped after 60 s)
+
+== AmigaOS 2.0: Kickstart, exec 37.132, emulated A500+
+exec 37.132, dos 37.44, stack 16384
+case 0: plain
+  opened 1, set up 1 times, by "ramlib"
+case 1: init opens another library itself
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+case 2: init waits for a process that opens another library from disk
+  opened 1, set up 1 times, by "ramlib"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+case 3: init waits for a process that opens a library that is in memory
+  opened 1, set up 1 times, by "ramlib"
+  the init went on (5 ticks); the process got its library: 1, while the init ran
+case 4: init waits for a process that opens this same library
+  opened 1, set up 1 times, by "ramlib"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+  the same base: 1
+case 5: a circle: a opens b, b opens a
+(the guest did not go on, not even the observer; stopped after 60 s)
+
+== AROS m68k, unchanged base
+exec 51.22, dos 50.95, stack 262144
+case 0: plain
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+case 1: init opens another library itself
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+case 2: init waits for a process that opens another library from disk
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+case 3: init waits for a process that opens a library that is in memory
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the init went on (5 ticks); the process got its library: 1, while the init ran
+case 4: init waits for a process that opens this same library
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+  the same base: 1
+case 5: a circle: a opens b, b opens a
+  STILL NOT BACK after 10 s: a set up 1 times (ended 0), b 1 times
+(did not go on)
+
+== AROS m68k, with part 1 and F64
+exec 51.22, dos 50.96, stack 262144
+case 0: plain
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+case 1: init opens another library itself
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+case 2: init waits for a process that opens another library from disk
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+case 3: init waits for a process that opens a library that is in memory
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the init went on (5 ticks); the process got its library: 1, while the init ran
+case 4: init waits for a process that opens this same library
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the init GAVE UP (-1 ticks); the process got its library: 1, only after the init had ended
+  the same base: 1
+case 5: a circle: a opens b, b opens a
+  opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+  b got a: 0
+listed at the end: 0 0
+libinit: ended
+
+== Later the same day: cases 1, 6, 7, 8, each group in a guest of its own; process and order added
+
+-- AmigaOS 3.1, libinit 18
+exec 40.10, dos 40.3, stack 16384
+case 1: init opens another library itself
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+  the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+case 8: another process asks for b while a is set up, then a opens b itself
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+  the other process got b: 1
+  the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+listed at the end: 0 0
+libinit: ended
+
+-- AmigaOS 3.1, libinit 6
+exec 40.10, dos 40.3, stack 16384
+case 6: a circle, and a has added itself to the list before it opens b
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+  b got a: 1
+  the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+listed at the end: 0 0
+libinit: ended
+
+-- AmigaOS 3.1, libinit 7
+exec 40.10, dos 40.3, stack 16384
+case 7: a circle that ends: only the first b opens a
+  opened 1, set up 2 times, by "ramlib"
+  the other one: opened 1, set up 2 times, by "ramlib"
+  b got a: 1
+  the same process set up both: 1; order: a begins 3, b begins 4, b ends 7, a ends 8
+listed at the end: 1 1
+libinit: ended
+
+-- AmigaOS 2.0, libinit 18
+exec 37.132, dos 37.44, stack 16384
+case 1: init opens another library itself
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+  the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+case 8: another process asks for b while a is set up, then a opens b itself
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+  the other process got b: 1
+  the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+listed at the end: 0 0
+libinit: ended
+
+-- AmigaOS 2.0, libinit 6
+exec 37.132, dos 37.44, stack 16384
+case 6: a circle, and a has added itself to the list before it opens b
+  opened 1, set up 1 times, by "ramlib"
+  the other one: opened 1, set up 1 times, by "ramlib"
+  b got a: 1
+  the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+listed at the end: 0 0
+libinit: ended
+
+-- AmigaOS 2.0, libinit 7
+exec 37.132, dos 37.44, stack 16384
+case 7: a circle that ends: only the first b opens a
+  opened 1, set up 2 times, by "ramlib"
+  the other one: opened 1, set up 2 times, by "ramlib"
+  b got a: 1
+  the same process set up both: 1; order: a begins 3, b begins 4, b ends 7, a ends 8
+listed at the end: 1 1
+libinit: ended
+
+-- AROS m68k, unchanged base, libinit 18
+[cl-ctl-18] Wait 3: rc 0
+[cl-ctl-18] libinit 18: DID NOT END
+    exec 51.22, dos 50.95, stack 262144
+    case 1: init opens another library itself
+      opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+    case 8: another process asks for b while a is set up, then a opens b itself
+    RUN INCOMPLETE
+
+-- AROS m68k, unchanged base, libinit 6
+[cl-ctl-6] Wait 3: rc 0
+[cl-ctl-6] libinit 6: DID NOT END
+    exec 51.22, dos 50.95, stack 262144
+    case 6: a circle, and a has added itself to the list before it opens b
+    RUN INCOMPLETE
+
+-- AROS m68k, unchanged base, libinit 7
+[cl-ctl-7] Wait 3: rc 0
+[cl-ctl-7] libinit 7: DID NOT END
+    exec 51.22, dos 50.95, stack 262144
+    case 7: a circle that ends: only the first b opens a
+    RUN INCOMPLETE
+
+-- AROS m68k, F64 alone, libinit 18
+[cl-f64-18] Wait 3: rc 0
+[cl-f64-18] libinit 18: rc 0
+    exec 51.22, dos 50.95, stack 262144
+    case 1: init opens another library itself
+      opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+    case 8: another process asks for b while a is set up, then a opens b itself
+      opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the other process got b: 1
+      the same process set up both: 0; order: a begins 1, b begins 2, b ends 3, a ends 4
+    listed at the end: 0 0
+    libinit: ended
+
+-- AROS m68k, F64 alone, libinit 6
+[cl-f64-6] Wait 3: rc 0
+[cl-f64-6] libinit 6: rc 0
+    exec 51.22, dos 50.95, stack 262144
+    case 6: a circle, and a has added itself to the list before it opens b
+      opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      b got a: 1
+      the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+    listed at the end: 0 0
+    libinit: ended
+
+-- AROS m68k, F64 alone, libinit 7
+[cl-f64-7] Wait 3: rc 0
+[cl-f64-7] libinit 7: rc 0
+    exec 51.22, dos 50.95, stack 262144
+    case 7: a circle that ends: only the first b opens a
+      opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      the other one: opened 1, set up 1 times, by "Lib & Dev Loader Daemon"
+      b got a: 0
+      the same process set up both: 1; order: a begins 1, b begins 2, b ends 3, a ends 4
+    listed at the end: 0 0
+    libinit: ended

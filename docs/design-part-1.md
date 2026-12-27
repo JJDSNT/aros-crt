@@ -478,7 +478,7 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 ## `RemLibrary()`: what a caller may rely on (F66)
 
-*Design, 2026-12-27, before the correction. Read in the code; the consequence for a USB class is not reproduced yet.*
+*Design written on 2026-12-27 before the correction; [results](#f66-results) below.*
 
 exec calls the library's expunge function at once, in the caller's task. After the return the library has gone, or *it* has refused. Callers build on that: USB classes remove a device whose code is their own, and are unloaded next. That device is made with `MakeLibrary()`, so we have no record of it, and refusing its segments (`InternalUnLoadSeg()`) does not protect it either. **So the removal must not be put off, not even if the request is remembered.**
 
@@ -490,3 +490,27 @@ exec calls the library's expunge function at once, in the caller's task. After t
 **Not solved by this:** with several processors, an opening on another processor at the same moment. `Forbid()` does not keep it out, today either (F60). And if an end may wait, the caller has a `Forbid()`, and then frees the code without `dos`: we can neither wait nor be asked.
 
 *Red first:* a module with a device in its own segments, removed while another task holds the list of `lddemon`, with and without `Forbid()`, also from inside an expunge function; and a library that another task is setting up.
+
+### F66: results
+
+*2026-12-27. Red first: [run](evidence/part-1/step-3f.txt). Then the correction, in `patches/part-1/0003`.* `loadtest`, section S6; the module `l9.library` has a device in its own code, made with `MakeLibrary()`, removes it in its expunge function and is unloaded next, as the USB classes do.
+
+`InitResident()` enters a record on its own stack for as long as the set-up lasts: task, list, name, and what had that name before. `RemLibrary()` leaves a library alone only if it is **the module itself** of such a record of **another** task; then it sets `LIBF_DELEXP`. When the set-up ends, well or badly, the record is gone, so an address that is used again cannot be mistaken.
+
+**The first version went too far.** It spared everything whose code lay in the segments, so also a *device* of a module that was being set up. exec removes that at once, and a set-up may rely on it. All tests passed, since the test itself had taken the difference for right. It was found by asking [what differs from before](behavioural-compatibility.md), not by a failure.
+
+| | Before | First version | Now |
+|---|---|---|---|
+| a: another task has the list of `lddemon`; module and device removed, with and without `Forbid()` | **stay** | gone at the return | gone at the return |
+| b: only the device | **stays** | gone at the return | gone at the return |
+| c: **another task sets the module up**, 12 times: its device, then the module; afterwards again | **wrong** | **device stays** | device gone at the return, module left and marked; afterwards gone at once |
+| d: the same, and **the set-up fails** | **wrong** | **device stays** | as c; nothing left, the next one goes at once |
+| e: **three tasks open** other libraries, also missing ones, 60 rounds | right, the window was not met | right | right |
+
+The same final test was run against all three. **Addresses used again:** in d 23 of 24 loads came to the address of the one before, in c 11 of 12, in e 58 of 60 (x86_64); fewer on m68k.
+
+**Failures on m68k while this was tested, explained:** c or d failed now and then, after a few rounds. *The instrument.* A set-up was held up by waiting for Ctrl-F; on m68k it runs in `lddemon`, whose port uses that very signal (`mp_SigBit = SIGBREAKB_CTRL_F`, in the unchanged base too). So any request for a library let the set-up go early. Seen: the signal was there before the test had sent one, and `Wait()` left none over. The test now waits for a condition of its own, and each round demands that the set-up is still running before *and* after the removal: stricter than before.
+
+**Once, and given back, are two things** (S4 f). That an address is given back does not show that it was given back *once*: free memory is used again, and given back again by others (seen: 25 times). So allocations are followed too. Given back while allocated is right, whoever has it; given back while free is a second release. A control releases a block twice and has to be seen. Beside it, one end of the module and one of the client, read again after a delay.
+
+*Not covered:* a library opened on another processor at the same moment (F60); the real USB classes were not run; **for the owner:** a set-up that starts a process which removes that very module is refused now, and was not before.

@@ -4,6 +4,8 @@
 
 Numbers carry no meaning, tags are open, and a scenario may have several. Nothing here has been run as qualification: "present system" says what experiments, reports or the source tell, not a verdict of this suite.
 
+**Above all scenarios:** [compatibility of behaviour](../behavioural-compatibility.md), an invariant. Legitimate behaviour that no scenario names is covered too, so passing the catalogue does not show it.
+
 ## Counts
 
 | Role | Meaning | Scenarios |

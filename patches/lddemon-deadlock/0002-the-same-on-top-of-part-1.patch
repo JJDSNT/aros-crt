@@ -1,8 +1,8 @@
 diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
-index 1d5aee9d..57ec4e34 100644
+index 5cc6551c..828cf528 100644
 --- a/rom/lddemon/lddemon.c
 +++ b/rom/lddemon/lddemon.c
-@@ -76,6 +76,7 @@ struct LDDMsg
+@@ -83,6 +83,7 @@ struct LDDMsg
  #if INIT_IN_LDDEMON_CONTEXT
      struct Library       *ldd_Return;       /* Loaded and initialized Library */
      struct List          *ldd_List;         /* List to add */
@@ -10,7 +10,7 @@ index 1d5aee9d..57ec4e34 100644
  #else
      BPTR                 ldd_Return;        /* Loaded seglist */
  #endif
-@@ -620,6 +621,10 @@ struct LDObjectNode
+@@ -717,6 +718,10 @@ struct LDObjectNode
  #if CHECK_DEPENDENCY
      struct Task           *ldon_FirstLocker;
  #endif
@@ -21,10 +21,10 @@ index 1d5aee9d..57ec4e34 100644
  };
  
  static struct LDObjectNode *LDNewObjectNode(STRPTR name, struct ExecBase *SysBase)
-@@ -637,6 +642,10 @@ static struct LDObjectNode *LDNewObjectNode(STRPTR name, struct ExecBase *SysBas
+@@ -733,6 +738,10 @@ static struct LDObjectNode *LDNewObjectNode(STRPTR name, struct ExecBase *SysBas
+             ret->ldon_Node.ln_Name = dupname;
              InitSemaphore(&ret->ldon_SigSem);
              ret->ldon_AccessCount = 0;
-             ret->ldon_Loader = NULL;
 +            ret->ldon_Holder = NULL;
 +            ret->ldon_Nest = 0;
 +            ret->ldon_Setter = NULL;
@@ -32,7 +32,7 @@ index 1d5aee9d..57ec4e34 100644
  
  #if CHECK_DEPENDENCY
              ret->ldon_FirstLocker = FindTask(0);
-@@ -651,6 +660,160 @@ static struct LDObjectNode *LDNewObjectNode(STRPTR name, struct ExecBase *SysBas
+@@ -747,6 +756,160 @@ static struct LDObjectNode *LDNewObjectNode(STRPTR name, struct ExecBase *SysBas
  }
  
  static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd, struct ExecBase *SysBase);
@@ -193,15 +193,7 @@ index 1d5aee9d..57ec4e34 100644
  
  static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPTR dir, struct List *list, struct ExecBase *SysBase)
  {
-@@ -666,6 +829,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
-     STRPTR stripped_libname = FilePart(libname);
-     struct Library *tmplib;
-     struct LDObjectNode *object;
-+    struct Task *loader;                    /* not NULL: opened again while it is set up */
- 
-     D(bug("[LDDemon] %s()\n", __func__));
- 
-@@ -731,7 +895,8 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+@@ -827,7 +990,8 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
      if (!object)
          return NULL;
  
@@ -211,7 +203,7 @@ index 1d5aee9d..57ec4e34 100644
  
      /* Try to find the resident in the list */
  #if defined(__AROSEXEC_SMP__)
-@@ -742,6 +907,15 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+@@ -838,6 +1002,14 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
      ReleaseSystemLock(list, LOCKF_FORBID);
  #endif
  
@@ -223,11 +215,10 @@ index 1d5aee9d..57ec4e34 100644
 +        return NULL;
 +    }
 +
-+    loader = object->ldon_Loader;
-     object->ldon_Loader = FindTask(NULL);
      if (!tmplib)
      {
-@@ -764,6 +938,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+         /* Try to load from disk if not found */
+@@ -859,6 +1031,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
          ldd.ldd_BaseDir = dir;
  #if INIT_IN_LDDEMON_CONTEXT
          ldd.ldd_List    = list;
@@ -235,7 +226,7 @@ index 1d5aee9d..57ec4e34 100644
  #endif
  
          D(bug("[LDCaller] Sending request for %s, InLDProcess %d\n",
-@@ -771,14 +946,18 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+@@ -866,14 +1039,18 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
  
  #if INIT_IN_LDDEMON_CONTEXT
          /* Direct call if already in LDDemon context */
@@ -255,16 +246,7 @@ index 1d5aee9d..57ec4e34 100644
          }
  
          D(bug("[LDCaller] Returned 0x%p\n", ldd.ldd_Return));
-@@ -808,7 +987,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
-             InitResident(resident, BNULL);          /* ours, below */
-         }
-     }
--    object->ldon_Loader = NULL;
-+    object->ldon_Loader = loader;
- 
-     return object;
- }
-@@ -827,6 +1006,17 @@ static void LDReleaseObject(struct LDObjectNode *object, struct ExecBase *SysBas
+@@ -921,6 +1098,17 @@ static void LDReleaseObject(struct LDObjectNode *object, struct ExecBase *SysBas
  
      ObtainSemaphore(&ldBase->dl_LDObjectsListSigSem);
  
@@ -282,7 +264,7 @@ index 1d5aee9d..57ec4e34 100644
      if (--(object->ldon_AccessCount) == 0)
      {
          Remove((struct Node *)object);
-@@ -876,7 +1066,7 @@ static struct LDObjectNode *LDLockObject(CONST_STRPTR name, struct ExecBase *Sys
+@@ -970,7 +1158,7 @@ static struct LDObjectNode *LDLockObject(CONST_STRPTR name, struct ExecBase *Sys
      ReleaseSemaphore(&ldBase->dl_LDObjectsListSigSem);
  
      if (object)
@@ -291,7 +273,7 @@ index 1d5aee9d..57ec4e34 100644
  
      return object;
  }
-@@ -1423,11 +1613,28 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
+@@ -1502,11 +1690,28 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
      BPTR seglist;
      D(bug("[LDDemon] Got a request for %s in %s\n", ldd->ldd_Name, ldd->ldd_BaseDir));
  
@@ -320,7 +302,7 @@ index 1d5aee9d..57ec4e34 100644
  #else
      ldd->ldd_Return = seglist;
      D(bug("[LDDemon] Replying with %p as result\n", ldd->ldd_Return));
-@@ -1439,16 +1646,29 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
+@@ -1518,16 +1723,29 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
      The LDDemon process entry. Sits around and does nothing until a
      request for a library comes, when it will then find the library
      and hopefully open it.
@@ -350,7 +332,7 @@ index 1d5aee9d..57ec4e34 100644
      for(;;)
      {
          if (IsListEmpty(&later))
-@@ -1472,8 +1692,21 @@ static AROS_PROCH(LDDemon, argptr, argsize, SysBase)
+@@ -1551,8 +1769,21 @@ static AROS_PROCH(LDDemon, argptr, argsize, SysBase)
                      AddTail(&later, &ldd->ldd_Msg.mn_Node);
                  continue;
              }
@@ -372,7 +354,7 @@ index 1d5aee9d..57ec4e34 100644
          } /* messages available */
      }
  
-@@ -1483,9 +1716,11 @@ static AROS_PROCH(LDDemon, argptr, argsize, SysBase)
+@@ -1562,9 +1793,11 @@ static AROS_PROCH(LDDemon, argptr, argsize, SysBase)
      AROS_PROCFUNC_EXIT
  }
  
@@ -386,7 +368,7 @@ index 1d5aee9d..57ec4e34 100644
      struct TagItem tags[] =
      {
          { NP_Entry, (IPTR)LDDemon },
-@@ -1501,6 +1736,27 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+@@ -1580,6 +1813,27 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
          { TAG_END , 0 }
      };
  
@@ -414,15 +396,15 @@ index 1d5aee9d..57ec4e34 100644
      DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
      if (!DOSBase) {
          Alert( AN_RAMLib | AG_OpenLib | AO_DOSLib | AT_DeadEnd );
-@@ -1524,6 +1780,7 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+@@ -1603,6 +1857,7 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
      ldBase->dl_DOSBase = DOSBase;
  
      NEWLIST(&ldBase->dl_LDObjectsList);
 +    NEWLIST((struct List *)&ldBase->dl_LDWaiters);
-     InitSemaphore(&ldBase->dl_LDObjectsListSigSem);
- 
-     SysBase->ex_RamLibPrivate = ldBase;
-@@ -1572,7 +1829,7 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+     NEWLIST((struct List *)&ldBase->dl_Setups);
+ #if defined(__AROSEXEC_SMP__)
+     {
+@@ -1659,7 +1914,7 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
          ldBase->__InternalUnLoadSeg = SetFunction(DOSBase, -127 * (LONG)LIB_VECTSIZE, AROS_SLIB_ENTRY(InternalUnLoadSeg, Lddemon, 0));
      }
  
@@ -432,16 +414,18 @@ index 1d5aee9d..57ec4e34 100644
          Alert( AT_DeadEnd | AN_RAMLib | AG_ProcCreate );
      }
 diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
-index 8a85d6f7..09ca6311 100644
+index 15633c5a..3cffcba4 100644
 --- a/rom/lddemon/lddemon.h
 +++ b/rom/lddemon/lddemon.h
-@@ -15,11 +15,13 @@ struct IntLDDemonBase
+@@ -16,6 +16,7 @@ struct IntLDDemonBase
      /* Private*/
      struct SignalSemaphore  dl_LDObjectsListSigSem;
      struct List             dl_LDObjectsList;
 +    struct MinList          dl_LDWaiters;
- 
-     struct Interrupt	    dl_LDHandler;
+     struct MinList          dl_Setups;          /* modules that are being set up, struct LDSetup */
+ #if defined(__AROSEXEC_SMP__)
+     spinlock_t              dl_SetupsLock;
+@@ -26,6 +27,7 @@ struct IntLDDemonBase
  
      struct MsgPort	        *dl_LDDemonPort;
      struct Process	        *dl_LDDemonTask;

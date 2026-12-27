@@ -1,5 +1,5 @@
 /* In whose name a library is loaded, and what is told when it goes (docs/design-part-1.md, step 3).
- * MIT licence.   usage: loadtest;  loadtest o NAME: opens and closes NAME, as a program that then ends */
+ * MIT licence.   usage: loadtest;  loadtest 6: only section S6;  loadtest o NAME: opens and closes NAME, as a program that then ends */
 #include <exec/memory.h>
 #include <dos/dostags.h>
 #include <dos/bptr.h>
@@ -52,6 +52,37 @@ static BOOL overwritten(ULONG *p)       /* are these segments still allocated? *
     for (i = 0; i < 4000; i++) if ((b[i] = AllocMem(64, MEMF_ANY))) memset(b[i], 0xcc, 64);
     r = *p != 0x5afe5afe; for (i = 0; i < 4000; i++) if (b[i]) FreeMem(b[i], 64); return r;
 }
+/* Is a block given back, and once? An address alone does not say it: what is free may be in use again at once, by others, and be given back by them.
+ * So allocations are followed too: given back while allocated is right, whoever has it by then; given back while free is a second time. */
+static APTR old_free, old_get; static volatile APTR freed_what; static volatile int freed_times, freed_twice, block_there, freed_dry; static struct Task * volatile freed_by;
+static AROS_LH2(void, counts_free, AROS_LHA(APTR, m, A1), AROS_LHA(IPTR, n, D0), struct ExecBase *, SysBase, 35, Exec)
+{
+    AROS_LIBFUNC_INIT
+    if (freed_what && (UBYTE *)freed_what >= (UBYTE *)m && (UBYTE *)freed_what < (UBYTE *)m + n) {
+        if (block_there) { if (!freed_times++) freed_by = FindTask(NULL); } else freed_twice++;
+        block_there = 0; if (freed_dry) return; }       /* the control: counted, not done */
+    AROS_CALL2(void, old_free, AROS_LCA(APTR, m, A1), AROS_LCA(IPTR, n, D0), struct ExecBase *, SysBase);
+    AROS_LIBFUNC_EXIT
+}
+static AROS_LH2(APTR, counts_get, AROS_LHA(IPTR, n, D0), AROS_LHA(ULONG, r, D1), struct ExecBase *, SysBase, 33, Exec)
+{
+    AROS_LIBFUNC_INIT
+    APTR m = AROS_CALL2(APTR, old_get, AROS_LCA(IPTR, n, D0), AROS_LCA(ULONG, r, D1), struct ExecBase *, SysBase);
+    if (m && freed_what && (UBYTE *)freed_what >= (UBYTE *)m && (UBYTE *)freed_what < (UBYTE *)m + n) block_there = 1;
+    return m;
+    AROS_LIBFUNC_EXIT
+}
+static void watch_free(APTR p)          /* p is allocated now; NULL: no more */
+{
+    if (p) { freed_times = freed_twice = 0; block_there = 1; freed_what = p;
+        old_get = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(counts_get, Exec, 33)); old_free = SetFunction((struct Library *)SysBase, -35 * LIB_VECTSIZE, AROS_SLIB_ENTRY(counts_free, Exec, 35)); }
+    else { SetFunction((struct Library *)SysBase, -35 * LIB_VECTSIZE, old_free); SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old_get); freed_what = NULL; Delay(2); }
+}
+static int sees_twice(void)             /* does the instrument see a second time, and only that? */
+{
+    APTR p = AllocMem(64, MEMF_ANY); int r; if (!p) return 0;
+    watch_free(p); freed_dry = 1; FreeMem(p, 64); r = freed_times == 1 && !freed_twice; FreeMem(p, 64); r = r && freed_times == 1 && freed_twice == 1; freed_dry = 0; watch_free(NULL); FreeMem(p, 64); return r;
+}
 static struct Library *prepare(int waits)
 {
     struct Library *l; fresh(); memset(&mark, 0, sizeof(mark)); users = 0; mark.c.oc_Function = counted_ends; mark.c.oc_Users = &users;
@@ -95,6 +126,35 @@ static AROS_LH2(APTR, no_memory, AROS_LHA(IPTR, n, D0), AROS_LHA(ULONG, r, D1), 
     return AROS_CALL2(APTR, old_alloc, AROS_LCA(IPTR, n, D0), AROS_LCA(ULONG, r, D1), struct ExecBase *, SysBase);
     AROS_LIBFUNC_EXIT
 }
+/* S6: RemLibrary() removes before it returns */
+static struct Library *device(void) { struct Library *l; Forbid(); l = (struct Library *)FindName(&SysBase->DeviceList, HELD); Permit(); return l; }
+static APTR sem_alloc; static struct Task *stopper; static volatile int s6_done, s6_left, s6_same, s6_rounds;
+static AROS_LH2(APTR, stops, AROS_LHA(IPTR, n, D0), AROS_LHA(ULONG, r, D1), struct ExecBase *, SysBase, 33, Exec)
+{
+    AROS_LIBFUNC_INIT
+    if (stopper == FindTask(NULL)) { stopper = NULL; Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F); }
+    return AROS_CALL2(APTR, sem_alloc, AROS_LCA(IPTR, n, D0), AROS_LCA(ULONG, r, D1), struct ExecBase *, SysBase);
+    AROS_LIBFUNC_EXIT
+}
+/* stops inside lddemon, while it makes an entry in its list and has the list's semaphore */
+static void has_list(void) { struct Library *l; stopper = FindTask(NULL); if ((l = OpenLibrary("nothing.library", 0))) CloseLibrary(l); Forbid(); s6_done++; }
+static void opens_l9(void) { struct Library *l; if ((l = OpenLibrary("l9.library", 0))) CloseLibrary(l); Forbid(); s6_done += 1 + 16 * (l != NULL); }
+static volatile int s6_stops, s6_inside;     /* a set-up of l9 is really stopped there now */
+static void stops_l9(int k) { if (k == HOLDS) { s6_stops++; s6_inside++; Signal(parent, SIGBREAKF_CTRL_E); while (!sh.go) Wait(SIGBREAKF_CTRL_D); s6_inside--; } }
+static void lets_go(struct Task *t) { sh.go = 1; Signal(t, SIGBREAKF_CTRL_D); }
+static struct Process *task(void (*f)(void)) { return CreateNewProcTags(NP_Entry, (IPTR)f, NP_Name, (IPTR)"loadtest S6", NP_StackSize, 65536, TAG_DONE); }
+static void s6_until(int n) { int i; for (i = 0; i < 500 && s6_done < n; i++) Delay(1); }
+/* is it gone when RemLibrary() returns? Only this task has to do with l9 */
+static void in_and_out(void)
+{
+    static IPTR last; int i; struct Library *l;
+    for (i = 0; i < 60; i++) {
+        if (!(l = OpenLibrary("l9.library", 0))) continue; CloseLibrary(l); s6_rounds++; if ((IPTR)L[HOLDS].seg == last) s6_same++; last = (IPTR)L[HOLDS].seg;
+        if (i & 1) Forbid(); if (i % 3 == 0 && device()) RemDevice((struct Device *)device()); RemLibrary(l); if (there("l9.library") || device()) s6_left++; if (i & 1) Permit();
+        if (there("l9.library")) unload("l9.library"); }
+    Forbid(); s6_done++;
+}
+static void others(void) { int i; struct Library *l; for (i = 0; !s6_done && i < 2000; i++) { if ((l = OpenLibrary(i & 1 ? "l3.library" : "none.library", 0))) CloseLibrary(l); if (!(i & 7)) Delay(1); } Forbid(); running--; }
 static ULONG ticks(void) { struct DateStamp d; DateStamp(&d); return d.ds_Minute * 3000 + d.ds_Tick; }
 int main(int argc, char **argv)
 {
@@ -103,6 +163,7 @@ int main(int argc, char **argv)
     TaskResBase = OpenResource("task.resource"); mine = CurrentTaskContext(FALSE);
     if (!TASKRES_HASOWNERS(TaskResBase) || !mine) { printf("NOT there: owners, or dos\nloadtest: 0 of 1\n"); return 20; }
     me = mine->tcx_Owner; sh.sem.ss_Link.ln_Name = SHARED; InitSemaphore(&sh.sem); AddSemaphore(&sh.sem);
+    if (argc > 1 && *argv[1] == '6') goto s6;
     /* loaded by a program that ends */
     fresh(); i = SystemTags("loadtest o l0.library", TAG_DONE); Delay(10);
     check("P7 the library is there after the program that loaded it", !i && there("l0.library") && L[PLAIN].entered);
@@ -140,15 +201,17 @@ int main(int argc, char **argv)
     { BPTR s; prepare(0); s = expunge(there("l0.library")); InternalUnLoadSeg(s, (VOID_FUNC)freefunc); }
     check("S4 e by InternalUnLoadSeg(): the same", L[PLAIN].end == 1 && !L[PLAIN].broken && mark.gone == 1 && !users); RemOwnerClient(&mark.c);
     /* a thread of the module works on */
+    check("S4 f control: a second release of the same block is seen", sees_twice());
     for (n = 0; n < 2; n++) {
         struct Task *t; ULONG *c; prepare(0); parent = FindTask(NULL); c = L[PLAIN].canary;
         t = NewCreateTask(TASKTAG_NAME, (IPTR)"loadtest thread", TASKTAG_PC, (IPTR)holds, TASKTAG_STACKSIZE, 65536, TAG_DONE); Wait(SIGBREAKF_CTRL_E);
-        if (n) unload("l0.library"); else UnLoadSeg(expunge(there("l0.library")));
-        i = joined && L[PLAIN].end == 1 && mark.end == 1 && !mark.gone && users == 1 && !overwritten(c);
+        watch_free(c); if (n) unload("l0.library"); else UnLoadSeg(expunge(there("l0.library")));
+        i = !freed_times && joined && L[PLAIN].end == 1 && mark.end == 1 && !mark.gone && users == 1 && !overwritten(c);
         Signal(t, SIGBREAKF_CTRL_F); Delay(15);
         check(n ? "S4 f by RemLibrary(): a thread that holds the module keeps its segments" : "S4 f past lddemon: a thread that holds the module keeps its segments", i);
-        if (!(mark.gone == 1 && !users && overwritten(c))) { printf("   15 ticks later: gone %d, users %d, freed memory in use again %d", (int)mark.gone, (int)users, overwritten(c)); Delay(50); printf("; after 50 more %d %d %d\n", (int)mark.gone, (int)users, overwritten(c)); }
-        check("S4 f they go when it has left", mark.gone == 1 && !users && overwritten(c)); RemOwnerClient(&mark.c); }
+        { int w, f = 0; for (w = 0; w < 100 && !(f = mark.gone == 1 && !users && freed_times); w += 5) Delay(5); printf("   given back %d times, the first by %s, %d times while free, seen after 15 + %d ticks\n", freed_times, freed_by == FindTask(NULL) ? "this task" : freed_by == t ? "the thread" : "another task", freed_twice, w);
+        check("S4 f they go when it has left", f); Delay(25);        /* a second end would come late */
+        check("S4 f once: one end of the module, one of the client, one release of the segments", L[PLAIN].end == 1 && !L[PLAIN].broken && mark.end == 1 && mark.gone == 1 && !users && !freed_twice); } watch_free(NULL); RemOwnerClient(&mark.c); }
     /* an end that unloads another module: l1 has closed l0 by then */
     unload("l1.library"); unload("l0.library"); fresh(); memset(&mark, 0, sizeof(mark)); users = 0; mark.c.oc_Function = counted_ends; mark.c.oc_Users = &users; mark.waits = 2;
     if ((l = OpenLibrary("l1.library", 0))) { CloseLibrary(l); AddOwnerClient(L[OUTER].owner, &mark.c); unload("l1.library"); }
@@ -178,9 +241,9 @@ int main(int argc, char **argv)
       fresh(); if ((l = OpenLibrary("l4.library", 0))) CloseLibrary(l); check("S2 set up again: a new owner, not told", L[ROM].entered && !L[ROM].end);
       unload("l4.library"); SysBase->ResModules = old; Rename("LIBS:l4.away", "LIBS:l4.library"); }
     /* taken away by another task while it is being loaded */
-    fresh(); sh.parent = FindTask(NULL); SetSignal(0, SIGBREAKF_CTRL_E);
+    fresh(); sh.go = 0; sh.parent = FindTask(NULL); SetSignal(0, SIGBREAKF_CTRL_E);
     SystemTags("loadtest o l5.library", SYS_Asynch, TRUE, SYS_Input, Open("NIL:", MODE_OLDFILE), SYS_Output, Open("NIL:", MODE_NEWFILE), TAG_DONE);
-    Wait(SIGBREAKF_CTRL_E); unload("l5.library"); i = L[SLOW].asked; Signal(L[SLOW].task, SIGBREAKF_CTRL_F); Delay(25);
+    Wait(SIGBREAKF_CTRL_E); unload("l5.library"); i = L[SLOW].asked; i |= !L[SLOW].loading; lets_go(L[SLOW].task); Delay(25);
     check("S3 a library that another task is still loading is not asked to go", !i && !L[SLOW].loading);
     unload("l5.library"); check("S3 afterwards it is, and is told", !there("l5.library") && L[SLOW].end == 1);
     /* BindDrivers and pam.library do this: InitResident() on segments of their own, not through lddemon */
@@ -216,6 +279,37 @@ int main(int argc, char **argv)
         while (*q) { if (*q & RESLIST_NEXT) { q = (IPTR *)(*q & ~RESLIST_NEXT); continue; } r = (struct Resident *)*q++; if (!(r->rt_Flags & (RTF_COLDSTART | RTF_SINGLETASK | RTF_AFTERDOS))) continue;
           if (!strcmp(r->rt_Name, "task.resource")) own = before + after; if (!strcmp(r->rt_Name, "lddemon.resource")) { d = TRUE; continue; } if (d) { after++; printf("   after lddemon: %s %d\n", r->rt_Name, r->rt_Pri); } else before++; }
         printf("   %d modules set up before lddemon (%d), %d of them before task.resource; %d after\n", before, pri, own, after); } }
+    /* S6: what a caller of RemLibrary() may rely on (F66) */
+    s6:
+    { struct Process *p; int k; struct Library *d; parent = FindTask(NULL); sh.during = NULL;
+      for (k = 0; k < 2; k++) {
+        fresh(); s6_done = 0; if ((l = OpenLibrary("l9.library", 0))) CloseLibrary(l); i = l && device(); SetSignal(0, SIGBREAKF_CTRL_E);
+        sem_alloc = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(stops, Exec, 33)); p = task(has_list); Wait(SIGBREAKF_CTRL_E);
+        if (k) Forbid(); if (l) RemLibrary(l); n = !there("l9.library") && !device(); if (k) Permit(); Signal(&p->pr_Task, SIGBREAKF_CTRL_F); s6_until(1); SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, sem_alloc);
+        check(k ? "S6 a the same under Forbid()" : "S6 a another task has lddemon's list: a module and the device in its code are gone at the return", i && n && L[HOLDS].asked == 1 && !L[HOLDS].broken); unload("l9.library"); }
+      /* only the device, and the module stays: as a class that loses its hardware */
+      fresh(); s6_done = 0; if ((l = OpenLibrary("l9.library", 0))) CloseLibrary(l); SetSignal(0, SIGBREAKF_CTRL_E); sem_alloc = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(stops, Exec, 33)); p = task(has_list); Wait(SIGBREAKF_CTRL_E);
+      if ((d = device())) RemDevice((struct Device *)d); i = d && !device() && there("l9.library") && L[HOLDS].asked == 1; Signal(&p->pr_Task, SIGBREAKF_CTRL_F); s6_until(1); SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, sem_alloc);
+      check("S6 b the device alone is gone at the return", i); unload("l9.library");
+      /* the exception: another task sets the module up. k 0: it succeeds; 1: it fails */
+      for (k = 0; k < 2; k++) { int j, ok = 1, same = 0; IPTR last = 0;
+        for (j = 0; j < 12 && ok; j++) {
+            fresh(); s6_done = 0; sh.go = 0; s6_stops = 0; sh.during = stops_l9; sh.refuse = k ? HOLDS + 1 : 0; SetSignal(0, SIGBREAKF_CTRL_E); task(opens_l9); Wait(SIGBREAKF_CTRL_E); same += (IPTR)L[HOLDS].seg == last; last = (IPTR)L[HOLDS].seg;
+            ok = s6_inside == 1; d = device(); if (d) RemDevice((struct Device *)d); ok = ok && d && !device() && L[HOLDS].asked == 1; if (!ok) printf("   round %d, 1: device %d, still there %d, asked %d\n", j, d != NULL, device() != NULL, L[HOLDS].asked);       /* as in exec: only the module itself is left */
+            l = there("l9.library"); if (l) RemLibrary(l); ok = ok && l && there("l9.library") == l && L[HOLDS].asked == 1 && (l->lib_Flags & LIBF_DELEXP) && s6_inside == 1 && s6_stops == 1;     /* it was being set up all the time */
+            if (!ok) printf("   2: module %d, there %d, asked %d, flags %x\n", l != NULL, there("l9.library") == l, L[HOLDS].asked, l ? l->lib_Flags : 0);
+            sh.during = NULL; lets_go(L[HOLDS].task); s6_until(1); sh.refuse = 0;
+            ok = ok && (k ? s6_done == 1 && !device() && !there("l9.library") && L[HOLDS].asked == 1 : s6_done == 17 && !device() && there("l9.library")) && !L[HOLDS].broken;
+            if (!ok) printf("   3: done %d, device %d, there %d, asked %d, broken %d\n", s6_done, device() != NULL, there("l9.library") != NULL, L[HOLDS].asked, L[HOLDS].broken);
+            /* and now nobody sets it up any more: at once, also at the same address */
+            fresh(); l = there("l9.library"); if (!l && (l = OpenLibrary("l9.library", 0))) CloseLibrary(l); if (l && L[HOLDS].seg) same += (IPTR)L[HOLDS].seg == last; if (l) RemLibrary(l);
+            ok = ok && l && !there("l9.library") && !device() && L[HOLDS].asked == k && !L[HOLDS].broken; if (!ok) printf("   4: module %d, there %d, device %d, asked %d, broken %d\n", l != NULL, there("l9.library") != NULL, device() != NULL, L[HOLDS].asked, L[HOLDS].broken); }     /* k 0: this one has no device any more */
+        printf("   %d rounds, %d times at the address of the one before\n", j, same);
+        check(k ? "S6 d the same, and the set-up fails: nothing left, the next one goes at once" : "S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once", ok); }
+      /* others open and fail to open all the time */
+      fresh(); s6_done = s6_left = s6_same = s6_rounds = 0; running = 3; for (k = 0; k < 3; k++) task(others); task(in_and_out); s6_until(1); for (n = 0; n < 500 && running; n++) Delay(1);
+      printf("   %d rounds, %d times at the address of the one before, %d times still there\n", s6_rounds, s6_same, s6_left);
+      check("S6 e three others open libraries: always gone at the return", s6_done == 1 && !running && s6_rounds == 60 && !s6_left && !L[HOLDS].broken); unload("l3.library"); }
     /* against the contract: segments of a library that is in use. Last, because it may bring the guest down */
     prepare(0); l = OpenLibrary("l0.library", 0); i = UnLoadSeg(L[PLAIN].seg);
     check("S4 h segments of a library that is still there are not freed", !i && !L[PLAIN].end && !mark.end && !overwritten(L[PLAIN].canary));

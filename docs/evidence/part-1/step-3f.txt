@@ -1,0 +1,125 @@
+S6 (F66), before the correction: x86_64, base with part 1 (P1-g)
+[s6red] loadtest: rc 10
+    NOT S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    NOT S6 a the same under Forbid()
+    NOT S6 b the device alone is gone at the return
+       1 rounds, 0 times at the address of the one before
+    NOT S6 c another task sets it up: left alone and marked; afterwards it goes at once
+       1 rounds, 1 times at the address of the one before
+    NOT S6 d the same, and the set-up fails: the module removes its own device, the next one goes at once
+       60 rounds, 56 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    loadtest: 48 of 53
+
+After the first version of the correction (too wide: it spared the device too), the final test: x86_64, P1-i
+[pr-P1-i] loadtest: rc 10
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+    NOT S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+    NOT S6 d the same, and the set-up fails: nothing left, the next one goes at once
+    ok S6 e three others open libraries: always gone at the return
+    loadtest: 54 of 56
+
+The final test against the state before the correction, P1-g
+[pr-P1-g] loadtest: rc 10
+    NOT S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    NOT S6 a the same under Forbid()
+    NOT S6 b the device alone is gone at the return
+    NOT S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+    NOT S6 d the same, and the set-up fails: nothing left, the next one goes at once
+    ok S6 e three others open libraries: always gone at the return
+    loadtest: 51 of 56
+
+Now: x86_64, one processor
+[pn] loadtest: rc 0
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S3 a library that another task is still loading is not asked to go
+    ok S3 afterwards it is, and is told
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+       12 rounds, 11 times at the address of the one before
+    ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+       12 rounds, 23 times at the address of the one before
+    ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+       60 rounds, 59 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    loadtest: 56 of 56
+
+Now: AArch64, four processors, QEMU
+[a64-p1k-loadtest] loadtest: rc 0
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+       12 rounds, 11 times at the address of the one before
+       12 rounds, 23 times at the address of the one before
+       60 rounds, 58 times at the address of the one before, 0 times still there
+    loadtest: 56 of 56
+
+m68k while the test still waited for Ctrl-F, with counters (a run that failed)
+ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+ok S6 a the same under Forbid()
+ok S6 b the device alone is gone at the return
+   12 rounds, 3 times at the address of the one before; stopped 12 times, let go 12 times, first signal there before: -1, signal left over after waiting: 0
+ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+   round 1, 1: device 0, still there 0, asked 1; stopped 14 times, signal there before 1, by 0783efe8, before that 0783efe8, L 0783efe8, seg 07d1206c
+   2: module 0, there 1, asked 1, flags 0
+   3: done 1, device 0, there 0, asked 1, broken 0
+   4: module 1, there 0, device 0, asked 1, broken 0
+   2 rounds, 0 times at the address of the one before; stopped 14 times, let go 14 times, first signal there before: 14, signal left over after waiting: 0
+NOT S6 d the same, and the set-up fails: nothing left, the next one goes at once
+   60 rounds, 40 times at the address of the one before, 0 times still there
+ok S6 e three others open libraries: always gone at the return
+ok S4 h segments of a library that is still there are not freed
+ok S4 h and it goes as usual later
+loadtest: 7 of 8
+
+Now: m68k, S6 alone, four guests, the last one with F64
+ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+ok S6 a the same under Forbid()
+ok S6 b the device alone is gone at the return
+   12 rounds, 7 times at the address of the one before
+ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+   12 rounds, 6 times at the address of the one before
+ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+   60 rounds, 26 times at the address of the one before, 0 times still there
+ok S6 e three others open libraries: always gone at the return
+loadtest: 8 of 8
+ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+ok S6 a the same under Forbid()
+ok S6 b the device alone is gone at the return
+   12 rounds, 6 times at the address of the one before
+ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+   12 rounds, 20 times at the address of the one before
+ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+   60 rounds, 51 times at the address of the one before, 0 times still there
+ok S6 e three others open libraries: always gone at the return
+loadtest: 8 of 8
+ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+ok S6 a the same under Forbid()
+ok S6 b the device alone is gone at the return
+   12 rounds, 5 times at the address of the one before
+ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+   12 rounds, 9 times at the address of the one before
+ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+   60 rounds, 17 times at the address of the one before, 0 times still there
+ok S6 e three others open libraries: always gone at the return
+loadtest: 8 of 8
+ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+ok S6 a the same under Forbid()
+ok S6 b the device alone is gone at the return
+   12 rounds, 11 times at the address of the one before
+ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+   12 rounds, 13 times at the address of the one before
+ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+   60 rounds, 16 times at the address of the one before, 0 times still there
+ok S6 e three others open libraries: always gone at the return
+loadtest: 8 of 8

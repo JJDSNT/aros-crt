@@ -35,6 +35,8 @@ From the documented use of `OpenLibrary()` and the comment in `lddemon` itself (
 | **d** | a process for each library | works; every load pays for it (G5) |
 | **e** | **the daemon that would have to wait hands over.** It starts a successor for the port, waits, finishes *its* library, answers, and ends | **chosen.** A process only if there is something to wait for; no nesting |
 
+**Later, 2026-12-27:** AmigaOS solves the situation in one process, without a successor. An alternative **f** follows from that and has to be compared before this is decided; and refusing *every* circle is stricter than AmigaOS. [Evaluation](f69-classic-contract.md#f64-seen-from-the-same-side).
+
 ## Design
 
 - **Handing over.** Only in the daemon, only if the lock is not free at once. The successor takes over the port with all waiting requests, in their order. One daemon reads the port at any time. The old one keeps nothing but the request it is working on.
@@ -117,12 +119,13 @@ R13: a library, while it is set up, starts a process and waits for it; the proce
 
 - *Impact:* m68k only. Nothing is damaged, but no library can be loaded from disk any more while the library waits; for ever, if it waits without a limit. A library that is there already can still be opened. No real library is known that does this; several modules start a process while they are set up, *not checked one by one*.
 - *Step 4 must not add cases of its own.* Today an end runs in the task that unloads the module. If that is the process that sets up a library (it closes another one, or its own start fails), an end that waits for a thread would be exactly this case. **Rule for step 4:** there, an end that may wait goes to a process of its own, as it already does under `Forbid()`. Red first, on m68k.
+- *Inherited:* AmigaOS 2.0 and 3.1 do the same, seen with one binary; [contract, alternatives and costs](f69-classic-contract.md).
 - *To be taken up:* when a real library shows it; or if that rule turns out not to be enough; in any case before m68k is declared qualified, and before F64 is proposed for the common base or upstream.
 
 ## Open
 
 - With part 1, segments that could not be released for lack of memory are held by the old daemon until it ends, and then go to the successor. Late, not lost. Not tested: it needs both at once.
-- **Part 1, not F64:** `RemLibrary()` leaves a library where it is, without a word, while another task holds the list of `lddemon` (R11: 17 times on x86_64, 38 on m68k; without part 1: 0). Allowed, since a library may always stay, but `LIBF_DELEXP` is not set either, so nobody tries again. Now F66: more than a delay, some callers rely on the removal.
+- **Part 1, not F64:** `RemLibrary()` leaves a library where it is, without a word, while another task holds the list of `lddemon` (R11: 17 times on x86_64, 38 on m68k; without part 1: 0). Allowed, since a library may always stay, but `LIBF_DELEXP` is not set either, so nobody tries again. Now F66: more than a delay, some callers rely on the removal. *Corrected in part 1; R11 then left it there 0 times.*
 
 ## Dependencies
 

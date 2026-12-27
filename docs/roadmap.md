@@ -76,6 +76,10 @@ They do not need the architecture. **Authorized for local work: `close()` since 
 
 **`close()`:** [qualified for x86_64 with one CPU](qualification-6.md#the-repair-of-close), and since 2026-12-26 part of the common base of our experiments, `5e07+close1`. The original stays the reference. Other targets and several processors are missing.
 
+## Compatibility of behaviour
+
+*Added 2026-12-27, set by the owner.* An [invariant across all stages](behavioural-compatibility.md): no correction and no new structure may cost a legitimate behaviour of AmigaOS or AROS. It adds no stage. The design of each part of stage 4, and each independent correction before it enters a base, brings its short sheet of differences and unknowns; stage 5 looks at them again with real programs.
+
 ## Pending matters
 
 *Added 2026-12-27 at the owner's wish.* C++, m68k, processes that are not pthreads, QA-107, several processors, and **what memory without pools may make worse** (fragmentation, cost of each block, speed of `malloc()` and `free()`, waiting for the allocator with several processors, behaviour when memory is short) stand in [one list](pending-matters.md), each with the moment when it is taken up again and what has to be shown.

@@ -3,7 +3,7 @@
 # usage: [TARGET=up|smp|m68k] run.sh NEW_RUN_DIR LIMIT_S PROGRAM_DIR[:DIR...] COMMAND...
 #   PROGRAM_DIR  has C/ and Libs/, or only programs
 #   smp needs SMP_LAYER, a guest layer of a hosted SMP build
-#   m68k runs in Amiberry, EMU=its AppDir
+#   m68k runs in Amiberry, EMU=its AppDir, M68K=options for the machine (default: 68030)
 #   GUEST=another read-only hosted image, in place of the pair's
 # The guest is an overlay on the pair's read-only image. The run ends when the
 # commands do, 5 s after a trap, or at the limit. Prints the results.
@@ -40,8 +40,7 @@ unshare --user --map-current-user --keep-caps --mount --pid --fork --kill-child 
 	export DISPLAY=127.0.0.1:$(cat "$run/display") HOME=$run/home XDG_RUNTIME_DIR=$run/xdg; unset WAYLAND_DISPLAY
 	cd "$run/merged"
 	if [ $target = m68k ]; then
-		SDL_VIDEODRIVER=x11 "$emu/AppRun" --log -G -r "$image/boot/amiga/aros-rom.bin" -K "$image/boot/amiga/aros-ext.bin" --model A3000 \
-			-s cpu_type=68030 -s cpu_model=68030 -s fpu_model=0 -s cpu_speed=max -s cpu_compatible=false -s chipmem_size=4 -s z3mem_size=64 \
+		SDL_VIDEODRIVER=x11 "$emu/AppRun" --log -G -r "$image/boot/amiga/aros-rom.bin" -K "$image/boot/amiga/aros-ext.bin" ${M68K:---model A3000 -s cpu_type=68030 -s cpu_model=68030 -s fpu_model=0 -s cpu_speed=max -s cpu_compatible=false -s chipmem_size=4 -s z3mem_size=64} \
 			-s sound_output=none -s serial_port=TCP://127.0.0.1:17400 -s "filesystem2=rw,DH0:System:$run/merged,10" > "$run/emulator.log" 2>&1 &
 		python3 -I -c "
 import socket,time,sys

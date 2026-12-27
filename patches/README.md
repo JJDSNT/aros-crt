@@ -26,3 +26,5 @@ Rationale, results and limitations: [pthread keys](../docs/pthread-keys.md) for 
 Results: [R1](../docs/r1-results.md).
 
 **`prototype-r/`**: steps of the [experiment R.1](../docs/prototype-r.md), applied on `5e07+close1` by [`recipes.tsv`](../tests/qualification/recipes.tsv). Experimental; no candidate for upstream.
+
+**`m68k-supervisor-stack/`**: the open upstream pull request #2632 by WDrijver, not ours, unchanged, kept to be tested (F67): [README](m68k-supervisor-stack/README.md).

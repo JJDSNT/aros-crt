@@ -1,8 +1,8 @@
 diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
-index 2eaa468b..1d5aee9d 100644
+index 2eaa468b..5cc6551c 100644
 --- a/rom/lddemon/lddemon.c
 +++ b/rom/lddemon/lddemon.c
-@@ -17,6 +17,7 @@
+@@ -17,16 +17,22 @@
  #include <exec/ports.h>
  #include <exec/alerts.h>
  #include <exec/tasks.h>
@@ -10,7 +10,14 @@ index 2eaa468b..1d5aee9d 100644
  #include <dos/dos.h>
  #include <dos/dosextens.h>
  #include <dos/dostags.h>
-@@ -27,6 +28,7 @@
+ #include <proto/exec.h>
+ #include <proto/execlock.h>
+ #include <proto/dos.h>
++#if defined(__AROSEXEC_SMP__)
++#include <aros/kernel.h>
++#include <proto/kernel.h>
++#endif
+ 
  #include <proto/lddemon.h>
  
  #include <resources/execlock.h>
@@ -18,7 +25,17 @@ index 2eaa468b..1d5aee9d 100644
  #include <aros/types/spinlock_s.h>
  
  #include <stddef.h>
-@@ -227,6 +229,263 @@ static BPTR LDLoad(struct IntLDDemonBase *ldBase, struct Process *caller, STRPTR
+@@ -42,6 +48,9 @@
+ 
+ #define CHECK_DEPENDENCY 1
+ 
++struct IntLDDemonBase;
++static struct Node *LDFindModule(struct IntLDDemonBase *ldBase, struct List *list, CONST_STRPTR name, struct ExecBase *SysBase);
++
+ /* Please leave them here! They are needed on Linux-M68K */
+ AROS_LD2(struct Library *, OpenLibrary,
+     AROS_LDA(STRPTR, libname, A1),
+@@ -227,6 +236,351 @@ static BPTR LDLoad(struct IntLDDemonBase *ldBase, struct Process *caller, STRPTR
      return seglist;
  }
  
@@ -110,6 +127,94 @@ index 2eaa468b..1d5aee9d 100644
 +    }
 +    else
 +        FreeVec(owned);
++}
++
++/*
++ * A module that is being set up, on the stack of who does it. Only while that
++ * lasts: afterwards nothing is left that could be taken for another module.
++ */
++struct LDSetup
++{
++    struct MinNode     lds_Node;
++    struct Task       *lds_Task;
++    struct List       *lds_List;            /* where it will be, or NULL */
++    CONST_STRPTR       lds_Name;
++    struct Node       *lds_Before;          /* had that name before it   */
++};
++
++/* For the list of the above. Not a semaphore: RemLibrary() may come under
++   Forbid(), and has to know, not to guess from a lock that is occupied. */
++static inline void LDLockSetups(struct IntLDDemonBase *ldBase, struct ExecBase *SysBase)
++{
++#if defined(__AROSEXEC_SMP__)
++    void *KernelBase = ldBase->dl_KernelBase;
++
++    Disable();
++    KrnSpinLock(&ldBase->dl_SetupsLock, NULL, SPINLOCK_MODE_WRITE);
++#else
++    Forbid();
++#endif
++}
++
++static inline void LDUnlockSetups(struct IntLDDemonBase *ldBase, struct ExecBase *SysBase)
++{
++#if defined(__AROSEXEC_SMP__)
++    void *KernelBase = ldBase->dl_KernelBase;
++
++    KrnSpinUnLock(&ldBase->dl_SetupsLock);
++    Enable();
++#else
++    Permit();
++#endif
++}
++
++static void LDBeginSetup(struct IntLDDemonBase *ldBase, struct LDSetup *setup, struct List *list, CONST_STRPTR name, struct Node *before, struct ExecBase *SysBase)
++{
++    setup->lds_Task = FindTask(NULL);
++    setup->lds_List = list;
++    setup->lds_Name = name;
++    setup->lds_Before = before;
++    LDLockSetups(ldBase, SysBase);
++    AddTail((struct List *)&ldBase->dl_Setups, (struct Node *)&setup->lds_Node);
++    LDUnlockSetups(ldBase, SysBase);
++}
++
++static void LDEndSetup(struct IntLDDemonBase *ldBase, struct LDSetup *setup, struct ExecBase *SysBase)
++{
++    LDLockSetups(ldBase, SysBase);
++    Remove((struct Node *)&setup->lds_Node);
++    LDUnlockSetups(ldBase, SysBase);
++}
++
++/*
++ * Is this library a module that another task is setting up? The module itself:
++ * what it has made besides, as a device in its own code, may be removed by
++ * anybody at any time, as ever.
++ */
++static BOOL LDInSetup(struct IntLDDemonBase *ldBase, struct Library *library, struct ExecBase *SysBase)
++{
++    struct Task *me = FindTask(NULL);
++    CONST_STRPTR name = library->lib_Node.ln_Name;
++    BOOL device = library->lib_Node.ln_Type == NT_DEVICE;
++    struct LDSetup *setup;
++    BOOL found = FALSE;
++
++    if (!name)
++        return FALSE;
++    LDLockSetups(ldBase, SysBase);
++    ForeachNode(&ldBase->dl_Setups, setup)
++    {
++        if (setup->lds_Task != me && setup->lds_List && setup->lds_Name
++            && &library->lib_Node != setup->lds_Before
++            && device == (setup->lds_List == &SysBase->DeviceList)
++            && !strcmp(name, setup->lds_Name))
++        {
++            found = TRUE;
++            break;
++        }
++    }
++    LDUnlockSetups(ldBase, SysBase);
++    return found;
 +}
 +
 +static struct LDOwned *LDFindOwned(struct IntLDDemonBase *ldBase, APTR key, APTR kind)
@@ -282,7 +387,7 @@ index 2eaa468b..1d5aee9d 100644
  /*
   * rt_MatchTag of a candidate at addr. LDInit() steps two bytes at a
   * time, so the field may be misaligned, and a CPU that traps on
-@@ -246,7 +505,7 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
+@@ -246,7 +600,7 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
    Library *LDInit(seglist, DOSBase)
      Initialise the library.
  */
@@ -291,7 +396,7 @@ index 2eaa468b..1d5aee9d 100644
  {
      struct Node *node = NULL;
      BPTR seg = seglist;
-@@ -289,7 +548,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+@@ -289,7 +643,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
                   * reliable for some early AOS libraries.
                   */
                  Forbid();
@@ -300,16 +405,19 @@ index 2eaa468b..1d5aee9d 100644
                  node = FindName(list, res->rt_Name);
                  Permit();
                  D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
-@@ -303,21 +562,36 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+@@ -303,21 +657,39 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
  #ifdef __mc68000
      /* If struct Resident was not found, just run the code. SegList in A0.
       * Required to load WB1.x devs:narrator.device. */
 +    struct LDOwned *owned;
++    struct LDSetup setup;
 +
 +    if (!LDBeginOwner(ldBase, &owned, SysBase))
 +        return NULL;
      Forbid();
++    LDBeginSetup(ldBase, &setup, list, resname, LDFindModule(ldBase, list, resname, SysBase), SysBase);
      AROS_UFC1NR(void, AROS_SEG_DATA(seglist), AROS_UFCA(BPTR, seglist, A0));
++    LDEndSetup(ldBase, &setup, SysBase);
      node = FindName(list, resname);
 +    LDEndBegin(ldBase, owned, seglist, LDOK_SEGLIST, list, node, SysBase);
      Permit();
@@ -339,31 +447,7 @@ index 2eaa468b..1d5aee9d 100644
      if (!tmplib)
          UnLoadSeg(seglist);
      return tmplib;
-@@ -342,6 +616,7 @@ struct LDObjectNode
-     struct Node            ldon_Node;
-     struct SignalSemaphore ldon_SigSem;
-     ULONG                  ldon_AccessCount;
-+    struct Task           *ldon_Loader;      /* sets it up now */
- #if CHECK_DEPENDENCY
-     struct Task           *ldon_FirstLocker;
- #endif
-@@ -361,6 +636,7 @@ static struct LDObjectNode *LDNewObjectNode(STRPTR name, struct ExecBase *SysBas
-             ret->ldon_Node.ln_Name = dupname;
-             InitSemaphore(&ret->ldon_SigSem);
-             ret->ldon_AccessCount = 0;
-+            ret->ldon_Loader = NULL;
- 
- #if CHECK_DEPENDENCY
-             ret->ldon_FirstLocker = FindTask(0);
-@@ -466,6 +742,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
-     ReleaseSystemLock(list, LOCKF_FORBID);
- #endif
- 
-+    object->ldon_Loader = FindTask(NULL);
-     if (!tmplib)
-     {
-         /* Try to load from disk if not found */
-@@ -509,7 +786,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+@@ -509,7 +881,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
  #if INIT_IN_LDDEMON_CONTEXT
          tmplib = ldd.ldd_Return;
  #else
@@ -372,7 +456,7 @@ index 2eaa468b..1d5aee9d 100644
  #endif
      }
  
-@@ -527,8 +804,11 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+@@ -527,7 +899,9 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
           * In AROS this is true (see rom/exec/prepareexecbase.c).
           */
          if (resident && (resident->rt_Type == list->lh_Type) && (resident->rt_Version >= version))
@@ -381,11 +465,9 @@ index 2eaa468b..1d5aee9d 100644
 +            InitResident(resident, BNULL);          /* ours, below */
 +        }
      }
-+    object->ldon_Loader = NULL;
  
      return object;
- }
-@@ -679,6 +959,7 @@ AROS_LH1(void, CloseLibrary,
+@@ -679,6 +1053,7 @@ AROS_LH1(void, CloseLibrary,
  
      struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
      struct Library *DOSBase = ldBase->dl_DOSBase;
@@ -393,7 +475,7 @@ index 2eaa468b..1d5aee9d 100644
      BPTR seglist;
  
      D(bug("[LDDemon] %s()\n", __func__));
-@@ -696,13 +977,16 @@ AROS_LH1(void, CloseLibrary,
+@@ -696,13 +1071,16 @@ AROS_LH1(void, CloseLibrary,
              ldBase->dl_LDReturn = MEM_TRY_AGAIN;
  
              /* Safe to call from a Task */
@@ -411,7 +493,7 @@ index 2eaa468b..1d5aee9d 100644
      }
  
      AROS_LIBFUNC_EXIT
-@@ -715,6 +999,7 @@ AROS_LH1(void, CloseDevice,
+@@ -715,6 +1093,7 @@ AROS_LH1(void, CloseDevice,
      AROS_LIBFUNC_INIT
      struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
      struct Library *DOSBase = ldBase->dl_DOSBase;
@@ -419,7 +501,7 @@ index 2eaa468b..1d5aee9d 100644
      BPTR seglist = BNULL;
  
      D(bug("[LDDemon] %s()\n", __func__));
-@@ -735,7 +1020,9 @@ AROS_LH1(void, CloseDevice,
+@@ -735,7 +1114,9 @@ AROS_LH1(void, CloseDevice,
          if( seglist )
          {
              ldBase->dl_LDReturn = MEM_TRY_AGAIN;
@@ -430,7 +512,7 @@ index 2eaa468b..1d5aee9d 100644
          }
      }
      Permit();
-@@ -743,9 +1030,57 @@ AROS_LH1(void, CloseDevice,
+@@ -743,9 +1124,35 @@ AROS_LH1(void, CloseDevice,
      if (object)
          LDReleaseObject(object, SysBase);
  #endif
@@ -438,28 +520,6 @@ index 2eaa468b..1d5aee9d 100644
      AROS_LIBFUNC_EXIT
  }
  
-+/*
-+ * Whether another task is still setting up the module of this name: it is in
-+ * the system's list already, but not in our records. Never waits, because the
-+ * caller may rely on its Forbid(). If somebody works on the list of objects,
-+ * the answer is yes; to be asked to go in vain is nothing new for a library.
-+ */
-+static BOOL LDObjectIsLoading(CONST_STRPTR name, struct ExecBase *SysBase)
-+{
-+    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
-+    struct LDObjectNode *ldon;
-+    BOOL loading;
-+
-+    if (!name)
-+        return FALSE;
-+    if (!AttemptSemaphoreShared(&ldBase->dl_LDObjectsListSigSem))
-+        return TRUE;
-+    ldon = (struct LDObjectNode *)FindName(&ldBase->dl_LDObjectsList, (STRPTR)name);
-+    loading = ldon && ldon->ldon_Loader && ldon->ldon_Loader != FindTask(NULL);
-+    ReleaseSemaphore(&ldBase->dl_LDObjectsListSigSem);
-+    return loading;
-+}
-+
 +/* The record of a module in ROM that was asked to go, if it has gone */
 +static struct LDOwned *LDTakeFlushed(struct IntLDDemonBase *ldBase, struct Resident *resident, struct ExecBase *SysBase)
 +{
@@ -488,7 +548,7 @@ index 2eaa468b..1d5aee9d 100644
  AROS_LH1(void, RemLibrary,
      AROS_LHA(struct Library *, library, A1),
      struct ExecBase *, SysBase, 0, Lddemon)
-@@ -754,11 +1089,19 @@ AROS_LH1(void, RemLibrary,
+@@ -754,11 +1161,23 @@ AROS_LH1(void, RemLibrary,
  
      struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
      struct Library *DOSBase = ldBase->dl_DOSBase;
@@ -499,8 +559,12 @@ index 2eaa468b..1d5aee9d 100644
      D(bug("[LDDemon] %s()\n", __func__));
  
      Forbid();
-+    if (LDObjectIsLoading(library->lib_Node.ln_Name, SysBase))
++    /* Called before we return, always: the caller may own the code, and free it
++       next. Except for a module that another task sets up: that one is running
++       in it. Then it is as if the library had refused. */
++    if (LDInSetup(ldBase, library, SysBase))
 +    {
++        library->lib_Flags |= LIBF_DELEXP;
 +        Permit();
 +        return;
 +    }
@@ -508,7 +572,7 @@ index 2eaa468b..1d5aee9d 100644
      /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
      seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
                  AROS_LCA(struct Library *, library, D0),
-@@ -767,9 +1110,166 @@ AROS_LH1(void, RemLibrary,
+@@ -767,9 +1186,169 @@ AROS_LH1(void, RemLibrary,
      if( seglist )
      {
          ldBase->dl_LDReturn = MEM_TRY_AGAIN;
@@ -585,6 +649,7 @@ index 2eaa468b..1d5aee9d 100644
 +    struct TaskContext *joined = NULL;
 +    struct LDOwned *owned, *earlier;
 +    struct Node *before, *module;
++    struct LDSetup setup;
 +    APTR result;
 +
 +    earlier = LDFindOwned(ldBase, key, kind);
@@ -609,10 +674,12 @@ index 2eaa468b..1d5aee9d 100644
 +    /* Nobody may take the module away before its record is there */
 +    Forbid();
 +    before = LDFindModule(ldBase, list, resident->rt_Name, SysBase);
++    LDBeginSetup(ldBase, &setup, list, resident->rt_Name, before, SysBase);
 +    result = AROS_CALL2(APTR, ldBase->__InitResident,
 +                AROS_LCA(struct Resident *, resident, A1),
 +                AROS_LCA(BPTR, segList, D1),
 +                struct ExecBase *, SysBase);
++    LDEndSetup(ldBase, &setup, SysBase);
 +    module = LDFindModule(ldBase, list, resident->rt_Name, SysBase);
 +    if (module == before)
 +        module = NULL;                              /* it is another one */
@@ -676,7 +743,7 @@ index 2eaa468b..1d5aee9d 100644
  
      AROS_LIBFUNC_EXIT
  }
-@@ -821,6 +1321,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -821,6 +1400,9 @@ AROS_UFH3(LONG, LDFlush,
  
      /* Forbid() is already done, but I don't want to rely on it. */
      Forbid();
@@ -686,7 +753,7 @@ index 2eaa468b..1d5aee9d 100644
  #if defined(__AROSEXEC_SMP__)
      ObtainSystemLock(&SysBase->LibList, SPINLOCK_MODE_WRITE, 0);
  #endif
-@@ -848,6 +1351,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -848,6 +1430,9 @@ AROS_UFH3(LONG, LDFlush,
                  /* Yes! Return it. */
  #if defined(__AROSEXEC_SMP__)
                  ReleaseSystemLock(&SysBase->LibList, 0);
@@ -696,7 +763,7 @@ index 2eaa468b..1d5aee9d 100644
  #endif
                  Permit();
                  return MEM_TRY_AGAIN;
-@@ -881,6 +1387,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -881,6 +1466,9 @@ AROS_UFH3(LONG, LDFlush,
                  /* Yes! Return it. */
  #if defined(__AROSEXEC_SMP__)
              ReleaseSystemLock(&SysBase->DeviceList, 0);
@@ -706,7 +773,7 @@ index 2eaa468b..1d5aee9d 100644
  #endif
                  Permit();
                  return MEM_TRY_AGAIN;
-@@ -895,6 +1404,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -895,6 +1483,9 @@ AROS_UFH3(LONG, LDFlush,
      }
  #if defined(__AROSEXEC_SMP__)
      ReleaseSystemLock(&SysBase->DeviceList, 0);
@@ -716,7 +783,7 @@ index 2eaa468b..1d5aee9d 100644
  #endif
      Permit();
  
-@@ -914,7 +1426,7 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
+@@ -914,7 +1505,7 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
      seglist = LDLoad(ldBase, ldd->ldd_ReplyPort.mp_SigTask, ldd->ldd_Name, ldd->ldd_BaseDir, SysBase);
  
  #if INIT_IN_LDDEMON_CONTEXT
@@ -725,7 +792,7 @@ index 2eaa468b..1d5aee9d 100644
      D(bug("[LDDemon] Replying with %p as result, seglist was %p\n", ldd->ldd_Return, seglist));
  #else
      ldd->ldd_Return = seglist;
-@@ -934,12 +1446,32 @@ static AROS_PROCH(LDDemon, argptr, argsize, SysBase)
+@@ -934,12 +1525,32 @@ static AROS_PROCH(LDDemon, argptr, argsize, SysBase)
  
      struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
      struct LDDMsg *ldd;
@@ -759,7 +826,22 @@ index 2eaa468b..1d5aee9d 100644
              ProcessLDMessage(ldBase, ldd, SysBase);
              ReplyMsg((struct Message *)ldd);
          } /* messages available */
-@@ -1002,6 +1534,20 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+@@ -992,6 +1603,14 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+     ldBase->dl_DOSBase = DOSBase;
+ 
+     NEWLIST(&ldBase->dl_LDObjectsList);
++    NEWLIST((struct List *)&ldBase->dl_Setups);
++#if defined(__AROSEXEC_SMP__)
++    {
++        void *KernelBase = ldBase->dl_KernelBase = OpenResource("kernel.resource");
++
++        KrnSpinInit(&ldBase->dl_SetupsLock);
++    }
++#endif
+     InitSemaphore(&ldBase->dl_LDObjectsListSigSem);
+ 
+     SysBase->ex_RamLibPrivate = ldBase;
+@@ -1002,6 +1621,20 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
      ldBase->dl_ExecLockRes = OpenResource("execlock.resource");
  #endif
  
@@ -780,7 +862,7 @@ index 2eaa468b..1d5aee9d 100644
      /*
       *  Grab the semaphore ourself. The reason for this is that it will
       *  cause all other tasks to wait until we have finished initialising
-@@ -1020,6 +1566,11 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+@@ -1020,6 +1653,11 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
      (void)SetFunc(75, CloseDevice);
      (void)SetFunc(67, RemLibrary);
      (void)SetFunc(73, RemLibrary);
@@ -793,10 +875,30 @@ index 2eaa468b..1d5aee9d 100644
      if( !(ldBase->dl_LDDemonTask = CreateNewProc((struct TagItem *)tags)) )
      {
 diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
-index eda9c816..8a85d6f7 100644
+index eda9c816..15633c5a 100644
 --- a/rom/lddemon/lddemon.h
 +++ b/rom/lddemon/lddemon.h
-@@ -23,12 +23,18 @@ struct IntLDDemonBase
+@@ -4,6 +4,7 @@
+ #include <aros/config.h>
+ #include <exec/interrupts.h>
+ #include <exec/semaphores.h>
++#include <aros/types/spinlock_s.h>
+ 
+ struct IntLDDemonBase
+ {
+@@ -15,6 +16,11 @@ struct IntLDDemonBase
+     /* Private*/
+     struct SignalSemaphore  dl_LDObjectsListSigSem;
+     struct List             dl_LDObjectsList;
++    struct MinList          dl_Setups;          /* modules that are being set up, struct LDSetup */
++#if defined(__AROSEXEC_SMP__)
++    spinlock_t              dl_SetupsLock;
++    void                    *dl_KernelBase;
++#endif
+ 
+     struct Interrupt	    dl_LDHandler;
+ 
+@@ -23,12 +29,18 @@ struct IntLDDemonBase
  
  #if defined(__AROSEXEC_SMP__)
      struct Library 	        *dl_ExecLockRes;

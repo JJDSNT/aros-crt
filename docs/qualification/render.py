@@ -71,7 +71,8 @@ def main():
          'Purpose, rules and findings: [architectural qualification](../qualification-suite.md). '
          'Questions: [AQ](questions.md). Review of every expectation: [record](../evidence/expectation-review/README.md).', '',
          'Numbers carry no meaning, tags are open, and a scenario may have several. '
-         'Nothing here has been run as qualification: "present system" says what experiments, reports or the source tell, not a verdict of this suite.', '', '## Counts', '']
+         'Nothing here has been run as qualification: "present system" says what experiments, reports or the source tell, not a verdict of this suite.', '',
+         '**Above all scenarios:** [compatibility of behaviour](../behavioural-compatibility.md), an invariant. Legitimate behaviour that no scenario names is covered too, so passing the catalogue does not show it.', '', '## Counts', '']
     for key, known in (('role', ROLE), ('status', STATUS), ('class', CLASS), ('today', TODAY), ('level', LEVEL)):
         c = collections.Counter(r[key] for r in cat)
         o += ['| %s | Meaning | Scenarios |' % {'role': 'Role', 'status': 'Expectation', 'class': 'Class for acceptance', 'today': 'Present system', 'level': 'Coverage'}[key],

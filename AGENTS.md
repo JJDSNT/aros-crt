@@ -45,5 +45,6 @@ Permanent, set by the project owner on 2026-12-25. Neither upstream nor our own 
     - Legitimate behaviour that AROS already offers belongs to the guarantees.
     - An expectation is revised with a reason, on record, and separately from the change that would satisfy it.
     - Qualification is independent of mechanisms. Declaring a limitation is not its acceptance. Principle 7 stays in force.
+12. Compatibility of behaviour is an invariant across the project, for our corrections and for the definitive architecture. No change may remove, restrict or alter a legitimate behaviour of classic AmigaOS or a valid extension of AROS as a consequence of correcting a defect, written down or not. Each change says what can be observed to differ, also in cases that worked, compares with the unchanged base and where possible with AmigaOS, is no wider than the defect, and names what is not known. Uncertainty goes to the project owner; a suite without regressions is no evidence that a behaviour is kept. Without a way that can be shown to be compatible, the historic behaviour stays and is documented. [Wording, procedure and application](docs/behavioural-compatibility.md). (Added 2026-12-27.)
 
 If the investigation shows that our first approach or upstream's is inadequate, reconsider it, whatever effort has gone into it.

@@ -99,6 +99,8 @@ Second version, 2026-12-25, after the owner's guidance.
 7. **Combinations:** retained library, nested program, workers and abnormal end also occur together. Which combinations are needed depends on the solution and is part of its test plan.
 8. **Cases that its authors did not know.** Some are drawn anew from upstream's history by the [protocol](evidence/adversarial-review/protocol.md) before the evaluation. Otherwise a solution can be fitted to the catalogue.
 
+9. **[Compatibility of behaviour](behavioural-compatibility.md) is an invariant above all classes** (owner, 2026-12-27). *Preserve* covers known users; the invariant also covers legitimate behaviour that no scenario names. A solution brings its list of differences and of what is not known. No scenario and no verdict changes by this rule, so the suite keeps its version.
+
 Passing everything is favourable evidence. It proves neither a correct nor a complete architecture.
 
 ### 3.3 Variants

@@ -86,6 +86,7 @@ Order: identity and end of a run → memory → files and numbers → libraries 
 5. Costs measured and accepted: `malloc()` in a library, memory for a loaded library, start of a program with several libraries.
 6. Each finding F, C and K has an outcome, *resolved* only with a test that failed before.
 7. Designed for several processors, byte orders and word sizes. **Qualified** for x86_64 with one processor only; the rest is stage 5.
+8. **[Compatibility of behaviour](behavioural-compatibility.md):** for each change the list of what differs and what is not known; everything unknown decided by the owner. *(Added 2026-12-27.)*
 
 ## The findings again
 

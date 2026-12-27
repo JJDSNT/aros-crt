@@ -5,3 +5,45 @@ sspprobe 200 3, m68k in Amiberry, unchanged 5e0716c030, 2026-12-27; stopped by t
     200 ended: moved 1200 bytes, 1334 below the top
     200 ended: moved 1200 bytes, 2534 below the top
     RUN INCOMPLETE
+
+== 2026-12-27, later: unchanged 5e0716c030 (control) and with #2632 (fixed); Amiberry
+
+-- control, 68030
+cpu flags 2007, supervisor stack 07ffe000..08000000, 8192 bytes; sp 07ffff7a, 134 below the top
+200 ended: moved 1200 bytes, 1334 below the top
+200 ended: moved 1200 bytes, 2534 below the top
+200 ended: moved 1200 bytes, 3734 below the top
+200 ended: moved 1200 bytes, 4934 below the top
+200 ended: moved 1200 bytes, 6134 below the top
+200 ended: moved 1200 bytes, 7334 below the top
+200 ended: moved 1200 bytes, 8534 below the top, BELOW ITS AREA
+200 ended: moved 1200 bytes, 9734 below the top, BELOW ITS AREA
+
+-- fixed, 68030
+cpu flags 2007, supervisor stack 07ffe000..08000000, 8192 bytes; sp 07fffff8, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+
+-- control, 68020
+cpu flags 2003, supervisor stack 43ffe000..44000000, 8192 bytes; sp 43ffff50, 176 below the top
+200 ended: moved 1218 bytes, 1394 below the top
+200 ended: moved 1200 bytes, 2594 below the top
+200 ended: moved 1200 bytes, 3794 below the top
+
+-- fixed, 68020
+cpu flags 2003, supervisor stack 43ffe000..44000000, 8192 bytes; sp 43fffff8, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+200 ended: moved 0 bytes, 8 below the top
+
+-- fixed, 68000
+cpu flags 0, supervisor stack 009fe000..00a00000, 8192 bytes; sp 009ffffa, 6 below the top
+200 ended: moved 0 bytes, 6 below the top
+200 ended: moved 0 bytes, 6 below the top
+200 ended: moved 0 bytes, 6 below the top

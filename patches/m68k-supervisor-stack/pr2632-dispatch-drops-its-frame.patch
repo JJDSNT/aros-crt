@@ -1,0 +1,34 @@
+Upstream pull request #2632, commit 0cfc4f5d19546b44bd2d55edc88c5cd35a0f2545
+Author: WDrijver. Not ours, unchanged; kept here to be qualified.
+https://github.com/aros-development-team/AROS/pull/2632
+
+RemTask() of the running task leaves through KrnDispatch() ->
+Supervisor(Dispatch). Since 658d187b83 the library entry is the same
+label as __Dispatch_this, which expects only what Switch() leaves on the
+supervisor stack, so the SR and PC of Supervisor()'s frame stayed there:
+6 bytes for every task that ends. Over time the supervisor stack grows
+out of its area and overwrites the memory below it.
+---
+ arch/m68k-all/exec/dispatch.S | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/arch/m68k-all/exec/dispatch.S b/arch/m68k-all/exec/dispatch.S
+index b9bf6b3a74d..5485971a533 100644
+--- a/arch/m68k-all/exec/dispatch.S
++++ b/arch/m68k-all/exec/dispatch.S
+@@ -9,6 +9,15 @@
+ 
+         .func AROS_SLIB_ENTRY(Dispatch,Exec,10)
+ AROS_SLIB_ENTRY(Dispatch,Exec,10):
++        /*
++         * The library entry is reached through Supervisor() (KrnDispatch(),
++         * from RemTask() of the running task), whose frame is SR and PC
++         * (and the format word on a 68010+). __Dispatch_this expects what
++         * Switch() leaves on the supervisor stack: nothing on a 68000, the
++         * format word on a 68010+. Drop SR and PC, or every task that ends
++         * leaves 6 bytes behind on the supervisor stack.
++         */
++        addq.l  #6,%sp
+ __Dispatch_this:
+         /* A6 may still contain the caller's library base here. */
+         move.l  4,%a6

@@ -270,3 +270,12 @@ By the owner, on the [design of part 1](design-part-1.md).
 - **Special attention:** functions of an end when their library is unloaded; ends at the same time; circles of references; numbers of owners used again or used up.
 - **The aim is all of 4C,** with an evaluation after each part. The exploration of architectures is not opened again without evidence.
 - Independent corrections go on in their scope; a common base needs their dependencies weighed and the owner's approval. **Nothing goes upstream without authorization.**
+
+## 2026-12-27: compatibility of behaviour is an invariant
+
+By the owner, after F64, F66 and F69.
+
+- **No change may remove, restrict or alter a legitimate behaviour of classic AmigaOS or a valid extension of AROS as a consequence of correcting a defect.** [Wording, our reading of it, procedure](behavioural-compatibility.md).
+- **It holds for independent corrections and for the definitive architecture M,** in qualification and in acceptance. Uncertainty is recorded and decided by the owner.
+- **F69:** no way keeps the classic behaviour whole; preserved and documented. No new implementation asked for. **F64** is measured by the same rule before anything is decided about it.
+- *It does not widen the present stage.*

@@ -1,0 +1,297 @@
+#### run 1
+== 5e07+close1
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 2
+== 5e07+close1
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 3
+== 5e07+close1
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 1
+== 5e07+close1+M.2-b
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 2
+== 5e07+close1+M.2-b
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 3
+== 5e07+close1+M.2-b
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 1
+== 5e07+close1+M.2-s5b
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 2
+== 5e07+close1+M.2-s5b
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# pass_34
+  computes 1, main returns
+#### run 3
+== 5e07+close1+M.2-s5b
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# pass_34
+  computes 1, main returns

@@ -1,0 +1,405 @@
+#### first form, b24d-1
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# moved_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+#### first form, b24d-2
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# moved_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 1 mask 0 memory 1 program's file free 1
+#### first form, b24d+M.2-b-1
+== 5e07+close1+M.2-b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# moved_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 1 mask 0 memory 1 program's file free 1
+#### first form, b24d+M.2-b-2
+== 5e07+close1+M.2-b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# moved_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+#### first form, b24d+M.2-s5b-1
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# moved_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 1 mask 0 memory 1 program's file free 1
+#### first form, b24d+M.2-s5b-2
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# moved_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number 5 errno 0
+  process memory 1
+  late 1 next errno 1 mask 0 memory 1 program's file free 1
+#### form e, b24e+M.2-b-1
+== 5e07+close1+M.2-b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e+M.2-b-2
+== 5e07+close1+M.2-b
+# b24 NO END
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e+M.2-b-3
+== 5e07+close1+M.2-b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e+M.2-s5b-1
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e+M.2-s5b-2
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e+M.2-s5b-3
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e-1
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e-2
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form e, b24e-3
+== 5e07+close1
+# b24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f+M.2-b-1
+== 5e07+close1+M.2-b
+# b24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f+M.2-b-2
+== 5e07+close1+M.2-b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f+M.2-b-3
+== 5e07+close1+M.2-b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f+M.2-s5b-1
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f+M.2-s5b-2
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f+M.2-s5b-3
+== 5e07+close1+M.2-s5b
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f-1
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f-2
+== 5e07+close1
+# b24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+#### form f, b24f-3
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1

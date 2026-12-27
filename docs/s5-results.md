@@ -117,6 +117,35 @@ Owner, 2026-12-26. *No new scope;* four distinctions.
 | **Order between a client's end and its workers** | no failure in five runs of *g* | **the guarantee.** No run is known to have hit the moment. It stays *designed, not shown*, whatever else s5b passes, and is open for more than one processor |
 | **F50** | the crash goes without the late flush, 0 of 240; #2940 keeps the flushes of a usual end, and changes the order in one case | **with a library that stays, a right flush is missing** on the base, also with #2940; M.2-b has it ([test](slots-repair.md#f50-a-flush-that-is-right-must-stay)) |
 
+## The rest of S5, G3 and G4
+
+2026-12-26. Predictions: [tests](s5-tests.md). Evidence: [first runs](evidence/s5/rest-first-runs.txt), [T25 *b*](evidence/s5/t25b.txt), [T24 *b*](evidence/s5/t24b.txt), [G3](evidence/s5/g3.txt), [G4](evidence/s5/g4-faults-in-m.txt).
+
+| | Base | M.2-b | s5b | Ends as |
+| --- | --- | --- | --- | --- |
+| **T25 *b***, ends by `SIGINT`, `abort()`, CTRL-C; 3 runs | lock held, data not written, umask and directory passed on | all four right | all four right | **shown** (G2) |
+| **T33 *p***, constructor before `main()`; 2 runs | works; file and memory stay | works, both back | the same | **shown** |
+| **T32**, two libraries; 2 runs | right | right | the *worker's* line is missing: error | order and memory **shown**; the worker is the case of T31 *p* |
+| **T34**, a thread that computes and never waits | the program does not end | the same | the same | **owner's decision:** POSIX wants the end, AROS has no safe way to stop a task from outside |
+| **G3**, library's memory stays; 5 runs, 2 forms | - | 10 of 10 | 10 of 10 | **shown** |
+| **G4**, two faults put into M | - | both reported where predicted; without them all pass | - | **shown**: the tests notice |
+
+**T32 on s5b refutes "the same".** The line reaches the file on the base and M.2-b only because the worker still uses the table of whoever started it; there the number happens to mean the same file.
+
+### T24 *b*: a process that opens the C library itself
+
+| | without a CLI | with a CLI |
+| --- | --- | --- |
+| Base | **crash in 4 of 11** | 0 of 8 |
+| M.2-b | **crash in 3 of 10** | 0 of 8 |
+| s5b | 0 of 10 | 0 of 8 |
+
+*Not all forms of the test were equal; the forms are named in the evidence.* On the first two systems 7 of 21 against 0 of 16, p = 0.01.
+
+- **Cause, by reading and by the experiment that removes it:** `__init_fd()` takes *every* process without a CLI for a thread and gives it its creator's table of files. Nothing keeps that table. With a CLI the process has its own, and the crash is gone. *Not a hidden symptom:* there is no longer any borrowed table that could be stale.
+- **It is in the base**, so M did not bring it in; M.2-b keeps it. That s5b does not crash was **not** predicted, and is not explained. It is no proof that s5b is right: without a CLI the process has no table of its own there either.
+- **For the contract:** *thread* must be something that is stated when it is created, and not guessed from a missing CLI. **Not met, and what is missing is described.** It is the same centre as T31: who is responsible for a task.
+
 ## Next
 
 1. T31 in Mesa's form; numbers 0 to 2 in *e*.

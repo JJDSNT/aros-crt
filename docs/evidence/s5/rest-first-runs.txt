@@ -1,0 +1,509 @@
+#### run 1
+== 5e07+close1
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_sigint NO END
+  set 1 1 1 1
+  dir before System:
+# b_abort NO END
+  set 1 1 1 1
+  dir before System:
+# b_break NO END
+  set 1 1 1 1
+  dir before System:
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 0
+  mem start f35c120
+  mem after f30ff40
+# pass_34 NO END
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f4243d0
+  mem after f4243d0
+# wrong_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f4224c0
+  mem after f3f04c0
+# t32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 1 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f411740
+  mem after f411740
+#### run 2
+== 5e07+close1
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  free 0 data none errno 0 umask 3f directory RAM Disk:
+  dir before System:
+  dir after RAM Disk:
+  loaded after 1
+# b_sigint NO END
+  set 1 1 1 1
+  dir before System:
+# b_abort NO END
+  set 1 1 1 1
+  dir before System:
+# b_break NO END
+  set 1 1 1 1
+  dir before System:
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 0
+  mem start f35c210
+  mem after f310030
+# pass_34
+  computes 1, main returns
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f4242f0
+  mem after f4242f0
+# wrong_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f4223d0
+  mem after f3f03d0
+# t32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 1 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f4117c0
+  mem after f4117c0
+#### run 1
+== 5e07+close1+M.2-b
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint NO END
+  set 1 1 1 1
+  dir before System:
+# b_abort NO END
+  set 1 1 1 1
+  dir before System:
+# b_break NO END
+  set 1 1 1 1
+  dir before System:
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 1
+  mem start f2cb7e0
+  mem after f2cb7e0
+# pass_34
+  computes 1, main returns
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f315c20
+  mem after f315c20
+# wrong_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f315c60
+  mem after f2e3c60
+# t32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 1 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f305060
+  mem after f305060
+#### run 2
+== 5e07+close1+M.2-b
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint NO END
+  set 1 1 1 1
+  dir before System:
+# b_abort NO END
+  set 1 1 1 1
+  dir before System:
+# b_break NO END
+  set 1 1 1 1
+  dir before System:
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 1
+  mem start f2cb6e0
+  mem after f2cb6e0
+# pass_34
+  computes 1, main returns
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f315c70
+  mem after f315c70
+# wrong_32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f315c30
+  mem after f2e3c30
+# t32
+  start 1
+  blocks 1 written b text group+work
+  end 0
+  start 1
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  blocks 1 written b text group+work
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 1 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f304ff0
+  mem after f304ff0
+#### run 1
+== 5e07+close1+M.2-s5b
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint NO END
+  set 1 1 1 1
+  dir before System:
+# b_abort NO END
+  set 1 1 1 1
+  dir before System:
+# b_break NO END
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 1
+  mem start f2ca570
+  mem after f2ca570
+# pass_34
+  computes 1, main returns
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f3148b0
+  mem after f3148b0
+# wrong_32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f314a00
+  mem after f2e2a00
+# t32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 1 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f301ec0
+  mem after f301ec0
+#### run 2
+== 5e07+close1+M.2-s5b
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint NO END
+  set 1 1 1 1
+  dir before System:
+# b_abort NO END
+  set 1 1 1 1
+  dir before System:
+# b_break NO END
+  set 1 1 1 1
+  dir before System:
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 1
+  mem start f2ca570
+  mem after f2ca570
+# pass_34
+  computes 1, main returns
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f3148f0
+  mem after f3148f0
+# wrong_32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f314940
+  mem after f2e2940
+# t32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 1 after 0 ticks
+  unload: there 0 after 0 ticks
+  unload: there 0 after 0 ticks
+  mem start f301e30
+  mem after f301e30

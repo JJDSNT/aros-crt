@@ -1,0 +1,596 @@
+#### s2-one-M.2-b-1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+#### s2-one-M.2-b-2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+#### s2-one-M.2-b-AO1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+aside unloaded 19 held after 20 rounds fffffffffffffff0
+aside unloaded 19 held after 20 rounds 20
+  A: mem start f3ef380
+  A: mem after f3ef380
+opens unloaded 19 held after 20 rounds 40
+opens unloaded 19 held after 20 rounds 10
+  O: mem start f3ef320
+  O: mem after f3ef320
+#### s2-one-M.2-b-AO2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+aside unloaded 19 held after 20 rounds 20
+aside unloaded 19 held after 20 rounds fffffffffffffff0
+  A: mem start f3ef3e0
+  A: mem after f3ef3e0
+opens unloaded 19 held after 20 rounds ffffffffffffffd0
+opens unloaded 19 held after 20 rounds 20
+  O: mem start f3ef3e0
+  O: mem after f3ef3e0
+#### s2-one-M.2-b-G1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+  G: mem start f3ddaf0
+  G: mem after f3ddac0
+#### s2-one-M.2-b-G2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+  G: mem start f3ddae0
+  G: mem after f3ddab0
+#### s2-one-M.2-s2-1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-one-M.2-s2-2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-one-M.2-s2-AO1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+aside unloaded 19 held after 20 rounds fffffffffffffff0
+aside unloaded 19 held after 20 rounds 30
+  A: mem start f3edd10
+  A: mem after f3edd10
+opens unloaded 19 held after 20 rounds 17dc20
+opens unloaded 19 held after 20 rounds 17dc80
+  O: mem start f3edcf0
+  O: mem after f3edcf0
+#### s2-one-M.2-s2-AO2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+aside unloaded 19 held after 20 rounds ffffffffffffffd0
+aside unloaded 19 held after 20 rounds 30
+  A: mem start f3edbf0
+  A: mem after f3edbf0
+opens unloaded 19 held after 20 rounds 17dbe0
+opens unloaded 19 held after 20 rounds 17dbf0
+  O: mem start f3edc60
+  O: mem after f3edc60
+#### s2-one-M.2-s2-G1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f3dc3b0
+  G: mem after f3dc380
+#### s2-one-M.2-s2-G2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+  G: NO RESULT
+#### s2-one-M.2-s2-co1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+cycle unloaded 19 lost in 20 rounds 17db50
+tidy unloaded 19 lost in 20 rounds 0
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-one-M.2-s2-co2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+cycle unloaded 19 lost in 20 rounds 17db90
+tidy unloaded 19 lost in 20 rounds 0
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-one-M.2-s2p-1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-one-M.2-s2p-2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-one-M.2-s2p-AO1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+aside unloaded 19 held after 20 rounds 10
+aside unloaded 19 held after 20 rounds 10
+  A: mem start f4a1c60
+  A: mem after f4a1c60
+opens unloaded 19 held after 20 rounds 51bc0
+opens unloaded 19 held after 20 rounds 51c10
+  O: mem start f4a1c90
+  O: mem after f4a1c90
+#### s2-one-M.2-s2p-AO2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+aside unloaded 19 held after 20 rounds ffffffffffffffc0
+aside unloaded 19 held after 20 rounds 0
+  A: mem start f4a1ca0
+  A: mem after f4a1ca0
+opens unloaded 19 held after 20 rounds 51ca0
+opens unloaded 19 held after 20 rounds 51c40
+  O: mem start f4a1c30
+  O: mem after f4a1c30
+#### s2-one-M.2-s2p-G1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f490390
+  G: mem after f490360
+#### s2-one-M.2-s2p-G2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f490380
+  G: mem after f490350
+#### s2-one-M.2-s2p-co1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+cycle unloaded 19 lost in 20 rounds 51bb0
+tidy unloaded 19 lost in 20 rounds 0
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-one-M.2-s2p-co2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+cycle unloaded 19 lost in 20 rounds 51b40
+tidy unloaded 19 lost in 20 rounds 0
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-each-M.2-b-1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+#### s2-each-M.2-b-2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+#### s2-each-M.2-b-AO1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+aside unloaded 19 held after 20 rounds 150
+aside unloaded 19 held after 20 rounds 190
+  A: mem start f3ef370
+  A: mem after f3ef280
+opens unloaded 19 held after 20 rounds e0
+opens unloaded 19 held after 20 rounds e0
+  O: mem start f3ef480
+  O: mem after f3ef380
+#### s2-each-M.2-b-AO2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+aside unloaded 19 held after 20 rounds 100
+aside unloaded 19 held after 20 rounds 120
+  A: mem start f3ef3f0
+  A: mem after f3ef300
+opens unloaded 19 held after 20 rounds e0
+opens unloaded 19 held after 20 rounds e0
+  O: mem start f3ef470
+  O: mem after f3ef370
+#### s2-each-M.2-b-G1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+  G: mem start f3ddb70
+  G: mem after f3ddb40
+#### s2-each-M.2-b-G2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-b
+stored 1
+fetched, library there 0 block whole 0
+stored 1
+fetched, library there 0 block whole 0
+  G: mem start f3ddc70
+  G: mem after f3ddc40
+#### s2-each-M.2-s2-1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-each-M.2-s2-2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-each-M.2-s2-AO1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+aside unloaded 19 held after 20 rounds 110
+aside unloaded 19 held after 20 rounds 1b0
+  A: mem start f3ede00
+  A: mem after f3edd00
+opens unloaded 19 held after 20 rounds 17dcd0
+opens unloaded 19 held after 20 rounds 17dc90
+  O: mem start f3edd50
+  O: mem after f3edc40
+#### s2-each-M.2-s2-AO2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+aside unloaded 19 held after 20 rounds 120
+aside unloaded 19 held after 20 rounds 140
+  A: mem start f3edd40
+  A: mem after f3edc50
+opens unloaded 19 held after 20 rounds 17dd80
+opens unloaded 19 held after 20 rounds 17dc70
+  O: mem start f3edcb0
+  O: mem after f3edbd0
+#### s2-each-M.2-s2-G1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f3dc5f0
+  G: mem after f3dc5c0
+#### s2-each-M.2-s2-G2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f3dc500
+  G: mem after f3dc4d0
+#### s2-each-M.2-s2-co1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+cycle unloaded 19 lost in 20 rounds 17dc00
+tidy unloaded 19 lost in 20 rounds 80
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-each-M.2-s2-co2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2
+cycle unloaded 19 lost in 20 rounds 17dc00
+tidy unloaded 19 lost in 20 rounds 70
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-each-M.2-s2p-1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-each-M.2-s2p-2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+#### s2-each-M.2-s2p-AO1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+aside unloaded 19 held after 20 rounds 130
+aside unloaded 19 held after 20 rounds 140
+  A: mem start f4a1b60
+  A: mem after f4a1a60
+opens unloaded 19 held after 20 rounds 51cb0
+opens unloaded 19 held after 20 rounds 51cf0
+  O: mem start f4a1cf0
+  O: mem after f4a1c00
+#### s2-each-M.2-s2p-AO2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+aside unloaded 19 held after 20 rounds 140
+aside unloaded 19 held after 20 rounds 160
+  A: mem start f4a1d10
+  A: mem after f4a1c20
+opens unloaded 19 held after 20 rounds 51d00
+opens unloaded 19 held after 20 rounds 51d30
+  O: mem start f4a1dc0
+  O: mem after f4a1cd0
+#### s2-each-M.2-s2p-G1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f490510
+  G: mem after f4904e0
+#### s2-each-M.2-s2p-G2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+stored 1
+fetched, library there 0 block whole 1
+stored 1
+fetched, library there 0 block whole 1
+  G: mem start f4904f0
+  G: mem after f4904c0
+#### s2-each-M.2-s2p-co1
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+cycle unloaded 19 lost in 20 rounds 51c00
+tidy unloaded 19 lost in 20 rounds 70
+outlive unloaded 1 block whole 1
+outlive freed
+#### s2-each-M.2-s2p-co2
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 666), e = -2;
+      |                                  ^
+      |                                    {} { }
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-s2p
+cycle unloaded 19 lost in 20 rounds 51bd0
+tidy unloaded 19 lost in 20 rounds 80
+outlive unloaded 1 block whole 1
+outlive freed
+#### T30
+== 5e07+close1+M.2-s2
+S0 not in this campaign: take it from one with the same programs and systems
+T30 v_one, valid: pass (2 of 2)
+    2x 1
+T30 v_one, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 v_each, valid: pass (2 of 2)
+    2x 1
+T30 v_each, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 u_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 35800 (2)
+T30 e_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2500 (2)
+== 5e07+close1+M.2-s2p
+S0 not in this campaign: take it from one with the same programs and systems
+T30 v_one, valid: pass (2 of 2)
+    2x 1
+T30 v_one, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 v_each, valid: pass (2 of 2)
+    2x 1
+T30 v_each, grown and freed: pass (2 of 2)
+    2x (1, 1)
+T30 u_one, comes back: pass (2 of 2)
+    1x -0 bytes missing for each program, the block has 20000 | 1x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (2 of 2)
+    1x -0 bytes missing for each program, the block has 20000 | 1x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 29800 (2)
+T30 e_each, comes back: pass (2 of 2)
+    2x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2500 (2)
+#### what a pool of exec costs
+puddle 10000 empty 13000 one 13000 three 13000 left 0
+puddle 1000 empty 4000 one 4000 three 4000 left 0
+puddle 400 empty 3000 one 3000 three 3000 left 0

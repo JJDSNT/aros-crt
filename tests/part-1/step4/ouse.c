@@ -33,6 +33,8 @@
 #include <proto/task.h>
 #include <resources/task.h>
 struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); int OOrphans(void); void *OOwner(void); int OThread(void **); int OLazy(void); int OUse(void); int OWork(int, void **); void OStop(void);
+static volatile int race_go, race_bad, race_left;
+static void racer(void);
 static void helper(void); static void holder(void); static struct Task *volatile helper_task; static void late(struct OwnerClient *, ULONG, ULONG);
 static struct ExecBase *Sys; static APTR old_alloc; static struct Task *poor; static int at;
 /* only declared here: the first function of this file is the entry */
@@ -68,6 +70,16 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
         check("M1 refused, or a base of our own; none is left over", k > 0 && k < 200 && refused && !wrong && !live);
         OwnBase = OpenLibrary("own.library", 0); check("M2 with memory it opens", OwnBase && OBase() == OwnBase && OLive() == before + 1 && OOrphans() == lost); if (OwnBase) CloseLibrary(OwnBase);
         Signal(helper_task, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E); return rc; }
+    if (c == 'r') {         /* race: processes open and close at once, while the one that made them does so too, so that a parent comes and goes */
+        int k, n, made; ULONG rounds = 0; made = 0; race_go = race_bad = 0; race_left = 6;
+        for (n = 0; n < 6; n++) if (CreateNewProcTags(NP_Entry, (IPTR)racer, NP_Name, (IPTR)"ouse racer", TAG_DONE)) made++; else { Forbid(); race_left--; Permit(); }
+        race_go = 1;
+        for (k = 0; k < 3000 && race_left; k++) { struct Library *l = OpenLibrary("own.library", 0); if (!l) race_bad++; else CloseLibrary(l); rounds++; }
+        while (race_left) Delay(5);
+        OwnBase = OpenLibrary("own.library", 0);
+        say((IPTR)"   %id processes, 1500 rounds each, %id rounds here, %id wrong\n", made, rounds, race_bad);
+        check("T1 each had a good base each time", made == 6 && !race_bad); check("T2 nothing is left open, no orphan", OwnBase && OLive() == 1 && OOrphans() == 0);
+        if (OwnBase) CloseLibrary(OwnBase); return rc; }
     if (c == 'g') {
         int p = length > 5 && args[5] == 'p', z = p || (length > 5 && args[5] == 'z'), k, i, n0 = 0, n1 = 0; ULONG m; struct Library *root = NULL, *l; BPTR seg = LoadSeg(z ? "C:zuse" : "C:ouse"), out = Output(), nil = Open("NIL:", MODE_NEWFILE); CONST_STRPTR name = p ? "posixc.library" : z ? "z1.library" : "own.library";
         if (!seg || !nil || !(l = OpenLibrary(name, 0))) return 20;
@@ -143,4 +155,11 @@ static AROS_LH2(APTR, no_memory, AROS_LHA(IPTR, n, D0), AROS_LHA(ULONG, r, D1), 
     if (poor && FindTask(NULL) == poor && at-- == 0) return NULL;
     return AROS_CALL2(APTR, old_alloc, AROS_LCA(IPTR, n, D0), AROS_LCA(ULONG, r, D1), struct ExecBase *, SysBase);
     AROS_LIBFUNC_EXIT
+}
+static void racer(void)
+{
+    struct ExecBase *SysBase = Sys; struct DosLibrary *DOSBase = (struct DosLibrary *)OpenLibrary("dos.library", 0); int k; while (!race_go) Delay(1); for (k = 0; k < 1500; k++) {
+        struct Library *a = OpenLibrary("own.library", 0), *b = OpenLibrary("own.library", 0);      /* twice in one run: one base */
+        if (!a || a != b) { Forbid(); race_bad++; Permit(); } if (b) CloseLibrary(b); if (a) CloseLibrary(a); }
+    Forbid(); race_left--;
 }

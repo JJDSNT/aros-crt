@@ -10,6 +10,12 @@
 #include <proto/dos.h>
 #include <proto/task.h>
 #include <proto/stdc.h>
+#if defined(__mc68000) && !defined(RAW_EXIT)
+/* F71: Exit() on m68k writes A1 to A2 - 168, whatever A2 is. Here it is given a place for that; -DRAW_EXIT: as an ordinary program */
+#define LEAVE() do { static ULONG room[100]; register APTR d __asm("a6") = DOSBase; register APTR g __asm("a2") = room + 50; register LONG r __asm("d1") = 0; __asm volatile ("jsr %%a6@(-144)" : : "r"(d), "r"(g), "r"(r) : "memory"); } while (0)
+#else
+#define LEAVE() Exit(0)
+#endif
 APTR TaskResBase; extern struct Library *StdCBase;
 static int bad;
 static void check(const char *t, int ok, long a, long b) { bad += !ok; printf("%s %s: %ld %ld\n", ok ? "ok" : "NOT", t, a, b); fflush(stdout); }
@@ -21,7 +27,7 @@ static void run(const char *how, LONG n) { BPTR seg = LoadSeg("C:etest"); if (!s
 int main(int argc, char **argv)
 {
     FILE *f; int *p, inner = -1, i; pthread_t t[2]; struct Library *l;
-    if (argc > 1) { i = errno; if ((f = fopen("T:etest", "w"))) { fprintf(f, "%d", i); fclose(f); } errno = 33; if (argv[1][0] == 'e') { fflush(stdout); Exit(0); } return 0; }
+    if (argc > 1) { i = errno; if ((f = fopen("T:etest", "w"))) { fprintf(f, "%d", i); fclose(f); } errno = 33; if (argv[1][0] == 'e') { fflush(stdout); LEAVE(); } return 0; }
     TaskResBase = OpenResource("task.resource"); p = &errno;
     for (i = 0; i < 2; i++) {
         errno = 77; run(i ? "exit\n" : "return\n", i ? 5 : 7); { int now = errno; int *q = &errno; inner = -1;
@@ -43,7 +49,7 @@ int main(int argc, char **argv)
       check("E6 a plain task has its own; nothing is left of 8", k == 12 && foreign != p && fvalue == 66 && errno == 5 && before == after, fvalue, (long)(before - after)); }
     errno = 5;
     if ((l = OpenLibrary("own.library", 0))) { check("E7 a library that is loaded leaves it alone", errno == 5, errno, 0); CloseLibrary(l); } else check("no own.library", 0, 0, 0);
-    { struct DateStamp a, b; volatile int *q; LONG ticks; long n = 5000000; int j; for (j = 0; j < 2; j++) { DateStamp(&a); for (i = 0; i < n; i++) q = &errno; DateStamp(&b); (void)q; }
+    { struct DateStamp a, b; volatile int *q; LONG ticks; long n = sizeof(APTR) == 4 ? 100000 : 5000000;      /* an emulated 68030 is slow */ int j; for (j = 0; j < 2; j++) { DateStamp(&a); for (i = 0; i < n; i++) q = &errno; DateStamp(&b); (void)q; }
       ticks = (b.ds_Minute - a.ds_Minute) * 3000 + b.ds_Tick - a.ds_Tick; printf("E9 %ld ns for each errno\n", (long)(ticks * 20000000LL / n)); }
     printf("%d wrong\n", bad); return bad ? 10 : 0;
 }

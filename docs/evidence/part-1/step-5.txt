@@ -105,3 +105,133 @@
     errno: 11 ns (11 ticks for 20000000)
     malloc and free: 213 ns (32 ticks for 3000000)
     start and end of a program: 116000 ns (29 ticks for 5000)
+== AArch64, four processors, steps 4 and 5, posixc and stdc linked again
+[a64-a5] Wait 5: rc 0
+[a64-a5] etest: rc 0
+    ok E2 value and address afterwards: 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E2 value and address afterwards, inner one left by Exit(): 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    ok E5 a context on top has its own: 0 5
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    ok E7 a library that is loaded leaves it alone: 5 0
+    E9 1140 ns for each errno
+    0 wrong
+[a64-a5] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+[a64-a5] pfiles stale: rc 0
+    ok C4 the parent closed posixc before: its own files: -1
+    ok C5 the parent closed it between two opens: -1
+    0 wrong
+[a64-a5] ouse memory: rc 0
+       before: 1 bases, 0 of them left by runs that have ended
+    ok M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[a64-a5] ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+[a64-a5] othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+== m68k, steps 4 and 5
+[m5] Wait 5: rc 0
+[m5] etest: rc 0
+    ok E2 value and address afterwards: 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E2 value and address afterwards, inner one left by Exit(): 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    ok E5 a context on top has its own: 0 5
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    ok E7 a library that is loaded leaves it alone: 5 0
+    E9 19000 ns for each errno
+    0 wrong
+[m5] etest: rc 0
+    ok E2 value and address afterwards: 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E2 value and address afterwards, inner one left by Exit(): 77 1
+    ok E1 a program inside begins with 0: 0 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    ok E5 a context on top has its own: 0 5
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    ok E7 a library that is loaded leaves it alone: 5 0
+    E9 19400 ns for each errno
+    0 wrong
+[m5] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+== m68k, stdc unchanged
+[m5r] Wait 5: rc 0
+[m5r] etest: rc 10
+    NOT E2 value and address afterwards: 33 1
+    NOT E1 a program inside begins with 0: 77 0
+    NOT E2 value and address afterwards, inner one left by Exit(): 33 1
+    NOT E1 a program inside begins with 0: 77 0
+    ok E3 the same through another base: 1 5
+    ok E4 two threads, each its own, from 0: 0 0
+    NOT E5 a context on top has its own: 5 6
+    ok E6 a plain task has its own; nothing is left of 8: 66 0
+    ok E7 a library that is loaded leaves it alone: 5 0
+    E9 28000 ns for each errno
+    5 wrong
+== opens and closes at once: AArch64 with four processors
+[a64-r1] Wait 5: rc 0
+[a64-r1] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+[a64-r1] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+[a64-r1] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+[a64-r1] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+[a64-r1] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+== the same, x86_64
+[r2] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+[r2] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan
+== the same, m68k
+[r3] Wait 5: rc 0
+[r3] ouse race: rc 0
+       6 processes, 1500 rounds each, 3000 rounds here, 0 wrong
+    ok T1 each had a good base each time
+    ok T2 nothing is left open, no orphan

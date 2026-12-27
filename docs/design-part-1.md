@@ -588,13 +588,14 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 | | x86_64 | m68k | AArch64, four processors |
 | --- | --- | --- | --- |
 | **test of #2904** | right, 3 runs | right | right |
-| **C1 to C3, C6 to C9**, legitimate behaviour | the same before and after | the same as predicted | the same (*`posixc` was not linked again there*) |
-| **C4, C5**, closed parent | before: C5 crashes, unchanged and with step 4. **After: right** | before: does not end at C5. **After: right** | *not run*, for the same reason |
+| **C1 to C3, C6 to C9**, legitimate behaviour | the same before and after | the same as predicted | the same |
+| **C4, C5**, closed parent | before: C5 crashes, unchanged and with step 4. **After: right** | before: does not end at C5. **After: right** | after: right, with `posixc` linked again ([with step 5](evidence/part-1/step-5.txt)) |
 | tests of step 4 (K, P8, H, L, R, M1 to M3) | right | right (*without L, M3*) | right (*without M3*) |
 
 - The rules run on the build machine under two sanitizers; a seventh fault, *a released client is still taken for one*, is caught by all six cases.
 - The parent *memory used again by a base* was never hit (SKIP); *used again by another task* was, on all three.
 - *Cost:* 32 bytes for each base. The search is as long as the list of open bases, so orphans (F72) lengthen it: one reason more to have none.
+- *Limit:* a parent found valid can go right afterwards, if a base is closed while its owner is ending: that release does not wait for `lddemon`. It is the same open question as a parent that closes while the child uses its files, and goes with it to part 3.
 - *Limit:* an address that is used again by a new base of the same ancestor is accepted. It is then a valid base of the right task.
 - **A failure of our own tests explained:** M1 and M2 failed whenever a program had left by `Exit()` before. They took for granted that the system has no other base. Orphans are now [judged apart](#bases-left-behind-a-regression-in-between-to-be-resolved-in-part-2), so nothing is hidden.
 
@@ -636,7 +637,9 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 ### Step 5: results
 
-[Output](evidence/part-1/step-5.txt), [patch](../patches/part-1/0005-stdc-errno-of-a-run.patch). *Red* before the change as predicted: E1, E2, E5, E7. **x86_64: all of `etest` right**, and the tests of step 4 as before.
+[Output](evidence/part-1/step-5.txt), [patch](../patches/part-1/0005-stdc-errno-of-a-run.patch). *Red* before the change as predicted: E1, E2, E5, E7. **All of `etest` is right on x86_64, m68k and AArch64 with four processors**, and the tests of step 4 as before. *On m68k E7 was right before as well:* there a library is set up in the process of `lddemon`. One `errno` there: 28 µs before, 19 now, other guests running.
+
+**Opens and closes at once** (`ouse race`): six processes, 1500 rounds each, while the process that made them, their parent, opens and closes 3000 times. Each always had the right base, nothing left over: AArch64 with four processors 5 of 5, x86_64 2 of 2, m68k 1 of 1. *`lddemon` lets one open or close of a library run at a time, so this shows the whole, not genmodule alone.* The rules underneath are tried without that on the build machine.
 
 | Cost, x86_64, alone on the machine, three guests each | `5e07+close1` | steps 1 to 3 | step 4 | **steps 4 and 5** | limit |
 | --- | --- | --- | --- | --- | --- |

@@ -6,6 +6,7 @@
 #include <exec/libraries.h>
 #include <exec/execbase.h>
 #include <utility/hooks.h>
+#include <dos/dos.h>
 #include <proto/exec.h>
 #include <proto/task.h>
 #include "loadshared.h"
@@ -28,6 +29,7 @@ AROS_LH1(BPTR, Expunge, AROS_LHA(struct base *, d, D0), struct base *, b, 3, L)
 {
     AROS_LIBFUNC_INIT
     BPTR seg = b->seg; struct lib_seen *me = seen(); struct load_shared *s = (struct load_shared *)FindSemaphore(SHARED);
+    if (me && me->loading) { me->asked++; return BNULL; }
     if (b->lib.lib_OpenCnt) { b->lib.lib_Flags |= LIBF_DELEXP; return BNULL; }
     Remove(&b->lib.lib_Node); if (me) me->expunged_at = ++s->count;
     if (b->inner) CloseLibrary(b->inner);
@@ -41,14 +43,17 @@ static AROS_UFH3(struct base *, init, AROS_UFHA(APTR, d, D0), AROS_UFHA(BPTR, se
     AROS_USERFUNC_INIT
     struct lib_seen *me; struct Library *TaskResBase; struct TaskContext *c; struct base *b;
     SysBase = sys; TaskResBase = OpenResource("task.resource"); me = seen(); if (!me) return NULL;
-    c = CurrentTaskContext(FALSE); me->owner = c ? c->tcx_Owner : NULL; me->task = FindTask(NULL);
+    c = CurrentTaskContext(FALSE); me->owner = c ? c->tcx_Owner : NULL; me->task = FindTask(NULL); me->seg = seg;
     if (c && KIND != EMPTY) { client.oc_Function = ended; client.oc_Flags = OCF_ENDONLY; me->entered = AddOwnerClient(c->tcx_Owner, &client); }
     if (KIND == FAILS) return NULL;
     b = (struct base *)MakeLibrary(table, NULL, NULL, sizeof(*b), BNULL); if (!b) return NULL;
     b->lib.lib_Node.ln_Type = NT_LIBRARY; b->lib.lib_Node.ln_Name = (char *)name; b->lib.lib_Version = 1; b->lib.lib_IdString = (APTR)id; b->lib.lib_Flags = LIBF_CHANGED | LIBF_SUMUSED;
     b->seg = seg; b->sys = sys;
     if (KIND == OUTER) { b->inner = OpenLibrary("l0.library", 0); me->broken |= CurrentTaskContext(FALSE) != c; }
-    AddLibrary(&b->lib); return b;
+    if (KIND == SLOW) me->loading = 1;
+    AddLibrary(&b->lib);
+    if (KIND == SLOW) { Signal((struct Task *)((struct load_shared *)FindSemaphore(SHARED))->parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F); me->loading = 0; }
+    return b;
     AROS_USERFUNC_EXIT
 }
 const struct Resident tag = { RTC_MATCHWORD, (struct Resident *)&tag, (APTR)(&tag + 1), 0, 1, NT_LIBRARY, 0, (char *)name, (char *)id, (APTR)init };

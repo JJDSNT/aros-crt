@@ -319,5 +319,24 @@ Written before the code.
 
 - **The key between a library and its owner is the list of segments, not the base.** A library with a base for each client is closed through *another* base than the one that was loaded.
 - **`lddemon` has no list and no lock of its own.** Its records are clients of an owner that belongs to `lddemon`, so `task.resource`'s lock guards them, with several processors too.
-- **A module in ROM never says that it has gone** (no segments). What it left ends when it is set up again. At most one owner for each such module waits like that; its code does not go away.
+- **A module in ROM never says that it has gone** (no segments). What it left ends when it is set up again. At most one owner for each such module waits like that; its code does not go away. *Improved the same day, [below](#the-key-between-a-module-and-its-owner).*
 - *`UnLoadSeg()` for a library with an owner now comes after `Permit()`.* If the caller has a `Forbid()` of its own, as the flushing of memory does, the end runs under it, and a client that waits breaks it. Known from [unloading without waiting](unloading-without-waiting.md), belongs to part 5.
+
+### The key between a module and its owner
+
+2026-12-27, on three questions of the project owner: segments used again; modules without segments; loading and unloading at the same time, with several processors above all. **The model of owners did not change. The association in `lddemon` needed four additions.** `loadtest` has six more checks for them: [*Red*](evidence/part-1/step-3b-red.txt) 13 of 16 with step 3 as it was, [*Green*](evidence/part-1/step-3b-green.txt) **16 of 16, three runs.**
+
+**The list of segments is a key, not an identity.** The identity is the owner: a pointer covered by counts, and a number never given twice.
+
+| Question | As it was | Added |
+| --- | --- | --- |
+| **The same segments again** (S1) | right: the record is taken away before `UnLoadSeg()`, so an address comes back only when no record has it. **39 of 40 reloads came to the same address, 40 of 40 owners were told right** | **A.** a module unloaded past `lddemon` would leave a record. The next load at that address recognises it, says so, and gives the owner up *without calling* its clients, whose code may be gone. Not tested: nobody in the tree was found to do it |
+| **Modules without segments** (S2) | key is the resident; the end came only when the module was set up again: safe, but late (*Red*) | **B.** `RemLibrary()` looks whether the module has left the system's list, and ends it then. If it goes later, at its last close, it is still ended when it comes again |
+| | | **C.** the *kind* belongs to the key. On m68k a BPTR is an address divided by four and can equal the address of a resident. *Found by reasoning, not tested* |
+| **At the same time** (S3) | one call to expunge returns the segments once, so one task has them; searching and taking away are under `task.resource`'s lock. **Gap:** between the module's appearing in the system's list and its record (*Red*). `Forbid()` closes it with one processor, *unless* the module waits after `AddLibrary()`; genmodule's code does not, a library made by hand may. With several processors it does not close it | **D.** `RemLibrary()` declines a module that *another* task is still setting up. It never waits for that, so a `Forbid()` of its caller holds. Opening and closing are kept out by the lock of the object already |
+
+**Still open:**
+
+- **Modules set up while the system starts** do not come through `lddemon` and have no owner of their own. *Step 4 has to say in whose name a C library is opened there.*
+- **Several processors: compiled only.** `lddemon`, `dos` and the new files of `task.resource` compile for that variant without complaint; nothing of it has run.
+- Flushing memory runs the end of a module while the system's lists are locked, as it does with the module's own expunge today. Part 5.

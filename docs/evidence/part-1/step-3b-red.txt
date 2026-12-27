@@ -1,0 +1,20 @@
+ok P7 the library is there after the program that loaded it
+ok P7 the end of that program is not its own
+ok P7 told once, by its unloading, and its code is still there
+ok P7 three owners: program, library, library inside it
+ok P7 the program's context is as before
+ok P7 the outer one goes, the inner one stays
+ok P7 the inner one goes
+ok P7 one that refuses is told, while its code is there
+ok P7 and the program's context is as before
+   -323200 bytes missing after 50 rounds
+   0 bytes missing after 50 rounds
+ok P7 nothing is left of any of them
+   39 of 40 at the place of the one before
+ok S1 a list of segments used again: each owner told once, by its own unloading
+ok S2 a module without segments is an owner too
+NOT S2 told when it goes, not when it comes again
+NOT S2 set up again: a new owner, not told
+NOT S3 a library that another task is still loading is not asked to go
+ok S3 afterwards it is, and is told
+loadtest: 13 of 16

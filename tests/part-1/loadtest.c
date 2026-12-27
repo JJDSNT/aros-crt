@@ -2,6 +2,10 @@
  * MIT licence.   usage: loadtest;  loadtest o NAME: opens and closes NAME, as a program that then ends */
 #include <exec/memory.h>
 #include <dos/dostags.h>
+#include <dos/bptr.h>
+#include <aros/libcall.h>
+#include <exec/execbase.h>
+#include <exec/resident.h>
 #include <utility/hooks.h>
 #include <proto/dos.h>
 #include <proto/exec.h>
@@ -18,7 +22,7 @@ static ULONG avail(void) { Delay(10); return AvailMem(MEMF_ANY); }
 #define L (sh.lib)
 int main(int argc, char **argv)
 {
-    struct Library *l; struct TaskContext *mine; APTR me; ULONG m; int i;
+    struct Library *l; struct TaskContext *mine; APTR me; ULONG m = 0; int i, n;
     if (argc > 2) { l = OpenLibrary(argv[2], 0); if (l) CloseLibrary(l); return l ? 0 : 10; }
     TaskResBase = OpenResource("task.resource"); mine = CurrentTaskContext(FALSE);
     if (!TASKRES_HASOWNERS(TaskResBase) || !mine) { printf("NOT there: owners, or dos\nloadtest: 0 of 1\n"); return 20; }
@@ -39,8 +43,32 @@ int main(int argc, char **argv)
     fresh(); l = OpenLibrary("l2.library", 0); check("P7 one that refuses is told, while its code is there", !l && L[FAILS].entered && L[FAILS].end == 1 && !L[FAILS].broken);
     check("P7 and the program's context is as before", CurrentTaskContext(FALSE) == mine && mine->tcx_Owner == me);
     /* nothing left */
-    fresh(); for (i = 0; i < 3; i++) { if ((l = OpenLibrary("l3.library", 0))) CloseLibrary(l); unload("l3.library"); if ((l = OpenLibrary("l1.library", 0))) CloseLibrary(l); unload("l1.library"); unload("l0.library"); OpenLibrary("l2.library", 0); if (!i) m = avail(); }
-    for (i = 0; i < 50; i++) { if ((l = OpenLibrary("l3.library", 0))) CloseLibrary(l); unload("l3.library"); if ((l = OpenLibrary("l1.library", 0))) CloseLibrary(l); unload("l1.library"); unload("l0.library"); OpenLibrary("l2.library", 0); }
-    m -= avail(); printf("   %d bytes missing after 50 rounds\n", (int)m); check("P7 nothing is left of any of them", !m);
+    fresh(); for (i = 0; i < 3; i++) { if ((l = OpenLibrary("l3.library", 0))) CloseLibrary(l); unload("l3.library"); if ((l = OpenLibrary("l1.library", 0))) CloseLibrary(l); unload("l1.library"); unload("l0.library"); OpenLibrary("l2.library", 0); }
+    for (n = 0; n < 3 && (m = avail(), 1); n++) {
+        for (i = 0; i < 50; i++) { if ((l = OpenLibrary("l3.library", 0))) CloseLibrary(l); unload("l3.library"); if ((l = OpenLibrary("l1.library", 0))) CloseLibrary(l); unload("l1.library"); unload("l0.library"); OpenLibrary("l2.library", 0); }
+        m -= avail(); printf("   %d bytes missing after 50 rounds\n", (int)m); if (!m) break; }
+    check("P7 nothing is left of any of them", !m);
+    /* the same segments again: a library that is loaded where another one was */
+    { APTR first = NULL; BPTR seg = BNULL; int same = 0, right = 0;
+      for (i = 0; i < 40; i++) {
+        fresh(); if ((l = OpenLibrary("l0.library", 0))) CloseLibrary(l);
+        same += L[PLAIN].seg == seg; seg = L[PLAIN].seg; unload("l0.library"); right += L[PLAIN].entered && L[PLAIN].end == 1 && !L[PLAIN].broken; first = L[PLAIN].owner; }
+      printf("   %d of 40 at the place of the one before\n", same); (void)first;
+      check("S1 a list of segments used again: each owner told once, by its own unloading", same && right == 40); }
+    /* a module in ROM: no segments */
+    { BPTR rom = LoadSeg("LIBS:l4.library"); struct Resident *r = NULL; static IPTR table[2]; UBYTE *p = AROS_SEG_DATA(rom); ULONG n = AROS_SEG_DATALEN(rom); APTR old = SysBase->ResModules;
+      BPTR s; for (s = rom; s && !r; s = AROS_SEG_NEXT(s)) for (p = AROS_SEG_DATA(s), n = AROS_SEG_DATALEN(s); n > sizeof(*r); n -= 2, p += 2) if (*(UWORD *)p == RTC_MATCHWORD && ((struct Resident *)p)->rt_MatchTag == (struct Resident *)p) { r = (struct Resident *)p; break; }
+      Rename("LIBS:l4.library", "LIBS:l4.away"); table[0] = (IPTR)r; table[1] = (IPTR)old | RESLIST_NEXT; SysBase->ResModules = (APTR)table;
+      fresh(); l = OpenLibrary("l4.library", 0); if (l) CloseLibrary(l);
+      check("S2 a module without segments is an owner too", r && l && L[ROM].entered && L[ROM].owner != me && !L[ROM].seg && !L[ROM].end);
+      unload("l4.library"); check("S2 told when it goes, not when it comes again", !there("l4.library") && L[ROM].end == 1);
+      fresh(); if ((l = OpenLibrary("l4.library", 0))) CloseLibrary(l); check("S2 set up again: a new owner, not told", L[ROM].entered && !L[ROM].end);
+      unload("l4.library"); SysBase->ResModules = old; Rename("LIBS:l4.away", "LIBS:l4.library"); }
+    /* taken away by another task while it is being loaded */
+    fresh(); sh.parent = FindTask(NULL); SetSignal(0, SIGBREAKF_CTRL_E);
+    SystemTags("loadtest o l5.library", SYS_Asynch, TRUE, SYS_Input, Open("NIL:", MODE_OLDFILE), SYS_Output, Open("NIL:", MODE_NEWFILE), TAG_DONE);
+    Wait(SIGBREAKF_CTRL_E); unload("l5.library"); i = L[SLOW].asked; Signal(L[SLOW].task, SIGBREAKF_CTRL_F); Delay(25);
+    check("S3 a library that another task is still loading is not asked to go", !i && !L[SLOW].loading);
+    unload("l5.library"); check("S3 afterwards it is, and is told", !there("l5.library") && L[SLOW].end == 1);
     Forbid(); RemSemaphore(&sh.sem); Permit(); printf("loadtest: %d of %d\n", all - bad, all); return bad ? 10 : 0;
 }

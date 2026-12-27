@@ -43,7 +43,7 @@ static AROS_UFH3(struct base *, init, AROS_UFHA(APTR, d, D0), AROS_UFHA(BPTR, se
     AROS_USERFUNC_INIT
     struct lib_seen *me; struct Library *TaskResBase; struct TaskContext *c; struct base *b;
     SysBase = sys; TaskResBase = OpenResource("task.resource"); me = seen(); if (!me) return NULL;
-    c = CurrentTaskContext(FALSE); me->owner = c ? c->tcx_Owner : NULL; me->task = FindTask(NULL); me->seg = seg;
+    c = CurrentTaskContext(FALSE); me->owner = c ? c->tcx_Owner : NULL; me->task = FindTask(NULL); me->seg = seg; me->canary = &canary;
     if (c && KIND != EMPTY) { client.oc_Function = ended; client.oc_Flags = OCF_ENDONLY; me->entered = AddOwnerClient(c->tcx_Owner, &client); }
     if (KIND == FAILS) return NULL;
     b = (struct base *)MakeLibrary(table, NULL, NULL, sizeof(*b), BNULL); if (!b) return NULL;

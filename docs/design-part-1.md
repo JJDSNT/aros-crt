@@ -374,3 +374,34 @@ Nor is it certain to be noticed at all: only a later module *at the same address
 2026-12-27, emulated 68030, own ROM with steps 1 to 3 *before* S4, C libraries of the pair: [`ownertest` 20 of 20, `runtest` 15 of 15, `loadtest` 16 of 16](evidence/part-1/steps-1-3-m68k.txt), one run each. First attempts had run into the time limit.
 
 **Open: the cost there.** Begin and end of an owner took 0.52 ms, a whole `RunCommand()` 0.87 ms, on a loaded machine and in an emulator. That relation is far worse than on x86_64 (0.4 of 3.2 µs). *No control measured yet*, so no verdict.
+
+### Unloading: waiting, segments in use, and the contract
+
+2026-12-27, on three questions of the project owner about F60. **The solution was right in its place, but it did not guarantee any of the three.** Eleven more checks in S4; [*Red*](evidence/part-1/step-3d-red.txt), with S4 as it was: 25 of 31, all three gaps shown. [*Green*](evidence/part-1/step-3d-green.txt): **32 of 32, three runs** (the last check is only reached when the one before it holds). [Rules on the build machine](evidence/part-1/step-3d-host.txt): right, the six faults still found.
+
+| Question | *Red* | Now |
+| --- | --- | --- |
+| **No new waiting under `Forbid()`** | an end that waits broke the caller's `Forbid()`, by `UnLoadSeg()` and by `RemLibrary()` | a client says whether its end may wait (`OCF_MAYWAIT`). If one does and the caller has a `Forbid()`, `EndTaskOwner()` does nothing and says so; the end then runs in a process of its own. *If none does, it is done at once*, so flushing memory gives it back at once |
+| **No circle between `dos` and `lddemon`** | - | the daemon never runs an end itself: that might open a library from disk, and wait for the daemon. Ends run without a lock of ours; with several processors they had run inside the lock of the object, now after it. *Tested:* an end that waits and loads a library from disk |
+| **Segments stay while they are used** | functions of the end: right already. **A thread of the module that still held it lost its code** | the segments have an entry of their own, *told last and released last*. They go when nobody works in the name of the module any more: at once, or through the daemon when its last thread has ended |
+| **Unloading, or breaking the contract** | segments of a library in use were freed; `InternalUnLoadSeg()` went past us | the hook is at `InternalUnLoadSeg()`, which `UnLoadSeg()` calls too |
+
+**What counts as unloading:**
+
+| | |
+| --- | --- |
+| `CloseLibrary()`, `CloseDevice()`, `RemLibrary()`, `RemDevice()`; expunge and then `UnLoadSeg()` or `InternalUnLoadSeg()` | **legitimate:** the owner ends as usual |
+| the same two for a module that is *still in the system's list* | **against the contract: refused**, `ERROR_OBJECT_IN_USE`, with a message |
+| `FreeMem()` on segments, or anything else past `dos` | **against the contract, and cannot be made safe.** What was lost is said if the address comes back |
+
+**Against our invariants:** each owner ends once (S4 a, c, e); nothing is used after its release (f); who holds delays the release, never the end (f: told at once, released later); no waiting for another task inside of a lock (g).
+
+**Limits, stated and not accepted by that:**
+
+- *A thread that never ends keeps the segments of its module for good.* Memory lost, instead of code pulled away. It belongs to QA-107, part 4.
+- *A thread must hold its module to be protected.* That is what `libpthread` will do in step 4. A task made by hand that holds nothing is as unprotected as today.
+- *An end that waits without saying so* breaks a `Forbid()`. The C library has to set the mark correctly, from step 4 on.
+- An end that was put off gives its memory back later. For an allocation that flushes, that can be too late; to be measured when C libraries mark their entries, with P6 and part 5.
+- `UnLoadSeg()` has always taken a semaphore of `dos` itself; that is not changed.
+- No memory for the process: the daemon tries again. *Not tested.* Several processors: compiled, not run.
+

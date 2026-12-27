@@ -13,10 +13,10 @@ index 5fb53aff..d0995a88 100644
  ifneq ($(ROM_OPTIMIZATION_CFLAGS),)
 diff --git a/rom/task/owner.c b/rom/task/owner.c
 new file mode 100644
-index 00000000..2ddf3e10
+index 00000000..4e6c6ef9
 --- /dev/null
 +++ b/rom/task/owner.c
-@@ -0,0 +1,375 @@
+@@ -0,0 +1,379 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -167,7 +167,7 @@ index 00000000..2ddf3e10
 +    NAME */
 +#include <proto/task.h>
 +
-+        AROS_LH1(VOID, EndTaskOwner,
++        AROS_LH1(BOOL, EndTaskOwner,
 +
 +/*  SYNOPSIS */
 +        AROS_LHA(APTR, owner, A0),
@@ -183,7 +183,8 @@ index 00000000..2ddf3e10
 +        owner - the owner.
 +
 +    RESULT
-+        -
++        FALSE if nothing was done: the caller is under Forbid() or Disable(),
++        and a client may wait (OCF_MAYWAIT). Call it again from elsewhere.
 +
 +    NOTES
 +        Private to the system. See <resources/task.h>.
@@ -194,8 +195,11 @@ index 00000000..2ddf3e10
 +{
 +    AROS_LIBFUNC_INIT
 +
++    if (PLACE_NOWAIT() && owner_MayWait(OP, owner))
++        return FALSE;
 +    owner_End(OP, owner, OCH_OWN);
 +    owner_Drop(OP, owner);
++    return TRUE;
 +
 +    AROS_LIBFUNC_EXIT
 +}
@@ -394,10 +398,10 @@ index 00000000..2ddf3e10
 +}
 diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
 new file mode 100644
-index 00000000..822074fb
+index 00000000..4ed8b51c
 --- /dev/null
 +++ b/rom/task/owner_core.c
-@@ -0,0 +1,378 @@
+@@ -0,0 +1,394 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -547,6 +551,19 @@ index 00000000..822074fb
 +    place_Unlock(op);
 +    if (first)
 +        owner_Tell(op, owner, how);
++}
++
++/* Whether a client that has not been told yet may wait when it is */
++BOOL owner_MayWait(struct OwnerPlace *op, struct TaskOwner *owner)
++{
++    struct MinNode *n;
++    BOOL wait = FALSE;
++
++    place_Lock(op);
++    for (n = FIRST(&owner->to_Clients); IS_NODE(n) && !wait; n = n->mln_Succ)
++        wait = (((struct OwnerClient *)n)->oc_Flags & OCF_MAYWAIT) != 0;
++    place_Unlock(op);
++    return wait;
 +}
 +
 +/* The caller holds the owner already, or works in its name */
@@ -722,7 +739,10 @@ index 00000000..822074fb
 +            client->oc_Users = NULL;
 +        if (client->oc_Users)
 +            (*client->oc_Users)++;
-+        list_AddTail(&owner->to_Clients, &client->oc_Node);
++        if (client->oc_Flags & OCF_LAST)
++            list_AddHead(&owner->to_Clients, &client->oc_Node);
++        else
++            list_AddTail(&owner->to_Clients, &client->oc_Node);
 +    }
 +    place_Unlock(op);
 +    return ok;
@@ -778,10 +798,10 @@ index 00000000..822074fb
 +}
 diff --git a/rom/task/owner_core.h b/rom/task/owner_core.h
 new file mode 100644
-index 00000000..89b8b56c
+index 00000000..28329556
 --- /dev/null
 +++ b/rom/task/owner_core.h
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,72 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -846,6 +866,7 @@ index 00000000..89b8b56c
 +void owner_LeaveAll(struct OwnerPlace *op, struct Task *me);
 +void owner_TaskGone(struct OwnerPlace *op, struct Task *task, ULONG id);
 +void owner_End(struct OwnerPlace *op, struct TaskOwner *owner, ULONG how);
++BOOL owner_MayWait(struct OwnerPlace *op, struct TaskOwner *owner);
 +void owner_Hold(struct OwnerPlace *op, struct TaskOwner *owner);
 +void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner);
 +BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client);
@@ -855,10 +876,10 @@ index 00000000..89b8b56c
 +#endif /* OWNER_CORE_H */
 diff --git a/rom/task/owner_place.h b/rom/task/owner_place.h
 new file mode 100644
-index 00000000..6ce51d38
+index 00000000..357a494e
 --- /dev/null
 +++ b/rom/task/owner_place.h
-@@ -0,0 +1,46 @@
+@@ -0,0 +1,49 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -881,6 +902,9 @@ index 00000000..6ce51d38
 +
 +#define place_Alloc(op, size)   AllocMem((size), MEMF_PUBLIC | MEMF_CLEAR)
 +#define place_Free(op, m, size) FreeMem((m), (size))
++
++/* The caller relies on Forbid() or Disable(): waiting would break it */
++#define PLACE_NOWAIT()          (TDNESTCOUNT_GET >= 0 || IDNESTCOUNT_GET >= 0)
 +
 +/* Not a semaphore: a task may be removed while it waits for one, and an end
 +   may come under Forbid(), which waiting would break. */
@@ -906,7 +930,7 @@ index 00000000..6ce51d38
 +
 +#endif /* OWNER_PLACE_H */
 diff --git a/rom/task/task.conf b/rom/task/task.conf
-index a04ceff3..9027dbe7 100644
+index a04ceff3..8e712f0d 100644
 --- a/rom/task/task.conf
 +++ b/rom/task/task.conf
 @@ -1,5 +1,5 @@
@@ -932,7 +956,7 @@ index a04ceff3..9027dbe7 100644
 +struct TaskContext *BeginTaskContext(APTR owner, ULONG kind) (A0, D0)
 +APTR EndTaskContext(struct TaskContext *context, BOOL keep) (A0, D0)
 +struct TaskContext *CurrentTaskContext(BOOL make) (D0)
-+VOID EndTaskOwner(APTR owner) (A0)
++BOOL EndTaskOwner(APTR owner) (A0)
 +VOID HoldTaskOwner(APTR owner) (A0)
 +VOID DropTaskOwner(APTR owner) (A0)
 +BOOL AddOwnerClient(APTR owner, struct OwnerClient *client) (A0, A1)
@@ -940,10 +964,10 @@ index a04ceff3..9027dbe7 100644
 +BOOL RemOwnerClient(struct OwnerClient *client) (A0)
  ##end functionlist
 diff --git a/rom/task/task.h b/rom/task/task.h
-index ead27246..b6835716 100644
+index ead27246..ab4a8c6e 100644
 --- a/rom/task/task.h
 +++ b/rom/task/task.h
-@@ -79,4 +79,55 @@ struct TaskNotifyMsg
+@@ -79,4 +79,59 @@ struct TaskNotifyMsg
  #define TNA_REMOVED                     (2)
  #define TNA_FAILED                      (3)
  
@@ -988,6 +1012,10 @@ index ead27246..b6835716 100644
 +
 +/* The code of oc_Function lasts as long as the owner only: one call, OCP_END */
 +#define OCF_ENDONLY                     (1 << 0)
++/* OCP_END may wait, for a file or another task. Without this it must not */
++#define OCF_MAYWAIT                     (1 << 1)
++/* Told after all others, and released after them */
++#define OCF_LAST                        (1 << 2)
 +
 +/* Phases. OCP_GONE and OCP_FREE come in any task, and must not wait */
 +#define OCP_END                         (1)     /* the owner ends; let go of other owners       */

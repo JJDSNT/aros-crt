@@ -55,6 +55,8 @@ int main(void)
 {
     BPTR raw = LoadSeg("C:runraw"), c = LoadSeg("C:runchild"), out; struct Task *p; LONG rc, e; ULONG m, t; int i, ok;
     TaskResBase = OpenResource("task.resource"); me = FindTask(NULL); sh.inner = raw;
+    if (raw && !TASKRES_HASOWNERS(TaskResBase))      /* the control of the cost */
+    { t = ticks(); for (i = 0; i < 100000 / SLOWER; i++) RunCommand(raw, 65536, "\n", 1); t = ticks() - t; printf("   a program without a C library: %d ns\n", (int)(t * 200 * SLOWER)); }
     if (!TASKRES_HASOWNERS(TaskResBase) || !raw || !c) { printf("NOT there: owners, or a program\nruntest: 0 of 1\n"); return 20; }
     check("P1 a program finds a context, without asking for one", (mine = CurrentTaskContext(FALSE)) != NULL);
 #define RUN(name, seg, how, want) rc = run(seg, how); e = IoErr(); \

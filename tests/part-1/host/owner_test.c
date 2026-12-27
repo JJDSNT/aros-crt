@@ -19,10 +19,10 @@ void bad(const char *what, int line)
 
 /* A library: its code is there until it is unloaded */
 struct lib { ULONG users; atomic_int unloaded; };
-struct base { struct OwnerClient c; atomic_int ended, gone; int how; struct lib *lib; int leave; };
+struct base { struct OwnerClient c; atomic_int ended, gone; int how; struct lib *lib; int leave, told, left; };
 static atomic_long made, freed, ends, foreign;
 static struct lib forever;
-static int slow;
+static int slow; static atomic_int order;
 
 static void discard(struct base *b) { atomic_fetch_add(&freed, 1); free(b); }
 
@@ -40,13 +40,13 @@ static void function(struct OwnerClient *c, ULONG phase, ULONG how)
         CHECK(!atomic_load(&b->gone));
         atomic_fetch_add(&ends, 1);
         if (how == OCH_FOREIGN) atomic_fetch_add(&foreign, 1);
-        b->how = how;
+        b->how = how; b->told = atomic_fetch_add(&order, 1);
         if (c->oc_Flags & OCF_ENDONLY) discard(b);
     }
     else if (phase == OCP_GONE)
     {
         CHECK(atomic_load(&b->ended) == 1);
-        CHECK(atomic_fetch_add(&b->gone, 1) == 0);
+        CHECK(atomic_fetch_add(&b->gone, 1) == 0); b->left = atomic_fetch_add(&order, 1);
     }
     else
     {
@@ -151,6 +151,12 @@ static void rules(void)
     a = owner_Begin(P, me, NULL, TOK_RUN); ends = 0;
     enter(OWNER(a), &forever, NULL, OCF_ENDONLY); x = enter(OWNER(a), &forever, NULL, 0);
     CHECK(forever.users == 1); owner_Leave(P, me, a, FALSE); CHECK(ends == 2); release(x); nothing_left();
+
+    /* told and released last, whenever it was entered; may an end wait? */
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, NULL, OCF_LAST); y = enter(OWNER(a), &forever, NULL, 0); order = 0;
+    CHECK(!owner_MayWait(P, OWNER(a))); release(enter(OWNER(a), &forever, NULL, 0));
+    { struct base *z = enter(OWNER(a), &forever, NULL, OCF_MAYWAIT); CHECK(owner_MayWait(P, OWNER(a))); release(z); CHECK(!owner_MayWait(P, OWNER(a))); }
+    owner_Leave(P, me, a, FALSE); CHECK(y->told < x->told && x->told < y->left && y->left < x->left); release(x); release(y); nothing_left();
 
     /* O6, O7 */
     for (i = 0; i < 10000; i++) { a = owner_Begin(P, me, NULL, TOK_RUN); owner_Leave(P, me, a, FALSE); }

@@ -5,6 +5,7 @@
 #include <dos/bptr.h>
 #include <aros/libcall.h>
 #include <proto/alib.h>
+#include <aros/asmcall.h>
 #include <exec/execbase.h>
 #include <exec/resident.h>
 #include <utility/hooks.h>
@@ -22,8 +23,32 @@ static void unload(const char *n) { struct Library *l; Forbid(); if ((l = there(
 static ULONG avail(void) { Delay(10); return AvailMem(MEMF_ANY); }
 #define L (sh.lib)
 /* S4: a client whose code is elsewhere, as that of a C library is, and what a module's end does to it */
-static ULONG users; static struct counted { struct OwnerClient c; int end, gone; } mark;
-static void counted_ends(struct OwnerClient *c, ULONG phase, ULONG how) { if (phase == OCP_END) mark.end++; else if (phase == OCP_GONE) mark.gone++; }
+#ifndef OCF_MAYWAIT     /* the headers before it */
+#define OCF_MAYWAIT 2
+#endif
+static ULONG users; static struct counted { struct OwnerClient c; int end, gone, waits, opened; } mark;
+static void counted_ends(struct OwnerClient *c, ULONG phase, ULONG how)
+{
+    if (phase == OCP_END) {
+        mark.end++;
+        /* waits, and needs lddemon and dos: opens a library that is on disk only */
+        if (mark.waits) { struct Library *l; Delay(5); if ((l = OpenLibrary("l3.library", 0))) { mark.opened++; CloseLibrary(l); } }
+    } else if (phase == OCP_GONE) mark.gone++; }
+static AROS_UFH2(void, freefunc, AROS_UFHA(APTR, m, A1), AROS_UFHA(ULONG, n, D0)) { AROS_USERFUNC_INIT FreeMem(m, n); AROS_USERFUNC_EXIT }
+static struct Task *parent; static struct TaskContext *joined;
+static void holds(void) { joined = BeginTaskContext(L[PLAIN].owner, 0); Signal(parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F); }
+static BOOL overwritten(ULONG *p)       /* are these segments still allocated? */
+{
+    static APTR b[4000]; int i; BOOL r;
+    for (i = 0; i < 4000; i++) if ((b[i] = AllocMem(64, MEMF_ANY))) memset(b[i], 0xcc, 64);
+    r = *p != 0x5afe5afe; for (i = 0; i < 4000; i++) if (b[i]) FreeMem(b[i], 64); return r;
+}
+static struct Library *prepare(int waits)
+{
+    struct Library *l; fresh(); memset(&mark, 0, sizeof(mark)); users = 0; mark.c.oc_Function = counted_ends; mark.c.oc_Users = &users;
+    mark.waits = waits; mark.c.oc_Flags = waits ? OCF_MAYWAIT : 0;
+    if ((l = OpenLibrary("l0.library", 0))) { CloseLibrary(l); AddOwnerClient(L[PLAIN].owner, &mark.c); } return l;
+}
 static BPTR expunge(struct Library *l) { BPTR s; Forbid(); s = AROS_LVO_CALL1(BPTR, AROS_LCA(struct Library *, l, D0), struct Library *, l, 3, ); Permit(); return s; }
 static int past(int how)        /* 0: RemLibrary(); 1: past lddemon */
 {
@@ -76,6 +101,25 @@ int main(int argc, char **argv)
     past(1); for (n = 0; n < 3; n++) { m = avail(); for (i = 0; i < 50; i++) past(1); m -= avail(); printf("   %d bytes missing after 50 times\n", (int)m); if (!m) break; }
     check("S4 b nothing is left, 50 times", !m);
     check("S4 c by RemLibrary(): the same, once", past(0));
+    /* InternalUnLoadSeg() is public as well */
+    { BPTR s; prepare(0); s = expunge(there("l0.library")); InternalUnLoadSeg(s, (VOID_FUNC)freefunc); }
+    check("S4 e by InternalUnLoadSeg(): the same", L[PLAIN].end == 1 && !L[PLAIN].broken && mark.gone == 1 && !users); RemOwnerClient(&mark.c);
+    /* a thread of the module works on */
+    for (n = 0; n < 2; n++) {
+        struct Task *t; ULONG *c; prepare(0); parent = FindTask(NULL); c = L[PLAIN].canary;
+        t = NewCreateTask(TASKTAG_NAME, (IPTR)"loadtest thread", TASKTAG_PC, (IPTR)holds, TASKTAG_STACKSIZE, 65536, TAG_DONE); Wait(SIGBREAKF_CTRL_E);
+        if (n) unload("l0.library"); else UnLoadSeg(expunge(there("l0.library")));
+        i = joined && L[PLAIN].end == 1 && mark.end == 1 && !mark.gone && users == 1 && !overwritten(c);
+        Signal(t, SIGBREAKF_CTRL_F); Delay(15);
+        check(n ? "S4 f by RemLibrary(): a thread that holds the module keeps its segments" : "S4 f past lddemon: a thread that holds the module keeps its segments", i);
+        check("S4 f they go when it has left", mark.gone == 1 && !users && overwritten(c)); RemOwnerClient(&mark.c); }
+    /* under Forbid() */
+    for (n = 0; n < 2; n++) {
+        prepare(1); Forbid(); i = SysBase->TDNestCnt; if (n) RemLibrary(there("l0.library")); else UnLoadSeg(expunge(there("l0.library")));
+        i = i == SysBase->TDNestCnt && !mark.end && !L[PLAIN].end; Permit(); Delay(30);
+        check(n ? "S4 g by RemLibrary() under Forbid(): nothing waits" : "S4 g past lddemon under Forbid(): nothing waits", i);
+        check("S4 g ended afterwards, once, code there; the end could load a library", mark.end == 1 && mark.gone == 1 && mark.opened == 1 && L[PLAIN].end == 1 && !L[PLAIN].broken && !users); RemOwnerClient(&mark.c); unload("l3.library"); }
+    prepare(0); Forbid(); unload("l0.library"); i = mark.gone == 1 && !users; Permit(); check("S4 g if no end may wait, it is done at once even under Forbid()", i); RemOwnerClient(&mark.c);
     { ULONG t; fresh(); t = ticks(); for (i = 0; i < 1000; i++) UnLoadSeg(LoadSeg("LIBS:l0.library")); t = ticks() - t; printf("   LoadSeg() and UnLoadSeg(): %d us\n", (int)(t * 20)); }
     check("S4 d segments that are no module: nobody is told", !sh.count);
     /* a module in ROM: no segments */
@@ -93,5 +137,9 @@ int main(int argc, char **argv)
     Wait(SIGBREAKF_CTRL_E); unload("l5.library"); i = L[SLOW].asked; Signal(L[SLOW].task, SIGBREAKF_CTRL_F); Delay(25);
     check("S3 a library that another task is still loading is not asked to go", !i && !L[SLOW].loading);
     unload("l5.library"); check("S3 afterwards it is, and is told", !there("l5.library") && L[SLOW].end == 1);
+    /* against the contract: segments of a library that is in use. Last, because it may bring the guest down */
+    prepare(0); l = OpenLibrary("l0.library", 0); i = UnLoadSeg(L[PLAIN].seg);
+    check("S4 h segments of a library that is still there are not freed", !i && !L[PLAIN].end && !mark.end && !overwritten(L[PLAIN].canary));
+    if (!i) { CloseLibrary(l); unload("l0.library"); check("S4 h and it goes as usual later", L[PLAIN].end == 1 && mark.gone == 1 && !users); }
     Forbid(); RemSemaphore(&sh.sem); Permit(); printf("loadtest: %d of %d\n", all - bad, all); return bad ? 10 : 0;
 }

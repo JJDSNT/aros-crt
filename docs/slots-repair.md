@@ -69,25 +69,23 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 - T16 *a* differs by 1 byte, which is noise.
 - **T26 *d*: one of two runs crashed with the repair, none of two without.** In the file handler (`emul-handler`), after a library was unloaded by another process. The same case crashed in the file handler in [3 of 40 runs](qualification-6.md) without the repair. Followed up, see below.
 
-### T26 *d*: origin of the crash
+### T26 *d*: the crash
 
-| Kernel and C library | Crashes |
-| --- | --- |
-| control | 0 of 2, 0 of 20, **3 of 20** |
-| **repaired** | 1 of 2, **4 of 20** |
-| control, but slot arrays as large as those of the repair (`TASKSTORAGEPUDDLE` 32), nothing else | 2 of 20 |
-| repaired, with M.2-b, which does not have the fault of the directory | **0 of 20**, directory right in all |
+> **Corrected the same day.** An earlier version of this section named the directory that `__exit_chdir()` gives to the wrong process as the origin. *That was a conclusion from 20 runs without a crash on M.2-b, and it was wrong:* the experiment made to confirm it refuted it.
 
-*Every crash is at the same place,* `EmulHandlerMain` + 0x1345, where the handler takes the value 4 for a lock. **The repair is not its origin:** the control kernel crashes there too, and with M.2-b the repaired one does not. After the first two rounds (5 of 22 against 0 of 22) it looked otherwise.
+| Kernel | C library | Crashes |
+| --- | --- | --- |
+| control | of the base | 4 of 102 |
+| **repaired** | of the base | **14 of 82** |
+| control, slot arrays as large as those of the repair | of the base | 2 of 20 |
+| control | directory only in the own process | 2 of 40 |
+| repaired | the same | 4 of 40 |
+| repaired | M.2-b | 0 of 20 |
 
-*Read in the code:* `__exit_chdir()` runs in whichever process closes the base. It gives that process the directory of a program that is over, and unlocks the process's own. So T26 *d*'s known fault leaves a lock that nobody may use any more. *Not shown:* the way from there to the value 4. *Whether the repair makes the crash more frequent* (5 of 22 against 3 of 42) cannot be told from these numbers; it would follow from another layout of memory.
-- B1: 131 and 131 tests ended the same way. Text differs in six, by addresses, and in `pthreadtest` by the order in which threads print.
+**Origin: not determined.** *The prediction "no crash with the change of the directory" failed.* The crash is there without the repair, so the repair is not its origin; nor is the directory. What is known: it is always at the same place, `EmulHandlerMain` + 0x1345, at the moment when the other process unloads the library. The handler is then in the branch for *making a link* (`ACTION_MAKE_LINK`), which nobody has asked for, with 4 in the place of a lock. *So what it was given is hardly a request at all.* 0 of 20 on M.2-b says little: at the rate of the repaired kernel that happens about once in ten times.
 
-**Two questions, kept apart** (owner, 2026-12-26):
+**Frequency: higher with the repair.** 14 of 82 against 4 of 102 (Fisher, two-sided, p = 0.005); with the runs of the changed directory p = 0.004. The rounds were added one after the other while looking, so this is an indication and no proof. *Why* is open: larger arrays alone gave 2 of 20, which fits both.
 
-1. *Origin.* Experiment: the control's C library with [one change](../patches/slots/controls/t26d-directory-of-own-process-only.patch), a base gives a directory back only in the process that changed it. **Predicted:** no crash, with either kernel.
-2. *Frequency.* 60 more runs with the control and 60 with the repaired kernel, unchanged C library. **No prediction.** If they differ, the layout of memory is the candidate, and the kernel with larger arrays the comparison.
-
-If a repair of its own is needed for the directory, it is qualified **alone, and together with the slots**; that change here is a control and no such repair.
+**By our rule the repair is not qualified while the origin of a failure in its tests is undetermined.** Next: a handler that reports what it was given and by whom. If a repair of its own is needed, it is qualified alone, and together with the slots (owner, 2026-12-26).
 
 **Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.

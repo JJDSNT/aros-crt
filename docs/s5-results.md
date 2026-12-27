@@ -78,8 +78,36 @@ Predictions:
 
 *If a job for B by B's plain number succeeds in s5b,* a context was chosen by chance, and the experiment has failed. That B's job ends in an error is **right for isolation and still not what QA-050 asks**: it needs a way to say for whom.
 
+## The stale owner: results
+
+Five runs each, *m0* two; [all of them](evidence/s5/t31-owner.txt).
+
+| | Base | M.2-b | s5 | s5b |
+| --- | --- | --- | --- | --- |
+| *a* | (above) | crash in 2 of 6 | **no crash** | **no crash** |
+| *c*, number of A after A's end | A's text | B's text, or a crash | **error** | **error** |
+| *c*, a job for B by B's plain number | B's text | B's text | **error** | **error** |
+| *c2*, a copy after A's end; *e2* | A's text; `dup()` fails | pass | pass | pass |
+| *g* without a pause | A's text only | **A's, B's, other files' and errors** | A's, then errors | A's, then errors |
+| *p*, printing for B | B's output | B's output | error | error |
+| *own memory, own file* | whole | whole | whole | whole |
+| *m*, block handed over, worker lives | whole | whole | whole | whole |
+| ***m0*, the same without a worker** | whole | **crash** | not run | **crash** |
+
+**The cause is shown.** With the one pointer changed, crashes and reading of other programs' files are gone, in every run; nothing of the library's own is harmed. *g* had shown the size of it: on M.2-b the worker read not only B's file but others too.
+
+**No other client is chosen by itself:** in s5 and s5b a job for B by B's plain number ends in an error, as predicted. That on M.2-b, and on the base, B's jobs seemed to work was an accident, or contamination.
+
+**s5 and s5b cannot be told apart by these runs.** The weaknesses of s5 are known from reading; the race needs a switch of tasks within a few instructions, and did not happen. *So the order between a client's end and the worker is designed in s5b, not shown.*
+
+**Memory handed over for good is lost** (*m0*), on M as it is and with both experiments. *m* passed only because the living worker kept A's memory from going back, which is the keeping of an ended run's state that the contract does not allow. **I had predicted the loss for *m*, and the pass would have hidden it.** This is not met: E1 and decision D4. It has nothing to do with the owner of descriptors.
+
+*Predicted wrongly:* *m* on M; *p* on M.2-b was left open.
+
+**What is left of S5 a:** nothing here says how a worker is told *for whom* it works (*e*, *p*). A copy made in the client's call does it for files; for output by number 1 it would do as well, *not run*.
+
 ## Next
 
 1. T31 in Mesa's form; numbers 0 to 2 in *e*.
-2. The experiments above.
+2. Memory that is handed over (*m0*): what in the interface says so, and what it needs.
 3. T25 *b*, T27 *k*, T22 *c*, G4; T32, T33, T24 *b*, T34.

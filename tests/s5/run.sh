@@ -38,13 +38,14 @@ s wrong_g "$(t 1 $L file A start)" "$(t 2 $L file B spin spun stop)" "$u"
 s g       "$(t 1 $L file A start spin rest)" "$(t 2 $L file B many spun jobs stop)" "$u"
 s pass_m  "$(t 1 $L start hand fill taken stop)" "$u"
 s m       "$(t 1 $L start hand)" "$(t 3 $L fill taken jobs stop)" "$u"
+s m0      "$(t 1 $L hand)" "$(t 3 $L fill taken)" "$u"
 s p       "$(t 1 $L file A start print)" "$(t 2 $L file B print jobs stop)" "$u"
 s f       "$(t 1 $L start call stop)" "$u"
 one() { local sys=$1 k=$2 r=$out/$(basename "$1")-$2 a=("Wait 8"); [ ! -e "$out/prog/C/$k-2.step" ] || a+=("Run qdriver C:$k-2.step"); a+=("qdriver C:$k.step")
 	"$here/../reproducers/pthread-keys/run.sh" "$r" 60 "$out/prog:$sys" "${a[@]}" > "$r.res" 2>&1 || true; rm -rf "$r"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
 export -f one; export here out
-for y; do for k in ${ONLY:-pass_a wrong_a a0 a pass_b held b pass_c wrong_c c c2 d e e2 f pass_g wrong_g g pass_m m p}; do printf '%s\0' "$(realpath "$y")" $k; done; done | xargs -0 -n2 -P"${JOBS:-1}" bash -c 'one "$@"' _
-for y; do n=$(basename "$y"); echo "== $n ${FORM:-one}"; for k in ${ONLY:-pass_a wrong_a a0 a pass_b held b pass_c wrong_c c c2 d e e2 f pass_g wrong_g g pass_m m p}; do r=$out/$n-$k
+for y; do for k in ${ONLY:-pass_a wrong_a a0 a pass_b held b pass_c wrong_c c c2 d e e2 f pass_g wrong_g g pass_m m m0 p}; do printf '%s\0' "$(realpath "$y")" $k; done; done | xargs -0 -n2 -P"${JOBS:-1}" bash -c 'one "$@"' _
+for y; do n=$(basename "$y"); echo "== $n ${FORM:-one}"; for k in ${ONLY:-pass_a wrong_a a0 a pass_b held b pass_c wrong_c c c2 d e e2 f pass_g wrong_g g pass_m m m0 p}; do r=$out/$n-$k
 	echo "# $k$([ ! -e "$r/trap" ] || echo ' CRASH')$([ -s "$r/upper/out/done.log" ] || [ -e "$r/trap" ] || echo ' NO END')"; tr -cd '\11\12\40-\176' < "$r/upper/out/t31.log" 2>/dev/null | sed -E 's/\b0{1,15}([0-9a-f])/\1/g; s/^/  /' || echo "  no report"
 	grep -hE "^mem|error" "$r/upper/out/driver.log" 2>/dev/null | sed 's/^/  /' || true
 	[ ! -s "$r/upper/out/worker.txt" ] || echo "  worker's log: $(tr '\n' ' ' < "$r/upper/out/worker.txt")"; [ $k != p ] || echo "  A's output: $(tr '\n' ' ' < "$r/upper/out/1.txt") B's output: $(tr '\n' ' ' < "$r/upper/out/2.txt")"; [ ! -e "$r/upper/out/client.txt" ] || echo "  client.txt: $(tr '\n' ' ' < "$r/upper/out/client.txt")"; [ ! -e "$r/upper/out/call.txt" ] || echo "  call.txt: $(tr '\n' ' ' < "$r/upper/out/call.txt")"; done; done

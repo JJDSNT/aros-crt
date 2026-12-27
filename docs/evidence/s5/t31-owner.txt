@@ -1,0 +1,25 @@
+5e07+close1            g     5x same number 0 spun A>0 B 0 other 0 error 0 own memory 1
+5e07+close1            m     5x taken 1 own memory 1
+5e07+close1            m0    2x taken 1
+5e07+close1            p     5x print 6 print 6 outputs 'for A\n' 'for B\n' own memory 1
+5e07+close1+M.2-b      g     5x same number 0 spun A>0 B>0 other>0 error>0 own memory 1
+5e07+close1+M.2-b      m     5x taken 1 own memory 1
+5e07+close1+M.2-b      m0    2x CRASH
+5e07+close1+M.2-b      p     5x print 6 print 6 outputs 'for A\n' 'for B\n' own memory 1
+5e07+close1+M.2-s5     a     5x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 610k while the worker lives, 17k at the end
+5e07+close1+M.2-s5     c     5x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-s5     c2    5x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-s5     e2    5x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-s5     g     5x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-s5     m     5x taken 1 own memory 1
+5e07+close1+M.2-s5     p     5x print 6 print -9 outputs 'for A\n' '' own memory 1
+5e07+close1+M.2-s5b    a     5x held free 1 own memory 1 own memory 1 own memory 1 state errno 0 umask 022 System: missing 602k while the worker lives, 17k at the end
+5e07+close1+M.2-s5b    c     5x A:A A:A B:error B:error same number 1 own memory 1
+5e07+close1+M.2-s5b    c2    5x A:A A:A B:A B:error same number 0 A's file free 1 own memory 1
+5e07+close1+M.2-s5b    d     5x 
+5e07+close1+M.2-s5b    e2    5x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-s5b    f     5x 
+5e07+close1+M.2-s5b    g     5x same number 0 spun A>0 B 0 other 0 error>0 own memory 1
+5e07+close1+M.2-s5b    m     5x taken 1 own memory 1
+5e07+close1+M.2-s5b    m0    2x CRASH
+5e07+close1+M.2-s5b    p     5x print 6 print -9 outputs 'for A\n' '' own memory 1

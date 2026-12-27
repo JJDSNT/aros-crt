@@ -58,6 +58,7 @@ By subject. For an overview begin with the [README of the project](../README.md)
 
 ## Stage 4: structure of line M
 
+- **[Design of part 1: who runs, and whose is it](design-part-1.md)**
 - [Proposal for the stage](stage-4-proposal.md), [what M needs from AROS](aros-guarantees-needed.md)
 - [Who holds a block (S2)](s2-holders.md), [numbers of files (S3)](s3-numbers.md), [end of a library (S4)](s4-end-of-a-library.md), code that is nobody's program (S5): [tests](s5-tests.md), [results](s5-results.md)
 - [m68k](a5-m68k.md), [real libraries, linked again](real-libraries.md), [two real libraries on M](real-libraries-2.md), [unloading without waiting](unloading-without-waiting.md)

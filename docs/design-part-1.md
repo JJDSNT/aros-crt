@@ -1,0 +1,205 @@
+# Design of part 1: who runs, and whose is it
+
+2026-12-27. Part 1 of the [definitive implementation](evaluation-before-4c.md#order-proposed) (4C-1). **On paper, for the owner's judgement. No code exists, and none is written before that.** All names are provisional. *Read* = read in the source at `5e0716c030`; *proposed* = our choice; *expected* = to be shown.
+
+## In short
+
+1. **An *owner* is an object of the system:** a run of a program, or a loaded library. It has a count of holders, a number that is never given twice, and a list of those who want to hear of its end.
+2. **Each task knows in whose name it works now**: its *context*. A nested run puts a new context on top and takes it away at its end.
+3. **Both live in `task.resource`**, reached by private functions. The place in the task is a field that [exists and that nobody uses](#where-the-context-lives). *So identity needs no storage slot, and does not depend on their repair.*
+4. **Nobody is found by name any more.** Who wants to hear of an end enters itself *at that owner*. The *start* of a run needs no notice to anybody: its list is simply empty.
+5. `dos` makes and ends runs, `lddemon` makes and ends owners for libraries, `libpthread` lets a thread join. The C libraries only ask.
+
+This replaces the prototype's four named registers, its slot *in a run*, and its records on the stacks of other tasks. **Part 1 alone changes hardly anything a program can see.** It lays what memory (2), files (3) and threads (4) stand on.
+
+## What it has to meet
+
+| From | Requirement |
+| --- | --- |
+| [contract](task-life-contract.md) E1 | an end in three steps: logical end, withdrawal, release |
+| E4, W1, W3, T4 | detaching; one responsible for each task; a library's thread outlives the client; `RemTask()` frees nothing twice |
+| N1, N2 | one `errno` for each task in each run |
+| [A2, A4, A5, A7, A10](aros-guarantees-needed.md) | room before the run begins; identity that is no address on a stack; m68k loads in another process; no address taken for a name; no hooks by name |
+| [SMP](smp-design.md#rules) | rules 1 to 6 |
+| K2, K3 of the [findings](../AI_context/findings.md) | no new public function in `dos.library`; small steps on master |
+
+## The objects
+
+```c
+struct Owner {                  /* a run, or a loaded library */
+    struct MinNode   ow_Node;       /* list of all owners */
+    struct SignalSemaphore ow_Lock; /* for everything below */
+    ULONG            ow_Number;     /* never given twice */
+    UBYTE            ow_Kind;       /* RUN, MODULE */
+    UBYTE            ow_State;      /* OPEN, CLOSING */
+    ULONG            ow_Holders;
+    struct MinList   ow_Clients;    /* who wants to hear of the end */
+};
+struct Context {                /* one task, working in the name of one owner */
+    struct Context  *cx_Previous;   /* the run around this one */
+    struct Owner    *cx_Owner;      /* holds a count */
+    struct Task     *cx_Task;  ULONG cx_TaskID;
+    APTR             cx_CData;      /* one word for stdc: errno and the like */
+};
+struct OwnerClient {            /* lies in the client's own base: no allocation */
+    struct MinNode   oc_Node;
+    APTR             oc_Key;        /* whose: the address of the library's base */
+    void           (*oc_End)(struct OwnerClient *, ULONG how);
+    void           (*oc_Gone)(struct OwnerClient *);
+};
+```
+
+**Context and owner are two things** because the contract asks two questions: in whose *context* does a task run, and who is *responsible*. Threads of a program have a context each and one owner. That gives N1 and N2 without further means: a new context begins with `errno` 0, and the outer one keeps value and address.
+
+### Operations
+
+| | Does | Fails |
+| --- | --- | --- |
+| `BeginContext(owner, kind)` | without an owner: makes a new one and enters it. With one: joins it | no memory; the owner is closing |
+| `EndContext(context, keep)` | leaves; whoever made the owner also ends it, unless `keep` | never |
+| `EndOwner(owner, how)` | ends an owner that was kept | never |
+| `CurrentContext(make)` | the calling task's; can make one when there is none | no memory, only with `make` |
+| `HoldOwner()`, `DropOwner()` | a count; the last one frees | holding fails if closing, unless one is held already |
+| `AddOwnerClient()`, `FindOwnerClient()`, `RemOwnerClient()` | enter, look up by key, leave | entering fails if closing |
+
+### Where the context lives
+
+`struct IntETask` has a field `iet_RT`, *"Structure for resource tracking"*. *Read:* it is in every target's structure, cleared when the task is made, and **no line of the tree reads or writes it**. `task.resource` already includes this private header for the slots.
+
+| Compared with a slot | |
+| --- | --- |
+| writing cannot fail | a slot may need a longer array (A2) |
+| nested runs | `NewStackSwap()` copies the slots, and *without memory for the copy the caller's slots are lost when it returns* (read, `SaveTaskStorage()`). The field is not touched |
+| 68k programs in the emulator | do not go through `NewStackSwap()`, but do go through `RunCommand()` |
+| old values in a number used again (F25) | cannot happen |
+| other tasks read it? | never. Whoever needs an owner of another task is *given* it, with a count |
+
+*Remains with slots:* the base through which a call came, written at each entry of `stdc` and `posixc`. For that F25 stays a prerequisite.
+
+## Beginning and end
+
+### A command of a Shell
+
+| Step | Who |
+| --- | --- |
+| 1. `BeginContext(NULL, RUN)`, before anything of the caller is changed. No memory: `RunCommand()` returns -1 with `ERROR_NO_FREE_STORE`, as it is documented | `dos` |
+| 2. the program runs. The first C library it opens enters itself with the owner | program |
+| 3. it returns, from `main()`, `exit()` or `Exit()`: all three come back to `RunCommand()` (*read*: `Exit()` jumps into `CallEntry()`) | |
+| 4. `EndContext()`, **while the program's output, stack, rights and segments are still there**; `IoErr()` is kept | `dos` |
+
+**Inside step 4**, the three steps of E1:
+
+1. *Logical end:* state becomes CLOSING under the lock. From here nobody can enter, join or begin to hold.
+2. *Withdrawal:* each client's `oc_End()` is called once, the last one entered first, **without any lock held**, in the task of the run. It gives back what acts outside, and lets go of everything it holds of *other* owners. Then the context is taken off the task. *After that the next program may start.*
+3. *Release:* the count goes down. Whoever takes it to 0, now or much later and in any task, calls `oc_Gone()` and frees the record. `oc_Gone()` frees memory only: *it may run in a foreign task, where a file handle of the dead process means nothing* (F50).
+
+### Others
+
+| | |
+| --- | --- |
+| **A process** | its context is made *when something first asks for it*; `dos` ends it in `DosEntry()` if there is one, after the process's own exit function (`pr_ExitCode`) and before its streams are closed. Processes without a C library pay nothing. If memory is short, opening the C library fails, and that can be reported; `DosEntry()` could tell nobody |
+| **Boot shell, BCPL programs on m68k** | the other callers of `CallEntry()` and `BCPL_thunk()`. `internal_RunBootShell()` is a run around which another program goes on: bracket as in `RunCommand()`. BCPL callbacks (`BCPL_WaitPkt()`) are *no* runs |
+| **`RemTask()`** | `task.resource` stands in front of it already. *Of itself:* all contexts of the task end, the inner one first, before exec takes over. *Of another task:* **after** exec has stopped it, for on another processor it may still be running; found by task *and* `cx_TaskID`, as the `ETask` is gone. `how` says *not in the task of the run*, and then nothing may be flushed or waited for. *A task that calls `RemTask(NULL)` under `Forbid()`*, as some do before their code goes away, loses that protection if a client waits: known limit, case of P2 |
+| **A crashed task** | holds its owner until somebody removes it. As today |
+| **`vfork()`, `exec()`** | the program started by `exec()` is a run of its own. What it inherits is handed over by `posixc` on purpose, from `cx_Previous`; no other state is seen through it |
+| **Detaching** with `detach.c` | nothing to do. *Read:* the first process opens no C library, and the whole program runs in the second, which is a run of its own. E4 holds by itself |
+| **A plain task** | has no context, and borrows whatever base it uses, as today (limit L2). One that opens the C library itself gets an owner, ended at `RemTask()` |
+
+## Libraries as owners
+
+| Step | Who |
+| --- | --- |
+| 1. `BeginContext(NULL, MODULE)`, before the `Forbid()` around `InitResident()`; no memory: loading fails | `lddemon` |
+| 2. the library initialises. What it opens is opened in its own name. Loading of others inside nests | library |
+| 3. `EndContext(context, keep)`. If nobody holds or entered, the owner goes at once: *most libraries use no C library and cost nothing* | `lddemon` |
+| 4. at unloading, after the library has left the list and **outside `Forbid()`**: `EndOwner()`, then `UnLoadSeg()` | `lddemon` |
+
+- **The bracket stands around `InitResident()`, in the task that calls it.** So it is right on x86 (task of the opener) and on m68k (process of `lddemon`) without a difference. *Read:* there are three such places in `lddemon.c`: disk libraries, m68k code without a resident, and resident ones that had been flushed.
+- **How code knows whose it is:** when a module is initialised, `CurrentContext()` names its owner. It keeps that, with a count. *The same line serves a program and a library.* So a thread made by a library joins the library (W1, W3), and nobody walks through segments (S7) or judges by return addresses. Our repair of `libpthread` finds this out in another way (`__aros_modulebase`); *whether that becomes unnecessary is seen in part 4, and is no reason to hold that repair back*.
+- **A library with a base for each client** finds its base by `FindOwnerClient(current owner, its own base)` instead of by task, `pr_ReturnAddr` and name. Ten programs that leave by `Exit()` then no longer share one base (A4). *Still one base for each task, as now.* Needs linking again; old ones behave as today.
+- **`oc_End` and `oc_Gone` are code of the client.** A library therefore refuses to be unloaded while one of its entries exists. *Read:* a function in `EXPUNGELIB` can refuse. A count of openings would not do, because closes are not balanced (A9).
+- *Part 5 decides* who does step 4 when memory is short and the caller holds `Forbid()`. Fixed here: once, not under `Forbid()`, after the last opener.
+
+## Several processors
+
+| Place | Here |
+| --- | --- |
+| **S1** address used again | no pointer without a count, so nothing to compare. The number is for messages and tests |
+| **S6** two locks in both orders | order: *list of owners*, then *one owner*. Clients are called with none held, so their locks cannot come between |
+| **S8** records on other stacks | none left |
+| **S7** segments being walked | not done any more |
+| **S2, S4** use of an owner that is ending | enter first; entering fails if it is closing |
+| **S9, S10, S12** last thread, base that is freed too early | the means is here (count, two functions); used in parts 3 and 4 |
+| **S13, S14** | `lddemon`'s own lists: part 5. No question *are you busy* is part of this interface |
+| **S15** `lib_OpenCnt` in genmodule | under the owner's lock for bases of this kind; the rest stays independent |
+
+`CurrentContext()` reads the caller's own field, without a lock. `Forbid()` appears nowhere as protection. **Two owners' locks are never held together.**
+
+**The danger that is left is a circle:** a library holds a run, the run holds the library, and neither ends. Rule: *`oc_End()` lets go of all it holds of others.* A test build lists owners that are CLOSING and still held, with the holders.
+
+## Alternatives
+
+| | Why not |
+| --- | --- |
+| **Hooks under a name** (the prototype) | anybody can enter (A10); all are called for all programs; a limit of four; a lock around foreign code |
+| **Two more messages in `AddTaskNotifyHook()`** | exists, and is close. But it calls *everybody* for each program and holds its semaphore meanwhile. An end that closes files would stop the making of tasks in the whole system. Its five users in the tree would get messages they do not know |
+| **Slots alone**, emptied for each run | no notice of an end; can fail; F25; a library's worker has no run to look at |
+| **`pr_ReturnAddr`**, as today | an address used again; no end; none for plain tasks |
+| **A function or field in `dos.library`** | K2. Also does not see `RemTask()` |
+| **A resource of its own** | the same as this, plus one more module that has to stand in front of `RemTask()` too |
+| **In exec** | exec's structures and locks are about to change (K4) |
+| **The program's startup code reports** | old programs do not; `Exit()` and a crash pass it by |
+
+**Against this design speaks:** `task.resource` learns what a run is, which until now nobody knew. Nine private functions, for which its table has four free places; the other five would be appended (K3 asks for the former). It uses a field that belongs to exec. *These are the points at which upstream may object. They touch the place, not the idea: objects and rules would be the same in a resource of its own.*
+
+## Structural efficiency
+
+| | |
+| --- | --- |
+| **E10** start of a program | no search by name, no hooks at the start; one allocation. *Aim:* a program without a C library at most 2 µs over the base (108 µs), one with it not above the prototype (118) |
+| **E12** files closed under a lock | cannot happen: clients are called without one |
+| **E2** one `stdc` for each owner | becomes possible (`FindOwnerClient()`); done in part 2 |
+| **E1** tables of functions | not touched; part 2 |
+| **Memory** | proposed limits: 0 bytes for a process or library without a C library; at most 256 for each run |
+| **`errno`** | one read of a field instead of a slot; *aim: not slower than today* |
+
+## Predictions and *Red*
+
+A small probe, C programs, and *a build of `task.resource` with stops*, so that a moment is hit on purpose. Each has a wrong case that must fail. *Unchanged* stands for `5e07+close1`.
+
+| | Case | Unchanged | Part 1 |
+| --- | --- | --- | --- |
+| **P1** | two commands of one Shell, and one inside another: told apart? the outer one the same afterwards? | commands have the same `pr_ReturnAddr` | **three different numbers, outer unchanged** |
+| **P2** | end by `return`, `exit()`, `Exit()`, `RemTask(NULL)`, `RemTask()` by another | nobody is told | **told once each time**, in the right task or marked as foreign |
+| **P3** | each allocation of a start fails once | starts with its caller's state | **`ERROR_NO_FREE_STORE`**, caller intact, nothing lost |
+| **P4** | an owner's address comes back while an old holder lives (S1) | taken for the old one | **cannot come back while held** |
+| **P5** | two tasks: one ends an owner, one enters or loads, stopped between the locks (S6) | prototype: both wait | **both go on**; entering is refused |
+| **P6** | an owner ends while a thread holds it | - | `oc_End` at once, **`oc_Gone` once, at the last one** |
+| **P7** | a library loaded by a program that then ends; one that loads another; one that fails to load | the library uses the program's context | **the library is its own owner**, still there afterwards; nothing left of the failed one |
+| **P8** | thread of a program and thread of a library, each asks whose it is | both the same | **run; library** |
+| **P9** | ten programs with `z1` open leave by `Exit()`, `z1` linked again | one shared base | **ten**; old `z1`: as now |
+| **P10** | `errno` in a nested run (T10) | begins with 77 | *with stdc using the context:* **0; outer value and address back** |
+| **P11** | `IoErr()` after a command; 68k program in the emulator; `exec()`; detached program | as documented | the same |
+| **P12** | whole suite, B1, old binaries | results on record | **no change**, except T10 *errno* |
+
+**What would refute it:** a program end that comes to neither `RunCommand()`, `DosEntry()` nor `RemTask()`; an owner that is never released with all programs ended; a stock program that needs its caller's context; a start more than 2 µs slower without a way out.
+
+## In which order, if accepted
+
+`task.resource` with probe (P1 to P6) · `dos` (P2, P3, P11) · `lddemon` (P7) · genmodule and `libpthread` (P8, P9) · `stdc` for `errno` (P10) · all (P12). Each step can be built and tested alone, and the system works after each.
+
+*m68k is tried at the second step*, because of BCPL and loading in `lddemon`'s process, not at the end.
+
+## What it does not settle
+
+- **A library linked long ago that opens another library during a client's call** does so in the client's name: nobody has said otherwise. When the client ends, that base loses its contents while the library still names it. *Proposed:* the base itself stays until it is closed, as today, and calls through it fail cleanly. Part 2 has to show that; linking again removes the cause.
+- Which memory and which files belong to whom: parts 2 and 3. A thread that cannot be ended (QA-107): part 4; *this design makes it neither better nor worse, and it stays not met*.
+- Libraries in the kickstart, initialised before there is any context: the owner is made when first asked for. *Not checked for any of them.*
+- Several processors: by reading only.
+
+## For the owner
+
+1. **The place:** owner and context in `task.resource`, with private functions, and the unused field of exec's private structure?
+2. **A new C library needs the new `task.resource`.** Without it, it refuses to load and says so, and does not fall back to today's behaviour. Agreed?
+3. **The late opening by an old library** counts for the running program until the library is linked again. Acceptable as a limit of *old* binaries, to be judged with part 2?
+4. May the code of part 1 begin in the order above?

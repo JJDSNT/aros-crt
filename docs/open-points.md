@@ -47,7 +47,7 @@
 | C-4 | cost in time (`errno`, start of a program, `malloc()` in a library) and memory for each library |
 | C-5 | more than one processor: [design on paper](smp-design.md); **not qualified on any platform**; hosted SMP is [exploratory only](smp-observation.md), a native and mature one is needed, preferably hardware. m68k and others. On m68k `lddemon` initialises libraries in its own process |
 | C-6 | T20 *r*: mask, random, handler, exit function of a thread with `relbases.o` |
-| C-7 | hooks found by a name in a public list: is this the interface we want in the end? |
+| C-7 | hooks found by a name in a public list: is this the interface we want in the end? *Answer proposed:* no; [design of part 1](design-part-1.md), waits for the owner |
 
 ## Independent repairs, not authorized
 

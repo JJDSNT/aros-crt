@@ -1,0 +1,228 @@
+== unchanged
+each keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 2: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 3: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 4: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 2: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 3: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 4: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each own 1: right 104 wrong 0 
+each own 2: right 104 wrong 0 
+each own 3: right 104 wrong 0 
+each own 4: right 104 wrong 0 
+each self 1: NOT STARTED NO END
+each self 2: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each self 3: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each self 4: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each thread 1: loader-self 0 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each thread 2: loader-self 0 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each thread 3: loader-self 0 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each thread 4: loader-self 0 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each wkeep 1: loader-self 0 loader-got-own 1 CRASH
+each wkeep 2: loader-self 0 loader-got-own 1 CRASH
+each wkeep 3: loader-self 0 loader-got-own 1 CRASH
+each wkeep 4: loader-self 0 loader-got-own 1 CRASH
+each worker 1: loader-self 0 loader-got-own 1 CRASH
+each worker 2: loader-self 0 loader-got-own 1 CRASH
+each worker 3: loader-self 0 loader-got-own 1 CRASH
+each worker 4: loader-self 0 loader-got-own 1 CRASH
+one keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 2: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 3: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 4: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 2: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 3: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 4: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one own 1: right 104 wrong 0 
+one own 2: right 104 wrong 0 
+one own 3: right 104 wrong 0 
+one own 4: right 104 wrong 0 
+one self 1: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one self 2: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one self 3: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one self 4: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one thread 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one thread 2: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one thread 3: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one thread 4: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one wkeep 1: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one wkeep 2: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one wkeep 3: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one wkeep 4: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one worker 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one worker 2: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one worker 3: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one worker 4: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+== 0001+0002
+each keep 1: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 2: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 3: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 4: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each key 1: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 2: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 3: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 4: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each own 1: right 104 wrong 0 
+each own 2: right 104 wrong 0 
+each own 3: right 104 wrong 0 
+each own 4: right 104 wrong 0 
+each self 1: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each self 2: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each self 3: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each self 4: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each thread 1: loader-self 2020 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each thread 2: loader-self 2020 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each thread 3: loader-self 2020 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each thread 4: loader-self 2020 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each wkeep 1: loader-self 2020 loader-got-own 1 CRASH
+each wkeep 2: loader-self 2020 loader-got-own 1 CRASH
+each wkeep 3: loader-self 2020 loader-got-own 1 CRASH
+each wkeep 4: loader-self 2020 loader-got-own 1 CRASH
+each worker 1: loader-self 2020 loader-got-own 1 CRASH
+each worker 2: loader-self 2020 loader-got-own 1 CRASH
+each worker 3: loader-self 2020 loader-got-own 1 CRASH
+each worker 4: loader-self 2020 loader-got-own 1 CRASH
+one keep 1: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 2: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 3: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 4: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one key 1: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 2: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 3: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 4: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one own 1: right 104 wrong 0 
+one own 2: right 104 wrong 0 
+one own 3: right 104 wrong 0 
+one own 4: right 104 wrong 0 
+one self 1: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one self 2: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one self 3: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one self 4: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one thread 1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one thread 2: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one thread 3: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one thread 4: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one wkeep 1: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one wkeep 2: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one wkeep 3: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one wkeep 4: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one worker 1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one worker 2: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one worker 3: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one worker 4: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+== 0001 and 0003, 0002 switched off
+each keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 2: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 3: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 4: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 2: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 3: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 4: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each own 1: right 104 wrong 0 
+each own 2: right 104 wrong 0 
+each own 3: right 104 wrong 0 
+each own 4: right 104 wrong 0 
+each self 1: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each self 2: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each self 3: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each self 4: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each thread 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+each thread 2: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+each thread 3: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+each thread 4: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+each wkeep 1: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+each wkeep 2: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+each wkeep 3: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+each wkeep 4: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+each worker 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+each worker 2: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+each worker 3: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+each worker 4: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 2: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 3: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 4: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 2: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 3: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 4: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one own 1: right 104 wrong 0 
+one own 2: right 104 wrong 0 
+one own 3: right 104 wrong 0 
+one own 4: right 104 wrong 0 
+one self 1: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one self 2: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one self 3: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one self 4: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one thread 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one thread 2: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one thread 3: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one thread 4: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one wkeep 1: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one wkeep 2: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one wkeep 3: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one wkeep 4: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one worker 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one worker 2: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one worker 3: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+one worker 4: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+== all
+each keep 1: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 2: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 3: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each keep 4: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each key 1: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 2: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 3: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each key 4: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each own 1: right 104 wrong 0 
+each own 2: right 104 wrong 0 
+each own 3: right 104 wrong 0 
+each own 4: right 104 wrong 0 
+each self 1: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each self 2: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each self 3: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each self 4: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each thread 1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each thread 2: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each thread 3: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each thread 4: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each wkeep 1: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+each wkeep 2: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+each wkeep 3: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+each wkeep 4: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+each worker 1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each worker 2: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each worker 3: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each worker 4: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one keep 1: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 2: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 3: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one keep 4: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one key 1: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 2: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 3: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one key 4: loader-self 2020 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one own 1: right 104 wrong 0 
+one own 2: right 104 wrong 0 
+one own 3: right 104 wrong 0 
+one own 4: right 104 wrong 0 
+one self 1: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one self 2: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one self 3: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one self 4: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one thread 1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one thread 2: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one thread 3: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one thread 4: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one wkeep 1: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one wkeep 2: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one wkeep 3: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one wkeep 4: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one worker 1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one worker 2: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one worker 3: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one worker 4: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 

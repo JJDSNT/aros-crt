@@ -43,6 +43,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 
 | Item | State | What is missing |
 | --- | --- | --- |
+| **`libpthread` in libraries** (F54, F55), independent of M | 224 runs as predicted, zstd right with it; keys, other targets and upstream's tests missing | [document](../docs/libpthread-in-libraries.md), [patches](../patches/libpthread/) |
 | [pthread rework 0001 and 0002](../patches/pthread-keys/rework) | No regression found on one-CPU x86_64 (primary reference) and AArch64 SMP in QEMU | See class 4 for m68k; cost on SMP; hardware with a weak memory order |
 | [Restoration in `RunCommand()`](../patches/r1) and the late-close check | Experiment only. The first **has regressions of its own** | errno, `Exit()`; a decision between the [alternatives](../docs/r1-alternatives.md); SMP, m68k |
 | [Repair of `close()`](../patches/posixc-close-race.patch) and its three neighbours | **Qualified for hosted x86_64 with one CPU**, no regression; **common base for experiments** since 2026-12-26 (`5e07+close1`), not accepted as solution | SMP and other targets; F05 and F06; together with #2922; the owner's decision |
@@ -105,6 +106,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 
 | Hypothesis or approach | Why it was dropped |
 | --- | --- |
+| *M6 as first measured* (35, 30, 2.5 KB for each library) | The record mixed a block left on purpose with a tenth of the library's cost. [Measured again](../docs/memory-within-limits.md#m6-the-limit-was-set-with-a-wrong-measurement) |
 | #2587 already corrects the retention | R0 is the same before and after it, also with relinked programs |
 | The faults come from the hosted overlay file layer | The same with output to `RAM:` and with controls ([R0](../docs/r0-results.md)) |
 | pthread patch 0001, a generation number per key | Correct, but doubles every value table (528 to 1056 bytes lost per foreign task while records leaked). Replaced by clearing values when a key is created |

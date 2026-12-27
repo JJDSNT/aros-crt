@@ -1,0 +1,171 @@
+#### run 1
+== 5e07+close1
+# b24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+== 5e07+close1+M.2-p
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+== 5e07+close1+M.2-n
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+#### run 2
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+== 5e07+close1+M.2-p
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+== 5e07+close1+M.2-n
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+#### run 3
+== 5e07+close1
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+== 5e07+close1+M.2-p
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1
+== 5e07+close1+M.2-n
+# b24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# cli_24
+  spawned 1
+  process has bases 1
+  ready 1
+  process own file 4 mask 12 program's number ffffffffffffffff errno 9
+  process memory 1
+  late 1 next errno 37 mask 16 memory 1 program's file free 1
+# shares_24 CRASH
+  spawned 1
+  process has bases 1
+  ready 1

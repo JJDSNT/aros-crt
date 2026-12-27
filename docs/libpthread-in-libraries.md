@@ -61,3 +61,33 @@
 | *key* | old value | old value | old value | **old value**: G6 is not touched |
 | *keep, wkeep* | "address 0" | the same | the same | the same (*each*, *wkeep*: crash without 0003) |
 | *own* program | right | right | right | right |
+
+## Results
+
+Four runs of each case, 224 in all, on the unchanged C libraries ([all lines](evidence/libpthread/campaign.txt)). **Every prediction holds.** One run of the unchanged system did not start for want of a display; it is counted as no run.
+
+| | Unchanged | 0001+0002 | 0001+0003 | all |
+| --- | --- | --- | --- | --- |
+| a new client is taken for the loader and reads its value | 7 of 7 | 0 of 8 | 8 of 8 | **0 of 8** |
+| form *one*: a thread at that address does not know itself, reads the value, its destructor does not run | 8 of 8 | 0 of 8 | 8 of 8 | **0 of 8** |
+| the same thread, to be cancelled: hangs | 4 of 4 | 0 of 4 | 4 of 4 | **0 of 4** |
+| form *each*: every thread crashes | 12 of 12 | 12 of 12 | 0 of 12 | **0 of 12** |
+| form *each*: the four faults of form *one* | hidden by the crash | hidden by the crash | 8 of 8 | **0 of 8** |
+| new key reads the old value (G6, not touched) | 8 of 8 | 8 of 8 | 8 of 8 | **8 of 8** |
+| ordinary program, 104 checks | right | right | right | **right** |
+
+**A real library:** zstd with workers, on the same base, one run of three cases. Unchanged: two crash when a worker starts. With all patches: all three right, unloaded, memory back ([lines](evidence/libpthread/zstd.txt)).
+
+### Against our invariants
+
+| | |
+| --- | --- |
+| **identity** (G2) | holds |
+| **values of one task are nobody else's** (G3) | holds between loader, clients and threads. *Not* after the library is loaded again (K3), nor for a key used again (G6): both ISSUE-0006 |
+| **validity of keys** (G6) | **not met, not touched** |
+| **destructors** (G4) | run once, with the thread's own value. *For tasks that `libpthread` did not make there are none; whether that is owed is QA-039, open* |
+| **what is held comes back** | the values of a client that has ended stay, 528 bytes (K2). *The loader is now one of these clients* |
+
+### What is missing before it is qualified
+
+Upstream's own `pthread` tests; the library `norootrellibs` (F58); AArch64 and m68k; several processors ([S16](smp-design.md#the-places)); the other libraries that use `libpthread` (Mesa, OpenAL), linked again; the three subjects G6, K2 and K3 together with these patches. **State: cause shown, correction tested, *candidate*.**

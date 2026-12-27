@@ -1,6 +1,6 @@
 # What is open after the prototypes
 
-**Newest state: [what is still uncertain about M](evaluation-m-uncertainties.md), 2026-12-27.** Before it: [evaluation at the end of 4B](evaluation-4b.md). Before it: [maturity of M.2](prototype-m2-maturity.md). One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
+**Newest state: [can the definitive implementation begin?](evaluation-before-4c.md), 2026-12-27.** Before it: **[what is still uncertain about M](evaluation-m-uncertainties.md), 2026-12-27.** Before it: [evaluation at the end of 4B](evaluation-4b.md). Before it: [maturity of M.2](prototype-m2-maturity.md). One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
 
 ## Results better than predicted, cause unknown
 
@@ -23,10 +23,10 @@
 | M-2 | what clients forget stays while the library stays |
 | M-3 | libraries with a base for each client have to be linked again. *Idea, not tried:* `lddemon` sees every opening and could do it for them |
 | M-4 | `bz2`, `z1`, `png` linked again: [the mechanism runs in them](real-libraries.md). No real library with state of its own was run |
-| M-10 | memory from one client to a later one: [shown with s2](s2-holders.md); its cost is over the limit |
+| M-10 | memory from one client to a later one: [shown with s2](s2-holders.md); its cost is [within the limit M4](memory-within-limits.md) without pools; what that costs elsewhere: [P6](pending-matters.md) |
 | M-11 | waiting under `Forbid()` at unloading: [solved on the prototype](unloading-without-waiting.md), without `stdcio`-only libraries; a failed opening loses 12 KB ([S4](s4-end-of-a-library.md)) |
 | M-12 | a library's own threads after its client: [shown with w](s5-results.md#whose-is-a-thread-that-a-library-creates), for `pthread_create()`; other tasks open |
-| M-13 | `malloc()` in a library takes about 1.75 times as long as on the base; 35 KB for each library in use |
+| M-13 | cost: `malloc()` in a library 1.43 times the base with [`p`](memory-within-limits.md) (1.76 before); a library in use 35.5 KB (*one*), 29.1 KB (*each*), base 13.1 and 20.5: **limit M6 of 8 KB not met, and set with a wrong measurement** |
 | M-5 | `vfork()`, `exec()` and a library's number; memory that `posixc` takes for a library (`opendir()`, `getcwd(NULL)`) belongs to the running program |
 | M-6 | C++ libraries whose constructors need a program |
 | M-7 | a library that opens a console file while one program runs and uses it from another |
@@ -45,7 +45,7 @@
 | C-2 | a thread that is created but has not started when `main()` leaves |
 | C-3 | `free()` through the base of an ended run reads the header of a block that may be gone |
 | C-4 | cost in time (`errno`, start of a program, `malloc()` in a library) and memory for each library |
-| C-5 | more than one processor: **not qualified on any platform**; hosted SMP is [exploratory only](smp-observation.md), a native and mature one is needed, preferably hardware. m68k and others. On m68k `lddemon` initialises libraries in its own process |
+| C-5 | more than one processor: [design on paper](smp-design.md); **not qualified on any platform**; hosted SMP is [exploratory only](smp-observation.md), a native and mature one is needed, preferably hardware. m68k and others. On m68k `lddemon` initialises libraries in its own process |
 | C-6 | T20 *r*: mask, random, handler, exit function of a thread with `relbases.o` |
 | C-7 | hooks found by a name in a public list: is this the interface we want in the end? |
 

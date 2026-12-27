@@ -1,0 +1,86 @@
+#### unchanged
+== 5e07+close1
+# z1 CRASH
+  client 0
+  context 1, workers refused 0
+# z2 CRASH
+  client 0
+  context 1, workers refused 0
+# z4
+  client A
+  dictionary made 1
+  client ends
+  client -
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+#### all patches
+== 5e07+close1
+# z1
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  client A
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f35b190
+  mem after f27b5b0
+  mem end f35b190
+# z2
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 2
+  client ends
+  mem start f30d1f0
+  mem after e5025f0
+  mem end f30d1f0
+# z4
+  client A
+  dictionary made 1
+  client ends
+  client -
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends

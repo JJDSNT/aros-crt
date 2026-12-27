@@ -1,0 +1,115 @@
+# mfix: I the measurement, X the wrong case (second line of each)
+### b each
+first: code 38432 fixed 118172 block 0 client 6344 gone 0 closed 112092 left 80 unloaded 8
+first: base 6496 + 1720
+first: base 4224 + 1360
+first: base 672 + 744
+first: code 38480 fixed 123244 block 0 client 11464 gone 5120 closed 117166 left 5204 unloaded 8
+first: base 6496 + 1720
+first: base 4224 + 1360
+first: base 672 + 744
+### base each
+first: code 36048 fixed 20514 block 0 client 117502 gone 0 closed 426 left 46 unloaded 8
+first: base 6496 + 1664
+first: base 4224 + 1360
+first: base 672 + 744
+first: code 36032 fixed 25658 block 0 client 122636 gone 5120 closed 5566 left 5168 unloaded 8
+first: base 6496 + 1664
+first: base 4224 + 1360
+first: base 672 + 744
+### p each
+first: code 38464 fixed 29100 block 1056 client 6336 gone 0 closed 24076 left 136 unloaded 8
+first: base 6496 + 2240
+first: base 4224 + 1360
+first: base 672 + 744
+first: code 38480 fixed 34212 block 1056 client 11462 gone 5120 closed 29188 left 5252 unloaded 8
+first: base 6496 + 2240
+first: base 4224 + 1360
+first: base 672 + 744
+### b one
+first: code 35632 fixed 124586 block 0 client 0 gone 0 closed 124586 left 0 unloaded 8
+first: base 6496 + 1720
+first: base 4224 + 1360
+first: base 672 + 744
+first: code 35648 fixed 129702 block 0 client 5126 gone 5120 closed 129702 left 5120 unloaded 8
+first: base 6496 + 1720
+first: base 4224 + 1360
+first: base 672 + 744
+### base one
+first: code 35664 fixed 13058 block 0 client 0 gone 0 closed 13058 left 0 unloaded 8
+first: base 6496 + 1664
+first: base 4224 + 1360
+first: base 672 + 744
+first: code 35664 fixed 18174 block 0 client 5114 gone 5120 closed 18174 left 5120 unloaded 8
+first: base 6496 + 1664
+first: base 4224 + 1360
+first: base 672 + 744
+### p one
+first: code 35632 fixed 35548 block 1056 client 0 gone 0 closed 36604 left 48 unloaded 8
+first: base 6496 + 2240
+first: base 4224 + 1360
+first: base 672 + 744
+first: code 35632 fixed 40664 block 1056 client 5122 gone 5120 closed 41720 left 5168 unloaded 8
+first: base 6496 + 2240
+first: base 4224 + 1360
+first: base 672 + 744
+# mcost
+== base
+cost: errno: 14 ns (36 ticks for 50000000)
+cost: malloc and free: 192 ns (77 ticks for 8000000)
+cost: malloc in a library, free in the program: 207 ns (83 ticks for 8000000)
+cost: start and end of a program: 108000 ns (54 ticks for 10000)
+== u
+cost: errno: 13 ns (34 ticks for 50000000)
+cost: malloc and free: 202 ns (81 ticks for 8000000)
+cost: malloc in a library, free in the program: 365 ns (146 ticks for 8000000)
+cost: start and end of a program: 118000 ns (59 ticks for 10000)
+== p
+cost: errno: 15 ns (38 ticks for 50000000)
+cost: malloc and free: 202 ns (81 ticks for 8000000)
+cost: malloc in a library, free in the program: 297 ns (119 ticks for 8000000)
+cost: start and end of a program: 118000 ns (59 ticks for 10000)
+# cycle, tidy, aside, opens; hexadecimal
+== mem-1-each-b
+== 5e07+close1+M.2-b
+aside unloaded 19 held after 20 rounds e0
+aside unloaded 19 held after 20 rounds 170
+  A: mem start f3eb9a0
+  A: mem after f3eb8a0
+== mem-1-each-base
+== 5e07+close1
+aside unloaded 19 held after 20 rounds e0
+aside unloaded 19 held after 20 rounds 180
+  A: mem start f4cbb90
+  A: mem after f4cba80
+tidy unloaded 19 lost in 20 rounds 70
+== mem-1-each-p
+== 5e07+close1+M.2-p
+cycle unloaded 19 lost in 20 rounds 7080
+tidy unloaded 19 lost in 20 rounds 80
+aside unloaded 19 held after 20 rounds 100
+aside unloaded 19 held after 20 rounds 1b0
+  A: mem start f4d0470
+  A: mem after f4d0350
+opens unloaded 19 held after 20 rounds 71d0
+opens unloaded 19 held after 20 rounds 71e0
+  O: mem start f4d0280
+  O: mem after f4d0180
+== mem-1-one-p
+== 5e07+close1+M.2-p
+cycle unloaded 19 lost in 20 rounds 9a90
+tidy unloaded 19 lost in 20 rounds 0
+aside unloaded 19 held after 20 rounds 20
+aside unloaded 19 held after 20 rounds 0
+  A: mem start f4ce070
+  A: mem after f4ce070
+opens unloaded 19 held after 20 rounds 9b90
+opens unloaded 19 held after 20 rounds 9a90
+  O: mem start f4cdfb0
+  O: mem after f4cdfb0
+== mem-2-each-p
+== 5e07+close1+M.2-p
+aside unloaded 19 held after 20 rounds 100
+aside unloaded 19 held after 20 rounds 180
+  A: mem start f4cb330
+  A: mem after f4cb230

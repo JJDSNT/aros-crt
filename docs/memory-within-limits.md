@@ -71,3 +71,7 @@ By the owner's wish in four separate parts, one instrument for all systems: [`mf
 ### Time
 
 Least of five series, one run, nothing else running: `malloc()` in a library with `free()` in the program, base 207 ns, u 365, **p 297**. In a program 192, 202, 202. *So here p is faster than its predecessor, against the worry that `AllocMem()` is slow; but with a memory list that is hardly cut in pieces.* What that says for long use: nothing. [P6](pending-matters.md#p6-what-may-get-worse-without-pools).
+
+### Suite
+
+One run of the 75 cases used for u, both forms: **p, and p with n, give the same verdict as u in all 60 lines.** T30: right, with one run and without a reported wrong case there, so *no full statement*. [Verdicts](evidence/s4/memory-and-files-suite.txt), [measurements](evidence/s4/memory-cost.txt).

@@ -12,6 +12,8 @@ Experiments, stored to be reproducible. **None is accepted**, one is qualified f
 
 Rationale, results and limitations: [pthread keys](../docs/pthread-keys.md) for the superseded patches, [ISSUE-0006](../AI_context/issues/ISSUE-0006.md) for the rework. The patches change libpthread and stay under its license, stated at the top of `compiler/pthread/pthread.c`.
 
+**`libpthread/`**: threads that a library makes, F54 and F55, for `5e0716c030`. Candidates: [README](libpthread/README.md).
+
 ## r1: experiment, not a proposed solution
 
 | Patch | Applies to | State |

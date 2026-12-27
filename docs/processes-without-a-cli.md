@@ -30,3 +30,14 @@ AROS at `5e0716c030` (`workbench`, `rom`, `compiler`, `external`, `developer`, `
 
 **What stays open:** the last sentence of *Not searched*. A process without a CLI that opens a library *with a base for each client* gets such a table without knowing. Under the new rule it gets files of its own, from its own `Input()` and `Output()`. *No case found that wants the other;* to be watched with real programs in stage 5.
 
+## Tried on the prototype
+
+[`n`](../patches/prototype-m/faults/n-thread-is-stated.patch): only what `pthread_create()` made borrows. Three runs of T24 *b* ([lines](evidence/s5/t24b-stated-thread.txt)):
+
+| | Without a CLI | With a CLI | Wrong case |
+| --- | --- | --- | --- |
+| Base | **1 of 3 crashes** | 0 of 3 | 3 of 3 |
+| prototype without n | 0 of 3 | 0 of 3 | 3 of 3 |
+| prototype with n | 0 of 3 | 0 of 3 | 3 of 3 |
+
+**This does not show that n removes the crash:** without n it did not come either. The suite gives the same verdicts with and without n, so nothing was lost. The 20 runs that P3 asks for, and a test that hits the moment on purpose, belong to 4C.

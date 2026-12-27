@@ -147,6 +147,7 @@ int main(int argc, char **argv)
         i = joined && L[PLAIN].end == 1 && mark.end == 1 && !mark.gone && users == 1 && !overwritten(c);
         Signal(t, SIGBREAKF_CTRL_F); Delay(15);
         check(n ? "S4 f by RemLibrary(): a thread that holds the module keeps its segments" : "S4 f past lddemon: a thread that holds the module keeps its segments", i);
+        if (!(mark.gone == 1 && !users && overwritten(c))) { printf("   15 ticks later: gone %d, users %d, freed memory in use again %d", (int)mark.gone, (int)users, overwritten(c)); Delay(50); printf("; after 50 more %d %d %d\n", (int)mark.gone, (int)users, overwritten(c)); }
         check("S4 f they go when it has left", mark.gone == 1 && !users && overwritten(c)); RemOwnerClient(&mark.c); }
     /* an end that unloads another module: l1 has closed l0 by then */
     unload("l1.library"); unload("l0.library"); fresh(); memset(&mark, 0, sizeof(mark)); users = 0; mark.c.oc_Function = counted_ends; mark.c.oc_Users = &users; mark.waits = 2;

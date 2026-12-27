@@ -1,0 +1,535 @@
+loadcross, docs/lddemon-deadlock.md. Each case in a guest of its own. 2026-12-27.
+
+######## m68k, base without the correction (1 2 3 4 6)
+> loadcross 1: DID NOT END
+    NOT R1 the holder opens another library in the open function
+       0 ended, 0 opened, inside 0 opened, 0 refused
+    NOT R1 R5 another library can be loaded afterwards
+    loadcross 1: NOT
+    RUN INCOMPLETE
+> loadcross 2: DID NOT END
+    NOT R2 a third library needs the one that is waiting
+       0 ended, 0 opened, inside 0 opened, 0 refused
+    NOT R2 R5 another library can be loaded afterwards
+    loadcross 2: NOT
+    RUN INCOMPLETE
+> loadcross 3: DID NOT END
+    NOT R3 a circle, one task: ends
+    NOT R3 the opening that closes it is refused, once
+    NOT R3 the first one is there
+       0 ended, 0 opened, inside 0 opened, 0 refused
+    NOT R3 R5 another library can be loaded afterwards
+    loadcross 3: NOT
+    RUN INCOMPLETE
+> loadcross 4: DID NOT END
+    NOT R4 a circle, two tasks: none hangs
+    ok R4 an opening was refused
+       0 ended, 0 opened, inside 0 opened, 0 refused
+    NOT R4 R5 another library can be loaded afterwards
+    loadcross 4: NOT
+    RUN INCOMPLETE
+> loadcross 6: DID NOT END
+    NOT R6 six tasks, four libraries: all rounds
+       9 rounds, 0 refused, 0 refused inside
+    ok R6 none refused
+       0 ended, 0 opened, inside 2 opened, 0 refused
+    NOT R6 R5 another library can be loaded afterwards
+    loadcross 6: NOT
+    RUN INCOMPLETE
+
+######## m68k, base, no circles
+> loadcross 12: rc 0
+       before: 1 daemons
+          0783faa8 state 4 waits for 00008000, stack 8192
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R12 a circle, 50 times and more: none hangs
+    ok R12 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 0 times to l0 when it opens l1, 0 times to l1 when it opens l0
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          0783faa8 state 4 waits for 00008000, stack 8192
+    ok R12 as many daemons as before
+    ok R12 R5 another library can be loaded afterwards
+    loadcross 12: right
+
+######## m68k, first version of the correction, first version of the test
+> loadrace: rc 0
+    ok both have their library: 2 of 2 after 45 ticks
+> loadcross 1: rc 0
+    ok R1 the holder opens another library in the open function
+    ok R1 R5 another library can be loaded afterwards
+    loadcross 1: right
+> loadcross 2: rc 0
+    ok R2 a third library needs the one that is waiting
+    ok R2 R5 another library can be loaded afterwards
+    loadcross 2: right
+> loadcross 3: rc 0
+    ok R3 a circle, one task: ends
+    ok R3 the opening that closes it is refused, once
+    ok R3 the first one is there
+    ok R3 R5 another library can be loaded afterwards
+    loadcross 3: right
+> loadcross 4: rc 0
+    ok R4 a circle, two tasks: none hangs
+    ok R4 an opening was refused
+    ok R4 R5 another library can be loaded afterwards
+    loadcross 4: right
+> loadcross 6: DID NOT END
+    ok R6 six tasks, four libraries: all rounds
+       240 rounds, 30 refused, 0 refused inside
+    NOT R6 none refused
+    ok R6 R5 another library can be loaded afterwards
+    loadcross 6: NOT
+    RUN INCOMPLETE
+> loadcross 7: rc 0
+    ok R7 no memory where it is asked for: no hang
+       refused once; 1 of 2 opened
+    ok R7 R5 another library can be loaded afterwards
+    loadcross 7: right
+
+######## m68k, first version: the chain of daemons, R11 does not end
+> loadcross 11: DID NOT END
+       before: 1 daemons
+          0783ef60 state 4 waits for 00008000, stack 8192
+    RUN INCOMPLETE
+
+######## m68k, corrected version (R8 and R9 with the test's earlier limit of 0 bytes)
+> loadcross 11: rc 0
+       before: 1 daemons
+          0783efb8 state 4 waits for 00008000, stack 8192
+       0 bytes missing after 25 circles
+    ok R11 a circle, 50 times and more: none hangs
+    ok R11 nothing is lost
+       50 circles; refused: 50 times to l0 when it opens l1, 0 times to l1 when it opens l0
+    ok R11 something was refused each time
+       at most 2 daemons, 1 now
+       after: 1 daemons
+          078403b8 state 4 waits for 00008000, stack 8192
+    ok R11 as many daemons as before
+    ok R11 R5 another library can be loaded afterwards
+    loadcross 11: right
+> loadcross 8: DID NOT END
+       before: 1 daemons
+          0783efd8 state 4 waits for 00008000, stack 8192
+       96 bytes missing after 25 circles
+       24 bytes missing after 25 circles
+       72 bytes missing after 25 circles
+    ok R8 a circle, 50 times and more: none hangs
+    NOT R8 nothing is lost
+       125 circles; refused: 100 times to l0 when it opens l1, 0 times to l1 when it opens l0
+    ok R8 something was refused each time
+       at most 2 daemons, 1 now
+       after: 1 daemons
+          0783f738 state 4 waits for 00008000, stack 8192
+    ok R8 as many daemons as before
+    ok R8 R5 another library can be loaded afterwards
+    loadcross 8: NOT
+    RUN INCOMPLETE
+> loadcross 9: rc 0
+       before: 1 daemons
+          0783efd8 state 4 waits for 00008000, stack 8192
+       0 bytes missing after 25 circles
+    ok R9 a circle, 50 times and more: none hangs
+    ok R9 nothing is lost
+       50 circles; refused: 100 times to l0 when it opens l1, 50 times to l1 when it opens l0
+    ok R9 something was refused each time
+       at most 2 daemons, 1 now
+       after: 1 daemons
+          0783fff8 state 4 waits for 00008000, stack 8192
+    ok R9 as many daemons as before
+    ok R9 R5 another library can be loaded afterwards
+    loadcross 9: right
+
+######## m68k, corrected version
+> loadcross 8: rc 0
+       before: 1 daemons
+          079585b0 state 4 waits for 00008000, stack 8192
+       72 bytes missing after 25 circles
+       24 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R8 a circle, 50 times and more: none hangs
+    ok R8 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 100 times to l0 when it opens l1, 0 times to l1 when it opens l0
+    ok R8 something was refused each time
+       at most 2 daemons, 1 now
+       after: 1 daemons
+          078431f8 state 4 waits for 00008000, stack 8192
+    ok R8 as many daemons as before
+    ok R8 R5 another library can be loaded afterwards
+    loadcross 8: right
+> loadcross 9: DID NOT END
+       before: 1 daemons
+          0783efa8 state 4 waits for 00008000, stack 8192
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    RUN INCOMPLETE
+
+######## m68k, with part 1
+> loadrace: rc 0
+    ok both have their library: 2 of 2 after 50 ticks
+> loadcross 11: DID NOT END
+       before: 1 daemons
+          0783fb20 state 4 waits for 00008000, stack 8192
+    RUN INCOMPLETE
+> loadcross 4: rc 0
+    ok R4 a circle, two tasks: none hangs
+    ok R4 an opening was refused
+    ok R4 R5 another library can be loaded afterwards
+    loadcross 4: right
+> loadcross 6: rc 0
+       before: 1 daemons
+          0783fb20 state 4 waits for 00008000, stack 8192
+    ok R6 six tasks, four libraries: all rounds
+       240 rounds, 0 refused 20 times, 0 refused inside; 0 times removed by another round before it was opened
+    ok R6 none refused
+       at most 2 daemons at a time, for 6 tasks
+    ok R6 no more new ones than tasks that wait
+    ok R6 R5 another library can be loaded afterwards
+    loadcross 6: right
+> loadcross 8: rc 0
+       before: 1 daemons
+          0783fb20 state 4 waits for 00008000, stack 8192
+       -72 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       96 bytes missing after 25 circles
+    ok R8 a circle, 50 times and more: none hangs
+    ok R8 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 100 times to l0 when it opens l1, 0 times to l1 when it opens l0
+    ok R8 something was refused each time
+       at most 2 daemons, 1 now
+       after: 1 daemons
+          078408f8 state 4 waits for 00008000, stack 8192
+    ok R8 as many daemons as before
+    ok R8 R5 another library can be loaded afterwards
+    loadcross 8: right
+
+######## m68k, with part 1
+> loadcross 11: rc 0
+       before: 1 daemons
+          0783f030 state 4 waits for 00000100, stack 8192
+       round 0 at 1347231 ticks
+       round 1 at 1347644 ticks
+       72 bytes missing after 25 circles
+       round 2 at 1348043 ticks
+       24 bytes missing after 25 circles
+       round 3 at 1348446 ticks
+       -24 bytes missing after 25 circles
+       RemLibrary() left a library there 38 times
+    ok R11 a circle, 50 times and more: none hangs
+    ok R11 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 100 times to l0 when it opens l1, 0 times to l1 when it opens l0
+    ok R11 something was refused each time
+       at most 2 daemons, 1 now
+       after: 1 daemons
+          07840070 state 4 waits for 00008000, stack 8192
+    ok R11 as many daemons as before
+    ok R11 R5 another library can be loaded afterwards
+    loadcross 11: right
+
+######## x86_64, correction alone (R9: yf, R11 also: y4)
+> loadrace: rc 0
+    ok both have their library: 2 of 2 after 50 ticks
+> loadcross 1: rc 0
+    ok R1 the holder opens another library in the open function
+    ok R1 R5 another library can be loaded afterwards
+    loadcross 1: right
+> loadcross 11: rc 0
+       before: 1 daemons
+          00000000423d5a20 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R11 a circle, 50 times and more: none hangs
+    ok R11 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 0 times to l0 when it opens l1, 100 times to l1 when it opens l0
+    ok R11 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          00000000423d5a20 state 4 waits for 00008000, stack 40960
+    ok R11 as many daemons as before
+    ok R11 R5 another library can be loaded afterwards
+    loadcross 11: right
+> loadcross 12: rc 0
+       before: 1 daemons
+          0000000042e9ca20 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R12 a circle, 50 times and more: none hangs
+    ok R12 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 0 times to l0 when it opens l1, 0 times to l1 when it opens l0
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          0000000042e9ca20 state 4 waits for 00008000, stack 40960
+    ok R12 as many daemons as before
+    ok R12 R5 another library can be loaded afterwards
+    loadcross 12: right
+> loadcross 2: rc 0
+    ok R2 a third library needs the one that is waiting
+    ok R2 R5 another library can be loaded afterwards
+    loadcross 2: right
+> loadcross 3: rc 0
+    ok R3 a circle, one task: ends
+    ok R3 the opening that closes it is refused, once
+    ok R3 the first one is there
+    ok R3 R5 another library can be loaded afterwards
+    loadcross 3: right
+> loadcross 4: rc 0
+    ok R4 a circle, two tasks: none hangs
+    ok R4 an opening was refused
+    ok R4 R5 another library can be loaded afterwards
+    loadcross 4: right
+> loadcross 6: rc 0
+       before: 1 daemons
+          0000000042395a20 state 4 waits for 00008000, stack 40960
+    ok R6 six tasks, four libraries: all rounds
+       240 rounds, 0 refused 20 times, 0 refused inside; 0 times removed by another round before it was opened
+    ok R6 none refused
+       at most 1 daemons at a time, for 6 tasks
+    ok R6 no more new ones than tasks that wait
+    ok R6 R5 another library can be loaded afterwards
+    loadcross 6: right
+> loadcross 7: rc 0
+       before: 1 daemons
+          0000000042abea20 state 4 waits for 00008000, stack 40960
+    ok R7 no memory where it is asked for: no hang
+       refused once; 1 of 2 opened
+    ok R7 R5 another library can be loaded afterwards
+    loadcross 7: right
+> loadcross 8: rc 0
+       before: 1 daemons
+          00000000411a9a20 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R8 a circle, 50 times and more: none hangs
+    ok R8 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 0 times to l0 when it opens l1, 100 times to l1 when it opens l0
+    ok R8 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          00000000411a9a20 state 4 waits for 00008000, stack 40960
+    ok R8 as many daemons as before
+    ok R8 R5 another library can be loaded afterwards
+    loadcross 8: right
+> loadcross 9: DID NOT END
+       before: 1 daemons
+          0000000042d27a20 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+    RUN INCOMPLETE
+
+######## x86_64, correction alone
+> loadcross 9: rc 0
+       before: 1 daemons
+          0000000042cc2a20 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R9 a circle, 50 times and more: none hangs
+    ok R9 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 200 times to l0 when it opens l1, 100 times to l1 when it opens l0
+    ok R9 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          0000000042cc2a20 state 4 waits for 00008000, stack 40960
+    ok R9 as many daemons as before
+    ok R9 R5 another library can be loaded afterwards
+    loadcross 9: right
+
+######## x86_64, correction alone
+> loadcross 11: rc 0
+       before: 1 daemons
+          0000000042e97a20 state 4 waits for 00008000, stack 40960
+       round 0 at 1345461 ticks
+       round 1 at 1345788 ticks
+       0 bytes missing after 25 circles
+       round 2 at 1346111 ticks
+       0 bytes missing after 25 circles
+       round 3 at 1346432 ticks
+       0 bytes missing after 25 circles
+       RemLibrary() left a library there 0 times
+    ok R11 a circle, 50 times and more: none hangs
+    ok R11 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 97 times to l0 when it opens l1, 3 times to l1 when it opens l0
+    ok R11 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          0000000042e97a20 state 4 waits for 00008000, stack 40960
+    ok R11 as many daemons as before
+    ok R11 R5 another library can be loaded afterwards
+    loadcross 11: right
+
+######## x86_64, with part 1 (R9, R11 stopped by the limit; see yh)
+> loadrace: rc 0
+    ok both have their library: 2 of 2 after 50 ticks
+> loadcross 1: rc 0
+    ok R1 the holder opens another library in the open function
+    ok R1 R5 another library can be loaded afterwards
+    loadcross 1: right
+> loadcross 11: DID NOT END
+       before: 1 daemons
+          0000000041643fa0 state 4 waits for 00008000, stack 40960
+    RUN INCOMPLETE
+> loadcross 12: rc 0
+       before: 1 daemons
+          0000000041f19fa0 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R12 a circle, 50 times and more: none hangs
+    ok R12 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 0 times to l0 when it opens l1, 0 times to l1 when it opens l0
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          0000000041f19fa0 state 4 waits for 00008000, stack 40960
+    ok R12 as many daemons as before
+    ok R12 R5 another library can be loaded afterwards
+    loadcross 12: right
+> loadcross 2: rc 0
+    ok R2 a third library needs the one that is waiting
+    ok R2 R5 another library can be loaded afterwards
+    loadcross 2: right
+> loadcross 3: rc 0
+    ok R3 a circle, one task: ends
+    ok R3 the opening that closes it is refused, once
+    ok R3 the first one is there
+    ok R3 R5 another library can be loaded afterwards
+    loadcross 3: right
+> loadcross 4: rc 0
+    ok R4 a circle, two tasks: none hangs
+    ok R4 an opening was refused
+    ok R4 R5 another library can be loaded afterwards
+    loadcross 4: right
+> loadcross 6: rc 0
+       before: 1 daemons
+          0000000042fdffa0 state 4 waits for 00008000, stack 40960
+    ok R6 six tasks, four libraries: all rounds
+       240 rounds, 0 refused 20 times, 0 refused inside; 0 times removed by another round before it was opened
+    ok R6 none refused
+       at most 1 daemons at a time, for 6 tasks
+    ok R6 no more new ones than tasks that wait
+    ok R6 R5 another library can be loaded afterwards
+    loadcross 6: right
+> loadcross 7: rc 0
+       before: 1 daemons
+          0000000042938fa0 state 4 waits for 00008000, stack 40960
+    ok R7 no memory where it is asked for: no hang
+       refused once; 1 of 2 opened
+    ok R7 R5 another library can be loaded afterwards
+    loadcross 7: right
+> loadcross 8: rc 0
+       before: 1 daemons
+          00000000414ddfa0 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R8 a circle, 50 times and more: none hangs
+    ok R8 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 0 times to l0 when it opens l1, 100 times to l1 when it opens l0
+    ok R8 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          00000000414ddfa0 state 4 waits for 00008000, stack 40960
+    ok R8 as many daemons as before
+    ok R8 R5 another library can be loaded afterwards
+    loadcross 8: right
+> loadcross 9: DID NOT END
+       before: 1 daemons
+          0000000042670fa0 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+    RUN INCOMPLETE
+
+######## x86_64, with part 1
+> loadcross 11: rc 0
+       before: 1 daemons
+          0000000042774fa0 state 4 waits for 00008000, stack 40960
+       round 0 at 1345464 ticks
+       round 1 at 1345792 ticks
+       0 bytes missing after 25 circles
+       round 2 at 1346117 ticks
+       0 bytes missing after 25 circles
+       round 3 at 1346444 ticks
+       0 bytes missing after 25 circles
+       RemLibrary() left a library there 17 times
+    ok R11 a circle, 50 times and more: none hangs
+    ok R11 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 99 times to l0 when it opens l1, 1 times to l1 when it opens l0
+    ok R11 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          0000000042774fa0 state 4 waits for 00008000, stack 40960
+    ok R11 as many daemons as before
+    ok R11 R5 another library can be loaded afterwards
+    loadcross 11: right
+> loadcross 9: rc 0
+       before: 1 daemons
+          00000000425adfa0 state 4 waits for 00008000, stack 40960
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+       0 bytes missing after 25 circles
+    ok R9 a circle, 50 times and more: none hangs
+    ok R9 less is missing than the least that one circle can lose, 25 times 8 bytes
+       100 circles; refused: 200 times to l0 when it opens l1, 100 times to l1 when it opens l0
+    ok R9 something was refused each time
+       at most 1 daemons, 1 now
+       after: 1 daemons
+          00000000425adfa0 state 4 waits for 00008000, stack 40960
+    ok R9 as many daemons as before
+    ok R9 R5 another library can be loaded afterwards
+    loadcross 9: right
+
+######## m68k, traced first version, start of a system: every line is a daemon that hands over
+     22 F64 handover dos.library 1
+same, R11:
+   1970 F64 handover dos.library 1
+      8 F64 handover l0.library 1
+      1 F64 handover utility.library 1
+
+######## m68k, R13: base, then corrected
+   before: 1 daemons
+      0783efc8 state 4 waits for 00008000, stack 8192
+   the process that it waits for had its library after 400 ticks: not while it was waited for
+NOT R13 a library waits for a process that opens another one
+ok R13 R5 another library can be loaded afterwards
+loadcross 13: NOT
+
+   before: 1 daemons
+      0783efc0 state 4 waits for 00008000, stack 8192
+   the process that it waits for had its library after 400 ticks: not while it was waited for
+NOT R13 a library waits for a process that opens another one
+ok R13 R5 another library can be loaded afterwards
+loadcross 13: NOT
+
+######## x86_64, R13: base, then corrected
+[cr-k13-13] loadcross 13: rc 0
+       before: 1 daemons
+          0000000041f37a00 state 4 waits for 00008000, stack 40960
+       the process that it waits for had its library after 5 ticks
+    ok R13 a library waits for a process that opens another one
+    ok R13 R5 another library can be loaded afterwards
+    loadcross 13: right
+[cr-f13-13] loadcross 13: rc 0
+       before: 1 daemons
+          0000000042125a20 state 4 waits for 00008000, stack 40960
+       the process that it waits for had its library after 5 ticks
+    ok R13 a library waits for a process that opens another one
+    ok R13 R5 another library can be loaded afterwards
+    loadcross 13: right
+
+######## m68k, programs of part 1. f1, f2: part 1 with F64; c1, c2: part 1 alone
+f1: loadtest: 47 of 47
+f2:    15 ticks later: gone 1, users 0, freed memory in use again 1; after 50 more 1 0 1
+loadtest: 47 of 47
+c1: loadtest: 47 of 47
+c2:    15 ticks later: gone 1, users 0, freed memory in use again 1; after 50 more 1 0 1
+   15 ticks later: gone 1, users 0, freed memory in use again 1; after 50 more 1 0 1
+loadtest: 47 of 47
+loadtest] loadtest: rc 10
+loadtest.txt:    NOT S4 f they go when it has left
+loadtest.txt:    loadtest: 46 of 47
+ownertest] ownertest: rc 0
+ownertest.txt:    ownertest: 20 of 20
+runtest] runtest: rc 0
+runtest.txt:    runtest: 15 of 15

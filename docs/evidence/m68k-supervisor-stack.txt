@@ -1,0 +1,7 @@
+sspprobe 200 3, m68k in Amiberry, unchanged 5e0716c030, 2026-12-27; stopped by the time limit after two rounds
+> Wait 10: rc 0
+> sspprobe 200 3: DID NOT END
+    supervisor stack 07ffe000..08000000, 8192 bytes; sp 07ffff7a, 134 below the top
+    200 ended: moved 1200 bytes, 1334 below the top
+    200 ended: moved 1200 bytes, 2534 below the top
+    RUN INCOMPLETE

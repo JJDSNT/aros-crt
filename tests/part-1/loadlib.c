@@ -25,7 +25,7 @@ static void ended(struct OwnerClient *c, ULONG phase, ULONG how)
     Forbid(); s->ends++; Permit();
     s->lib[KIND].end++; s->lib[KIND].how = how; s->lib[KIND].end_at = ++s->count; s->lib[KIND].broken |= canary != 0x5afe5afe || phase != OCP_END;
 }
-AROS_LH1(struct base *, Open, AROS_LHA(ULONG, v, D0), struct base *, b, 1, L) { AROS_LIBFUNC_INIT b->lib.lib_OpenCnt++; b->lib.lib_Flags &= ~LIBF_DELEXP; return b; AROS_LIBFUNC_EXIT }
+AROS_LH1(struct base *, Open, AROS_LHA(ULONG, v, D0), struct base *, b, 1, L) { AROS_LIBFUNC_INIT b->lib.lib_OpenCnt++; b->lib.lib_Flags &= ~LIBF_DELEXP; { struct load_shared *s = (struct load_shared *)FindSemaphore(SHARED); if (s && s->opening) s->opening(KIND); } return b; AROS_LIBFUNC_EXIT }
 AROS_LH0(BPTR, Close, struct base *, b, 2, L) { AROS_LIBFUNC_INIT b->lib.lib_OpenCnt--; return BNULL; AROS_LIBFUNC_EXIT }
 AROS_LH1(BPTR, Expunge, AROS_LHA(struct base *, d, D0), struct base *, b, 3, L)
 {
@@ -48,12 +48,13 @@ static AROS_UFH3(struct base *, init, AROS_UFHA(APTR, d, D0), AROS_UFHA(BPTR, se
     c = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(FALSE) : NULL; me->owner = c ? c->tcx_Owner : NULL; me->task = FindTask(NULL); me->seg = seg; me->canary = &canary;
     if (c && KIND != EMPTY) { client.oc_Function = ended; client.oc_Flags = OCF_ENDONLY; me->entered = AddOwnerClient(c->tcx_Owner, &client); if (me->entered) { Forbid(); ((struct load_shared *)FindSemaphore(SHARED))->inits++; Permit(); } }
     { struct load_shared *s = (struct load_shared *)FindSemaphore(SHARED); if (s->during) { s->during(KIND); if (c) me->broken |= CurrentTaskContext(FALSE) != c; } }
+    { struct load_shared *s = (struct load_shared *)FindSemaphore(SHARED); if (s->refuse == KIND + 1) return NULL; }
     if (KIND == LEAVES) BeginTaskContext(NULL, TOK_RUN);
     if (KIND == FAILS || KIND == LEAVES) return NULL;
     b = (struct base *)MakeLibrary(table, NULL, NULL, sizeof(*b), BNULL); if (!b) return NULL;
     b->lib.lib_Node.ln_Type = TYPE; b->lib.lib_Node.ln_Name = (char *)name; b->lib.lib_Version = 1; b->lib.lib_IdString = (APTR)id; b->lib.lib_Flags = LIBF_CHANGED | LIBF_SUMUSED;
     b->seg = seg; b->sys = sys;
-    if (KIND == OUTER) { b->inner = OpenLibrary("l0.library", 0); if (c) me->broken |= CurrentTaskContext(FALSE) != c; }
+    if (KIND == OUTER) { b->inner = OpenLibrary("l0.library", 0); if (!b->inner) { Forbid(); ((struct load_shared *)FindSemaphore(SHARED))->denied++; Permit(); } if (c) me->broken |= CurrentTaskContext(FALSE) != c; }
     if (KIND == SLOW) me->loading = 1;
     if (KIND == DEV) AddDevice((struct Device *)b); else if (KIND == RES) AddResource(b); else AddLibrary(&b->lib);
     if (KIND == SLOW) { Signal((struct Task *)((struct load_shared *)FindSemaphore(SHARED))->parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F); me->loading = 0; }

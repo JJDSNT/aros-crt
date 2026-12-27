@@ -25,6 +25,8 @@ Refreshed 2026-12-22 against upstream master `d02e9b6ff6`. Coverage: the 75 open
 
 No merged change alters the identity test or restores the slots after a command. The files that decide reuse (`writestart.c`, `runcommand.c`, `exit.c`, stdc's `malloc.c`) did not change between the two R0 revisions.
 
+*Later:* [#2514, #2683, #2719, #2632](upstream-prs-2026-12-27.md), 2026-12-27.
+
 ## What are other developers solving?
 
 | Item | State | Content | Relation and suggested conduct |

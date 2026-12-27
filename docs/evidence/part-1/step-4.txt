@@ -1,0 +1,246 @@
+Step 4, hosted x86_64, one CPU, 2026-12-27. System: 5e07+close1 with steps 1 to 3 (P1-k). Programs: tests/part-1/step4.
+
+== RED: unchanged genmodule and libpthread
+ouse exit: rc 0
+    base 41C87750, 1 made, 1 there; run ends at 41D098E0
+ouse exit: rc 0
+    base 41E25960, 2 made, 2 there; run ends at 498D3090
+ouse exit: rc 0
+    base 41E25240, 3 made, 3 there; run ends at 498DD0B0
+ouse exit: rc 0
+    base 41E254D0, 4 made, 4 there; run ends at 498DFCD0
+ouse exit: rc 0
+    base 41E20990, 5 made, 5 there; run ends at 49A04F80
+ouse exit: rc 0
+    base 49969BD0, 6 made, 6 there; run ends at 49A04160
+ouse exit: rc 0
+    base 499C2390, 7 made, 7 there; run ends at 49FD0190
+ouse exit: rc 0
+    base 499C0150, 8 made, 8 there; run ends at 49A42510
+ouse exit: rc 0
+    base 499C02A0, 9 made, 9 there; run ends at 41D098E0
+ouse exit: rc 0
+    base 499C02A0, 9 made, 9 there; run ends at 41D098E0
+ouse bases: rc 0
+    base 499C02A0: 9 made, 9 there, this one included; run ends at 41D098E0
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 499C02A0, now 499C02A0, 9 there
+    ok K3 the command had a base of its own
+ouse thread: rc 10
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    NOT P8 its thread runs in the name of the library
+othread: rc 10
+    NOT P8 a thread of a program runs in the name of the run
+    NOT P8 a thread that this thread starts, too
+
+== GREEN
+ouse exit: rc 0
+    base 42A03920, 1 made, 1 there; run ends at 42AC18E0
+ouse exit: rc 0
+    base 42BDD6F0, 2 made, 2 there; run ends at 42C7DDE0
+ouse exit: rc 0
+    base 42BD2AA0, 3 made, 3 there; run ends at 42C883A0
+ouse exit: rc 0
+    base 42BDD9B0, 4 made, 4 there; run ends at 42C8BA30
+ouse exit: rc 0
+    base 42BDDCA0, 5 made, 5 there; run ends at 42DB0DA0
+ouse exit: rc 0
+    base 42D2B860, 6 made, 6 there; run ends at 42DAFF80
+ouse exit: rc 0
+    base 42C62600, 7 made, 7 there; run ends at 4337BFB0
+ouse exit: rc 0
+    base 42C54820, 8 made, 8 there; run ends at 42DEEFB0
+ouse exit: rc 0
+    base 42C549A0, 9 made, 9 there; run ends at 42AC18E0
+ouse exit: rc 0
+    base 42C6DBE0, 10 made, 10 there; run ends at 42AC18E0
+ouse bases: rc 0
+    base 4234B7F0: 11 made, 11 there, this one included; run ends at 42AC18E0
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 4234B7F0, now 4234B7F0, 11 there
+    ok K3 the command had a base of its own
+ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+
+== GREEN programs on a system without owners: refused
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse exit: rc 20
+    no own.library
+ouse bases: rc 20
+    no own.library
+ouse keep: rc 20
+    no own.library
+ouse thread: rc 20
+    no own.library
+othread: rc 20
+    othread: This program or library needs a newer task.resource.
+
+== before: hand, late, flush
+ouse close: rc 0
+ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+ouse bases: rc 0
+    base 4364BC20: 5 made, 1 there, this one included; run ends at 436D0E40
+ouse late: rc 0
+    ok L1 entered
+ouse late: rc 0
+    ok L1 entered
+ouse bases: rc 0
+    base 4379CD00: 8 made, 1 there, this one included; run ends at 437F87C0
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 436B4F70, now 436B4F70, 1 there
+    ok K3 the command had a base of its own
+ouse thread: rc 10
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    NOT P8 its thread runs in the name of the library
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse bases: rc 0
+    base 43453AD0: 1 made, 1 there, this one included; run ends at 4354A8F0
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== after: hand, late, flush
+ouse close: rc 0
+ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+ouse bases: rc 0
+    base 43969FF0: 5 made, 1 there, this one included; run ends at 439EE980
+ouse late: rc 0
+    ok L1 entered
+ouse late: rc 0
+    ok L1 entered
+ouse bases: rc 0
+    base 4379D170: 8 made, 1 there, this one included; run ends at 43B16290
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 43ABDCD0, now 43ABDCD0, 1 there
+    ok K3 the command had a base of its own
+ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse bases: rc 0
+    base 43ABA700: 1 made, 1 there, this one included; run ends at 438678F0
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== after, with the separate corrections patches/pthread-keys/rework and patches/libpthread
+ouse close: rc 0
+ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+ouse bases: rc 0
+    base 428F2DF0: 5 made, 1 there, this one included; run ends at 42A4B930
+ouse late: rc 0
+    ok L1 entered
+ouse late: rc 0
+    ok L1 entered
+ouse bases: rc 0
+    base 428F26D0: 8 made, 1 there, this one included; run ends at 42B5D7D0
+ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 42A13210, now 42A13210, 1 there
+    ok K3 the command had a base of its own
+ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse bases: rc 0
+    base 42750560: 1 made, 1 there, this one included; run ends at 4286EB40
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== tests/libpthread, unchanged (F54, F55 are there)
+each keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each own 1: right 104 wrong 0 
+each self 1: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+each thread 1: loader-self 0 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each wkeep 1: loader-self 0 loader-got-own 1 CRASH
+each worker 1: loader-self 0 loader-got-own 1 CRASH
+one keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one own 1: right 104 wrong 0 
+one self 1: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one thread 1: loader-self 0 loader-got-own 1 address 0 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one wkeep 1: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one worker 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+
+== the same with step 4 (F54, F55 still there; what differs hangs on whether the address came back)
+each keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+each own 1: right 104 wrong 0 
+each self 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each thread 1: loader-self 0 loader-got-own 1 address 0 ready 0 own-self 0 reads-foreign-value 0 jump 0 CRASH
+each wkeep 1: loader-self 0 loader-got-own 1 CRASH
+each worker 1: loader-self 0 loader-got-own 1 CRASH
+one keep 1: loader-self 0 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one key 1: loader-self 0 loader-got-own 1 new-key-reads-old 1 address 0 unloaded 1 
+one own 1: right 104 wrong 0 
+one self 1: loader-self 0 loader-got-own 1 address 1 is-loader 1 reads-foreign-value 1 unloaded 1 
+one thread 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 destroyed 0 destroyed-foreign 0 unloaded 1 
+one wkeep 1: loader-self 0 loader-got-own 1 address 0 unloaded 1 
+one worker 1: loader-self 0 loader-got-own 1 address 1 ready 1 own-self 0 reads-foreign-value 1 jump 1 stopping 1  NO END
+
+== the same with step 4 and the separate corrections
+each-keep-1: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+each-key-1: loader-self 2020 loader-got-own 1 new-key-reads-old 0 address 0 unloaded 1 
+each-own-1: right 104 wrong 0 
+each-self-1: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+each-thread-1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+each-wkeep-1: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+each-worker-1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one-keep-1: loader-self 2020 loader-got-own 1 address 0 is-loader 0 reads-foreign-value 0 unloaded 1 
+one-key-1: loader-self 2020 loader-got-own 1 new-key-reads-old 0 address 0 unloaded 1 
+one-own-1: right 104 wrong 0 
+one-self-1: loader-self 2020 loader-got-own 1 address 1 is-loader 0 reads-foreign-value 0 unloaded 1 
+one-thread-1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 destroyed 1 destroyed-foreign 0 unloaded 1 
+one-wkeep-1: loader-self 2020 loader-got-own 1 address 0 unloaded 1 
+one-worker-1: loader-self 2020 loader-got-own 1 address 1 ready 1 own-self 1 reads-foreign-value 0 jump 1 stopping 1 stopped 1 destroyed 1 destroyed-foreign 0 unloaded 1 

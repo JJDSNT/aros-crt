@@ -1,0 +1,473 @@
+diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+index 0c2dbe10..7bf44ff3 100644
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -41,6 +41,8 @@
+ 
+ #if defined(__AROS__)
+ #include <proto/task.h>
++#include <resources/task.h>
++#include <aros/autoinit.h>
+ #endif
+ 
+ 
+@@ -69,6 +71,85 @@ static LONG tlsslot;
+ // identifier above the table instead, counted up and kept in a second slot.
+ static LONG idslot;
+ static pthread_t foreignids;
++
++// Whose we are: the run of a program, or the library that we are linked with.
++// Every thread works in this owner's name. NULL when it is ending
++static struct Library *ownertaskres;
++static APTR owner;
++static struct OwnerClient ownerclient;
++
++// "End only" and no hold: a program that leaves by Exit() never gets to
++// __pthread_Exit_Func(), and nothing must be left behind that names its code
++static void OwnerEnds(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    owner = NULL;
++}
++
++static BOOL FindOwner(void)
++{
++    struct Library *TaskResBase = ownertaskres = OpenResource("task.resource");
++    struct TaskContext *context;
++
++    if (!TASKRES_HASOWNERS(TaskResBase))
++    {
++        __showerror("This program or library needs a newer %s.", "task.resource");
++        return FALSE;
++    }
++    if (!(context = CurrentTaskContext(TRUE)))
++        return FALSE;
++    ownerclient.oc_Key = &ownerclient;
++    ownerclient.oc_Function = OwnerEnds;
++    ownerclient.oc_Flags = OCF_ENDONLY;
++    owner = context->tcx_Owner;
++    if (!AddOwnerClient(owner, &ownerclient))
++        owner = NULL;
++    return owner != NULL;
++}
++
++static void ForgetOwner(void)
++{
++    struct Library *TaskResBase = ownertaskres;
++
++    if (owner)
++    {
++        owner = NULL;
++        RemOwnerClient(&ownerclient);
++    }
++}
++
++// For a thread about to be made: held until it has joined, or was not made
++APTR _pthread_hold_owner(void)
++{
++    struct Library *TaskResBase = ownertaskres;
++
++    if (owner)
++        HoldTaskOwner(owner);
++    return owner;
++}
++
++void _pthread_drop_owner(APTR held)
++{
++    struct Library *TaskResBase = ownertaskres;
++
++    DropTaskOwner(held);
++}
++
++// In the new thread, before anything that opens a library
++APTR _pthread_join_owner(APTR held)
++{
++    struct Library *TaskResBase = ownertaskres;
++    APTR context = BeginTaskContext(held, 0);
++
++    DropTaskOwner(held);
++    return context;
++}
++
++void _pthread_leave_owner(APTR context)
++{
++    struct Library *TaskResBase = ownertaskres;
++
++    EndTaskContext(context, FALSE);
++}
+ #endif
+ 
+ //
+@@ -2749,6 +2830,13 @@ int __pthread_Init_Func(void)
+     InitSemaphore(&thread_sem);
+     InitSemaphore(&tls_sem);
+ 
++#if defined(__AROS__)
++    // without this a thread of a library would pass for one of the program
++    // that calls it: do not start
++    if (!FindOwner())
++        return FALSE;
++#endif
++
+     // reserve ID 0 for the main thread
+     ThreadInfo *inf = &mainthread;
+     threads[0] = inf;
+@@ -2804,6 +2892,8 @@ void __pthread_Exit_Func(void)
+     ReleaseSemaphore(&thread_sem);
+ 
+ #if defined(__AROS__)
++    ForgetOwner();
++
+     // Freed slots are not cleared in the tasks that used them, so give
+     // back what this task holds before the slot can be handed out again.
+     if (tlsslot)
+diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
+index f2132c75..20b2697f 100644
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -103,6 +103,9 @@ static void StarterFunc(void)
+     struct Task *waiter;
+     int i, j;
+     int foundkey = TRUE;
++#if defined(__AROS__)
++    APTR context;
++#endif
+ #ifdef USE_ASYNC_CANCEL
+     APTR oldexcept;
+ #endif
+@@ -139,6 +142,17 @@ static void StarterFunc(void)
+     SetExcept(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);
+ #endif
+ 
++#if defined(__AROS__)
++    // first of all: what is opened from here on belongs to the program or the
++    // library that we are linked with, whoever called it. If this fails (no
++    // memory, or it is ending) the thread ends as if it had been cancelled
++    if (!(context = _pthread_join_owner(inf->owner)))
++    {
++        inf->ret = PTHREAD_CANCELED;
++        goto finish;
++    }
++#endif
++
+     // give this worker its own C runtime base(s) before running any user or
+     // CRT code; run once, before the pthread_exit jump point
+     RunCRTThreadHooks(TRUE);
+@@ -212,6 +226,11 @@ static void StarterFunc(void)
+     // (including TLS destructors) has run
+     RunCRTThreadHooks(FALSE);
+ 
++#if defined(__AROS__)
++    // last of all: the joiner may end the owner
++    _pthread_leave_owner(context);
++finish:
++#endif
+     // decide under thread_sem: pthread_detach() and pthread_join() may run
+     // concurrently. A joiner is woken even if we were detached meanwhile.
+     ObtainSemaphore(&thread_sem);
+@@ -358,6 +377,16 @@ static void StarterFunc(void)
+     inf->canceltype = PTHREAD_CANCEL_DEFERRED;
+     inf->detached = inf->attr.detachstate == PTHREAD_CREATE_DETACHED;
+ 
++#if defined(__AROS__)
++    if (!(inf->owner = _pthread_hold_owner()))
++    {
++        inf->parent = NULL;
++        ReleaseSemaphore(&thread_sem);
++        _pthread_free_affinity(affinity);
++        return EAGAIN;
++    }
++#endif
++
+     // let's trick CreateNewProc into allocating a larger buffer for the name
+     snprintf(name, sizeof(name), "pthread thread #%d", threadnew);
+     oldlen = strlen(name);
+@@ -385,6 +414,10 @@ static void StarterFunc(void)
+ #endif
+         TAG_DONE);
+ 
++#if defined(__AROS__)
++    if (!inf->task)
++        _pthread_drop_owner(inf->owner);
++#endif
+     ReleaseSemaphore(&thread_sem);
+ 
+     if (!inf->task)
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index ac315f72..a8edba4b 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -123,6 +123,10 @@ typedef struct
+     int detached;
+     // the mutex of the condition wait that is acting on a cancellation
+     pthread_mutex_t *condmutex;
++#if defined(__AROS__)
++    // in whose name it runs: held for it until it has joined
++    void *owner;
++#endif
+ } ThreadInfo;
+ 
+ extern ThreadInfo *threads[PTHREAD_THREADS_MAX];
+@@ -150,6 +154,14 @@ extern int _pthread_cond_broadcast(pthread_cond_t *cond, BOOL onlyfirst);
+ /* .c */
+ extern int _pthread_mutex_init(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr, BOOL staticinit);
+ 
++#if defined(__AROS__)
++/* pthread.c: whose we are, see <resources/task.h> */
++extern APTR _pthread_hold_owner(void);
++extern void _pthread_drop_owner(APTR held);
++extern APTR _pthread_join_owner(APTR held);
++extern void _pthread_leave_owner(APTR context);
++#endif
++
+ /* pthread_affinity.c */
+ extern int _pthread_cpuset_to_mask(size_t setsize, const cpu_set_t *set, APTR *maskptr);
+ extern int _pthread_task_to_cpuset(struct Task *task, size_t setsize, cpu_set_t *set);
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 01e0ff45..63785dc5 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -254,6 +254,8 @@ static void writedecl(FILE *out, struct config *cfg)
+             "\n"
+             "#include <proto/exec.h>\n"
+             "#include <proto/task.h>\n"
++            "#include <resources/task.h>\n"
++            "#include <stddef.h>\n"
+             "#include <proto/alib.h>\n"
+             "\n"
+     );
+@@ -301,9 +303,9 @@ static void writedecl(FILE *out, struct config *cfg)
+         if (cfg->options & OPTION_PERTASKBASE)
+         {
+             fprintf(out,
+-                    "    ULONG taskopencount;\n"
+-                    "    struct Task *task;\n"
+-                    "    APTR retaddr;\n"
++                    "    struct OwnerClient client;\n"
++                    "    ULONG taskid;\n"
++                    "    BOOL failed;\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+             );
+         }
+@@ -320,6 +322,8 @@ static void writedecl(FILE *out, struct config *cfg)
+             }
+             fprintf(out,
+                     "static LONG __pertaskslot;\n"
++                    "/* Bases that task.resource knows, and may still call us for */\n"
++                    "static ULONG GM_UNIQUENAME(clients);\n"
+                     "LIBBASETYPEPTR __GM_GetBaseParent(LIBBASETYPEPTR base)\n"
+                     "{\n"
+                     "    return ((struct __GM_DupBase *)base)->oldpertaskbase;\n"
+@@ -1280,6 +1284,13 @@ static void writeinitlib(FILE *out, struct config *cfg)
+             "        return NULL;\n"
+             "\n"
+         );
++    if (cfg->options & OPTION_PERTASKBASE)
++        fprintf(out,
++            "    /* Without owners the bases of two programs would be mixed up: do not load */\n"
++            "    if (!TASKRES_HASOWNERS(TaskResBase))\n"
++            "        return NULL;\n"
++            "\n"
++        );
+ 
+     if (cfg->options & OPTION_RESAUTOINIT) {
+         fprintf(out,
+@@ -1425,8 +1436,58 @@ static void writeinitlib(FILE *out, struct config *cfg)
+     );
+ }
+ 
++/* What the last close of a base made by OpenLib does */
++static void writeclosedup(FILE *out, struct config *cfg)
++{
++    fprintf(out,
++            "static void GM_UNIQUENAME(CloseDup)(LIBBASETYPEPTR LIBBASE)\n"
++            "{\n"
++            "    LIBBASETYPEPTR rootbase = GM_ROOTBASE_FIELD(LIBBASE);\n"
++            "    struct __GM_DupBase *dupbase = (struct __GM_DupBase *)LIBBASE;\n"
++            "\n"
++            "    set_call_libfuncs(SETNAME(CLOSELIB), -1, 0, LIBBASE);\n"
++            "    set_close_rellibraries(LIBBASE);\n"
++            "    __aros_setoffsettable((char *)dupbase->oldbase);\n"
++    );
++    if (cfg->options & OPTION_PERTASKBASE)
++        fprintf(out,
++                "    /* Only the task's own slot chain is ours to unwind. When another\n"
++                "       task closes this base, the slot of its task keeps pointing here;\n"
++                "       OpenLib does not use it to find a base. */\n"
++                "    if (dupbase->taskid == GetETaskID(FindTask(NULL)))\n"
++                "        __GM_SetPerTaskBase(dupbase->oldpertaskbase);\n"
++        );
++    fprintf(out,
++            "    __freebase(LIBBASE);\n"
++            "    ((struct Library *)rootbase)->lib_OpenCnt--;\n"
++            "}\n"
++            "\n"
++    );
++    if (cfg->options & OPTION_PERTASKBASE)
++        fprintf(out,
++                "#define __GM_DUPBASE(c) ((struct __GM_DupBase *)((UBYTE *)(c) - offsetof(struct __GM_DupBase, client)))\n"
++                "/* task.resource calls this when an owner ends. A base that is still open\n"
++                "   stays as it is until it is closed. One that was closed while its owner\n"
++                "   was ending is left to us. */\n"
++                "static void GM_UNIQUENAME(OwnerEnds)(struct OwnerClient *client, ULONG phase, ULONG how)\n"
++                "{\n"
++                "    LIBBASETYPEPTR LIBBASE = (LIBBASETYPEPTR)__GM_DUPBASE(client);\n"
++                "\n"
++                "    if (phase != OCP_FREE)\n"
++                "        return;\n"
++                "    if (__GM_DUPBASE(client)->failed)\n"
++                "        __freebase(LIBBASE);\n"
++                "    else\n"
++                "        GM_UNIQUENAME(CloseDup)(LIBBASE);\n"
++                "}\n"
++                "\n"
++        );
++}
++
+ static void writeopenlib(FILE *out, struct config *cfg)
+ {
++    if ((cfg->options & OPTION_DUPBASE) && !(cfg->options & OPTION_NOOPENCLOSE))
++        writeclosedup(out, cfg);
+     switch (cfg->modtype)
+     {
+     case RESOURCE:
+@@ -1542,30 +1603,19 @@ static void writeopenlib(FILE *out, struct config *cfg)
+             );
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
++                        "    /* One base for each task that works in the name of an owner: a\n"
++                        "       program that is run, or a module. The task is told by its\n"
++                        "       number, for its address can be used again. */\n"
+                         "    struct Task *thistask = FindTask(NULL);\n"
+-                        "    LIBBASETYPEPTR oldpertaskbase = __GM_GetPerTaskBase();\n"
+-                        "    if (!oldpertaskbase)\n"
+-                        "       oldpertaskbase = __GM_GetParentPerTaskBase();\n"
+-                        "    newlib = (struct Library *)oldpertaskbase;\n"
+-                        "    if (newlib)\n"
+-                        "    {\n"
+-                        "        struct __GM_DupBase *dupbase = (struct __GM_DupBase *)newlib;\n"
+-                        "        /* The slot may still name a dup that another task closed and\n"
+-                        "           freed (an expunge sweep closing the bases a library init\n"
+-                        "           opened, for instance), or a dup of an earlier incarnation of\n"
+-                        "           this library that got the same slot id. A dup is a copy of\n"
+-                        "           the root it was made from, so its name pointer identifies\n"
+-                        "           that root; anything else is stale and must not be reused. */\n"
+-                        "        if (dupbase->task != thistask\n"
+-                        "            || ((struct Library *)newlib)->lib_Node.ln_Name != ((struct Library *)LIBBASE)->lib_Node.ln_Name)\n"
+-                        "            newlib = NULL;\n"
+-                        "        else if (thistask->tc_Node.ln_Type == NT_PROCESS\n"
+-                        "                 && dupbase->retaddr != ((struct Process *)thistask)->pr_ReturnAddr\n"
+-                        "        )\n"
+-                        "            newlib = NULL;\n"
+-                        "        else\n"
+-                        "            dupbase->taskopencount++;\n"
+-                        "    }\n"
++                        "    ULONG taskid = GetETaskID(thistask);\n"
++                        "    struct TaskContext *context = CurrentTaskContext(TRUE);\n"
++                        "    LIBBASETYPEPTR oldpertaskbase;\n"
++                        "    struct OwnerClient *client;\n"
++                        "    if (!context)\n"
++                        "        return NULL;\n"
++                        "    client = FindOwnerClient(context->tcx_Owner, LIBBASE, (APTR)(IPTR)taskid);\n"
++                        "    if (client)\n"
++                        "        newlib = (struct Library *)__GM_DUPBASE(client);\n"
+                 );
+ 
+             fprintf(out,
+@@ -1599,11 +1649,23 @@ static void writeopenlib(FILE *out, struct config *cfg)
+             );
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+-                        "        dupbase->task = thistask;\n"
+-                        "        if (thistask->tc_Node.ln_Type == NT_PROCESS)\n"
+-                        "             dupbase->retaddr = ((struct Process *)thistask)->pr_ReturnAddr;\n"
++                        "        oldpertaskbase = __GM_GetPerTaskBase();\n"
++                        "        if (!oldpertaskbase)\n"
++                        "            oldpertaskbase = __GM_GetParentPerTaskBase();\n"
++                        "        dupbase->taskid = taskid;\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+-                        "        dupbase->taskopencount = 1;\n"
++                        "        dupbase->client.oc_Key = LIBBASE;\n"
++                        "        dupbase->client.oc_Key2 = (APTR)(IPTR)taskid;\n"
++                        "        dupbase->client.oc_Function = GM_UNIQUENAME(OwnerEnds);\n"
++                        "        dupbase->client.oc_Users = &GM_UNIQUENAME(clients);\n"
++                        "        /* Before the libraries below, which may open this one again */\n"
++                        "        if (!AddOwnerClient(context->tcx_Owner, &dupbase->client))\n"
++                        "        {\n"
++                        "            __aros_setoffsettable((char *)oldbase);\n"
++                        "            __freebase(newlib);\n"
++                        "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
++                        "            return NULL;\n"
++                        "        }\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
+                 );
+             fprintf(out,
+@@ -1615,7 +1677,9 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "        {\n");
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+-                    "            __GM_SetPerTaskBase(oldpertaskbase);\n");
++                    "            __GM_SetPerTaskBase(oldpertaskbase);\n"
++                    "            dupbase->failed = TRUE;\n"
++                    "            if (RemOwnerClient(&dupbase->client))\n");
+             fprintf(out,
+                     "            __freebase(newlib);\n"
+                     "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+@@ -1723,35 +1787,17 @@ static void writecloselib(FILE *out, struct config *cfg)
+     {
+         fprintf(out,
+                 "    LIBBASETYPEPTR rootbase = GM_ROOTBASE_FIELD(LIBBASE);\n"
+-                "    struct __GM_DupBase *dupbase = (struct __GM_DupBase *)LIBBASE;\n"
+                 "    __aros_setoffsettable(LIBBASE);\n"
+         );
+         if (cfg->options & OPTION_PERTASKBASE)
+             fprintf(out,
+-                    "    dupbase->taskopencount--;\n"
+-                    "    if (dupbase->taskopencount != 0)\n"
++                    "    /* FALSE: still open, or its owner is ending, and will call OwnerEnds() */\n"
++                    "    if (!RemOwnerClient(&((struct __GM_DupBase *)LIBBASE)->client))\n"
+                     "        return BNULL;\n"
+             );
+         fprintf(out,
+-                "\n"
+-                "    set_call_libfuncs(SETNAME(CLOSELIB), -1, 0, LIBBASE);\n"
+-                "    set_close_rellibraries(LIBBASE);\n"
+-                "    __aros_setoffsettable((char *)dupbase->oldbase);\n"
+-        );
+-        if (cfg->options & OPTION_PERTASKBASE)
+-            fprintf(out,
+-                    "    /* Only the owning task's slot chain is ours to unwind. When another\n"
+-                    "       task closes this dup (an expunge sweep, typically) its own slot\n"
+-                    "       must be left alone; the owner's slot keeps pointing here, so mark\n"
+-                    "       the dup dead before it is freed so OpenLib rejects it. */\n"
+-                    "    if (dupbase->task == FindTask(NULL))\n"
+-                    "        __GM_SetPerTaskBase(dupbase->oldpertaskbase);\n"
+-                    "    dupbase->task = NULL;\n"
+-            );
+-        fprintf(out,
+-                "    __freebase(LIBBASE);\n"
++                "    GM_UNIQUENAME(CloseDup)(LIBBASE);\n"
+                 "    LIBBASE = rootbase;\n"
+-                "    ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+                 "\n"
+         );
+     }
+@@ -1828,7 +1874,7 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+             fprintf(out, "    __aros_setoffsettable(LIBBASE);\n");
+         fprintf(out,
+                 "\n"
+-                "    if ( ((struct Library *)LIBBASE)->lib_OpenCnt == 0 )\n"
++                "    if ( ((struct Library *)LIBBASE)->lib_OpenCnt == 0%s )\n"
+                 "    {\n"
+                 "        BPTR seglist = GM_SEGLIST_FIELD(LIBBASE);\n"
+                 "\n"
+@@ -1840,7 +1886,9 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+                 "\n"
+                 "        Remove((struct Node *)LIBBASE);\n"
+                 "\n"
+-                "        set_libexpunge(__GM_INITSETS, LIBBASE);\n"
++                "        set_libexpunge(__GM_INITSETS, LIBBASE);\n",
++                /* task.resource may still have to return from OwnerEnds() */
++                (cfg->options & OPTION_PERTASKBASE) ? " && GM_UNIQUENAME(clients) == 0" : ""
+         );
+         if (!(cfg->options & OPTION_NOAUTOLIB))
+             fprintf(out, "#ifdef GM_OOPBASE_FIELD\n"

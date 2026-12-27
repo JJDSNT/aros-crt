@@ -499,6 +499,35 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 - *A price, known beforehand.* Today one base is left behind however many programs leave by `Exit()`. After the change **one for each**. That is new growth, in a case that is harmless today. [Part 2](#functions-of-a-client-while-its-library-is-unloaded) has to release them. **Until then step 4 must not go into a base by itself.**
 - *Not known:* a program that hands its base to another task, which opens the library again and expects the same one. By task that fails today too; *to be tested with the change*.
 
+### Step 4: first results
+
+2026-12-27, hosted x86_64, one processor. [Evidence](evidence/part-1/step-4.txt), [patch 0004](../patches/part-1/0004-genmodule-and-libpthread-by-owner.patch).
+
+| | Before | After |
+| --- | --- | --- |
+| **P8** thread of a program; one that this thread starts; thread of a library | no owner | **run; run; library** |
+| **P9** | **10 programs, 9 bases**; the tenth and the one that asks share the ninth's | **11 programs, 11 bases**, also where the stack came back to the same address |
+| **K1, K2, K3** *(to be kept)* | right | the same |
+| **H** *(was not known)*: another process opens it itself, then closes our base for us; we open it again | right | the same |
+| **L**: closed by a client while the run ends | closed, not left behind | the same |
+| **F**: unloaded when nobody has it open, then loaded again | right | the same |
+| `task.resource` without owners | - | library is not loaded; a program with threads does not start and **says why** |
+| [`tests/libpthread`](../tests/libpthread) | F54 and F55 fail | the same; **with their [own corrections](../patches/libpthread) all 14 right** |
+
+**My prediction for *before* was wrong.** I expected one base for all ten. They share one only if the stack of the command comes back to the same address, *so what a program finds depends on where memory was free*. It also corrects the price named above: **today one base for almost each such program is left behind already.** The change adds only those that were shared by accident. That part 2 has to release them stays.
+
+**Three faults of my own test,** each corrected before anything was concluded: wrong widths in `VPrintf()` (*0 made*); a call through a base that had just been freed (*crash, after the change only: before, the memory had not been used again*); functions called that an old `task.resource` does not have.
+
+**How it is done**
+
+- The base carries its entry with the owner. Key: the library's own base and the **number** of the task, not its address. `OpenLib` counts and finds in one step; entered *before* the other libraries are opened, so a circle finds it as now.
+- `libpthread` enters itself as *end only*, without a hold: a program that leaves by `Exit()` leaves nothing behind that names its code. A thread that is being made is held until it has joined.
+- **A thread that cannot join** (no memory, or the owner is ending) runs no code of the user; `pthread_join()` gives `PTHREAD_CANCELED`. `pthread_create()` cannot report it, as it does not wait for the thread. *Making it wait would change who runs when, and would fail under `Forbid()`.* Limit, **not tested**.
+
+**With the corrections of keys and `libpthread`:** three places conflict as text, not in what they do; both sides are kept.
+
+**Not done yet:** the real libraries (`posixc`, `z1` and the others with a base for each task) linked again; S1 and S2; memory failing; m68k; several processors; cost. *Seen in passing, not changed:* if `OpenLib` fails, the slot of the current base goes on naming the freed one, as in the unchanged genmodule.
+
 ## `RemLibrary()`: what a caller may rely on (F66)
 
 *Design written on 2026-12-27 before the correction; [results](#f66-results) below.*

@@ -82,11 +82,19 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 | repaired | the same | 4 of 40 |
 | repaired | M.2-b | 0 of 20 |
 
-**Origin: not determined.** *The prediction "no crash with the change of the directory" failed.* The crash is there without the repair, so the repair is not its origin; nor is the directory. What is known: it is always at the same place, `EmulHandlerMain` + 0x1345, at the moment when the other process unloads the library. *(Corrected: a first reading said "making a link". It had looked at the wrong file; the guests use the handler of the pair, not ours.)* A handler that reports what it is given shows, in 3 of 3 crashes: **a `Seek()` to the end, on a file handle that is empty, sent by the process that unloads the library.** `Flush()` of `dos.library` does that for a handle in append mode. A late `Flush()` on the output of an ended program is **F50**, known and isolated before in [other tests](evidence/late-flush/README.md), with crashes at the same place of the same handler. *Experiment, prediction made before it ran:* with F50's [diagnostic](../patches/slots/controls/t26d-no-late-flush.patch) (no `Flush()` by another task than the opener) **no crash with either kernel**, 60 runs each. The same is predicted for upstream's open [#2940](https://github.com/aros-development-team/AROS/pull/2940) by metaneutrons, which repairs this fault and reports the same request ("action 1008"); [tested here](../patches/slots/controls/upstream-2940-on-close1.patch) on our base, not judged as a repair. 0 of 20 on M.2-b says little: at the rate of the repaired kernel that happens about once in ten times.
+**Origin: F50, shown.** An earlier experiment had excluded the directory and the repair. *(Corrected: a first reading said "making a link". It had looked at the wrong file; the guests use the handler of the pair, not ours.)* A handler that reports what it is given shows, in 3 of 3 crashes: **a `Seek()` to the end, on a file handle that is empty, sent by the process that unloads the library.** `Flush()` of `dos.library` does that for a handle in append mode. A late `Flush()` on the output of an ended program is **F50**, known and isolated before in [other tests](evidence/late-flush/README.md), with crashes at the same place of the same handler. *Experiment, prediction made before it ran:* with F50's [diagnostic](../patches/slots/controls/t26d-no-late-flush.patch) (no `Flush()` by another task than the opener) **no crash with either kernel**, 60 runs each. The same is predicted for upstream's open [#2940](https://github.com/aros-development-team/AROS/pull/2940) by metaneutrons, which repairs this fault and reports the same request ("action 1008"); [tested here](../patches/slots/controls/upstream-2940-on-close1.patch) on our base, not judged as a repair. 0 of 20 on M.2-b says little: at the rate of the repaired kernel that happens about once in ten times.
 
-**Frequency: higher with the repair.** 14 of 82 against 4 of 102 (Fisher, two-sided, p = 0.005); with the runs of the changed directory p = 0.004. The rounds were added one after the other while looking, so this is an indication and no proof. *Why* is open: larger arrays alone gave 2 of 20, which fits both.
+| C library | Control kernel | Repaired kernel |
+| --- | --- | --- |
+| of the base | 4 of 102 | 14 of 82 |
+| without the late `Flush()` (F50's diagnostic) | **0 of 60** | **0 of 60** |
+| with upstream's #2940 | **0 of 60** | **0 of 60** |
 
-**By our rule the repair is not qualified while the origin of a failure in its tests is undetermined.** Next: a handler that reports what it was given and by whom. If a repair of its own is needed, it is qualified alone, and together with the slots (owner, 2026-12-26).
+*As predicted.* All 240 runs ended. So the failure in the tests of the slot repair has an origin, and it is not the repair.
+
+**Frequency: higher with the repair.** 14 of 82 against 4 of 102 (Fisher, two-sided, p = 0.005); with the runs of the changed directory p = 0.004. The rounds were added one after the other while looking, so this is an indication and no proof. *Why* is **not shown**. A late `Flush()` reads memory that was given back, so what lies there decides, and the repair changes the layout; larger arrays alone gave 2 of 20, which fits either view. With F50 gone the difference is gone too.
+
+**This failure no longer stands against the repair.** It is not qualified for the other points below. If a repair of its own is needed, it is qualified alone, and together with the slots (owner, 2026-12-26).
 
 ### F50: a flush that is right must stay
 
@@ -97,5 +105,22 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 | `return`, `exit()` | right | right | right | right |
 | another `Output()` | right | right | **`Write()`: wrong order**, as its author says | right |
 | a library stays | **`Write()`: wrong order** | the same | the same | right |
+
+*Seen* ([table](evidence/late-flush/order.txt), four guests each; the cases with a library that stays: one each, `printf()` with `Write()` in three more):
+
+| | `5e07+close1` | diagnostic of F50 | #2940 | M.2-b |
+| --- | --- | --- | --- | --- |
+| `return`, `exit()`; text of `printf()` or left in the buffer of `dos` | right | right | right | right |
+| another `Output()`, text left in the buffer, `Write()` | right | right | **wrong order** | right |
+| **a library stays**, text left in the buffer, `Write()` | **wrong order** | **wrong order** | **wrong order** | **right** |
+| the same with `FPuts()` | right | right | right | right |
+| wrong case, `Write()` | reported | reported | reported | reported |
+
+As predicted, with one precision: `printf()` leaves nothing in the buffer, so only text that the program puts there itself shows a difference. The first wrong case was none: the C library flushed it, *rightly*.
+
+- **#2940 keeps the flushes of a usual end.** It loses one, which its author names: the program has selected another `Output()`. No text is lost, the order changes.
+- **It takes away the crash, not the reason.** With a library that stays, the program's text is not flushed at its end on the base, with or without #2940. The base is closed too late: that is the retained base (#2100), as its author says as well.
+- **M.2-b is right in all cases**, for there the end of the run flushes. *One processor, a few runs, a prototype.*
+- *Not run:* upstream's own tests with #2940; the error output; more than one program on the same output.
 
 **Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.

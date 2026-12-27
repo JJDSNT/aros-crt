@@ -1,0 +1,15 @@
+t26cd 5e07+close1+cd1: 2 crashes of 40
+t26cd 5e07+close1+cd1+slots1: 4 crashes of 40
+5e07+close1+nf1+slots1 done 60 traps 0
+5e07+close1+nf1 done 60 traps 0
+5e07+close1+pr2940+slots1 done 60 traps 0
+5e07+close1+pr2940 done 60 traps 0
+
+What the handler was given (system with the repaired kernel, run 14):
+[T26d] type 1008
+[T26d] packet 0000000049a409d0 link 0000000049a409a0 port 0000000041a0e680
+[T26d] 5: 0000000000000000
+[T26d] 6: 0000000000000000
+[T26d] 7: 0000000000000001
+[T26d] message name 0000000049a409d0 reply 0000000041a0e680 type 5 length 0
+[T26d] named qdriver

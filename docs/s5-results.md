@@ -115,7 +115,7 @@ Owner, 2026-12-26. *No new scope;* four distinctions.
 | **Isolation and function** | s5, s5b: a worker does not reach another program's files | **that it can work *for* B.** The clean error protects B and does nothing for B. QA-050 is *not met* by it |
 | **Memory handed over** | it survives while a worker lives | that it survives **because of who owns it.** It has to depend on ownership and legitimate users only (E1, E3, D4). *m* passes for a wrong reason; **m and m0 are judged together:** both have to hold, or neither counts |
 | **Order between a client's end and its workers** | no failure in five runs of *g* | **the guarantee.** No run is known to have hit the moment. It stays *designed, not shown*, whatever else s5b passes, and is open for more than one processor |
-| **F50** | (runs under way) the crash | that every flush that is right stays ([test](slots-repair.md#f50-a-flush-that-is-right-must-stay)) |
+| **F50** | the crash goes without the late flush, 0 of 240; #2940 keeps the flushes of a usual end, and changes the order in one case | **with a library that stays, a right flush is missing** on the base, also with #2940; M.2-b has it ([test](slots-repair.md#f50-a-flush-that-is-right-must-stay)) |
 
 ## Next
 

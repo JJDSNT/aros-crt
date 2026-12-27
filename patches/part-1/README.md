@@ -5,5 +5,7 @@
 | | | State |
 | --- | --- | --- |
 | `0001` | `task.resource`: owners, contexts, clients (`owner_core.c` the rules, `owner_place.h` their place) | step 1 done on x86_64, one processor: [results](../../docs/design-part-1.md#step-1-results) |
+| `0002` | `dos`: start and end of a program or process | [*Green* on x86_64](../../docs/design-part-1.md#step-2-dos); suite and m68k not judged yet |
+| `0003` | `lddemon`: a library is its own owner | [*Green* on x86_64](../../docs/design-part-1.md#step-3-lddemon); the same |
 
 Tests: [`tests/part-1`](../../tests/part-1).

@@ -1,0 +1,12 @@
+ok P7 the library is there after the program that loaded it
+NOT P7 the end of that program is not its own
+NOT P7 told once, by its unloading, and its code is still there
+NOT P7 three owners: program, library, library inside it
+ok P7 the program's context is as before
+NOT P7 the outer one goes, the inner one stays
+NOT P7 the inner one goes
+NOT P7 one that refuses is told, while its code is there
+ok P7 and the program's context is as before
+   -152736 bytes missing after 50 rounds
+NOT P7 nothing is left of any of them
+loadtest: 3 of 10

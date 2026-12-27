@@ -291,3 +291,33 @@ Written before the code.
 **Order of work, honestly:** the rules and their test for the build machine were written together. *Red* is the control kernel, which has no such functions, and the six faults; not a run of the test before the code.
 
 **Limits.** A task removed by another between two of the short sections can leave one record behind, as any `RemTask()` on a task at work leaves things behind. Several processors: only the rules, on the build machine; the variant of `task.resource` with a spin lock is not built yet. m68k: with step 2.
+
+## Step 2: `dos`
+
+2026-12-27, hosted x86_64, one processor; [patch](../patches/part-1/0002-dos-start-and-end-of-a-program.patch), test [`runtest`](../tests/part-1/runtest.c). *Red* is the new `task.resource` with the `dos` of the base.
+
+| | [*Red*](evidence/part-1/step-2-red.txt) | [*Green*](evidence/part-1/step-2-green.txt), three runs |
+| --- | --- | --- |
+| P1, P2, P3, P11: 15 checks | 6: nobody is told of the end of a program; failing memory leaves `IoErr()` at 0 | **15** |
+| 1000 programs | - | 0 bytes left |
+| `RunCommand()` of a program without a C library, four pairs of runs alone on the machine | 2.8 to 3.0 µs | 3.2 to 3.4 µs: **about 0.35 µs more**, limit 2 µs |
+
+- *The two checks of `IoErr()` pass in Red as well*: there nobody is called who could spoil it. They count only in Green, where the called function does.
+- `dos` calls itself 50.96. With an older `task.resource` it works as before and tells nobody; then a C library that needs owners must refuse.
+- *A mistake on the way:* a missing header made `IoErr()` a call without its base, and the first guest crashed. The build script now refuses such warnings.
+
+## Step 3: `lddemon`
+
+2026-12-27, the same; [patch](../patches/part-1/0003-lddemon-a-library-is-its-own-owner.patch), test [`loadtest`](../tests/part-1/loadtest.c) with libraries made by hand, so that neither genmodule nor a C library takes part.
+
+| | [*Red*](evidence/part-1/step-3-red.txt) | [*Green*](evidence/part-1/step-3-green.txt), two runs |
+| --- | --- | --- |
+| P7: 10 checks | 3; the library works in the name of the program, and the guest does not even end: the end of the program calls code that was unloaded | **10** |
+| 50 rounds of loading and unloading, with one that refuses | - | 0 bytes left |
+
+**Changed from the design:**
+
+- **The key between a library and its owner is the list of segments, not the base.** A library with a base for each client is closed through *another* base than the one that was loaded.
+- **`lddemon` has no list and no lock of its own.** Its records are clients of an owner that belongs to `lddemon`, so `task.resource`'s lock guards them, with several processors too.
+- **A module in ROM never says that it has gone** (no segments). What it left ends when it is set up again. At most one owner for each such module waits like that; its code does not go away.
+- *`UnLoadSeg()` for a library with an owner now comes after `Permit()`.* If the caller has a `Forbid()` of its own, as the flushing of memory does, the end runs under it, and a client that waits breaks it. Known from [unloading without waiting](unloading-without-waiting.md), belongs to part 5.

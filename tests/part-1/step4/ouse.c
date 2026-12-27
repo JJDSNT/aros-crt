@@ -8,6 +8,9 @@
  *   ouse open      S2: own.library opens z1.library now, in our call, and keeps it. We end
  *   ouse use       another run calls own.library, which uses it: memory (1) and a file (2)
  *   ouse memory    own.library is there; each allocation while we open it fails once
+ *   ouse work      a thread of the library works for us, then for itself again. The first such run makes it, and ends
+ *   ouse again     the same thread works for a second run; then for the first one, which has ended
+ *   ouse grow [z|p] what programs leave behind that end by Exit() with own.library [z1, posixc] open: bases and bytes for each. With a control that closes
  *   ouse flush     is it unloaded when nobody has it open */
 #include <aros/asmcall.h>
 #include <exec/execbase.h>
@@ -18,12 +21,18 @@
 #else
 #define ENTRY_SYSBASE(a6) (a6)
 #endif
+#if defined(__mc68000) && !defined(RAW_EXIT)
+/* F71: Exit() on m68k writes A1 to A2 - 168, whatever A2 is. Here it is given a place for that; -DRAW_EXIT: as an ordinary program */
+#define LEAVE() do { static ULONG room[100]; register APTR d __asm("a6") = DOSBase; register APTR g __asm("a2") = room + 50; register LONG r __asm("d1") = 0; __asm volatile ("jsr %%a6@(-144)" : : "r"(d), "r"(g), "r"(r) : "memory"); } while (0)
+#else
+#define LEAVE() Exit(0)
+#endif
 #define __NOLIBBASE__
 #include <proto/exec.h>
 #include <proto/dos.h>
 #include <proto/task.h>
 #include <resources/task.h>
-struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); void *OOwner(void); int OThread(void **); int OLazy(void); int OUse(void);
+struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); void *OOwner(void); int OThread(void **); int OLazy(void); int OUse(void); int OWork(int, void **); void OStop(void);
 static void helper(void); static void holder(void); static struct Task *volatile helper_task; static void late(struct OwnerClient *, ULONG, ULONG);
 static struct ExecBase *Sys; static APTR old_alloc; static struct Task *poor; static int at;
 /* only declared here: the first function of this file is the entry */
@@ -55,8 +64,18 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
         check("M1 refused, or a base of our own; none is left over", k > 0 && k < 200 && refused && !wrong && !live);
         OwnBase = OpenLibrary("own.library", 0); check("M2 with memory it opens", OwnBase && OBase() == OwnBase && OLive() == 2); if (OwnBase) CloseLibrary(OwnBase);
         Signal(helper_task, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E); return rc; }
+    if (c == 'g') {
+        int p = length > 5 && args[5] == 'p', z = p || (length > 5 && args[5] == 'z'), k, i, n0 = 0, n1 = 0; ULONG m; struct Library *root = NULL, *l; BPTR seg = LoadSeg(z ? "C:zuse" : "C:ouse"), out = Output(), nil = Open("NIL:", MODE_NEWFILE); CONST_STRPTR name = p ? "posixc.library" : z ? "z1.library" : "own.library";
+        if (!seg || !nil || !(l = OpenLibrary(name, 0))) return 20;
+        Forbid(); root = (struct Library *)FindName(&SysBase->LibList, name); Permit();
+        for (k = 0; k < 2; k++) {
+            CONST_STRPTR a = p ? (k ? "pexit\n" : "pbases\n") : k ? "exit\n" : z ? "bases\n" : "close\n"; LONG al = 0; while (a[al++] != '\n') ; SelectOutput(nil);
+            for (i = 0; i < 21; i++) { if (i == 5) { Delay(10); m = AvailMem(MEMF_ANY); n0 = root->lib_OpenCnt; } RunCommand(seg, 65536, a, al); }
+            Delay(10); m -= AvailMem(MEMF_ANY); n1 = root->lib_OpenCnt; SelectOutput(out);
+            say((IPTR)"   %s, 16 runs: %id bases and %id bytes more, %id bytes for each\n", (IPTR)(k ? "leaves by Exit()" : "closes"), n1 - n0, (IPTR)(LONG)m, (IPTR)((LONG)m >> 4)); }
+        Close(nil); UnLoadSeg(seg); CloseLibrary(l); return 0; }
     if (!(OwnBase = OpenLibrary("own.library", 0))) { say((IPTR)"no own.library\n"); return 20; }
-    if (c == 'e') { say((IPTR)"base %ix, %id made, %id there; run ends at %ix\n", (IPTR)OwnBase, OMade(), OLive(), (IPTR)((struct Process *)FindTask(NULL))->pr_ReturnAddr); Exit(0); }
+    if (c == 'e') { say((IPTR)"base %ix, %id made, %id there; run ends at %ix\n", (IPTR)OwnBase, OMade(), OLive(), (IPTR)((struct Process *)FindTask(NULL))->pr_ReturnAddr); LEAVE(); }
     if (c == 'c') { CloseLibrary(OwnBase); return 0; }
     if (c == 'b') say((IPTR)"base %ix: %id made, %id there, this one included; run ends at %ix\n", (IPTR)OwnBase, OMade(), OLive(), (IPTR)((struct Process *)FindTask(NULL))->pr_ReturnAddr);
     if (c == 'k') {
@@ -66,6 +85,16 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
         l = OpenLibrary("own.library", 0); check("K2 afterwards the outer one has its base again", l == first && OLive() == n); if (l) CloseLibrary(l);
         say((IPTR)"   first %ix, now %ix, %id there\n", (IPTR)first, (IPTR)l, OLive());
         check("K3 the command had a base of its own", OMade() == m + 1); }
+    if (c == 'w' || c == 'a') {
+        void *s[8], *own = OOwner(), *run; int n = OLive(); x = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(TRUE) : NULL; run = x ? x->tcx_Owner : NULL;
+        OWork(0, s);
+        check("R1 responsible: the library, before the job and after it", own && s[0] == own && s[5] == own);
+        check("R2 beneficiary: the run that asks, during the job", run && run != own && s[2] == run);
+        check("R3 what it opens during the job is another base than its own", s[3] && s[3] != s[1] && s[3] != OwnBase);
+        check("R4 afterwards it finds its own base again", s[1] && s[6] == s[1]);
+        check("R5 a thread made during the job belongs to the library, not to the client", own && s[4] == own);
+        check("R6 nothing is left open", OLive() == n);
+        if (c == 'a') { OWork(1, s); check("R7 the creator has ended: no more work in its name, and the thread lives", own && !s[2] && !s[3] && s[0] == own && s[5] == own && s[6] == s[1]); OStop(); check("R8 nothing is left open", OLive() == n); } }
     if (c == 'o') check("S2 the library opened another one in our call", OLazy());
     if (c == 'u') { int u = OUse(); say((IPTR)"   use %id\n", u); check("S2 what it opened in the call of a run that has ended works", u == 3); }
     if (c == 'h') {

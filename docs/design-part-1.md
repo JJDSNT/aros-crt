@@ -496,7 +496,7 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 **Compatibility, by the [invariant](behavioural-compatibility.md):**
 
 - *What differs in cases that work today.* A program that relies on finding the base of an *earlier* program that left by `Exit()`: that is the defect, one program's state in another. Nothing else is meant to differ; K1 to K3 are there to show it.
-- *A price, known beforehand.* Today one base is left behind however many programs leave by `Exit()`. After the change **one for each**. That is new growth, in a case that is harmless today. [Part 2](#functions-of-a-client-while-its-library-is-unloaded) has to release them. **Until then step 4 must not go into a base by itself.**
+- *A regression in between, known beforehand* ([F72](../AI_context/findings.md); at first called a price here, which it is not). Today one base is left behind however many programs leave by `Exit()`. After the change **one for each**. That is new growth, in a case that is harmless today. [Part 2](#functions-of-a-client-while-its-library-is-unloaded) has to release them. **Until then step 4 must not go into a base by itself.**
 - *Not known:* a program that hands its base to another task, which opens the library again and expects the same one. By task that fails today too; *to be tested with the change*.
 
 ### Step 4: first results
@@ -543,7 +543,61 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 *Faults of my tests on the way, corrected:* the first function of a program without startup code is its entry; on m68k nobody promises `SysBase` in A6 at the entry of a program; the failing memory hit `dos`, and once the starting Wanderer, instead of the thread.
 
-**Not done yet:** the whole suite with a control; cost; races on several processors made on purpose. *Seen in passing, not changed:* if `OpenLib` fails, the slot of the current base goes on naming the freed one, as in the unchanged genmodule.
+**Not done yet:** the whole suite with a control; cost; races on several processors made on purpose.
+
+### Creator, responsible, beneficiary
+
+2026-12-27, on a question of the owner. **Kept apart by the implementation, now shown by a test; the words here were not clear enough.** *In the name of* was used for two things.
+
+| Role | Who | Where it is |
+| --- | --- | --- |
+| **Creator** | the run in whose call the thread is made | nowhere, on purpose: `pthread_create()` does not ask who calls. It gives neither ownership nor a right to work |
+| **Responsible** (ownership) | the program or library *that `libpthread` is linked with* | the lowest context of the thread, for all its life; the thread holds that owner |
+| **Beneficiary** (context of execution) | the client of the present job | a context on top, begun with `BeginTaskContext(client, 0)` and ended with the job. It makes the thread responsible for nothing |
+
+Test: `ouse work`, `ouse again` in [`step4`](../tests/part-1/step4). One thread of `own.library`, made in the call of run A, works for A, then for B, then is asked to work for A, which has ended.
+
+| | Before | After |
+| --- | --- | --- |
+| **R1** the thread is the library's before and after each job | no | **yes** |
+| **R2** during the job it works for the run that asked | yes, only as the test does it by hand | yes |
+| **R3, R4** what it opens during the job is another base than its own; afterwards it finds its own again | no; yes | **yes; yes** |
+| **R5** a thread that it makes *during* a job for a client is the library's | no | **yes** |
+| **R7** the creator has ended: no more work in its name, the thread lives on | no | **yes** |
+| **R6, R8** nothing is left open | yes | yes |
+
+*Green* on x86_64, m68k, and AArch64 with four processors. [Evidence](evidence/part-1/step-4c.txt).
+
+**Limits, not hidden:**
+
+- *The library has to say for whom it works.* Nobody can guess it. A thread that says nothing works for the library, so what it opens is the library's. That is the safe side: nothing of a client is held without his knowledge.
+- *The client must be held* (`HoldTaskOwner()`) from the request to the start of the job, or its record may be gone.
+- **Changing the context does not change the base that is in use.** It decides what an *open* finds. Code that goes on with a base opened before works with that one. Whether `errno` and the like follow the context is the matter of the next step (P10), files that of part 3.
+
+### Bases left behind: a regression in between, to be resolved in part 2
+
+**[F72](../AI_context/findings.md). Not a cost of architecture M, and its removal is no optimisation.** Decision of the owner, [2026-12-27](contract-decisions.md#2026-12-27-threads-have-three-roles-abandoned-bases-are-a-regression).
+
+`ouse grow`: 16 programs one after the other open a library and leave by `Exit()`. Control: the same, closing it.
+
+| Left behind for each program | Before | **Step 4** | Control, both |
+| --- | --- | --- | --- |
+| m68k, `own.library` | 0 | **1 base, 168 bytes** | 0 |
+| m68k, `posixc` | 0 | **1 base, 15 808 bytes** | 0 |
+| x86_64, `own.library` | 0 | **1 base, 400 bytes** | 0 |
+| x86_64, `posixc` | *not measured* | **1 base, 34 448 bytes** | 0 |
+| x86_64, `z1` with `posixc` | 0 | **2 bases, 41 168 bytes** | 0 |
+
+*Before is 0 only here*, where the stack comes back to the same address each time. From the Shell x86_64 leaves most of them behind today as well ([P9](#step-4-first-results)). **That does not excuse it.**
+
+**Part 2 is Green only if** the same measurement gives 0 bases and 0 bytes for each program, on x86_64 and m68k, *and* these stay right: what a library opened in the call of a program that has ended (S2), a base closed by another process (H), a base closed while the run ends (L). **Until then step 4 goes into no base.**
+
+### `Exit()` on m68k writes to a foreign address (F71)
+
+Found by the measurement, *not caused by part 1*. In m68k AROS, `Exit()` begins with `move.l %a1,%a2@(-168)`: an entry for BCPL code, where A2 is the global vector. In a C program A2 is anything. Here it was the base of `task.resource`, so the address of `AddOwnerClient()` was overwritten, and the next open jumped there.
+
+- Three of three guests crashed. With A2 pointing to memory of its own before `Exit()`: **28 of 28 ends right.** The unchanged system crashes too, at the command after a program that does nothing but `Exit(0)`.
+- *Not repaired:* an independent correction, for the owner to decide. The tests give `Exit()` a harmless place; `-DRAW_EXIT` takes that away. *Seen in passing, not changed:* if `OpenLib` fails, the slot of the current base goes on naming the freed one, as in the unchanged genmodule.
 
 ## `RemLibrary()`: what a caller may rely on (F66)
 

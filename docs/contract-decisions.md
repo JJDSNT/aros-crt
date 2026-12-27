@@ -295,3 +295,10 @@ By the owner, on the [results of F66](design-part-1.md#f66-results). `RemLibrary
 ## 2026-12-27: #2632, one question upstream
 
 The owner authorized **one comment** on #2632: our measurements, and the question of who takes the frame from the stack. No patch and no commitment to another solution. [What it rests on](../patches/m68k-supervisor-stack/README.md). Every further word needs a new authorization.
+
+## 2026-12-27: threads have three roles; abandoned bases are a regression
+
+Two remarks of the project owner on step 4, to keep what was decided. The step is not widened.
+
+- **Creator, responsible and beneficiary of a thread are three roles.** A thread of a library can belong to the library and do work for different clients. *Ownership is not the context of execution.* [Checked and tested](design-part-1.md#creator-responsible-beneficiary): the implementation keeps them apart.
+- **Bases left behind by programs that leave by `Exit()`** are an intermediate regression that is measured and must be resolved in part 2 ([F72](../AI_context/findings.md)). Recovering them is not an optional optimisation, and the growth is not an inherent cost of architecture M.

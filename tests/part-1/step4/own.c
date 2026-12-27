@@ -43,3 +43,35 @@ int OUse(void)
 #endif
 static int Leaves(struct Library *base) { if (Z1Base) CloseLibrary(Z1Base); Z1Base = NULL; return TRUE; }
 ADD2EXPUNGELIB(Leaves, 0)
+/* One thread of the library that serves one client after the other. Three roles, kept apart:
+ *   creator      the run in whose call it was made. It is told nothing, and may end
+ *   responsible  the library: the thread's lowest context, for all its life
+ *   beneficiary  the client of the present job: a context on top, only while the job lasts */
+static struct { void *client; void *seen[8]; volatile int state; } job;         /* 0 idle, 1 to do, 2 done, 3 quit */
+static pthread_t server; static int serving; static void *first_client;
+static void *sub(void *a) { *(void **)a = whose(); return NULL; }
+static void *serve(void *a)
+{
+    for (;;) {
+        struct TaskContext *c; struct Library *l; pthread_t t;
+        while (job.state != 1) { if (job.state == 3) return NULL; Delay(1); }
+        memset(job.seen, 0, sizeof(job.seen)); job.seen[0] = whose();
+        if ((l = OpenLibrary("own.library", 0))) { job.seen[1] = l; }
+        if (TASKRES_HASOWNERS(TaskResBase) && job.client && (c = BeginTaskContext(job.client, 0))) {
+            struct Library *m = OpenLibrary("own.library", 0);
+            job.seen[2] = whose(); job.seen[3] = m; if (m) CloseLibrary(m);
+            if (!pthread_create(&t, NULL, sub, &job.seen[4])) pthread_join(t, NULL);     /* made while it works for a client */
+            EndTaskContext(c, FALSE); }
+        job.seen[5] = whose();
+        { struct Library *m = OpenLibrary("own.library", 0); job.seen[6] = m; if (m) CloseLibrary(m); } if (l) CloseLibrary(l);
+        job.state = 2; }
+}
+/* whom 0: for the caller. 1: for the client of the first call, whose record was kept; it may have ended */
+int OWork(int whom, void **seen)
+{
+    void *me = whose(); int i;
+    if (!serving) { if (pthread_create(&server, NULL, serve, NULL)) return 0; serving = 1; first_client = me; if (me) HoldTaskOwner(me); }
+    job.client = whom ? first_client : me; job.state = 1; while (job.state != 2) Delay(1);
+    for (i = 0; i < 8; i++) seen[i] = job.seen[i]; job.state = 0; return 1;
+}
+void OStop(void) { if (!serving) return; job.state = 3; pthread_join(server, NULL); serving = 0; job.state = 0; if (first_client) DropTaskOwner(first_client); first_client = NULL; }

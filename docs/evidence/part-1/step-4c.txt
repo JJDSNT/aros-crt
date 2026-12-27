@@ -1,0 +1,287 @@
+Step 4, third part, 2026-12-27: roles of a thread (R), growth (ouse grow), Exit() on m68k (F71). Programs: tests/part-1/step4.
+
+== x86_64 before (P1-kz)
+ouse work: rc 10
+    NOT R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    NOT R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    NOT R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+ouse grow: rc 0
+       closes, 20 runs: 0 bases and -323280 bytes more, -16164 bytes for each
+       leaves by Exit(), 20 runs: 0 bases and 0 bytes more, 0 bytes for each
+ouse grow z: rc 0
+       closes, 20 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 20 runs: 0 bases and 0 bytes more, 0 bytes for each
+
+== x86_64 after, roles (P1-m)
+ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+ouse again: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    ok R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== x86_64 after, growth
+ouse grow: rc 0
+       closes, 16 runs: 0 bases and -323312 bytes more, -20207 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 6400 bytes more, 400 bytes for each
+ouse grow z: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 658688 bytes more, 41168 bytes for each
+ouse grow p: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 551168 bytes more, 34448 bytes for each
+
+== m68k before (posixc built with the unchanged genmodule)
+Wait 10: rc 0
+ouse work: rc 10
+    NOT R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    NOT R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    NOT R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+ouse again: rc 10
+    NOT R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    NOT R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    NOT R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    NOT R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse grow: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+ouse grow p: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+
+== m68k after; the last two did not end: F71
+Wait 10: rc 0
+ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+ouse again: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    ok R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+ouse grow: DID NOT END
+ouse grow p: DID NOT END
+    RUN INCOMPLETE
+
+== m68k after, growth, with a harmless place for Exit()
+Wait 5: rc 0
+ouse grow: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 2688 bytes more, 168 bytes for each
+ouse grow p: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 252928 bytes more, 15808 bytes for each
+ouse bases: rc 0
+    base 7848408: 44 made, 22 there, this one included; run ends at 7E285FC
+
+== AArch64, four processors. The second 'again' makes the thread itself, so its creator has not ended: R7 does not apply there
+Wait 5: rc 0
+ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+ouse again: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    ok R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+ouse again: rc 10
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    NOT R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+ouse flush: rc 0
+    ok F it is unloaded when nobody has it open
+
+== F71: unchanged genmodule, 14 times Exit()
+Wait 5: rc 0
+ouse exit: rc 0
+    base 7830C88, 1 made, 1 there; run ends at 7CAEB7C
+ouse exit: rc 0
+    base 7831438, 2 made, 2 there; run ends at 7CB05AC
+ouse exit: rc 0
+    base 7831438, 2 made, 2 there; run ends at 7CB05AC
+ouse exit: rc 0
+    base 7831600, 3 made, 3 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831600, 3 made, 3 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831600, 3 made, 3 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831600, 3 made, 3 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831600, 3 made, 3 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831780, 4 made, 4 there; run ends at 7CB05AC
+ouse exit: rc 0
+    base 7831808, 5 made, 5 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831808, 5 made, 5 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831808, 5 made, 5 there; run ends at 7DE49EC
+ouse exit: rc 0
+    base 7831890, 6 made, 6 there; run ends at 7CB05AC
+ouse exit: rc 0
+    base 78492B0, 7 made, 7 there; run ends at 7DE49EC
+ouse bases: rc 0
+    base 7831F98: 8 made, 8 there, this one included; run ends at 7CB05AC
+
+== F71: step 4, 14 times Exit()
+Wait 5: rc 0
+ouse exit: rc 0
+    base 7830B38, 1 made, 1 there; run ends at 7D2396C
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse exit: DID NOT END
+ouse bases: DID NOT END
+    TRAP:
+    #                           Task : 0x07CB0968 - ouse                           #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x0780A00E
+    PC: 0780A00E
+    RUN INCOMPLETE
+
+== F71: step 4, 14 times Exit() with a harmless place
+Wait 5: rc 0
+ouse exit: rc 0
+    base 7830E30, 1 made, 1 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7848408, 2 made, 2 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7841FD8, 3 made, 3 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 78484B0, 4 made, 4 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7848558, 5 made, 5 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7848600, 6 made, 6 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 78486A8, 7 made, 7 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7831008, 8 made, 8 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7848750, 9 made, 9 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 78487F8, 10 made, 10 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 78488A0, 11 made, 11 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7848948, 12 made, 12 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 78489F0, 13 made, 13 there; run ends at 7D26A9C
+ouse exit: rc 0
+    base 7DF0DC0, 14 made, 14 there; run ends at 7DF0CC4
+ouse bases: rc 0
+    base 7848A98: 15 made, 15 there, this one included; run ends at 7D26A9C
+
+== F71: vectors of task.resource before each run (overwritten: 07831960)
+Wait 5: rc 0
+ouse close: rc 0
+    task.resource 780A0B4 neg 180
+      4EF900FE 8BE44EF9 00FE8BC8 4EF900FE
+      8BB24EF9 00FE8BA0 4EF900FE 8B8E4EF9
+      00FE8B40 4EF900FE 8AE04EF9 00FE8AB2
+ouse exit: rc 0
+    task.resource 780A0B4 neg 180
+      4EF900FE 8BE44EF9 00FE8BC8 4EF900FE
+      8BB24EF9 00FE8BA0 4EF900FE 8B8E4EF9
+      00FE8B40 4EF900FE 8AE04EF9 00FE8AB2
+    base 78319F8, 2 made, 1 there; run ends at 7CF012C
+ouse exit: rc 0
+    task.resource 780A0B4 neg 180
+      4EF900FE 8BE44EF9 00FE8BC8 07831960
+      8BB24EF9 00FE8BA0 4EF900FE 8B8E4EF9
+      00FE8B40 4EF900FE 8AE04EF9 00FE8AB2
+    base 7830AA8, 3 made, 2 there; run ends at 7CF012C
+ouse exit: DID NOT END
+    task.resource 780A0B4 neg 180
+      4EF900FE 8BE44EF9 00FE8BC8 07830960
+      8BB24EF9 00FE8BA0 4EF900FE 8B8E4EF9
+      00FE8B40 4EF900FE 8AE04EF9 00FE8AB2
+    TRAP:
+    Task : 0x07AA4D48 - ouse
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x0780A014
+    RUN INCOMPLETE
+
+== F71: unchanged system; N does nothing, A is only Exit(0)
+Wait 5: rc 0
+ouse N: rc 0
+    start 07AF6019 07AF7019
+ouse F: rc 0
+    start 07AF6019 07AF7019
+    ret 7CEB954
+ouse N: rc 0
+    start 07AF6019 07AF7019
+ouse A: 
+    start 07AF6019 07AF7019
+ouse N: DID NOT END
+ouse D: DID NOT END
+ouse N: DID NOT END
+ouse E: DID NOT END
+ouse N: DID NOT END
+ouse B: DID NOT END
+ouse N: DID NOT END
+ouse G: DID NOT END
+ouse N: DID NOT END
+    TRAP:
+    #                           Task : 0x07B0E028 - Echo                           #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00F8AF7E
+    PC: 00F8AF7E
+    RUN INCOMPLETE

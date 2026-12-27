@@ -39,3 +39,7 @@ int MSelect(int *number, int *size)
     if (n >= 0) close(n);
     return e;
 }
+/* a file of the library's own, whose number the client sees */
+int MOpen(void) { return open("SYS:out/lib.txt", O_CREAT | O_RDWR | O_TRUNC, 0666); }
+int MSay(int number, const char *text) { return write(number, text, strlen(text)); }
+int MClose(int number) { return close(number); }

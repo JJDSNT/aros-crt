@@ -7,6 +7,7 @@
  *   muse exit        only leaves by Exit()
  *   muse store       the library allocates a block and keeps it for a later client
  *   muse fetch       a later client takes it;  fetchgone: and the library is unloaded
+ *   muse clash        the client asks with dup2() for the number of the library's file; opens 20 files of its own
  *   muse select      select() for a file of the library's own
  *   muse tidy        as cycle, but the library first gives back what it keeps
  *   muse aside       lives long and never opens it; 25 times a child loads it, uses it, forgets memory
@@ -88,6 +89,16 @@ int main(int argc, char **argv)
         note(F("fetched, library there %p block whole %p\n"), have(), ok);
         for (i = 0; i < 24; i++) if (o[i]) FreeMem(o[i], 65536);
         Exit(0);
+    }
+    if (!strcmp(n, "clash")) {
+        int own, lib, i, got, e, same = 0, f[20], a, b;
+        if (!(MOwnBase = OpenLibrary(S("mown.library"), 0))) return 20;
+        lib = MOpen(); own = open("SYS:out/own.txt", O_CREAT | O_RDWR | O_TRUNC, 0666);
+        errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+        a = MSay(lib, "library\n"); b = MSay(own, "client\n");      /* the library writes to its own and to the client's */
+        note(F("clash library %p own %p dup2 %p errno %p\n"), lib, own, got, e); note(F("clash same %p wrote %p %p closes %p\n"), same, a, b, MClose(lib));
+        errno = 0; got = dup2(own, lib); note(F("clash number free again: dup2 %p errno %p\n"), got, errno);
+        CloseLibrary(MOwnBase); return 0;
     }
     if (!strcmp(n, "select")) {
         int number = -1, size = 0, r;

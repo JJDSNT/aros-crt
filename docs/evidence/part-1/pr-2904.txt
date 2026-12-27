@@ -1,0 +1,43 @@
+pertaskparenttest of upstream #2904 (metaneutrons), x86_64, one processor, 2026-12-27. pertask.library built with:
+
+== genmodule unchanged (5e0716c030), system 5e07+close1+k
+ppt: rc 20
+    PERTASKPARENT PASS: parent base open, parent 0000000041cd6060, expected 0000000041cd6060
+    PERTASKPARENT PASS: parent base still open, parent 0000000041cd6060, expected 0000000041cd6060
+    PERTASKPARENT FAIL: parent base closed, parent 0000000041cd6060, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT FAIL: parent memory reused by another task, parent 00000000498d7060, expected 0000000000000000
+ppt: rc 20
+    PERTASKPARENT PASS: parent base open, parent 00000000498d6db0, expected 00000000498d6db0
+    PERTASKPARENT PASS: parent base still open, parent 00000000498d6db0, expected 00000000498d6db0
+    PERTASKPARENT FAIL: parent base closed, parent 00000000498d6db0, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT SKIP: the parent memory was not reused
+
+== genmodule with #2904 only, the same system
+ppt: rc 0
+    PERTASKPARENT PASS: parent base open, parent 00000000425fef50, expected 00000000425fef50
+    PERTASKPARENT PASS: parent base still open, parent 00000000425fef50, expected 00000000425fef50
+    PERTASKPARENT PASS: parent base closed, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT PASS: memory reused by another task, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT PASS: parent memory reused by another task, parent 0000000000000000, expected 0000000000000000
+ppt: rc 0
+    PERTASKPARENT PASS: parent base open, parent 000000004279bf20, expected 000000004279bf20
+    PERTASKPARENT PASS: parent base still open, parent 000000004279bf20, expected 000000004279bf20
+    PERTASKPARENT PASS: parent base closed, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT PASS: memory reused by another task, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT SKIP: the parent memory was not reused
+
+== genmodule of step 4 (part-1, 6fac7304), system P1-m
+ppt: rc 20
+    PERTASKPARENT PASS: parent base open, parent 0000000042683f30, expected 0000000042683f30
+    PERTASKPARENT PASS: parent base still open, parent 0000000042683f30, expected 0000000042683f30
+    PERTASKPARENT FAIL: parent base closed, parent 0000000042683f30, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT FAIL: parent memory reused by another task, parent 00000000427c1c10, expected 0000000000000000
+ppt: rc 20
+    PERTASKPARENT PASS: parent base open, parent 00000000428ad7f0, expected 00000000428ad7f0
+    PERTASKPARENT PASS: parent base still open, parent 00000000428ad7f0, expected 00000000428ad7f0
+    PERTASKPARENT FAIL: parent base closed, parent 00000000428ad7f0, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT SKIP: the parent memory was not reused

@@ -545,6 +545,8 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 **Not done yet:** the whole suite with a control; cost; races on several processors made on purpose.
 
+**Overlooked, found afterwards: [F73](upstream-prs-2026-12-27.md#2904-against-step-4).** The *parent* of a base is still followed by address, also when it has been closed. Step 4 is not Green before that is corrected.
+
 ### Creator, responsible, beneficiary
 
 2026-12-27, on a question of the owner. **Kept apart by the implementation, now shown by a test; the words here were not clear enough.** *In the name of* was used for two things.

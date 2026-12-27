@@ -113,3 +113,5 @@ Pull requests of jonx, read by the owner's wish: [triage](upstream-prs-2026-12-2
 - `293cdf9999` `collect-aros` merges section groups in the final link of a program. Of interest for C++.
 
 Open and new: [#2940](https://github.com/aros-development-team/AROS/pull/2940) (late flush, F50), [#2904](https://github.com/aros-development-team/AROS/pull/2904) unchanged since 2026-12-24.
+
+**Later, 2026-12-27:** [29 open pull requests, seen from M](upstream-prs-2026-12-27.md#29-open-ones-second-reading), with the moment for each.

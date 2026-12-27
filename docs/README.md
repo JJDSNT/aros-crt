@@ -80,7 +80,7 @@ By subject. For an overview begin with the [README of the project](../README.md)
 ## Community and upstream
 
 - [Published comment on #2100](community/issue-2100-comment-draft.md) ([earlier draft](community/issue-2100-comment-draft-2026-12-24.md)), [the discussion](community/issue-2100-discussion.md)
-- [Assessment by jonx](community/jonx-pomaros-2026-12-24.md), [triage of pull requests](upstream-prs-2026-12-26.md)
+- [Assessment by jonx](community/jonx-pomaros-2026-12-24.md), triage of pull requests: [2026-12-26](upstream-prs-2026-12-26.md), [2026-12-27, 29 open ones](upstream-prs-2026-12-27.md#29-open-ones-second-reading)
 
 ## Tests and evidence
 

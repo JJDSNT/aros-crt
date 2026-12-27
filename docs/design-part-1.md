@@ -332,7 +332,7 @@ Written before the code.
 
 | Question | As it was | Added |
 | --- | --- | --- |
-| **The same segments again** (S1) | right: the record is taken away before `UnLoadSeg()`, so an address comes back only when no record has it. **39 of 40 reloads came to the same address, 40 of 40 owners were told right** | **A.** a module unloaded past `lddemon` would leave a record. The next load at that address recognises it, says so, and gives the owner up *without calling* its clients, whose code may be gone. Not tested: nobody in the tree was found to do it. **This prevents a call into code that is gone, but it leaves the owner an orphan: [not solved](#a-module-unloaded-past-lddemon)** |
+| **The same segments again** (S1) | right: the record is taken away before `UnLoadSeg()`, so an address comes back only when no record has it. **39 of 40 reloads came to the same address, 40 of 40 owners were told right** | **A.** a module unloaded past `lddemon` would leave a record. The next load at that address recognises it, says so, and gives the owner up *without calling* its clients, whose code may be gone. Not tested: nobody in the tree was found to do it. **This prevents a call into code that is gone, but it leaves the owner an orphan: solved [below](#a-module-unloaded-past-lddemon)** |
 | **Modules without segments** (S2) | key is the resident; the end came only when the module was set up again: safe, but late (*Red*) | **B.** `RemLibrary()` looks whether the module has left the system's list, and ends it then. If it goes later, at its last close, it is still ended when it comes again |
 | | | **C.** the *kind* belongs to the key. On m68k a BPTR is an address divided by four and can equal the address of a resident. *Found by reasoning, not tested* |
 | **At the same time** (S3) | one call to expunge returns the segments once, so one task has them; searching and taking away are under `task.resource`'s lock. **Gap:** between the module's appearing in the system's list and its record (*Red*). `Forbid()` closes it with one processor, *unless* the module waits after `AddLibrary()`; genmodule's code does not, a library made by hand may. With several processors it does not close it | **D.** `RemLibrary()` declines a module that *another* task is still setting up. It never waits for that, so a `Forbid()` of its caller holds. Opening and closing are kept out by the lock of the object already |
@@ -364,3 +364,13 @@ Nor is it certain to be noticed at all: only a later module *at the same address
 | **S4 d** | `UnLoadSeg()` of a program | - | nobody is told; cost measured |
 
 **When:** in part 1, *before* genmodule and `libpthread` (step 4), because from then on C libraries enter themselves there. *Red* first. **Part 1 is not complete without it.**
+
+**Done the same day.** `lddemon` puts itself before `UnLoadSeg()`, as it does with six functions of exec. [*Red*](evidence/part-1/step-3c-red.txt): S4 a and b fail as predicted, about 90 bytes lost each time without end. [*Green*](evidence/part-1/step-3c-green.txt), three runs: **20 of 20, 0 bytes, the counter back at 0, the guard of addition A never needed.**
+
+*What remains:* a module whose memory is freed without `UnLoadSeg()`. Then even the list of its clients cannot be read, so the owner and what it holds are lost, and the system says so if the address comes back. The search of the tree for such code was not complete. *Cost for a program's segments: lost in the noise of loading* (0.9 to 1.2 ms for both together).
+
+### On m68k
+
+2026-12-27, emulated 68030, own ROM with steps 1 to 3 *before* S4, C libraries of the pair: [`ownertest` 20 of 20, `runtest` 15 of 15, `loadtest` 16 of 16](evidence/part-1/steps-1-3-m68k.txt), one run each. First attempts had run into the time limit.
+
+**Open: the cost there.** Begin and end of an owner took 0.52 ms, a whole `RunCommand()` 0.87 ms, on a loaded machine and in an emulator. That relation is far worse than on x86_64 (0.4 of 3.2 µs). *No control measured yet*, so no verdict.

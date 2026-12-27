@@ -1,5 +1,5 @@
 diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
-index 2eaa468b..366f62a1 100644
+index 2eaa468b..e6180313 100644
 --- a/rom/lddemon/lddemon.c
 +++ b/rom/lddemon/lddemon.c
 @@ -17,6 +17,7 @@
@@ -167,11 +167,11 @@ index 2eaa468b..366f62a1 100644
          return NULL;
 -    tmplib = LDInit(seglist, list, resname, SysBase);
 +    /* These segments are new. A record with their address is of a module that
-+       somebody has unloaded past us. Its clients may have their code there, so
-+       they are not called; the owner is given up. */
++       somebody has freed without UnLoadSeg(). Its clients may have been there, so
++       not even their list can be read; the owner and what it holds are lost. */
 +    if ((stale = LDTakeOwned(ldBase, seglist, LDOK_SEGLIST)))
 +    {
-+        bug("[LDDemon] a module at seglist %p was unloaded without RemLibrary()\n", BADDR(seglist));
++        bug("[LDDemon] a module at seglist %p was freed without UnLoadSeg()\n", BADDR(seglist));
 +        FreeVec(stale);
 +    }
 +    tmplib = LDInit(ldBase, seglist, list, resname, SysBase);
@@ -359,7 +359,7 @@ index 2eaa468b..366f62a1 100644
      /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
      seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
                  AROS_LCA(struct Library *, library, D0),
-@@ -767,9 +960,21 @@ AROS_LH1(void, RemLibrary,
+@@ -767,9 +960,43 @@ AROS_LH1(void, RemLibrary,
      if( seglist )
      {
          ldBase->dl_LDReturn = MEM_TRY_AGAIN;
@@ -379,10 +379,32 @@ index 2eaa468b..366f62a1 100644
 +        if (seglist)
 +            UnLoadSeg(seglist);
 +    }
++
++    AROS_LIBFUNC_EXIT
++}
++
++/*
++ * dos.library/UnLoadSeg(). Whoever unloads a module, its segments come through
++ * here, and its code is still there. If it has gone by one of the functions
++ * above, its record has been taken already. The segments of a program have none.
++ */
++AROS_LH1(BOOL, UnLoadSeg,
++    AROS_LHA(BPTR, seglist, D1),
++    struct DosLibrary *, DOSBase, 0, Lddemon)
++{
++    AROS_LIBFUNC_INIT
++
++    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
++
++    LDEndOwned(ldBase, LDTakeOwned(ldBase, seglist, LDOK_SEGLIST), SysBase);
++
++    return AROS_CALL1(BOOL, ldBase->__UnLoadSeg,
++                AROS_LCA(BPTR, seglist, D1),
++                struct DosLibrary *, DOSBase);
  
      AROS_LIBFUNC_EXIT
  }
-@@ -821,6 +1026,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -821,6 +1048,9 @@ AROS_UFH3(LONG, LDFlush,
  
      /* Forbid() is already done, but I don't want to rely on it. */
      Forbid();
@@ -392,7 +414,7 @@ index 2eaa468b..366f62a1 100644
  #if defined(__AROSEXEC_SMP__)
      ObtainSystemLock(&SysBase->LibList, SPINLOCK_MODE_WRITE, 0);
  #endif
-@@ -848,6 +1056,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -848,6 +1078,9 @@ AROS_UFH3(LONG, LDFlush,
                  /* Yes! Return it. */
  #if defined(__AROSEXEC_SMP__)
                  ReleaseSystemLock(&SysBase->LibList, 0);
@@ -402,7 +424,7 @@ index 2eaa468b..366f62a1 100644
  #endif
                  Permit();
                  return MEM_TRY_AGAIN;
-@@ -881,6 +1092,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -881,6 +1114,9 @@ AROS_UFH3(LONG, LDFlush,
                  /* Yes! Return it. */
  #if defined(__AROSEXEC_SMP__)
              ReleaseSystemLock(&SysBase->DeviceList, 0);
@@ -412,7 +434,7 @@ index 2eaa468b..366f62a1 100644
  #endif
                  Permit();
                  return MEM_TRY_AGAIN;
-@@ -895,6 +1109,9 @@ AROS_UFH3(LONG, LDFlush,
+@@ -895,6 +1131,9 @@ AROS_UFH3(LONG, LDFlush,
      }
  #if defined(__AROSEXEC_SMP__)
      ReleaseSystemLock(&SysBase->DeviceList, 0);
@@ -422,7 +444,7 @@ index 2eaa468b..366f62a1 100644
  #endif
      Permit();
  
-@@ -914,7 +1131,7 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
+@@ -914,7 +1153,7 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
      seglist = LDLoad(ldBase, ldd->ldd_ReplyPort.mp_SigTask, ldd->ldd_Name, ldd->ldd_BaseDir, SysBase);
  
  #if INIT_IN_LDDEMON_CONTEXT
@@ -431,7 +453,7 @@ index 2eaa468b..366f62a1 100644
      D(bug("[LDDemon] Replying with %p as result, seglist was %p\n", ldd->ldd_Return, seglist));
  #else
      ldd->ldd_Return = seglist;
-@@ -1002,6 +1219,20 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+@@ -1002,6 +1241,20 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
      ldBase->dl_ExecLockRes = OpenResource("execlock.resource");
  #endif
  
@@ -452,11 +474,20 @@ index 2eaa468b..366f62a1 100644
      /*
       *  Grab the semaphore ourself. The reason for this is that it will
       *  cause all other tasks to wait until we have finished initialising
+@@ -1020,6 +1273,8 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+     (void)SetFunc(75, CloseDevice);
+     (void)SetFunc(67, RemLibrary);
+     (void)SetFunc(73, RemLibrary);
++    if (ldBase->dl_TaskResBase)
++        ldBase->__UnLoadSeg = SetFunction(DOSBase, -26 * (LONG)LIB_VECTSIZE, AROS_SLIB_ENTRY(UnLoadSeg, Lddemon, 0));
+ 
+     if( !(ldBase->dl_LDDemonTask = CreateNewProc((struct TagItem *)tags)) )
+     {
 diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
-index eda9c816..670d7844 100644
+index eda9c816..ede17b8c 100644
 --- a/rom/lddemon/lddemon.h
 +++ b/rom/lddemon/lddemon.h
-@@ -23,12 +23,16 @@ struct IntLDDemonBase
+@@ -23,12 +23,17 @@ struct IntLDDemonBase
  
  #if defined(__AROSEXEC_SMP__)
      struct Library 	        *dl_ExecLockRes;
@@ -465,6 +496,7 @@ index eda9c816..670d7844 100644
  
      struct Library 	        *(*__OpenLibrary)();
      BYTE		            (*__OpenDevice)();
++    APTR                    __UnLoadSeg;
  
      ULONG		            dl_LDReturn;
 +

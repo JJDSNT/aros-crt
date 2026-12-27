@@ -4,6 +4,7 @@
 #include <dos/dostags.h>
 #include <dos/bptr.h>
 #include <aros/libcall.h>
+#include <proto/alib.h>
 #include <exec/execbase.h>
 #include <exec/resident.h>
 #include <utility/hooks.h>
@@ -20,6 +21,21 @@ static struct Library *there(const char *n) { struct Library *l; Forbid(); l = (
 static void unload(const char *n) { struct Library *l; Forbid(); if ((l = there(n))) RemLibrary(l); Permit(); }
 static ULONG avail(void) { Delay(10); return AvailMem(MEMF_ANY); }
 #define L (sh.lib)
+/* S4: a client whose code is elsewhere, as that of a C library is, and what a module's end does to it */
+static ULONG users; static struct counted { struct OwnerClient c; int end, gone; } mark;
+static void counted_ends(struct OwnerClient *c, ULONG phase, ULONG how) { if (phase == OCP_END) mark.end++; else if (phase == OCP_GONE) mark.gone++; }
+static BPTR expunge(struct Library *l) { BPTR s; Forbid(); s = AROS_LVO_CALL1(BPTR, AROS_LCA(struct Library *, l, D0), struct Library *, l, 3, ); Permit(); return s; }
+static int past(int how)        /* 0: RemLibrary(); 1: past lddemon */
+{
+    struct Library *l; BPTR s; int ok;
+    fresh(); memset(&mark, 0, sizeof(mark)); users = 0; mark.c.oc_Function = counted_ends; mark.c.oc_Users = &users;
+    if (!(l = OpenLibrary("l0.library", 0))) return 0;
+    CloseLibrary(l); if (!AddOwnerClient(L[PLAIN].owner, &mark.c)) return 0;
+    if (how) { s = expunge(l); if (s) UnLoadSeg(s); } else unload("l0.library");
+    ok = !there("l0.library") && L[PLAIN].end == 1 && L[PLAIN].end_at == 2 && !L[PLAIN].broken && mark.end == 1 && mark.gone == 1 && !users;
+    RemOwnerClient(&mark.c); return ok;
+}
+static ULONG ticks(void) { struct DateStamp d; DateStamp(&d); return d.ds_Minute * 3000 + d.ds_Tick; }
 int main(int argc, char **argv)
 {
     struct Library *l; struct TaskContext *mine; APTR me; ULONG m = 0; int i, n;
@@ -55,6 +71,13 @@ int main(int argc, char **argv)
         same += L[PLAIN].seg == seg; seg = L[PLAIN].seg; unload("l0.library"); right += L[PLAIN].entered && L[PLAIN].end == 1 && !L[PLAIN].broken; first = L[PLAIN].owner; }
       printf("   %d of 40 at the place of the one before\n", same); (void)first;
       check("S1 a list of segments used again: each owner told once, by its own unloading", same && right == 40); }
+    /* unloaded by somebody else than lddemon */
+    check("S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0", past(1));
+    past(1); for (n = 0; n < 3; n++) { m = avail(); for (i = 0; i < 50; i++) past(1); m -= avail(); printf("   %d bytes missing after 50 times\n", (int)m); if (!m) break; }
+    check("S4 b nothing is left, 50 times", !m);
+    check("S4 c by RemLibrary(): the same, once", past(0));
+    { ULONG t; fresh(); t = ticks(); for (i = 0; i < 1000; i++) UnLoadSeg(LoadSeg("LIBS:l0.library")); t = ticks() - t; printf("   LoadSeg() and UnLoadSeg(): %d us\n", (int)(t * 20)); }
+    check("S4 d segments that are no module: nobody is told", !sh.count);
     /* a module in ROM: no segments */
     { BPTR rom = LoadSeg("LIBS:l4.library"); struct Resident *r = NULL; static IPTR table[2]; UBYTE *p = AROS_SEG_DATA(rom); ULONG n = AROS_SEG_DATALEN(rom); APTR old = SysBase->ResModules;
       BPTR s; for (s = rom; s && !r; s = AROS_SEG_NEXT(s)) for (p = AROS_SEG_DATA(s), n = AROS_SEG_DATALEN(s); n > sizeof(*r); n -= 2, p += 2) if (*(UWORD *)p == RTC_MATCHWORD && ((struct Resident *)p)->rt_MatchTag == (struct Resident *)p) { r = (struct Resident *)p; break; }

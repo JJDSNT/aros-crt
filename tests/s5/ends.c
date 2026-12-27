@@ -17,6 +17,12 @@
 #include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <aros/libcall.h>
+/* abort() and the default action ask a person to press OK. Here the answer is given at once:
+   EasyRequestArgs() of intuition.library is replaced until it has answered once, or the exit functions run. */
+static struct Library *intui; static APTR asked; static volatile int answered;
+static void back(void) { if (asked) SetFunction(intui, -98 * LIB_VECTSIZE, asked); asked = NULL; note(F("requesters answered %p\n"), answered); }
+static IPTR ok_(void) { answered++; back(); return 1; }   /* abort() runs no exit functions: put back here */
 static char *early; static int earlyfd = -2, earlyerr;
 static void __attribute__((constructor)) first(void)
 {
@@ -35,6 +41,7 @@ int main(int argc, char **argv)
         umask(077); fd = open("RAM:lock.txt", O_CREAT | O_RDWR, 0666); f = fopen("RAM:data.txt", "w"); l = OpenLibrary(S("freetype2.library"), 0);
         note(F("set %p %p %p %p\n"), fd >= 0 && !flock(fd, LOCK_EX | LOCK_NB), f && fputs("data\n", f) >= 0, chdir("RAM:") == 0, l != NULL); if (l) CloseLibrary(l);
         if (w[0] == 'k') { give_signal("kept"); Delay(200); return 0; }
+        if ((intui = OpenLibrary(S("intuition.library"), 0))) { asked = SetFunction(intui, -98 * LIB_VECTSIZE, (APTR)ok_); atexit(back); }
         if (!strcmp(v, "sigint")) raise(SIGINT);
         if (!strcmp(v, "abort")) abort();
         if (!strcmp(v, "break")) { sigset_t s; sigemptyset(&s); SetSignal(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C); sigsuspend(&s); }

@@ -122,4 +122,11 @@ Each test first with its controls, then on the base, then on M.2; two runs, five
 | T32 | same contents, `qwork` refused while `qgroup` holds it, then both go | the same |
 | T24 *b* | crash | crash |
 
+*Corrected before the repeat, 2026-12-26 (predictions unchanged):* the first runs of T25 *b* with a signal did not end on any system. `raise()` and `abort()` ask a person to press OK in a requester. The test now answers it. Its first form did not put the replaced function back when `abort()` ran no exit functions, so that form counts for nothing.
+
+### G3 and G4, before the runs
+
+- **G3** (a library's own memory stays when its client has ended and the library has not): check *h1*, five runs for each form of the library. **Predicted:** M.2-b and s5b whole in all.
+- **G4** (faults put into M on purpose; [fault 1](../patches/prototype-m/faults/g4-r-fault-1.patch), [fault 2](../patches/prototype-m/faults/g4-r-fault-2.patch), the same as in R.1). **Predicted:** fault 1 is reported by T23 *c*, in both forms; fault 2 by T24 *a* and T27 *q*. M.2-b without a fault: T23 *c* and T24 *a* pass.
+
 **Results and corrections:** [s5-results.md](s5-results.md). The predictions above stay as they were.

@@ -13,7 +13,7 @@ for d in sys.argv[1:]:
         f += ["held free " + str(int(x, 16)) for x in re.findall(r'^held free (\w+)', o, re.M)] + ["A's file free " + str(int(x, 16)) for x in re.findall(r"A's file free (\w+)", o)]
         for x in re.findall(r'^spun A (\w+) B (\w+) other (\w+) error (\w+)', o, re.M): f.append('spun ' + ' '.join(n + ('>0' if int(v, 16) else ' 0') for n, v in zip('A B other error'.split(), x)))
         f += [f'{a} {(int(b, 16) + 2**63) % 2**64 - 2**63}' for a, b in re.findall(r'^(taken|print) (\w+)', o, re.M)]
-        if k == 'p': f.append('outputs ' + repr(t(r + '/upper/out/1.txt')) + ' ' + repr(t(r + '/upper/out/2.txt')))
+        if k in ('p', 'pc'): f.append('outputs ' + repr(t(r + '/upper/out/1.txt')) + ' ' + repr(t(r + '/upper/out/2.txt')))
         if k in ('a', 'c', 'c2', 'g', 'm', 'p'): f += ['own memory ' + str(int(x, 16)) for x in re.findall(r'^jobs own \w+ memory (\w+)', o, re.M)]
         f += ['unload there ' + ','.join(str(int(x, 16)) for x in re.findall(r'unload: there (\w+)', o))] if k in ('held', 'b') else []
         f += [f'state errno {int(e, 16)} umask {int(u, 16):03o} {w.strip()}' for e, u, w in re.findall(r'^state errno (\w+) umask (\w+) directory (.*)', o, re.M)]

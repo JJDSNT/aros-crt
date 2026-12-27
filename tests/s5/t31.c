@@ -13,6 +13,10 @@
  *   fill       other memory taken and written over      state   this program's
  *   spin spun  the worker reads the file without a pause for 3 s; what it read
  *   hand taken a block is handed over for good; is it whole?
+ *   handown handcopy handgrow   the same, with a block that the library's function gave;
+ *              the library copies it; the library reallocates it
+ *   lose       200000 bytes are not given back
+ *   printcopy  as print, with a copy that is made in this call
  *   print      the worker writes a line to number 1
  *   rest       half a second
  *   give=N await=N   signals between processes */
@@ -73,6 +77,11 @@ int main(int argc, char **argv)
         else if (!strcmp(w, "spin")) WSpin(fd);
         else if (!strcmp(w, "spun")) { int c[4]; WSpun(c); note(F("spun A %p B %p other %p error %p\n"), c[0], c[1], c[2], c[3]); }
         else if (!strcmp(w, "hand")) { void *p = malloc(3000); if (p) memset(p, 0x44, 3000); WTake(p, 3000); }
+        else if (!strcmp(w, "handown")) { void *p = WAlloc(3000); if (p) memset(p, 0x44, 3000); WTake(p, 3000); }
+        else if (!strcmp(w, "handcopy")) { void *p = malloc(3000); if (p) memset(p, 0x44, 3000); WTakeCopy(p, 3000); free(p); }
+        else if (!strcmp(w, "handgrow")) { void *p = malloc(3000); if (p) memset(p, 0x44, 3000); WTakeGrow(p, 3000); }
+        else if (!strcmp(w, "lose")) { void * volatile p = malloc(200000); if (p) memset(p, 1, 200000); }
+        else if (!strcmp(w, "printcopy")) { WHold(1, 1); note(F("print %p\n"), WWrite(WHeld(), tag == 'B' ? "for B\n" : "for A\n")); WDrop(); }
         else if (!strcmp(w, "taken")) note(F("taken %p\n"), WTaken());
         else if (!strcmp(w, "print")) note(F("print %p\n"), WWrite(1, tag == 'B' ? "for B\n" : "for A\n"));
         else if (!strcmp(w, "rest")) Delay(25);

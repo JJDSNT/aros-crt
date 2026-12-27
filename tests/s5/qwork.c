@@ -124,3 +124,8 @@ int WSpun(int *c)
 static unsigned char *taken; static int takensize;
 int WTake(void *block, int size) { taken = block; takensize = size; return 0; }
 int WTaken(void) { int i; if (!taken) return -1; for (i = 0; i < takensize; i++) if (taken[i] != 0x44) return 0; free(taken); taken = NULL; return 1; }
+/* Ways to hand memory over: the library's own function gives the block that the client
+   fills (as png_malloc()); the library copies; the library reallocates what it was given. */
+void *WAlloc(int size) { return malloc(size); }
+int WTakeCopy(const void *block, int size) { void *p = malloc(size); if (!p) return -1; memcpy(p, block, size); return WTake(p, size); }
+int WTakeGrow(void *block, int size) { void *p = realloc(block, size + 5000); return p ? WTake(p, size) : -1; }

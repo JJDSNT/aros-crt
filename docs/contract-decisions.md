@@ -203,3 +203,13 @@ First experiments of S5 may run on M.2; their results are **preliminary** until 
 **Contract of the life of tasks** (owner, 2026-12-26): [in force](task-life-contract.md). QA-107 is created, *mandatory* and *not met*; its limit is not accepted as a final solution and stays visible until the evaluation of acceptance. A logical end respects what was legitimately handed on, lent or shared while the responsibility lasts; protecting what is in use is not keeping the state of a run that is over. A library that works for a client deals with the client's end and touches nothing that is no longer its to use.
 
 **Refresh of the base:** no condition for 4C; weighed again at that deliberation.
+
+## Rules for the rest of 4B (owner, 2026-12-26)
+
+- **Closed list:** memory handed over; work on behalf of clients, in Mesa's form; what is left of S5 (T32, T33, T34, T24 *b*, T25 *b*); G3 and G4; S2, S3, S4; m68k. Each question ends as *shown*, *not met, with what is missing*, or *a decision of the owner*. New findings are recorded and come in only if they could change the decision on M. No question is examined twice in S2 and S5.
+- **Not met is not accepted.** What could still endanger the architecture is brought out for the owner's deliberation.
+- **A cause counts as shown** only after an experiment that removes it, with the prediction written before, *and which tells a cause removed from a symptom hidden*.
+- **A statement by the library** (who owns a block, for whom a task works) is no deficiency of the architecture by itself. It is judged by its cost, its reach and what it means for real consumers.
+- **What the system enforces is kept apart from what the contract only asks for.** In one shared memory AROS can enforce little of the second.
+- **The slot repair does not go to upstream before F50 is resolved there:** with it the crash of F50 was seen more often ([T26 *d*](slots-repair.md#t26-d-the-crash)). Its qualification goes on, and is no condition for the deliberation on M.
+- **#2940** (metaneutrons): the crash and the limits of the repair are recorded apart; the end of the symptom is not taken for a resolution.

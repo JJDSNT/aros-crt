@@ -475,3 +475,18 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 - `ownertest`: the limit of 2 µs is for real x86_64 only. With several processors the depth of `Forbid()` cannot be read by a program, so there S4 g and S5 f check only that nothing ended early.
 
 **A correction:** above it says that no module needs a C library while the system starts. On AArch64 one does: the log says `Could not open ... "stdc.library"`, in upstream's image too. It is refused openly, and the system goes on without it.
+
+## `RemLibrary()`: what a caller may rely on (F66)
+
+*Design, 2026-12-27, before the correction. Read in the code; the consequence for a USB class is not reproduced yet.*
+
+exec calls the library's expunge function at once, in the caller's task. After the return the library has gone, or *it* has refused. Callers build on that: USB classes remove a device whose code is their own, and are unloaded next. That device is made with `MakeLibrary()`, so we have no record of it, and refusing its segments (`InternalUnLoadSeg()`) does not protect it either. **So the removal must not be put off, not even if the request is remembered.**
+
+1. **The expunge function is always called, before the return**, with one exception:
+2. *that very module* is being set up by **another** task. Who sets up the segments is who may free them, so this caller is not about to. It is as if the library had refused, which exec allows; the request is kept in `LIBF_DELEXP`.
+3. "Is being set up" is noted by `InitResident()`, for the module, not for the name an opening asks for, and not guessed from an occupied lock. It is read under the short lock of the records, never a semaphore, so it can be read under `Forbid()` and on several processors.
+4. No lock is held while the expunge function runs: it may remove others.
+
+**Not solved by this:** with several processors, an opening on another processor at the same moment. `Forbid()` does not keep it out, today either (F60). And if an end may wait, the caller has a `Forbid()`, and then frees the code without `dos`: we can neither wait nor be asked.
+
+*Red first:* a module with a device in its own segments, removed while another task holds the list of `lddemon`, with and without `Forbid()`, also from inside an expunge function; and a library that another task is setting up.

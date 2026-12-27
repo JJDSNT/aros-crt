@@ -35,7 +35,8 @@ for k in fetch:h fetchgone:g; do printf 'shut SYS:out/a.txt muse store\nshut SYS
 g='shut SYS:out/a.txt muse store\nshut SYS:out/b.txt muse fetchgone\n'; printf "${g}mem start\n${g}mem after\n" > "$out/prog/C/G.step"
 printf 'shut SYS:out/a2.txt muse store\n' > "$out/prog/C/P-2.step"; printf 'wait 250\nshut SYS:out/b.txt muse fetchgone\n' > "$out/prog/C/P.step"
 for k in aside:A opens:O; do printf "shut SYS:out/w.txt muse ${k%:*}\nmem start\nshut SYS:out/a.txt muse ${k%:*}\nmem after\n" > "$out/prog/C/${k#*:}.step"; done
-printf 'shut SYS:out/a.txt muse select\n' > "$out/prog/C/s.step"; printf 'shut SYS:out/a.txt muse clash\n' > "$out/prog/C/D.step"
+printf 'shut SYS:out/a.txt muse select\n' > "$out/prog/C/s.step"; for k in reuse:R dirty:Y nth:N rival:V; do printf "shut SYS:out/a.txt muse ${k%:*}\nwait 200\n" > "$out/prog/C/${k#*:}.step"; done; printf 'shut SYS:out/b.txt muse rival2\n' > "$out/prog/C/V-2.step"
+printf 'shut SYS:out/a.txt muse clash\n' > "$out/prog/C/D.step"
 for k in first:r stale:w; do printf 'shut SYS:out/a.txt muse %s\nloaded mown.library after\nown 8192\nshut SYS:out/b.txt mnative\ncheck\nunload mown.library\nloaded mown.library end\ncheck\n' ${k%:*} > "$out/prog/C/${k#*:}.step"; done
 for s in "$@"; do n=$(basename "$s"); for t in ${ONLY:-m c t l o r w x n h g s}; do
 	more=(); [ ! -e "$out/prog/C/$t-2.step" ] || more=("Run qdriver C:$t-2.step")

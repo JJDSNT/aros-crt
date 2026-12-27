@@ -5,6 +5,7 @@
  *   ends look           another process or the next program: what is left
  *   ends spawn           T24 b: a process that opens the C library itself outlives the command.
  *                        "shares": WRONG CASE, it writes with the bases of the command that ended
+ *                        "cli": the process has a CLI, and so a table of files of its own
  *   ends next            the next command, while that process works; "moved": WRONG CASE
  *   ends early          T33 p: what a constructor made is used by main();  "none": WRONG CASE
  *   ends compute point|never    T34: a thread computes, with a point of cancellation or without */
@@ -79,8 +80,8 @@ int main(int argc, char **argv)
     }
     if (!strcmp(w, "free")) { BPTR f = Lock(S("RAM:early.txt"), EXCLUSIVE_LOCK); note(F("early file free %p\n"), f != BNULL); if (f) UnLock(f); }
     if (!strcmp(w, "spawn")) {
-        shares = v[0] != 0; parents = open("RAM:parents.txt", O_CREAT | O_RDWR | O_TRUNC, 0666);
-        note(F("spawned %p\n"), CreateNewProcTags(NP_Entry, (IPTR)stays, NP_Name, (IPTR)"ends stays", NP_StackSize, 65536, TAG_DONE) != NULL);
+        shares = !strcmp(v, "shares"); parents = open("RAM:parents.txt", O_CREAT | O_RDWR | O_TRUNC, 0666);
+        note(F("spawned %p\n"), CreateNewProcTags(NP_Entry, (IPTR)stays, NP_Name, (IPTR)"ends stays", NP_StackSize, 65536, NP_Cli, !strcmp(v, "cli"), TAG_DONE) != NULL);
         note(F("ready %p\n"), await_signal("ready", 10)); return 0;
     }
     if (!strcmp(w, "next")) {

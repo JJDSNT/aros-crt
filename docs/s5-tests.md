@@ -128,6 +128,8 @@ Each test first with its controls, then on the base, then on M.2; two runs, five
 
 The old T24 *b* uses the bases of the *program* after its end, which the contract does not promise (T3). The subject of S5 opens its own ([test](../tests/s5/ends.c), `spawn`, `next`). **Predicted.** *Base:* it works, for its base is the one of the program that stays; it writes into the ended program's file, which is not free. *M.2-b, s5b:* own file, mask and memory work, the next command is untouched, the ended program's number gives an error and its file is free. *Less sure on M.2-b,* where a worker of a library kept a pointer to a base that is gone.
 
+**The controls on the base refuted the first prediction:** the process crashes there. By the place (`AllocPooled()` with no pool) and by reading, `__init_fd()` lets *every* process without a CLI use the table of its creator, also one that is no thread, and nothing keeps that table. **New prediction, before the runs:** with a CLI (*cli*) the process has a table of its own, and works on all systems; the ended program's number is an error for it. If it crashes as well, the cause is another. Without a CLI: crash on the base and M.2-b; on s5b a clean error in place of its *own* file too, for its table was its creator's.
+
 ### G3 and G4, before the runs
 
 - **G3** (a library's own memory stays when its client has ended and the library has not): check *h1*, five runs for each form of the library. **Predicted:** M.2-b and s5b whole in all.

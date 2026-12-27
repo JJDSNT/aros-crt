@@ -1,0 +1,308 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 7e1a1000..6fba0d48 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -595,7 +595,7 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+            range are already NULL. Do not call memset()/other stdc helpers
+            here: __getfdslot() runs during posixc OpenLib (via __init_stdfiles)
+            before stdc.library's relbase is available. */
+-        tmp = AllocPooled(FD_POOL(PosixCBase), (wanted_fd+1)*sizeof(fdesc *));
++        tmp = __posixc_mem_alloc(FD_POOL(PosixCBase), (wanted_fd+1)*sizeof(fdesc *));
+ 
+         if (!tmp) {
+             FD_UNLOCK(PosixCBase);
+@@ -607,7 +607,7 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+         {
+             size_t size = FD_SLOTS(PosixCBase)*sizeof(fdesc *);
+             CopyMem(FD_ARRAY(PosixCBase), tmp, size);
+-            FreePooled(FD_POOL(PosixCBase), FD_ARRAY(PosixCBase), size);
++            __posixc_mem_free(FD_POOL(PosixCBase), FD_ARRAY(PosixCBase));
+         }
+ 
+         FD_ARRAY(PosixCBase) = tmp;
+@@ -987,7 +987,7 @@ fdesc *__alloc_fdesc(void)
+     /* A module's outlives the program that runs now */
+     APTR pool = module ? module->internalpool : FD_POOL(PosixCBase);
+ 
+-    desc = AllocPooled(pool, sizeof(fdesc));
++    desc = __posixc_mem_alloc(pool, sizeof(fdesc));
+     if (desc)
+     {
+         desc->allocpool = pool;
+@@ -1008,7 +1008,7 @@ void __free_fdesc(fdesc *desc)
+     APTR pool = desc->allocpool ? desc->allocpool : FD_POOL(PosixCBase);
+ 
+     D(bug("Freeing fdesc %x from %x pool\n", desc, pool));
+-    FreePooled(pool, desc, sizeof(fdesc));
++    __posixc_mem_free(pool, desc);
+ }
+ 
+ static void stderrlogic(struct Process *me, fcb *fcb)
+diff --git a/compiler/crt/posixc/__posixc_init.c b/compiler/crt/posixc/__posixc_init.c
+index 9a5e71f7..bf667ed7 100644
+--- a/compiler/crt/posixc/__posixc_init.c
++++ b/compiler/crt/posixc/__posixc_init.c
+@@ -21,12 +21,40 @@ SETRELLIBOFFSET(StdCBase, struct PosixCBase, StdCBase)
+ const ULONG __aros_rellib_base_StdCIOBase = 0;
+ SETRELLIBOFFSET(StdCIOBase, struct PosixCBase, StdCIOBase)
+ 
++#define NODESIZE ((sizeof(struct MinNode) + AROS_WORSTALIGN - 1) & -AROS_WORSTALIGN)
++
++APTR __posixc_mem_alloc(APTR mem, IPTR size)
++{
++    struct __posixc_mem *m = mem;
++    UBYTE *n = AllocVec(size + NODESIZE, MEMF_PUBLIC | MEMF_CLEAR);
++
++    if (!n)
++        return NULL;
++    ObtainSemaphore(&m->sem);
++    AddTail((struct List *)&m->blocks, (struct Node *)n);
++    ReleaseSemaphore(&m->sem);
++    return n + NODESIZE;
++}
++
++void __posixc_mem_free(APTR mem, APTR block)
++{
++    struct __posixc_mem *m = mem;
++    UBYTE *n = (UBYTE *)block - NODESIZE;
++
++    ObtainSemaphore(&m->sem);
++    Remove((struct Node *)n);
++    ReleaseSemaphore(&m->sem);
++    FreeVec(n);
++}
++
+ static int __posixc_open(struct PosixCIntBase *PosixCBase)
+ {
+     D(bug("[posixc] %s(0x%p)\n", __func__, PosixCBase));
+ 
+     /* Tasks sharing this base (pthreads) allocate descriptors from it */
+-    PosixCBase->internalpool = CreatePool(MEMF_PUBLIC|MEMF_CLEAR|MEMF_SEM_PROTECTED, 256, 256);
++    InitSemaphore(&PosixCBase->internalmem.sem);
++    NEWLIST((struct List *)&PosixCBase->internalmem.blocks);
++    PosixCBase->internalpool = &PosixCBase->internalmem;
+ 
+     PosixCBase->upath_task = FindTask(NULL);
+     NEWLIST((struct List *)&PosixCBase->upath_others);
+@@ -37,10 +65,13 @@ static int __posixc_open(struct PosixCIntBase *PosixCBase)
+ 
+ static void __posixc_close(struct PosixCIntBase *PosixCBase)
+ {
++    struct Node *n;
++
+     D(bug("[posixc] %s(0x%p)\n", __func__, PosixCBase));
+     FreeVec(PosixCBase->upathbuf);
+     __upath_free_others(PosixCBase);
+-    DeletePool(PosixCBase->internalpool);
++    while ((n = RemHead((struct List *)&PosixCBase->internalmem.blocks)))
++        FreeVec(n);
+ }
+ 
+ ADD2OPENLIB(__posixc_open, -50);
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index af6f00f7..372ff07e 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -31,6 +31,12 @@ struct _fdesc;
+ struct vfork_data;
+ struct __flock_registry;
+ 
++/* EXPERIMENT P: the memory of descriptors, instead of a pool, which costs 12 KB
++   when it is empty: blocks from the system in a list, all cleared. */
++struct __posixc_mem { struct SignalSemaphore sem; struct MinList blocks; };
++APTR __posixc_mem_alloc(APTR mem, IPTR size);
++void __posixc_mem_free(APTR mem, APTR block);
++
+ struct PosixCIntBase {
+     struct PosixCBase PosixCBase;
+ 
+@@ -41,7 +47,8 @@ struct PosixCIntBase {
+     struct Library           *PosixCDOS64Base;      /* dos64.library, for 64-bit file I/O */
+ 
+     /* common */
+-    APTR internalpool;
++    APTR internalpool;      /* EXPERIMENT P: the address of the next */
++    struct __posixc_mem internalmem;
+     int32_t flags;
+ 
+     struct Device *timerBase;
+diff --git a/compiler/crt/posixc/__stdio.c b/compiler/crt/posixc/__stdio.c
+index 278918bb..03fece4b 100644
+--- a/compiler/crt/posixc/__stdio.c
++++ b/compiler/crt/posixc/__stdio.c
+@@ -122,7 +122,7 @@ FILE *__stdio_file(int fd, int oflags)
+ 
+     if (!owner)
+         owner = PosixCBase;
+-    fn = AllocPooled(owner->internalpool, sizeof(FILENODE));
++    fn = __posixc_mem_alloc(owner->internalpool, sizeof(FILENODE));
+ 
+     if (!fn)
+         return NULL;
+diff --git a/compiler/crt/posixc/fclose.c b/compiler/crt/posixc/fclose.c
+index ad296031..2aeb4d08 100644
+--- a/compiler/crt/posixc/fclose.c
++++ b/compiler/crt/posixc/fclose.c
+@@ -58,7 +58,7 @@
+     Remove ((struct Node *)fn);
+     ReleaseSemaphore(&owner->fd_sem);
+ 
+-    FreePooled(owner->internalpool, fn, sizeof(FILENODE));
++    __posixc_mem_free(owner->internalpool, fn);
+ 
+     return 0;
+ } /* fclose */
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index 37d2f7c6..19c15e17 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -4,6 +4,7 @@
+ #include <aros/cpu.h>
+ #include <stddef.h>
+ #include <exec/types.h>
++#include <exec/nodes.h>
+ 
+ /* malloc() keeps the size of a block in front of it. The pools hand out
+    chunks aligned to at least 8 bytes (MEMPOOL_WORSTALIGN in exec), so the
+@@ -18,6 +19,10 @@
+ struct __malloc_hdr { size_t size; APTR pool; };
+ /* EXPERIMENT M.2: set in pool for a module's block; those are counted */
+ #define MALLOC_MODULE ((IPTR) 1)
++/* EXPERIMENT P: in front of the header of a module's block. The module has no
++   pool, for an empty one costs 12 KB: it has a list of blocks, each from the
++   system. pool then names the module's context. */
++#define MALLOC_NODESIZE ((sizeof(struct MinNode) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ #define MALLOC_HDRSIZE ((sizeof(struct __malloc_hdr) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 631bc1c7..d9cf5653 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -49,7 +49,8 @@ struct __stdc_memctx {
+     BOOL                orphan;         /* the module has gone */
+     struct MinList      users;          /* the runs, struct __stdc_memuser */
+     IPTR                libname;        /* EXPERIMENT S2: ln_Name of the module, only compared */
+-    IPTR                blocks;         /* of a module: not given back yet */
++    struct MinList      blocks;         /* EXPERIMENT P: of a module: not given back yet */
++    BOOL                listed;         /* EXPERIMENT P: has blocks and no pool */
+     struct __stdc_memctx *lastuser;     /* one of them */
+     struct StdCIntBase  *program;       /* a run's: the base its start code opened */
+     /* __locale.c: the program's global locale, set up by its first base */
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 0b03b911..813251b9 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -21,7 +21,8 @@
+ #include "debug.h"
+ 
+ static APTR __stdc_running_pool(struct StdCIntBase *StdCBase);
+-static void __stdc_count(struct __stdc_memctx *ctx, int n);
++static UBYTE *__stdc_module_alloc(struct __stdc_memctx *ctx, size_t size);
++static void __stdc_module_free_all(struct __stdc_memctx *ctx);
+ static void __stdc_memctx_release(struct __stdc_memctx *ctx);
+ static void __stdc_run_gone(struct __stdc_memctx *run);
+ 
+@@ -73,14 +74,11 @@ static void __stdc_run_gone(struct __stdc_memctx *run);
+     }
+ 
+     /* Allocate the memory */
+-    if(pool && StdCBase->memctx && StdCBase->memctx->module && StdCBase->memctx->pool == pool) {
++    if(pool && StdCBase->memctx && StdCBase->memctx->listed && StdCBase->memctx->pool == pool) {
+         module = StdCBase->memctx;
+-        __stdc_count(module, 1);
+-    }
+-    if(pool)
++        mem = __stdc_module_alloc(module, size + MALLOC_HDRSIZE);
++    } else if(pool)
+         mem = AllocPooled(pool, size + MALLOC_HDRSIZE);
+-    if(module && !mem)
+-        __stdc_count(module, -1);
+     if(mem) {
+         ((struct __malloc_hdr *)mem)->size = size;
+         ((struct __malloc_hdr *)mem)->pool = module ? (APTR)((IPTR)pool | MALLOC_MODULE) : pool;
+@@ -137,7 +135,9 @@ static void __stdc_memctx_destroy(struct __stdc_memctx *ctx)
+     if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+         SetTaskStorageSlot(__stdc_memslot, 0);
+     __stdc_run_forget(0, ctx);
+-    if(ctx->pool)
++    if(ctx->listed)
++        __stdc_module_free_all(ctx);
++    else if(ctx->pool)
+         DeletePool(ctx->pool);
+     while((u = (struct __stdc_memuser *)RemHead((struct List *)&ctx->users)))
+         FreeMem(u, sizeof(*u));
+@@ -194,11 +194,25 @@ static BOOL __stdc_note_run(struct __stdc_memctx *ctx, struct __stdc_memctx *run
+     return ok;
+ }
+ 
+-static void __stdc_count(struct __stdc_memctx *ctx, int n)
++static UBYTE *__stdc_module_alloc(struct __stdc_memctx *ctx, size_t size)
+ {
++    UBYTE *mem;
++
++    if(size > SIZE_MAX - MALLOC_NODESIZE || !(mem = AllocMem(size + MALLOC_NODESIZE, MEMF_ANY)))
++        return NULL;
+     ObtainSemaphore(&__stdc_memsem);
+-    ctx->blocks += n;
++    AddTail((struct List *)&ctx->blocks, (struct Node *)mem);
+     ReleaseSemaphore(&__stdc_memsem);
++    return mem + MALLOC_NODESIZE;
++}
++
++/* What is left of a module's blocks. The size stands in each block's header. */
++static void __stdc_module_free_all(struct __stdc_memctx *ctx)
++{
++    UBYTE *n;
++
++    while((n = (UBYTE *)RemHead((struct List *)&ctx->blocks)))
++        FreeMem(n, ((struct __malloc_hdr *)(n + MALLOC_NODESIZE))->size + MALLOC_HDRSIZE + MALLOC_NODESIZE);
+ }
+ 
+ /* From free(): a module's block. The module may have gone, and the block with
+@@ -209,9 +223,12 @@ void __stdc_module_free(APTR pool, APTR mem, size_t size)
+ 
+     ObtainSemaphore(&__stdc_memsem);
+     ForeachNode(&__stdc_memctxs, it) {
+-        if(it->module && it->pool == pool) {
+-            FreePooled(pool, mem, size);
+-            if(--it->blocks == 0 && it->orphan)
++        if(it->listed && it->pool == pool) {
++            UBYTE *n = (UBYTE *)mem - MALLOC_NODESIZE;
++
++            Remove((struct Node *)n);
++            FreeMem(n, size + MALLOC_NODESIZE);
++            if(IsListEmpty((struct List *)&it->blocks) && it->orphan)
+                 __stdc_memctx_destroy(it);
+             break;
+         }
+@@ -270,7 +287,7 @@ void __stdc_memctx_opened(IPTR name)
+ /* The program is over and none of its threads is left. Call with the semaphore. */
+ static void __stdc_memctx_drop(struct __stdc_memctx *ctx)
+ {
+-    if(ctx->ended && !ctx->foreign && ctx->pool) {
++    if(ctx->ended && !ctx->foreign && ctx->pool && !ctx->listed) {
+         DeletePool(ctx->pool);
+         ctx->pool = NULL;
+         __stdc_run_gone(ctx);
+@@ -362,7 +379,10 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     if(!ctx) {
+         ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
+         if(ctx) {
+-            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, loading ? 4096L : 65536L, loading ? 2048L : 4096L);
++            NEWLIST((struct List *)&ctx->blocks);
++            ctx->listed = loading;
++            /* No pool: its place says that the context gives memory */
++            ctx->pool = loading ? (APTR)ctx : CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L);
+             if(ctx->pool) {
+                 NEWLIST((struct List *)&ctx->users);
+                 ctx->task = me;
+@@ -435,7 +455,7 @@ static void __stdc_memctx_release(struct __stdc_memctx *ctx)
+ {
+     if(--ctx->refcnt == 0) {
+         /* Blocks of a module may still be in the hands of programs */
+-        if(ctx->module && ctx->blocks && !IsListEmpty((struct List *)&ctx->users))
++        if(ctx->module && !IsListEmpty((struct List *)&ctx->blocks) && !IsListEmpty((struct List *)&ctx->users))
+             ctx->orphan = TRUE, ctx->libname = 0;
+         else
+             __stdc_memctx_destroy(ctx);

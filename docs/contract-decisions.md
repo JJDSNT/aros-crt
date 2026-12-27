@@ -223,3 +223,18 @@ On the [evaluation](evaluation-4b.md). **M is not yet confirmed definitively:** 
 - **The limits of memory stay:** M4 5 KB, M6 8 KB, M5 0.
 - **Not authorized:** the complete definitive implementation, and anything upstream.
 - **Asked for at the end:** a new evaluation: which doubts are resolved, which can still compromise M, which can be passed on to the definitive implementation.
+
+## 2026-12-27: M confirmed as the direction
+
+By the owner, on the [evaluation of what is uncertain](evaluation-m-uncertainties.md).
+
+- **M is confirmed as the architectural direction, on condition of three verifications:** (1) a design for several processors, on paper, before the code of identity, ends and threads; (2) a search for programs that live from the present rule for processes that are not threads; (3) the limits of memory shown on the prototype.
+- **The comparison of architectures is closed,** unless new evidence justifies opening it again.
+- **`libpthread`:** the two corrections (F54, F55) are prepared and qualified by themselves, *in our repository only*.
+- **A library's worker uses the library's own base.** *The legitimate context of clients is preserved where it is needed.*
+- **Several processors are considered from the beginning.** *Hosted SMP is not used as the platform of qualification.*
+- **The limits of memory stay real requirements:** M4 5 KB, M6 8 KB, M5 0.
+- **C++, m68k, processes that are not pthreads, and QA-107 stay on record,** each with the moment when it is taken up again and what has to be shown: [pending matters](pending-matters.md).
+- **Independent corrections stay apart from the changes of architecture,** with evidence of their own and their dependencies named.
+- **Asked for at the end:** an evaluation of the conditions for beginning the definitive implementation. *Experimental code is not promoted automatically.*
+- **Nothing goes upstream without the owner's authorization.**

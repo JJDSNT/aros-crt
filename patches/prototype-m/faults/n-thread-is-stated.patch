@@ -1,0 +1,58 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 6fba0d48..95a34909 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -1160,6 +1160,8 @@ static int __copy_fdarray(struct PosixCIntBase *src)
+     return 1;
+ }
+ 
++BOOL __posixc_thread_opening(void);     /* __threadhook.c */
++
+ int __init_fd(struct PosixCIntBase *PosixCBase)
+ {
+     struct PosixCIntBase *pPosixCBase =
+@@ -1183,11 +1185,11 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+     InitSemaphore(&PosixCBase->fd_sem);
+     InitSemaphore(&PosixCBase->fd_ownersem);
+ 
++    /* EXPERIMENT N: a thread is what was created as one, see __threadhook.c. It
++       is no longer guessed from a missing CLI. */
+     if (pPosixCBase &&
+         !(pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)) &&
+-        (task->tc_Node.ln_Type == NT_TASK ||
+-         (task->tc_Node.ln_Type == NT_PROCESS &&
+-          ((struct Process *)task)->pr_CLI == BNULL)))
++        __posixc_thread_opening())
+     {
+         /*
+          * pthread workers are implemented by CreateNewProcTags(NP_Entry) and
+@@ -1207,6 +1209,10 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+ 
+     PosixCBase->fd_owner = PosixCBase;
+ 
++    /* A plain task is no process and has no files to begin with */
++    if (task->tc_Node.ln_Type == NT_TASK)
++        return TRUE;
++
+     if (pPosixCBase && (pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)))
+     {
+         /* VFORK_PARENT use case - child manipulates file descriptors prior to calling exec* */
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index 3abe99cd..f5ba441b 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -78,6 +78,14 @@ static LONG __posixc_threadbase_slot;
+ #define POSIXC_THREAD_OPENING ((IPTR)1)
+ #define POSIXC_MODULE_THREAD_OPENING ((IPTR)2)  /* EXPERIMENT W1 */
+ 
++/* EXPERIMENT N: is this task being given its base as a thread? */
++BOOL __posixc_thread_opening(void)
++{
++    IPTR v = __posixc_threadbase_slot > 0 ? GetTaskStorageSlot(__posixc_threadbase_slot) : 0;
++
++    return v == POSIXC_THREAD_OPENING || v == POSIXC_MODULE_THREAD_OPENING;
++}
++
+ /* EXPERIMENT R.1, written by genmodule: calls of this task that come through the
+    program's base stay with it, they do not go to the base of the thread. */
+ void __GM_SetThreadBase(IPTR base, BOOL set, IPTR program);

@@ -332,7 +332,7 @@ Written before the code.
 
 | Question | As it was | Added |
 | --- | --- | --- |
-| **The same segments again** (S1) | right: the record is taken away before `UnLoadSeg()`, so an address comes back only when no record has it. **39 of 40 reloads came to the same address, 40 of 40 owners were told right** | **A.** a module unloaded past `lddemon` would leave a record. The next load at that address recognises it, says so, and gives the owner up *without calling* its clients, whose code may be gone. Not tested: nobody in the tree was found to do it |
+| **The same segments again** (S1) | right: the record is taken away before `UnLoadSeg()`, so an address comes back only when no record has it. **39 of 40 reloads came to the same address, 40 of 40 owners were told right** | **A.** a module unloaded past `lddemon` would leave a record. The next load at that address recognises it, says so, and gives the owner up *without calling* its clients, whose code may be gone. Not tested: nobody in the tree was found to do it. **This prevents a call into code that is gone, but it leaves the owner an orphan: [not solved](#a-module-unloaded-past-lddemon)** |
 | **Modules without segments** (S2) | key is the resident; the end came only when the module was set up again: safe, but late (*Red*) | **B.** `RemLibrary()` looks whether the module has left the system's list, and ends it then. If it goes later, at its last close, it is still ended when it comes again |
 | | | **C.** the *kind* belongs to the key. On m68k a BPTR is an address divided by four and can equal the address of a resident. *Found by reasoning, not tested* |
 | **At the same time** (S3) | one call to expunge returns the segments once, so one task has them; searching and taking away are under `task.resource`'s lock. **Gap:** between the module's appearing in the system's list and its record (*Red*). `Forbid()` closes it with one processor, *unless* the module waits after `AddLibrary()`; genmodule's code does not, a library made by hand may. With several processors it does not close it | **D.** `RemLibrary()` declines a module that *another* task is still setting up. It never waits for that, so a `Forbid()` of its caller holds. Opening and closing are kept out by the lock of the object already |
@@ -342,3 +342,25 @@ Written before the code.
 - **Modules set up while the system starts** do not come through `lddemon` and have no owner of their own. *Step 4 has to say in whose name a C library is opened there.*
 - **Several processors: compiled only.** `lddemon`, `dos` and the new files of `task.resource` compile for that variant without complaint; nothing of it has run.
 - Flushing memory runs the end of a module while the system's lists are locked, as it does with the module's own expunge today. Part 5.
+
+### A module unloaded past `lddemon`
+
+2026-12-27, on a question of the project owner. **A limitation that is not solved, and it breaks our own invariant** that each owner ends once and releases what it holds. *Read in the code, not shown by a run.*
+
+When the old record is thrown away, as in addition A, nobody takes the last count of its owner. So these stay for good:
+
+- the record of the owner, and what its clients hold: bases, and later memory and files;
+- the counter `oc_Users` of each C library that was entered, so **that library can never be unloaded again**.
+
+Nor is it certain to be noticed at all: only a later module *at the same address* shows it. And ending the owner at that moment is no way out: an entry marked *end only* lies in the module's own data, so even walking through the list would touch memory that is gone.
+
+**The proposal: notice it before the code goes, not after.** `UnLoadSeg()` is where segments are given back, and it looks up its own records by the same key already. If it asks `lddemon` first, the owner gets its ordinary end while the code is still there, whoever unloads. Addition A then remains as a guard for memory that is freed without `UnLoadSeg()`, for which no owner can be ended safely.
+
+| | Case | Now, predicted | With the proposal |
+| --- | --- | --- | --- |
+| **S4 a** | expunge called directly, then `UnLoadSeg()` | nobody is told; the counter stays | **told once, its code still there; counter 0; 0 bytes left** |
+| **S4 b** | the same 50 times | grows each time | **0 bytes** |
+| **S4 c** | `RemLibrary()` as usual | told once | **told once, not twice** |
+| **S4 d** | `UnLoadSeg()` of a program | - | nobody is told; cost measured |
+
+**When:** in part 1, *before* genmodule and `libpthread` (step 4), because from then on C libraries enter themselves there. *Red* first. **Part 1 is not complete without it.**

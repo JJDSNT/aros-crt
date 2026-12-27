@@ -86,3 +86,5 @@ In Z2 and Z4 **A itself had loaded the library.** On the base the library then h
 | **Z6** | *another program* loads the library and ends; A gives work and leaves; much memory is written over; B works | **crash or damage:** the context is in A's memory, which goes with A | right |
 | **Z7** | the same, with the dictionary of Z4 | **wrong or a crash** | right |
 | **Z8** | Z2 five times over in one guest | the same memory each time | the same each time. *Seen in Z2: 256 bytes less after unloading on u, 0 on the base and M.2-b; whether once or each time is the question* |
+
+**Z6 and Z7, first form: the condition was not met, so no result.** All was right on the base too. A probe in the library showed why: the test driver starts all programs in one process, and the C library of the base tells programs apart by *task and return address*. Both were equal, so A was taken for the program that had loaded the library, and shared its memory. The same can happen to commands of one Shell. **Z6p and Z7p** are the same steps with the loader in a process of its own; the predictions stay as they are.

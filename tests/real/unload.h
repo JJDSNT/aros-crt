@@ -12,4 +12,15 @@ static void unload_library(const char *name)
     note(F("  there afterwards %p, waits under Forbid %p\n"), there, u_waits); Delay(50);
 }
 static __attribute__((unused)) void fill_memory(void) { void *o[24]; int k; for (k = 0; k < 24; k++) if ((o[k] = AllocMem(65536, MEMF_ANY))) { ULONG j; for (j = 0; j < 65536; j++) ((UBYTE *)o[k])[j] = 0xAA; } for (k = 0; k < 24; k++) if (o[k]) FreeMem(o[k], 65536); }
-static __attribute__((unused)) void flood_memory(void) { static void *o[1600]; int k; for (k = 0; k < 1600; k++) if ((o[k] = AllocMem(65536, MEMF_ANY))) { ULONG j; for (j = 0; j < 65536; j++) ((UBYTE *)o[k])[j] = 0xAA; } for (k = 0; k < 1600; k++) if (o[k]) FreeMem(o[k], 65536); }
+/* All free memory but 1 MB, in pieces of 64 KB, then of 4 KB; stops before memory is low, or the system would unload libraries */
+static __attribute__((unused)) void flood_memory(void)
+{
+    static void *o[16384]; static ULONG z[16384]; int k = 0, i; ULONG s = 65536, j;
+    while (k < 16384 && AvailMem(MEMF_ANY) > (1 << 20)) {
+        if (AvailMem(MEMF_LARGEST) < s) { if (s == 4096) break; s = 4096; continue; }
+        if (!(o[k] = AllocMem(s, MEMF_ANY))) break;
+        for (j = 0; j < s; j++) ((UBYTE *)o[k])[j] = 0xAA; z[k++] = s;
+    }
+    note(F("pieces written over %p, free while held %p\n"), k, AvailMem(MEMF_ANY));
+    for (i = 0; i < k; i++) FreeMem(o[i], z[i]);
+}

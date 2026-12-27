@@ -29,11 +29,14 @@ s z1 "$(t 0 zuse 0 whole)" "$(t u zuse u unload $Z)" "mem start" "$(t 1 zuse A w
 s z2 "$(t 0 zuse 0 whole)" "$(t u zuse u unload $Z)" "mem start" "$(t 1 zuse A leave)" "mem after" "$(t 2 zuse - fill)" "$(t 3 zuse B whole)" "$(t u zuse u unload $Z)" "mem end"
 s z4 "$(t 1 zuse A give)" "$(t 2 zuse - fill)" "$(t 3 zuse B take)" "$(t u zuse u unload $Z)"
 U="$(t u zuse u unload $Z)"; X="$(t 1 zuse A leave)"
-s z6 "$(t 0 zuse 0 whole)" "$(t 1 zuse A leave)" "$(t 2 zuse - flood)" "$(t 3 zuse B whole)" "$U"
-s z7 "$(t 0 zuse 0 whole)" "$(t 1 zuse A give)" "$(t 2 zuse - flood)" "$(t 3 zuse B take)" "$U"
+s z6 "$(t 0 zuse 0 whole)" "mem start" "$(t 1 zuse A leave)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B whole)" "$U"
+s z7 "$(t 0 zuse 0 whole)" "mem start" "$(t 1 zuse A give)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B take)" "$U"
+two() { s $1-2 "log driver2" "$(t 0 zuse 0 whole)" "signal loaded"; s $1 "await loaded" "mem start" "$(t 1 zuse A $2)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B $3)" "$U" "mem end"; }
+two z6p leave whole; two z7p give take	# the loader in a process of its own: see the document
 s z8 "$X" "$U" "mem 1" "$X" "$U" "mem 2" "$X" "$U" "mem 3" "$X" "$U" "mem 4" "$X" "$U" "mem 5"
-all="e1 e4 e5 z1 z2 z4 z6 z7 z8"
-one() { local sys=$1 k=$2 r=$out/$(basename "$1")-$2; "$here/../reproducers/pthread-keys/run.sh" "$r" ${LIMIT:-60} "$out/prog:$sys" "Wait 8" "SetEnv SYS/GL ${GL:-none}" "qdriver C:$k.step" > "$r.res" 2>&1 || true; rm -rf "$r"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
+s z9 "$(t 0 zuse 0 whole close)" "mem start" "$(t 1 zuse A give close)" "mem after" "$(t 3 zuse B give close)" "mem more" "$U"
+all="e1 e4 e5 z1 z2 z4 z6 z7 z8 z9 z6p z7p"
+one() { local sys=$1 k=$2 r=$out/$(basename "$1")-$2 a=("Wait 8" "SetEnv SYS/GL ${GL:-none}"); [ ! -e "$out/prog/C/$k-2.step" ] || a+=("Run qdriver C:$k-2.step"); "$here/../reproducers/pthread-keys/run.sh" "$r" ${LIMIT:-60} "$out/prog:$sys" "${a[@]}" "qdriver C:$k.step" > "$r.res" 2>&1 || true; rm -rf "$r"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
 export -f one; export here out
 for y; do for k in ${ONLY:-$all}; do printf '%s\0' "$(realpath "$y")" $k; done; done | xargs -0 -n2 -P"${JOBS:-1}" bash -c 'one "$@"' _
 for y; do n=$(basename "$y"); echo "== $n"; for k in ${ONLY:-$all}; do r=$out/$n-$k

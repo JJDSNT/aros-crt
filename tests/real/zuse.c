@@ -4,7 +4,7 @@
  *                       give      make a dictionary object, leave its address for the next client
  *                       take      use the object of the client before
  *                       fill      other memory is written over
- *                       flood     100 MB of it
+ *                       flood     nearly all free memory
  *                       lose      forget 200000 bytes
  *                       unload LIB   as the system does; counts Wait() under Forbid() */
 #define LOG "SYS:out/zuse.log"
@@ -28,7 +28,11 @@ int main(int argc, char **argv)
         if (!strcmp(w, "flood")) { flood_memory(); continue; }
         if (!strcmp(w, "lose")) { char *p = malloc(200000); if (p) memset(p, 1, 200000); continue; }
         if (!ZSTDBase && !(ZSTDBase = OpenLibrary(S("zstd.library"), 0))) { note(F("no library\n"), 0); return 20; }
-        if (!strcmp(w, "whole")) {
+        if (!strcmp(w, "close")) {   /* closes the library and says what that changed */
+            struct Library *root = (struct Library *)FindName(&SysBase->LibList, S("zstd.library")), *sc = (struct Library *)FindName(&SysBase->LibList, S("stdc.library")), *px = (struct Library *)FindName(&SysBase->LibList, S("posixc.library"));
+            int a = sc->lib_OpenCnt, b = px->lib_OpenCnt; IPTR m = AvailMem(MEMF_ANY); note(F("base of its own %p, open count %p\n"), ZSTDBase != root, root->lib_OpenCnt);
+            CloseLibrary(ZSTDBase); ZSTDBase = NULL; note(F("closed: open count %p, stdc %p to %p, posixc %p to %p, memory back %p\n"), root->lib_OpenCnt, a, sc->lib_OpenCnt, b, px->lib_OpenCnt, AvailMem(MEMF_ANY) - m);
+        } else if (!strcmp(w, "whole")) {
             ZSTD_CCtx *c = context(); unsigned char *in = text(n, 7), *out = malloc(r = ZSTD_compressBound(n)), *back = malloc(n);
             s = ZSTD_compress2(c, out, r, in, n); r = ZSTD_isError(s) ? 0 : ZSTD_decompress(back, n, out, s);
             note(F("packed %p, unpacked right %p\n"), s, r == n && !memcmp(in, back, n)); ZSTD_freeCCtx(c); free(in); free(out); free(back);

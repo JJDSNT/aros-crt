@@ -1,6 +1,6 @@
 #!/bin/bash
 # MIT licence. Libraries with a base for each task, linked again with the genmodule and libpthread of step 4.
-# usage: W= T= libbuild.sh FROM NAME: a copy of systems/5e07+close1+FROM with those libraries as systems/5e07+close1+NAME. After kbuild.sh, not at the same time
+# usage: W= T= [INCS=system whose headers kbuild.sh left] libbuild.sh FROM NAME: a copy of systems/5e07+close1+FROM with those libraries as systems/5e07+close1+NAME. After kbuild.sh, not at the same time
 set -euo pipefail
 C=$(cd "$(dirname "$0")/../.." && pwd) T=${T:?AROS tree with the changes} W=${W:?WORKDIR of make-base.sh}; b=$W/build/bin/linux-x86_64 g=$b/tools/genmodule I=$b/AROS/Developer/include L=$W/lb.log
 H="clib/task_protos.h defines/task.h defines/task_LVO.h inline/task.h proto/task.h resources/task.h"
@@ -14,5 +14,5 @@ back() { local r=$?; trap - EXIT; cp -p $W/genmodule.before $g; src; cp -r -p $W
 [ -e $W/genmodule.before ] || cp -p $g $W/genmodule.before; mkdir -p $W/libs.before; for l in $libs; do [ -e $W/libs.before/$l.library ] || cp -p $b/AROS/Libs/$l.library $W/libs.before/; done
 trap back EXIT; : > $L; src; git -C $T diff 5e0716c030 HEAD -- compiler/pthread tools/genmodule rom/task > $W/lb.patch
 git -C $W/src apply $W/lb.patch; git -C $W/src apply $C/patches/posixc-close-race.patch
-gcc -O1 -w -I$W/src/tools/genmodule -o $g $W/src/tools/genmodule/*.c; cp -r $W/inc-P1-h/. $I; cd $W/src; touch $conf; cd $W/build; mk
+gcc -O1 -w -I$W/src/tools/genmodule -o $g $W/src/tools/genmodule/*.c; cp -r $W/inc-${INCS:-P1-h}/. $I; cd $W/src; touch $conf; cd $W/build; mk
 d=$W/systems/5e07+close1+$2; rm -rf "${d:?}"; cp -r $W/systems/5e07+close1+$1 $d; for l in $libs; do cp $b/AROS/Libs/$l.library $d/Libs/; printf '%s: ' $l; strings $d/Libs/$l.library | grep -c "task.resource" || true; done; echo "5e07+close1+$2" > $d/C/system.txt; echo "$2: built"

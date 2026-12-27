@@ -10,6 +10,8 @@ for f in start end; do "${gcc[@]}" -O2 -w -I"$g" -include own_libdefs.h -c "$g/o
 z=-lz1; [ -z "${NOZ:-}" ] || { z=; cc+=(-DNOZ); }
 "${cc[@]}" -c "$here/own.c" -o "$g/own.o"; "${gcc[@]}" -nostartfiles "$g/start.o" "$g/own.o" "$out/obj/libpthread.a" "$g/end.o" -o "$out/prog/Libs/own.library" "-L$out/obj" -lpthread $z
 "${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -fno-toplevel-reorder -nostartfiles -nostdlib -I"$g" "$here/ouse.c" "$g"/own_*_stub.c -o "$out/prog/C/ouse"
+"${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -fno-toplevel-reorder -nostartfiles "$here/pfiles.c" -o "$out/prog/C/pfiles"
+"${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -fno-toplevel-reorder -nostartfiles "$here/bsize.c" -o "$out/prog/C/bsize"
 "${cc[@]}" "$here/othread.c" "$out/obj/libpthread.a" -o "$out/prog/C/othread" "-L$out/obj" -lpthread
 "${gcc[@]}" -O2 -Wall -Wno-pointer-sign -fno-builtin -nostartfiles -nostdlib "$here/zuse.c" -o "$out/prog/C/zuse"
 [ -n "${NOZ:-}" ] || "${cc[@]}" "$here/zfile.c" "$out/obj/libpthread.a" -o "$out/prog/C/zfile" "-L$out/obj" -lpthread -lz1

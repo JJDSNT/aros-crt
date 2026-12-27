@@ -1,0 +1,399 @@
+# Step 4 with the correction of F73, 2026-12-27. bases and addresses as printed
+
+== x86_64, before the correction: 'keep' unchanged and step 4; 'stale' unchanged and step 4
+[f0k] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+[f0s] pfiles stale: DID NOT END
+    ok C4 the parent closed posixc before: its own files: -1
+    TRAP:
+        RSP=0000000041d5d850  RBP=0000000041d5d860  RIP=000000004193547f
+        RAX=ff41e7894c000000  RBX=00000000498bd730  RCX=0000000000000003  RDX=0000000063480000
+    Task : 0x0000000041C25CC0 - pfiles
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004193547F
+    Module posixc.library Segment 1 .text (0x0000000041929060) Offset 0x000000000000C41F
+    RUN INCOMPLETE
+[f1k] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+[f1s] pfiles stale: DID NOT END
+    ok C4 the parent closed posixc before: its own files: -1
+    TRAP:
+    Task : 0x000000004192FED0 - pfiles
+    Error: 0x01000008 - Semaphore in an illegal state
+    PC   : 0x0000000050179368
+    Module kernel Segment 1 .text (0x0000000050165000) Offset 0x0000000000014368
+    Function InternalObtainSemaphore (0x0000000050179320) Offset 0x0000000000000048
+    RUN INCOMPLETE
+
+== x86_64, corrected
+[g1] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+[g1] pfiles stale: rc 0
+    ok C4 the parent closed posixc before: its own files: -1
+    ok C5 the parent closed it between two opens: -1
+    0 wrong
+[g2] pertaskparenttest: rc 0
+    PERTASKPARENT PASS: parent base open, parent 000000004368ac00, expected 000000004368ac00
+    PERTASKPARENT PASS: parent base still open, parent 000000004368ac00, expected 000000004368ac00
+    PERTASKPARENT PASS: parent base closed, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT PASS: parent memory reused by another task, parent 0000000000000000, expected 0000000000000000
+[g2] pertaskparenttest: rc 0
+    PERTASKPARENT PASS: parent base open, parent 00000000437ef540, expected 00000000437ef540
+    PERTASKPARENT PASS: parent base still open, parent 00000000437ef540, expected 00000000437ef540
+    PERTASKPARENT PASS: parent base closed, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT SKIP: the parent memory was not reused
+[g2] pertaskparenttest: rc 0
+    PERTASKPARENT PASS: parent base open, parent 000000004368b3b0, expected 000000004368b3b0
+    PERTASKPARENT PASS: parent base still open, parent 000000004368b3b0, expected 000000004368b3b0
+    PERTASKPARENT PASS: parent base closed, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT PASS: parent memory reused by another task, parent 0000000000000000, expected 0000000000000000
+[j2] ouse close: rc 0
+[j2] ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 42144AB0, now 42144AB0, 1 there
+    ok K3 the command had a base of its own
+[j2] ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+[j2] ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+[j2] ouse late: rc 0
+    ok L1 entered
+[j2] ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+[j2] ouse again: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    ok R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+[j2] ouse memory: rc 0
+       before: 1 bases, 0 of them left by runs that have ended
+    ok M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[j2] ouse exit: rc 0
+    base 41987D20, 19 made, 1 there; run ends at 42109FA0
+[j2] ouse memory: rc 10
+       before: 2 bases, 1 of them left by runs that have ended
+    NOT M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[g4] ouse open: rc 0
+    ok S2 the library opened another one in our call
+[g4] ouse use: rc 0
+       use 3
+    ok S2 what it opened in the call of a run that has ended works
+[g4] ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+[g4] ouse again: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    ok R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+[g4] othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+[g4] zfile: rc 0
+    ok Z1 written and read back
+    ok Z2 the same in a thread
+    ok Z3 a descriptor of the program is read by the library
+
+== x86_64, what stays behind, 15 s after the start; sizes of bases
+[j1] Wait 15: rc 0
+[j1] ouse memory: rc 0
+       before: 1 bases, 0 of them left by runs that have ended
+    ok M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[j1] ouse grow: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 6912 bytes more, 432 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[j1] ouse grow z: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 659200 bytes more, 41200 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[j1] ouse grow p: rc 10
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+    ok G1 nothing stays behind of runs that close
+       leaves by Exit(), 16 runs: 16 bases and 551168 bytes more, 34448 bytes for each
+    NOT G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)
+[j1] ouse memory: rc 10
+       before: 22 bases, 21 of them left by runs that have ended
+    NOT M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[i1] Wait 20: rc 0
+[i1] ouse grow: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 6912 bytes more, 432 bytes for each
+[i1] ouse grow: rc 0
+       closes, 16 runs: 0 bases and 0 bytes more, 0 bytes for each
+       leaves by Exit(), 16 runs: 16 bases and 6912 bytes more, 432 bytes for each
+[i1] bsize p: rc 0
+    posixc.library: 34480 bytes, of these vectors 6496, base 1744
+    z1.library: 6752 bytes, of these vectors 784, base 328
+    together 41232 bytes
+[i1] bsize z: rc 0
+    z1.library: 41216 bytes, of these vectors 784, base 328
+    together 41216 bytes
+[i1] bsize: rc 0
+    stdc.library: 5632 bytes, of these vectors 4224, base 1360
+    stdcio.library: 7088 bytes, of these vectors 672, base 744
+    posixc.library: 34464 bytes, of these vectors 6496, base 1744
+    z1.library: 6752 bytes, of these vectors 784, base 328
+    together 53936 bytes
+
+== m68k, corrected
+[q1] Wait 5: rc 0
+[q1] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+[q1] pfiles stale: rc 0
+    ok C4 the parent closed posixc before: its own files: -1
+    ok C5 the parent closed it between two opens: -1
+    0 wrong
+[q1] pertaskparenttest: rc 0
+    PERTASKPARENT PASS: parent base open, parent 07831e98, expected 07831e98
+    PERTASKPARENT PASS: parent base still open, parent 07831e98, expected 07831e98
+    PERTASKPARENT PASS: parent base closed, parent 00000000, expected 00000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT PASS: parent memory reused by another task, parent 00000000, expected 00000000
+[q2] Wait 5: rc 0
+[q2] ouse close: rc 0
+[q2] ouse memory: rc 0
+       before: 1 bases, 0 of them left by runs that have ended
+    ok M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[q2] ouse exit: rc 0
+    base 7DEA32C, 5 made, 1 there; run ends at 7DEA274
+[q2] ouse memory: rc 10
+       before: 2 bases, 1 of them left by runs that have ended
+    NOT M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[q2] ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 783246C, now 783246C, 2 there
+    ok K3 the command had a base of its own
+[q2] ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+[q2] ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+[q2] ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+
+== m68k, unchanged posixc, 'stale'
+
+== AArch64, four processors, corrected (posixc not linked again there)
+[a64-a4q1] Wait 5: rc 0
+[a64-a4q1] pertaskparenttest: rc 0
+    PERTASKPARENT PASS: parent base open, parent 00000000008c45a0, expected 00000000008c45a0
+    PERTASKPARENT PASS: parent base still open, parent 00000000008c45a0, expected 00000000008c45a0
+    PERTASKPARENT PASS: parent base closed, parent 0000000000000000, expected 0000000000000000
+    PERTASKPARENT SKIP: the memory was not reused
+    PERTASKPARENT PASS: parent memory reused by another task, parent 0000000000000000, expected 0000000000000000
+[a64-a4q1] ouse close: rc 0
+[a64-a4q1] ouse memory: rc 0
+       before: 1 bases, 0 of them left by runs that have ended
+    ok M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[a64-a4q1] ouse keep: rc 0
+    ok K1 opened twice in one run: one base
+    ok K2 a command inside, that opens and closes it, runs
+    ok K2 afterwards the outer one has its base again
+       first 950B50, now 950B50, 1 there
+    ok K3 the command had a base of its own
+[a64-a4q1] ouse thread: rc 0
+    ok P8 the thread ran
+    ok P8 the library is an owner, and not this run
+    ok P8 its thread runs in the name of the library
+[a64-a4q1] ouse hand: rc 0
+    ok H1 another process that opens it has a base of its own
+    ok H2 we get a good one again
+    ok H3 it closed its own, and ours for us
+[a64-a4q2] Wait 5: rc 0
+[a64-a4q2] ouse late: rc 0
+    ok L1 entered
+[a64-a4q2] ouse work: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+[a64-a4q2] ouse again: rc 0
+    ok R1 responsible: the library, before the job and after it
+    ok R2 beneficiary: the run that asks, during the job
+    ok R3 what it opens during the job is another base than its own
+    ok R4 afterwards it finds its own base again
+    ok R5 a thread made during the job belongs to the library, not to the client
+    ok R6 nothing is left open
+    ok R7 the creator has ended: no more work in its name, and the thread lives
+    ok R8 nothing is left open
+[a64-a4q2] ouse exit: rc 0
+    base 4062D0, 9 made, 1 there; run ends at 9F9150
+[a64-a4q2] ouse memory: rc 10
+       before: 2 bases, 1 of them left by runs that have ended
+    NOT M0 no run that has ended left a base behind (F72: due in part 2)
+    ok M0 the others are ours: the holder's
+       3 allocations, 3 times refused
+    ok M1 refused, or a base of our own; none is left over
+    ok M2 with memory it opens
+[a64-a4q2] pfiles keep: rc 0
+    ok C1 a process uses its parent's open files: 1
+    ok C2 also after it closed posixc and opened it again: 1
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+
+== rules on the build machine
+as it is, thread sanitizer
+  rules: right
+  h1 8 1000 1: right
+  h1 8 1000 2: right
+  h1 3 1000 3: right
+  h2 2 100 1: right
+  h3 2 100 1: right
+as it is, address sanitizer
+  rules: right
+  h1 8 1000 1: right
+  h1 8 1000 2: right
+  h1 3 1000 3: right
+  h2 2 100 1: right
+  h3 2 100 1: right
+fault 1: the library's counter goes down before the call
+  rules: right
+  h1 8 250 1: right
+  h1 8 250 2: right
+  h1 3 250 3: right
+  h2 2 25 1: right
+  h3 2 25 1: exit 1, WRONG line 57: !atomic_load(&lib->unloaded)
+fault 2: a client is moved after its call, not before
+  rules: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 250 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 250 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 250 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 25 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h3 2 25 1: right
+fault 3: a release does not see that the end has begun
+  rules: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 8 250 1: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 8 250 2: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 3 250 3: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h2 2 25 1: right
+  h3 2 25 1: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+fault 4: an owner that is ending can be joined
+  rules: exit 1, WRONG line 129: c == NULL
+  h1 8 250 1: right
+  h1 8 250 2: right
+  h1 3 250 3: right
+  h2 2 25 1: right
+  h3 2 25 1: right
+fault 5: found without counting
+  rules: exit 1, WRONG line 136: owner_Find(P, OWNER(a), me, me) == NULL && x->c.oc_Uses == 2
+  h1 8 250 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 250 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 250 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 25 1: right
+  h3 2 25 1: right
+fault 6: the contexts of a removed task are forgotten
+  rules: exit 1, WRONG line 120: ends == 1 && foreign == 1
+  h1 8 250 1: right
+  h1 8 250 2: right
+  h1 3 250 3: right
+  h2 2 25 1: exit 1, WRONG line 284: atomic_load(&b[k]->ended) == 1 && atomic_load(&b[k]->gone) == 1
+  h3 2 25 1: right
+fault 7: a client that was released is still taken for one
+  rules: exit 1, WRONG line 85: PLACE_TABLE(P)->ot_Clients.mlh_TailPred == (struct MinNode *)&PLACE_TABLE(P)->ot_Clients
+  h1 8 250 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 250 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 250 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 25 1: exit 1, WRONG line 85: PLACE_TABLE(P)->ot_Clients.mlh_TailPred == (struct MinNode *)&PLACE_TABLE(P)->ot_Clients
+  h3 2 25 1: exit 1, AddressSanitizer: heap-use-after-free on
+exit 0

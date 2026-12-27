@@ -7,6 +7,7 @@ F = {
  3: ("a release does not see that the end has begun", [("        if (client->oc_State == OCS_ENTERED)\n", "        if (client->oc_State == OCS_ENTERED || client->oc_State == OCS_ENDED)\n")]),
  4: ("an owner that is ending can be joined", [("if (join && join->to_State != TOS_OPEN)", "if (0)")]),
  5: ("found without counting", [("            client->oc_Uses++;\n", "")]),
+ 7: ("a client that was released is still taken for one", [("        if (mine && !(client->oc_Flags & OCF_ENDONLY))\n            list_Remove(&client->oc_All);\n", "")]),
  6: ("the contexts of a removed task are forgotten", [("        if (!ctx)\n            return;\n\n        owner = ", "        if (!ctx || 1)\n            return;\n\n        owner = ")]),
 }
 name, n = sys.argv[1], int(sys.argv[2])

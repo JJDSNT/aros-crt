@@ -223,7 +223,7 @@ index ac315f72..a8edba4b 100644
  extern int _pthread_cpuset_to_mask(size_t setsize, const cpu_set_t *set, APTR *maskptr);
  extern int _pthread_task_to_cpuset(struct Task *task, size_t setsize, cpu_set_t *set);
 diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
-index 01e0ff45..63785dc5 100644
+index 01e0ff45..fb57438c 100644
 --- a/tools/genmodule/writestart.c
 +++ b/tools/genmodule/writestart.c
 @@ -254,6 +254,8 @@ static void writedecl(FILE *out, struct config *cfg)
@@ -235,29 +235,63 @@ index 01e0ff45..63785dc5 100644
              "#include <proto/alib.h>\n"
              "\n"
      );
-@@ -301,9 +303,9 @@ static void writedecl(FILE *out, struct config *cfg)
+@@ -301,10 +303,12 @@ static void writedecl(FILE *out, struct config *cfg)
          if (cfg->options & OPTION_PERTASKBASE)
          {
              fprintf(out,
 -                    "    ULONG taskopencount;\n"
 -                    "    struct Task *task;\n"
 -                    "    APTR retaddr;\n"
+-                    "    LIBBASETYPEPTR oldpertaskbase;\n"
 +                    "    struct OwnerClient client;\n"
 +                    "    ULONG taskid;\n"
 +                    "    BOOL failed;\n"
-                     "    LIBBASETYPEPTR oldpertaskbase;\n"
++                    "    LIBBASETYPEPTR oldpertaskbase;   /* what the slot held; may be out of date */\n"
++                    "    LIBBASETYPEPTR parentbase;       /* under which it was opened, and whose that is */\n"
++                    "    ULONG parentid;\n"
              );
          }
-@@ -320,6 +322,8 @@ static void writedecl(FILE *out, struct config *cfg)
+         fprintf(out,
+@@ -320,9 +324,37 @@ static void writedecl(FILE *out, struct config *cfg)
              }
              fprintf(out,
                      "static LONG __pertaskslot;\n"
 +                    "/* Bases that task.resource knows, and may still call us for */\n"
 +                    "static ULONG GM_UNIQUENAME(clients);\n"
++                    "/* The number of the task that a base was opened for; 0 if that address is\n"
++                    "   no base of this library that is open. A slot can name one that is gone:\n"
++                    "   it is looked for in task.resource before it is followed. */\n"
++                    "static ULONG __GM_BaseTask(LIBBASETYPEPTR base, LIBBASETYPEPTR root)\n"
++                    "{\n"
++                    "    if (!base)\n"
++                    "        return 0;\n"
++                    "    return (ULONG)(IPTR)CheckOwnerClient(&((struct __GM_DupBase *)base)->client, root);\n"
++                    "}\n"
++                    "/* Whether it was opened for a task that made this one, or made that one */\n"
++                    "static BOOL __GM_IsAncestor(struct Task *task, ULONG taskid)\n"
++                    "{\n"
++                    "    struct ETask *et;\n"
++                    "    BOOL found = FALSE;\n"
++                    "\n"
++                    "    Forbid();\n"
++                    "    while (!found && (et = GetETask(task)) && (task = et->et_Parent))\n"
++                    "        found = GetETaskID(task) == taskid;\n"
++                    "    Permit();\n"
++                    "    return found;\n"
++                    "}\n"
                      "LIBBASETYPEPTR __GM_GetBaseParent(LIBBASETYPEPTR base)\n"
                      "{\n"
-                     "    return ((struct __GM_DupBase *)base)->oldpertaskbase;\n"
-@@ -1280,6 +1284,13 @@ static void writeinitlib(FILE *out, struct config *cfg)
+-                    "    return ((struct __GM_DupBase *)base)->oldpertaskbase;\n"
++                    "    struct __GM_DupBase *dupbase = (struct __GM_DupBase *)base;\n"
++                    "\n"
++                    "    /* It may have been closed since */\n"
++                    "    if (!dupbase->parentbase || __GM_BaseTask(dupbase->parentbase, GM_ROOTBASE_FIELD(base)) != dupbase->parentid)\n"
++                    "        return NULL;\n"
++                    "    return dupbase->parentbase;\n"
+                     "}\n"
+                     "static inline LIBBASETYPEPTR __GM_GetPerTaskBase(void)\n"
+                     "{\n"
+@@ -1280,6 +1312,13 @@ static void writeinitlib(FILE *out, struct config *cfg)
              "        return NULL;\n"
              "\n"
          );
@@ -271,7 +305,7 @@ index 01e0ff45..63785dc5 100644
  
      if (cfg->options & OPTION_RESAUTOINIT) {
          fprintf(out,
-@@ -1425,8 +1436,58 @@ static void writeinitlib(FILE *out, struct config *cfg)
+@@ -1425,8 +1464,58 @@ static void writeinitlib(FILE *out, struct config *cfg)
      );
  }
  
@@ -330,7 +364,7 @@ index 01e0ff45..63785dc5 100644
      switch (cfg->modtype)
      {
      case RESOURCE:
-@@ -1542,30 +1603,19 @@ static void writeopenlib(FILE *out, struct config *cfg)
+@@ -1542,30 +1631,19 @@ static void writeopenlib(FILE *out, struct config *cfg)
              );
              if (cfg->options & OPTION_PERTASKBASE)
                  fprintf(out,
@@ -373,16 +407,28 @@ index 01e0ff45..63785dc5 100644
                  );
  
              fprintf(out,
-@@ -1599,11 +1649,23 @@ static void writeopenlib(FILE *out, struct config *cfg)
+@@ -1599,11 +1677,35 @@ static void writeopenlib(FILE *out, struct config *cfg)
              );
              if (cfg->options & OPTION_PERTASKBASE)
                  fprintf(out,
 -                        "        dupbase->task = thistask;\n"
 -                        "        if (thistask->tc_Node.ln_Type == NT_PROCESS)\n"
 -                        "             dupbase->retaddr = ((struct Process *)thistask)->pr_ReturnAddr;\n"
-+                        "        oldpertaskbase = __GM_GetPerTaskBase();\n"
-+                        "        if (!oldpertaskbase)\n"
-+                        "            oldpertaskbase = __GM_GetParentPerTaskBase();\n"
++                        "        /* Under which base? That of this task, or else what it had from\n"
++                        "           the task that made it. A slot is not cleared when somebody\n"
++                        "           else closes the base, so none is taken as it stands. */\n"
++                        "        LIBBASETYPEPTR parentbase = oldpertaskbase = __GM_GetPerTaskBase();\n"
++                        "        ULONG parentid = __GM_BaseTask(parentbase, LIBBASE);\n"
++                        "        if (parentid != taskid && !(parentid && __GM_IsAncestor(thistask, parentid)))\n"
++                        "        {\n"
++                        "            parentbase = __GM_GetParentPerTaskBase();\n"
++                        "            parentid = __GM_BaseTask(parentbase, LIBBASE);\n"
++                        "            if (!parentid || !__GM_IsAncestor(thistask, parentid))\n"
++                        "                parentbase = NULL;\n"
++                        "            oldpertaskbase = parentbase;\n"
++                        "        }\n"
++                        "        dupbase->parentbase = parentbase;\n"
++                        "        dupbase->parentid = parentid;\n"
 +                        "        dupbase->taskid = taskid;\n"
                          "        dupbase->oldpertaskbase = oldpertaskbase;\n"
 -                        "        dupbase->taskopencount = 1;\n"
@@ -401,7 +447,7 @@ index 01e0ff45..63785dc5 100644
                          "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
                  );
              fprintf(out,
-@@ -1615,7 +1677,9 @@ static void writeopenlib(FILE *out, struct config *cfg)
+@@ -1615,7 +1717,9 @@ static void writeopenlib(FILE *out, struct config *cfg)
                      "        {\n");
              if (cfg->options & OPTION_PERTASKBASE)
                  fprintf(out,
@@ -412,7 +458,7 @@ index 01e0ff45..63785dc5 100644
              fprintf(out,
                      "            __freebase(newlib);\n"
                      "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
-@@ -1723,35 +1787,17 @@ static void writecloselib(FILE *out, struct config *cfg)
+@@ -1723,35 +1827,17 @@ static void writecloselib(FILE *out, struct config *cfg)
      {
          fprintf(out,
                  "    LIBBASETYPEPTR rootbase = GM_ROOTBASE_FIELD(LIBBASE);\n"
@@ -451,7 +497,7 @@ index 01e0ff45..63785dc5 100644
                  "\n"
          );
      }
-@@ -1828,7 +1874,7 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+@@ -1828,7 +1914,7 @@ static void writeexpungelib(FILE *out, struct config *cfg)
              fprintf(out, "    __aros_setoffsettable(LIBBASE);\n");
          fprintf(out,
                  "\n"
@@ -460,7 +506,7 @@ index 01e0ff45..63785dc5 100644
                  "    {\n"
                  "        BPTR seglist = GM_SEGLIST_FIELD(LIBBASE);\n"
                  "\n"
-@@ -1840,7 +1886,9 @@ static void writeexpungelib(FILE *out, struct config *cfg)
+@@ -1840,7 +1926,9 @@ static void writeexpungelib(FILE *out, struct config *cfg)
                  "\n"
                  "        Remove((struct Node *)LIBBASE);\n"
                  "\n"

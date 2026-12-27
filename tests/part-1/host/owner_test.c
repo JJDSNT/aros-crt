@@ -82,7 +82,7 @@ static void release(struct base *b)
 static atomic_uint ids = 1;
 static struct Task *task(void) { struct Task *t = calloc(1, sizeof(*t)); t->id = atomic_fetch_add(&ids, 1); return t; }
 static void nothing_left(void)
-{
+{ CHECK(PLACE_TABLE(P)->ot_Clients.mlh_TailPred == (struct MinNode *)&PLACE_TABLE(P)->ot_Clients);
     CHECK(place.table.ot_Owners.mlh_Head->mln_Succ == NULL);
     CHECK(place.table.ot_Contexts.mlh_Head->mln_Succ == NULL);
     CHECK(place.blocks == 0);
@@ -137,7 +137,17 @@ static void rules(void)
     release(y); CHECK(atomic_load(&x->ended) == 0 && forever.users == 1);
     i = freed; owner_Leave(P, me, a, FALSE);
     CHECK(freed == i && atomic_load(&x->gone) == 1 && x->c.oc_Owner == NULL && forever.users == 0);
+    CHECK(owner_Check(P, &x->c, me) == NULL);               /* there, but its second key is none */
     release(x); CHECK(freed == i + 1); nothing_left();
+    /* F73: an address counts as long as the client is there, also after its owner; under its own key only */
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, me, 0); x->c.oc_Key2 = other;
+    CHECK(owner_Check(P, &x->c, me) == other && owner_Check(P, &x->c, other) == NULL && owner_Check(P, NULL, me) == NULL);
+    owner_Leave(P, me, a, FALSE); CHECK(owner_Check(P, &x->c, me) == other);
+    y = x; release(x); CHECK(owner_Check(P, &y->c, me) == NULL);
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, me, 0); y = x; release(x);
+    CHECK(owner_Check(P, &y->c, me) == NULL); owner_Leave(P, me, a, FALSE);
+    a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, me, 0); b = owner_Begin(P, other, OWNER(a), 0); y = x;
+    owner_Leave(P, me, a, FALSE); release(x); owner_Leave(P, other, b, FALSE); CHECK(owner_Check(P, &y->c, me) == NULL); nothing_left();
     a = owner_Begin(P, me, NULL, TOK_RUN); x = enter(OWNER(a), &forever, me, 0);
     ends = 0; release(x); owner_Leave(P, me, a, FALSE); CHECK(ends == 0); nothing_left();
 

@@ -14,8 +14,33 @@ struct Library *Z1Base;         /* opened later, in the call of a client: S2 */
 static int made, live; static void *owner; static void *volatile in_thread; static volatile int ran;
 static void *whose(void) { struct TaskContext *c = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(FALSE) : NULL; return c ? c->tcx_Owner : NULL; }
 static int Loaded(struct Library *base) { if (!TaskResBase) TaskResBase = OpenResource("task.resource"); owner = whose(); return TRUE; }
-static int Opened(struct Library *base) { made++; live++; return TRUE; }
-static int Closed(struct Library *base) { live--; return TRUE; }
+/* A witness for each base, a client of the run that opened it: it is told when nobody is left who works for that run.
+ * A base that is still open then is an orphan. One of a run that goes on, or of its threads, is not. Static: the witness takes no memory. */
+#define WITNESSES 256
+static struct witness { struct OwnerClient client; void *base; volatile int state; } witness[WITNESSES];      /* 0 free, 1 run is there, 2 run has gone, 3 closed */
+static int unseen;
+static void Tells(struct OwnerClient *c, ULONG phase, ULONG how)
+{
+    struct witness *w = (struct witness *)c;
+    if (phase == OCP_GONE && w->state == 1) w->state = 2;
+    if (phase == OCP_FREE) w->state = 0;
+}
+static int Opened(struct Library *base)
+{
+    void *run = whose(); int i; made++; live++;
+    Forbid(); for (i = 0; i < WITNESSES && witness[i].state; i++) ; if (i < WITNESSES) witness[i].state = 1; Permit();
+    if (i == WITNESSES) { unseen++; return TRUE; }
+    memset(&witness[i].client, 0, sizeof(struct OwnerClient)); witness[i].base = base; witness[i].client.oc_Key = witness; witness[i].client.oc_Key2 = &witness[i]; witness[i].client.oc_Function = Tells;
+    if (!run || !AddOwnerClient(run, &witness[i].client)) { witness[i].state = 0; unseen++; }
+    return TRUE;
+}
+static int Closed(struct Library *base)
+{
+    int i; live--;
+    for (i = 0; i < WITNESSES; i++) if (witness[i].base == base && (witness[i].state == 1 || witness[i].state == 2)) {
+        witness[i].state = 3; if (RemOwnerClient(&witness[i].client)) witness[i].state = 0; break; }
+    return TRUE;
+}
 ADD2INITLIB(Loaded, 0)
 ADD2OPENLIB(Opened, 0)
 ADD2CLOSELIB(Closed, 0)
@@ -23,6 +48,8 @@ void *__aros_getoffsettable(void);
 void *OBase(void) { return __aros_getoffsettable(); }
 int OMade(void) { return made; }
 int OLive(void) { return live; }
+/* Bases still open whose run has ended; -1 if that is not known for all */
+int OOrphans(void) { int i, n = 0; if (unseen) return -1; for (i = 0; i < WITNESSES; i++) n += witness[i].state == 2; return n; }
 void *OOwner(void) { return owner; }
 static void *work(void *a) { in_thread = whose(); ran = 1; return NULL; }
 int OThread(void **seen) { pthread_t t; ran = 0; if (pthread_create(&t, NULL, work, NULL)) return 0; pthread_join(t, NULL); *seen = in_thread; return ran; }

@@ -32,7 +32,7 @@
 #include <proto/dos.h>
 #include <proto/task.h>
 #include <resources/task.h>
-struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); void *OOwner(void); int OThread(void **); int OLazy(void); int OUse(void); int OWork(int, void **); void OStop(void);
+struct Library *OwnBase; void *OBase(void); int OMade(void); int OLive(void); int OOrphans(void); void *OOwner(void); int OThread(void **); int OLazy(void); int OUse(void); int OWork(int, void **); void OStop(void);
 static void helper(void); static void holder(void); static struct Task *volatile helper_task; static void late(struct OwnerClient *, ULONG, ULONG);
 static struct ExecBase *Sys; static APTR old_alloc; static struct Task *poor; static int at;
 /* only declared here: the first function of this file is the entry */
@@ -44,25 +44,29 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
     struct ExecBase *SysBase = ENTRY_SYSBASE(entry_a6);
     struct DosLibrary *DOSBase; char c = args[0]; LONG rc = 0; APTR TaskResBase = OpenResource("task.resource"); struct TaskContext *x;
 #define say(...) do { IPTR v[] = { __VA_ARGS__, 0 }; VPrintf((CONST_STRPTR)v[0], (void *)(v + 1)); Flush(Output()); } while (0)
-#define check(t, ok) do { int o = (ok); if (!o) rc = 10; say((IPTR)"%s %s\n", (IPTR)(o ? "ok" : "NOT"), (IPTR)t); } while (0)
+#define check(t, ok) do { int o = (ok); if (!o) rc = 10; say((IPTR)"%s %s\n", (IPTR)(o ? "ok" : "NOT"), (IPTR)(t)); } while (0)
     if (!(DOSBase = (struct DosLibrary *)OpenLibrary("dos.library", 0))) return 20;
     Sys = SysBase;
     if (c == 'f') {
         struct Node *n; Forbid(); n = FindName(&SysBase->LibList, "own.library"); if (n) RemLibrary((struct Library *)n); n = FindName(&SysBase->LibList, "own.library"); Permit();
         check("F it is unloaded when nobody has it open", !n); return rc; }
     if (c == 'm') {
-        int k, refused = 0, wrong = 0, live = 0;
+        int k, refused = 0, wrong = 0, live = 0, before, lost;
         /* somebody else has it open, so that it is there, and can be asked how many bases there are */
         parent = FindTask(NULL); if (!CreateNewProcTags(NP_Entry, (IPTR)holder, NP_Name, (IPTR)"ouse holder", TAG_DONE)) return 20;
         Wait(SIGBREAKF_CTRL_E); OwnBase = theirs; if (!OwnBase) return 20;
+        before = OLive(); lost = OOrphans();
+        say((IPTR)"   before: %id bases, %id of them left by runs that have ended\n", before, lost);
+        check("M0 no run that has ended left a base behind (F72: due in part 2)", lost == 0);  /* judged by itself. M1 and M2 are about this open only */
+        check("M0 the others are ours: the holder's", before - lost == 1);
         for (k = 0; k < 200; k++) {
             struct Library *l; at = k; old_alloc = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(no_memory, Exec, 33)); poor = FindTask(NULL);
             l = OpenLibrary("own.library", 0); poor = NULL; SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old_alloc);
             if (!l) refused++; else { wrong += l == theirs; CloseLibrary(l); }
-            live |= OLive() != 1; if (at >= 0) break; }
+            live |= OLive() != before || OOrphans() != lost; if (at >= 0) break; }
         say((IPTR)"   %id allocations, %id times refused\n", k, refused);
         check("M1 refused, or a base of our own; none is left over", k > 0 && k < 200 && refused && !wrong && !live);
-        OwnBase = OpenLibrary("own.library", 0); check("M2 with memory it opens", OwnBase && OBase() == OwnBase && OLive() == 2); if (OwnBase) CloseLibrary(OwnBase);
+        OwnBase = OpenLibrary("own.library", 0); check("M2 with memory it opens", OwnBase && OBase() == OwnBase && OLive() == before + 1 && OOrphans() == lost); if (OwnBase) CloseLibrary(OwnBase);
         Signal(helper_task, SIGBREAKF_CTRL_F); Wait(SIGBREAKF_CTRL_E); return rc; }
     if (c == 'g') {
         int p = length > 5 && args[5] == 'p', z = p || (length > 5 && args[5] == 'z'), k, i, n0 = 0, n1 = 0; ULONG m; struct Library *root = NULL, *l; BPTR seg = LoadSeg(z ? "C:zuse" : "C:ouse"), out = Output(), nil = Open("NIL:", MODE_NEWFILE); CONST_STRPTR name = p ? "posixc.library" : z ? "z1.library" : "own.library";
@@ -72,8 +76,9 @@ AROS_UFH3(__used LONG, start, AROS_UFHA(char *, args, A0), AROS_UFHA(ULONG, leng
             CONST_STRPTR a = p ? (k ? "pexit\n" : "pbases\n") : k ? "exit\n" : z ? "bases\n" : "close\n"; LONG al = 0; while (a[al++] != '\n') ; SelectOutput(nil);
             for (i = 0; i < 21; i++) { if (i == 5) { Delay(10); m = AvailMem(MEMF_ANY); n0 = root->lib_OpenCnt; } RunCommand(seg, 65536, a, al); }
             Delay(10); m -= AvailMem(MEMF_ANY); n1 = root->lib_OpenCnt; SelectOutput(out);
-            say((IPTR)"   %s, 16 runs: %id bases and %id bytes more, %id bytes for each\n", (IPTR)(k ? "leaves by Exit()" : "closes"), n1 - n0, (IPTR)(LONG)m, (IPTR)((LONG)m >> 4)); }
-        Close(nil); UnLoadSeg(seg); CloseLibrary(l); return 0; }
+            say((IPTR)"   %s, 16 runs: %id bases and %id bytes more, %id bytes for each\n", (IPTR)(k ? "leaves by Exit()" : "closes"), n1 - n0, (IPTR)(LONG)m, (IPTR)((LONG)m >> 4));
+            check(k ? "G2 nothing stays behind of runs that leave by Exit() (F72: due in part 2)" : "G1 nothing stays behind of runs that close", n1 == n0 && !(LONG)m); }
+        Close(nil); UnLoadSeg(seg); CloseLibrary(l); return rc; }
     if (!(OwnBase = OpenLibrary("own.library", 0))) { say((IPTR)"no own.library\n"); return 20; }
     if (c == 'e') { say((IPTR)"base %ix, %id made, %id there; run ends at %ix\n", (IPTR)OwnBase, OMade(), OLive(), (IPTR)((struct Process *)FindTask(NULL))->pr_ReturnAddr); LEAVE(); }
     if (c == 'c') { CloseLibrary(OwnBase); return 0; }

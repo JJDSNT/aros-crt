@@ -2,7 +2,7 @@
 # The rules of rom/task/owner_core.c on this machine, with real threads. MIT licence.
 # usage: run.sh AROS_SOURCE_TREE [ROUNDS]      a tree with patches/part-1 applied
 # First the code as it is (ThreadSanitizer, then AddressSanitizer), then with each of
-# six faults put in; a fault that no case notices is reported as MISSED.
+# seven faults put in; a fault that no case notices is reported as MISSED.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd); src=$(realpath -e "$1")/rom/task; rounds=${2:-2000}
 d=$(mktemp -d); trap 'rm -rf "${d:?}"' EXIT
@@ -20,7 +20,7 @@ cases() { # DIR SANITIZER ROUNDS
 }
 prepare good 0; bad=0
 for s in thread address; do build good $s || exit 1; echo "as it is, $s sanitizer"; cases good $s "$rounds" || bad=1; done
-for f in 1 2 3 4 5 6; do
+for f in 1 2 3 4 5 6 7; do
 	prepare "f$f" $f && build "f$f" address || exit 1
 	echo "fault $f: $(python3 -I "$here/faults.py" - $f)"
 	if cases "f$f" address "$((rounds / 4))"; then echo "  MISSED"; bad=1; fi

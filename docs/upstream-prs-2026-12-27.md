@@ -1,5 +1,7 @@
 # Pull requests of upstream, seen from M
 
+**The inventory serves the roadmap; it does not set it.** Direction of the owner, 2026-12-27: a finding can matter to us without the solution of the pull request mattering. We take knowledge, evidence, tests and fitting solutions, with their origin. We do not qualify a proposal that our architecture may replace, and need not show it to be worse. Entries below are looked at again only when the part they belong to begins.
+
 Two readings of the same day: [four that part 1 rests on](#four-seen-from-part-1), and [29 open ones](#29-open-ones-second-reading), against the design of M and the [rule of compatibility](behavioural-compatibility.md).
 
 ## Four, seen from part 1
@@ -133,7 +135,7 @@ Its own test, `pertaskparenttest`, with `pertask.library` made by three versions
 | **it has been closed** | the closed one | none | **the closed one** |
 | its memory belongs to another task by now | the other's (1 of 1) | none (1 of 1) | **the other's (1 of 1)** |
 
-**F73.** Step 4 finds *the base of the caller* by its owner, but the *parent* still by the address in a slot. `posixc` reads that parent when it is opened. So a reference can be invalid, which our conditions for part 1 rule out. *Inherited, not made by us; overlooked by our predictions and tests all the same.* To be corrected in step 4, before it is called Green: the parent has to be found through its owner too. Own code, with this test as Red. No code of [#2904](https://github.com/aros-development-team/AROS/pull/2904) is taken.
+**F73.** Step 4 finds *the base of the caller* by its owner, but the *parent* still by the address in a slot. `posixc` reads that parent when it is opened. So a reference can be invalid, which our conditions for part 1 rule out. *Inherited, not made by us; overlooked by our predictions and tests all the same.* **Corrected since, by our own means:** [design, reasons, results](design-part-1.md#the-parent-of-a-base-f73). What we owe the pull request is the diagnosis and the test. It was not qualified, and need not be.
 
 ## Two ways to come together, for later
 

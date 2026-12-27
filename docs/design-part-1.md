@@ -545,7 +545,7 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 **Not done yet:** the whole suite with a control; cost; races on several processors made on purpose.
 
-**Overlooked, found afterwards: [F73](upstream-prs-2026-12-27.md#2904-against-step-4).** The *parent* of a base is still followed by address, also when it has been closed. Step 4 is not Green before that is corrected.
+**Overlooked, found afterwards, corrected since: [F73](#the-parent-of-a-base-f73).** The *parent* of a base is still followed by address, also when it has been closed. Step 4 is not Green before that is corrected.
 
 ### The parent of a base (F73)
 
@@ -553,16 +553,16 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 **Origin.** Diagnosis and test are by **metaneutrons**, upstream [#2904](https://github.com/aros-development-team/AROS/pull/2904) (open). A task without a base opens under the base of its parent task. That address is written into the task's slot, stays there when the parent closes its base, and is followed by the next open. [The test, unchanged, with author and licence](../tests/upstream/pr-2904/README.md); [its result with step 4](evidence/part-1/pr-2904.txt).
 
-**What we take, what we write ourselves, and why.** The *principle* is the same: no address from a slot is followed before it is found among the open bases. The code is our own, for these reasons:
+**What it breaks, by our own measure.** Part 1 was approved on the condition that no reference is invalid and nobody reaches the resources of others. A closed parent is both. The proof is ours too: `pfiles stale` ends in a crash on the unchanged system.
 
-| | #2904 | Here | Reason |
-| --- | --- | --- | --- |
-| **who a base belongs to** | address of the task | number of the task | an address is used again; step 4 has no field for the address any more |
-| **when a base goes** | at its close, one at a time under `lddemon` | *also* when an owner is released, in any task | a list protected by `Forbid()` does not suffice with several processors. The records of `task.resource` have the right lock |
-| **where the list is** | in each library | once, in `task.resource` | there each open base has a record already |
-| **an inherited parent after a close** | dropped | **kept, while it is open and belongs to an ancestor** | see C7: a process can lose files that it can use today |
+**What our design asks of a correction.** *These requirements follow from part 1, not from a comparison with the pull request. That was not qualified, and need not be.*
 
-*Corrected:* [the inventory](upstream-prs-2026-12-27.md#2904-against-step-4) said that a list is probably not needed, since `task.resource` knows the open bases. **Not all:** a base that is open longer than its owner lives is on no list of an owner. So `task.resource` gets one list of all clients, and one private function that says whether a client is still there, and for whom.
+| Requirement | From | So |
+| --- | --- | --- |
+| an address says nothing about whose a base is | precondition S1: addresses are used again | the owner is the *number* of a task |
+| a base may go in any task, at the end of its owner | step 4 | the list needs a lock that holds with several processors: the one of `task.resource` |
+| one place for each question | centralisation | `task.resource` has a record of each open base already. It gets one list of all of them, *also of those whose owner has gone*, and one private function: is this client still there, and for whom? |
+| legitimate behaviour stays | [compatibility](behavioural-compatibility.md) | a process goes on using what it has from an *ancestor*, as long as that is open: C7 |
 
 **Why not look the parent up by owner?** That would be narrower than today. A library's worker can have as parent a base that belongs to another owner than its creator's present one. Which base is the parent is a question of files, so of part 3. *Here only the validity changes, not the choice.*
 
@@ -575,13 +575,28 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 | **C2** | also after closing `posixc` and opening it again | yes | yes |
 | **C3** | a process with a CLI has its own | yes | yes |
 | **C6** | the child of that process uses them too | yes | yes |
-| **C7** | the same, when that process has closed `posixc` meanwhile | yes, by the inherited address in its slot | **yes**; *with #2904: no* |
+| **C7** | the same, when that process has closed `posixc` meanwhile | yes, by the inherited address in its slot | **yes** |
 | **C8** | the same, when it never opened `posixc` | no, its own | its own |
 | **C9** | the parent closed and opened again, the child opens for the first time | the new files | the new files |
 | **C4** | the parent closed, the child opens for the first time | its own, as the parent's slot is empty | its own |
 | **C5** | the parent closed between two opens of the child | a freed base is used: wrong files or a crash | **its own** |
 
-*Stays open, for part 3:* a parent that closes **while** the child uses its files. #2904 says the same of itself.
+*Stays open, for part 3:* a parent that closes **while** the child uses its files. The author of #2904 names it too.
+
+**Results.** [Output](evidence/part-1/step-4d.txt). All predictions held.
+
+| | x86_64 | m68k | AArch64, four processors |
+| --- | --- | --- | --- |
+| **test of #2904** | right, 3 runs | right | right |
+| **C1 to C3, C6 to C9**, legitimate behaviour | the same before and after | the same as predicted | the same (*`posixc` was not linked again there*) |
+| **C4, C5**, closed parent | before: C5 crashes, unchanged and with step 4. **After: right** | after: right | *not run*, for the same reason |
+| tests of step 4 (K, P8, H, L, R, M1 to M3) | right | right (*without L, M3*) | right (*without M3*) |
+
+- The rules run on the build machine under two sanitizers; a seventh fault, *a released client is still taken for one*, is caught by all six cases.
+- The parent *memory used again by a base* was never hit (SKIP); *used again by another task* was, on all three.
+- *Cost:* 32 bytes for each base. The search is as long as the list of open bases, so orphans (F72) lengthen it: one reason more to have none.
+- *Limit:* an address that is used again by a new base of the same ancestor is accepted. It is then a valid base of the right task.
+- **A failure of our own tests explained:** M1 and M2 failed whenever a program had left by `Exit()` before. They took for granted that the system has no other base. Orphans are now [judged apart](#bases-left-behind-a-regression-in-between-to-be-resolved-in-part-2), so nothing is hidden.
 
 ### Creator, responsible, beneficiary
 
@@ -622,11 +637,28 @@ Test: `ouse work`, `ouse again` in [`step4`](../tests/part-1/step4). One thread 
 | --- | --- | --- | --- |
 | m68k, `own.library` | 0 | **1 base, 168 bytes** | 0 |
 | m68k, `posixc` | 0 | **1 base, 15 808 bytes** | 0 |
-| x86_64, `own.library` | 0 | **1 base, 400 bytes** | 0 |
+| x86_64, `own.library` | 0 | **1 base, 432 bytes** | 0 |
 | x86_64, `posixc` | *not measured* | **1 base, 34 448 bytes** | 0 |
-| x86_64, `z1` with `posixc` | 0 | **2 bases, 41 168 bytes** | 0 |
+| x86_64, `z1` with `posixc` | 0 | **2 bases, 41 200 bytes** | 0 |
 
 *Before is 0 only here*, where the stack comes back to the same address each time. From the Shell x86_64 leaves most of them behind today as well ([P9](#step-4-first-results)). **That does not excuse it.**
+
+*x86_64 measured again after F73; before it 400, 34 448 and 41 168.*
+
+**Why 34 KB and 41 KB: two programs, not two results.** 34 448 is `posixc` alone. 41 200 is a program with `z1`, which opens `posixc` below it: 34 448 + **6 752 for the base of `z1`**. `bsize` measures the bases one by one, while they are open, and gives the same:
+
+| Opened | Takes | Of it, vectors and base |
+| --- | --- | --- |
+| `posixc` | 34 464 to 34 480 | 8 240 |
+| `z1`, with `posixc` open already | 6 752 | 1 112 |
+| `z1` alone, which opens `posixc` | 41 216 | |
+| `stdc`; `stdcio`, opened by the program itself | 5 632; 7 088 | 5 584; 1 416 |
+
+*To repeat:* system `5e07+close1` with `patches/part-1`, libraries linked again by `libbuild.sh`; one guest, one processor, `Wait 15` first (the system still frees some 320 KB after its start, which falsified two measurements); then `ouse grow`, `ouse grow z`, `ouse grow p`, `bsize p`, `bsize z`, `bsize`. [Output](evidence/part-1/step-4d.txt).
+
+**Orphans are never part of a baseline.** `own.library` keeps a witness for each base, which is told when nobody works for that run any more. A base still open then is an orphan; one of a run that goes on, or of its thread, is not. `ouse memory` counts them apart and fails for them by a check of their own (M0), whatever M1 and M2 say. `ouse grow` fails if anything stays (G2). **M0 and G2 are Red now after `Exit()`, and are acceptance checks of part 2.** On a fresh system M0 passes.
+
+**Not shown: `stdc`.** It was not linked again, and does not appear as growth of its own. *That says nothing about its life cycle:* a base can be shared, or one made earlier can be used again. To be checked in part 2, not before: who opens each base of `stdc` and `stdcio`, and when it goes.
 
 **Part 2 is Green only if** the same measurement gives 0 bases and 0 bytes for each program, on x86_64 and m68k, *and* these stay right: what a library opened in the call of a program that has ended (S2), a base closed by another process (H), a base closed while the run ends (L). **Until then step 4 goes into no base.**
 
@@ -636,6 +668,25 @@ Found by the measurement, *not caused by part 1*. In m68k AROS, `Exit()` begins 
 
 - Three of three guests crashed. With A2 pointing to memory of its own before `Exit()`: **28 of 28 ends right.** The unchanged system crashes too, at the command after a program that does nothing but `Exit(0)`.
 - *Not repaired:* an independent correction, for the owner to decide. The tests give `Exit()` a harmless place; `-DRAW_EXIT` takes that away. *Seen in passing, not changed:* if `OpenLib` fails, the slot of the current base goes on naming the freed one, as in the unchanged genmodule.
+
+**Before anything is proposed for F71** (independent, not begun; taken up before the next campaign on m68k with programs that call `Exit()`):
+
+1. What does `Exit()` of AmigaOS ask of its caller? By documentation, and by running a C program that calls it with A2 pointing elsewhere.
+2. So whose fault is it: `BCPL_Exit()`, reached through a vector for C programs, or the path that calls C programs, if that has to keep A2?
+3. Which programs and tests of our m68k campaigns call `Exit()`, and which earlier crash or damaged memory could come from it. *Until then a crash there after `Exit()` is no evidence for or against another change.*
+
+### A library's client's file: a second regression in between (T08), to be resolved in part 3
+
+The suite on step 4, before the correction of F73, twice each: **T08 *a one* and *d one* go from pass to fail.** A library with *one* base writes to a number that its client gives it. Now `write()` fails, and the text is missing. Nothing is written elsewhere.
+
+**Cause.** The library is an owner of its own since step 3, and since step 4 its `posixc` has a base of its own, with its own table of files. The client's number is not in it. Before, the library used the base of the program that happened to load it. So it worked for that first client; for the next one, *b* and *c*, it failed already.
+
+| | |
+| --- | --- |
+| **Predicted?** | *d one*: yes, in the [second test set](second-test-set.md#predictions), for any correction of T01. ***a one*: no.** Our predictions for part 1 (P12: no change) were wrong here |
+| **Legitimate?** | yes. QA-043 is a guarantee, and *a* worked. That it worked by accident does not make losing it acceptable |
+| **Whose task** | part 3, files: the number of a client has to lead to the client's file ([F09](../AI_context/findings.md)). The prototype of M passes all of T08, so this is *not* a limit of M |
+| **Rule** | **mandatory in part 3: T08 *a* to *d*, all forms. Step 4 goes into no base before.** The same rule as for F72 |
 
 ## `RemLibrary()`: what a caller may rely on (F66)
 

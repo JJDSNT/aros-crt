@@ -7,6 +7,8 @@
 #include <fcntl.h>
 #include <unistd.h>
 #ifdef __mc68000
+#include <aros/symbolsets.h>
+THIS_PROGRAM_HANDLES_SYMBOLSET(PROGRAM_ENTRIES)      /* the C library names it; nothing of it runs here */
 #define ENTRY_SYSBASE(a6) (*(struct ExecBase *volatile *)4)
 #else
 #define ENTRY_SYSBASE(a6) (a6)

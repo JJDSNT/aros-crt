@@ -13,10 +13,10 @@ index 5fb53aff..d0995a88 100644
  ifneq ($(ROM_OPTIMIZATION_CFLAGS),)
 diff --git a/rom/task/owner.c b/rom/task/owner.c
 new file mode 100644
-index 00000000..4e6c6ef9
+index 00000000..a9997557
 --- /dev/null
 +++ b/rom/task/owner.c
-@@ -0,0 +1,379 @@
+@@ -0,0 +1,421 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -396,12 +396,54 @@ index 00000000..4e6c6ef9
 +
 +    AROS_LIBFUNC_EXIT
 +}
++
++/*****************************************************************************
++
++    NAME */
++#include <proto/task.h>
++
++        AROS_LH2(APTR, CheckOwnerClient,
++
++/*  SYNOPSIS */
++        AROS_LHA(struct OwnerClient *, client, A0),
++        AROS_LHA(APTR, key, A1),
++
++/*  LOCATION */
++        struct TaskResBase *, TaskResBase, 31, Task)
++
++/*  FUNCTION
++        Ask whether an address is that of a client that is still there,
++        also one that is used after its owner has ended.
++
++    INPUTS
++        client - an address that may be out of date. It is not followed
++                 before it is found.
++        key - as in the client.
++
++    RESULT
++        oc_Key2 of the client, or NULL: it is gone, or another client is
++        there now. Clients with OCF_ENDONLY are not known here.
++
++    NOTES
++        Private to the system. See <resources/task.h>. This counts no
++        use: whoever goes on with the client has to know that it stays.
++
++    SEE ALSO
++
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    return owner_Check(OP, client, key);
++
++    AROS_LIBFUNC_EXIT
++}
 diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
 new file mode 100644
-index 00000000..4ed8b51c
+index 00000000..cf10d29c
 --- /dev/null
 +++ b/rom/task/owner_core.c
-@@ -0,0 +1,394 @@
+@@ -0,0 +1,424 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -450,6 +492,7 @@ index 00000000..4ed8b51c
 +{
 +    list_New(&ot->ot_Owners);
 +    list_New(&ot->ot_Contexts);
++    list_New(&ot->ot_Clients);
 +    ot->ot_Number = 0;
 +}
 +
@@ -613,6 +656,8 @@ index 00000000..4ed8b51c
 +        client->oc_Owner = NULL;
 +        client->oc_State = OCS_LEFT;
 +        unused = client->oc_Uses == 0;
++        if (unused)
++            list_Remove(&client->oc_All);
 +        place_Unlock(op);
 +        /* If it is still open, its last user may free it from here on */
 +        if (unused)
@@ -737,6 +782,8 @@ index 00000000..4ed8b51c
 +        client->oc_Uses = 1;
 +        if (client->oc_Flags & OCF_ENDONLY)
 +            client->oc_Users = NULL;
++        else
++            list_AddHead(&PLACE_TABLE(op)->ot_Clients, &client->oc_All);
 +        if (client->oc_Users)
 +            (*client->oc_Users)++;
 +        if (client->oc_Flags & OCF_LAST)
@@ -792,16 +839,41 @@ index 00000000..4ed8b51c
 +        }
 +        else if (client->oc_State == OCS_LEFT)
 +            mine = TRUE;
++        if (mine && !(client->oc_Flags & OCF_ENDONLY))
++            list_Remove(&client->oc_All);
 +    }
 +    place_Unlock(op);
 +    return mine;
 +}
++
++/*
++ * client may be an address that was right once. It is looked for, and only
++ * then looked at. The second key of a client that is there under key, or NULL.
++ */
++APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *client, APTR key)
++{
++    struct MinNode *n;
++    APTR key2 = NULL;
++
++    place_Lock(op);
++    for (n = FIRST(&PLACE_TABLE(op)->ot_Clients); IS_NODE(n); n = n->mln_Succ)
++    {
++        if (n == &client->oc_All)
++        {
++            if (client->oc_Key == key)
++                key2 = client->oc_Key2;
++            break;
++        }
++    }
++    place_Unlock(op);
++    return key2;
++}
 diff --git a/rom/task/owner_core.h b/rom/task/owner_core.h
 new file mode 100644
-index 00000000..28329556
+index 00000000..ec6eb7fe
 --- /dev/null
 +++ b/rom/task/owner_core.h
-@@ -0,0 +1,72 @@
+@@ -0,0 +1,74 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -855,6 +927,7 @@ index 00000000..28329556
 +{
 +    struct MinList      ot_Owners;
 +    struct MinList      ot_Contexts;
++    struct MinList      ot_Clients;     /* newest first; all whose memory is there, so not OCF_ENDONLY */
 +    UQUAD               ot_Number;
 +};
 +
@@ -872,6 +945,7 @@ index 00000000..28329556
 +BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client);
 +struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2);
 +BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client);
++APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *client, APTR key);
 +
 +#endif /* OWNER_CORE_H */
 diff --git a/rom/task/owner_place.h b/rom/task/owner_place.h
@@ -930,7 +1004,7 @@ index 00000000..357a494e
 +
 +#endif /* OWNER_PLACE_H */
 diff --git a/rom/task/task.conf b/rom/task/task.conf
-index a04ceff3..8e712f0d 100644
+index a04ceff3..2aae3ccf 100644
 --- a/rom/task/task.conf
 +++ b/rom/task/task.conf
 @@ -1,5 +1,5 @@
@@ -949,7 +1023,7 @@ index a04ceff3..8e712f0d 100644
  ##end cdef
  
  ##begin cdefprivate
-@@ -35,4 +37,13 @@ IPTR GetParentTaskStorageSlot(LONG id) (D0)
+@@ -35,4 +37,14 @@ IPTR GetParentTaskStorageSlot(LONG id) (D0)
  BOOL AddTaskNotifyHook(struct Hook *hook) (A0)
  VOID RemTaskNotifyHook(struct Hook *hook) (A0)
  BOOL SetTaskAffinity(struct Task *task, APTR affinity) (A0, A1)
@@ -962,12 +1036,13 @@ index a04ceff3..8e712f0d 100644
 +BOOL AddOwnerClient(APTR owner, struct OwnerClient *client) (A0, A1)
 +struct OwnerClient *FindOwnerClient(APTR owner, APTR key, APTR key2) (A0, A1, A2)
 +BOOL RemOwnerClient(struct OwnerClient *client) (A0)
++APTR CheckOwnerClient(struct OwnerClient *client, APTR key) (A0, A1)
  ##end functionlist
 diff --git a/rom/task/task.h b/rom/task/task.h
-index ead27246..ab4a8c6e 100644
+index ead27246..7c3daae9 100644
 --- a/rom/task/task.h
 +++ b/rom/task/task.h
-@@ -79,4 +79,59 @@ struct TaskNotifyMsg
+@@ -79,4 +79,61 @@ struct TaskNotifyMsg
  #define TNA_REMOVED                     (2)
  #define TNA_FAILED                      (3)
  
@@ -982,7 +1057,8 @@ index ead27246..ab4a8c6e 100644
 + * except for the clients that an end calls.
 + */
 +/* Is it there? The base of an older task.resource says 0 */
-+#define TASKRES_HASOWNERS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 30 * LIB_VECTSIZE)
++#define TASKRES_VECTORS (31)
++#define TASKRES_HASOWNERS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= TASKRES_VECTORS * LIB_VECTSIZE)
 +
 +struct TaskContext
 +{
@@ -998,6 +1074,7 @@ index ead27246..ab4a8c6e 100644
 +struct OwnerClient
 +{
 +    struct MinNode      oc_Node;
++    struct MinNode      oc_All;                 /* private                                      */
 +    APTR                oc_Owner;               /* NULL when it has none, or its owner is gone  */
 +    APTR                oc_Key;                 /* by which FindOwnerClient() finds it          */
 +    APTR                oc_Key2;
@@ -1062,7 +1139,7 @@ index 322e4b3f..a74bd234 100644
  
      AROS_LIBFUNC_EXIT
 diff --git a/rom/task/task_init.c b/rom/task/task_init.c
-index a3a45bf6..c5d1f34b 100644
+index a3a45bf6..c6d33bc3 100644
 --- a/rom/task/task_init.c
 +++ b/rom/task/task_init.c
 @@ -15,6 +15,7 @@
@@ -1082,7 +1159,7 @@ index a3a45bf6..c5d1f34b 100644
 +    /* Nobody else fills this in for a resource. TASKRES_HASOWNERS() asks for it. */
 +    TaskResBase->trb_LibNode.lib_Version = VERSION_NUMBER;
 +    TaskResBase->trb_LibNode.lib_Revision = REVISION_NUMBER;
-+    TaskResBase->trb_LibNode.lib_NegSize = 30 * LIB_VECTSIZE;
++    TaskResBase->trb_LibNode.lib_NegSize = TASKRES_VECTORS * LIB_VECTSIZE;
 +#if defined(__AROSEXEC_SMP__)
 +    EXEC_SPINLOCK_INIT(&TaskResBase->trb_OwnersSpinLock);
 +#endif

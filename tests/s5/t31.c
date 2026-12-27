@@ -7,7 +7,7 @@
  *   file X     opens a file whose text is X  many X     and up to 40 more
  *   read copy  the worker reads from it      hold holdcopy step drop   for later
  *   write      the worker writes to a file of this program, SYS:out/client.txt
- *   stopnot    WRONG CASE of stop: says so, and does nothing
+ *   same X     files with the text X, until one has the number that is held
  *   mine       WRONG CASE of step: hands over this program's own number
  *   call       a function of this program    unload     as the system does, with time
  *   fill       other memory taken and written over      state   this program's
@@ -50,7 +50,7 @@ int main(int argc, char **argv)
         }
         else if (!strcmp(w, "start")) note(F("start %p\n"), WStart("SYS:out/worker.txt"));
         else if (!strcmp(w, "stop")) note(F("stop %p\n"), WStop());
-        else if (!strcmp(w, "stopnot")) note(F("stop %p\n"), 0);
+        else if (!strcmp(w, "same")) { char p[24] = "RAM:t31-X.txt"; int k; tag = p[8] = *argv[++i]; for (k = 0; k < 20 && (fd = text(p, tag)) != WHeld(); k++) ; note(F("record %s number %p, as held %p\n"), F(tag == 'A' ? "A" : "B"), fd, fd == WHeld()); }
         else if (!strcmp(w, "write")) { int f = open("SYS:out/client.txt", O_CREAT | O_WRONLY | O_TRUNC, 0666), r, e; tag = 'A'; errno = 77; r = WWrite(f, "worker\n"); e = errno; note(F("write %p fail %p errno here %p\n"), r, WFail(), e); }
         else if (!strcmp(w, "close")) { CloseLibrary(QWorkBase); QWorkBase = NULL; }
         else if (!strcmp(w, "look")) { BPTR f = Lock(S("RAM:held.txt"), EXCLUSIVE_LOCK); note(F("held free %p\n"), f != BNULL); if (f) UnLock(f); }

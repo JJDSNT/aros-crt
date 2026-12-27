@@ -1,0 +1,39 @@
+# M.2-b, form one, T31 c (first run) and T31 a (repeats 4 and 5)
+ObtainSemaphore called on a not initialized semaphore!!!
+sem = 0x0000000042d7a6b8 task = 0x0000000042987020 (pthread thread #1              )
+
+[UserAlert] Program failed
+Task : 0x0000000042987020 - pthread thread #1              
+Error: 0x01000008 - Semaphore in an illegal state
+PC   : 0x0000000051135388
+Module kernel Segment 1 .text (0x0000000051121000) Offset 0x0000000000014388
+Function InternalObtainSemaphore (0x0000000051135340) Offset 0x0000000000000048
+Wait for disk activity to finish.
+ObtainSemaphore called on a not initialized semaphore!!!
+sem = 0x000000004235f2b8 task = 0x0000000041b175c0 (pthread thread #1              )
+
+[UserAlert] Program failed
+Task : 0x0000000041B175C0 - pthread thread #1              
+Error: 0x01000008 - Semaphore in an illegal state
+PC   : 0x000000004050B388
+Module kernel Segment 1 .text (0x00000000404F7000) Offset 0x0000000000014388
+Function InternalObtainSemaphore (0x000000004050B340) Offset 0x0000000000000048
+Wait for disk activity to finish.
+ObtainSemaphore called on a not initialized semaphore!!!
+sem = 0x0000000042fc62b8 task = 0x000000004282dc90 (pthread thread #1              )
+
+[UserAlert] Program failed
+Task : 0x000000004282DC90 - pthread thread #1              
+Error: 0x01000008 - Semaphore in an illegal state
+PC   : 0x00000000402B3388
+Module kernel Segment 1 .text (0x000000004029F000) Offset 0x0000000000014388
+Function InternalObtainSemaphore (0x00000000402B3340) Offset 0x0000000000000048
+Wait for disk activity to finish.
+# form each, base, pass_b
+[UserAlert] Program failed
+Task : 0x0000000041A26460 - qdriver
+Error: 0x80000002 - Hardware bus fault/address error
+PC   : 0x0000000041B6D9E9
+Module qwork.library Segment 1 .text (0x0000000041B68D40) Offset 0x0000000000004CA9
+Function ____stdc_set_taskexit_StdCBase_relwrapper (0x0000000041B6D9C0) Offset 0x0000000000000029
+Wait for disk activity to finish.

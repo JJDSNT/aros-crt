@@ -1,0 +1,192 @@
+== 5e07+close1+M.2-b one
+# pass_a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  client ends
+  held free 1
+  client ends
+  state errno 0 umask 12 directory System:
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f3c9010
+  mem after 000000000f3c4dd0
+  mem end 000000000f3c4dd0
+  worker's log: job 
+# wrong_a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  held free 0
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 0 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f3d2480
+  worker's log: job job 
+# a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  held free 1
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f3cafa0
+  mem after 000000000f336600
+  mem end 000000000f3c6d60
+  worker's log: job job 
+# pass_b
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+# wrong_b
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 1 ticks
+  client ends
+  worker's log: job 
+# b
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  unload: there 0 after 1 ticks
+  client ends
+  jobs own fffffffffffffc18 memory fffffffffffffc18 fail fffffffffffffc18 errno here 4d
+  stop ffffffffffffffff
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# pass_c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  A ends
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# wrong_c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  A ends
+  record B number 3
+  record files 28, one has the held number 1 (held 3)
+  B step got 6 text BBBBB
+  stop 0
+  B ends
+  unload: there 0 after 0 ticks
+  client ends
+# c CRASH
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  A ends
+  record B number 3
+  record files 28, one has the held number 1 (held 3)
+# c2
+  record A number 3
+  start 1
+  hold 0, number 4001
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  A ends
+  record B number 3
+  record files 28, one has the held number 0 (held 4001)
+  B step got 6 text AAAAA
+  drop 0, A's file free 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  B read got 6 text BBBBB
+  stop 0
+  B ends
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# d
+  start 1
+  write 7 fail 2 errno here 4d
+  A ends
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  client.txt: worker 
+# e
+  record A number 3
+  start 1
+  A read got 6 text AAAAA
+  A read got 6 text AAAAA
+  record B number 4
+  B read got fffffffffffffff7 text none
+  B read got fffffffffffffff7 text none
+  B ends
+  A read got 6 text AAAAA
+  stop 0
+  A ends
+  unload: there 0 after 0 ticks
+  client ends
+# e2
+  record A number 3
+  start 1
+  A copy got 6 text AAAAA
+  A copy got 6 text AAAAA
+  record B number 4
+  B copy got 6 text BBBBB
+  B copy got 6 text BBBBB
+  B ends
+  A copy got 6 text AAAAA
+  stop 0
+  A ends
+  unload: there 0 after 0 ticks
+  client ends
+# f
+  start 1
+  call 7 memory 1
+  after call 6
+  stop 0
+  client ends
+  unload: there 0 after 0 ticks
+  client ends
+  call.txt: called after 

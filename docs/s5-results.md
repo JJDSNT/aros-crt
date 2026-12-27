@@ -1,0 +1,51 @@
+# S5: results so far
+
+2026-12-26. Tests: [design and predictions](s5-tests.md). Hosted x86_64, one processor, `5e07+close1` against M.2-b. **Preliminary**: on the prototype, not on a qualified base. Only T31 has run. Evidence: [first runs](evidence/s5/t31-m2-one.txt), [five repeats](evidence/s5/t31-repeats.txt), [crashes](evidence/s5/crashes.txt).
+
+## T31, form *one*
+
+| | Base | M.2-b | As predicted? |
+| --- | --- | --- | --- |
+| *a* worker, its memory and file | whole, 6 of 6 | whole; then **crash in 2 of 6** when the worker is used or stopped later | **no** for M |
+| *a* A's file closed at A's end | **fail** 6 of 6 | pass 6 of 6 | **no**: M was expected to keep it |
+| *a* A's memory back while the worker lives | **fail** (about 205 000 bytes more missing than without A's 200 000) | **fail** (about 213 000) | yes |
+| *a* B's state | **fail** (errno 77, umask, directory) | pass | yes |
+| *b* unloading refused while the worker lives | **fail**: unloaded at once | **fail**, the same | yes (not refused); *no wait and no crash* |
+| *c* worker reads A's number after A's end | **fail**: A's text, 6 of 6 | **fail: B's text in 5 of 6, a crash in 1** | **no**: worse than predicted |
+| *c2* the same with a copy | A's text; A's file stays in use after the copy is closed | A's text; the library closes it, then A's file is free | **no**: an error was expected |
+| *d* job done before A's end | pass | pass | yes |
+| *e* B's job for A's worker | **fail**: error | **fail**: error | **no**: A's text was expected |
+| *e2* the same with a copy made in B's call | **fail**: `dup()` itself fails | **pass 6 of 6**: B's text, and A's afterwards | was *less sure* |
+| *f* function of the program | pass, 1 run | pass, 1 run | *less sure* for both |
+
+*a, c, c2, e, e2:* one first run and five repeats; the first runs of *e* and *e2* had other steps. The rest: one run.
+
+## What it means
+
+**One fault of the prototype explains the most serious results.** A worker keeps a pointer to the base whose table of descriptors it uses (`fd_owner`). When that base is freed, M.2 clears the worker's `run_program` and **not** `fd_owner`. *Read in the code.* Afterwards the pointer leads to freed memory: a crash if it was written over, B's table if B's base came to lie there. Both were seen: the crashes are in `ObtainSemaphore()` in the worker, on a semaphore that is none, and the lock of that table is such a semaphore. *That it is this semaphore is not shown yet;* the repair, or a mark in the freed base, would show it.
+
+It breaks isolation (QA-014, QA-050), so **M.2 as it is does not carry a library with a worker of its own.** By our table: *the prototype fails*; whether the three relations can be kept apart is not decided by this.
+
+**The copy is the first way that worked without a statement.** `dup()` in the client's call gives a number of the library's own, for the library's code makes it. The worker then reaches the right file for A and for B (*e2*), and after A's end (*c2*); the library can give it back. *This is not shown to be ownership in general:* only for files, one kind of library, and it asks the author of the library to know that a copy is needed. A library that passes on the plain number (*e*) fails. `dup()` in the *base* fails or keeps A's file in use, so existing sources would gain nothing there.
+
+**Two living programs never had the same number** above 2, on either system, though *e* tried 20. `fd.library` gives numbers out for the whole system. So *e* ends in an error and not in the wrong file. **Not tested: numbers 0 to 2**, which every program has. A worker that prints for B is the case to look at next.
+
+**Unloading kills the worker.** `libpthread` cancels its threads when its module goes, and waits. Orderly for a worker that waits on a condition; not refused, as the contract asks (U3). A worker that computes would hold up the unloading; *read, not run*.
+
+**A's memory** stays missing while the worker lives, on both. Which part of M.2 holds it is not examined. About 17 000 bytes stay missing at the end on M.2 when a program had used directory, umask and a file, also without a worker (`pass_a`); 0 on the base. **Open.**
+
+## Form *each*: no result
+
+**Every case crashed on both systems, controls included, before any of our code ran.** `libpthread` calls the C library as soon as it is loaded (`__stdc_set_taskexit()`), and a library of this form has no C library until a client opens it. So *such a library with `libpthread` cannot be loaded at all*. This is T33 *m* (QA-058), met by chance, and exists without M. No stock library in the sources combines the two. **Mesa's form is a third one**: `rellib`, but neither `pertaskbase` nor `norootrellibs`. T31 has to be built in that form.
+
+## Corrections of the instrument
+
+- `wrong_b` rested on the refusal it was to check, which neither system gives. It is replaced by `held`: the library is open while unloading is asked for; reported as still there on both.
+- `a0` added: *a* without A's disturbance, for the memory. Its line "held free 0" means nothing, there is no such file.
+- *e* now tries to reach the same number.
+
+## Next
+
+1. T31 in Mesa's form; numbers 0 to 2 in *e*.
+2. Show the cause: `fd_owner` cleared or marked in a throw-away build, then *a* and *c* again. **Predicted:** no crash, *c* gives an error, own memory and file stay whole.
+3. T25 *b*, T27 *k*, T22 *c*, G4; T32, T33, T24 *b*, T34.

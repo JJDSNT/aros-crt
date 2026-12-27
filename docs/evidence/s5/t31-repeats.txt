@@ -1,0 +1,16 @@
+5e07+close1            a     5x held free 0 state errno 77 umask 077 RAM Disk: missing 506k while the worker lives, 0k at the end
+5e07+close1            a0    5x held free 0 state errno 77 umask 022 System: missing 301k while the worker lives, 0k at the end
+5e07+close1            c     5x A:A A:A B:A B:B same number 0
+5e07+close1            c2    5x A:A A:A B:A B:B same number 0 A's file free 0
+5e07+close1            e     5x A:A A:A B:error B:error A:A same number 0
+5e07+close1            e2    5x A:A A:A B:error B:error A:A same number 0
+5e07+close1            held  1x unload there 1,0
+5e07+close1+M.2-b      a     2x held free 1 state errno 0 umask 022 System: missing 601k while the worker lives, 17k at the end
+5e07+close1+M.2-b      a     2x CRASH held free 1 state errno 0 umask 022 System: missing 600k while the worker lives, 255635k at the end
+5e07+close1+M.2-b      a     1x held free 1 state errno 0 umask 022 System: missing 600k while the worker lives, 17k at the end
+5e07+close1+M.2-b      a0    5x held free 0 state errno 0 umask 022 System: missing 387k while the worker lives, 0k at the end
+5e07+close1+M.2-b      c     5x A:A A:A B:B B:B same number 1
+5e07+close1+M.2-b      c2    5x A:A A:A B:A B:B same number 0 A's file free 1
+5e07+close1+M.2-b      e     5x A:A A:A B:error B:error A:A same number 0
+5e07+close1+M.2-b      e2    5x A:A A:A B:B B:B A:A same number 0
+5e07+close1+M.2-b      held  1x unload there 1,0

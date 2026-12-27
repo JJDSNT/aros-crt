@@ -109,3 +109,5 @@ Each test first with its controls, then on the base, then on M.2; two runs, five
 - First run of the controls was void: `%ld` reads 32 bits of an argument of `dos.library`. Now `%p`, as in the suite; all numbers in the reports are hexadecimal.
 - Controls on the base, form *one*, one run each: `pass_a`, `pass_b`, `pass_c` pass; `wrong_a` is noticed three times over (bytes, A's file not free, state), `wrong_c` by B's text.
 - *e*, *e2* and *f* have no control of their own: *e* is judged by contents, as *c* is, and shares its controls.
+
+**Results and corrections:** [s5-results.md](s5-results.md). The predictions above stay as they were.

@@ -57,3 +57,22 @@ Read in the headers and sources, for the owner's condition that legitimate trans
 | Z2 | **A does not end** | **A does not end** | **ends** |
 | Z3, Z4 | not reached; Z4 whole | the same; Z4 *lost if the library is unloaded meanwhile*, else whole | **right** |
 | Z5 | - | - | **memory back** |
+
+## After the first run: a worker of `zstd` cannot start at all
+
+*Written after one run of base and u, before any correction was tried.* **The predictions for Z1 were wrong, on every system, the base too.** The first worker crashes on entering, in `setjmp()`, before any code of zstd runs.
+
+**Cause.** In a library with a base for each client, a call to the C library finds its base through a slot of the *running task* (`__aros_getoffsettable()`). A call through the library's vector sets it. A new thread came through no vector, so its slot is empty. `libpthread` calls `setjmp()` in the thread before anything else, so not even the library can help itself. It is the family [*a task is given its owner by hand*](workaround-patterns.md) (FreeType, Regina, SDL), in a form that no hand can reach. T31 met it as *"form each: no result"*, and that was not followed up. **M as it stands does nothing about it.**
+
+*Second fact:* `pthread.h` of AROS brings `BYTE`, a signed type, and so clashes with zstd's own. The test goes round it with a header; no source of zstd was changed.
+
+**Two ways to correct it, in `libpthread` only,** for that is linked into each module and so can see the module's own slot:
+
+| | The thread gets | Expected |
+| --- | --- | --- |
+| **p** | the base of the *client* whose call created it (what SDL does by hand) | Z1 right. **Z2: crash or damage,** for that base is freed when A closes the library, and the worker still uses it |
+| **r** | the library's *own* base, the root | Z1 right, Z2 to Z5 right. It fits the contract: a thread that a library makes is the library's |
+
+*Limit of r, known beforehand:* a library that keeps a client's data **in the client's base** would not find it from the worker. It has to hand it over, as any argument.
+
+**E1 to E3 and E5 are run with GL switched off** (`SetEnv SYS/GL none`), for Mesa's 25 MB library takes more than a minute to load here. `egl.library` is unchanged and allows for it.

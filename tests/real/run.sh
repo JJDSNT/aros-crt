@@ -1,0 +1,33 @@
+#!/bin/bash
+# Two real libraries on each system given: docs/real-libraries-2.md. MIT licence.
+# usage: . sdk.env; [GENMODULE=SYSTEM/genmodule] [JOBS=1] [ONLY="e1 z2"] run.sh ZSTD_SOURCE/lib PROGRAMS NEW_OUT SYSTEM...
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd); z=$(realpath -e "$1") programs=$(realpath -e "$2") out=$3; shift 3
+[ ! -e "$out" ] || { echo "$out exists" >&2; exit 2; }
+mkdir -p "$out"/{gen/{proto,clib,inline,defines},obj,prog/{C,Libs}}; out=$(cd "$out" && pwd); g=$out/gen; c=$out/prog/C
+gcc=("$PAIR/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "$SDK")"); cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign -Wno-unused-value -Wno-int-conversion)
+def=(-D__POSIXC_RELLIBBASE__ -D__STDC_RELLIBBASE__ -DZSTD_NO_TRACE -DZSTD_MULTITHREAD); cp "$z/zstd.h" "$z/zstd_errors.h" "$g/"
+conf=${ZCONF:?the zstd.conf of AROS}; cp "$conf" "$g/zstd.conf"
+for m in writelibdefs writefiles writeincludes; do "$GENMODULE" -c "$g/zstd.conf" -d "$g" $m zstd library; done
+for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -D__ZSTD_NOLIBBASE__ -include zstd_libdefs.h -c "$g/zstd_$f.c" -o "$g/$f.o"; done
+export g
+for f in "$z"/{common,compress,decompress,dictBuilder}/*.c; do echo "$f"; done | xargs -P4 -I{} sh -c 'f=$1; shift; "$@" -c "$f" -o "$g/../obj/$(basename "$f" .c).o"' _ {} "${gcc[@]}" -O2 -w -include "$here/before.h" "${def[@]}"
+"${gcc[@]}" -nostartfiles "$g/start.o" "$out"/obj/*.o "$g/end.o" -o "$out/prog/Libs/zstd.library" -lpthread -lposixc_rel -lstdc_rel
+"${cc[@]}" -I"$g" "$here/zuse.c" "$g"/zstd_*_stub.c -o "$c/zuse"; "${cc[@]}" "$here/euse.c" -o "$c/euse" -lEGL; cp "$programs/C/qdriver" "$c/"
+s() { local n=$1 x; shift; for x; do echo "$x"; done > "$c/$n.step"; }
+t() { echo "shut SYS:out/$1.txt ${*:2}"; }
+E=egl.library Z=zstd.library
+s e1 "$(t 0 euse 0 get)" "$(t u euse u unload $E)" "mem start" "$(t 1 euse A get lose)" "mem after" "$(t 2 euse - fill)" "$(t 3 euse B get)" "$(t u euse u unload $E)" "mem end"
+s e4 "$(t 1 euse A get init)" "$(t 2 euse - fill)" "$(t 3 euse B get init)" "$(t u euse u unload $E)"
+s e5 "$(t 1 euse A get debug error)" "$(t 2 euse - fill)" "$(t 3 euse B error)" "$(t u euse u unload $E)"
+s z1 "$(t 0 zuse 0 whole)" "$(t u zuse u unload $Z)" "mem start" "$(t 1 zuse A whole)" "$(t 2 zuse B whole)" "mem after" "$(t u zuse u unload $Z)" "mem end"
+s z2 "$(t 0 zuse 0 whole)" "$(t u zuse u unload $Z)" "mem start" "$(t 1 zuse A leave)" "mem after" "$(t 2 zuse - fill)" "$(t 3 zuse B whole)" "$(t u zuse u unload $Z)" "mem end"
+s z4 "$(t 1 zuse A give)" "$(t 2 zuse - fill)" "$(t 3 zuse B take)" "$(t u zuse u unload $Z)"
+all="e1 e4 e5 z1 z2 z4"
+one() { local sys=$1 k=$2 r=$out/$(basename "$1")-$2; "$here/../reproducers/pthread-keys/run.sh" "$r" ${LIMIT:-60} "$out/prog:$sys" "Wait 8" "qdriver C:$k.step" > "$r.res" 2>&1 || true; rm -rf "$r"/{home,xdg,inputs,upper/Libs,upper/Devs,upper/boot}; }
+export -f one; export here out
+for y; do for k in ${ONLY:-$all}; do printf '%s\0' "$(realpath "$y")" $k; done; done | xargs -0 -n2 -P"${JOBS:-1}" bash -c 'one "$@"' _
+for y; do n=$(basename "$y"); echo "== $n"; for k in ${ONLY:-$all}; do r=$out/$n-$k
+	echo "# $k$([ ! -e "$r/trap" ] || echo ' CRASH')$([ -s "$r/upper/out/done.log" ] || [ -e "$r/trap" ] || echo ' NO END')"
+	{ cat "$r"/upper/out/{euse,zuse}.log 2>/dev/null || true; } | tr -cd '\11\12\40-\176' | sed -E 's/\b0{1,15}([0-9a-f])/\1/g; s/^/  /'
+	grep -hE "^mem|error" "$r/upper/out/driver.log" 2>/dev/null | sed -E 's/\b0{1,15}([0-9a-f])/\1/g; s/^/  /' || true; done; done

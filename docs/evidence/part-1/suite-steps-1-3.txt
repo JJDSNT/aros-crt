@@ -1,0 +1,5 @@
+suite 2.7, base 5e07+close1, one run each, 2026-12-27: control kernel against steps 1 to 3 of part 1 as in patches 0001 to 0003, InitResident() included
+== main
+58 the same, 58 and 58 verdicts
+== compl
+114 the same, 114 and 114 verdicts

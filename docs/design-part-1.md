@@ -454,4 +454,24 @@ Nor is it certain to be noticed at all: only a later module *at the same address
 
 ### Several processors: what the reference is
 
-Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be a reference, not even for compiling.* Two errors in `owner.c` came from a macro that only the hosted variant needs, so from the way of building and not from our code; an earlier sentence here that all files compile was written before that was seen. With the headers of the **native PC**, all four files compile. Running: AArch64 with four processors in QEMU, *being built*; native PC in QEMU after it. QEMU does not show faults that need a weak memory order.
+Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be a reference, not even for compiling.* Two errors in `owner.c` came from a macro that only the hosted variant needs, so from the way of building and not from our code; an earlier sentence here that all files compile was written before that was seen. With the headers of the **native PC**, all four files compile. Running: [below](#other-targets); native PC in QEMU is being built. QEMU does not show faults that need a weak memory order.
+
+### Other targets
+
+2026-12-27, final version of steps 1 to 3.
+
+| Target | `loadtest` | `runtest` | `ownertest` | |
+| --- | --- | --- | --- | --- |
+| x86_64, one processor | 47 of 47 | 15 of 15 | 20 of 20 | three runs; whole suite: [172 verdicts, none different](evidence/part-1/suite-steps-1-3.txt) |
+| m68k, 68030 emulated | 47 of 47 | 15 of 15 | 20 of 20 | [one run](evidence/part-1/steps-1-3-m68k-final.txt), with a change of the test, below |
+| **AArch64, four processors**, QEMU as a Raspberry Pi 3B | 47 of 47 | 15 of 15 | 20 of 20 | [run](evidence/part-1/steps-1-3-aarch64-smp.txt); `loadtest` three times |
+
+*A first sign, no qualification for several processors:* few runs, an emulator, and `lddemon` still relies on `Forbid()` in places (F60).
+
+**Changes of the tests, with their reasons:**
+
+- m68k: S4 j first failed and the guest hung. **A deadlock of upstream's `lddemon`, shown on a ROM without our patches** (F64, [`loadrace`](evidence/part-1/loadrace.txt)). S4 j now uses two libraries there that do not need each other. *What it tested, one library opening another meanwhile, is not tested on m68k.*
+- AArch64: `runtest` found a fourth allocation whose failure does not stop the program. It is the buffer in which `dos` hands over the arguments; `dos` has always gone on without it. The expectation was wrong: only what comes up to the stack has to refuse.
+- `ownertest`: the limit of 2 µs is for real x86_64 only. With several processors the depth of `Forbid()` cannot be read by a program, so there S4 g and S5 f check only that nothing ended early.
+
+**A correction:** above it says that no module needs a C library while the system starts. On AArch64 one does: the log says `Could not open ... "stdc.library"`, in upstream's image too. It is refused openly, and the system goes on without it.

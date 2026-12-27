@@ -11,7 +11,7 @@
 #include <devices/timer.h>
 #include <stdio.h>
 #include <string.h>
-#ifdef __mc68000__
+#if defined(__mc68000__) || defined(__aarch64__)     /* both only emulated here */
 #define N 200
 #define ROUNDS 25
 #else

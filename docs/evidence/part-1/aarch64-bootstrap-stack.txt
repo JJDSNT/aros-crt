@@ -1,0 +1,27 @@
+raspi-aarch64 SMP: a start that failed, 2026-12-27 (F65)
+[Kernel:BCM27xx] bcm27xx_init: Attempting to wake CPU #03 (spin-table)
+[Kernel:BCM27xx] bcm27xx_init: CPU #03 Stack @ 0x00000000001d8030 (sp=0x0000000000227ff0)
+[Kernel:BCM27xx] bcm27xx_init: CPU #03 TLS @ 0x0000000000037730[Kernel:02] Continuing at EL1t on the task stack ... 
+[Kernel:BCM27xx] bcm27xx_init: CPU #03 release @ 0x00000000000000f0
+[Kernel:03] Bootstrapping...
+[Kernel:03] TLS @ 0x0000000000037730
+[Kernel:03] KernelBase @ 0x0000000000010cd8[Exec] Exec_ARMCreateIdleTask: CPU #02 Idle Task created @ 0x0000000000035180
+[Kernel:03] SysBase @ 0x000000000000f940
+[Exec] Exec_ARMCreateIdleTask: CPU Affinity : 00044780
+[Kernel:BCM27xx] bcm27xx_init_cpu(#03)
+[Kernel:BCM27xx] bcm27xx_init_cpu: CPU #03 IPI data @ 0x0000000000037758
+[Kernel:03] Operational
+[Kernel:03] Waiting for interrupts
+[Kernel:03] Continuing at EL1t on the task stack ... 
+[Exec] Exec_ARMCreateIdleTask: CPU #03 Idle Task created @ 0x0000000000035d90
+[Exec] Exec_ARMCreateIdleTask: CPU Affinity : 000379c0
+[Kernel:03] 'CPU #03 Bootstrap' @ 0x00000000000377f0 went out of stack limits
+[Kernel:03]  - Lower 0x0000000000044ae0, upper 0x0000000000046ae0, SP 0x0000000000046b20
+################################################################################
+#                               Software Failure!                              #
+#                 Task : 0x00000000000377F0 - CPU #03 Bootstrap                #
+#                Error: 0x8100000E - Stack extends out of range                #
+################################################################################
+PC   : 0x00000000F8022330
+Kickstart location: Lowest 0x00000000F8000000, Base 0x0000000000000000, Highest 0x00000000F8600000
+Stack: 0x0000000000044AE0 - 0x0000000000046AE0

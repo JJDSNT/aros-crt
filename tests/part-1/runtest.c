@@ -13,7 +13,7 @@
 #include "runshared.h"
 
 /* Loops of the timing: an emulated 68030 is slower */
-#ifdef __mc68000__
+#if defined(__mc68000__) || defined(__aarch64__)     /* both only emulated here */
 #define SLOWER 50
 #else
 #define SLOWER 1
@@ -44,10 +44,15 @@ static struct Task *process(void (*f)(void), BPTR out)
 static ULONG ticks(void) { struct DateStamp d; DateStamp(&d); return d.ds_Minute * 3000 + d.ds_Tick; }
 static ULONG avail(void) { Delay(10); return AvailMem(MEMF_ANY); }
 static APTR old_alloc; static struct Task *poor; static int at;
+static IPTR refused; static BOOL stack; static APTR from, from2;
 AROS_LH2(APTR, no_memory, AROS_LHA(IPTR, size, D0), AROS_LHA(ULONG, flags, D1), struct ExecBase *, SysBase, 33, Exec)
 {
     AROS_LIBFUNC_INIT
-    if (FindTask(NULL) == poor && at-- == 0) return NULL;
+    if (FindTask(NULL) == poor && at-- == 0) { refused = size; from = __builtin_return_address(0);
+#ifdef __aarch64__
+        { APTR *f = __builtin_frame_address(0); f = f[0]; from2 = f[1]; }      /* AllocMem() is often called by AllocVec() */
+#endif
+        return NULL; }
     return AROS_CALL2(APTR, old_alloc, AROS_LCA(IPTR, size, D0), AROS_LCA(ULONG, flags, D1), struct ExecBase *, SysBase);
     AROS_LIBFUNC_EXIT
 }
@@ -83,10 +88,12 @@ int main(void)
         rc = RunCommand(raw, 65536, "\n", 1); e = IoErr(); poor = NULL;
         SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old_alloc);
         if (at >= 0) break;                             /* all of its allocations have failed once */
-        printf("   allocation %d fails: %d, IoErr() %d\n", i, (int)rc, (int)e);
-        if (rc != -1 || e != ERROR_NO_FREE_STORE || CurrentTaskContext(FALSE) != mine) break;
+        printf("   allocation %d fails, %d bytes, for %p, %p: %d, IoErr() %d\n", i, (int)refused, from, from2, (int)rc, (int)e);
+        /* behind the stack only the buffer for the arguments is asked for, by dos itself; it starts the program without it */
+        if (CurrentTaskContext(FALSE) != mine || !(rc == -1 && e == ERROR_NO_FREE_STORE) && !(stack && !rc)) break;
+        stack |= refused >= 65536;
     }
-    check("P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged", i && at >= 0 && rc == 0);
+    check("P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged", i && at >= 0 && rc == 0 && stack);
     for (e = 0, t = 1; e < 3 && t; e++) {
         m = avail(); for (i = 0; i < 1000 / (SLOWER > 1 ? 5 : 1); i++) RunCommand(raw, 65536, "\n", 1);
         t = m - avail(); printf("   %d bytes missing\n", (int)t); }

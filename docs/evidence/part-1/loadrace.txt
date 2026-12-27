@@ -1,0 +1,12 @@
+loadrace, 2026-12-27. Hosted x86_64, control kernel:
+[lr-k] loadrace: rc 0
+    ok both have their library: 2 of 2 after 50 ticks
+Hosted x86_64, part 1:
+[lr-P1-g] loadrace: rc 0
+    ok both have their library: 2 of 2 after 50 ticks
+amiga-m68k, ROM without part 1:
+[lr-m] Wait 10: rc 0
+[lr-m] loadrace: DID NOT END
+    NOT both have their library: 0 of 2 after 500 ticks
+       they wait for each other; the system cannot load a library any more
+    RUN INCOMPLETE

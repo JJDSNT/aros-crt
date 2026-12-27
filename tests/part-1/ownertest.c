@@ -11,10 +11,11 @@
 #include <proto/exec.h>
 #include <proto/task.h>
 #include <stdio.h>
+#include "nest.h"
 #include <string.h>
 
 /* Loops of the timing: an emulated 68030 is slower */
-#ifdef __mc68000__
+#if defined(__mc68000__) || defined(__aarch64__)     /* both only emulated here */
 #define SLOWER 50
 #else
 #define SLOWER 1
@@ -105,7 +106,7 @@ int main(void)
     check("O5 the last close gets it", RemOwnerClient(&k[0].c));
     a = BeginTaskContext(NULL, TOK_RUN); enter(a->tcx_Owner, 0, parent);
     check("O5 found and counted", FindOwnerClient(a->tcx_Owner, parent, NULL) == &k[0].c && !FindOwnerClient(a->tcx_Owner, NULL, parent) && users == 1);
-    Forbid(); i = SysBase->TDNestCnt; none = RemOwnerClient(&k[0].c); none |= !RemOwnerClient(&k[0].c); i -= SysBase->TDNestCnt; Permit();
+    Forbid(); i = NEST(); none = RemOwnerClient(&k[0].c); none |= !RemOwnerClient(&k[0].c); i -= NEST(); Permit();
     check("O5 closed twice under Forbid(): the second is the last, and Forbid() holds", !none && !i && !users);
     EndTaskContext(a, FALSE); check("O5 nobody left to call", !k[0].end);
     /* a library: the loader gives its owner back later */

@@ -13,6 +13,7 @@
 #include <proto/exec.h>
 #include <proto/task.h>
 #include <stdio.h>
+#include "nest.h"
 #include <string.h>
 #include "loadshared.h"
 APTR TaskResBase; static struct load_shared sh; static int bad, all;
@@ -23,7 +24,12 @@ static void unload(const char *n) { struct Library *l; Forbid(); if ((l = there(
 static ULONG avail(void) { Delay(10); return AvailMem(MEMF_ANY); }
 #define L (sh.lib)
 static int running;
-static void loads(void) { int i; struct Library *l; for (i = 0; i < 150; i++) { if ((l = OpenLibrary(i & 1 ? "l0.library" : "l1.library", 0))) CloseLibrary(l); if (i % 7 == 0) Delay(1); unload(i & 2 ? "l1.library" : "l0.library"); } Forbid(); running--; }
+#ifdef __mc68000__      /* l1 opens l0 while it is set up: with two tasks lddemon hangs there, also unchanged (F64, loadrace) */
+#define SECOND "l3.library"
+#else
+#define SECOND "l1.library"
+#endif
+static void loads(void) { int i; struct Library *l; for (i = 0; i < 150; i++) { if ((l = OpenLibrary(i & 1 ? "l0.library" : SECOND, 0))) CloseLibrary(l); if (i % 7 == 0) Delay(1); unload(i & 2 ? SECOND : "l0.library"); } Forbid(); running--; }
 /* S4: a client whose code is elsewhere, as that of a C library is, and what a module's end does to it */
 #ifndef OCF_MAYWAIT     /* the headers before it */
 #define OCF_MAYWAIT 2
@@ -154,8 +160,8 @@ int main(int argc, char **argv)
     check("S4 j four tasks load and unload at the same time: as many ends as starts", !running && sh.inits > 20 && sh.inits == sh.ends && !L[PLAIN].broken && !L[OUTER].broken);
     /* under Forbid() */
     for (n = 0; n < 2; n++) {
-        prepare(1); Forbid(); i = SysBase->TDNestCnt; if (n) RemLibrary(there("l0.library")); else UnLoadSeg(expunge(there("l0.library")));
-        i = i == SysBase->TDNestCnt && !mark.end && !L[PLAIN].end; Permit(); Delay(30);
+        prepare(1); Forbid(); i = NEST(); if (n) RemLibrary(there("l0.library")); else UnLoadSeg(expunge(there("l0.library")));
+        i = i == NEST() && !mark.end && !L[PLAIN].end; Permit(); Delay(30);
         check(n ? "S4 g by RemLibrary() under Forbid(): nothing waits" : "S4 g past lddemon under Forbid(): nothing waits", i);
         check("S4 g ended afterwards, once, code there; the end could load a library", mark.end == 1 && mark.gone == 1 && mark.opened == 1 && L[PLAIN].end == 1 && !L[PLAIN].broken && !users); RemOwnerClient(&mark.c); unload("l3.library"); }
     prepare(0); Forbid(); unload("l0.library"); i = mark.gone == 1 && !users; Permit(); check("S4 g if no end may wait, it is done at once even under Forbid()", i); RemOwnerClient(&mark.c);
@@ -199,7 +205,7 @@ int main(int argc, char **argv)
       check("S5 d nothing is left of modules that failed", !m && ctx() == c);
       fresh(); g = set_up(FAILS, TRUE); check("S5 e a module in ROM fails: told at once, as nobody unloads it", L[FAILS].entered && L[FAILS].end == 1 && !L[FAILS].broken && ctx() == c); UnLoadSeg(g);
       fresh(); memset(&mark, 0, sizeof(mark)); users = 0; mark.waits = 1; mark.c.oc_Flags = OCF_MAYWAIT; mark.c.oc_Function = counted_ends; mark.c.oc_Users = &users; sh.during = enters_mark;
-      g = LoadSeg("LIBS:l2.library"); { struct Resident *r = tag_of(g); Forbid(); k = SysBase->TDNestCnt; InitResident(r, g); UnLoadSeg(g); i = k == SysBase->TDNestCnt && !mark.end && !L[FAILS].end; Permit(); }
+      g = LoadSeg("LIBS:l2.library"); { struct Resident *r = tag_of(g); Forbid(); k = NEST(); InitResident(r, g); UnLoadSeg(g); i = k == NEST() && !mark.end && !L[FAILS].end; Permit(); }
       sh.during = NULL; Delay(30); check("S5 f fails under Forbid() with an end that waits: later, once, code there", i && mark.end == 1 && mark.gone == 1 && mark.opened == 1 && L[FAILS].end == 1 && !L[FAILS].broken && !users); RemOwnerClient(&mark.c); unload("l3.library");
       for (k = 0; k < 8; k++) { struct Resident *r; APTR b; g = LoadSeg("LIBS:l0.library"); r = tag_of(g); fresh(); at = k; old_alloc = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(no_memory, Exec, 33)); poor = FindTask(NULL);
         InitResident(r, g); poor = NULL; SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old_alloc); b = there("l0.library"); i = ctx() == c && L[PLAIN].owner != me;

@@ -1,0 +1,136 @@
+# egl.library, stock file, GL switched off. One run each.
+== 5e07+close1
+# e1
+  client 0
+  display 43789280, the same as before 0, error 3000, first words 0 143787301
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  client A
+  display 43789280, the same as before 1, error 3000, first words 0 143787301
+  client ends
+  client -
+  client ends
+  client B
+  display 43789280, the same as before 1, error 3000, first words 0 143787301
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f471ca0
+  mem after f3dc120
+  mem end f471ca0
+# e5
+  client A
+  display 42500920, the same as before 0, error 3000, first words 0 142500001
+  debug function 1
+  set, answer 3000
+    message 3008 to the function of this program
+  error made, answer 0 error 3008
+  client ends
+  client -
+  client ends
+  client B
+    message 3008 to the function of this program
+  error made, answer 0 error 3008
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+== 5e07+close1+M.2-b
+# e1
+  client 0
+  display 49abf200, the same as before 0, error 3000, first words 0 142102101
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  client A
+  display 49abf200, the same as before 1, error 3000, first words 0 142102101
+  client ends
+  client -
+  client ends
+  client B
+  display 49abf200, the same as before 1, error 3000, first words 0 142102101
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f393a30
+  mem after f330130
+  mem end f393a30
+# e5
+  client A
+  display 42a74320, the same as before 0, error 3000, first words 0 1426fa101
+  debug function 1
+  set, answer 3000
+    message 3008 to the function of this program
+  error made, answer 0 error 3008
+  client ends
+  client -
+  client ends
+  client B
+    message 3008 to the function of this program
+  error made, answer 0 error 3008
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+== 5e07+close1+M.2-u
+# e1
+  client 0
+  display 426b75c0, the same as before 0, error 3000, first words 0 14269f001
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  client A
+  display 426b0980, the same as before 0, error 3000, first words 0 14269f001
+  client ends
+  client -
+  client ends
+  client B
+  display 426b0980, the same as before 1, error 3000, first words 0 14269f001
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f43b050
+  mem after f3e6610
+  mem end f43b050
+# e5
+  client A
+  display 42af34e0, the same as before 0, error 3000, first words 0 142ac6801
+  debug function 1
+  set, answer 3000
+    message 3008 to the function of this program
+  error made, answer 0 error 3008
+  client ends
+  client -
+  client ends
+  client B
+    message 3008 to the function of this program
+  error made, answer 0 error 3008
+  client ends
+  client u
+  unload egl.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+# e4, Mesa loaded, 420 s
+[5e07+close1-e4] Wait 8: rc 0
+[5e07+close1-e4] SetEnv SYS/GL mesa3dgl26-3: rc 0
+[5e07+close1-e4] qdriver C:e4.step: DID NOT END
+    RUN INCOMPLETE
+[5e07+close1+M.2-u-e4] Wait 8: rc 0
+[5e07+close1+M.2-u-e4] SetEnv SYS/GL mesa3dgl26-3: rc 0
+[5e07+close1+M.2-u-e4] qdriver C:e4.step: DID NOT END
+    RUN INCOMPLETE

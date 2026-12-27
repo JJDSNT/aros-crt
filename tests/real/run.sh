@@ -14,7 +14,7 @@ for f in start end; do "${gcc[@]}" -O2 -w -I"$g" "${def[@]}" -D__ZSTD_NOLIBBASE_
 export g
 for f in "$z"/{common,compress,decompress,dictBuilder}/*.c; do echo "$f"; done | xargs -P4 -I{} sh -c 'f=$1; shift; "$@" -c "$f" -o "$g/../obj/$(basename "$f" .c).o"' _ {} "${gcc[@]}" -O2 -w -include "$here/before.h" "${def[@]}"
 if [ -n "${THREAD:-}" ]; then
-	"${gcc[@]}" -O2 -w -I"$PTSRC" -idirafter "$PTREST" -c "$PTSRC/pthread_create.c" -o "$out/obj/pthread_create.o"
+	for f in pthread pthread_create; do "${gcc[@]}" -O2 -w -I"$PTSRC" -idirafter "$PTREST" -c "$PTSRC/$f.c" -o "$out/obj/$f.o"; done
 	[ $THREAD != r ] || "${cc[@]}" -c "$here/rootbase.c" -o "$out/obj/rootbase.o"
 fi
 "${gcc[@]}" -nostartfiles "$g/start.o" "$out"/obj/*.o "$g/end.o" -o "$out/prog/Libs/zstd.library" -lpthread -lposixc_rel -lstdc_rel
@@ -31,7 +31,7 @@ s z4 "$(t 1 zuse A give)" "$(t 2 zuse - fill)" "$(t 3 zuse B take)" "$(t u zuse 
 U="$(t u zuse u unload $Z)"; X="$(t 1 zuse A leave)"
 s z6 "$(t 0 zuse 0 whole)" "mem start" "$(t 1 zuse A leave)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B whole)" "$U"
 s z7 "$(t 0 zuse 0 whole)" "mem start" "$(t 1 zuse A give)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B take)" "$U"
-two() { s $1-2 "log driver2" "$(t 0 zuse 0 whole)" "signal loaded"; s $1 "await loaded" "mem start" "$(t 1 zuse A $2)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B $3)" "$U" "mem end"; }
+two() { s $1-2 "log driver2" "$(t 0 zuse 0 whole)" "signal loaded"; s $1 "await loaded" "mem start" "$(t 1 zuse A $2)" "mem after" "$(t 2 zuse - flood)" "$(t 3 zuse B $3)" "$U" "mem end" "wait 250" "mem later" "loaded zstd.library later"; }
 two z6p leave whole; two z7p give take	# the loader in a process of its own: see the document
 s z8 "$X" "$U" "mem 1" "$X" "$U" "mem 2" "$X" "$U" "mem 3" "$X" "$U" "mem 4" "$X" "$U" "mem 5"
 s z9 "$(t 0 zuse 0 whole close)" "mem start" "$(t 1 zuse A give close)" "mem after" "$(t 3 zuse B give close)" "mem more" "$U"

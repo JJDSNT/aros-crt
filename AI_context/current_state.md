@@ -1,6 +1,8 @@
 # Current state — 2026-12-27
 
-**Newest, read first: stage 4B is worked through, [evaluation](../docs/evaluation-4b.md).** Recommendation: confirm line M, and test the closing of files at unloading before anything else. **Waiting for the owner's deliberation; 4C is not authorized, nothing goes upstream.** New: a thread's responsible is known by the code that started it ([w](../docs/s5-results.md#whose-is-a-thread-that-a-library-creates)); m68k runs the prototype ([A5](../docs/a5-m68k.md)), with damaged memory of undetermined origin, control included.
+**Newest, read first: [what is still uncertain about M](../docs/evaluation-m-uncertainties.md),** after two authorized experiments: [unloading without waiting](../docs/unloading-without-waiting.md) works (system `M.2-u`), and M [mattered in two real libraries](../docs/real-libraries-2.md), `egl` and `zstd` with workers. New defects F54 to F57. **Waiting for the owner's deliberation; M not confirmed, 4C not authorized, nothing upstream.**
+
+**Before that: stage 4B is worked through, [evaluation](../docs/evaluation-4b.md).** Recommendation: confirm line M, and test the closing of files at unloading first (done). New: a thread's responsible is known by the code that started it ([w](../docs/s5-results.md#whose-is-a-thread-that-a-library-creates)); m68k runs the prototype ([A5](../docs/a5-m68k.md)), with damaged memory of undetermined origin, control included.
 
 **Gate R0: closed.** Scope is fixed in [docs/scope.md](../docs/scope.md).
 

@@ -88,3 +88,66 @@ In Z2 and Z4 **A itself had loaded the library.** On the base the library then h
 | **Z8** | Z2 five times over in one guest | the same memory each time | the same each time. *Seen in Z2: 256 bytes less after unloading on u, 0 on the base and M.2-b; whether once or each time is the question* |
 
 **Z6 and Z7, first form: the condition was not met, so no result.** All was right on the base too. A probe in the library showed why: the test driver starts all programs in one process, and the C library of the base tells programs apart by *task and return address*. Both were equal, so A was taken for the program that had loaded the library, and shared its memory. The same can happen to commands of one Shell. **Z6p and Z7p** are the same steps with the loader in a process of its own; the predictions stay as they are.
+
+## Results
+
+2026-12-27, hosted x86_64, one processor. Test: [tests/real](../tests/real/run.sh). Evidence: [EGL](evidence/real-libraries/egl.txt); zstd with the loader [in the same process](evidence/real-libraries/zstd-loader-in-the-same-process.txt) and [in its own](evidence/real-libraries/zstd-loader-in-its-own-process.txt).
+
+### `egl.library`, unchanged file
+
+One run each.
+
+| | Base | M.2-b | u |
+| --- | --- | --- | --- |
+| **E1**, the same display for B | yes | yes | yes |
+| **E2**, held after A, *the loaded library included* | 613 KB | 408 KB | 347 KB |
+| **E3**, unloaded: memory back | all | all | all |
+| **E4**, with a driver | **no result:** Mesa did not finish loading in 7 minutes, base and u | - | no result |
+| **E5** | the function is called after A's end, on all systems. *B is the same program and was loaded to the same place, so it was B's copy that answered.* Without that chance it is a call into nothing | | |
+
+**The first real library in which M mattered (state 3):** A's 200 KB come back, and the display stays. The difference between base and M.2-b is 205 KB.
+
+### `zstd.library`, with workers
+
+| | Base | M.2-b | u |
+| --- | --- | --- | --- |
+| **Z1** as the system is | **crash** | not run | **crash** |
+| Z2 with **p**, the client's base | **crash** | not run | **crash** |
+| Z1 with **r**, the library's base | right, 3 of 3 | right, 1 of 1 | right, 3 of 3 |
+| Z2, Z3 with r, *A had loaded the library* | right, 3 of 3 | right, 1 of 1 | right, 3 of 3 |
+| Z5: waits under `Forbid()` while a worker lives | 2 | 2 | **0** |
+| Z8, five rounds | nothing lost | nothing lost | nothing lost |
+| **Z6p**, *another program had loaded it*; A leaves its workers | **crash, 3 of 3** | right, 8 of 8 | **right, 8 of 8** |
+| **Z7p**, a dictionary from A to B | **destroyed, crash, 3 of 3** | right, 4 of 4 | **right, 4 of 4** |
+
+*The last two rows are those with both corrections in `libpthread`.* **This is the plainest result so far for the reason of M:** a real library that keeps an object for another client loses it on the base and keeps it on M, *without a change of its source*.
+
+**Predictions that were wrong:** Z1 (a crash was not foreseen); Z2 on the base and M.2-b (*"A does not end"*; it ends, for the threads are the library's `libpthread`'s and not the program's); Z6 and Z7 in their first form (see above).
+
+### A second defect in `libpthread`: thread 0 of a library is its loader
+
+With r only, **unloading waited for ever** in about half the runs of Z6p on M.2-b and u. On M.2-b the whole run stopped, for the wait is under `Forbid()`; on u only the unloading process.
+
+- `libpthread` finds the calling thread by the address of its task. Place 0 is *the main thread*: the task that ran the start code. **In a library that is the program that loaded it.**
+- When that program has ended, a new worker can get a task *at the same address*. It then takes itself for thread 0, does not see that it was cancelled, and sleeps on.
+- **Shown:** in 4 of 7 runs it got stuck, *in all four* both addresses were equal. With place 0 left empty in a library: 0 of 20 stuck; then 24 of 24 good ends with the clean patch.
+- *It also means* that such a worker has thread 0's storage and identity. Not tested.
+
+It is once more the finding this project began with: **a library is bound to whoever loaded it.**
+
+Both corrections are one [patch](../patches/prototype-m/faults/t-base-of-a-thread.patch) of `libpthread`, an experiment. They do not need M, and *alone they do not help*: the base still crashes in Z6p and Z7p. The library's base is told by a file of the test; the generated start of a module would have to do it. m68k and *weak symbols* in other compilers: not tested.
+
+## What these libraries need
+
+| Need | Found in | M |
+| --- | --- | --- |
+| an object of the library's, kept or shared beyond a client | the display, zstd's contexts and dictionaries | **given by the system** |
+| workers that outlive the client | zstd | given, *with the correction of `libpthread`* |
+| lent memory | zstd, *"must outlive"* | the client's duty, as everywhere |
+| memory handed over | neither. `libpng` does it, and asks for memory from *its own* `png_malloc()` ([read](memory-handed-over.md), not run) | fits |
+| a descriptor kept | EGL copies it in the call (a platform not built for AROS; read) | fits; it is the rule of the contract |
+| a client's function kept | EGL's debug function | **only the contract.** There is no call by which the client says that it leaves |
+
+**No library was found that keeps a client's plain block beyond the client.** So there is still no reason for a call that declares it; [the condition](contract-decisions.md) that legitimate transfer be preserved is met in the cases read. *Three libraries are no proof.*
+
+**Limits.** Two libraries; `zstd` with an option that AROS leaves out; EGL without a driver and with one run; no C++; one processor.

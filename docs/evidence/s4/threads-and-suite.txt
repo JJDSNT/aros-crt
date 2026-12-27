@@ -1,0 +1,144 @@
+# T31 b, held, a with every Wait() under Forbid() counted; form one
+## w b
+start 1
+jobs own 4 memory 1 fail 2 errno here 4d
+client ends
+waits under Forbid 2
+unload: there 0 after 1 ticks
+client ends
+jobs own fffffffffffffc18 memory fffffffffffffc18 fail fffffffffffffc18 errno here 4d
+stop ffffffffffffffff
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+## w held
+waits under Forbid 0
+unload: there 1 after 0 ticks
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+## w a
+start 1
+jobs own 4 memory 1 fail 2 errno here 4d
+stop 0
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+disturb 1
+start 1
+jobs own 4 memory 1 fail 2 errno here 4d
+client ends
+held free 1
+client ends
+state errno 0 umask 12 directory System:
+jobs own 4 memory 1 fail 2 errno here 4d
+stop 0
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+## u b
+start 1
+jobs own 4 memory 1 fail 2 errno here 4d
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+jobs own fffffffffffffc18 memory fffffffffffffc18 fail fffffffffffffc18 errno here 4d
+stop ffffffffffffffff
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+## u held
+waits under Forbid 0
+unload: there 1 after 0 ticks
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+## u a
+start 1
+jobs own 4 memory 1 fail 2 errno here 4d
+stop 0
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+disturb 1
+start 1
+jobs own 4 memory 1 fail 2 errno here 4d
+client ends
+held free 1
+client ends
+state errno 0 umask 12 directory System:
+jobs own 4 memory 1 fail 2 errno here 4d
+stop 0
+client ends
+waits under Forbid 0
+unload: there 0 after 0 ticks
+client ends
+# whole suite 2.5, one run: judgements of u
+T01a: pass (1 of 1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+T02: pass (1 of 1)
+T03a: pass (1 of 1)
+T03b: pass (1 of 1)
+T04: pass (1 of 1)
+T11: pass (1 of 1)
+T12, directory: pass (1 of 1)
+T12, variable: pass (1 of 1)
+T14, parent: pass (1 of 1)
+T14, result: pass (1 of 1)
+T14, child: pass (1 of 1)
+T01c a: pass (1 of 1)
+T07 an_each, isolation: pass (1 of 1)
+T07 an_one, isolation: pass (1 of 1)
+T07 as_each, isolation: pass (1 of 1)
+T07 as_one, isolation: pass (1 of 1)
+T07 bn_each, isolation: pass (1 of 1)
+T07 bn_one, isolation: pass (1 of 1)
+T07 bs_each, isolation: pass (1 of 1)
+T07 bs_one, isolation: pass (1 of 1)
+T07 cn_each, isolation: pass (1 of 1)
+T07 cn_one, isolation: pass (1 of 1)
+T07 cs_each, isolation: pass (1 of 1)
+T07 cs_one, isolation: pass (1 of 1)
+T07 an_each, continuation: pass (1 of 1)
+T07 an_one, continuation: pass (1 of 1)
+T07 as_each, continuation: pass (1 of 1)
+T07 as_one, continuation: pass (1 of 1)
+T07 bn_each, continuation: open, reported: log 'A1\nL\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\nL\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\nL\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\nL\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+T08 a_one: pass (1 of 1)
+T08 a_z1: pass (1 of 1)
+T08 b_each: pass (1 of 1)
+T08 b_one: pass (1 of 1)
+T08 b_z1: pass (1 of 1)
+T08 c_each: pass (1 of 1)
+T08 c_one: pass (1 of 1)
+T08 c_z1: pass (1 of 1)
+T08 d_each: pass (1 of 1)
+T08 d_one: pass (1 of 1)
+T08 d_z1: pass (1 of 1)
+T17 a_each: pass (1 of 1)
+T17 a_one: pass (1 of 1)
+T17 b_each: pass (1 of 1)
+T17 b_one: pass (1 of 1)
+T17 d_each: pass (1 of 1)
+T17 d_one: pass (1 of 1)
+T18 a: pass (1 of 1)
+T15 a: reported, bytes for each program: 0
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 52

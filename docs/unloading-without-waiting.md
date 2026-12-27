@@ -59,3 +59,34 @@ M falls if a library's files cannot be closed by somebody who may wait. What has
 | U-t | *less sure* | waits under `Forbid()` | no wait |
 
 **M falls** if c cannot be made to hold all five points, *and the reason lies in M and not in this way of doing it*.
+
+## Results
+
+2026-12-27, system [`M.2-u`](../patches/prototype-m/faults/u-unload-by-a-process.patch), hosted x86_64, one processor. Two to four runs of each case on u, one to four on the base and w. Evidence: [unloading](evidence/s4/unloading.txt), [threads and suite](evidence/s4/threads-and-suite.txt).
+
+| | Base | w | **c** (*u*) |
+| --- | --- | --- | --- |
+| **U-w**, waits under `Forbid()` | 4 | 4 | **0** |
+| **U-f**, three kinds of buffer | complete | complete | **complete**, at most a tick later |
+| **U-n** | 25 of 25 | 25 of 25 | **25 of 25** |
+| **U-h**, the file system's own task unloads | **hangs** | **hangs** | **goes on, all bytes there** |
+| **U-m**, low memory | 3 of 4 complete with 4 waits; **once a crash** | complete, 4 waits | **complete, 0 waits** |
+| **U-l**, *tidy*, 20 rounds | - | 16 bytes | 0 and 16 bytes; *each* 112 and 128 |
+| **U-t**, a thread of the library lives | - | 2 waits | **0 waits, ended in order** |
+| Whole suite, one run | - | reference | **the same in 60 lines** (T16 *a* 52 and 54 bytes) |
+
+**The predictions held,** with two things that were not foreseen:
+
+- **The base crashed once in four runs of U-m,** in `emul-handler`, in its main function. *The cause was not looked for.* It is not counted for or against c.
+- **The first version of c did not cover form *each*:** when the *last client's* close unloads the library, the base that closes is the client's and not the public one. Three waits. Corrected in the patch; 0 in both later runs.
+
+**So the danger was real, on the base too:** a file system that unloads a library with a file open waits for itself for ever. It is not a fault of M. M makes it more frequent, for more libraries have files of their own.
+
+### What it costs, and what is not covered
+
+- One process with 32 KB of stack: about 25 KB less free memory after the start. *Outside the limits agreed for M4 to M6, which count something else.* It could be made only when needed; not tried.
+- **A library that uses `stdcio` without `posixc` is not recognised as busy,** and goes the old way. The question is put to `posixc` only.
+- **A wait in the library's own exit code is not foreseen** if it has neither files, a directory nor threads.
+- *By design, not tested:* a file system that opens the same library while its files are being closed waits for ever.
+- *Seen in [experiment 2](real-libraries-2.md):* if a library's thread never ends, only the unloading process waits, and the system goes on. Under `Forbid()` in the task that asks, that same case stopped the run. *By design, not tested:* every further unloading of a busy library then waits behind it, and so does whoever opens the stuck one.
+- m68k, more than one processor and libraries in the kickstart: not tested.

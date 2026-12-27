@@ -1,0 +1,597 @@
+# Loader in a process of its own, base of a thread corrected, slot 0 not
+== 5e07+close1
+# z6p CRASH
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e48, free while held f8cb0
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  mem start f2c9560
+  mem after e58a3a0
+# z7p CRASH
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f1b, free while held f3cb0
+  client ends
+  client B
+  with the other client's dictionary: packed ffffffffffffffe2, right 0
+  mem start f2c9560
+  mem after f2c8450
+== 5e07+close1+M.2-b
+# z6p NO END
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e7b, free while held f7cc0
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+  mem start f1ce140
+  mem after e8cc4a0
+# z7p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f04, free while held f2940
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f1ce1c0
+  mem after f157130
+  mem end f2c8270
+== 5e07+close1+M.2-u
+# z6p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e89, free while held fd070
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f2934f0
+  mem after e9b1850
+  mem end f36f760
+# z7p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f10, free while held f7c60
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f2934e0
+  mem after f21c450
+  mem end f36f820
+== 5e07+close1
+# z6p CRASH
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e48, free while held f8d70
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  mem start f2c9620
+  mem after e58a460
+# z7p CRASH
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f1b, free while held f3d70
+  client ends
+  client B
+  with the other client's dictionary: packed ffffffffffffffe2, right 0
+  mem start f2c9620
+  mem after f2c8520
+== 5e07+close1+M.2-b
+# z6p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e7b, free while held fccb0
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 2
+  client ends
+  mem start f1d3120
+  mem after e8d1490
+  mem end f2cd1e0
+# z7p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f04, free while held f79e0
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f1d3240
+  mem after f15c1c0
+  mem end f2cd300
+== 5e07+close1+M.2-u
+# z6p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e88, free while held fef50
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f298510
+  mem after e9a3730
+  mem end e9bc4d0
+# z7p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f10, free while held fcc00
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f298470
+  mem after f2213f0
+  mem end f3747c0
+== 5e07+close1
+# z6p CRASH
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e48, free while held fdd10
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  mem start f2ce600
+  mem after e58f400
+# z7p CRASH
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f1b, free while held f8d90
+  client ends
+  client B
+  with the other client's dictionary: packed ffffffffffffffe2, right 0
+  mem start f2ce650
+  mem after f2cd540
+== 5e07+close1+M.2-b
+# z6p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e7b, free while held fcd50
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 2
+  client ends
+  mem start f1d31c0
+  mem after e8d1530
+  mem end f2cd280
+# z7p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f04, free while held f7860
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f1d30d0
+  mem after f15c050
+  mem end f2cd1a0
+== 5e07+close1+M.2-u
+# z6p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  context 1, workers refused 0
+  work given, error 0; leaves
+  client ends
+  client -
+  pieces written over e8a, free while held f2090
+  client ends
+  client B
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f298510
+  mem after e9b6880
+  mem end f374740
+# z7p
+  client 0
+  context 1, workers refused 0
+  packed 1cd75d, unpacked right 1
+  client ends
+  client A
+  dictionary made 1
+  client ends
+  client -
+  pieces written over f10, free while held fcc70
+  client ends
+  client B
+  with the other client's dictionary: packed 39f, right 1
+  client ends
+  client u
+  unload zstd.library, open count 0
+    there afterwards 0, waits under Forbid 0
+  client ends
+  mem start f2984f0
+  mem after f221460
+  mem end f374830
+# diagnosis: libpthread says for whom it waits after 100 ticks
+PT stuck: slot 0 has task 4264bfc0; id 1 of 5 task 4264bfc0 name pthread thread #1               state 4 wait 11000 received 0 canceled 1 condmutex 0 cancelstate 0
+PT stuck: slot 0 has task 417cdfc0; id 1 of 5 task 417cdfc0 name pthread thread #1               state 4 wait 11000 received 0 canceled 1 condmutex 0 cancelstate 0
+PT stuck: slot 0 has task 421d9fc0; id 1 of 5 task 421d9fc0 name pthread thread #1               state 4 wait 11000 received 0 canceled 1 condmutex 0 cancelstate 0
+PT stuck: slot 0 has task 424d0fc0; id 1 of 5 task 424d0fc0 name pthread thread #1               state 4 wait 11000 received 0 canceled 1 condmutex 0 cancelstate 0
+# the same, no main thread in a module: 20 runs, lines 'stuck':
+0
+# clean patch, all runs
+== fin r1-z6p CRASH
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+mem start f2ce5e0
+mem after e58f410
+== fin r1-z7p CRASH
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed ffffffffffffffe2, right 0
+mem start f2c95f0
+mem after f2c84e0
+== fin r2-z6p CRASH
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+mem start f2ce600
+mem after e58f410
+== fin r2-z7p CRASH
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed ffffffffffffffe2, right 0
+mem start f2c9650
+mem after f2c8540
+== fin r3-z6p CRASH
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+mem start f2ce670
+mem after e58f4b0
+== fin r3-z7p CRASH
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed ffffffffffffffe2, right 0
+mem start f2ce640
+mem after f2cd540
+== fin+M.2-b r1-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d51e0
+mem after e8d3520
+mem end f2cf280
+mem later f2cf280
+== fin+M.2-b r1-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f1d50c0
+mem after f15e030
+mem end f2cf170
+mem later f2cf170
+== fin+M.2-b r2-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d5110
+mem after e8d3430
+mem end f2cf1d0
+mem later f2cf1d0
+== fin+M.2-b r2-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f1d5190
+mem after f15e100
+mem end f2cf230
+mem later f2cf230
+== fin+M.2-b r3-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d5160
+mem after e8d3500
+mem end f2cf210
+mem later f2cf210
+== fin+M.2-b r3-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f1d5170
+mem after f15e0e0
+mem end f2cf210
+mem later f2cf210
+== fin+M.2-b r4-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d51f0
+mem after e8d3570
+mem end f2cf2a0
+mem later f2cf2a0
+== fin+M.2-b r4-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f1d5090
+mem after f15e000
+mem end f2cf140
+mem later f2cf140
+== fin+M.2-b r5-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d0180
+mem after e8ce4e0
+mem end f2ca230
+mem later f2ca230
+== fin+M.2-b r6-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d0230
+mem after e8ce590
+mem end f2ca2d0
+mem later f2ca2d0
+== fin+M.2-b r7-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d00d0
+mem after e8ce3e0
+mem end f2ca190
+mem later f2ca190
+== fin+M.2-b r8-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 2
+mem start f1d0230
+mem after e8ce5d0
+mem end f2ca2d0
+mem later f2ca2d0
+== fin+M.2-u r1-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295500
+mem after e9a0720
+mem end f371760
+mem later f371760
+== fin+M.2-u r1-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f29a550
+mem after f2234d0
+mem end f3768a0
+mem later f3768a0
+== fin+M.2-u r2-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295570
+mem after e9b38a0
+mem end f3717c0
+mem later f3717c0
+== fin+M.2-u r2-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f29a550
+mem after f2234c0
+mem end f376890
+mem later f376890
+== fin+M.2-u r3-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295530
+mem after e9b3890
+mem end f371770
+mem later f371770
+== fin+M.2-u r3-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295660
+mem after f21e5e0
+mem end f371980
+mem later f371980
+== fin+M.2-u r4-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295470
+mem after e9a0690
+mem end f371690
+mem later f371690
+== fin+M.2-u r4-z7p
+packed 1cd75d, unpacked right 1
+with the other client's dictionary: packed 39f, right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295500
+mem after f21e480
+mem end f371850
+mem later f371850
+== fin+M.2-u r5-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f2954c0
+mem after e9b37f0
+mem end f371700
+mem later f371700
+== fin+M.2-u r6-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f2954e0
+mem after e9a06a0
+mem end f371740
+mem later f371740
+== fin+M.2-u r7-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f2954d0
+mem after e9a06d0
+mem end f371710
+mem later f371710
+== fin+M.2-u r8-z6p
+packed 1cd75d, unpacked right 1
+packed 1cd75d, unpacked right 1
+  there afterwards 0, waits under Forbid 0
+mem start f295580
+mem after e9b38f0
+mem end f371790
+mem later f371790

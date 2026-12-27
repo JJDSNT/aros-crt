@@ -1,3 +1,27 @@
+diff -ru a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+--- a/compiler/pthread/pthread.c	2026-12-27 01:20:30.183102009 -0300
++++ b/compiler/pthread/pthread.c	2026-12-27 01:20:30.305427309 -0300
+@@ -2742,6 +2742,8 @@
+ }
+ #endif
+ 
++extern APTR __aros_thread_base __attribute__((weak));
++
+ int __pthread_Init_Func(void)
+ {
+     DB2(bug("%s()\n", __FUNCTION__));
+@@ -2754,7 +2756,10 @@
+     threads[0] = inf;
+     threads_used = 1;
+ 
+-    inf->task = GET_THIS_TASK;
++    /* EXPERIMENT T: a module has no main thread. Its loader's task must not be
++     * kept: when that program has ended, a new thread may get the same address
++     * and would take itself for thread 0. Not NULL, that marks a free slot. */
++    inf->task = &__aros_thread_base ? (struct Task *)-1 : GET_THIS_TASK;
+ 
+     NEWLIST((struct List *)&inf->cleanup);
+ #ifdef __AROS__
 diff -ru a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
 --- a/compiler/pthread/pthread_create.c	2026-12-27 00:55:40.201335844 -0300
 +++ b/compiler/pthread/pthread_create.c	2026-12-27 00:55:40.215943564 -0300

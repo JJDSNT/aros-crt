@@ -1,0 +1,434 @@
+# munload and muse on base (5e07+close1), w and u. un.sh TAG FORM; TAG is the round.
+# Rounds 1 and 2 were made while the test was written; u before round 4 did not cover the last close of form each.
+##### un-1-one-w
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-w
+u0
+stream 1 with buffer 0
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+u1
+stream 1 with buffer 1
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+u2
+stream 1 with buffer 2
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+un
+again at once: complete 19 of 19, bad 0
+um
+stream 1 with buffer 0
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+uh
+stream on the small file system 0
+client gone 1, packets 2, bytes so far 0
+the file system goes on, waits under Forbid 2
+bytes 0 of 70d, closed 0, listed 0
+##### un-2-one-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+u0
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+u1
+stream 1 with buffer 1
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+u2
+stream 1 with buffer 2
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+un
+again at once: complete 19 of 19, bad 0
+um
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 0
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+uh
+client gone 0, packets 4, bytes so far 0
+the file system goes on, waits under Forbid 0
+bytes 0 of 70d, closed 1, listed 1
+##### un-2-one-w
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-w
+uh
+client gone 0, packets 4, bytes so far 0
+the file system goes on, waits under Forbid 0
+bytes 0 of 70d, closed 1, listed 1
+##### un-3-each-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+u0
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+u1
+stream 1 with buffer 1
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+u2
+stream 1 with buffer 2
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+un
+again at once: complete 19 of 19, bad 0
+um
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 3, listed 0, size 708 of 708 after ticks 0
+uh
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+the file system goes on, waits under Forbid 0
+bytes 708 of 708, still open 0, listed 0
+##### un-3-one-base
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1
+u0
+stream 1 with buffer 0
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+u1
+stream 1 with buffer 1
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+u2
+stream 1 with buffer 2
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+un
+again at once: complete 19 of 19, bad 0
+CRASH in um
+um DID NOT END
+stream 1 with buffer 0
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+uh DID NOT END
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+##### un-3-one-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+uh
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+the file system goes on, waits under Forbid 0
+bytes 70d of 70d, still open 0, listed 0
+##### un-3-one-w
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-w
+uh DID NOT END
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+##### un-4-each-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+uh
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+the file system goes on, waits under Forbid 0
+bytes 708 of 708, still open 0, listed 0
+um
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000051c20
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000070
+reuse unloaded 0000000000000019 same address 000000000000000d fresh 0000000000000019 early 0000000000000019 kept 0000000000000019 wrote 0000000000000019
+##### un-4-one-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000051b30
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000010
+reuse unloaded 0000000000000019 same address 0000000000000016 fresh 0000000000000019 early 0000000000000019 kept 0000000000000019 wrote 0000000000000019
+outlive unloaded 0000000000000001 block whole 0000000000000001
+outlive freed
+##### un-4-one-w
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-w
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000051b80
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000010
+##### un-5-each-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+u0
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+u1
+stream 1 with buffer 1
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+u2
+stream 1 with buffer 2
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+un
+again at once: complete 19 of 19, bad 0
+um
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 0, listed 0, size 708 of 708 after ticks 0
+uh
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+the file system goes on, waits under Forbid 0
+bytes 708 of 708, still open 0, listed 0
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000051bb0
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000080
+##### un-5-one-base
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1
+um
+stream 1 with buffer 0
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+u1
+stream 1 with buffer 1
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+uh DID NOT END
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+##### un-5-one-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+u0
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+u1
+stream 1 with buffer 1
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+un
+again at once: complete 19 of 19, bad 0
+um
+stream 1 with buffer 0
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 0
+ud
+stream 1 with buffer 0
+asked to go, listed 1
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+uh
+stream on the small file system 1
+client gone 1, packets 9, bytes so far 0
+other packet 15
+other packet 3fe
+other packet 6720
+other packet 1f42
+the file system goes on, waits under Forbid 0
+bytes 70d of 70d, still open 0, listed 0
+cycle unloaded 0000000000000019 lost in 20 rounds 0000000000051b90
+tidy unloaded 0000000000000019 lost in 20 rounds 0000000000000000
+##### un-6-one-base
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1
+um
+stream 1 with buffer 0
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0
+##### un-6-one-u
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1+M.2-u
+u2
+stream 1 with buffer 2
+waits under Forbid 0, listed 0, size 70d of 70d after ticks 1
+##### un-7-one-base
+   36 |     fd_set r; struct timeval t = { 0, 0 }; int n = open("SYS:out/select.txt", O_CREAT | O_RDWR, 0666), e = -2;
+      |                                  ^
+      |                                    {} { }
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |         ^~~
+  132 |         for (i = 0; m && i < 5000; i++) ok &= m[i] == 0x77; fd = MOpen();
+      |                                                             ^~
+  160 |         errno = 0; got = dup2(own, lib); e = errno; for (i = 0; i < 20; i++) { f[i] = open("SYS:out/own.txt", O_RDONLY); same += f[i] == lib; }
+      |                          ^~~~
+    7 | static void note_(const char *format, IPTR *args) { append_(LOG, format, args); }
+      |             ^~~~~
+== 5e07+close1
+um
+stream 1 with buffer 0
+waits under Forbid 4, listed 0, size 70d of 70d after ticks 0

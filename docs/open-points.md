@@ -1,6 +1,6 @@
 # What is open after the prototypes
 
-**Newest state: [evaluation at the end of 4B](evaluation-4b.md), 2026-12-27.** Before it: [maturity of M.2](prototype-m2-maturity.md). One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
+**Newest state: [what is still uncertain about M](evaluation-m-uncertainties.md), 2026-12-27.** Before it: [evaluation at the end of 4B](evaluation-4b.md). Before it: [maturity of M.2](prototype-m2-maturity.md). One list, kept up to date, so that nothing is lost between the prototypes and a definitive implementation. Findings outside the lines: [register of findings](../AI_context/findings.md).
 
 ## Results better than predicted, cause unknown
 
@@ -24,7 +24,7 @@
 | M-3 | libraries with a base for each client have to be linked again. *Idea, not tried:* `lddemon` sees every opening and could do it for them |
 | M-4 | `bz2`, `z1`, `png` linked again: [the mechanism runs in them](real-libraries.md). No real library with state of its own was run |
 | M-10 | memory from one client to a later one: [shown with s2](s2-holders.md); its cost is over the limit |
-| M-11 | waiting under `Forbid()` at unloading: **the first thing to test**; a failed opening loses 12 KB ([S4](s4-end-of-a-library.md)) |
+| M-11 | waiting under `Forbid()` at unloading: [solved on the prototype](unloading-without-waiting.md), without `stdcio`-only libraries; a failed opening loses 12 KB ([S4](s4-end-of-a-library.md)) |
 | M-12 | a library's own threads after its client: [shown with w](s5-results.md#whose-is-a-thread-that-a-library-creates), for `pthread_create()`; other tasks open |
 | M-13 | `malloc()` in a library takes about 1.75 times as long as on the base; 35 KB for each library in use |
 | M-5 | `vfork()`, `exec()` and a library's number; memory that `posixc` takes for a library (`opendir()`, `getcwd(NULL)`) belongs to the running program |

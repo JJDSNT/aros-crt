@@ -14,6 +14,7 @@ static void f_start(int n) { while (n--) RunCommand(seg, 65536, (STRPTR)"nil\n",
 static void measure(const char *name, void (*f)(int), int n)
 {
     long best = 0, t; int i;
+    if (sizeof(APTR) == 4) n = n > 10000000 ? n / 1000 : n > 10000 ? n / 2000 : n / 50;        /* an emulated 68030 */
     for (i = 0; i < 5; i++) { t = ticks(); f(n); t = ticks() - t; if (!i || t < best) best = t; }
     printf("%s: %ld ns (%ld ticks for %d)\n", name, (long)(best * 20000000LL / n), best, n);
     fflush(stdout);

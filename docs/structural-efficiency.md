@@ -13,6 +13,7 @@
 | **E5** | A program's pool is taken in pieces of 64 KB, also by a program that needs 200 bytes | read | U | first piece small. *Speed and fragmentation have to be weighed* |
 | **E6** | `libpthread` is linked into each module: 9 to 12 KB of code and **18.7 KB of tables** each time, used or not | measured (size of the object) | U | table of threads that grows; table made with the first thread |
 | **E7** | A process that waits for libraries to unload: 25 KB, always | measured | M | made when it is needed |
+| **E14** | the root base of a library holds a `posixc` of its own, used or not; `norootrellibs` avoids it where the author says so | [assessed](norootrellibs.md), cost derived | U; M makes it a base of its own | part 2, with E2: one `stdc` for each owner may also end the exchange of bases in `posixc_startup.c` |
 
 ## Speed
 

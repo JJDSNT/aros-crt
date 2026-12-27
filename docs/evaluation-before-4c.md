@@ -39,7 +39,7 @@ Each part: design with predictions; Red; code written anew; Green with all guara
 | --- | --- | --- |
 | **0** | independent corrections, each by itself | which of them go into a new base, *by the owner* |
 | **1** | **who runs, whose is it:** identity, start and end of a program, the interface | S1, S6, S8; C-7 |
-| **2** | **memory** | E1, E2, E8, E9, E11; M4 to M6; P6. **Must resolve F72:** [bases left behind](design-part-1.md#bases-left-behind-a-regression-in-between-to-be-resolved-in-part-2), 0 bytes for each program, on x86_64 and m68k, no orphans, and the life cycle of the bases of `stdc` and `stdcio` shown |
+| **2** | **memory** | E1, E2, E8, E9, E11; M4 to M6; P6. **Must resolve F72:** [bases left behind](design-part-1.md#bases-left-behind-a-regression-in-between-to-be-resolved-in-part-2), 0 bytes for each program, on x86_64 and m68k, no orphans, and the life cycle of the bases of `stdc` and `stdcio` shown. **E14:** [root bases and `norootrellibs`](norootrellibs.md#for-part-2) |
 | **3** | files, directory, the rule for processes | F52, F56, S9 to S11; waiting under `Forbid()`. **Must resolve F76:** [a client's file used by a library](design-part-1.md#a-librarys-clients-file-a-second-regression-in-between-t08-to-be-resolved-in-part-3), T08 in all forms |
 | **4** | threads, and ends that others hold up | F54, F55, S12, S16; QA-107 |
 | **5** | loading and unloading, C++ | S13, S14; P1 |

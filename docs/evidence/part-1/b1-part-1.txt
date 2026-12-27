@@ -1,0 +1,167 @@
+# B1, upstream's own tests, 2 runs each: 5e07+close1 against steps 4 and 5
+Library.dummytest	2x rc 0	2x rc 0
+Library.dummytest_auto	2x rc 0	2x rc 0
+Library.norootreltest	2x rc 0	1x no end / 1x rc 0
+Library.peropenertest	2x rc 0, says FAIL	2x rc 0, says FAIL
+Library.peropenertest_child	2x rc 0	2x rc 0
+Library.usereltest	2x rc 0	2x rc 0
+cunit.cunit-crt-ctype	2x rc 0, 471 asserts, 0 failed	2x rc 0, 471 asserts, 0 failed
+cunit.cunit-crt-ext	2x rc 0, 66 asserts, 0 failed	2x rc 0, 66 asserts, 0 failed
+cunit.cunit-crt-fileseek	2x rc 0, 10 asserts, 0 failed	2x rc 0, 10 asserts, 0 failed
+cunit.cunit-crt-locale	2x rc 0, 111 asserts, 6 failed	2x rc 0, 111 asserts, 6 failed
+cunit.cunit-crt-locale-posix	2x rc 0, 26 asserts, 5 failed	2x rc 0, 26 asserts, 5 failed
+cunit.cunit-crt-matherr-c99	2x rc 0, 27 asserts, 0 failed	2x rc 0, 27 asserts, 0 failed
+cunit.cunit-crt-printf-c99	2x rc 0, 58 asserts, 0 failed	2x rc 0, 58 asserts, 0 failed
+cunit.cunit-crt-realpath	2x rc 0, 4 asserts, 4 failed	2x rc 0, 4 asserts, 4 failed
+cunit.cunit-crt-scanf-c89	2x rc 0, 51 asserts, 0 failed	2x rc 0, 51 asserts, 0 failed
+cunit.cunit-crt-stdlib-c11	2x rc 0, 90 asserts, 0 failed	2x rc 0, 90 asserts, 0 failed
+cunit.cunit-crt-stdlib-c89	2x rc 0, 130 asserts, 0 failed	2x rc 0, 130 asserts, 0 failed
+cunit.cunit-crt-stdlib-c99	2x rc 0, 14 asserts, 0 failed	2x rc 0, 14 asserts, 0 failed
+cunit.cunit-crt-stdlib-ext	2x rc 0, 6080 asserts, 0 failed	2x rc 0, 6080 asserts, 0 failed
+cunit.cunit-crt-strftime-c89	2x rc 0, 78 asserts, 0 failed	2x rc 0, 78 asserts, 0 failed
+cunit.cunit-crt-string-c89	2x rc 0, 77 asserts, 0 failed	2x rc 0, 77 asserts, 0 failed
+cunit.cunit-crt-string-posix	2x rc 0, 51 asserts, 0 failed	2x rc 0, 51 asserts, 0 failed
+cunit.cunit-crt-strto-c89	2x rc 0, 55 asserts, 0 failed	2x rc 0, 55 asserts, 0 failed
+cunit.cunit-crt-strto-c99	2x rc 0, 32 asserts, 0 failed	2x rc 0, 32 asserts, 0 failed
+cunit.cunit-crt-time-c89	2x rc 0, 34 asserts, 0 failed	2x rc 0, 34 asserts, 0 failed
+cunit.cunit-crt-tmpfile	2x rc 0, 32 asserts, 0 failed	2x rc 0, 32 asserts, 0 failed
+cunit.cunit-crt-types	2x rc 0, 29 asserts, 0 failed	2x rc 0, 29 asserts, 0 failed
+cunit.cunit-crt-uchar-c11	2x rc 0, 36 asserts, 0 failed	2x rc 0, 36 asserts, 0 failed
+cunit.cunit-crt-uselocale	2x rc 0, 113 asserts, 8 failed	2x rc 0, 113 asserts, 8 failed
+cunit.cunit-crt-wchar	2x rc 0, 59 asserts, 0 failed	2x rc 0, 59 asserts, 0 failed
+cunit.cunit-crt-wctype	2x rc 0, 62 asserts, 15 failed	2x rc 0, 62 asserts, 15 failed
+cunit.cunit-crt-wcwidth	2x rc 0, 21 asserts, 0 failed	2x rc 0, 21 asserts, 0 failed
+cunit.cunit-genmodule-autoopen	2x rc 0, 1 asserts, 0 failed	2x rc 0, 1 asserts, 0 failed
+cunit.cunit-genmodule-library	2x rc 0, 7 asserts, 0 failed	2x rc 0, 7 asserts, 0 failed
+cunit.cunit-genmodule-relbase	2x rc 0, 5 asserts, 1 failed	2x rc 0, 5 asserts, 1 failed
+misc.pthreadcondexit	2x rc 0	2x rc 0
+misc.pthreadselftest	2x rc 0	2x rc 0
+misc.pthreadspintest	2x rc 0	2x rc 0
+misc.pthreadtest	2x rc 0	2x rc 0
+posix.argv0_test1	2x rc 0	2x rc 0
+posix.argv0_test2	2x rc 0	2x rc 0
+posix.argv0_test3	2x rc 5, says FAIL	2x rc 5, says FAIL
+posix.argv0_test4	2x rc 0	2x rc 0
+posix.chdir	2x rc 0	2x rc 0
+posix.chmod	2x rc 0	2x rc 0
+posix.chown	2x rc 0	2x rc 0
+posix.exec_closed_stdin	2x rc 0	2x rc 0
+posix.exec_credentials	2x rc 0	2x rc 0
+posix.exec_empty	2x rc 0	2x rc 0
+posix.execl	2x rc 0	2x rc 0
+posix.execl2	2x rc 0	2x rc 0
+posix.execl2_vfork	2x rc 0	2x rc 0
+posix.fchdir	2x rc 0	2x rc 0
+posix.fchmod	2x rc 0	2x rc 0
+posix.fcntl	2x rc 0	2x rc 0
+posix.fd_concurrent	2x rc 0	2x rc 0
+posix.fd_reservation	2x rc 0	2x rc 0
+posix.flock	2x rc 0	2x rc 0
+posix.flock_description	2x rc 0	2x rc 0
+posix.fsync	2x rc 0	2x rc 0
+posix.getfsstat	2x rc 0	2x rc 0
+posix.lseek	2x rc 5, says FAIL	2x rc 5, says FAIL
+posix.lstat	2x rc 0	2x rc 0
+posix.mempool	2x rc 5, says FAIL	2x rc 5, says FAIL
+posix.mnt_names	2x rc 0	2x rc 0
+posix.open	2x rc 0	2x rc 0
+posix.open_errno	2x rc 0	2x rc 0
+posix.opendir	2x rc 0	2x rc 0
+posix.pipe	2x rc 0	2x rc 0
+posix.pipe_no_reader	2x rc 0	2x rc 0
+posix.posix_memalign	2x rc 5, says FAIL	2x rc 5, says FAIL
+posix.printf	2x rc 0	2x rc 0
+posix.random	2x rc 20	2x rc 20
+posix.random_state_release	2x rc 0	2x rc 20, says FAIL
+posix.randtest	2x rc 0	2x rc 0
+posix.regex	2x rc 0	2x rc 0
+posix.remove_errno	2x rc 0	2x rc 0
+posix.scandir	2x rc 0	2x rc 0
+posix.scanf	2x rc 10	2x rc 10
+posix.stat_notdir	2x rc 0	2x rc 0
+posix.statfs	2x rc 0	2x rc 0
+posix.stdio_closed	2x rc 0	2x rc 0
+posix.strptime	2x rc 0	2x rc 0
+posix.strtok_r	2x rc 0	2x rc 0
+posix.sysconf_clktck	2x rc 0	2x rc 0
+posix.time_r	2x rc 0	2x rc 0
+posix.uname	2x rc 0	2x rc 0
+posix.usergroup_release	2x rc 0	2x rc 0
+posix.usleep	2x rc 0	2x rc 0
+posix.vfork	2x rc 0	2x rc 0
+posix.vfork_context	2x rc 0	2x rc 0
+posix.vfork_execl	2x rc 0	2x rc 0
+posix.wait	2x rc 0	2x rc 0
+posix.waitpid	2x rc 0	2x rc 0
+stdc.abort	2x no end	2x no end
+stdc.arguments	2x rc 0	2x rc 0
+stdc.assert	2x no end	2x no end
+stdc.clock	2x rc 0	2x rc 0
+stdc.ctype	2x rc 0	2x rc 0
+stdc.environ	2x rc 0	2x rc 0
+stdc.errno_task	2x rc 0	2x rc 0
+stdc.exit	2x rc 0	2x rc 0
+stdc.fileseek	2x rc 0	2x rc 0
+stdc.jmpbuf	2x rc 0	2x rc 0
+stdc.locale_native	2x rc 0	2x rc 0
+stdc.math-c99-double	2x rc 1	2x rc 1
+stdc.math-c99-float	2x rc 1	2x rc 1
+stdc.math-fenv	2x rc 10	2x rc 10
+stdc.math-ieee754	2x rc 0	2x rc 0
+stdc.math-inftorture	2x rc 0	2x rc 0
+stdc.math-paranoia-double	2x rc 0, says FAIL	2x rc 0, says FAIL
+stdc.math-paranoia-float	2x rc 0, says FAIL	2x rc 0, says FAIL
+stdc.mktime	2x rc 0	2x rc 0
+stdc.raise	2x no end	2x no end
+stdc.setbuf	2x rc 0	2x rc 0
+stdc.setjmp	2x rc 0	2x rc 0
+stdc.setvbuf	2x rc 0	2x rc 0
+stdc.snprintf	2x rc 5, says FAIL	2x rc 5, says FAIL
+stdc.sprintf	2x rc 0	2x rc 0
+stdc.sprintf_f	2x rc 10	2x rc 10
+stdc.sscanf	2x rc 0	2x rc 0
+stdc.stpblk	2x rc 0	2x rc 0
+stdc.strchr	2x rc 0	2x rc 0
+stdc.strtod	2x rc 0	2x rc 0
+stdc.strtok	2x rc 0	2x rc 0
+stdc.strtol	2x rc 0	2x rc 0
+stdc.strtoul	2x rc 0	2x rc 0
+stdc.strtoull	2x rc 0	2x rc 0
+stdc.system	2x rc 20	2x rc 20
+stdc.time	2x rc 0	2x rc 0
+stdc.tmpfile	2x rc 0	2x rc 0
+
+== random_state_release: whose posixc does the library keep? 5e07+close1, then steps 4 and 5
+[hd0] hold in: rc 0
+    program: posixc 000000004324cc20 stdc 000000004339fc70 stdcio 00000000432492b0
+    library: posixc 000000004324cc20, bound to stdc 000000004339fc70 stdcio 00000000432492b0; when it was set up 000000004339fc70 00000000432492b0
+    the library's posixc is THE PROGRAM'S; its binding has not changed since
+    ok what it is bound to is there
+[hd0] hold after: rc 0
+    program: posixc 00000000434cbab0 stdc 00000000434e6440 stdcio 00000000433832b0
+    library: posixc 000000004324cc20, bound to stdc 0000000043251450 stdcio 0000000043280670; when it was set up 000000004339fc70 00000000432492b0
+    the library's posixc is its own; its binding has changed since
+    ok what it is bound to is there
+[hd0] hold after: rc 0
+    program: posixc 00000000434cead0 stdc 00000000434e9460 stdcio 0000000043389f50
+    library: posixc 000000004324cc20, bound to stdc 0000000043251450 stdcio 0000000043280670; when it was set up 000000004339fc70 00000000432492b0
+    the library's posixc is its own; its binding has changed since
+    ok what it is bound to is there
+[hdP1-p] hold in: rc 0
+    program: posixc 0000000041ef2a30 stdc 0000000042016000 stdcio 0000000041efe460
+    library: posixc 0000000042020700, bound to stdc 0000000042023f40 stdcio 0000000042017840; when it was set up 0000000042023f40 0000000042017840
+    the library's posixc is its own; its binding has not changed since
+    ok what it is bound to is there
+[hdP1-p] hold after: rc 0
+    program: posixc 0000000049901300 stdc 000000004991bd90 stdcio 0000000042001d90
+    library: posixc 0000000042020700, bound to stdc 0000000042023f40 stdcio 0000000042017840; when it was set up 0000000042023f40 0000000042017840
+    the library's posixc is its own; its binding has not changed since
+    ok what it is bound to is there
+[hdP1-p] hold after: rc 0
+    program: posixc 0000000049904600 stdc 000000004991f090 stdcio 0000000042002550
+    library: posixc 0000000042020700, bound to stdc 0000000042023f40 stdcio 0000000042017840; when it was set up 0000000042023f40 0000000042017840
+    the library's posixc is its own; its binding has not changed since
+    ok what it is bound to is there
+
+== norootreltest, 20 runs each: 5e07+close1 | steps 4 and 5
+Library.norootreltest	2x no end / 1x no end TRAP / 17x rc 0	4x no end / 16x rc 0

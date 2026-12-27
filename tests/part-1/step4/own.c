@@ -6,6 +6,7 @@
 #include <proto/task.h>
 #include <resources/task.h>
 #include <string.h>
+#include <errno.h>
 #ifndef NOZ
 #include <zlib.h>
 #endif
@@ -13,7 +14,7 @@ extern APTR TaskResBase;
 struct Library *Z1Base;         /* opened later, in the call of a client: S2 */
 static int made, live; static void *owner; static void *volatile in_thread; static volatile int ran;
 static void *whose(void) { struct TaskContext *c = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(FALSE) : NULL; return c ? c->tcx_Owner : NULL; }
-static int Loaded(struct Library *base) { if (!TaskResBase) TaskResBase = OpenResource("task.resource"); owner = whose(); return TRUE; }
+static int Loaded(struct Library *base) { if (!TaskResBase) TaskResBase = OpenResource("task.resource"); owner = whose(); errno = 55; return TRUE; }
 /* A witness for each base, a client of the run that opened it: it is told when nobody is left who works for that run.
  * A base that is still open then is an orphan. One of a run that goes on, or of its threads, is not. Static: the witness takes no memory. */
 #define WITNESSES 256

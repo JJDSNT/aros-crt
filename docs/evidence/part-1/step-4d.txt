@@ -263,6 +263,10 @@
     ok R6 nothing is left open
 
 == m68k, unchanged posixc, 'stale'
+[q3] Wait 5: rc 0
+[q3] pfiles stale: DID NOT END
+    ok C4 the parent closed posixc before: its own files: -1
+    RUN INCOMPLETE
 
 == AArch64, four processors, corrected (posixc not linked again there)
 [a64-a4q1] Wait 5: rc 0

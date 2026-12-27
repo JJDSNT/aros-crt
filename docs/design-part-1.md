@@ -589,7 +589,7 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 | --- | --- | --- | --- |
 | **test of #2904** | right, 3 runs | right | right |
 | **C1 to C3, C6 to C9**, legitimate behaviour | the same before and after | the same as predicted | the same (*`posixc` was not linked again there*) |
-| **C4, C5**, closed parent | before: C5 crashes, unchanged and with step 4. **After: right** | after: right | *not run*, for the same reason |
+| **C4, C5**, closed parent | before: C5 crashes, unchanged and with step 4. **After: right** | before: does not end at C5. **After: right** | *not run*, for the same reason |
 | tests of step 4 (K, P8, H, L, R, M1 to M3) | right | right (*without L, M3*) | right (*without M3*) |
 
 - The rules run on the build machine under two sanitizers; a seventh fault, *a released client is still taken for one*, is caught by all six cases.
@@ -597,6 +597,42 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 - *Cost:* 32 bytes for each base. The search is as long as the list of open bases, so orphans (F72) lengthen it: one reason more to have none.
 - *Limit:* an address that is used again by a new base of the same ancestor is accepted. It is then a valid base of the right task.
 - **A failure of our own tests explained:** M1 and M2 failed whenever a program had left by `Exit()` before. They took for granted that the system has no other base. Orphans are now [judged apart](#bases-left-behind-a-regression-in-between-to-be-resolved-in-part-2), so nothing is hidden.
+
+## Step 5: `errno`. Design and predictions
+
+*2026-12-27, before any code.* Rules: [N1 to N5](task-life-contract.md#errno). They come from C11, POSIX and QA-010, not from the present code, which has one `errno` for each *task*. So a nested program begins with the value of the program around it (T10), and C says it begins with 0.
+
+**Design.** `errno` is one word of the caller's [context](#where-the-context-lives) (`tcx_CData[0]`). Nothing else decides: not the base, not the opener, no slot. `stdc` asks `CurrentTaskContext(TRUE)` and returns the address.
+
+| | |
+| --- | --- |
+| **What goes** | the storage slot, the task noted in each base, the block hung on `tc_MemEntry`, two functions at open and close |
+| **No context yet** (a plain task that borrows a base) | one is made, and ends with the task. Now such a task gets a block of its own as well |
+| **No memory for that** | the word in the base, as now |
+| **`task.resource` without owners** | `stdc` refuses to load, as decided for part 1 |
+| **`_errno` in the public base** | stays where it is. Already now it is not the `errno` of every opener |
+| **Life of the bases of `stdc`, `stdcio`** | not touched. They have a base for each opener, and step 4 changed only bases for each task |
+
+**Alternatives.** *The slot, put aside for each run:* can fail, and values come back in a number used again (F25). *`errno` in a base for each run:* a library's base and a program's base would have two, against N3.
+
+**What can be seen to differ**, legitimate use included:
+
+- A nested program begins with 0; the program around it finds its own again. *A caller that hoped to read the `errno` of a program it ran with `RunCommand()` reads its own.* No document promises the other; `system()` sets it itself.
+- What a library does while it is loaded no longer changes the `errno` of the program that loads it.
+- `&errno` stays the same for a whole run, not beyond it. Code that works for a client in a context on top has another one for that time.
+
+| | Case (`etest`) | Now | Predicted |
+| --- | --- | --- | --- |
+| **E1** | a program run inside another begins with | the outer value | **0** |
+| **E2** | afterwards the outer one finds value and address; the inner one ended by return, and by `Exit()` | address yes, value no | **both** |
+| **E3** | a second base of `stdc` in the same program | the same `errno` | the same |
+| **E4** | two threads and the program | three | three, each begins with 0 |
+| **E5** | a context on top, and back | one for both | **its own, 0; then the old one** |
+| **E6** | a plain task that calls through the program's base | its own | its own; nothing left of it afterwards |
+| **E7** | a library sets `errno` while it is loaded | the program's changes | **unchanged** |
+| **E8** | a library called by a program fails (T17) | the caller's | the caller's |
+| **E9** | cost of one `errno` | | *not slower* |
+| **P12** | suite: T10 *errno* | FAIL | **pass**, nothing else |
 
 ### Creator, responsible, beneficiary
 

@@ -279,3 +279,19 @@ By the owner, after F64, F66 and F69.
 - **It holds for independent corrections and for the definitive architecture M,** in qualification and in acceptance. Uncertainty is recorded and decided by the owner.
 - **F69:** no way keeps the classic behaviour whole; preserved and documented. No new implementation asked for. **F64** is measured by the same rule before anything is decided about it.
 - *It does not widen the present stage.*
+
+## 2026-12-27: F66, the difference is accepted
+
+By the owner, on the [results of F66](design-part-1.md#f66-results). `RemLibrary()` and `RemDevice()` refuse a module while another task sets it up. Before, and in exec, it was asked in any case.
+
+| Condition of the owner | How it is met |
+|---|---|
+| only the module itself, only while its set-up is running | compared by list, name and task, and not with an older one of that name; the record exists only during the set-up. What the module has made, as a device, goes at once (S6 c, d) |
+| no partial release | the expunge function is not called at all. Nothing is freed; the only change is `LIBF_DELEXP` |
+| a legitimate removal later is not prevented | right after the set-up the same module goes at once; after a set-up that failed, the next one does, also at the same address (S6 c, d; S3) |
+
+**Reason, by the [invariant](behavioural-compatibility.md):** what is lost is no legitimate behaviour. A module that agreed would be freed while its set-up runs in its code and data; no correct program can rely on that. And a caller always had to expect a refusal. *Remaining:* a program that only looks whether the library has gone finds it there for a moment longer.
+
+## 2026-12-27: #2632, one question upstream
+
+The owner authorized **one comment** on #2632: our measurements, and the question of who takes the frame from the stack. No patch and no commitment to another solution. [What it rests on](../patches/m68k-supervisor-stack/README.md). Every further word needs a new authorization.

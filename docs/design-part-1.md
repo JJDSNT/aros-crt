@@ -513,4 +513,6 @@ The same final test was run against all three. **Addresses used again:** in d 23
 
 **Once, and given back, are two things** (S4 f). That an address is given back does not show that it was given back *once*: free memory is used again, and given back again by others (seen: 25 times). So allocations are followed too. Given back while allocated is right, whoever has it; given back while free is a second release. A control releases a block twice and has to be seen. Beside it, one end of the module and one of the client, read again after a delay.
 
-*Not covered:* a library opened on another processor at the same moment (F60); the real USB classes were not run; **for the owner:** a set-up that starts a process which removes that very module is refused now, and was not before.
+*Not covered:* a library opened on another processor at the same moment (F60); the real USB classes were not run.
+
+**The one difference that stays, [accepted by the owner](contract-decisions.md#2026-12-27-f66-the-difference-is-accepted):** while *another* task sets a module up, `RemLibrary()` of that very module is refused; before, the module was asked, and could be freed while its set-up was still running in it.

@@ -1,6 +1,6 @@
 # #2632: the supervisor stack of the m68k target
 
-`pr2632-dispatch-drops-its-frame.patch` is the open upstream pull request [#2632](https://github.com/aros-development-team/AROS/pull/2632) by **WDrijver**, unchanged. It is **not ours**. It is kept here to be tested, authorized by the project owner on 2026-12-27, without any word to upstream. **Not part of the common base.** Its subject is F67.
+`pr2632-dispatch-drops-its-frame.patch` is the open upstream pull request [#2632](https://github.com/aros-development-team/AROS/pull/2632) by **WDrijver**, unchanged. It is **not ours**. It is kept here to be tested, authorized by the project owner on 2026-12-27, at first without any word to upstream; one comment with these results and the question below was [authorized](../../docs/contract-decisions.md#2026-12-27-2632-one-question-upstream) and posted the same day. **Not part of the common base.** Its subject is F67.
 
 **State: it stops the loss, on 68000, 68020 and 68030. It is not qualified: it changes what may be on the stack when `Dispatch()` is entered, and AmigaOS has that differently.**
 
@@ -36,6 +36,6 @@ The vector is private, but programs that replace the scheduler are known to work
 
 ## What follows
 
-- **The cause is `KrnDispatch()`,** which hands its frame on. Taking it away *there*, before the jump to the vector, would stop the loss as well, and leave the vector as AmigaOS has it. That is narrower ([invariant](../../docs/behavioural-compatibility.md)). **Proposed, not written, not run;** the owner decides, also whether upstream is told.
+- **The cause is `KrnDispatch()`,** which hands its frame on. Taking it away *there*, before the jump to the vector, would stop the loss as well, and leave the vector as AmigaOS has it. That is narrower ([invariant](../../docs/behavioural-compatibility.md)). **Proposed, not written, not run;** the question is put to its author, without a proposal of a patch.
 - For our own m68k campaigns the patch may be used **in both arms**, since we do not enter the vector ourselves. It has to be named each time.
 - *Missing:* F53 with and without it; 68040 and later; a program that enters the vector.

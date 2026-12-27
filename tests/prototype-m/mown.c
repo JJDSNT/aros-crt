@@ -10,7 +10,7 @@
 #include <sys/select.h>
 static char *kept, *early;
 static int early_fd = -1;
-#ifndef __POSIXC_RELLIBBASE__      /* with a base for each client the C library is not open yet while it is loaded */
+#if !defined(__POSIXC_RELLIBBASE__) && !defined(NO_EARLY)      /* with a base for each client the C library is not open yet while it is loaded */
 static void __attribute__((constructor)) start(void)
 {
     if ((early = malloc(500))) memset(early, 0x44, 500);

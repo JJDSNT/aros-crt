@@ -238,3 +238,14 @@ By the owner, on the [evaluation of what is uncertain](evaluation-m-uncertaintie
 - **Independent corrections stay apart from the changes of architecture,** with evidence of their own and their dependencies named.
 - **Asked for at the end:** an evaluation of the conditions for beginning the definitive implementation. *Experimental code is not promoted automatically.*
 - **Nothing goes upstream without the owner's authorization.**
+
+## 2026-12-27: efficiency of the structure
+
+By the owner, a directive for the definitive implementation.
+
+- **It does not only correct ownership and ends while it keeps every inefficiency of the present C library.** Where we find structural costs that are not needed, structures kept twice, memory held back, or mechanisms that do the same thing, an improvement is considered.
+- **That upstream has an inefficiency already is no sufficient reason to keep it.** The comparison with the base says *whose* a cost is and what an improvement is worth. It does not justify a limit.
+- **Each optimisation has a reason, a measurement and a qualification of its own,** and keeps our invariants and compatibility.
+- **The limits of memory are not bought with a significant regression elsewhere** ([P6](pending-matters.md#p6-what-may-get-worse-without-pools)).
+- *The aim:* a C library that is more correct, more robust and, wherever possible, more efficient than the present one.
+- **It does not widen the present investigation.** What is known is on record: [efficiency of the structure](structural-efficiency.md).

@@ -24,6 +24,11 @@ for k in "w 0:u0" "w 1:u1" "w 2:u2" n:un m:um d:ud h:uh; do echo "shut SYS:out/a
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib -I"$g" "$here/mnative.c" "$g/mown_MErrno_stub.c" -o "$out/prog/C/mnative"
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/mcount.c" -o "$out/prog/C/mcount"
 "${cc[@]}" -I"$g" "$here/mcost.c" "$g"/mown_*_stub.c -o "$out/prog/C/mcost"
+"${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib -fno-toplevel-reorder -I"$g" "$here/mfix.c" "$g/mown_MKeep_stub.c" -o "$out/prog/C/mfix"
+"${cc[@]}" -DNO_EARLY -I"$g" "${def[@]}" -c "$here/mown.c" -o "$g/mfix.o"	# nothing kept while it is loaded
+"${gcc[@]}" -nostartfiles "$g/start.o" "$g/mfix.o" "$g/end.o" -o "$g/mow.library" "${rel[@]}"
+for k in 1 2 3 4 5 6 7 8 0; do sed "s/mown\.library/mow$k.library/g" "$g/mow.library" > "$out/prog/Libs/mow$k.library"; done	# each with its own name
+printf 'shut SYS:out/first.txt mfix\n' > "$out/prog/C/I.step"; printf 'shut SYS:out/first.txt mfix x\n' > "$out/prog/C/X.step"
 cp "$programs/C/qdriver" "$out/prog/C/"
 printf 'shut SYS:out/first.txt muse first\nshut SYS:out/second.txt muse second\n' > "$out/prog/C/m.step"
 printf 'shut SYS:out/cycle.txt muse cycle\n' > "$out/prog/C/c.step"
@@ -43,9 +48,9 @@ printf 'shut SYS:out/a.txt muse clash\n' > "$out/prog/C/D.step"
 for k in first:r stale:w; do printf 'shut SYS:out/a.txt muse %s\nloaded mown.library after\nown 8192\nshut SYS:out/b.txt mnative\ncheck\nunload mown.library\nloaded mown.library end\ncheck\n' ${k%:*} > "$out/prog/C/${k#*:}.step"; done
 for k in exit:e store:f; do { echo "mem start"; for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do echo "shut SYS:out/a.txt muse ${k%:*}"; done; echo "mem after"; } > "$out/prog/C/${k#*:}.step"; done
 # AmigaDOS does not tell G.step from g.step
-for t in A D G J N O P P-2 R V V-2 Y; do mv "$out/prog/C/$t.step" "$out/prog/C/up-$t.step"; done
+for t in A D G I J N O P P-2 R V V-2 X Y; do mv "$out/prog/C/$t.step" "$out/prog/C/up-$t.step"; done
 for s in "$@"; do n=$(basename "$s"); for t in ${ONLY:-m c t l o r w x n h g s}; do
-	st=$t; case $t in A|D|G|J|N|O|P|R|V|Y) st=up-$t;; esac; more=(); [ ! -e "$out/prog/C/$st-2.step" ] || more=("Run qdriver C:$st-2.step")
+	st=$t; case $t in A|D|G|I|J|N|O|P|R|V|X|Y) st=up-$t;; esac; more=(); [ ! -e "$out/prog/C/$st-2.step" ] || more=("Run qdriver C:$st-2.step")
 	{ "$here/../reproducers/pthread-keys/run.sh" "$out/$n-$t" "${LIMIT:-60}" "$out/prog:$s" "Wait 8" "${more[@]}" "qdriver C:$st.step" > "$out/$n-$t.res" 2>&1 || true
 	  rm -rf "$out/$n-$t"/{home,xdg,inputs,upper/Libs,upper/Devs}; } &
 done; wait; done      # one system at a time

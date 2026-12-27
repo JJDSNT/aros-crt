@@ -59,6 +59,23 @@ They do not need the architecture. **`close()` is authorized for local work sinc
 
 **`close()`:** the diagnostic library is no solution by itself; a second gap in `dup()` has to be examined. The original stays the reference. A corrected base gets a name of its own, goes through the regression suite, and only then becomes the base of *all* lines alike.
 
+## Pending matters
+
+*Added 2026-12-27 at the owner's wish.* C++, m68k, processes that are not pthreads, QA-107, several processors, and **what memory without pools may make worse** (fragmentation, cost of each block, speed of `malloc()` and `free()`, waiting for the allocator with several processors, behaviour when memory is short) stand in [one list](pending-matters.md), each with the moment when it is taken up again and what has to be shown.
+
+**A condition of stages 4 and 5:** no moment passes without an outcome. **The limits of memory are not met at the price of a significant regression in the other respects;** the form of the memory is not final before that is measured.
+
+## Efficiency of the structure
+
+*Added 2026-12-27 by the owner's directive* ([decision](contract-decisions.md#2026-12-27-efficiency-of-the-structure)). A front of its own beside correctness: **memory, speed, fragmentation, and waiting for each other, above all with several processors.** The opportunities that are known, with measurements, are [one list](structural-efficiency.md).
+
+| Stage | What it asks |
+| --- | --- |
+| **4, design of each part** | go through the list: which entries does this part touch? Each is taken in, or put off with a reason. *"The base does it too" is no reason* |
+| **4, before a part is called ready** | an optimisation has its own patch, measurement before and after, and the same guarantees shown as without it |
+| **5** | the same measurements on the other targets and with real programs; several processors on a qualified platform |
+| **before acceptance** | every entry has an outcome: done, rejected by measurement, or put before the owner by name |
+
 ## Review of findings
 
 *Added 2026-12-26 at the owner's wish.* Defects and possible corrections that are not dealt with now are kept in one [list of findings](../AI_context/findings.md), suspicions included.

@@ -30,3 +30,7 @@
 - M6: from the number of modules that open the C library in an idle system, against the memory of the smallest target that is supported. Known: 35 KB for each library in M.2; 2.5 or 36 KB in the base.
 
 *By reading, M.2 fails M4:* `cycle` holds 78 KB for each round, for two forgotten blocks. *And the rule foreseen for memory between clients (note a run when it opens) makes M5 harder*, for more runs count as holders. **So both are judged together.**
+
+## 2026-12-27: M6 was measured wrongly
+
+*Nothing above is changed.* The record of T30 *e* that the numbers for M6 come from mixes a block left on purpose, the library's cost and the number of programs. Measured apart: [what a library costs](memory-within-limits.md#what-a-library-costs-measured-again). The base itself costs 13 and 20.5 KB. **The limit of 8 KB stands until the owner decides.** From now on M6 is `mfix`: fixed, for a further client, in use, left after unloading.

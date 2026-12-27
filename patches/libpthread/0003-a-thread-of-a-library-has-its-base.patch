@@ -1,0 +1,30 @@
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -97,6 +97,15 @@
+         for (i = n - 1; i >= 0; i--) fns[i]();
+ }
+ 
++#if defined(__AROS__)
++// A library with a base for each client finds the libraries it uses through a
++// value of the running task, which its functions set. A new thread came in
++// through none of them. It gets the library's own base: the client that caused
++// it may be gone first. A thread that works for one client, with that client's
++// agreement, can still set the client's base itself.
++extern BOOL __aros_setoffsettable(char *base) __attribute__((weak));
++#endif
++
+ static void StarterFunc(void)
+ {
+     ThreadInfo *inf;
+@@ -139,6 +148,11 @@
+     SetExcept(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);
+ #endif
+ 
++#if defined(__AROS__)
++    if (__aros_modulebase && __aros_setoffsettable)
++        __aros_setoffsettable((char *)__aros_modulebase);
++#endif
++
+     // give this worker its own C runtime base(s) before running any user or
+     // CRT code; run once, before the pthread_exit jump point
+     RunCRTThreadHooks(TRUE);

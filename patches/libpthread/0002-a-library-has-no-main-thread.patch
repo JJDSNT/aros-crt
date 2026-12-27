@@ -1,0 +1,42 @@
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -2742,6 +2742,12 @@
+ }
+ #endif
+ 
++#if defined(__AROS__)
++// Set by the start code that genmodule writes for a library, before any of its
++// init functions. NULL in a program: nothing sets it there.
++APTR __aros_modulebase __attribute__((weak));
++#endif
++
+ int __pthread_Init_Func(void)
+ {
+     DB2(bug("%s()\n", __FUNCTION__));
+@@ -2755,6 +2761,14 @@
+     threads_used = 1;
+ 
+     inf->task = GET_THIS_TASK;
++#if defined(__AROS__)
++    // A library has no main thread. The task that loads it is a client like
++    // any other and may be gone long before the library; a new thread or client
++    // at the same address would be taken for it. No task has this address; NULL
++    // would mark a free slot.
++    if (__aros_modulebase)
++        inf->task = (struct Task *)~(IPTR)0;
++#endif
+ 
+     NEWLIST((struct List *)&inf->cleanup);
+ #ifdef __AROS__
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -126,6 +126,9 @@
+ } ThreadInfo;
+ 
+ extern ThreadInfo *threads[PTHREAD_THREADS_MAX];
++#if defined(__AROS__)
++extern APTR __aros_modulebase;
++#endif
+ extern pthread_t threads_used;
+ extern struct SignalSemaphore thread_sem;
+ extern TLSKey tlskeys[PTHREAD_KEYS_MAX];

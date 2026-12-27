@@ -1,0 +1,32 @@
+diff -ru a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -373,6 +373,12 @@
+         }
+     }
+ 
++    /* The module's own base, for code that is linked into the module and runs in
++       a task that came in through none of its functions, like a new thread of
++       libpthread. NULL there says that the code is part of a program. Weak, as
++       in that code: it is one variable, whoever defines it. */
++    fprintf(out, "__attribute__((weak)) APTR __aros_modulebase;\n");
++
+     if (cfg->options & OPTION_DUPBASE) {
+         fprintf(
+             out,
+@@ -1238,6 +1244,7 @@
+                 "    if (LIBBASE == NULL)\n"
+                 "        return NULL;\n"
+                 "\n"
++                "    __aros_modulebase = LIBBASE;\n"
+                 "#ifdef GM_SYSBASE_FIELD\n"
+                 "    GM_SYSBASE_FIELD(LIBBASE) = (APTR)SysBase;\n"
+                 "#endif\n"
+@@ -1367,6 +1374,7 @@
+         fprintf(out, "    GM_SEGLIST_FIELD(LIBBASE) = segList;\n");
+     if (cfg->options & OPTION_DUPBASE)
+         fprintf(out, "    GM_ROOTBASE_FIELD(LIBBASE) = (LIBBASETYPEPTR)LIBBASE;\n");
++    fprintf(out, "    __aros_modulebase = LIBBASE;\n");
+     /* The whole open/init/rollback sequence now lives in _set_libinit(),
+        driven by the descriptor emitted above. */
+     fprintf(out,

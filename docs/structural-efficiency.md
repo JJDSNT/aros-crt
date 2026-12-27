@@ -6,7 +6,7 @@
 
 | | What | Known | Whose | Directions, not examined |
 | --- | --- | --- | --- | --- |
-| **E1** | **Each base copies the whole table of functions.** Of a set of bases (`posixc`, `stdc`, `stdcio`; 15 160 bytes) **11 392 are function tables, 75 %**, the same in every copy | measured | U, and M opens more bases | fewer bases for one owner (E2); state reached through one pointer instead of a copied base. *The table before the base belongs to the public interface: a way must keep it* |
+| **E1** | **Each base copies the whole table of functions.** Of a set of bases (`posixc`, `stdc`, `stdcio`; 15 160 bytes) **11 392 are function tables, 75 %**, the same in every copy | measured | U, and M opens more bases | fewer bases for one owner (E2); state reached through one pointer instead of a copied base. *The table before the base belongs to the public interface: a way must keep it.* **[Shown](step-0-part-2.md#4-tables-of-functions): table and state can be apart** |
 | **E2** | **`stdc` is opened again by `stdcio` and by `posixc`** for the same owner: 5.6 KB each time | read; fits the measured 35.5 KB | U, M | one base for each owner, handed on to the others. *The errno and memory of an owner are one thing already* |
 | **E3** | **A library with a base for each client costs 117.5 KB for each client** in the base; 6.3 KB in the prototype | measured | U, **much better in M** | keep it; the 6.3 KB are mostly E1 |
 | **E4** | Pools that nobody uses: `posixc` makes one for each base, used or not (at least 12 KB with TLSF; [104 bytes on m68k](design-part-2.md#found-while-preparing)) | measured with [`p`](memory-within-limits.md) | U | made when first needed; `p` has none |

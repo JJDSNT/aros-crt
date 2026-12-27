@@ -310,3 +310,14 @@ By the owner, on the [evaluation](evaluation-part-1.md).
 - **Part 1 is closed as qualified within the limits documented there. It goes into no base;** that is not authorized.
 - **F72 (part 2) and F76 (part 3) stay mandatory,** with their criteria of acceptance as they are.
 - **The design of part 2 may begin;** alternatives, benefits, costs, risks, compatibility and criteria come to the owner before any implementation. [Design](design-part-2.md).
+
+## 2026-12-27: step 0 of part 2, as an investigation
+
+By the owner, on the [design of part 2](design-part-2.md). **No implementation is authorized.** The evaluation of step 0 comes first.
+
+- **Ownership of memory:** who *allocates*, who *uses* and who is *responsible for releasing* are not to be confused. *A base for each client does not by itself decide whose the resources are.* Legitimate transfer and sharing are kept.
+- **F72:** the code that called `OpenLibrary()` matters, but need not be enough to tell who is responsible for the opening. To be examined before the design is settled.
+- **M6 stays at 8 KB as the aim.** To be examined: sharing what never changes, above all the tables of functions, without harm to the binary interface or to behaviour. RISC OS's SharedCLibrary may serve as a conceptual reference.
+- **Performance** is more than the time of `malloc()` and `free()`: contention, scaling, fragmentation, shortage of memory, m68k above all.
+- **A, D and E are approved, with these reservations. B and C stay provisional** until their premises are shown.
+- The aim: solve the structural problems of the C library, keep all invariants, remove existing inefficiency where possible, and put no new restriction on clients.

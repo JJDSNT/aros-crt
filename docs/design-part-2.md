@@ -2,6 +2,8 @@
 
 2026-12-27. **For the owner's deliberation. No code has been written.** Basis: [contracts](task-life-contract.md), [criteria for memory](retention-criteria.md), [efficiency](structural-efficiency.md), [pending matters](pending-matters.md), [part 1](evaluation-part-1.md). Marks: *measured*, *read* in the source, *predicted*.
 
+> **Corrected by [step 0](step-0-part-2.md):** the principle for F72 (section 3) would have broken two things that work today; the rule for libraries with a base for each client (question B) was too narrow; **tables of functions need not be copied** (section 6). Where the two differ, step 0 holds. The text below is left as it was written.
+
 ## In short
 
 | Question | Proposed |

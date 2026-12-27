@@ -1,0 +1,317 @@
+Step 0 of part 2, 2026-12-27. Programs: tests/part-2. x86_64 hosted P1-p, one processor; m68k emulated 68030 p1r; AArch64 QEMU raspi3b, four processors, kernel p1q. One run each, unless said
+
+=== lighttab: functions called with a base that has no table
+[a64-p2a] lighttab: rc 0
+    ok  srand, rand: two copies have a state each
+    ok  malloc
+    ok  strtol, and errno
+    ok  snprintf, variable arguments and floating point
+    ok  strtok, first
+    ok  strtok goes on in its own copy
+    ok  setlocale
+    ok  posixc open
+    ok  posixc write
+    ok  posixc read
+    ok  posixc close
+    ok  posixc getcwd
+    ok  nothing was written where the tables would be
+    bytes: stdc table 4224 base 1248, posixc table 6496 base 1296
+    0 wrong
+(x86_64 and m68k: the same 13 right, tables 4224 and 6496, 3164 and 4868; wrong case reported on both)
+
+=== mshare: pools of programs that left by Exit()
+   base 00000000431213e0 pool 00000000438871b0 used by 1 bases
+   base 00000000437ecd80 pool 00000000438871b0 used by 2 bases
+   base 00000000437ee390 pool 00000000438871b0 used by 3 bases
+   base 0000000043199620 pool 00000000438871b0 used by 4 bases
+   base 000000004319ac30 pool 00000000438871b0 used by 5 bases
+   base 000000004319c240 pool 00000000438871b0 used by 6 bases
+   base 000000004319d850 pool 00000000438871b0 used by 7 bases
+   base 000000004319ee60 pool 00000000438871b0 used by 8 bases
+same: 8 programs left 127312 bytes
+   base 0000000043a2fb60 pool 00000000438871b0 used by 9 bases
+   base 00000000431a0470 pool 00000000438871b0 used by 10 bases
+   base 00000000431a1a80 pool 00000000438871b0 used by 11 bases
+   base 0000000043106020 pool 00000000438871b0 used by 12 bases
+   base 0000000043107630 pool 00000000438871b0 used by 13 bases
+   base 0000000043108c40 pool 00000000438871b0 used by 14 bases
+   base 000000004310a250 pool 00000000438871b0 used by 15 bases
+   base 000000004310b860 pool 00000000438871b0 used by 16 bases
+moved: 8 programs left 118784 bytes
+-- m68k
+       base 078318a4 pool 07831c10 used by 1 bases
+       base 0784b45c pool 0784b788 used by 1 bases
+       base 0784c44c pool 0784c778 used by 1 bases
+       base 07d0930c pool 07d09638 used by 1 bases
+       base 07cf9364 pool 07cf9690 used by 1 bases
+       base 07d1b6f4 pool 07cf9690 used by 2 bases
+       base 07d0b74c pool 07d0ba78 used by 1 bases
+       base 07d2ee14 pool 07d0ba78 used by 2 bases
+    same: 8 programs left 87536 bytes
+[p2m-b] mshare moved: rc 0
+       base 0784a45c pool 07830a08 used by 1 bases
+       base 07dbbd3c pool 07830ae0 used by 1 bases
+       base 07d1ee6c pool 07d1f198 used by 1 bases
+       base 07dee0e4 pool 07dee410 used by 1 bases
+       base 07dde13c pool 07dde468 used by 1 bases
+       base 07e2054c pool 07e20878 used by 1 bases
+       base 07e105a4 pool 07e108d0 used by 1 bases
+       base 07e529b4 pool 07e52ce0 used by 1 bases
+    moved: 8 programs left 77632 bytes
+-- AArch64
+[a64-p2k] mshare moved: rc 0
+       base 00000000003d0790 pool 00000000009703f0 used by 1 bases
+       base 0000000000908e40 pool 00000000009703f0 used by 2 bases
+       base 000000000090a3d0 pool 00000000009703f0 used by 3 bases
+       base 00000000009b3cb0 pool 00000000009703f0 used by 4 bases
+       base 00000000009c5a50 pool 00000000009703f0 used by 5 bases
+       base 00000000009d77f0 pool 00000000009703f0 used by 6 bases
+       base 00000000009e9590 pool 00000000009703f0 used by 7 bases
+       base 00000000009fb330 pool 00000000009703f0 used by 8 bases
+    moved: 8 programs left 126128 bytes
+
+=== whoopens, x86_64
+library | code that called | process | times
+z1.library | zfile | C:zfile | 1
+posixc.library | z1.library | C:zfile | 1
+stdc.library | posixc.library | C:zfile | 1
+stdcio.library | posixc.library | C:zfile | 1
+stdc.library | stdcio.library | C:zfile | 2
+stdc.library | z1.library | C:zfile | 1
+posixc.library | zfile | C:zfile | 1
+stdcio.library | zfile | C:zfile | 1
+stdc.library | zfile | C:zfile | 1
+posixc.library | posixc.library | pthread thread #1       | 2
+stdc.library | posixc.library | pthread thread #1       | 2
+stdcio.library | posixc.library | pthread thread #1       | 2
+stdc.library | stdcio.library | pthread thread #1       | 2
+posixc.library | othread | C:othread | 1
+stdc.library | posixc.library | C:othread | 1
+stdcio.library | posixc.library | C:othread | 1
+stdc.library | stdcio.library | C:othread | 2
+stdcio.library | othread | C:othread | 1
+stdc.library | othread | C:othread | 1
+posixc.library | posixc.library | pthread thread #2       | 1
+stdc.library | posixc.library | pthread thread #2       | 1
+stdcio.library | posixc.library | pthread thread #2       | 1
+stdc.library | stdcio.library | pthread thread #2       | 1
+posixc.library | ccost | C:ccost | 25001
+stdc.library | posixc.library | C:ccost | 25001
+stdcio.library | posixc.library | C:ccost | 25001
+stdc.library | stdcio.library | C:ccost | 50002
+stdcio.library | ccost | C:ccost | 25001
+stdc.library | ccost | C:ccost | 25001
+own.library | ouse | C:ouse | 2
+posixc.library | own.library | C:ouse | 1
+stdc.library | posixc.library | C:ouse | 2
+stdcio.library | posixc.library | C:ouse | 2
+stdc.library | stdcio.library | C:ouse | 3
+stdcio.library | own.library | C:ouse | 1
+stdc.library | own.library | C:ouse | 1
+z1.library | own.library | C:ouse | 1
+posixc.library | z1.library | C:ouse | 1
+stdc.library | z1.library | C:ouse | 1
+z1.library | minigzip | C:minigzip | 1
+posixc.library | z1.library | C:minigzip | 1
+stdc.library | posixc.library | C:minigzip | 1
+stdcio.library | posixc.library | C:minigzip | 1
+stdc.library | stdcio.library | C:minigzip | 2
+stdc.library | z1.library | C:minigzip | 1
+posixc.library | minigzip | C:minigzip | 1
+stdcio.library | minigzip | C:minigzip | 1
+stdc.library | minigzip | C:minigzip | 1
+stdc.library | MultiView | SYS:Utilities/MultiView | 1
+usergroup.library | whoami | C:whoami | 1
+posixc.library | usergroup.library | C:whoami | 1
+stdc.library | posixc.library | C:whoami | 1
+stdcio.library | posixc.library | C:whoami | 1
+stdc.library | stdcio.library | C:whoami | 1
+stdc.library | usergroup.library | C:whoami | 1
+-- m68k
+    posixc.library | othread | C:othread | 1
+    stdc.library | posixc.library | C:othread | 1
+    stdcio.library | posixc.library | C:othread | 1
+    stdc.library | stdcio.library | C:othread | 2
+    stdcio.library | othread | C:othread | 1
+    stdc.library | othread | C:othread | 1
+    posixc.library | posixc.library | pthread thread #1       | 1
+    stdc.library | posixc.library | pthread thread #1       | 1
+    stdcio.library | posixc.library | pthread thread #1       | 1
+    stdc.library | stdcio.library | pthread thread #1       | 1
+    posixc.library | posixc.library | pthread thread #2       | 1
+    stdc.library | posixc.library | pthread thread #2       | 1
+    stdcio.library | posixc.library | pthread thread #2       | 1
+    stdc.library | stdcio.library | pthread thread #2       | 1
+    own.library | ouse | C:ouse | 2
+    posixc.library | own.library | Lib & Dev Loader Daemon | 1
+    stdc.library | posixc.library | Lib & Dev Loader Daemon | 1
+    stdcio.library | posixc.library | Lib & Dev Loader Daemon | 1
+    stdc.library | stdcio.library | Lib & Dev Loader Daemon | 2
+    stdcio.library | own.library | Lib & Dev Loader Daemon | 1
+    stdc.library | own.library | Lib & Dev Loader Daemon | 1
+    z1.library | own.library | C:ouse | 1
+    posixc.library | z1.library | C:ouse | 1
+    stdc.library | posixc.library | C:ouse | 1
+    stdcio.library | posixc.library | C:ouse | 1
+    stdc.library | stdcio.library | C:ouse | 1
+    stdc.library | z1.library | C:ouse | 1
+    stdc.library | MultiView | SYS:Utilities/MultiView | 1
+-- the address, three targets
+[a64-p2w] whoopens =: rc 0
+    ok  the opening is seen to come from this program's segments; address 00000000003fdd8c
+[p2w] whoopens =: rc 0
+    ok  the opening is seen to come from this program's segments; address 0000000042eb4a40
+[p2m-w] whoopens =: rc 0
+    ok  the opening is seen to come from this program's segments; address 078323f0
+
+=== keep
+[p2k0] keep resident: rc 0
+    stays
+[p2k0] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2k0] keep heir: rc 0
+    handed over
+[p2k0] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2k1] keep resident: rc 0
+    stays
+[p2k1] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2k1] keep heir: rc 0
+    handed over
+[p2k1] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[a64-p2k] keep resident: rc 0
+    stays
+[a64-p2k] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[a64-p2k] keep heir: rc 0
+    handed over
+[a64-p2k] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-k0] keep resident: rc 0
+    stays
+[p2m-k0] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2m-k0] keep heir: rc 0
+    handed over
+[p2m-k0] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-k1] keep resident: rc 0
+    stays
+[p2m-k1] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2m-k1] keep heir: rc 0
+    handed over
+[p2m-k1] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+
+=== mload
+[p2lp] Wait 12: rc 0
+[p2lp] mload p 1 1: rc 0
+    pool, 1 owners, 1 tasks: empty 16384 bytes each
+      1554358 pairs a second, 643 ns each; 0 failed; largest free 128314 KB, then 128314 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[p2lp] mload p 10 1: rc 0
+    pool, 10 owners, 1 tasks: empty 16384 bytes each
+      1475809 pairs a second, 677 ns each; 0 failed; largest free 128314 KB, then 128314 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[p2lp] mload p 50 1: rc 0
+    pool, 50 owners, 1 tasks: empty 16384 bytes each
+      1341322 pairs a second, 745 ns each; 0 failed; largest free 128314 KB, then 128314 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[p2lp] mload p 1 1 x: rc 0
+    pool, 1 owners, 1 tasks: empty 16384 bytes each
+      shortage: 601120 free, 2647 blocks of 100 fitted; every second freed: 4 KB for the library NO, for the system yes; 0 bytes not back
+[p2ls] Wait 12: rc 0
+[p2ls] mload s 1 1: rc 0
+    single, 1 owners, 1 tasks: empty 0 bytes each
+      1425172 pairs a second, 701 ns each; 0 failed; largest free 138363 KB, then 138363 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14432
+[p2ls] mload s 10 1: rc 0
+    single, 10 owners, 1 tasks: empty 0 bytes each
+      1344370 pairs a second, 743 ns each; 0 failed; largest free 138363 KB, then 138363 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14432
+[p2ls] mload s 50 1: rc 0
+    single, 50 owners, 1 tasks: empty 0 bytes each
+      1311249 pairs a second, 762 ns each; 0 failed; largest free 138363 KB, then 138363 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14432
+[p2ls] mload s 1 1 x: rc 0
+    single, 1 owners, 1 tasks: empty 0 bytes each
+      shortage: 601152 free, 3372 blocks of 100 fitted; every second freed: 4 KB for the library NO, for the system NO; 0 bytes not back
+[p2m-lp] Wait 5: rc 0
+[p2m-lp] mload p 1 1: rc 0
+    pool, 1 owners, 1 tasks: empty 104 bytes each
+      2021 pairs a second, 494682 ns each; 0 failed; largest free 65535 KB, then 65535 KB; free pieces 213, then 211
+      100 blocks of 100 bytes take 14616
+[p2m-lp] mload p 10 1: rc 0
+    pool, 10 owners, 1 tasks: empty 104 bytes each
+      2385 pairs a second, 419199 ns each; 0 failed; largest free 65535 KB, then 65535 KB; free pieces 230, then 226
+      100 blocks of 100 bytes take 14616
+[p2m-lp] mload p 50 1: rc 0
+    pool, 50 owners, 1 tasks: empty 104 bytes each
+      2214 pairs a second, 451569 ns each; 0 failed; largest free 65535 KB, then 65535 KB; free pieces 289, then 280
+      100 blocks of 100 bytes take 14616
+[p2m-lp] mload p 1 1 x: rc 0
+    pool, 1 owners, 1 tasks: empty 104 bytes each
+      shortage: 600496 free, 3509 blocks of 100 fitted; every second freed: 4 KB for the library NO, for the system yes; 0 bytes not back
+[p2m-ls] Wait 5: rc 0
+[p2m-ls] mload s 1 1: rc 0
+    single, 1 owners, 1 tasks: empty 0 bytes each
+      1794 pairs a second, 557258 ns each; 0 failed; largest free 65535 KB, then 65535 KB; free pieces 231, then 232
+      100 blocks of 100 bytes take 12000
+[p2m-ls] mload s 10 1: rc 0
+    single, 10 owners, 1 tasks: empty 0 bytes each
+      1346 pairs a second, 742942 ns each; 0 failed; largest free 65535 KB, then 65535 KB; free pieces 296, then 291
+      100 blocks of 100 bytes take 12000
+[p2m-ls] mload s 50 1: rc 0
+    single, 50 owners, 1 tasks: empty 0 bytes each
+      773 pairs a second, 1292824 ns each; 0 failed; largest free 65535 KB, then 65535 KB; free pieces 445, then 535
+      100 blocks of 100 bytes take 12000
+[p2m-ls] mload s 1 1 x: rc 0
+    single, 1 owners, 1 tasks: empty 0 bytes each
+      shortage: 600600 free, 4933 blocks of 100 fitted; every second freed: 4 KB for the library NO, for the system NO; 0 bytes not back
+[a64-p2a] mload n 4 1: rc 0
+    no memory at all, 4 owners, 1 tasks: empty 0 bytes each
+      3555170 pairs a second, 281 ns each; 0 failed; largest free 967107 KB, then 967107 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 0
+[a64-p2a] mload n 4 2: rc 0
+    no memory at all, 4 owners, 2 tasks: empty 0 bytes each
+      3981679 pairs a second, 502 ns each; 0 failed; largest free 967107 KB, then 967107 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 0
+[a64-p2a] mload n 4 4: rc 0
+    no memory at all, 4 owners, 4 tasks: empty 0 bytes each
+      4480871 pairs a second, 892 ns each; 0 failed; largest free 967067 KB, then 967067 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 0
+[a64-p2a] mload p 4 1: rc 0
+    pool, 4 owners, 1 tasks: empty 16384 bytes each
+      126633 pairs a second, 7896 ns each; 0 failed; largest free 966949 KB, then 966827 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[a64-p2a] mload p 4 2: rc 0
+    pool, 4 owners, 2 tasks: empty 16384 bytes each
+      143204 pairs a second, 13966 ns each; 0 failed; largest free 966749 KB, then 966802 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[a64-p2a] mload p 4 4: rc 0
+    pool, 4 owners, 4 tasks: empty 16384 bytes each
+      183671 pairs a second, 21776 ns each; 0 failed; largest free 966348 KB, then 966226 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[a64-p2a] mload p 1 4: rc 0
+    pool, 1 owners, 4 tasks: empty 16384 bytes each
+      24833 pairs a second, 161072 ns each; 0 failed; largest free 966310 KB, then 966270 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 16384
+[a64-p2a] mload s 4 1: rc 0
+    single, 4 owners, 1 tasks: empty 0 bytes each
+      75508 pairs a second, 13243 ns each; 0 failed; largest free 967068 KB, then 967020 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14400
+[a64-p2a] mload s 4 2: rc 0
+    single, 4 owners, 2 tasks: empty 0 bytes each
+      103518 pairs a second, 19320 ns each; 0 failed; largest free 966841 KB, then 966662 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14400
+[a64-p2a] mload s 4 4: rc 0
+    single, 4 owners, 4 tasks: empty 0 bytes each
+      122357 pairs a second, 32688 ns each; 0 failed; largest free 966332 KB, then 966437 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14400
+[a64-p2a] mload s 1 4: rc 0
+    single, 1 owners, 4 tasks: empty 0 bytes each
+      34720 pairs a second, 115204 ns each; 0 failed; largest free 966241 KB, then 966388 KB; free pieces 0, then 0
+      100 blocks of 100 bytes take 14400

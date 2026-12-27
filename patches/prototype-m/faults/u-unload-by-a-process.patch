@@ -1,0 +1,366 @@
+diff --git a/compiler/crt/common/__runhooks.h b/compiler/crt/common/__runhooks.h
+index 98b0758b..ef07c7f1 100644
+--- a/compiler/crt/common/__runhooks.h
++++ b/compiler/crt/common/__runhooks.h
+@@ -38,6 +38,15 @@
+    module hooks' rh_Leave gets the same key for the module that was loaded. */
+ #define CRT_OPENHOOKS_SEMNAME "crt.open-hooks.v1"
+ 
++/* EXPERIMENT U: lddemon.resource asks, under Forbid(), before it unloads a
++   library: would the C library have to wait? Hooks that answer must not wait. */
++#define CRT_BUSYHOOKS_SEMNAME "crt.busy-hooks.v1"
++struct CRTBusyHook
++{
++    struct MinNode      bh_Node;
++    BOOL                (*bh_Busy)(struct Library *);
++};
++
+ /* EXPERIMENT M.2: a program that left with Exit() has not closed what its start
+    code opened. rh_Leave names it in the array it is given, and whoever called
+    the hooks closes it afterwards, when no code of the C libraries runs. The
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index bcacd9e0..7e1a1000 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -144,6 +144,19 @@ static int __expunge_modfds(struct PosixCIntBase *PosixCBase)
+     modfd_slots = 0;
+     return 1;
+ }
++/* EXPERIMENT U: has this module's base a file open? Does not wait. */
++BOOL __module_has_files(struct PosixCIntBase *module)
++{
++    BOOL found = FALSE;
++    int i;
++
++    if (!AttemptSemaphoreShared(&modfd_sem))
++        return TRUE;
++    for (i = 0; i < modfd_slots && !found; i++)
++        found = modfds[i].desc && modfds[i].module == module;
++    ReleaseSemaphore(&modfd_sem);
++    return found;
++}
+ ADD2INITLIB(__init_modfds, 1);
+ ADD2EXPUNGELIB(__expunge_modfds, 1);
+ 
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index ef2087d8..af6f00f7 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -150,6 +150,8 @@ struct PosixCIntBase {
+     struct MinNode run_thread;          /* a thread's base: in the list of threads */
+     struct PosixCIntBase *run_program;  /* and the base of its program */
+     BOOL run_ended;                     /* a program's: files go with the last thread */
++    struct MinNode module_node;         /* EXPERIMENT U: in the list of modules' bases, */
++    IPTR module_name;                   /* by ln_Name; or a thread's base: its module */
+     BOOL module;                        /* EXPERIMENT M.1: opened by a module for itself */
+ };
+ 
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 6b2ea76a..bb627ff3 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -122,6 +122,7 @@ static void leave(struct CRTRunSaved *s, struct Library **closing)
+ }
+ 
+ /* EXPERIMENT M.1: around the initialisation of a module that is loaded. */
++static struct MinList modbases;    /* EXPERIMENT U: by module_node */
+ #define LOADING(task) ((IPTR)(task) | 1)
+ static void enter_module(struct CRTRunSaved *s)
+ {
+@@ -138,6 +139,13 @@ static void leave_module(struct CRTRunSaved *s, struct Library **closing)
+     {
+         base->module = TRUE;
+         __GM_SetModule((IPTR)base);
++        if (s && !base->module_node.mln_Succ)
++        {
++            ObtainSemaphore(&runsem);
++            base->module_name = ((struct CRTClientSaved *)s)->cs_Key;
++            AddTail((struct List *)&modbases, (struct Node *)&base->module_node);
++            ReleaseSemaphore(&runsem);
++        }
+         /* Input and output are those of whoever loads the module. */
+         for (i = 0; i < 3; i++)
+             close(i);
+@@ -240,6 +248,33 @@ static struct Library *forget_client(IPTR key)
+     return base;
+ }
+ 
++/* EXPERIMENT U: a module with files, a directory of its own, or a thread. */
++BOOL __module_has_files(struct PosixCIntBase *module);  /* __fdesc.c */
++static BOOL busy(struct Library *library)
++{
++    IPTR name = (IPTR)library->lib_Node.ln_Name;
++    struct ModuleBase *m;
++    struct MinNode *n;
++    BOOL busy = FALSE;
++
++    if (!AttemptSemaphore(&runsem))
++        return TRUE;
++    ForeachNode(&modbases, n)
++    {
++        struct PosixCIntBase *b = (struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, module_node));
++        if (b->module_name == name && (b->cd_changed || __module_has_files(b)))
++            busy = TRUE;
++    }
++    if ((m = find_module((IPTR)library)) && (m->base->cd_changed || __module_has_files(m->base)))
++        busy = TRUE;
++    ForeachNode(&threads, n)
++        if (((struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, run_thread)))->module_name == name)
++            busy = TRUE;
++    ReleaseSemaphore(&runsem);
++    return busy;
++}
++static struct CRTBusyHook busyhook = { .bh_Busy = busy };
++
+ static struct CRTClientHook clienthook = { { .rh_Enter = enter_client, .rh_Leave = leave_client }, forget_client };
+ static struct CRTRunHook modhook = { .rh_Enter = enter_module, .rh_Leave = leave_module };
+ static struct CRTRunHook hook = { .rh_Enter = enter, .rh_Leave = leave };
+@@ -250,12 +285,15 @@ static int __init_runhook(struct PosixCIntBase *PosixCBase)
+     NEWLIST((struct List *)&saved);
+     NEWLIST((struct List *)&threads);
+     NEWLIST((struct List *)&modules);
++    NEWLIST((struct List *)&modbases);
+     return __crt_add_runhook(CRT_RUNHOOKS_SEMNAME, &hook) && __crt_add_runhook(CRT_MODHOOKS_SEMNAME, &modhook)
+-        && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
++        && __crt_add_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook)
++        && __crt_add_runhook(CRT_BUSYHOOKS_SEMNAME, (struct CRTRunHook *)&busyhook);
+ }
+ 
+ static void __exit_runhook(struct PosixCIntBase *PosixCBase)
+ {
++    __crt_rem_runhook(CRT_BUSYHOOKS_SEMNAME, (struct CRTRunHook *)&busyhook);
+     __crt_rem_runhook(CRT_CLIENTHOOKS_SEMNAME, &clienthook.ch_Hook);
+     __crt_rem_runhook(CRT_MODHOOKS_SEMNAME, &modhook);
+     __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+@@ -270,6 +308,11 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
+     struct MinNode *n;
+ 
+     ObtainSemaphore(&runsem);
++    if (PosixCBase->module_node.mln_Succ)
++    {
++        Remove((struct Node *)&PosixCBase->module_node);
++        PosixCBase->module_node.mln_Succ = NULL;
++    }
+     ForeachNode(&threads, n)
+     {
+         struct PosixCIntBase *t = (struct PosixCIntBase *)((char *)n - offsetof(struct PosixCIntBase, run_thread));
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+index ff20d3a1..3abe99cd 100644
+--- a/compiler/crt/posixc/__threadhook.c
++++ b/compiler/crt/posixc/__threadhook.c
+@@ -113,7 +113,10 @@ static void posixc_thread_enter(void)
+     {
+         __posixc_run_thread_enter((struct PosixCIntBase *)base);
+         if (module)
++        {
+             ((struct PosixCIntBase *)base)->run_program = NULL;
++            ((struct PosixCIntBase *)base)->module_name = module;
++        }
+         __GM_SetThreadBase((IPTR)base, TRUE, (IPTR)((struct PosixCIntBase *)base)->run_program);
+     }
+ }
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 21458fcb..0b03b911 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -522,7 +522,7 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+         ForeachNode(&__stdc_memctxs, ctx) {
+             if(ctx->module && ctx->libname == name) {
+                 SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+-                *(IPTR *)inherit = 1;
++                *(IPTR *)inherit = name;
+                 break;
+             }
+         }
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 43c8faa4..48c25d09 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -394,6 +394,86 @@ static void mod_opened(struct Library *library, struct ExecBase *SysBase)
+     ReleaseSemaphore(&reg->sem);
+ }
+ 
++/* EXPERIMENT U: a library whose unloading has to wait is taken out of the list
++   at once; the unloader does the rest, without Forbid(). Call under Forbid(). */
++struct BusyHook { struct MinNode node; BOOL (*busy)(struct Library *); };
++static BOOL is_busy(struct Library *library, struct ExecBase *SysBase)
++{
++    struct ModHooks *reg = (struct ModHooks *)FindSemaphore("crt.busy-hooks.v1");
++    struct BusyHook *hook;
++    BOOL busy = FALSE;
++
++    if (!reg)
++        return FALSE;
++    if (!AttemptSemaphoreShared(&reg->sem))
++        return TRUE;
++    ForeachNode(&reg->hooks, hook)
++        busy |= hook->busy(library);
++    ReleaseSemaphore(&reg->sem);
++    return busy;
++}
++
++static BOOL in_list(struct List *list, struct Library *library)
++{
++    struct Node *n;
++
++    ForeachNode(list, n)
++        if (n == &library->lib_Node)
++            return TRUE;
++    return FALSE;
++}
++
++static BOOL hand_over(struct IntLDDemonBase *ldBase, struct Library *library, struct ExecBase *SysBase)
++{
++    /* Itself: what it closes on the way goes the usual way. */
++    if (!ldBase->dl_Unloader || FindTask(NULL) == &ldBase->dl_Unloader->pr_Task
++        || library->lib_OpenCnt || !in_list(&SysBase->LibList, library) || !is_busy(library, SysBase))
++        return FALSE;
++    Remove(&library->lib_Node);
++    AddTail(&ldBase->dl_Leaving, &library->lib_Node);
++    Signal(&ldBase->dl_Unloader->pr_Task, SIGBREAKF_CTRL_F);
++    return TRUE;
++}
++
++static AROS_PROCH(Unloader, argptr, argsize, SysBase)
++{
++    AROS_PROCFUNC_INIT
++
++    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
++    struct Library *DOSBase = ldBase->dl_DOSBase;
++    struct Library *library;
++    BPTR seglist;
++
++    for (;;)
++    {
++        Wait(SIGBREAKF_CTRL_F);
++        for (;;)
++        {
++            Forbid();
++            library = (struct Library *)GetHead(&ldBase->dl_Leaving);
++            Permit();
++            if (!library)
++                break;
++            seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
++                        AROS_LCA(struct Library *, library, D0),
++                        struct Library *, library);
++            Forbid();
++            if ((struct Library *)GetHead(&ldBase->dl_Leaving) == library)
++            {
++                /* It refused: everybody may have it again. */
++                Remove(&library->lib_Node);
++                Enqueue(&SysBase->LibList, &library->lib_Node);
++            }
++            Permit();
++            if (seglist)
++                UnLoadSeg(seglist);
++        }
++    }
++    return 0;
++
++    AROS_PROCFUNC_EXIT
++}
++
+ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resname, struct Library *DOSBase, struct ExecBase *SysBase)
+ {
+     struct ModSaved saved[MAXMODHOOKS];
+@@ -545,6 +625,20 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+ 
+     ObtainSemaphore(&object->ldon_SigSem);
+ 
++    /* EXPERIMENT U: the old copy first has to be gone, with its files */
++    if (list == &SysBase->LibList && FindTask(NULL) != &ldBase->dl_Unloader->pr_Task)
++    {
++        for (;;)
++        {
++            Forbid();
++            tmplib = (struct Library *)FindName(&ldBase->dl_Leaving, stripped_libname);
++            Permit();
++            if (!tmplib)
++                break;
++            Delay(1);
++        }
++    }
++
+     /* Try to find the resident in the list */
+ #if defined(__AROSEXEC_SMP__)
+     ObtainSystemLock(list, SPINLOCK_MODE_READ, LOCKF_FORBID);
+@@ -779,8 +873,21 @@ AROS_LH1(void, CloseLibrary,
+         /* taken before the vector runs: the library may be gone after it */
+         struct LDObjectNode *object = LDLockObject(library->lib_Node.ln_Name, SysBase);
+ #endif
++        BOOL later;
++
+         Forbid();
++        /* EXPERIMENT U: the last one closes a library that has been asked to go.
++           What it holds may be a base of its own: the public one has the name. */
++        struct Library *root = (struct Library *)FindName(&SysBase->LibList, library->lib_Node.ln_Name);
++
++        later = root && root->lib_Node.ln_Name == library->lib_Node.ln_Name
++            && root->lib_OpenCnt == 1 && (root->lib_Flags & LIBF_DELEXP)
++            && FindTask(NULL) != &ldBase->dl_Unloader->pr_Task && is_busy(root, SysBase);
++        if (later)
++            root->lib_Flags &= ~LIBF_DELEXP;
+         seglist = AROS_LVO_CALL0(BPTR, struct Library *, library, 2, );
++        if (later && !hand_over(ldBase, root, SysBase))
++            root->lib_Flags |= LIBF_DELEXP;
+         if( seglist )
+         {
+             ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+@@ -849,6 +956,11 @@ AROS_LH1(void, RemLibrary,
+     D(bug("[LDDemon] %s()\n", __func__));
+ 
+     Forbid();
++    if (hand_over(ldBase, library, SysBase))
++    {
++        Permit();
++        return;
++    }
+     /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
+     seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
+                 AROS_LCA(struct Library *, library, D0),
+@@ -1082,6 +1194,8 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+     ldBase->dl_DOSBase = DOSBase;
+ 
+     NEWLIST(&ldBase->dl_LDObjectsList);
++    NEWLIST(&ldBase->dl_Leaving);
++    ldBase->dl_Unloader = NULL;
+     InitSemaphore(&ldBase->dl_LDObjectsListSigSem);
+ 
+     SysBase->ex_RamLibPrivate = ldBase;
+@@ -1116,6 +1230,21 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+         Alert( AT_DeadEnd | AN_RAMLib | AG_ProcCreate );
+     }
+ 
++    {
++        struct TagItem utags[] =
++        {
++            { NP_Entry, (IPTR)Unloader },
++            { NP_Input, 0 },
++            { NP_Output, 0 },
++            { NP_WindowPtr, -1 },
++            { NP_Name, (IPTR)"Library Unloader" },
++            { NP_Priority, 0 },
++            { NP_StackSize, 32768 },
++            { TAG_END, 0 }
++        };
++        ldBase->dl_Unloader = CreateNewProc(utags);
++    }
++
+     /* Fix up the MsgPort */
+ 
+     ldBase->dl_LDDemonPort->mp_SigTask = ldBase->dl_LDDemonTask;
+diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
+index eda9c816..cda0c450 100644
+--- a/rom/lddemon/lddemon.h
++++ b/rom/lddemon/lddemon.h
+@@ -29,6 +29,10 @@ struct IntLDDemonBase
+     BYTE		            (*__OpenDevice)();
+ 
+     ULONG		            dl_LDReturn;
++
++    /* EXPERIMENT U: libraries on their way out, and who unloads them */
++    struct List             dl_Leaving;
++    struct Process          *dl_Unloader;
+ };
+ 
+ #endif /* LDDEMON_H */

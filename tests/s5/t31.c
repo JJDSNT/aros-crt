@@ -22,6 +22,7 @@
  *   give=N await=N   signals between processes */
 #define LOG "SYS:out/t31.log"
 #include "../qualification/cases/note.h"
+#include <exec/execbase.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <stdlib.h>
@@ -45,6 +46,10 @@ static void got(const char *what, int r, char *b)
     note(F("%s %s got %p text %s\n"), F(tag == 'A' ? "A" : "B"), F(what), r, F(r > 0 ? b : "none"));
 }
 static int mine(void *data) { void **p = data; *p = malloc(5000); if (*p) memset(*p, 0x33, 5000); return write(out, "called\n", 7); }
+/* Every Wait() of this task while Forbid() is on (x86_64) */
+static struct Task *me; static volatile int armed, waits; static APTR old;
+static ULONG wait_(ULONG set, APTR base) { if (armed && SysBase->TDNestCnt >= 0 && FindTask(NULL) == me) waits++; return ((ULONG (*)(ULONG, APTR))old)(set, base); }
+static void watch(int on) { me = FindTask(NULL); Forbid(); if (on) old = SetFunction((struct Library *)SysBase, -53 * LIB_VECTSIZE, (APTR)wait_); else SetFunction((struct Library *)SysBase, -53 * LIB_VECTSIZE, old); Permit(); armed = on; }
 int main(int argc, char **argv)
 {
     static char b[8]; int start = errno, i; mode_t m = umask(0); umask(m);
@@ -91,9 +96,9 @@ int main(int argc, char **argv)
             r = WCall(mine, &p); for (k = 0; p && k < 5000; k++) ok &= p[k] == 0x33; note(F("call %p memory %p\n"), r, p && ok); free(p); r = write(out, "after\n", 6); note(F("after call %p\n"), r);
         }
         else if (!strcmp(w, "unload")) {
-            struct Library *l; struct DateStamp x, y; DateStamp(&x);
+            struct Library *l; struct DateStamp x, y; watch(1); DateStamp(&x);
             Forbid(); if ((l = (struct Library *)FindName(&SysBase->LibList, S(argv[i + 1]))) && !l->lib_OpenCnt) RemLibrary(l); l = (struct Library *)FindName(&SysBase->LibList, S(argv[i + 1])); Permit(); i++;
-            DateStamp(&y); note(F("unload: there %p after %p ticks\n"), l != NULL, (y.ds_Minute - x.ds_Minute) * 3000 + y.ds_Tick - x.ds_Tick);
+            DateStamp(&y); watch(0); note(F("waits under Forbid %p\n"), waits); note(F("unload: there %p after %p ticks\n"), l != NULL, (y.ds_Minute - x.ds_Minute) * 3000 + y.ds_Tick - x.ds_Tick);
         }
         else if (!strcmp(w, "fill")) { void *o[24]; int k; for (k = 0; k < 24; k++) if ((o[k] = AllocMem(65536, MEMF_ANY))) memset(o[k], 0xAA, 65536); for (k = 0; k < 24; k++) if (o[k]) FreeMem(o[k], 65536); }
         else if (!strcmp(w, "state")) { char d[64]; note(F("state errno %p umask %p directory %s\n"), start, m, F(getcwd(d, 64) ? d : "none")); }

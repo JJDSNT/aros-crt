@@ -1,0 +1,59 @@
+# Two real libraries on M: one with state of its own, one with workers
+
+2026-12-27. Experiment 2 of 2, authorized by the owner after [stage 4B](evaluation-4b.md) (point E, and B). *Interfaces read, and predictions written, before any run.* Until now no real library had reached [state 3](real-libraries.md): *the mechanism mattered in it.*
+
+## Which, and why these
+
+| | `egl.library` | `zstd.library` |
+| --- | --- | --- |
+| **What** | Mesa 26.3 `libEGL`, as AROS builds it | zstd 1.6.0, with the AROS interface file |
+| **Changed for this** | **nothing:** the stock file of the build | built with zstd's own option `ZSTD_MULTITHREAD` and `libpthread`, which AROS leaves out; no line of source changed |
+| **State of its own** | one list of displays for all clients, from `calloc()`; an `atexit()` function | none that is global |
+| **Workers** | none started in these tests | a pool of threads *for each context*, started inside a client's call |
+| **Form** | *one* | a base for each client, with a root base (as Mesa) |
+
+*Not taken:* OpenAL and Inference. Both open the C library in a process of their own, a workaround that hides what is to be seen, and need C++. *Limit:* two libraries, one of them with an option that AROS does not use today.
+
+## What the interfaces themselves ask for
+
+Read in the headers and sources, for the owner's condition that legitimate transfer and sharing be preserved.
+
+| Interface | What it says | Rule of the contract |
+| --- | --- | --- |
+| `eglGetDisplay()` | the same display for everybody who asks for the same screen: **shared**, the library's | the library's own memory; system |
+| `eglGetPlatformDisplay()` with a client's descriptor | the specification makes the library **copy it in the call**, *"since we'll need it past the call"* | W2b, the copy; exactly what M needs |
+| `eglDebugMessageControlKHR()` | the library **keeps a function of the client**, for all, until another is set | W2c. *Nobody tells the library that the client has ended* |
+| `atexit()` in AROS's EGL | replaced by the port: runs when the library goes, *"library data is shared"*, says its comment | U1. The port had to build by hand what M gives |
+| `ZSTD_createCDict()`, `_loadDictionary()` | **copies** the dictionary | the library's own |
+| `ZSTD_createDDict_byReference()`, `_refPrefix()`, `_refCDict()` | **lent:** *"must outlive"*, said each time | the client's duty; contract |
+| workers of zstd | input is copied into the library's buffers, output is copied out in the client's call | workers touch the library's memory only |
+
+**No interface was found here that hands over a plain block of the client's.** Two more that do not need way 4 of [memory](memory-handed-over.md#ways); it is no proof that none exists.
+
+## Tests
+
+| | Steps | Has to be so |
+| --- | --- | --- |
+| **E1** | A asks for the display, forgets 200 KB, ends; memory is written over; B asks | the same display, usable |
+| **E2** | free memory after A's end, library loaded | A's 200 KB back |
+| **E3** | the library is unloaded after both | its exit function runs, no crash, memory back |
+| **E4** | B initializes the display, makes a context, ends without tidying; C does it again | works. *Whether a driver runs in this guest is not known; if the base cannot, no result* |
+| **E5** | A sets a debug function and ends; B makes an error | *no interface can make this right;* recorded without a verdict |
+| **Z1** | A and B each compress and unpack 4 MB with 2 workers, tidy up | right; memory back |
+| **Z2** | A gives work to the workers and **ends without waiting or tidying** | A ends in bounded time |
+| **Z3** | B uses the library after Z2 | right |
+| **Z4** | A makes a dictionary object and hands it to B by its address; A ends | B packs and unpacks with it |
+| **Z5** | the library is unloaded after Z2 | workers end, memory back, no wait under `Forbid()` |
+
+## Predictions
+
+| | Base | M.2-b | u (*all changes*) |
+| --- | --- | --- | --- |
+| E1 | same display, whole, *because A's memory is kept* | whole | **whole** |
+| E2 | **not back** | back | **back** |
+| E3 | no crash, *less sure* | back | **back** |
+| E5 | calls code that is gone | the same | the same |
+| Z1 | right | right | right |
+| Z2 | **A does not end** | **A does not end** | **ends** |
+| Z3, Z4 | not reached; Z4 whole | the same; Z4 *lost if the library is unloaded meanwhile*, else whole | **right** |
+| Z5 | - | - | **memory back** |

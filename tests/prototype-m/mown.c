@@ -43,3 +43,26 @@ int MSelect(int *number, int *size)
 int MOpen(void) { return open("SYS:out/lib.txt", O_CREAT | O_RDWR | O_TRUNC, 0666); }
 int MSay(int number, const char *text) { return write(number, text, strlen(text)); }
 int MClose(int number) { return close(number); }
+/* munload: a stream with data that nobody flushed. buffer: 0 the C library's, 1 in this library's own data, 2 from malloc() */
+static FILE *stream;
+static char own_buffer[8192] __attribute__((aligned(16)));
+int MStream(const char *path, int buffer)
+{
+    int i;
+    if (!(stream = fopen(path, "w"))) return 0;
+    if (buffer && setvbuf(stream, buffer == 1 ? own_buffer : malloc(8192), _IOFBF, 8192)) return -1;
+    for (i = 0; i < 200; i++) fprintf(stream, "line %03d\n", i);
+    return 1;
+}
+/* bytes of a file, read by this library; -1 when it is not there, -2 when a line is wrong */
+int MSize(const char *path)
+{
+    char line[40], want[40]; int n = 0, i = 0; FILE *f = fopen(path, "r");
+    if (!f) return -1;
+    while (fgets(line, sizeof line, f)) { snprintf(want, sizeof want, i < 200 ? "line %03d\n" : "last\n", i); i++; if (strcmp(line, want)) n = -100000; n += strlen(line); }
+    fclose(f);
+    return n < 0 ? -2 : n;
+}
+#ifndef __POSIXC_RELLIBBASE__
+static void __attribute__((destructor)) end(void) { if (stream) fprintf(stream, "last\n"); }
+#endif

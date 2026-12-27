@@ -19,6 +19,8 @@ for f in start end; do "${gcc[@]}" -O2 -w -fno-tree-loop-distribute-patterns -I"
 "${cc[@]}" -I"$g" "${def[@]}" -c "$here/mown.c" -o "$g/mown.o"
 "${gcc[@]}" -nostartfiles "$g/start.o" "$g/mown.o" "$g/end.o" -o "$out/prog/Libs/mown.library" "${rel[@]}"
 "${cc[@]}" -I"$g" "$here/muse.c" "$g"/mown_*_stub.c -o "$out/prog/C/muse"
+"${cc[@]}" -I"$g" -DFORM_="\"${FORM:-one}\"" "$here/munload.c" "$g"/mown_*_stub.c -o "$out/prog/C/munload"
+for k in "w 0:u0" "w 1:u1" "w 2:u2" n:un m:um d:ud h:uh; do echo "shut SYS:out/a.txt munload ${k%:*}" > "$out/prog/C/${k#*:}.step"; done
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib -I"$g" "$here/mnative.c" "$g/mown_MErrno_stub.c" -o "$out/prog/C/mnative"
 "${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/mcount.c" -o "$out/prog/C/mcount"
 "${cc[@]}" -I"$g" "$here/mcost.c" "$g"/mown_*_stub.c -o "$out/prog/C/mcost"
@@ -51,5 +53,6 @@ for s in "$@"; do n=$(basename "$s"); echo "== $n"; for t in ${ONLY:-m c t l o r
 	[ ! -e "$out/$n-$t/trap" ] || echo "CRASH in $t"
 	for f in first second early cycle count1 count2 count3 cost; do x=$out/$n-$t/upper/out/$f.txt; [ ! -s "$x" ] || sed "s/^/$f: /" "$x"; done
 	[ ! -e "$out/$n-$t/upper/out/muse.log" ] || tr -cd '\11\12\40-\176' < "$out/$n-$t/upper/out/muse.log" || echo "no report"
+	[ ! -e "$out/$n-$t/upper/out/munload.log" ] || { echo "$t$(grep -q "DID NOT END" "$out/$n-$t.res" && echo " DID NOT END")"; tr -cd '\11\12\40-\176' < "$out/$n-$t/upper/out/munload.log" | sed -E 's/\b0{1,15}([0-9a-f])/\1/g'; }
 	[ $t != D ] || for f in lib own; do echo "$f.txt: $(tr "\n" " " < "$out/$n-$t/upper/out/$f.txt")"; done
 	case $t in G|J|A|O|e|f) grep -a "^mem" "$out/$n-$t/upper/out/driver.log" | tr -cd "\11\12\40-\176" | sed "s/^/  $t: /" || echo "  $t: NO RESULT";; r|w|l|x|n) sed "s/^/  $t: /" "$out/$n-$t/upper/out/driver.log" | tr -cd '\11\12\40-\176' | grep -E "loop|changed|muse|loaded|mnative|driver ends" || echo "  $t: NO RESULT";; esac; done; done

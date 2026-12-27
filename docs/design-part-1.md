@@ -649,6 +649,17 @@ Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be
 
 *One tick of the clock is 4 µs in the last row*, so a smaller difference is not seen. Memory for a run: owner 80 bytes and context 64, **144 of the 256 allowed**, by size of the structures; none for a process without a C library.
 
+### The whole suite on steps 4 and 5
+
+Suite 2.7, x86_64, 2 runs each, 244 verdicts, against steps 1 to 3 (`P1-kz`), whose verdicts are all those of `5e07+close1`. [Differences and verdicts](evidence/part-1/suite-step-5.txt).
+
+| | Fail to pass | For the worse |
+| --- | --- | --- |
+| **Step 4** | **14:** T01 *a*, T01c *a*, T02, T07 *cn* and *cs one* (isolation), T09 *d*, T10 *b*, T19 *a* `errno`, T25 *e* and *u* mask, T25 *l* directory, lock, data, file | **5, all F76:** T08 *a* and *d one*, T20 *l one*, T29 *c one* pass to fail; T23 *c one* failed before, now its must-pass control does too |
+| **Step 5** | **5 more, all `errno`:** T10 *a*, T19 *n*, T23 *n*, T25 *e*, T25 *u* | **none** |
+
+**P12 was too narrow, both ways.** It said *no change, except T10 `errno`*. Four more cases ask the same question, *does a program inside another begin with 0*, and we had not counted them; T07 and T25 follow from bases being found by run. And F76 was not foreseen. Two T07 records changed as well: a library's log now goes on after its first client has ended (`A1`, `L`).
+
 ### Creator, responsible, beneficiary
 
 2026-12-27, on a question of the owner. **Kept apart by the implementation, now shown by a test; the words here were not clear enough.** *In the name of* was used for two things.

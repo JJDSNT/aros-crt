@@ -286,7 +286,7 @@ Written before the code.
 | O8 | 0.36 to 0.44 µs for begin and end, 0.48 to 0.66 µs with one client | limit was 2 µs. `CurrentTaskContext()`: 4 to 5 ns |
 | Slots | same verdicts as before, 8 of 13 | their repair is not in this patch |
 
-**Found on the way: `task.resource` did not say its version.** genmodule fills in neither version nor size for a resource, so a client could not see whether the functions are there; my own test jumped to address 0 on the control kernel. The new one fills them in, an old one reads as 0. Version 1.9 is for people and messages; what decides is the size, because it shows that the functions are there. For all resources together that would be a repair of genmodule: F59 in the [findings](../AI_context/findings.md), not part of this. *Refusing openly, as decided, rests on this:* `TASKRES_HASOWNERS()`.
+**Found on the way: `task.resource` did not say its version.** genmodule fills in neither version nor size for a resource, so a client could not see whether the functions are there; my own test jumped to address 0 on the control kernel. The new one fills them in, an old one reads as 0. Version 1.9 is for people and messages; what decides is the size, because it shows that the functions are there. For all resources together that would be a repair of genmodule: F62 in the [findings](../AI_context/findings.md), not part of this. *Refusing openly, as decided, rests on this:* `TASKRES_HASOWNERS()`.
 
 **Order of work, honestly:** the rules and their test for the build machine were written together. *Red* is the control kernel, which has no such functions, and the six faults; not a run of the test before the code.
 
@@ -339,7 +339,7 @@ Written before the code.
 
 **Still open:**
 
-- **Modules set up while the system starts** do not come through `lddemon` and have no owner of their own. *Step 4 has to say in whose name a C library is opened there.*
+- **Modules set up while the system starts:** [answered below](#initresident-the-one-place-where-a-module-becomes-an-owner), but for what they open *later*.
 - **Several processors: compiled only.** `lddemon`, `dos` and the new files of `task.resource` compile for that variant without complaint; nothing of it has run.
 - Flushing memory runs the end of a module while the system's lists are locked, as it does with the module's own expunge today. Part 5.
 
@@ -373,11 +373,11 @@ Nor is it certain to be noticed at all: only a later module *at the same address
 
 2026-12-27, emulated 68030, own ROM with steps 1 to 3 *before* S4, C libraries of the pair: [`ownertest` 20 of 20, `runtest` 15 of 15, `loadtest` 16 of 16](evidence/part-1/steps-1-3-m68k.txt), one run each. First attempts had run into the time limit.
 
-**Open: the cost there.** Begin and end of an owner took 0.52 ms, a whole `RunCommand()` 0.87 ms, on a loaded machine and in an emulator. That relation is far worse than on x86_64 (0.4 of 3.2 µs). *No control measured yet*, so no verdict.
+**The cost there:** [below](#cost-on-m68k-and-what-it-consists-of).
 
 ### Unloading: waiting, segments in use, and the contract
 
-2026-12-27, on three questions of the project owner about F60. **The solution was right in its place, but it did not guarantee any of the three.** Eleven more checks in S4; [*Red*](evidence/part-1/step-3d-red.txt), with S4 as it was: 25 of 31, all three gaps shown. [*Green*](evidence/part-1/step-3d-green.txt): **32 of 32, three runs** (the last check is only reached when the one before it holds). [Rules on the build machine](evidence/part-1/step-3d-host.txt): right, the six faults still found.
+2026-12-27, on three questions of the project owner about F63. **The solution was right in its place, but it did not guarantee any of the three.** Eleven more checks in S4; [*Red*](evidence/part-1/step-3d-red.txt), with S4 as it was: 25 of 31, all three gaps shown. [*Green*](evidence/part-1/step-3d-green.txt): **32 of 32, three runs** (the last check is only reached when the one before it holds). [Rules on the build machine](evidence/part-1/step-3d-host.txt): right, the six faults still found.
 
 | Question | *Red* | Now |
 | --- | --- | --- |
@@ -405,3 +405,53 @@ Nor is it certain to be noticed at all: only a later module *at the same address
 - `UnLoadSeg()` has always taken a semaphore of `dos` itself; that is not changed.
 - No memory for the process: the daemon tries again. *Not tested.* Several processors: compiled, not run.
 
+### `InitResident()`: the one place where a module becomes an owner
+
+2026-12-27, on questions of the project owner. **A gap in the foundation, now closed.** Owners were begun by `lddemon` when *it* loaded something. `BindDrivers` and `pam.library` load segments and call `InitResident()` themselves. Such a module was *in the name of the program that called*: its end would have come with that program, with the module still in use.
+
+**No special treatment for them.** exec's `InitResident()` is what everybody calls: `lddemon`, those two, `InitCode()` for modules in ROM. `lddemon` takes its vector, as it does with `OpenLibrary()` and `RemLibrary()`. Two of the three places in `lddemon` that began an owner went away; the third is for m68k code without a resident, which nobody sets up with `InitResident()`.
+
+**Two rules, simpler than before:**
+
+- *The segments are the owner.* A second resident in the same segments joins the first. (*Not tested.*)
+- *A module that failed ends like any other: with its segments.* Whoever loaded them unloads them next. Only a module in ROM that failed ends at once, as nobody will unload it.
+
+[*Red*](evidence/part-1/step-3e-red.txt), before S4's repair and this: S4 k and S5 a, b, c fail, then the guest crashes. [*Green*](evidence/part-1/step-3e-green.txt): **47 of 47, three runs**, with `runtest` 15 and `ownertest` 20.
+
+| Question | Answer | Test |
+| --- | --- | --- |
+| **Set up before the hook is there** | hosted x86_64: 33 modules, 7 of them before `task.resource`; only 3 come later (console, RAM). They have no owner, and *belong to nobody by mistake*. They cannot need a C library while they are set up: it is on disk, `dos` comes last, and neither the hosted boot list nor the Amiga ROM has one. **Open, for step 4:** such a module may open one *later*, in the name of whoever calls it then | list printed by `loadtest`; lists read |
+| **Libraries and devices** | the same: told when removed and before the segments go | S4, S5 a |
+| **Resources** | no expunge. `RemResource()` only takes them off the list, so *it ends nothing*; the segments do. Refused while it is listed. In ROM: stays, as today | S5 b |
+| **Circles in our own start** | none. `task.resource` needs exec only. `lddemon` makes its own owner directly, *before* it takes the vectors, and that owner never ends. The hook needs neither `dos` nor the daemon | by reading; the system starts |
+| **`task.resource` missing or old** | no vector is taken; all as before. The C library then has to refuse (step 4) | *not tested with this version* |
+| **One inside the other** | each its own owner, the outer context back | S5 c |
+| **Fails; fails and leaves a context open** | ended once with its code there, context of the caller back, 0 bytes lost in 100 times | S5 c, d, e |
+| **Fails under `Forbid()`, with an end that waits** | nothing waits; ended afterwards, segments kept until then | S5 f |
+| **No memory, for each allocation** | refused as a whole, caller's context back | S5 g |
+
+**What does not become an owner, on purpose:** code without a resident that a library loads and calls (printer drivers, `camd` drivers, AHI). It works in the name of whoever loads it, who is also the one to unload it. *If that is a library working for a program, the name is the program's.* The same question as "later" above; both go to step 4 as Red tests.
+
+**Which ways of unloading are seen:** all that go through `dos`, as both functions pass one vector. Loading failures of `dos` itself pass there too and have no record. *Recursion:* the record is taken before the end runs, so the inner call finds none; an end that unloads another module is S4 i. *At the same time:* four tasks load and unload the same two modules, 175 to 187 starts, as many ends (S4 j).
+
+### Cost on m68k, and what it consists of
+
+2026-12-27, 68030 emulated, [numbers](evidence/part-1/step-3e-m68k-cost.txt). `costprobe` measures the parts in one guest, by turns.
+
+| Part | m68k, least | Share |
+| --- | --- | --- |
+| **begin and end of an owner** | **535 µs** | |
+| two allocations, cleared and freed | 375 µs | 70 % |
+| locks: 4 to 6 pairs of `Forbid()`, 9 µs each | 35 to 55 µs | 7 to 10 % |
+| the rest: calls, lists, the end itself | about 115 µs | 20 % |
+| each client more | 83 µs | |
+
+- **The cost is confirmed, and it is the allocator's.** The control's own allocations cost the same, 178 µs each; it is not ours to repair here.
+- **No verdict on a whole program.** With and without part 1, built from one tree, running side by side: 2.28 and 2.59 ms, *the new one faster*. Earlier runs gave 0.3 to 2.7 ms for the same thing. The noise is larger than what we look for. A first control, the pair's own ROM, was no control: even `FindTask()` differed.
+- x86_64: about 0.5 µs, allocations again half or more.
+
+**What can be saved, not done now:** owner and context in *one* block saves one allocation, at most a third. It keeps the invariants, if the block lives as long as the owner. Keeping blocks for the next program saves more, but holds memory. Neither is needed for correctness. **Taken up** in the efficiency step of part 1, after step 4, when a program *with* a C library can be measured; done if it lowers the whole by more than the noise and costs no memory.
+
+### Several processors: what the reference is
+
+Decided by the project owner, 2026-12-27: *hosted SMP is not mature enough to be a reference, not even for compiling.* Two errors in `owner.c` came from a macro that only the hosted variant needs, so from the way of building and not from our code; an earlier sentence here that all files compile was written before that was seen. With the headers of the **native PC**, all four files compile. Running: AArch64 with four processors in QEMU, *being built*; native PC in QEMU after it. QEMU does not show faults that need a weak memory order.

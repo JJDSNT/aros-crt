@@ -1,0 +1,20 @@
+Amiga (m68k, 68030 in Amiberry), 2026-12-27: one source tree, with and without part 1; both guests ran at the same time.
+control [mp-control] Wait 10: rc 0
+control [mp-control] costprobe: rc 0
+control     empty loop                                     least      495 ns, mean      502 ns
+control     Forbid(), Permit()                             least     8385 ns, mean     9054 ns
+control     AllocMem(), FreeMem() of 64, cleared           least   177990 ns, mean   490077 ns
+control     the same twice: record and context             least   361350 ns, mean   368614 ns
+control     FindTask()                                     least     1810 ns, mean     2285 ns
+control     a program without a C library                  least  2591960 ns, mean  2661189 ns
+new [mp-new] Wait 10: rc 0
+new [mp-new] costprobe: rc 0
+new     empty loop                                     least      500 ns, mean      613 ns
+new     Forbid(), Permit()                             least     8875 ns, mean    10946 ns
+new     AllocMem(), FreeMem() of 64, cleared           least   185815 ns, mean   202187 ns
+new     the same twice: record and context             least   374855 ns, mean   402158 ns
+new     FindTask()                                     least     1800 ns, mean     1842 ns
+new     begin and end of an owner                      least   534800 ns, mean   549772 ns
+new     the same with one client                       least   617760 ns, mean   629828 ns
+new     begin and end of a second context, same owner  least   258685 ns, mean   272494 ns
+new     a program without a C library                  least  2282680 ns, mean  2327029 ns

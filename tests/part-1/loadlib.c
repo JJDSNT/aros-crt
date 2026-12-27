@@ -10,6 +10,7 @@
 #include <proto/exec.h>
 #include <proto/task.h>
 #include "loadshared.h"
+#define TYPE (KIND == DEV ? NT_DEVICE : KIND == RES ? NT_RESOURCE : NT_LIBRARY)
 struct base { struct Library lib; BPTR seg; struct ExecBase *sys; struct Library *inner; };
 static struct OwnerClient client; static ULONG canary = 0x5afe5afe;
 struct ExecBase *SysBase;
@@ -21,6 +22,7 @@ static void ended(struct OwnerClient *c, ULONG phase, ULONG how)
 {
     struct load_shared *s = (struct load_shared *)FindSemaphore(SHARED);
     if (!s) return;
+    Forbid(); s->ends++; Permit();
     s->lib[KIND].end++; s->lib[KIND].how = how; s->lib[KIND].end_at = ++s->count; s->lib[KIND].broken |= canary != 0x5afe5afe || phase != OCP_END;
 }
 AROS_LH1(struct base *, Open, AROS_LHA(ULONG, v, D0), struct base *, b, 1, L) { AROS_LIBFUNC_INIT b->lib.lib_OpenCnt++; b->lib.lib_Flags &= ~LIBF_DELEXP; return b; AROS_LIBFUNC_EXIT }
@@ -44,16 +46,18 @@ static AROS_UFH3(struct base *, init, AROS_UFHA(APTR, d, D0), AROS_UFHA(BPTR, se
     struct lib_seen *me; struct Library *TaskResBase; struct TaskContext *c; struct base *b;
     SysBase = sys; TaskResBase = OpenResource("task.resource"); me = seen(); if (!me) return NULL;
     c = CurrentTaskContext(FALSE); me->owner = c ? c->tcx_Owner : NULL; me->task = FindTask(NULL); me->seg = seg; me->canary = &canary;
-    if (c && KIND != EMPTY) { client.oc_Function = ended; client.oc_Flags = OCF_ENDONLY; me->entered = AddOwnerClient(c->tcx_Owner, &client); }
-    if (KIND == FAILS) return NULL;
+    if (c && KIND != EMPTY) { client.oc_Function = ended; client.oc_Flags = OCF_ENDONLY; me->entered = AddOwnerClient(c->tcx_Owner, &client); if (me->entered) { Forbid(); ((struct load_shared *)FindSemaphore(SHARED))->inits++; Permit(); } }
+    { struct load_shared *s = (struct load_shared *)FindSemaphore(SHARED); if (s->during) { s->during(KIND); me->broken |= CurrentTaskContext(FALSE) != c; } }
+    if (KIND == LEAVES) BeginTaskContext(NULL, TOK_RUN);
+    if (KIND == FAILS || KIND == LEAVES) return NULL;
     b = (struct base *)MakeLibrary(table, NULL, NULL, sizeof(*b), BNULL); if (!b) return NULL;
-    b->lib.lib_Node.ln_Type = NT_LIBRARY; b->lib.lib_Node.ln_Name = (char *)name; b->lib.lib_Version = 1; b->lib.lib_IdString = (APTR)id; b->lib.lib_Flags = LIBF_CHANGED | LIBF_SUMUSED;
+    b->lib.lib_Node.ln_Type = TYPE; b->lib.lib_Node.ln_Name = (char *)name; b->lib.lib_Version = 1; b->lib.lib_IdString = (APTR)id; b->lib.lib_Flags = LIBF_CHANGED | LIBF_SUMUSED;
     b->seg = seg; b->sys = sys;
     if (KIND == OUTER) { b->inner = OpenLibrary("l0.library", 0); me->broken |= CurrentTaskContext(FALSE) != c; }
     if (KIND == SLOW) me->loading = 1;
-    AddLibrary(&b->lib);
+    if (KIND == DEV) AddDevice((struct Device *)b); else if (KIND == RES) AddResource(b); else AddLibrary(&b->lib);
     if (KIND == SLOW) { Signal((struct Task *)((struct load_shared *)FindSemaphore(SHARED))->parent, SIGBREAKF_CTRL_E); Wait(SIGBREAKF_CTRL_F); me->loading = 0; }
     return b;
     AROS_USERFUNC_EXIT
 }
-const struct Resident tag = { RTC_MATCHWORD, (struct Resident *)&tag, (APTR)(&tag + 1), 0, 1, NT_LIBRARY, 0, (char *)name, (char *)id, (APTR)init };
+const struct Resident tag = { RTC_MATCHWORD, (struct Resident *)&tag, (APTR)(&tag + 1), 0, 1, TYPE, 0, (char *)name, (char *)id, (APTR)init };

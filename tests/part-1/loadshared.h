@@ -3,7 +3,7 @@
 #include <resources/task.h>
 #define SHARED "loadtest.shared"
 struct lib_seen { APTR owner; struct Task *task; int kind_new, end, expunged_at, end_at, broken; ULONG how; BOOL entered; BPTR seg; int asked, loading; ULONG *canary; };
-struct load_shared { struct SignalSemaphore sem; struct lib_seen lib[6]; int count; void *parent; };
+struct load_shared { struct SignalSemaphore sem; struct lib_seen lib[9]; int count; void *parent; int inits, ends; void (*during)(int kind); };   /* during: called while a module is set up */
 /* number of a library in lib[], and what it does while it is set up */
 #define PLAIN   0       /* enters a function of its own */
 #define OUTER   1       /* the same, and opens PLAIN */
@@ -11,3 +11,6 @@ struct load_shared { struct SignalSemaphore sem; struct lib_seen lib[6]; int cou
 #define EMPTY   3       /* enters nothing */
 #define ROM     4       /* like PLAIN; loadtest makes it a resident without segments */
 #define SLOW    5       /* waits after it has become visible; refuses to go meanwhile, but counts who asks */
+#define DEV     6       /* like PLAIN, a device */
+#define RES     7       /* like PLAIN, a resource */
+#define LEAVES  8       /* enters, begins a context that it does not end, and refuses */

@@ -1,0 +1,53 @@
+loadtest: DID NOT END
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    NOT S4 e by InternalUnLoadSeg(): the same
+    NOT S4 f past lddemon: a thread that holds the module keeps its segments
+    ok S4 f they go when it has left
+    NOT S4 f by RemLibrary(): a thread that holds the module keeps its segments
+    ok S4 f they go when it has left
+    ok S4 i an end unloads another module: both end once
+       183 set up, 183 ended
+    ok S4 j four tasks load and unload at the same time: as many ends as starts
+    NOT S4 g past lddemon under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    NOT S4 g by RemLibrary() under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g if no end may wait, it is done at once even under Forbid()
+       LoadSeg() and UnLoadSeg(): 1040 us
+    ok S4 d segments that are no module: nobody is told
+    ok S2 a module without segments is an owner too
+    ok S2 told when it goes, not when it comes again
+    ok S2 set up again: a new owner, not told
+    ok S3 a library that another task is still loading is not asked to go
+    ok S3 afterwards it is, and is told
+    ok S4 k found and set up
+    NOT S4 k a module set up without lddemon is not in the name of who called
+       it is the caller's: its end would come with that program, and not with the module
+    NOT S4 k its end is told when it is unloaded
+    NOT S5 a a device: an owner of its own, told when it is removed
+    NOT S5 b a resource: refused while it is there; RemResource() alone does not end it
+    NOT S5 b its end is told with its segments
+    NOT S5 c one module sets up another
+    NOT S5 c the inner one fails
+    TRAP:
+        RSP=0000000042782f88  RBP=0000000042782fb0  RIP=0000001000000000
+        RAX=0000000041f7b880  RBX=00000000426c2c40  RCX=0000000000000000  RDX=0000000041f7b880
+    Task : 0x00000000425C3200 - loadtest
+    Error: 0x80000002 - Hardware bus fault/address error
+    RUN INCOMPLETE

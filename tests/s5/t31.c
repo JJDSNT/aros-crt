@@ -11,6 +11,10 @@
  *   mine       WRONG CASE of step: hands over this program's own number
  *   call       a function of this program    unload     as the system does, with time
  *   fill       other memory taken and written over      state   this program's
+ *   spin spun  the worker reads the file without a pause for 3 s; what it read
+ *   hand taken a block is handed over for good; is it whole?
+ *   print      the worker writes a line to number 1
+ *   rest       half a second
  *   give=N await=N   signals between processes */
 #define LOG "SYS:out/t31.log"
 #include "../qualification/cases/note.h"
@@ -66,6 +70,12 @@ int main(int argc, char **argv)
         else if (!strcmp(w, "hold") || !strcmp(w, "holdcopy")) note(F("hold %p, number %p\n"), WHold(fd, w[4] != 0), WHeld());
         else if (!strcmp(w, "mine")) WHold(fd, 0);
         else if (!strcmp(w, "step")) got("step", WStep(b), b);
+        else if (!strcmp(w, "spin")) WSpin(fd);
+        else if (!strcmp(w, "spun")) { int c[4]; WSpun(c); note(F("spun A %p B %p other %p error %p\n"), c[0], c[1], c[2], c[3]); }
+        else if (!strcmp(w, "hand")) { void *p = malloc(3000); if (p) memset(p, 0x44, 3000); WTake(p, 3000); }
+        else if (!strcmp(w, "taken")) note(F("taken %p\n"), WTaken());
+        else if (!strcmp(w, "print")) note(F("print %p\n"), WWrite(1, tag == 'B' ? "for B\n" : "for A\n"));
+        else if (!strcmp(w, "rest")) Delay(25);
         else if (!strcmp(w, "drop")) { BPTR f; int r = WDrop(); f = Lock(S("RAM:t31-A.txt"), EXCLUSIVE_LOCK); note(F("drop %p, A's file free %p\n"), r, f != BNULL); if (f) UnLock(f); }
         else if (!strcmp(w, "call")) {
             unsigned char *p = NULL; int r, k, ok = 1; out = open("SYS:out/call.txt", O_CREAT | O_WRONLY | O_TRUNC, 0666);

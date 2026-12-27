@@ -1,0 +1,108 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 71698f57..f4f20b6f 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -75,8 +75,32 @@ static struct PosixCIntBase *__fd_owner(struct PosixCIntBase *PosixCBase)
+    grow (see __getfdslot). The lock lives in the owning base and is a
+    SignalSemaphore, so nested locking within one Task (e.g. __open ->
+    __getfdslot -> close -> __setfdesc) is safe. */
+-#define FD_LOCK(base)   ObtainSemaphore(&__fd_owner(base)->fd_sem)
+-#define FD_UNLOCK(base) ReleaseSemaphore(&__fd_owner(base)->fd_sem)
++#define FD_LOCK(base)   do { ObtainSemaphore(&(base)->fd_ownersem); ObtainSemaphore(&__fd_owner(base)->fd_sem); } while (0)
++#define FD_UNLOCK(base) do { ReleaseSemaphore(&__fd_owner(base)->fd_sem); ReleaseSemaphore(&(base)->fd_ownersem); } while (0)
++
++/* EXPERIMENT S5: the owner of a table is over. This is not the same as a base
++   without a program, which has a table of its own: here nothing is found and
++   nothing can be made. */
++static struct PosixCIntBase expired;
++#define FD_EXPIRED(base) (__fd_owner(base) == &expired)
++
++int __init_expired(struct PosixCIntBase *PosixCBase)
++{
++    InitSemaphore(&expired.fd_sem);
++    InitSemaphore(&expired.fd_ownersem);
++    expired.fd_owner = &expired;
++    return 1;
++}
++ADD2INITLIB(__init_expired, 4);
++
++/* The owner's base is about to go. When this returns, nobody is inside its table. */
++void __expire_fd_owner(struct PosixCIntBase *user, struct PosixCIntBase *owner)
++{
++    ObtainSemaphore(&user->fd_ownersem);
++    if (user != owner && user->fd_owner == owner)
++        user->fd_owner = &expired;
++    ReleaseSemaphore(&user->fd_ownersem);
++}
+ 
+ /* Held in a slot of the table from __getfdslot() until __setfdesc(): the
+    number is taken but has no descriptor yet. Numbers that are not reserved
+@@ -329,6 +353,11 @@ void __setfdesc(register int fd, fdesc *desc)
+     fdesc *old;
+ 
+     FD_LOCK(PosixCBase);
++    if (FD_EXPIRED(PosixCBase))
++    {
++        FD_UNLOCK(PosixCBase);
++        return;
++    }
+     old = FD_ARRAY(PosixCBase)[fd];
+     FD_ARRAY(PosixCBase)[fd] = desc;
+     FD_UNLOCK(PosixCBase);
+@@ -510,6 +539,13 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+        recursive SignalSemaphore permits. */
+     FD_LOCK(PosixCBase);
+ 
++    if (FD_EXPIRED(PosixCBase))
++    {
++        FD_UNLOCK(PosixCBase);
++        __set_errno(PosixCBase, EBADF);
++        return -1;
++    }
++
+     if (wanted_fd == __FD_FIRSTFREE)
+         wanted_fd = __getfirstfd(startfd);
+ 
+@@ -1108,6 +1144,7 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+        This was the "ObtainSemaphore called on a not initialized semaphore"
+        seen for pthread workers under load. */
+     InitSemaphore(&PosixCBase->fd_sem);
++    InitSemaphore(&PosixCBase->fd_ownersem);
+ 
+     if (pPosixCBase &&
+         !(pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)) &&
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index e17bfd00..6cd34650 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -92,6 +92,9 @@ struct PosixCIntBase {
+        and dereferences freed/half-swapped memory. Initialised and held in
+        the owner base only; borrowers reach it through __fd_owner(). */
+     struct SignalSemaphore fd_sem;
++    /* EXPERIMENT S5: held around every use of fd_owner. Lies in the user's own
++       base, so it is there also when the owner's is gone. Taken before fd_sem. */
++    struct SignalSemaphore fd_ownersem;
+ 
+     /* __upath.c */
+     char *upathbuf;  /* Buffer that holds intermediate converted paths */
+diff --git a/compiler/crt/posixc/__posixc_runhook.c b/compiler/crt/posixc/__posixc_runhook.c
+index 540e46c1..6b2ea76a 100644
+--- a/compiler/crt/posixc/__posixc_runhook.c
++++ b/compiler/crt/posixc/__posixc_runhook.c
+@@ -261,6 +261,8 @@ static void __exit_runhook(struct PosixCIntBase *PosixCBase)
+     __crt_rem_runhook(CRT_RUNHOOKS_SEMNAME, &hook);
+ }
+ 
++void __expire_fd_owner(struct PosixCIntBase *user, struct PosixCIntBase *owner); /* __fdesc.c */
++
+ /* This base is about to be freed: no caller may get it back. */
+ static void __forget_base(struct PosixCIntBase *PosixCBase)
+ {
+@@ -276,6 +278,7 @@ static void __forget_base(struct PosixCIntBase *PosixCBase)
+             t->run_program = NULL;
+             __GM_SetThreadBase((IPTR)t, TRUE, 0);
+         }
++        __expire_fd_owner(t, PosixCBase);
+     }
+     ForeachNode(&saved, s)
+     {

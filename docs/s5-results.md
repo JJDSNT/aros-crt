@@ -44,8 +44,42 @@ It breaks isolation (QA-014, QA-050), so **M.2 as it is does not carry a library
 - `a0` added: *a* without A's disturbance, for the memory. Its line "held free 0" means nothing, there is no such file.
 - *e* now tries to reach the same number.
 
+## The stale owner: experiments, before their runs
+
+*Owner, 2026-12-26:* the repair of the pointer must not choose another client's context; an expired reference is not the same as having none; both the crash and the access to another's file have to go, with the library's own things and those legitimately handed over left whole; the end of a client and the work of the worker need an order. **Both are throw-away experiments, no proposal of an implementation.**
+
+| | What it changes | For |
+| --- | --- | --- |
+| [**s5**](../patches/prototype-m/faults/s5-stale-owner-cleared.patch) | the worker falls back to its own, empty table | to show the *cause*, nothing more |
+| [**s5b**](../patches/prototype-m/faults/s5-owner-expires.patch) | the owner becomes *expired*, a state of its own: nothing is found **and nothing can be made**. A lock in the *worker's* base is held around each use of the owner; the end of the client takes it before it changes the owner | the four points above |
+
+**Weaknesses of s5, by reading:** it makes *expired* look like *no context*, so a later `open()` would quietly work in a table that nobody knows. And the code looks the owner up again when it *releases* the lock: if A ends in between, the worker releases a lock that it never took.
+
+**Limits of s5b:** the memory of an entry comes from the owner's pool, outside this lock. Only the table of descriptors is covered, not other things that a thread reaches through its program. One processor; designed for more, not shown there.
+
+New cases:
+
+| | Case | Has to be so |
+| --- | --- | --- |
+| **T31 *g*** | the worker reads A's number **without a pause** for 3 s; A ends in the middle; B opens many files | A's text, then errors; **never B's**; no crash; own memory whole. Controls: *pass_g*, A stays; *wrong_g*, B's own number |
+| **T31 *m*** | A **hands over** a block for good and ends; other memory is written over | the block is whole, the library can free it. Control: *pass_m*, A stays |
+| **T31 *p*** | worker of A's time prints to number 1 for A, then for B | B's line is not in A's output; *in B's output, or an error* |
+
+Predictions:
+
+| | Base | M.2-b | s5 | s5b |
+| --- | --- | --- | --- | --- |
+| *a* | as before | crash in some | no crash | no crash |
+| *c*, both reads after A's end | A, then B | B, B | **error, error** | **error, error** |
+| *c2* copy | A | A | A | A |
+| *g* | A only | B, or a crash | errors; *a crash is possible* | errors, no crash |
+| *m* | whole | **not whole:** a program's memory goes with it | the same | the same |
+| *p*, for B | A's output or error | *less sure* | error | error |
+
+*If a job for B by B's plain number succeeds in s5b,* a context was chosen by chance, and the experiment has failed. That B's job ends in an error is **right for isolation and still not what QA-050 asks**: it needs a way to say for whom.
+
 ## Next
 
 1. T31 in Mesa's form; numbers 0 to 2 in *e*.
-2. Show the cause: `fd_owner` cleared or marked in a throw-away build, then *a* and *c* again. **Predicted:** no crash, *c* gives an error, own memory and file stay whole.
+2. The experiments above.
 3. T25 *b*, T27 *k*, T22 *c*, G4; T32, T33, T24 *b*, T34.

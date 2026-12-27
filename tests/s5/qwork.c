@@ -16,6 +16,11 @@
  *   WHold(fd, copy)     keeps a number, or a copy of it, for later WStep(to);
  *   WHeld()             that number, only for the record;  WDrop()  closes it
  *   WCall(f, data)      the worker calls a function of the program
+ *   WSpin(fd)           the worker reads that number again and again for 3 s, while the
+ *                       caller goes on or ends;   WSpun(counts)  waits for that: how often
+ *                       A's text, B's, something else, an error
+ *   WTake(block, size)  keeps memory that the client hands over for good, bytes 0x44;
+ *   WTaken()            1 if it is whole; frees it
  */
 #include <errno.h>
 #include <fcntl.h>
@@ -24,8 +29,9 @@
 #include <string.h>
 #include <unistd.h>
 #include <proto/exec.h>
+#include <proto/dos.h>
 #include <dos/dos.h>
-enum { OWN = 1, MEMORY, FAIL, READ, WRITE, CALL, STOP };
+enum { OWN = 1, MEMORY, FAIL, READ, WRITE, CALL, SPIN, STOP };
 static struct { int kind, fd, result, taken; const char *text; char *to; int (*f)(void *); void *data; struct Task *client; } job;
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t more = PTHREAD_COND_INITIALIZER;
@@ -36,6 +42,17 @@ static const char *logpath;
 static void renew(void) { if ((kept = malloc(1000))) memset(kept, 0x5C, 1000); }
 static int whole(void) { int i; if (!kept) return -1; for (i = 0; i < 1000; i++) if (kept[i] != 0x5C) return 0; return 1; }
 static int get(int fd, char *to) { int n = read(fd, to, 6); return n < 0 ? -errno : n; }
+static int spun[4];
+static void spin(int fd)
+{
+    struct DateStamp a, b; char t[8]; int n;
+    memset(spun, 0, sizeof spun); DateStamp(&a);
+    do {
+        lseek(fd, 0, SEEK_SET); n = read(fd, t, 6);
+        spun[n < 0 ? 3 : n == 6 && t[0] == 'A' ? 0 : n == 6 && t[0] == 'B' ? 1 : 2]++;
+        DateStamp(&b);
+    } while ((b.ds_Minute - a.ds_Minute) * 3000 + b.ds_Tick - a.ds_Tick < 150);
+}
 static void *work(void *arg)
 {
     log_ = open(logpath, O_CREAT | O_WRONLY | O_TRUNC, 0666); renew();
@@ -51,9 +68,10 @@ static void *work(void *arg)
         else if (k == READ) r = get(job.fd, job.to);
         else if (k == WRITE) { r = write(job.fd, job.text, strlen(job.text)); if (r < 0) r = -errno; }
         else if (k == CALL) r = job.f(job.data);
+        else if (k == SPIN) { spin(job.fd); r = 0; }
         else if (k == STOP) { if (log_ >= 0) close(log_); log_ = -1; free(kept); kept = NULL; r = 0; }
         job.result = r; job.kind = 0;
-        Signal(job.client, SIGBREAKF_CTRL_F);
+        if (job.client) Signal(job.client, SIGBREAKF_CTRL_F);
         if (k == STOP) break;
     }
     pthread_mutex_unlock(&lock);
@@ -91,3 +109,12 @@ int WStep(char *to) { return WRead(held, to); }
 int WDrop(void) { int r = close(held) ? -errno : 0; held = -1; return r; }
 int WCall(APTR f, APTR data) { return JOB(CALL, job.f = (int (*)(void *))f; job.data = data); }
 int WLives(void) { return lives; }
+int WSpin(int fd)
+{
+    pthread_mutex_lock(&lock); job.fd = fd; job.client = NULL; job.kind = SPIN;
+    pthread_cond_signal(&more); pthread_mutex_unlock(&lock); return 0;
+}
+int WSpun(int *c) { pthread_mutex_lock(&lock); memcpy(c, spun, sizeof spun); pthread_mutex_unlock(&lock); return 0; }
+static unsigned char *taken; static int takensize;
+int WTake(void *block, int size) { taken = block; takensize = size; return 0; }
+int WTaken(void) { int i; if (!taken) return -1; for (i = 0; i < takensize; i++) if (taken[i] != 0x44) return 0; free(taken); taken = NULL; return 1; }

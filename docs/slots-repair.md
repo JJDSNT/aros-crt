@@ -83,4 +83,11 @@ Earlier options: A, clear the slot in all tasks when it is given back; B, a coun
 *Read in the code:* `__exit_chdir()` runs in whichever process closes the base. It gives that process the directory of a program that is over, and unlocks the process's own. So T26 *d*'s known fault leaves a lock that nobody may use any more. *Not shown:* the way from there to the value 4. *Whether the repair makes the crash more frequent* (5 of 22 against 3 of 42) cannot be told from these numbers; it would follow from another layout of memory.
 - B1: 131 and 131 tests ended the same way. Text differs in six, by addresses, and in `pthreadtest` by the order in which threads print.
 
+**Two questions, kept apart** (owner, 2026-12-26):
+
+1. *Origin.* Experiment: the control's C library with [one change](../patches/slots/controls/t26d-directory-of-own-process-only.patch), a base gives a directory back only in the process that changed it. **Predicted:** no crash, with either kernel.
+2. *Frequency.* 60 more runs with the control and 60 with the repaired kernel, unchanged C library. **No prediction.** If they differ, the layout of memory is the candidate, and the kernel with larger arrays the comparison.
+
+If a repair of its own is needed for the directory, it is qualified **alone, and together with the slots**; that change here is a control and no such repair.
+
 **Still to do before it counts as qualified:** a wrong case for T22 *c* that stores under the new number; the cases of [slots and M](slots-and-m.md); a test of `task.resource` of its own.

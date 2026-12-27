@@ -1,0 +1,62 @@
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 2ed05b49..520cd45b 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -104,6 +104,7 @@ struct PosixCIntBase {
+     /* chdir.c/fchdir.c */
+     int cd_changed;
+     BPTR cd_lock;
++    struct Task *cd_task;
+ 
+     /* flock.c: registry shared by all bases of this library */
+     struct __flock_registry *flock_registry;
+diff --git a/compiler/crt/posixc/chdir.c b/compiler/crt/posixc/chdir.c
+index cf8e6720..3b371a6f 100644
+--- a/compiler/crt/posixc/chdir.c
++++ b/compiler/crt/posixc/chdir.c
+@@ -9,6 +9,7 @@
+ #include <exec/types.h>
+ #include <dos/dos.h>
+ #include <proto/dos.h>
++#include <proto/exec.h>
+ #include <aros/symbolsets.h>
+ #include <errno.h>
+ #include "__upath.h"
+@@ -81,6 +82,7 @@
+     {
+         PosixCBase->cd_changed = TRUE;
+         PosixCBase->cd_lock    = oldlock;
++        PosixCBase->cd_task    = FindTask(NULL);
+     }
+     
+     return 0;
+@@ -100,7 +102,8 @@ int __init_chdir(struct PosixCIntBase *PosixCBase)
+ 
+ void __exit_chdir(struct PosixCIntBase *PosixCBase)
+ {
+-    if( PosixCBase->cd_changed )
++    /* EXPERIMENT T26 d: never the directory of another process */
++    if( PosixCBase->cd_changed && PosixCBase->cd_task == FindTask(NULL) )
+     {
+         BPTR lock = CurrentDir( PosixCBase->cd_lock );
+ 
+diff --git a/compiler/crt/posixc/fchdir.c b/compiler/crt/posixc/fchdir.c
+index 5d4fc9b5..2f62d190 100644
+--- a/compiler/crt/posixc/fchdir.c
++++ b/compiler/crt/posixc/fchdir.c
+@@ -8,6 +8,7 @@
+ #include <exec/types.h>
+ #include <dos/dos.h>
+ #include <proto/dos.h>
++#include <proto/exec.h>
+ #include <aros/symbolsets.h>
+ #include <stdio.h>
+ #include <errno.h>
+@@ -86,6 +87,7 @@
+     {
+         PosixCBase->cd_changed = TRUE;
+         PosixCBase->cd_lock    = oldlock;
++        PosixCBase->cd_task    = FindTask(NULL);
+     }
+     return 0;
+ 

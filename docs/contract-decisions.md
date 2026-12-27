@@ -349,3 +349,13 @@ By the owner.
 - **F78 is an independent repair,** with [criteria and a time to take it up](part-2-results.md#found-f78-exec).
 - The evaluation of the comment on #2100 is accepted; the scope is not widened.
 - Step 2 and the following ones may go on in the agreed order. **Nothing goes into the common base or upstream without the owner's approval.**
+
+## 2026-12-27: step 2 accepted, step 3 may start
+
+By the owner, after the report on step 2 and the correction of step 1.
+
+- **Our instruments:** whether the wrong comparison of verdicts touched earlier qualifications has to be checked; only evidence that is touched is made again. [Done: none is](suite-maturity.md#audit-of-comparisons-2026-12-27).
+- **F79 stays mandatory in step 4,** and its criterion has two sides that hold together: memory that was abandoned comes back, blocks that still have a legitimate user stay.
+- **F80:** the 280 bytes on m68k that nobody can explain stay open, with a criterion and a moment.
+- **Efficiency:** the gains, above all on m68k, are to be kept, and confirmed by more measurements.
+- The scope is not widened and step 4 is not begun early. Faults that we inherited and regressions of our own are kept apart. Nothing goes into the common base or upstream without the owner's approval.

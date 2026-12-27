@@ -30,7 +30,15 @@ By the [design](design-part-2.md) as corrected by [step 0](step-0-part-2.md). In
 | **T30 *e_one*:** a program forgets a block that a library gave it; comes back when the library goes | pass | **FAIL:** 28 700 bytes for each program |
 | **T30 *u_one*:** the same, library loaded and unloaded each time | pass | **FAIL:** 78 300 bytes for each program |
 
-**The two failures are a regression of ours, F79.** A library's memory now stays until its *last block* is released. If the program that has the block ended without `free()`, nobody will do that. Before, the memory went with the program, together with blocks that others still used: that was the fault repaired here. *Step 4 (holders) has to resolve it, and T30 u and e were its criterion from the start.* **Until then step 1 is not qualified.** Programs of the suite were built before part 1. Not run on m68k and AArch64.
+**The two failures are a regression of ours, F79.** A library's memory now stays until its *last block* is released. If the program that has the block ended without `free()`, nobody will do that. Before, the memory went with the program, together with blocks that others still used: that was the fault repaired here. *Step 4 (holders) has to resolve it, and T30 u and e were its criterion from the start.* **Until then step 1 is not qualified.**
+
+> **F79 is ended only if both hold at the same time** (owner, 2026-12-27):
+> 1. *Recovery:* blocks that a program forgot come back when nobody holds them any more. T30 *e_one*, *u_one* pass, on three targets.
+> 2. *Keeping:* no block goes that still has a legitimate user: T30 *v*, *h2*, blocks handed from program to program, from one library to another, and to a process that lives longer than the program.
+>
+> *Each one alone is easy, and was a state of our code already:* before step 1 the first held and the second not; since step 1 it is the reverse.
+
+Programs of the suite were built before part 1. Not run on m68k and AArch64.
 
 | Cost | Unchanged | Part 1 | Step 1 | Limit |
 | --- | --- | --- | --- | --- |
@@ -164,6 +172,13 @@ P7 found an old loss, on the unchanged system as well: if memory runs out *in th
 
 **One thing is open:** in one of nine m68k guests, 288 and 280 bytes were missing after the 12th failure. Not seen again in four more guests with the same commands. *Cause not known.*
 
+| The 280 bytes | |
+| --- | --- |
+| **Taken up** | before the tests under memory pressure of step 5, together with F78; at once if it is seen again in any run |
+| **How** | `mown fail` and `z1` in 40 m68k guests, the count after each failure written down, `AvailMem()` read twice with a pause between |
+| **Closed when** | the cause is shown, and ended if it is ours; *or* 0 of 40. If the rate were 1 in 13 as seen, 40 clean guests would come by chance in 4 of 100 cases. *Then it is recorded as not seen again, not as explained* |
+| **Until then** | F80 is repaired, but not qualified on m68k |
+
 **A library has to be linked again to have this repair,** as any change of genmodule. An old one loses as before.
 
 #### Ledger after step 2
@@ -183,8 +198,52 @@ P7 found an old loss, on the unchanged system as well: if memory runs out *in th
 | the first `OpenLibrary("stdc.library")` can give a base that `posixc` already uses | only if no program runs in it |
 | if a program opens `posixc` itself and forgets it, its `stdcio` stays open too, until `posixc` goes | to be looked at with F72-c |
 
+### The gains have to be confirmed
+
+m68k start and end, 49 to 24 ms, is *one run in one guest*. Before it is quoted as a gain of the architecture: five guests for each system by turns, median and range, also with a program that uses only `stdc`, and with one that uses files. **Moment:** at the end of step 3, whose code runs in the same place, and again in step 7. *No later step may give the gain back without saying so:* limits are now those of step 2, 96 µs and 23.6 ms, each with 5 %.
+
+## Step 3: F72
+
+Design and predictions, 2026-12-27, before anything was run.
+
+### Rule, as approved
+
+At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()`, `abort()`), the system does what the startup code can no longer do: it closes what the startup code opened. Explicit openings stay. *It has a precedent in AROS:* `Exit()` closes `dos.library`, "because the program has opened it"; that is the startup code's opening.
+
+### How
+
+| Who | What |
+| --- | --- |
+| `task.resource` | the context of a run says whether its program is *starting*, *running*, has *ended*, or was *left* |
+| `lddemon`, `OpenLibrary()` | notes openings with the place of the call, **only while a program is starting.** Afterwards one comparison |
+| `stdc`, `__stdc_program_startup()` | *running*, with this base. `__stdc_program_end()`: *ended*, nothing is left to do |
+| `dos`, end of a run | if it was *left*: finds the place in the program's code through which the base of the start was opened, and closes what was opened from that place, in the same order as the startup code |
+| `posixc`, `stdcio` | files that are closed after *left* do not write what is still in their buffer |
+
+**Two ways that were rejected.** *The startup code registers its openings itself:* clean, but only for programs that are linked again; old ones would keep the loss, which step 1 made larger. *The C library decides alone:* it can not tell the opening of a constructor from that of the startup code.
+
+**When in doubt nothing is closed:** the place is not in the program's code; the program took its code out of `cli_Module`; no program was started with the C library.
+
+### Predictions
+
+| | | Predicted |
+| --- | --- | --- |
+| **a** | `left cimp`: ordinary C program, 1 to 16 times | **0 bases, 0 bytes**, three targets |
+| a2 | the same linked with relative bases; as a process without a shell; in a run inside another | 0 and 0 |
+| **b** | `keep`, both forms | right, unchanged |
+| b2 | a constructor opens `posixc` itself and hands it to a process that lives longer | kept, works |
+| b3 | a program clears `cli_Module`, starts a process with its own code, and leaves | nothing closed; the process works with the C library of the program |
+| **c** | `left cexp`: two explicit openings forgotten | 2 `stdc`, 1 `stdcio`, 1 `posixc`, bytes as after step 2 within 5 %. *Not recovered: the explicit `posixc` keeps its `stdc`, `stdcio` and memory* |
+| d | file with text in its buffer, left by `Exit()` | file closed, can be deleted; the text written with `fflush()` is there, **the rest is not**. After `exit()` both. Text on the Shell's output as before |
+| e | another program stands in front of `OpenLibrary()` (`SetFunction()`, as SnoopDos does) | nothing closed, as before step 3; nothing breaks. **A limit of the way, not a zero** |
+| f | the process is removed with `RemTask()` | nothing closed, as before; nothing breaks |
+| g | start and end of a program | within 5 % of step 2: 101 µs, 24.8 ms |
+| h | suite against step 2, system by system | no verdict differs; T16 *a* (bytes after `Exit()`) smaller |
+
+*Red:* a, a2 and d fail on step 2; b, b2, b3, c, e, f are right there and must stay so.
+
 ## Next
 
-**Step 3, F72,** by the approved rule for C. Then step 4, which has to end F79.
+**Step 3, F72.** Then step 4, which has to end F79.
 
 **For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.

@@ -79,3 +79,22 @@ What still prevents the third: a script that builds a base, one command that run
 
 - **T23 *c*, `errno`, cannot notice a cell shared by both programs** (2026-12-26, by a [deliberate fault](prototype-r.md#deliberate-faults-before-the-whole-suite)): both provoke the same error. For the next version: two different errors. *Done in [suite 2.3](suite-versions.md#what-changed-in-suite-23), which notices the same fault.*
 - **No test looks at the memory of a program after one of its threads has ended** (2026-12-26). The [prototype R.1](prototype-r.md#what-the-whole-suite-did-not-see-and-b1-did) destroyed it, and every verdict of the suite stayed the same; only B1 noticed. For the next version: a block from before the thread, looked at and followed by a new `malloc()` after the join.
+
+## Audit of comparisons, 2026-12-27
+
+In step 1 of part 2 two files of verdicts were compared as a whole. `judge.py` writes *all* systems of a campaign into each file, so they were always the same, and a regression (F79) was missed. **Were earlier comparisons touched? No.** Everything was compared again, system by system, with `compare.py`; where the records are still there, they were judged again first.
+
+| Comparison | From | Result | As published |
+| --- | --- | --- | --- |
+| control to part 1, steps 1 and 2; to step 3 | records | 172 the same, each | yes |
+| base to part 1, steps 1 to 3 (`P1-kz`) | verdicts | 244 the same | yes |
+| to steps 4 and 5 | published comparison, made by system | 19 better, 5 worse (F76) | yes |
+| repair of the slots | records | T22 *b*, T22 *c* differ | yes |
+| base to M.1, M.1 to M.2 | published verdicts | only better; new cases of T30 pass | yes |
+| M.2 to s3; p to n; w to its control | records or verdicts | the same | yes |
+| **part 1 to step 1 of part 2** | records | **5 better, 2 worse** | **no: corrected** |
+| step 1 to step 2 | records | 172 the same | yes |
+
+*Why the others are right:* `compare.py` asks for file *and* system and stops if there is no such section. The wrong comparison was made with `diff`, by hand.
+
+**From now on:** verdicts are compared only with `compare.py` or `verdicts.py`. *What both leave out, and has to be read by itself:* measured numbers (T15, T16), and how many of the runs failed (1 of 2 counts as 2 of 2).

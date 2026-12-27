@@ -56,7 +56,7 @@ A runner is a native process of its own, so part 1 sees a task like any other. T
 
 # 29 open ones, second reading
 
-*Asked for by the owner, 2026-12-27.* Read: descriptions, reviews and diffs (#2922: before; of [#2015](https://github.com/aros-development-team/AROS/pull/2015) and [#2025](https://github.com/aros-development-team/AROS/pull/2025) the parts in `posixc`). **Nothing taken into our code, no base changed, nothing said upstream.** All 29 are open. Only [#2904](https://github.com/aros-development-team/AROS/pull/2904) was run, because step 4 changes the same functions. "Applies" means: to our base `5e0716c030`.
+*Asked for by the owner, 2026-12-27.* Read: descriptions, reviews and diffs (#2922: before; #2025: its changes to the descriptor code; **#2015: description, reviews and header files only**; tests mostly by description). **Nothing taken into our code, no base changed, nothing said upstream.** All 29 are open. Only [#2904](https://github.com/aros-development-team/AROS/pull/2904) was run, because step 4 changes the same functions. "Applies" means: to our base `5e0716c030`.
 
 ## In short
 

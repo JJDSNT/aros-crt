@@ -10,7 +10,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); programs=$(realpath -e "$1") out=$2; shift 2
 [ ! -e "$out" ] || { echo "$out exists" >&2; exit 2; }
 mkdir -p "$out"/{gen/{proto,clib,inline,defines},prog/{C,Libs}}; out=$(cd "$out" && pwd); g=$out/gen
-gcc=("$PAIR/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "$SDK")"); cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign -Wno-unused-value)
+gcc=("$PAIR/crosstools/${CROSS:-x86_64}-aros-gcc" "--sysroot=$(realpath -e "$SDK")"); cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign -Wno-unused-value)
 def=() rel=(); cp "$here/mown.conf" "$g/"
 [ "${FORM:-one}" = one ] || { sed -i 's/^##end config/options pertaskbase,rellinklib\noptions norootrellibs\nrellib posixc\nrellib stdc\nforcebase PosixCBase\n&/;' "$g/mown.conf"
 	def=(-D__POSIXC_RELLIBBASE__ -D__STDC_RELLIBBASE__ -D__MOWN_NOLIBBASE__) rel=(-lposixc_rel -lstdc_rel); }

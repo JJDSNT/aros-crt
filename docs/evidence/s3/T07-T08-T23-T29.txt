@@ -1,0 +1,268 @@
+== 5e07+close1+M.2-b
+S0 not in this campaign: take it from one with the same programs and systems
+T07 an_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 an_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bn_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bn_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bs_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bs_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cn_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cn_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cs_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cs_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 an_each, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 an_one, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_each, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_one, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bn_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bn_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bs_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cn_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cs_one, continuation: open, reported: 2x log 'A1\nL\n'
+T08 a_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T23 p, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, errno: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 p, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (2 of 2)
+    2x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 n, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, errno: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 n, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (2 of 2)
+    2x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 c_one, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T29 c_one, client's file: pass (2 of 2)
+    2x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (2)
+T29 c_each, client's file: pass (2 of 2)
+    2x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (2)
+== 5e07+close1+M.2-s3
+S0 not in this campaign: take it from one with the same programs and systems
+T07 an_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 an_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bn_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bn_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bs_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bs_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cn_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cn_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cs_each, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 cs_one, isolation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 an_each, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 an_one, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_each, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 as_one, continuation: pass (2 of 2)
+    2x log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (2)
+T07 bn_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bn_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 bs_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cn_one, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: 2x log 'A1\nL\n'
+T07 cs_one, continuation: open, reported: 2x log 'A1\nL\n'
+T08 a_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (2 of 2)
+    2x client's file 'P1\nL\nP2\n', A's output ''
+T23 p, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, errno: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 p, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 p, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (2 of 2)
+    2x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 n, mask: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, errno: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, memory: pass (2 of 2)
+    2x [1, 1, 1]
+T23 n, strtok(): pass (2 of 2)
+    2x ['y1', 'y2', 'y3']
+T23 n, stream: pass (2 of 2)
+    2x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (2 of 2)
+    2x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (2 of 2)
+    2x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (2)
+T23 c_one, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_one, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (2 of 2)
+    2x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (2 of 2)
+    2x (17, 34)
+T23 c_each, errno: pass (2 of 2)
+    2x [(2, 2), (9, 9)]
+T29 c_one, client's file: pass (2 of 2)
+    2x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (2)
+T29 c_each, client's file: pass (2 of 2)
+    2x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (2)

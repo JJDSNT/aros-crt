@@ -249,3 +249,12 @@ By the owner, a directive for the definitive implementation.
 - **The limits of memory are not bought with a significant regression elsewhere** ([P6](pending-matters.md#p6-what-may-get-worse-without-pools)).
 - *The aim:* a C library that is more correct, more robust and, wherever possible, more efficient than the present one.
 - **It does not widen the present investigation.** What is known is on record: [efficiency of the structure](structural-efficiency.md).
+
+## 2026-12-27: the evaluation is accepted
+
+By the owner, on the [evaluation of the conditions](evaluation-before-4c.md). End of the session.
+
+- **The next session begins with the design of part 1:** who runs and whose is it, start and end of a program, the interface between `dos`, `lddemon`, genmodule and the C libraries. Then the design of part 2, memory. *Each design comes to the owner before its code.*
+- **M6 stays at 8 KB** until the ways to do without copied tables of functions have been examined ([E1](structural-efficiency.md#memory)). *Not counted as met, and not relaxed beforehand.*
+- **Slots, keys and `libpthread` are qualified independently,** with their dependencies kept. **A new base needs the owner's approval.**
+- **Experimental code is not promoted automatically. Nothing goes upstream without authorization.**

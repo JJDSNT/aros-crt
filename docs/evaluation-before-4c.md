@@ -55,6 +55,8 @@ Each part: design with predictions; Red; code written anew; Green with all guara
 
 ## For the owner
 
+**Answered 2026-12-27:** [accepted](contract-decisions.md#2026-12-27-the-evaluation-is-accepted), all three.
+
 1. Does the definitive implementation begin, with the *design* of part 1, and then 2, each brought to you before its code?
 2. Does M6 stay as an aim of 8 KB, to be decided with the answer to E1?
 3. May the qualification of the independent corrections (slots, keys, `libpthread`) go on in parallel, so that a new base can be proposed to you?

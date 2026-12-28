@@ -403,6 +403,10 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: tuning of J suspended; the derivation is to be attacked
+
+By the owner: the new order and the suspension of the tuning of J are agreed. H1 to H9 stay as they are at this stage. I1 to I8 are hypotheses, not new oracles, and are to be refuted if possible. The intention of 1997 stays relevant without its mechanism; a convergence with it is to be recorded, with recognition of its authors, *if* the investigation shows it. [Four questions](four-questions.md), [convergence](convergence-1997.md).
+
 ## 2026-12-28: invariants, not oracles, for our own work too
 
 By the owner: an intention can be legitimate though its implementation failed. Invariants hold for AROS, its history **and our own constructions**, part 1, J and `dnssd` included. The next steps follow from what is intrinsic to ownership, not from the way taken so far; earlier decisions of ours may be revised. `dnssd` is an object of self-criticism, not evidence for shared infrastructure. Implementations stay untouched, approved contracts are kept, no alternative is privileged. [Answer](from-the-invariants.md).

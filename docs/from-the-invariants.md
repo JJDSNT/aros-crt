@@ -2,6 +2,8 @@
 
 2026-12-28, by the owner's wish: *invariants, not oracles; neither AROS, nor its history, nor our own work. Do not justify the way we came.* **Reading and models. No code in AROS, no alternative chosen, the approved contracts unchanged.** Marks: **F** fact with source; *model*; **H** hypothesis; *open*.
 
+> **Questioned and corrected the same day: [four questions](four-questions.md).** Points 1, 4, 5 and 6 below do not stand as written: I1 to I8 are narrowed or refuted, there are two facts and not two books of one, a library has three ends, and H9 needs no rewording.
+
 ## In short
 
 1. **What every kind of ownership needs is little:** parties told apart, two ends, notice to a survivor, nothing needed at the end that can be missing. Only four of H1 to H9 are of that kind.

@@ -1,0 +1,52 @@
+Ends of a library, books of openings, and where the cost of the relation lies. 2026-12-28. Models on the build machine, x86_64; no AROS. rom/task/owner_core.c of part 1 (03504414) compiled as it is.
+
+== ends.c
+   variant 0, 40000 lives, 4840000 comparisons: code late 0, early 0; memory late 0, early 0; accounts differ 17172 (more in REF 17172; a holder had ended and threads of it went on 17172); never back 0; errors 0
+exit 0
+   variant 0, 40000 lives, 4840000 comparisons: code late 0, early 0; memory late 0, early 0; accounts differ 18127 (more in REF 18127; a holder had ended and threads of it went on 18127); never back 0; errors 0
+exit 0
+   variant 0, 6000 lives, 726000 comparisons: code late 0, early 0; memory late 0, early 0; accounts differ 2732 (more in REF 2732; a holder had ended and threads of it went on 2732); never back 0; errors 0
+exit 0
+   variant 1, 10000 lives: the library's code goes LATER than with TOK_HELD at 307836 of 1210000 steps, earlier at 0
+exit 0
+   variant 2, 10000 lives, 1210000 comparisons: code late 145326, early 0; memory late 4680, early 0; accounts differ 30612 (more in REF 4509; a holder had ended and threads of it went on 14752); never back 2138; errors 0
+exit 0
+   variant 3, 10000 lives, 1210000 comparisons: code late 0, early 0; memory late 4680, early 0; accounts differ 30612 (more in REF 4509; a holder had ended and threads of it went on 14752); never back 2138; errors 0
+exit 0
+   variant 4, 10000 lives, 1210000 comparisons: code late 0, early 0; memory late 0, early 0; accounts differ 112970 (more in REF 0; a holder had ended and threads of it went on 53958); never back 0; errors 0
+exit 0
+   variant 5, 10000 lives, 1210000 comparisons: code late 0, early 0; memory late 251534, early 0; accounts differ 145882 (more in REF 28333; a holder had ended and threads of it went on 39250); never back 0; errors 0
+exit 0
+(variant 1 also reports 'something left in REF': libraries that opened each other hold each other for good)
+
+== books 7
+   the SAME openings noted, holder differs: "" no, "t" yes
+   the SAME openings noted, holder differs: "q" no, "tq" yes
+   the SAME openings noted, holder differs: "qq" no, "tqq" yes
+   191718 histories. 13 states of the openings do not tell who holds. The holder record alone, "yes", goes with 202 different states of the openings
+
+== plainroom.c, library older than its openers
+-- PLAIN
+  40 owners YOUNGER than the library, all opened it: what it leaves costs 56 bytes more than if nobody had
+ 126 owners YOUNGER than the library, all opened it: what it leaves costs 56 bytes more than if nobody had
+ 127 owners YOUNGER than the library, all opened it: what it leaves costs 56 bytes more than if nobody had
+1000 owners YOUNGER than the library, all opened it: what it leaves costs 56 bytes more than if nobody had
+-- THIRD
+  40 owners YOUNGER than the library, all opened it: what it leaves costs 84 bytes more than if nobody had
+ 126 owners YOUNGER than the library, all opened it: what it leaves costs 84 bytes more than if nobody had
+ 127 owners YOUNGER than the library, all opened it: what it leaves costs 84 bytes more than if nobody had
+1000 owners YOUNGER than the library, all opened it: what it leaves costs 84 bytes more than if nobody had
+
+== holders bound
+   1 owners, 1 memories:    2 histories, 0 pairs for which the same is right in every future: 1 bits needed
+   1 owners, 2 memories:    4 histories, 0 pairs for which the same is right in every future: 2 bits needed
+   1 owners, 3 memories:    8 histories, 0 pairs for which the same is right in every future: 3 bits needed
+   2 owners, 1 memories:    4 histories, 0 pairs for which the same is right in every future: 2 bits needed
+   2 owners, 2 memories:   16 histories, 0 pairs for which the same is right in every future: 4 bits needed
+   2 owners, 3 memories:   64 histories, 0 pairs for which the same is right in every future: 6 bits needed
+   3 owners, 1 memories:    8 histories, 0 pairs for which the same is right in every future: 3 bits needed
+   3 owners, 2 memories:   64 histories, 0 pairs for which the same is right in every future: 6 bits needed
+   3 owners, 3 memories:  512 histories, 0 pairs for which the same is right in every future: 9 bits needed
+   4 owners, 1 memories:   16 histories, 0 pairs for which the same is right in every future: 4 bits needed
+   4 owners, 2 memories:  256 histories, 0 pairs for which the same is right in every future: 8 bits needed
+   4 owners, 3 memories: 4096 histories, 0 pairs for which the same is right in every future: 12 bits needed

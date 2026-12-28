@@ -42,6 +42,7 @@ An entry is 40 bytes, the fixed part 56. *J: 80 bytes fixed, and one **bit** for
 
 **The worst case has no fixed bound.** It is *40 bytes × living owners × loaded libraries*, and once more for each library that is kept: 40 bytes for every owner that was alive when it was loaded, **opened or not**. J has the same formula with a bit in place of 40 bytes, so it has no fixed bound either; it reaches 5 KB at some 40 000 owners, plain entries at **127**.
 
+- *Corrected later: [with the page of the pool the limit is about 21, and it concerns owners older than the library only](four-questions.md#3-what-the-bound-says-and-what-h9-says).*
 - **H9 is violated from 127 living owners on.** If the row came in pieces and the unused ones went back at unloading, only real holders would count. **Correction of what we wrote earlier: that would lessen it, not mend it.** With 127 or more *living holders* it is still beyond 5 KB. *Pieces not modelled.*
 - **For H5** the size matters where room is limited. A row of 28 entries does not fit the entry that `task.resource` keeps for a task (at most 672 bytes on 64 bit). A fixed reserve of 64 bytes would serve J for 512 libraries, and plain entries for one. **So for tasks the simple form makes the open question of births harder.**
 

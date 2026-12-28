@@ -1,0 +1,80 @@
+New cases s and d of hand, 2026-12-28, x86_64 hosted, one CPU. P2-o: step 4 as closed and the repair of F78. 0: unchanged
+2026-12-28 13:54:20 predicted, x86_64 repaired step 4 (P2-o): s3 to s6 about 78 500 each of the ten rounds, blocks whole; s1 not opened. d5: P whole, the ten 0 each (they are noted), about 78 500 stay after P's end. Unchanged: s5, s6 do not come; s1, s2 not opened; d9: P's block lost, 0 bytes
+
+== sdo (its cases d are void: the test asked a library for a block that had closed its stdc)
+[sdo] hand s1s3s4s5s6d3d5d6: DID NOT END
+    s:
+       each round: 0 0 0 0 0 0 0 0 0 0
+       the allocation failed 10 times, last time not opened, blocks whole while A lived
+    s:
+       each round: 78672 78656 78672 78656 78672 78672 78656 78656 78656 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+    s:
+       each round: 78672 78672 78672 78672 78656 78672 78672 78656 78656 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+    s:
+       each round: 78672 78672 78672 78688 78688 78672 78672 78672 78672 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+    s:
+       each round: 78672 78672 78672 78672 78672 78672 78688 78672 78656 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+    d:
+       P lives, allocation 3 failed: opened; block whole, library unloaded: 150080 bytes missing
+    TRAP:
+        RSP=0000000043cf66c8  RBP=0000000043cf6760  RIP=0000000042e4c9cd
+        RAX=0000000042e4b900  RBX=00007bfd2e7a6b50  RCX=0000000000000006  RDX=0000000000000000
+    Task : 0x0000000043C9A4E0 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042E4C9CD
+    Module giveone.library Segment 1 .text (0x0000000042E4B7C0) Offset 0x000000000000120D
+    Function __malloc_StdCBase_wrapper (0x0000000042E4C9C0) Offset 0x000000000000000D
+    RUN INCOMPLETE
+
+== sd0 (its cases d are void: the test asked a library for a block that had closed its stdc)
+[sd0] hand s1s2s9d9: DID NOT END
+    s:
+       each round: 0 0 0 0 0 0 0 0 0 0
+       the allocation failed 10 times, last time not opened, blocks whole while A lived
+    s:
+       each round: 0 0 0 0 0 0 0 0 0 0
+       the allocation failed 10 times, last time not opened, blocks whole while A lived
+    s:
+       each round: 0 0 0 0 0 0 0 0 0 0
+       the allocation failed 0 times, last time opened, blocks LOST while A lived
+    d:
+       P lives, allocation 9 did not come: opened; block LOST, library unloaded: 71456 bytes missing
+    TRAP:
+        RSP=000000004257f278  RBP=000000004257f310  RIP=00000000428bb74d
+        RAX=00000000428ba680  RBX=000070c644fa6b50  RCX=0000000000000016  RDX=0000000000000000
+    Task : 0x0000000042825500 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000428BB74D
+    Module giveone.library Segment 1 .text (0x00000000428BA540) Offset 0x000000000000120D
+    Function __malloc_StdCBase_wrapper (0x00000000428BB740) Offset 0x000000000000000D
+    RUN INCOMPLETE
+
+== sdp
+[sdp] hand d3d5d6d9: rc 0
+    d:
+       P lives, allocation 3 failed: opened; block whole, library unloaded: 150144 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150144, after P's end 78672
+    d:
+       P lives, allocation 5 failed: opened; block whole, library unloaded: 150352 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150352, after P's end 78672
+    d:
+       P lives, allocation 6 failed: opened; block whole, library unloaded: 150352 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150352, after P's end 78672
+    d:
+       P lives, allocation 9 did not come: opened; block whole, library unloaded: 150464 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150464, after P's end 0
+
+== sd1
+[sd1] hand d9: rc 0
+    d:
+       P lives, allocation 9 did not come: opened; block LOST, library unloaded: 71456 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block LOST; bytes missing with P there 71456, after P's end 0

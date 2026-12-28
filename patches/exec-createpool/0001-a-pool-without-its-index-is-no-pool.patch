@@ -1,0 +1,19 @@
+diff --git a/rom/exec/memory.c b/rom/exec/memory.c
+index 184723f8..55da741a 100644
+--- a/rom/exec/memory.c
++++ b/rom/exec/memory.c
+@@ -1030,8 +1030,12 @@ APTR AllocMemHeader(IPTR size, ULONG flags, struct TraceLocation *loc, struct Ex
+             mhe->mhe_UserData       = (APTR)mh + header_size;
+ 
+             /* Initialize the pool with rest size */
+-            if (mhe->mhe_InitPool)
+-                mhe->mhe_InitPool(mhe, size, size - header_size);
++            if (mhe->mhe_InitPool && !mhe->mhe_InitPool(mhe, size, size - header_size))
++            {
++                /* No memory for the allocator's own data: this is no pool. */
++                nommu_FreeMem(mh, size, loc, SysBase);
++                return NULL;
++            }
+         }
+         else
+         {

@@ -1,0 +1,199 @@
+F78, 2026-12-28
+2026-12-28 13:43:11 predicted: x86_64 unchanged: crash at the first call that fails. m68k: right already (no call through the vector). AArch64: right already if its memory is not TLSF. With the repair: all right, cost and number of calls of a pool the same.
+
+== x86_64 unchanged
+[f78-x1] Wait 4: rc 0
+[f78-x1] pool: DID NOT END
+    begins
+    ok  flags 00000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    TRAP:
+        RSP=000000004242e0a0  RBP=000000004242e120  RIP=0000000050bb4225
+        RAX=00000000ffffffff  RBX=0000000000001000  RCX=000000000000000c  RDX=0000000000000000
+    Task : 0x00000000421C5FD0 - pool
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000050BB4225
+    Module kernel Segment 1 .text (0x0000000050BB0000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000050BB4180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+
+== x86_64 repaired, exec alone
+[f78-x2] Wait 4: rc 0
+[f78-x2] pool: rc 0
+    begins
+    ok  flags 00000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  1024, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 00000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle  4096, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 00000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 00000 puddle 65536, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 00000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 00000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  1024, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 10000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle  4096, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 10000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle 65536, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 10000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  1024, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 100000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle  4096, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 100000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle 65536, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 100000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    pool: 0 wrong
+
+== AArch64 unchanged
+[a64-f78a0] Wait 2: rc 0
+[a64-f78a0] pool: rc 10
+    begins
+    ok  flags 00000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    NOT flags 00000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 4096, 1 calls
+    ok  flags 00000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    NOT flags 00000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 8192, 1 calls
+    ok  flags 00000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    NOT flags 00000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 69632, 1 calls
+    ok  flags 00000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 00000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    NOT flags 10000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 4096, 1 calls
+    ok  flags 10000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    NOT flags 10000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 8192, 1 calls
+    ok  flags 10000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    NOT flags 10000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 69632, 1 calls
+    ok  flags 10000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    NOT flags 100000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 4096, 1 calls
+    ok  flags 100000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    NOT flags 100000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 8192, 1 calls
+    ok  flags 100000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    NOT flags 100000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 69632, 1 calls
+    ok  flags 100000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    pool: 9 wrong
+
+== AArch64 repaired, with part 2
+[a64-f78a1] Wait 2: rc 0
+[a64-f78a1] pool: rc 0
+    begins
+    ok  flags 00000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  1024, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 00000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 00000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle  4096, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 00000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 00000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 00000 puddle 65536, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 00000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 00000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  1024, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 10000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 10000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle  4096, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 10000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 10000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle 65536, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 10000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 10000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  1024, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 100000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 12288, 29 calls
+    ok  flags 100000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle  4096, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 100000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 16384, 13 calls
+    ok  flags 100000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle 65536, call 1 fails: 20 refused, 0 bytes stay; a pool takes 0, 1 calls
+    ok  flags 100000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    ok  flags 100000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 77824, 3 calls
+    pool: 0 wrong
+
+== m68k, part 2 without the repair
+[f78-m] Wait 5: rc 0
+[f78-m] pool: DID NOT END
+    begins
+    ok  flags 00000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    RUN INCOMPLETE
+
+== x86_64, part 2 and the repair: mown
+[f78-x3] Wait 4: rc 0
+[f78-x3] mown pool: rc 0
+       CreatePool() without its allocation 1
+       CreatePool() without its allocation 2
+       gives 00000000437edf10
+       CreatePool() without its allocation 3
+       gives 00000000437edf10
+       CreatePool() without its allocation 4
+       gives 00000000437edf10
+       CreatePool() without its allocation 5
+       gives 00000000437edf10
+[f78-x3] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[f78-x3] mown fall: rc 0
+       one opening asks 36 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       36 allocations failed in turn
+    ok  fail: nothing is lost
+[f78-x3] mown falz: rc 0
+       one opening asks 46 times for memory
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "posixc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       46 allocations failed in turn
+    ok  fail: nothing is lost

@@ -403,6 +403,16 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: step 4 is closed, step 5 begins
+
+**Decided by the owner,** on the [closing report](closing-step-4.md): step 4 is closed as a stage of implementation, its limits of qualification stay. Step 5 begins as planned.
+
+- **F91 is first a problem of the contract,** no reason to take the mark in the owner in advance. That stays a candidate and is compared with the alternatives.
+- The sequence is contract, tests, implementation.
+- Inherited defects and nonconformities of our own strategy stay traceable, apart from each other.
+- **Inconclusive cases are no evidence in favour.** Targets for performance are not relaxed by us alone.
+- Progress and evidence are published here. No common base and no pull request upstream without the owner's authorization.
+
 ## 2026-12-28: F91 is a mandatory requirement of step 5, and step 4 may close
 
 **Decided by the owner,** on the [assessment](holder-without-memory.md):

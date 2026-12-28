@@ -79,7 +79,7 @@
 
 ## Where to resume: step 5, the form of memory
 
-*Not begun.* In this order:
+*Begun 2026-12-28 with the [contract](step-5-contract.md).* In this order:
 
 1. **F78**, the repair of the pool's index, as a patch of its own, and the campaign on the 280 bytes of m68k (F80): 40 guests.
 2. **Contract before code** for: F91, with the four criteria; one block that can change its owner or be let go alone, without a copy, *with no new API authorized*; M4, at most 5 KB instead of 78 KB for a forgotten block; M6, 8 KB.

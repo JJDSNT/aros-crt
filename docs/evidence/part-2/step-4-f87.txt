@@ -551,3 +551,52 @@ an3 p2n [hrace 400 a] began  rc 0 rounds, all at the same time in 392 lost 0 ref
        blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
        SetTaskStorageSlot() begins at 4160899712
        log: 0 allocations, 0 bytes still there
+
+== the three guarantees of the reserve, x86_64, repaired: hr1 v, j; hr2 z; hr3 e
+[hr1] hand vj8: rc 0
+    v:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; no block; A ended, unloaded: 0 bytes missing
+       allocation 4 fails: opened; no block; A ended, unloaded: 0 bytes missing
+       allocation 5 fails: opened; no block; A ended, unloaded: 0 bytes missing
+       allocation 6 fails: opened; no block; A ended, unloaded: 0 bytes missing
+       7: none fails: opened; no block; A ended, unloaded: 0 bytes missing
+    j:
+       8: 112 bytes fail: block whole, A ended: 0 bytes missing
+       9: 80 bytes fail: block whole, A ended: 0 bytes missing
+       10: 296 bytes fail: block whole, A ended: 0 bytes missing
+       11: 29 bytes fail: block whole, A ended: 0 bytes missing
+       12: 296 bytes fail: block whole, A ended: 0 bytes missing
+       13: 31 bytes fail: block whole, A ended: 0 bytes missing
+       14: 296 bytes fail: block whole, A ended: 0 bytes missing
+       15: 28 bytes fail: block whole, A ended: 0 bytes missing
+       16: 96 bytes fail: block whole, A ended: 0 bytes missing
+       17: 112 bytes fail: block whole, A ended: 0 bytes missing
+       18: 80 bytes fail: block whole, A ended: 0 bytes missing
+       19: 112 bytes fail: block whole, A ended: 0 bytes missing
+       20: 96 bytes fail: block whole, A ended: 0 bytes missing
+       20 allocations of the loading: no library or no block 0, block whole while A lives 13, LOST 0; most that stayed after A's end 0
+[hr2] hand z8: rc 0
+    z:
+       8: 112 bytes fail: block whole, A ended: 78480 bytes missing
+       9: 80 bytes fail: block whole, A ended: 78480 bytes missing
+       10: 296 bytes fail: block whole, A ended: 0 bytes missing
+       11: 29 bytes fail: block whole, A ended: 0 bytes missing
+       12: 296 bytes fail: block whole, A ended: 0 bytes missing
+       13: 31 bytes fail: block whole, A ended: 0 bytes missing
+       14: 296 bytes fail: block whole, A ended: 0 bytes missing
+       15: 28 bytes fail: block whole, A ended: 0 bytes missing
+       16: 96 bytes fail: block whole, A ended: 78480 bytes missing
+       17: 112 bytes fail: block whole, A ended: 78656 bytes missing
+       18: 80 bytes fail: block whole, A ended: 78672 bytes missing
+       19: 112 bytes fail: block whole, A ended: 78656 bytes missing
+       20: 96 bytes fail: block whole, A ended: 78656 bytes missing
+       20 allocations of the loading: no library or no block 0, block whole while A lives 13, LOST 0; most that stayed after A's end 78672
+[hr3] hand ee: rc 0
+    e:
+       A alive, each round: -102512 368 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    e:
+       A alive, each round: -102512 368 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing

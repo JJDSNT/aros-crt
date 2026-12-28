@@ -115,6 +115,41 @@ Unchanged m68k keeps the block. Unchanged x86_64, and both before #1809, lose it
 
 **What is held, by the repair:** the record is a client of what was handed out, of the kind `TOK_HELD`, whose rules are unchanged: it ends once, with the last count, and its end does not wait. Holders that are known are not touched. Cost: one allocation for each library that hands out memory, when it is loaded.
 
+### The reserve of F87: three guarantees and their evidence
+
+Asked for by the owner on 2026-12-28. The *reserve* is the record that `lddemon` allocates when it loads a library that hands out memory. *Read:* it has three ends, and no other: `LDEndGiver()` frees it at the unloading if it was not used; `LDBeginGiver()` frees it if the library cannot be registered; if used, it goes with the last block.
+
+**1. Not needed: it is freed.** Shown.
+
+| Evidence | |
+| --- | --- |
+| `hand` *e*: a program loads and unloads ten times | 0 bytes for each round after the second, twice in turn, x86_64 |
+| `hrace` *a*, *v*, *n*: loaded and unloaded in each round, four CPUs | 0 bytes after 250 or 400 rounds; the 128 bytes of *n* and one *a* are [something else](smp-design.md#what-our-parts-change), for the one *a* by its size only |
+
+**2. Used: no permanent hold and no growth, as long as blocks are freed.** Shown, *with one limit.*
+
+| Evidence | |
+| --- | --- |
+| *v* (new): used, and there is no block | 0 bytes, for each of the four allocations |
+| *y*: used, and the block is freed after the unloading | 0 bytes, x86_64 and m68k |
+| `hrace` *u*: 540 and 840 openings that could not be noted, twice each, while the library is unloaded | nothing lost, 0 bytes, class E |
+| *q*, *z*: used, and **the block is never freed** | **it stays for good**, 78 KB on x86_64, 20 KB on m68k |
+
+*The limit:* where memory for a record was missing **and** a block is forgotten, that block and its pool stay, once for each loading in which both happen. If that happens again and again, it adds up. Whoever is not known may still have the block, so giving it back would be F87 again. Without missing memory nothing of this happens: F79 stays closed. The other way would be to refuse the opening, as already happens when its first two allocations fail; *not chosen*, for openings that succeed today would fail.
+
+**3. The reserve itself cannot be allocated.** Shown on x86_64. Each allocation of the loading fails in turn, from the eighth on (*z*: A forgets the block; *j*, new: A frees it):
+
+| Failing | What | Library | Block while A lives | A frees it | A forgets it |
+| --- | --- | --- | --- | --- | --- |
+| 8, 9 | the owner of what is handed out, in `stdc` | loaded | whole | 0 bytes | 78 KB stay |
+| 10 to 15 | names and list entries of nested openings | loaded | whole | 0 | 0 |
+| **16** | **the reserve** | **loaded, usable** | **whole** | **0** | 78 KB stay |
+| 17 to 20 | who loads it cannot be noted; the reserve is used | loaded | whole | 0 | 78 KB stay |
+
+*What each allocation is:* 16 is the first of the reserve's size, 96 bytes, and the loading has one allocation more than before the repair, 20 for 19. The others are told by size and order. Without the reserve the library is not registered: nobody is noted, nothing refers to a record that is not there, and blocks stay until `free()`, the rule that step 4 had for this from the beginning. The library's own setup is over by then, so it cannot be left half done. Allocations 1 to 5 and 7 refuse the opening or crash the unchanged system too ([F89](../AI_context/findings.md)); 6 crashes as part of F89. All are before the reserve.
+
+*Not shown:* 1 on m68k with the last build, and 3 there allocation by allocation. Its *z* found nothing lost in 13 cases, but the figure of bytes in that output is wrong, by a comparison without sign in the test, since corrected. Both run when the suite has ended.
+
 ### What follows, as an assessment
 
 - **Inherent:** a block that is forgotten and one that is given to somebody unknown look the same to the system. Without more information no rule gives back the one and keeps the other.

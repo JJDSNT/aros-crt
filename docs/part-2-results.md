@@ -254,7 +254,7 @@ At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()
 | **b, b2, b3** | handed over | as predicted, three targets |
 | **c** | `cexp`, explicit and abandoned | as predicted: 2 `stdc`, 1 `stdcio`, 1 `posixc`; 113 088, m68k 16 040, AArch64 111 616 bytes. *Counted, not recovered* |
 | d | files | as predicted, three targets |
-| e | another program in front of `OpenLibrary()` | as predicted: nothing closed, nothing breaks. **A limit** |
+| e | another program in front of `OpenLibrary()` | as predicted: nothing closed, nothing breaks. **F72-a is not met there:** [F84](#somebody-in-front-of-openlibrary-f84) |
 | f | `RemTask()` | as predicted: nothing closed, nothing breaks |
 | g | cost | *being measured* |
 | h | suite | **as predicted: 177 cases, no verdict differs,** neither from step 2 run beside it nor from its earlier run. T16 *a*: 107 348 to **52** bytes for each program |
@@ -292,8 +292,68 @@ Everything as it was printed: [evidence](evidence/part-2/step-3.txt).
 
 **Part 2 can not be reported as "0 bytes abandoned" before these three are resolved.**
 
+### Somebody in front of `OpenLibrary()`: F84
+
+*Asked by the owner, 2026-12-27. Neither accepted nor taken as a reason to change the architecture.*
+
+**When it happens.** All three have to come together:
+
+1. a program has put a function of its own in front of `OpenLibrary()`, with `SetFunction()`, and that function **calls** the old one and comes back to itself. One that only *jumps* on leaves the address of the caller as it is, and should do no harm (*read, not run*);
+2. another program is **started** while it is there. Programs that were started before are not touched;
+3. that program leaves by **`Exit()`**. Who returns from `main()` or calls `exit()` closes everything itself.
+
+*Then `lddemon` sees the address of the tool as the place of every opening.* The openings of the startup code and explicit ones look the same.
+
+**By reading, not run:** the same follows for a program whose code is not in the segments that `dos` knows, as one that unpacks itself.
+
+**Protection or limit?** Two things, to be kept apart:
+
+| | |
+| --- | --- |
+| *What is done then:* close nothing | **a protection, chosen.** To close would take explicit openings, which may have been handed over (F72-b) |
+| *That it can not be told:* | **a limit of this way,** to know the opener by its return address. *Not of the architecture:* who opens for whom, the run and its end do not depend on it |
+
+**Who does this.** The right to stand in front of a function is AmigaOS's own (`SetFunction()`).
+
+| | |
+| --- | --- |
+| Snoopy, in the AROS tree | calls and comes back (`New_OpenLibrary`); a watching tool, on for as long as it is used |
+| [LibraryInterceptor](https://aminet.net/package/dev/moni/liprgmsrc) | a window in front of each opening; for developers |
+| [OpenLibPatch](https://aminet.net/package/util/libs/OpenLibPatch) | makes old versions pass; *made to stay for a whole session* |
+
+They depend on **being able to stand there**, and that works. *Nobody was found who depends on bases being left behind.* Not finding one is no proof.
+
+**How much.** `left cimp`, each program, x86_64:
+
+| | Unchanged | With step 3 | With step 3 and somebody in front |
+| --- | --- | --- | --- |
+| first | 124 928 | 32 | 107 328 |
+| each further one from the same shell | **12 752** | 32 | **107 328** |
+
+- *For the first program it is less than before. For the further ones it looks worse than on the unchanged system,* which went on in the memory of a dead program (F77). So "as before" would be wrong: **in this case the growth of F72 is still there.** m68k 12 104, AArch64 106 000.
+- Nothing is damaged and nothing is closed wrongly, three targets.
+- *How often:* rare, as three things have to meet. In `workbench` and `developer` of the AROS tree two C files call `Exit()`, both tests. *How many programs of others do is not known.* On m68k with little memory and OpenLibPatch all day it can matter.
+
+**Alternatives:**
+
+| | Way | Recovers | Compatible | |
+| --- | --- | --- | --- | --- |
+| 1 | leave it | no | yes | today |
+| 2 | **the startup code tells the system what it took,** besides the way by place | programs linked again: all, whoever stands in front. Old ones as today | yes: nobody else sees it | **the best candidate.** The same statement can hold the command line, `argv` and the window (F82, F83), and the bases of F81: *one mechanism in place of four repairs* |
+| 3 | `lddemon` keeps an entry of its own in front of all others | old programs too | **doubtful:** the vector would no longer hold what `SetFunction()` was given. Programs that read the table exist: [PatchSetFunc](https://aminet.net/package/util/misc/PatchSetFunc) had to leave out GPFax for that | only with proof |
+| 4 | look further up the stack for the program's code | often | yes | **rejected:** it guesses, and can close what was handed over |
+| 5 | ask that such tools jump, and do not call | those | **no:** a tool has to see the result | rejected |
+
+*2 was rejected as the only way, since old programs would keep the loss. As an addition it was not looked at then.*
+
+| | |
+| --- | --- |
+| **Resolved when** | `cimp` linked again leaves 0 bases with somebody in front, three targets, with Snoopy as well as with `origins`; `cexp`, `keep`, `lctor` as today; a tool that jumps, and a program that unpacks itself, are run; for old programs either a compatible way is found, or the rest is laid before the owner with its size |
+| **Taken up** | with F82 and F83, after step 6 and before the evaluation of step 7: the same place in the startup code. *Earlier if step 4 changes who notes openings* |
+| **Until then** | F72-a counts as met **except in this case** |
+
 ## Next
 
-**Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82 and F83 after it.
+**Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82, F83 and F84 after it.
 
 **For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.

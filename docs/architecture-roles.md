@@ -22,10 +22,12 @@ Date: 2026-12-25. **Proposal, answering a question of the project owner; not dec
 | --- | --- | --- | --- |
 | Functional reference | x86_64 hosted, one CPU | every experiment, first and complete | hides races, endianness, width |
 | Concurrency reference | AArch64 SMP, upstream's system in QEMU | anything that touches locks, tasks, shared state | QEMU does not show faults of weak memory order; that needs hardware |
-| Concurrency, second | x86_64 SMP | the same, much faster if virtualised | hides weak memory order as well. Upstream has no hosted SMP; our hosted SMP build is the owner's own and is weak evidence about upstream. Upstream's native `pc-x86_64` SMP variant would be the right reference: **not built or tried here** |
+| Concurrency, second | x86_64 SMP | the same, much faster if virtualised | hides weak memory order as well. Upstream has no hosted SMP; our hosted SMP build is the owner's own and is weak evidence about upstream. Upstream's native `pc-x86_64` SMP variant would be the right reference: built and run in QEMU since 2026-12-28 |
 | Portability | m68k (Amiga) | 32-bit, big endian, small memory, no memory protection, ROM build | slow in emulation, needs a quiet host |
 
 **Added by the owner, 2026-12-26.** *Hosted SMP is exploratory only*, whatever it shows; it is no concurrency reference, and the row "Concurrency, second" holds for the native `pc-x86_64` variant alone. SMP is **qualified** on a native implementation that is mature enough, with programs shown to run on several processors, preferably on real hardware. The AArch64 system in QEMU is native, but no hardware: it can support a qualification, and what it cannot show (weak memory order) has to be stated. Its maturity has to be argued before it is used for this.
+
+**2026-12-28:** [what each environment can show](validation-environments.md), four classes, a permanent criterion.
 
 ## Two decisions, kept apart
 

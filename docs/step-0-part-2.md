@@ -1,5 +1,7 @@
 # Step 0 of part 2: results and evaluation
 
+> **Environment, added 2026-12-28.** "AArch64 with four processors" here means a guest with four virtual CPUs in QEMU. That the tasks ran on several was not shown, so these runs count as one CPU until they are repeated; none is a qualification on hardware. [What each environment can show](validation-environments.md)
+
 2026-12-27. An investigation, by the owner's [reservations](contract-decisions.md#2026-12-27-step-0-of-part-2-as-an-investigation) on the [design](design-part-2.md). **Nothing in the system was changed;** all is done by [test programs](../tests/part-2) and by reading. [Output](evidence/part-2/step-0.txt). One run each unless said.
 
 ## In short

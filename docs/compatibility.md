@@ -2,6 +2,8 @@
 
 > The matrix below is carried on, scenario by scenario, in the [design of the qualification suite](qualification-suite.md). The constraints stay valid here.
 
+**Each result names its [environment class](validation-environments.md):** build machine, AROS with one CPU, AROS SMP in emulation, AROS SMP on hardware.
+
 ## Constraints
 
 - Existing public library vector offsets, calling conventions and public structures remain compatible unless a deliberate, reviewed ABI change is required.

@@ -75,6 +75,8 @@ So: *not seeing* is inherent, *recovering* is a choice of the C library, and **h
 | block forgotten, library unloaded (T30 *u*) | comes back | **stays** (F79) | **a regression of ours,** mandatory |
 | **mirror case, *m0*:** a client's plain `malloc()` block that a *library* keeps after the client's end | **whole,** as everything the client forgot is kept too | prototype of M: **lost.** Our parts: not run, *expected lost since step 1* | **possibly a regression of ours.** No interface that asks for it was found, by a search by words. D4 and E3 ask for it where an interface provides for it |
 
+*The rows that say "not run" are as published on 2026-12-27. They have run since: [step 4](part-2-results.md#results-of-step-4-so-far), and [before and after #1809](handed-on-contracts.md#results).*
+
 **The mirror case has to be on the table with F79.** It is the same question in the other direction. That the unchanged system keeps the block by accident does not take the compatibility question away.
 
 ## A model, from contracts that exist

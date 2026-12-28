@@ -1,0 +1,1658 @@
+Who owns a block that changes hands, and opening against unloading on several CPUs. 2026-12-28. Outputs, shortened to the lines of the programs.
+
+== hand, x86_64: qg0 unchanged, qgb before #1809, qgj step 4
+-- qg0.txt
+[qg0] Wait 4: rc 0
+[qg0] hand uckm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+[qg0] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23056 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -23056 bytes missing
+[qg0] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       3: none fails: opened; A lives; library loaded: block LOST, unloaded: LOST; A ended: 0 bytes missing
+-- qgb.txt
+[qgb] Wait 4: rc 0
+[qgb] hand uckm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[qgb] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: -100880 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -100880 bytes missing
+[qgb] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       3: none fails: opened; A lives; library loaded: block LOST, unloaded: LOST; A ended: 0 bytes missing
+-- qgj.txt
+[qgj] Wait 4: rc 0
+[qgj] hand uckm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[qgj] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23680 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -102416 bytes missing
+[qgj] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+
+== hand, m68k
+-- mq-p1-control.txt
+[mq-p1-control] Wait 5: rc 0
+[mq-p1-control] hand uckm: rc 0
+    u:
+       all ended and unloaded: 40240 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 69632 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[mq-p1-control] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -13000 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -12952 bytes missing
+[mq-p1-control] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 69632 bytes missing
+       3: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+-- mq-b1809.txt
+[mq-b1809] Wait 5: rc 0
+[mq-b1809] hand uckm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[mq-b1809] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: -13104 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -13056 bytes missing
+[mq-b1809] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       3: none fails: opened; A lives; library loaded: block LOST, unloaded: LOST; A ended: 0 bytes missing
+-- mq-p2j.txt
+[mq-p2j] Wait 5: rc 0
+[mq-p2j] hand uckm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[mq-p2j] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 6840 bytes missing
+    M:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: -13712 bytes missing
+[mq-p2j] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+-- ms-p1-control-K.txt
+[ms-p1-control-K] Wait 5: rc 0
+[ms-p1-control-K] hand K: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 27240 bytes missing
+-- ms-p2j-KM.txt
+[ms-p2j-KM] Wait 5: rc 0
+[ms-p2j-KM] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 6840 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -13712 bytes missing
+-- ms-p2j-M.txt
+[ms-p2j-M] Wait 5: rc 0
+[ms-p2j-M] hand M: rc 0
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -13712 bytes missing
+
+== hand68: AmigaOS 3.1, 2.0
+-- ch31.txt
+exec 40.10
+case 0: Exec: a block of the library's AllocMem()
+  got it 1, library still loaded 1; A ended: whole; library unloaded: whole; 20024 bytes missing
+case 1: Exec: a block of the client's AllocMem(), kept by the library
+  got it 1, library still loaded 1; A ended: whole; library unloaded: whole; 20000 bytes missing
+case 2: Exec: a block on the client's tc_MemEntry, kept by the library
+  got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; 0 bytes missing
+case 3: libnix: a block of the library's malloc(); B never opened the library
+  got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 0 bytes missing
+case 4: libnix: the same, B has opened the library and closed it
+  got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 0 bytes missing
+case 5: libnix: a block of the client's malloc(), kept by the library
+  got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; 0 bytes missing
+hand68: ended
+rc 0
+-- ch20.txt
+exec 37.132
+case 0: Exec: a block of the library's AllocMem()
+  got it 1, library still loaded 1; A ended: whole; library unloaded: whole; 20024 bytes missing
+case 1: Exec: a block of the client's AllocMem(), kept by the library
+  got it 1, library still loaded 1; A ended: whole; library unloaded: whole; 20000 bytes missing
+case 2: Exec: a block on the client's tc_MemEntry, kept by the library
+  got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; 0 bytes missing
+case 3: libnix: a block of the library's malloc(); B never opened the library
+  got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 0 bytes missing
+case 4: libnix: the same, B has opened the library and closed it
+  got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 0 bytes missing
+case 5: libnix: a block of the client's malloc(), kept by the library
+  got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; 0 bytes missing
+hand68: ended
+rc 0
+
+== hand68: AROS m68k; the M of the run before was whole because too little memory was written over
+-- mr-p1-control.txt
+[mr-p1-control] Wait 5: rc 0
+[mr-p1-control] hand68: rc 0
+    exec 51.22
+    case 0: Exec: a block of the library's AllocMem()
+      got it 1, library still loaded 0; A ended: whole; library unloaded: whole; -363040 bytes missing
+    case 1: Exec: a block of the client's AllocMem(), kept by the library
+      got it 1, library still loaded 1; A ended: whole; library unloaded: whole; 20000 bytes missing
+    case 2: Exec: a block on the client's tc_MemEntry, kept by the library
+      got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; 0 bytes missing
+    case 3: libnix: a block of the library's malloc(); B never opened the library
+      got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 0 bytes missing
+    case 4: libnix: the same, B has opened the library and closed it
+      got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 48 bytes missing
+    case 5: libnix: a block of the client's malloc(), kept by the library
+      got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; -48 bytes missing
+    hand68: ended
+[mr-p1-control] hand uckm: rc 0
+    u:
+       all ended and unloaded: 40240 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 69632 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[mr-p1-control] hand KM: DID NOT END
+    K:
+[mr-p1-control] hand q: DID NOT END
+    RUN INCOMPLETE
+-- mr-p2j.txt
+[mr-p2j] Wait 5: rc 0
+[mr-p2j] hand68: rc 0
+    exec 51.22
+    case 0: Exec: a block of the library's AllocMem()
+      got it 1, library still loaded 0; A ended: whole; library unloaded: whole; -364760 bytes missing
+    case 1: Exec: a block of the client's AllocMem(), kept by the library
+      got it 1, library still loaded 1; A ended: whole; library unloaded: whole; 20000 bytes missing
+    case 2: Exec: a block on the client's tc_MemEntry, kept by the library
+      got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; 0 bytes missing
+    case 3: libnix: a block of the library's malloc(); B never opened the library
+      got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 0 bytes missing
+    case 4: libnix: the same, B has opened the library and closed it
+      got it 1, library still loaded 1; A ended: whole; library unloaded: LOST; 48 bytes missing
+    case 5: libnix: a block of the client's malloc(), kept by the library
+      got it 1, library still loaded 1; A ended: LOST; library unloaded: LOST; -48 bytes missing
+    hand68: ended
+[mr-p2j] hand uckm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[mr-p2j] hand KM: DID NOT END
+    K:
+[mr-p2j] hand q: DID NOT END
+    RUN INCOMPLETE
+
+== hrace, AArch64: hr*, na, nb, nc, nm*, nn* step 4
+-- a64-hr2.txt
+[a64-hr2] Wait 4: rc 0
+[a64-hr2] hrace 100 f: rc 0
+    4 CPUs, this process on 0
+    f: 100 rounds, all at the same time in 93; last was A 0, C 0, D 100, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 100; A meets C 99, A meets D 98, C meets D 94; mean time of A 10671, C 7467, D 50487, E 0
+       blocks lost 0, bytes that stay 0, library there 0
+[a64-hr2] hrace 50 w: rc 0
+    4 CPUs, this process on 0
+    w: 50 rounds, all at the same time in 49; last was A 0, C 0, D 50, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 50; A meets C 49, A meets D 49, C meets D 49; mean time of A 10462, C 7220, D 56978, E 0
+       blocks lost 50, bytes that stay 0, library there 0
+[a64-hr2] hrace 100 e: rc 20
+    4 CPUs, this process on 0
+    e: 14 rounds, all at the same time in 12; last was A 0, C 0, D 7, E 7
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 14; A meets C 12, A meets D 14, C meets D 14; mean time of A 18457, C 9743, D 48530, E 46441
+       blocks lost 0, bytes that stay 0, library there 0, FAULT 69: no result
+    *** 'hrace' returned with unfreed signal 0x10000
+-- a64-hrA.txt
+[a64-hrA] Wait 4: rc 0
+[a64-hrA] hrace 1250 af: rc 0
+    4 CPUs, this process on 0
+    a: 1250 rounds, all at the same time in 1213; last was A 3, C 2, D 1245, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 1250; A meets C 1229, A meets D 1244, C meets D 1232; mean time of A 13882, C 8025, D 59249, E 0
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+    f: 1250 rounds, all at the same time in 1186; last was A 0, C 2, D 1248, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 1250; A meets C 1207, A meets D 1244, C meets D 1227; mean time of A 10294, C 7001, D 50825, E 0
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+-- a64-hrE.txt
+[a64-hrE] Wait 4: rc 0
+[a64-hrE] hrace 1250 e: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-na.txt
+[a64-na] Wait 4: rc 0
+[a64-na] hrace 1250 n: rc 0
+    4 CPUs, this process on 0
+    n: 1250 rounds, all at the same time in 988; last was A 0, C 1, D 168, E 1081
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 1250; A meets C 1209, A meets D 1221, C meets D 1207; mean time of A 19072, C 10691, D 82994, E 475748
+       blocks lost 0, openings refused 0, bytes that stay 128, library there 0
+-- a64-nb.txt
+[a64-nb] Wait 4: rc 0
+[a64-nb] hrace 1250 n: rc 0
+    4 CPUs, this process on 0
+    n: 1250 rounds, all at the same time in 998; last was A 1, C 0, D 169, E 1080
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 1250; A meets C 1199, A meets D 1223, C meets D 1214; mean time of A 20490, C 11305, D 85831, E 493660
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+-- a64-nc.txt
+[a64-nc] Wait 4: rc 0
+[a64-nc] hrace 600 n: rc 0
+    4 CPUs, this process on 0
+    n: 600 rounds, all at the same time in 501; last was A 2, C 0, D 83, E 515
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 600; A meets C 581, A meets D 586, C meets D 584; mean time of A 23444, C 13410, D 100958, E 563826
+       blocks lost 0, openings refused 0, bytes that stay 128, library there 0
+-- a64-nm11.txt
+[a64-nm11] Wait 4: rc 0
+[a64-nm11] hrace 100 n: rc 0
+    4 CPUs, this process on 0
+    n: 100 rounds, all at the same time in 88; last was A 0, C 0, D 20, E 80
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 100; A meets C 99, A meets D 99, C meets D 98; mean time of A 19237, C 11164, D 83041, E 465709
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-nm12.txt
+[a64-nm12] Wait 4: rc 0
+[a64-nm12] hrace 100 n: rc 0
+    4 CPUs, this process on 0
+    n: 100 rounds, all at the same time in 85; last was A 0, C 0, D 17, E 83
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 100; A meets C 92, A meets D 98, C meets D 98; mean time of A 21907, C 12225, D 88274, E 509741
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-nm13.txt
+[a64-nm13] Wait 4: rc 0
+[a64-nm13] hrace 100 n: rc 0
+    4 CPUs, this process on 0
+    n: 100 rounds, all at the same time in 90; last was A 0, C 0, D 18, E 82
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 100; A meets C 100, A meets D 99, C meets D 99; mean time of A 18036, C 10148, D 81701, E 442653
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-nm41.txt
+[a64-nm41] Wait 4: rc 0
+[a64-nm41] hrace 400 n: rc 0
+    4 CPUs, this process on 0
+    n: 400 rounds, all at the same time in 325; last was A 0, C 0, D 62, E 338
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 386, A meets D 399, C meets D 394; mean time of A 15326, C 9125, D 67450, E 384928
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-nm42.txt
+[a64-nm42] Wait 4: rc 0
+[a64-nm42] hrace 400 n: rc 0
+    4 CPUs, this process on 0
+    n: 400 rounds, all at the same time in 337; last was A 0, C 0, D 69, E 331
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 392, A meets D 399, C meets D 397; mean time of A 15703, C 9618, D 68222, E 367553
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 128, library there 0
+-- a64-nm43.txt
+[a64-nm43] Wait 4: rc 0
+[a64-nm43] hrace 400 n: rc 0
+    4 CPUs, this process on 0
+    n: 400 rounds, all at the same time in 348; last was A 0, C 1, D 62, E 337
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 390, A meets D 397, C meets D 389; mean time of A 16368, C 9451, D 74281, E 382020
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-nn1.txt
+[a64-nn1] Wait 4: rc 0
+[a64-nn1] hrace 400 nnn: rc 0
+    4 CPUs, this process on 0
+    n: 400 rounds, all at the same time in 360; last was A 1, C 0, D 61, E 338
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 384, A meets D 394, C meets D 393; mean time of A 21022, C 11973, D 91767, E 509632
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 128, library there 0
+    n: 400 rounds, all at the same time in 362; last was A 0, C 0, D 66, E 334
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 391, A meets D 394, C meets D 390; mean time of A 20733, C 12727, D 91328, E 490975
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+    n: 400 rounds, all at the same time in 353; last was A 0, C 0, D 57, E 343
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 387, A meets D 396, C meets D 394; mean time of A 20435, C 12160, D 90400, E 499908
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-nn2.txt
+[a64-nn2] Wait 4: rc 0
+[a64-nn2] hrace 400 nnn: rc 0
+    4 CPUs, this process on 0
+    n: 400 rounds, all at the same time in 350; last was A 1, C 0, D 80, E 319
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 385, A meets D 385, C meets D 385; mean time of A 21011, C 12022, D 89108, E 480230
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 128, library there 0
+    n: 400 rounds, all at the same time in 342; last was A 0, C 0, D 84, E 316
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 388, A meets D 392, C meets D 383; mean time of A 21493, C 12324, D 91056, E 480041
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+    n: 400 rounds, all at the same time in 366; last was A 1, C 0, D 71, E 328
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 388, A meets D 393, C meets D 394; mean time of A 19880, C 12251, D 90506, E 488557
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-g0a.txt
+[a64-g0a] Wait 4: rc 0
+[a64-g0a] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-g0b.txt
+[a64-g0b] Wait 4: rc 0
+[a64-g0b] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-gja.txt
+[a64-gja] Wait 4: rc 0
+[a64-gja] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 200; last was A 25, C 41, D 77, E 257
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 268, A meets D 298, C meets D 282; mean time of A 11085, C 13552, D 45343, E 93310
+       blocks lost 0, openings refused 13, bytes that stay 0, library there 0
+-- a64-ejb.txt
+[a64-ejb] Wait 4: rc 0
+[a64-ejb] hrace 400 e: rc 0
+    4 CPUs, this process on 0
+    e: 400 rounds, all at the same time in 240; last was A 32, C 31, D 141, E 196
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 288, A meets D 325, C meets D 320; mean time of A 21279, C 10811, D 49433, E 72772
+       blocks lost 0, openings refused 9, bytes that stay 0, library there 0
+-- a64-r0b.txt
+[a64-r0b] Wait 4: rc 0
+[a64-r0b] hrace 400 r: rc 0
+    4 CPUs, this process on 0
+    r: 400 rounds, all at the same time in 0; last was A 19, C 24, D 177, E 180
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 58, A meets D 150, C meets D 134; mean time of A 328, C 337, D 48530, E 158288
+       blocks lost 0, openings refused 16, bytes that stay 0, library there 0
+
+== hrace, native PC: 0* unchanged, *4 step 4
+-- pc-0ga.txt
+[pc-0ga] Wait 4: rc 0
+[pc-0ga] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-0gb.txt
+[pc-0gb] Wait 4: rc 0
+[pc-0gb] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 0; last was A 3, C 2, D 184, E 211
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 55, A meets D 215, C meets D 252; mean time of A 2318, C 2116, D 1707129, E 9681723
+       blocks lost 0, openings refused 20, bytes that stay 0, library there 0
+-- pc-0ra.txt
+[pc-0ra] Wait 4: rc 0
+[pc-0ra] hrace 400 r: rc 0
+    4 CPUs, this process on 0
+    r: 400 rounds, all at the same time in 0; last was A 1, C 1, D 267, E 131
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 39, A meets D 224, C meets D 266; mean time of A 2080, C 2416, D 1877311, E 9078012
+       blocks lost 0, openings refused 17, bytes that stay 0, library there 0
+-- pc-a4.txt
+[pc-a4] Wait 4: rc 0
+[pc-a4] hrace 200 a: rc 0
+    4 CPUs, this process on 0
+    a: 200 rounds, all at the same time in 131; last was A 4, C 5, D 191, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 200; A meets C 143, A meets D 184, C meets D 175; mean time of A 381719, C 243734, D 2548191, E 0
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+[pc-a4] hrace 200 f: rc 0
+    4 CPUs, this process on 0
+    f: 200 rounds, all at the same time in 158; last was A 3, C 4, D 193, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 200; A meets C 167, A meets D 189, C meets D 185; mean time of A 386271, C 336781, D 2655175, E 0
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+[pc-a4] hrace 50 s: rc 0
+    4 CPUs, this process on 0
+    s: 50 rounds, all at the same time in 0; last was A 0, C 0, D 50, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 50; A meets C 0, A meets D 0, C meets D 0; mean time of A 341658, C 143602, D 2029962, E 0
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+[pc-a4] hrace 50 w: rc 0
+    4 CPUs, this process on 0
+    w: 50 rounds, all at the same time in 47; last was A 0, C 0, D 50, E 0
+       CPUs used (bits) A 2, C 4, D 8, E 0
+       A, C, D on three CPUs 50; A meets C 47, A meets D 50, C meets D 50; mean time of A 278018, C 217144, D 1922317, E 0
+       blocks lost 50, openings refused 0, bytes that stay 0, library there 0
+-- pc-n4.txt
+[pc-n4] Wait 4: rc 0
+[pc-n4] hrace 400 n: rc 0
+    4 CPUs, this process on 0
+    n: 400 rounds, all at the same time in 310; last was A 0, C 1, D 50, E 349
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 346, A meets D 377, C meets D 376; mean time of A 637627, C 529778, D 4021480, E 43825217
+       blocks lost 0, openings refused 0, bytes that stay 0, library there 0
+-- pc-e4.txt
+[pc-e4] Wait 4: rc 0
+[pc-e4] hrace 400 e: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-rc-k0-g1.txt
+[pc-rc-k0-g1] Wait 4: rc 0
+[pc-rc-k0-g1] hrace 250 g: DID NOT END
+    4 CPUs, this process on 0
+    RUN INCOMPLETE
+-- pc-rc-k0-g2.txt
+[pc-rc-k0-g2] Wait 4: rc 0
+[pc-rc-k0-g2] hrace 250 g: rc 0
+    4 CPUs, this process on 0
+    g: 250 rounds, all at the same time in 0; last was A 0, C 2, D 127, E 121
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 20, A meets D 125, C meets D 142; mean time of A 2805, C 2134, D 1866924, E 8482319
+       blocks lost 0, openings refused 11 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rc-k4-g1.txt
+[pc-rc-k4-g1] Wait 4: rc 0
+[pc-rc-k4-g1] hrace 250 g: rc 0
+    4 CPUs, this process on 0
+    g: 250 rounds, all at the same time in 159; last was A 2, C 3, D 162, E 83
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 217, A meets D 234, C meets D 242; mean time of A 268493, C 535537, D 2670634, E 8213893
+       blocks lost 0, openings refused 138 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rc-k4-g2.txt
+[pc-rc-k4-g2] Wait 4: rc 0
+[pc-rc-k4-g2] hrace 250 g: rc 0
+    4 CPUs, this process on 0
+    g: 250 rounds, all at the same time in 102; last was A 1, C 1, D 127, E 121
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 208, A meets D 231, C meets D 239; mean time of A 155084, C 218580, D 1544982, E 2630408
+       blocks lost 0, openings refused 21 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rc-k4-r1.txt
+[pc-rc-k4-r1] Wait 4: rc 0
+[pc-rc-k4-r1] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 78; last was A 2, C 4, D 158, E 86
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 193, A meets D 210, C meets D 229; mean time of A 171846, C 274283, D 1962016, E 5748263
+       blocks lost 0, openings refused 43 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rc-k4-r2.txt
+[pc-rc-k4-r2] Wait 4: rc 0
+[pc-rc-k4-r2] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 92; last was A 0, C 229, D 0, E 21
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 195, A meets D 208, C meets D 246; mean time of A 158826, C 6081512, D 1837044, E 2868802
+       blocks lost 0, openings refused 20 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr01.txt
+[pc-rr01] Wait 4: rc 0
+[pc-rr01] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 1; last was A 4, C 1, D 173, E 72
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 13, A meets D 166, C meets D 199; mean time of A 9047, C 13019, D 1412479, E 7683220
+       blocks lost 0, openings refused 25 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr02.txt
+[pc-rr02] Wait 4: rc 0
+[pc-rr02] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 4; last was A 2, C 1, D 164, E 83
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 13, A meets D 167, C meets D 198; mean time of A 7771, C 10756, D 1501753, E 8622603
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr03.txt
+[pc-rr03] Wait 4: rc 0
+[pc-rr03] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 1; last was A 2, C 8, D 156, E 84
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 12, A meets D 170, C meets D 196; mean time of A 6271, C 22096, D 1428206, E 7859238
+       blocks lost 0, openings refused 11 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr04.txt
+[pc-rr04] Wait 4: rc 0
+[pc-rr04] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 1; last was A 0, C 0, D 160, E 90
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 14, A meets D 165, C meets D 195; mean time of A 8109, C 11106, D 1400831, E 9381987
+       blocks lost 0, openings refused 11 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr41.txt
+[pc-rr41] Wait 4: rc 0
+[pc-rr41] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 101; last was A 0, C 242, D 0, E 8
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 195, A meets D 224, C meets D 245; mean time of A 163062, C 5725363, D 1586538, E 1709259
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr42.txt
+[pc-rr42] Wait 4: rc 0
+[pc-rr42] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 93; last was A 0, C 231, D 3, E 16
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 187, A meets D 213, C meets D 244; mean time of A 151827, C 5659579, D 1501708, E 2250597
+       blocks lost 0, openings refused 24 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr43.txt
+[pc-rr43] Wait 4: rc 0
+[pc-rr43] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 78; last was A 0, C 233, D 4, E 13
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 198, A meets D 208, C meets D 249; mean time of A 142435, C 6527028, D 1702950, E 2241113
+       blocks lost 0, openings refused 20 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-rr44.txt
+[pc-rr44] Wait 4: rc 0
+[pc-rr44] hrace 250 r: rc 0
+    4 CPUs, this process on 0
+    r: 250 rounds, all at the same time in 67; last was A 0, C 231, D 2, E 17
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 188, A meets D 209, C meets D 247; mean time of A 167439, C 6029221, D 1647514, E 2499699
+       blocks lost 0, openings refused 18 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== the same race, three runs of each system
+-- a64-mx-ctl-g1.txt
+[a64-mx-ctl-g1] Wait 4: rc 0
+[a64-mx-ctl-g1] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-mx-ctl-g2.txt
+[a64-mx-ctl-g2] Wait 4: rc 0
+[a64-mx-ctl-g2] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 2; last was A 48, C 38, D 159, E 155
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 54, A meets D 174, C meets D 167; mean time of A 559, C 462, D 64865, E 145572
+       blocks lost 0, openings refused 16, bytes that stay 0, library there 0
+-- a64-mx-ctl-g3.txt
+[a64-mx-ctl-g3] Wait 4: rc 0
+[a64-mx-ctl-g3] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-mx-p2j-e1.txt
+[a64-mx-p2j-e1] Wait 4: rc 0
+[a64-mx-p2j-e1] hrace 400 e: rc 0
+    4 CPUs, this process on 0
+    e: 400 rounds, all at the same time in 278; last was A 24, C 11, D 122, E 243
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 324, A meets D 354, C meets D 347; mean time of A 25946, C 13183, D 57201, E 88546
+       blocks lost 0, openings refused 4, bytes that stay 0, library there 0
+-- a64-mx-p2j-e2.txt
+[a64-mx-p2j-e2] Wait 4: rc 0
+[a64-mx-p2j-e2] hrace 400 e: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-mx-p2j-e3.txt
+[a64-mx-p2j-e3] Wait 4: rc 0
+[a64-mx-p2j-e3] hrace 400 e: rc 0
+    4 CPUs, this process on 0
+    e: 400 rounds, all at the same time in 351; last was A 5, C 4, D 136, E 255
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 381, A meets D 391, C meets D 388; mean time of A 19431, C 11081, D 45122, E 75674
+       blocks lost 0, openings refused 14, bytes that stay 0, library there 0
+-- a64-mx-p2j-g1.txt
+[a64-mx-p2j-g1] Wait 4: rc 0
+[a64-mx-p2j-g1] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- a64-mx-p2j-g2.txt
+[a64-mx-p2j-g2] Wait 4: rc 0
+[a64-mx-p2j-g2] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 154; last was A 39, C 48, D 88, E 225
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 223, A meets D 258, C meets D 238; mean time of A 11309, C 14071, D 56604, E 113817
+       blocks lost 0, openings refused 3, bytes that stay 0, library there 0
+-- a64-mx-p2j-g3.txt
+[a64-mx-p2j-g3] Wait 4: rc 0
+[a64-mx-p2j-g3] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-mx-k0-g1.txt
+[pc-mx-k0-g1] Wait 4: rc 0
+[pc-mx-k0-g1] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-mx-k0-g2.txt
+[pc-mx-k0-g2] Wait 4: rc 0
+[pc-mx-k0-g2] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    RUN INCOMPLETE
+-- pc-mx-k0-g3.txt
+[pc-mx-k0-g3] Wait 4: rc 0
+[pc-mx-k0-g3] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-mx-k4-e1.txt
+[pc-mx-k4-e1] Wait 4: rc 0
+[pc-mx-k4-e1] hrace 400 e: DID NOT END
+    4 CPUs, this process on 0
+    RUN INCOMPLETE
+-- pc-mx-k4-e2.txt
+[pc-mx-k4-e2] Wait 4: rc 0
+[pc-mx-k4-e2] hrace 400 e: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-mx-k4-e3.txt
+[pc-mx-k4-e3] Wait 4: rc 0
+[pc-mx-k4-e3] hrace 400 e: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-mx-k4-g1.txt
+[pc-mx-k4-g1] Wait 4: rc 0
+[pc-mx-k4-g1] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    RUN INCOMPLETE
+-- pc-mx-k4-g2.txt
+[pc-mx-k4-g2] Wait 4: rc 0
+[pc-mx-k4-g2] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 206; last was A 1, C 5, D 236, E 158
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 305, A meets D 352, C meets D 370; mean time of A 286387, C 616838, D 3137015, E 13956051
+       blocks lost 0, openings refused 174, bytes that stay 0, library there 0
+-- pc-mx-k4-g3.txt
+[pc-mx-k4-g3] Wait 4: rc 0
+[pc-mx-k4-g3] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 232; last was A 1, C 9, D 267, E 123
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 316, A meets D 360, C meets D 367; mean time of A 341993, C 541694, D 2885573, E 8335336
+       blocks lost 0, openings refused 223, bytes that stay 0, library there 0
+
+== window (v, q), guard (h, i)
+-- pc-v0-1.txt
+[pc-v0-1] Wait 4: rc 0
+[pc-v0-1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 1; last was A 3, C 1, D 181, E 65
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 12, A meets D 157, C meets D 196; mean time of A 6290, C 14338, D 1592303, E 7661599
+       E found it at once in 198 rounds; from there until exec looks again: mean 34635. D removed it later than E found it 156 times, mean 169282 after; inside the window 19
+       blocks lost 0, openings refused 24 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-v0-2.txt
+[pc-v0-2] Wait 4: rc 0
+[pc-v0-2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 0; last was A 0, C 1, D 189, E 60
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 12, A meets D 164, C meets D 199; mean time of A 10437, C 14183, D 1588961, E 7274322
+       E found it at once in 204 rounds; from there until exec looks again: mean 36237. D removed it later than E found it 147 times, mean 152271 after; inside the window 19
+       blocks lost 0, openings refused 34 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-v0-3.txt
+[pc-v0-3] Wait 4: rc 0
+[pc-v0-3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 0; last was A 1, C 1, D 191, E 57
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 9, A meets D 169, C meets D 197; mean time of A 12004, C 14385, D 1634549, E 6394768
+       E found it at once in 206 rounds; from there until exec looks again: mean 31698. D removed it later than E found it 169 times, mean 140532 after; inside the window 20
+       blocks lost 0, openings refused 32 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-v4-1.txt
+[pc-v4-1] Wait 4: rc 0
+[pc-v4-1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 105; last was A 0, C 234, D 4, E 12
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 196, A meets D 209, C meets D 245; mean time of A 168442, C 6067015, D 1702553, E 2228586
+       E found it at once in 238 rounds; from there until exec looks again: mean 70837. D removed it later than E found it 155 times, mean 328197 after; inside the window 23
+       blocks lost 0, openings refused 27 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-v4-2.txt
+[pc-v4-2] Wait 4: rc 0
+[pc-v4-2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 89; last was A 0, C 229, D 3, E 18
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 188, A meets D 216, C meets D 247; mean time of A 139401, C 5954079, D 1690004, E 2630878
+       E found it at once in 233 rounds; from there until exec looks again: mean 56054. D removed it later than E found it 146 times, mean 284448 after; inside the window 20
+       blocks lost 0, openings refused 28 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-v4-3.txt
+[pc-v4-3] Wait 4: rc 0
+[pc-v4-3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 66; last was A 0, C 235, D 1, E 14
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 186, A meets D 210, C meets D 249; mean time of A 121475, C 6021571, D 1647475, E 2197207
+       E found it at once in 236 rounds; from there until exec looks again: mean 50183. D removed it later than E found it 147 times, mean 218507 after; inside the window 16
+       blocks lost 0, openings refused 22 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-w0-1.txt
+[a64-w0-1] Wait 4: rc 0
+[a64-w0-1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 2; last was A 0, C 1, D 139, E 110
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 53, A meets D 156, C meets D 142; mean time of A 343, C 268, D 41184, E 127825
+       E found it at once in 187 rounds; from there until exec looks again: mean 714. D removed it later than E found it 115 times, mean 4829 after; inside the window 6
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-w0-2.txt
+[a64-w0-2] Wait 4: rc 0
+[a64-w0-2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 2; last was A 0, C 3, D 117, E 130
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 58, A meets D 149, C meets D 144; mean time of A 598, C 380, D 44966, E 164487
+       E found it at once in 171 rounds; from there until exec looks again: mean 975. D removed it later than E found it 102 times, mean 5190 after; inside the window 9
+       blocks lost 0, openings refused 16 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-w0-3.txt
+[a64-w0-3] Wait 4: rc 0
+[a64-w0-3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 3; last was A 0, C 2, D 126, E 122
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 52, A meets D 153, C meets D 158; mean time of A 517, C 405, D 43531, E 156429
+       E found it at once in 168 rounds; from there until exec looks again: mean 808. D removed it later than E found it 109 times, mean 5410 after; inside the window 6
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-w4-1.txt
+[a64-w4-1] Wait 4: rc 0
+[a64-w4-1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 185; last was A 1, C 1, D 111, E 137
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 234, A meets D 240, C meets D 247; mean time of A 7597, C 10603, D 50384, E 66705
+       E found it at once in 237 rounds; from there until exec looks again: mean 3710. D removed it later than E found it 113 times, mean 13880 after; inside the window 10
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-w4-2.txt
+[a64-w4-2] Wait 4: rc 0
+[a64-w4-2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 171; last was A 0, C 1, D 112, E 137
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 226, A meets D 234, C meets D 240; mean time of A 7984, C 10256, D 52829, E 84316
+       E found it at once in 223 rounds; from there until exec looks again: mean 2923. D removed it later than E found it 112 times, mean 16891 after; inside the window 10
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-w4-3.txt
+[a64-w4-3] Wait 4: rc 0
+[a64-w4-3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 177; last was A 0, C 1, D 137, E 112
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 233, A meets D 239, C meets D 245; mean time of A 7428, C 9968, D 54592, E 69399
+       E found it at once in 230 rounds; from there until exec looks again: mean 3054. D removed it later than E found it 138 times, mean 14317 after; inside the window 9
+       blocks lost 0, openings refused 9 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-q01.txt
+[pc-q01] Wait 4: rc 0
+[pc-q01] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 0; last was A 0, C 1, D 193, E 56
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 20, A meets D 170, C meets D 196; mean time of A 8435, C 16956, D 1429493, E 5935818
+       E found it at once in 208 rounds; from there until exec looks again: mean 34258. D removed it later than E found it 165 times, mean 175926 after; inside the window 24
+       blocks lost 0, openings refused 33 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-q02.txt
+[pc-q02] Wait 4: rc 0
+[pc-q02] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 4; last was A 2, C 2, D 168, E 78
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 16, A meets D 170, C meets D 199; mean time of A 10798, C 11201, D 1424152, E 8085516
+       E found it at once in 193 rounds; from there until exec looks again: mean 34054. D removed it later than E found it 139 times, mean 187126 after; inside the window 21
+       blocks lost 0, openings refused 36 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-q03.txt
+[pc-q03] Wait 4: rc 0
+[pc-q03] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 0; last was A 1, C 2, D 177, E 70
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 16, A meets D 172, C meets D 201; mean time of A 17771, C 14063, D 1588164, E 7320188
+       E found it at once in 201 rounds; from there until exec looks again: mean 41655. D removed it later than E found it 155 times, mean 185656 after; inside the window 21
+       blocks lost 0, openings refused 34 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-q41.txt
+[pc-q41] Wait 4: rc 0
+[pc-q41] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 2; last was A 2, C 1, D 151, E 96
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 5, A meets D 140, C meets D 201; mean time of A 1783, C 7554, D 1439127, E 2964759
+       E found it at once in 230 rounds; from there until exec looks again: mean 44237. D removed it later than E found it 147 times, mean 187091 after; inside the window 18
+       blocks lost 0, openings refused 23 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-q42.txt
+[pc-q42] Wait 4: rc 0
+[pc-q42] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 0; last was A 0, C 4, D 166, E 80
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 11, A meets D 155, C meets D 198; mean time of A 9804, C 12631, D 1702560, E 2917955
+       E found it at once in 233 rounds; from there until exec looks again: mean 62359. D removed it later than E found it 161 times, mean 201111 after; inside the window 24
+       blocks lost 0, openings refused 31 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-q43.txt
+[pc-q43] Wait 4: rc 0
+[pc-q43] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 0; last was A 0, C 5, D 167, E 78
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 1, A meets D 153, C meets D 200; mean time of A 2602, C 8514, D 1726583, E 2572888
+       E found it at once in 231 rounds; from there until exec looks again: mean 51306. D removed it later than E found it 163 times, mean 189944 after; inside the window 24
+       blocks lost 0, openings refused 28 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-qc1.txt
+[a64-qc1] Wait 4: rc 0
+[a64-qc1] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 2; last was A 0, C 1, D 120, E 129
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 51, A meets D 146, C meets D 147; mean time of A 473, C 427, D 41080, E 131933
+       E found it at once in 182 rounds; from there until exec looks again: mean 721. D removed it later than E found it 107 times, mean 5654 after; inside the window 9
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-qc2.txt
+[a64-qc2] Wait 4: rc 0
+[a64-qc2] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 2; last was A 0, C 1, D 154, E 95
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 59, A meets D 157, C meets D 156; mean time of A 318, C 458, D 44938, E 123250
+       E found it at once in 189 rounds; from there until exec looks again: mean 648. D removed it later than E found it 125 times, mean 6513 after; inside the window 5
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-qc3.txt
+[a64-qc3] Wait 4: rc 0
+[a64-qc3] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 2; last was A 1, C 0, D 124, E 125
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 61, A meets D 151, C meets D 148; mean time of A 405, C 480, D 45983, E 172548
+       E found it at once in 169 rounds; from there until exec looks again: mean 836. D removed it later than E found it 103 times, mean 5754 after; inside the window 5
+       blocks lost 0, openings refused 16 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-qj1.txt
+[a64-qj1] Wait 4: rc 0
+[a64-qj1] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 1; last was A 0, C 3, D 100, E 147
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 59, A meets D 156, C meets D 151; mean time of A 387, C 373, D 46322, E 76934
+       E found it at once in 230 rounds; from there until exec looks again: mean 2473. D removed it later than E found it 100 times, mean 11676 after; inside the window 9
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-qj2.txt
+[a64-qj2] Wait 4: rc 0
+[a64-qj2] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 2; last was A 0, C 1, D 91, E 158
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 60, A meets D 162, C meets D 159; mean time of A 394, C 348, D 44941, E 79731
+       E found it at once in 232 rounds; from there until exec looks again: mean 2660. D removed it later than E found it 91 times, mean 9159 after; inside the window 13
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-qj3.txt
+[a64-qj3] Wait 4: rc 0
+[a64-qj3] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 4; last was A 0, C 5, D 101, E 144
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 58, A meets D 160, C meets D 145; mean time of A 458, C 457, D 50056, E 86280
+       E found it at once in 224 rounds; from there until exec looks again: mean 2698. D removed it later than E found it 102 times, mean 11241 after; inside the window 10
+       blocks lost 0, openings refused 16 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-ow1.txt
+[pc-ow1] Wait 4: rc 0
+[pc-ow1] hrace 200 q: rc 0
+    4 CPUs, this process on 0
+    q: 200 rounds, all at the same time in 0; last was A 2, C 1, D 126, E 71
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 200; A meets C 5, A meets D 132, C meets D 168; mean time of A 8140, C 8148, D 1558630, E 1998195
+       E found it at once in 187 rounds; from there until exec looks again: mean 57140. D removed it later than E found it 126 times, mean 219907 after; inside the window 23. CurrentTaskContext() itself: mean 8412; the task is a program that starts: 0
+       blocks lost 0, openings refused 26 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-ow2.txt
+[a64-ow2] Wait 4: rc 0
+[a64-ow2] hrace 200 q: rc 0
+    4 CPUs, this process on 0
+    q: 200 rounds, all at the same time in 0; last was A 0, C 1, D 99, E 100
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 200; A meets C 44, A meets D 121, C meets D 120; mean time of A 378, C 475, D 49147, E 67573
+       E found it at once in 181 rounds; from there until exec looks again: mean 2110. D removed it later than E found it 96 times, mean 10570 after; inside the window 6. CurrentTaskContext() itself: mean 485; the task is a program that starts: 0
+       blocks lost 0, openings refused 10 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-hc-1.txt
+[a64-hc-1] Wait 4: rc 0
+[a64-hc-1] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 2; last was A 1, C 0, D 17, E 232
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 59, A meets D 147, C meets D 149; mean time of A 371, C 379, D 38704, E 169104
+       opened, but not in the list any more: 67
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-hc-2.txt
+[a64-hc-2] Wait 4: rc 0
+[a64-hc-2] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 4; last was A 0, C 0, D 17, E 233
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 58, A meets D 155, C meets D 155; mean time of A 368, C 387, D 38735, E 143924
+       opened, but not in the list any more: 72
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-hc-3.txt
+[a64-hc-3] Wait 4: rc 0
+[a64-hc-3] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 0; last was A 0, C 0, D 9, E 241
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 52, A meets D 148, C meets D 146; mean time of A 408, C 403, D 40537, E 194841
+       opened, but not in the list any more: 67
+       blocks lost 0, openings refused 9 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-hp-1.txt
+[a64-hp-1] Wait 4: rc 0
+[a64-hp-1] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 213; last was A 0, C 0, D 16, E 234
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 243, A meets D 243, C meets D 249; mean time of A 8216, C 10318, D 33442, E 91366
+       opened, but not in the list any more: 36
+       blocks lost 0, openings refused 16 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-hp-2.txt
+[a64-hp-2] Wait 4: rc 0
+[a64-hp-2] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 175; last was A 1, C 1, D 9, E 239
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 228, A meets D 243, C meets D 243; mean time of A 7277, C 9639, D 31487, E 93372
+       opened, but not in the list any more: 28
+       blocks lost 0, openings refused 9 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-hp-3.txt
+[a64-hp-3] Wait 4: rc 0
+[a64-hp-3] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 196; last was A 0, C 0, D 9, E 241
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 233, A meets D 242, C meets D 248; mean time of A 7659, C 10463, D 33539, E 108599
+       opened, but not in the list any more: 29
+       blocks lost 0, openings refused 9 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-h0-1.txt
+[pc-h0-1] Wait 4: rc 0
+[pc-h0-1] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 1; last was A 2, C 1, D 12, E 235
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 17, A meets D 158, C meets D 197; mean time of A 7722, C 9429, D 1323057, E 8050480
+       opened, but not in the list any more: 122
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-h0-2.txt
+[pc-h0-2] Wait 4: rc 0
+[pc-h0-2] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 1; last was A 0, C 0, D 15, E 235
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 16, A meets D 162, C meets D 200; mean time of A 7202, C 11363, D 1203459, E 7225669
+       opened, but not in the list any more: 108
+       blocks lost 0, openings refused 15 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-h0-3.txt
+[pc-h0-3] Wait 4: rc 0
+[pc-h0-3] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 1; last was A 0, C 0, D 6, E 244
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 17, A meets D 161, C meets D 201; mean time of A 4680, C 13537, D 1410402, E 8123250
+       opened, but not in the list any more: 101
+       blocks lost 0, openings refused 6 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-h4-1.txt
+[pc-h4-1] Wait 4: rc 0
+[pc-h4-1] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 107; last was A 0, C 238, D 0, E 12
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 195, A meets D 230, C meets D 246; mean time of A 151663, C 6933932, D 1309034, E 3336361
+       opened, but not in the list any more: 96
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-h4-2.txt
+[pc-h4-2] Wait 4: rc 0
+[pc-h4-2] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 59; last was A 0, C 236, D 0, E 14
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 184, A meets D 208, C meets D 242; mean time of A 128655, C 6839017, D 1335546, E 4091637
+       opened, but not in the list any more: 98
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-h4-3.txt
+[pc-h4-3] Wait 4: rc 0
+[pc-h4-3] hrace 250 h: rc 0
+    4 CPUs, this process on 0
+    h: 250 rounds, all at the same time in 80; last was A 0, C 239, D 0, E 11
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 189, A meets D 220, C meets D 246; mean time of A 134638, C 6803026, D 1338360, E 3262176
+       opened, but not in the list any more: 79
+       blocks lost 0, openings refused 8 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-i4-1.txt
+[a64-i4-1] Wait 4: rc 0
+[a64-i4-1] hrace 250 i: rc 0
+    4 CPUs, this process on 0
+    i: 250 rounds, all at the same time in 215; last was A 0, C 0, D 12, E 238
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 244, A meets D 247, C meets D 243; mean time of A 20221, C 11325, D 38578, E 107946
+       opened, but not in the list any more: 39
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-i4-2.txt
+[a64-i4-2] Wait 4: rc 0
+[a64-i4-2] hrace 250 i: rc 0
+    4 CPUs, this process on 0
+    i: 250 rounds, all at the same time in 223; last was A 1, C 1, D 13, E 235
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 243, A meets D 246, C meets D 247; mean time of A 18205, C 10762, D 35531, E 110517
+       opened, but not in the list any more: 39
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-i4-3.txt
+[a64-i4-3] Wait 4: rc 0
+[a64-i4-3] hrace 250 i: rc 0
+    4 CPUs, this process on 0
+    i: 250 rounds, all at the same time in 215; last was A 1, C 2, D 12, E 235
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 244, A meets D 246, C meets D 242; mean time of A 19565, C 11806, D 34181, E 105016
+       opened, but not in the list any more: 26
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-i5-1.txt
+[pc-i5-1] Wait 4: rc 0
+[pc-i5-1] hrace 250 i: rc 0
+    4 CPUs, this process on 0
+    i: 250 rounds, all at the same time in 216; last was A 1, C 238, D 0, E 11
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 234, A meets D 236, C meets D 248; mean time of A 308555, C 6803133, D 1230679, E 3019072
+       opened, but not in the list any more: 95
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-i5-2.txt
+[pc-i5-2] Wait 4: rc 0
+[pc-i5-2] hrace 250 i: rc 0
+    4 CPUs, this process on 0
+    i: 250 rounds, all at the same time in 218; last was A 1, C 236, D 0, E 13
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 236, A meets D 235, C meets D 244; mean time of A 364038, C 6966072, D 1280800, E 2944520
+       opened, but not in the list any more: 100
+       blocks lost 0, openings refused 16 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-i5-3.txt
+[pc-i5-3] Wait 4: rc 0
+[pc-i5-3] hrace 250 i: rc 0
+    4 CPUs, this process on 0
+    i: 250 rounds, all at the same time in 207; last was A 1, C 232, D 0, E 17
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 229, A meets D 233, C meets D 241; mean time of A 298385, C 6877826, D 1186957, E 3607266
+       opened, but not in the list any more: 84
+       blocks lost 0, openings refused 11 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== loadmany
+-- a64-lmcp1.txt
+[a64-lmcp1] Wait 4: DID NOT END
+[a64-lmcp1] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- a64-lmcp2.txt
+[a64-lmcp2] Wait 4: DID NOT END
+[a64-lmcp2] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- a64-lmcp3.txt
+[a64-lmcp3] Wait 4: DID NOT END
+[a64-lmcp3] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- a64-lmcx1.txt
+[a64-lmcx1] Wait 4: rc 0
+[a64-lmcx1] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- a64-lmcx2.txt
+[a64-lmcx2] Wait 4: rc 0
+[a64-lmcx2] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- a64-lmcx3.txt
+[a64-lmcx3] Wait 4: rc 0
+[a64-lmcx3] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- a64-lmjp1.txt
+[a64-lmjp1] Wait 4: rc 0
+[a64-lmjp1] loadmany 150 p: rc 20
+    p: 4 CPUs, used (bits) 15; NOT ALL CAME BACK; openings refused 1 of 600; rounds reached 7 8 7 8
+-- a64-lmjp2.txt
+[a64-lmjp2] Wait 4: DID NOT END
+[a64-lmjp2] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- a64-lmjp3.txt
+[a64-lmjp3] Wait 4: DID NOT END
+[a64-lmjp3] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- a64-lmjx1.txt
+[a64-lmjx1] Wait 4: rc 0
+[a64-lmjx1] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- a64-lmjx2.txt
+[a64-lmjx2] Wait 4: rc 0
+[a64-lmjx2] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- a64-lmjx3.txt
+[a64-lmjx3] Wait 4: rc 0
+[a64-lmjx3] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- pc-lm0p1.txt
+[pc-lm0p1] Wait 4: rc 0
+[pc-lm0p1] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- pc-lm0p2.txt
+[pc-lm0p2] Wait 4: rc 0
+[pc-lm0p2] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- pc-lm0p3.txt
+[pc-lm0p3] Wait 4: DID NOT END
+[pc-lm0p3] loadmany 150 p: DID NOT END
+    RUN INCOMPLETE
+-- pc-lm0x1.txt
+[pc-lm0x1] Wait 4: rc 0
+[pc-lm0x1] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- pc-lm0x2.txt
+[pc-lm0x2] Wait 4: rc 0
+[pc-lm0x2] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- pc-lm0x3.txt
+[pc-lm0x3] Wait 4: rc 0
+[pc-lm0x3] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- pc-lm4p1.txt
+[pc-lm4p1] Wait 4: rc 0
+[pc-lm4p1] loadmany 150 p: DID NOT END
+    TRAP:
+    RUN INCOMPLETE
+-- pc-lm4p2.txt
+[pc-lm4p2] Wait 4: DID NOT END
+[pc-lm4p2] loadmany 150 p: DID NOT END
+    RUN INCOMPLETE
+-- pc-lm4p3.txt
+[pc-lm4p3] Wait 4: DID NOT END
+[pc-lm4p3] loadmany 150 p: DID NOT END
+    RUN INCOMPLETE
+-- pc-lm4x1.txt
+[pc-lm4x1] Wait 4: rc 0
+[pc-lm4x1] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- pc-lm4x2.txt
+[pc-lm4x2] Wait 4: rc 0
+[pc-lm4x2] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+-- pc-lm4x3.txt
+[pc-lm4x3] Wait 4: rc 0
+[pc-lm4x3] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+
+== part 1 on all CPUs
+-- s1.txt
+[s1] Wait 5: rc 0
+[s1] spread loadtest: rc 0
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    ok S4 e by InternalUnLoadSeg(): the same
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 i an end unloads another module: both end once
+       74 set up, 74 ended
+    ok S4 j four tasks load and unload at the same time: as many ends as starts
+    ok S4 g past lddemon under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g by RemLibrary() under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g if no end may wait, it is done at once even under Forbid()
+       LoadSeg() and UnLoadSeg(): 1300 us
+    ok S4 d segments that are no module: nobody is told
+    ok S2 a module without segments is an owner too
+    ok S2 told when it goes, not when it comes again
+    ok S2 set up again: a new owner, not told
+    ok S3 a library that another task is still loading is not asked to go
+    ok S3 afterwards it is, and is told
+    ok S4 k found and set up
+    ok S4 k a module set up without lddemon is not in the name of who called
+    ok S4 k its end is told when it is unloaded
+    ok S5 a a device: an owner of its own, told when it is removed
+    ok S5 b a resource: refused while it is there; RemResource() alone does not end it
+    ok S5 b its end is told with its segments
+    ok S5 c one module sets up another
+    ok S5 c the inner one fails
+    ok S5 c the inner one fails and leaves a context
+       0 bytes missing after 100 failures
+    ok S5 d nothing is left of modules that failed
+    ok S5 e a module in ROM fails: told at once, as nobody unloads it
+    ok S5 f fails under Forbid() with an end that waits: later, once, code there
+       allocation 0 fails: not set up
+       allocation 1 fails: not set up
+       allocation 2 fails: not set up
+       allocation 3 fails: not set up
+    ok S5 g each allocation fails once: refused or whole, the caller's context back
+       after lddemon: shell.resource -123
+       after lddemon: shellcommands.resource -123
+       after lddemon: con-handler -124
+       after lddemon: ram-handler -125
+       80 modules set up before lddemon (-123), 7 of them before task.resource; 4 after
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+       12 rounds, 11 times at the address of the one before
+    ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+       12 rounds, 11 times at the address of the one before
+    ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+       60 rounds, 55 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    ok S7 a an end that waits, while a library is set up: once, and what it waits for is served
+       an end that does not say that it waits: served
+    ok S7 b it does not say so: told once all the same
+    ok S4 h segments of a library that is still there are not freed
+    ok S4 h and it goes as usual later
+    loadtest: 58 of 58
+-- s2.txt
+[s2] Wait 5: rc 0
+[s2] spread ownertest: rc 0
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+       0 bytes missing
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 16000 ns
+    ok O8 below 2 us
+       with one client: 24000 ns
+       CurrentTaskContext(): 200000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 20 of 20
+[s2] spread runtest: rc 0
+    ok P1 a program finds a context, without asking for one
+    ok P2 end by return, no C library
+    ok P11 IoErr() of the program is kept
+    ok P2 end by Exit()
+    ok P11 and after Exit()
+    ok P2 end by return, C program
+    ok P2 end by exit()
+    ok P1 a program inside a program: three owners, each told at its own end
+    ok P2 a command of another Shell
+    ok P2 a process returns
+    ok P2 told after pr_ExitCode, and before its files are closed
+    ok P2 a process calls RemTask(NULL)
+    ok P2 a process is removed by another
+       allocation 0 fails, 112 bytes, for 00000000f8022db8, 00000000f8235f60: -1, IoErr() 103
+       allocation 1 fails, 80 bytes, for 00000000f8022ec4, 00000000f8235f60: -1, IoErr() 103
+       allocation 2 fails, 65536 bytes, for 00000000f8235cf4, 0000000000908cd8: -1, IoErr() 103
+       allocation 3 fails, 160 bytes, for 00000000f8012104, 00000000f822a388: 0, IoErr() 0
+    ok P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged
+       a program without a C library: 170000 ns
+    runtest: 15 of 15
+-- s3.txt
+[s3] Wait 5: rc 0
+[s3] loadtest: rc 0
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    ok S4 e by InternalUnLoadSeg(): the same
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 i an end unloads another module: both end once
+       61 set up, 61 ended
+    ok S4 j four tasks load and unload at the same time: as many ends as starts
+    ok S4 g past lddemon under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g by RemLibrary() under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g if no end may wait, it is done at once even under Forbid()
+       LoadSeg() and UnLoadSeg(): 1120 us
+    ok S4 d segments that are no module: nobody is told
+    ok S2 a module without segments is an owner too
+    ok S2 told when it goes, not when it comes again
+    ok S2 set up again: a new owner, not told
+    ok S3 a library that another task is still loading is not asked to go
+    ok S3 afterwards it is, and is told
+    ok S4 k found and set up
+    ok S4 k a module set up without lddemon is not in the name of who called
+    ok S4 k its end is told when it is unloaded
+    ok S5 a a device: an owner of its own, told when it is removed
+    ok S5 b a resource: refused while it is there; RemResource() alone does not end it
+    ok S5 b its end is told with its segments
+    ok S5 c one module sets up another
+    ok S5 c the inner one fails
+    ok S5 c the inner one fails and leaves a context
+       0 bytes missing after 100 failures
+    ok S5 d nothing is left of modules that failed
+    ok S5 e a module in ROM fails: told at once, as nobody unloads it
+    ok S5 f fails under Forbid() with an end that waits: later, once, code there
+       allocation 0 fails: not set up
+       allocation 1 fails: not set up
+       allocation 2 fails: not set up
+       allocation 3 fails: not set up
+    ok S5 g each allocation fails once: refused or whole, the caller's context back
+       after lddemon: shell.resource -123
+       after lddemon: shellcommands.resource -123
+       after lddemon: con-handler -124
+       after lddemon: ram-handler -125
+       80 modules set up before lddemon (-123), 7 of them before task.resource; 4 after
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+       12 rounds, 11 times at the address of the one before
+    ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+       12 rounds, 11 times at the address of the one before
+    ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+       60 rounds, 54 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    ok S7 a an end that waits, while a library is set up: once, and what it waits for is served
+       an end that does not say that it waits: served
+    ok S7 b it does not say so: told once all the same
+    ok S4 h segments of a library that is still there are not freed
+    ok S4 h and it goes as usual later
+    loadtest: 58 of 58
+-- s4.txt
+[s4] Wait 5: rc 0
+[s4] spread loadtest: DID NOT END
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    ok S4 e by InternalUnLoadSeg(): the same
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 i an end unloads another module: both end once
+    TRAP:
+    RUN INCOMPLETE
+-- q1.txt
+[q1] Wait 5: rc 0
+[q1] spread loadtest: DID NOT END
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    ok S4 e by InternalUnLoadSeg(): the same
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 i an end unloads another module: both end once
+    TRAP:
+    RUN INCOMPLETE
+-- o1.txt
+[o1] Wait 5: rc 0
+[o1] spread ownertest: rc 10
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+       0 bytes missing
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 21840 ns
+    NOT O8 below 2 us
+       with one client: 31560 ns
+       CurrentTaskContext(): 127000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 19 of 20
+-- o2.txt
+[o2] Wait 5: rc 0
+[o2] ownertest: rc 10
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+       0 bytes missing
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 26800 ns
+    NOT O8 below 2 us
+       with one client: 31120 ns
+       CurrentTaskContext(): 92000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 19 of 20
+-- o3.txt
+[o3] Wait 5: rc 0
+[o3] spread runtest: rc 0
+    ok P1 a program finds a context, without asking for one
+    ok P2 end by return, no C library
+    ok P11 IoErr() of the program is kept
+    ok P2 end by Exit()
+    ok P11 and after Exit()
+    ok P2 end by return, C program
+    ok P2 end by exit()
+    ok P1 a program inside a program: three owners, each told at its own end
+    ok P2 a command of another Shell
+    ok P2 a process returns
+    ok P2 told after pr_ExitCode, and before its files are closed
+    ok P2 a process calls RemTask(NULL)
+    ok P2 a process is removed by another
+       allocation 0 fails, 112 bytes, for 00000000019ad5fe, 0000000000000000: -1, IoErr() 103
+       allocation 1 fails, 80 bytes, for 00000000019ad760, 0000000000000000: -1, IoErr() 103
+       allocation 2 fails, 65536 bytes, for 0000000001b8cb50, 0000000000000000: -1, IoErr() 103
+       allocation 3 fails, 160 bytes, for 000000000199d22b, 0000000000000000: 0, IoErr() 0
+    ok P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged
+       0 bytes missing
+    ok P3 nothing lost, nor by 1000 programs
+       a program without a C library: 408200 ns
+    runtest: 15 of 15

@@ -45,3 +45,73 @@
 5. **On several CPUs, in AROS** (AArch64, four): the last block is freed, the last holder ends and the library is unloaded, at the same moment, several hundred rounds, with times taken so that the overlap is *shown*. Nothing lost, nothing crashes, 0 bytes stay.
 
 If a prediction fails, it stays here and the result is set beside it.
+
+## Results
+
+[Output](evidence/part-2/handed-on.txt). Programs: [`hand.c`](../tests/part-2/hand.c), [`hand68.c`](../tests/reproducers/classic-hand/hand68.c), [`hrace.c`](../tests/part-2/hrace.c), [`spread.c`](../tests/part-2/spread.c).
+
+### 1. The pool of before #1809: as predicted
+
+The same base; only `malloc.c` has the earlier pools. *K*, *M*: the library was loaded by somebody who lives on.
+
+| | Unchanged x86_64 | Unchanged m68k | **Before #1809, both** | Step 4, both |
+| --- | --- | --- | --- | --- |
+| *u*, forgotten: bytes that stay | 0 | **40 240** | 0 | 0 |
+| *c*, library stays loaded | whole | whole | whole | whole |
+| *k*, c2 | lost | **whole** | lost | lost |
+| *K* | whole | whole | **lost** | whole |
+| *m*, F85 | **whole** | lost | lost | lost |
+| *M* | lost | lost | lost | lost |
+
+**So what c2 and F85 lose came with #1809, two months ago, and never on both targets.** On m68k one mechanism keeps the block of *k* and loses the memory of *u*.
+
+A published system of May 2026 (`stdc.library` 0.39) was to confirm this and did not run in our guest, neither whole nor with only its library in the control image. **Not shown there.**
+
+### 2, 3. The classic system: as predicted
+
+AmigaOS 3.1 (exec 40.10), 2.0 (37.132) and AROS m68k, the same binaries.
+
+| | A ended | Library unloaded |
+| --- | --- | --- |
+| Exec: the library's `AllocMem()` | whole | whole, *20 KB stay for good* |
+| Exec: the client's, kept by the library | whole | whole, the same |
+| Exec: on the client's `tc_MemEntry` | **lost** | |
+| libnix: the library's `malloc()` | whole | **lost** |
+| libnix: the same, B opened the library and closed it | whole | **lost**; *step 4 keeps it as long as B lives* |
+| libnix: the client's `malloc()`, kept by the library | **lost** | |
+
+Only `malloc.c` and `free.c` of libnix ran, begun and ended by us where its start-up code does it. The other C libraries were read. 1.3 was not tried.
+
+### 4. Missing memory: the hypothesis holds. A defect of step 4 (F87)
+
+A library closed its `stdc` and stays loaded. A opens it, gets a block that the library had, lives on, and the library is unloaded. With each allocation of the opening failing in turn, on x86_64 and m68k: 1 and 2, not opened; **3 to 6, opened, and the block is lost while A lives**; none fails: whole.
+
+Unchanged m68k keeps the block. Unchanged x86_64, and both before #1809, lose it earlier, when the library closes `stdc`. *Cause, read:* the sign "not all holders are known" is a client of the library's owner that `stdc` takes away when it is closed.
+
+### What follows, as an assessment
+
+- **Inherent:** a block that is forgotten and one that is given to somebody unknown look the same to the system. Without more information no rule gives back the one and keeps the other.
+- **c2 and F85:** no contract was found that promises what is lost. `malloc()`'s own text says the contrary for F85. *That no program relies on it is not shown.* The decision is the owner's.
+- **F87** has to be repaired in step 4, whatever is decided on the two.
+- **For step 5:** the form of memory must allow one block to change its owner, or to be let go, alone and without a copy.
+
+## On several CPUs
+
+**A correction.** Our tests on AArch64 "with four CPUs" ran in a guest that has four. A process gets the CPUs of who starts it, and the first shell has only the boot CPU: in `hrace d` all actors ran on CPU 0. *What was recorded as shown on several CPUs before 2026-12-28 with processes and threads is not shown until it is repeated.* `spread` gives a program and all that it starts all CPUs.
+
+**The native PC runs with four CPUs in QEMU** since 2026-12-28 (`pc-x86_64-smp`, the same revision, with and without step 4). Hosted x86_64 with one CPU says nothing about this and is not counted.
+
+### Last block, last holder and unloading at the same moment
+
+Class E ([what that can show](validation-environments.md)): QEMU, TCG, four virtual CPUs, A, C and D each on one of its own. Step 4.
+
+| `hrace` | AArch64 | native PC |
+| --- | --- | --- |
+| *a*, *f*: all three at the same time | 2 399 of 2 500 rounds, *nothing lost, 0 bytes* | 289 of 400, the same |
+| *n*: and a new holder comes; opening and unloading exclude each other | 988 and 998 of 1 250, 501 of 600; nothing lost; **128 bytes stay in two of three runs** | 310 of 400, nothing lost, 0 bytes |
+| *s*, control, one after another | 0 | 0 |
+| *w*, wrong case | 50 of 50 reported | 50 of 50 reported |
+
+### An opening during an unloading (F86)
+
+[F86 and S13](smp-design.md#s13-and-what-the-runs-say). Unchanged system and step 4, both targets.

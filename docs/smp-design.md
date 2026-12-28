@@ -54,6 +54,71 @@
 | **on several** | P5 of the [pending matters](pending-matters.md): native, several processors at once shown, preferably AArch64 hardware or `pc` hardware. The system's own locks and signals are tested first. *QEMU is a second choice: it hides weak order* |
 | **not shown by either** | that no race exists. The rules above are therefore checked by reading, function by function, against a list of shared objects with their lock |
 
+## S13, and what the runs say
+
+2026-12-28. S13 was found by reading on 2026-12-27. **F86 is its first run.** Three things, kept apart:
+
+| | |
+| --- | --- |
+| **Predicted** (S13) | a library is opened on one processor while the other takes it out; the unchanged system has this weakness too |
+| **Inherited defect** (F86), *shown in emulation*, unchanged `5e0716c030`, AArch64 and native PC | `OpenLibrary()` returns NULL though the file is there; or it returns a library that is gone, and its user crashes |
+| **Of our making** | no new kind of failure found. What our parts change in how often and how long: [below](#what-our-parts-change) |
+
+**The rule of S13, "the lock of the list", is not enough.** It protects the list. The runs show two gaps that lie *between* two uses of the lock:
+
+1. **`lddemon` looks, then Exec looks again.** In every refusal the library was in the list at the first look and gone at the second. Two correct locks do not close this.
+2. **Exec has the pointer, and the library counts the opening only in its own `Open` function.** Exec cannot hold a spin lock over that call, for `Open` may wait. Meanwhile `Expunge` sees a count of 0.
+
+So S13 needs rules 2 and 3 as well: *whoever has found the library holds a count on it before the lock is let go; and unloading has a first step, "closing", under the same lock, after which nobody finds it.* Whoever comes then loads it again and is not refused. How the count is kept without changing `struct Library`, the vectors, or what `lib_OpenCnt` shows to old programs is **open and not designed**.
+
+**Where it belongs:** Exec (`OpenLibrary()`, `RemLibrary()`), `lddemon`, and the `Open` and `Expunge` that genmodule writes. All exist without M, with one CPU nothing of it is seen. *A front of its own.* M depends on it before it can be qualified on several CPUs.
+
+**The cause of the crashes, by experiment.** `hrace` *g*, *e*: E uses what it has opened. *h*, *i*: the same, but a library that is no longer in the list when D is done is not touched.
+
+| | Opened and gone, of 250 rounds | Crashes |
+| --- | --- | --- |
+| *g*, *e*, unchanged and step 4, both targets | not counted | **17 of 31** runs of 100 to 1 250 rounds; two more did not end |
+| *h*, unchanged | 67 to 122 | **0 of 6** |
+| *h*, *i*, step 4 | 26 to 100 | **0 of 12** |
+
+**With nothing but opening and unloading** (`loadmany`: four processes, one library, 150 rounds each, three runs on each of the four systems): plain, **0 of 12 runs came to their end**, unchanged and step 4 alike. When only these two operations exclude each other: **12 of 12, none of 7 200 openings refused.** So the exclusion of these two is enough here; *the semaphore of the test is no proposal*, for it lets one library load at a time and `RemLibrary()` may come under `Forbid()`.
+
+`loadtest` S4 *j* does the same as `loadmany` and stopped there in 2 of 4 runs on all CPUs. *That it is the same fault follows from the situation; `loadtest` itself was not run with the exclusion.*
+
+The same experiment covers the message "Semaphore in an illegal state" and the crash in `CheckSemaphore()`, seen with step 4 only, in *e*: **0 of 6** in *i*. The unchanged system crashes in `FreePooled()` instead. *Read:* both are the first thing `malloc()` or `free()` of a library that is gone touches, the lock of our memory or the pool of theirs.
+
+### What our parts change
+
+**Refusals: no increase that can be repeated.** Runs in turn, the two systems side by side, 250 rounds each:
+
+| | Unchanged | Step 4 |
+| --- | --- | --- |
+| native PC, ten runs each (*v*, *q*, *r*) | 252 of 2 500 | 235 of 2 500 |
+| AArch64, six runs each (*v*, *q*) | 87 of 1 500 | 81 of 1 500 |
+
+*An earlier report of ours, "8 to 55 % instead of 4 %", came from single runs and does not hold as a general statement.* **But three runs of *g* on the PC, all with step 4, refused 138 of 250, 174 and 223 of 400.** In *g* E uses libraries that are gone and may damage the system without a crash. With the guard (*h*, *i*) six runs refused 8 to 16. That points to damage as the reason and does not prove it. *Open.*
+
+**The window** from the first look to the second, for E, means of three runs each:
+
+| | Unchanged | Step 4 | Step 4, nothing else ending beside it (*q*) |
+| --- | --- | --- | --- |
+| native PC, cycles | 32 000 to 42 000 | 50 000 to 71 000 | 44 000 to 62 000 |
+| AArch64, ticks of 16 ns | 650 to 980 | 2 900 to 3 700 | 2 100 to 2 700 |
+
+It **is** longer, and most of that is not contention. The only code of ours in it is one call, `CurrentTaskContext()`: measured alone 8 400 cycles and 485 ticks, *about half and a third of the difference*. The rest is not explained; the emulator translates code again after a library is unloaded, *a guess*. **It is not a cost that M needs:** the question can be asked before the first look. Closing the window makes its length irrelevant.
+
+**The end of C**, a holder without a block, takes 6 million cycles on the PC in *v* and *h* (3 ms, unchanged system 14 000), in *a*, *f* 0.3 million, on AArch64 always short. Not explained: *open*, a matter of time and not of correctness.
+
+**128 bytes** stay on AArch64 with step 4 in *n*, in 5 of 11 guests: never in one of 100 rounds, once in a guest, and not again in 800 more rounds. So nothing that grows with use. *Origin not known; not seen on the PC, and the unchanged system can not run* n. *Open.*
+
+| Kept apart | State |
+| --- | --- |
+| refusals and crashes at an opening during an unloading | **F86, inherited**; removed by exclusion |
+| semaphore error, step 4 only | consequence of F86: gone when the library that has gone is not touched, 0 of 6 against 6 of 10 |
+| `loadtest`, first crash | our old executables: the same crash on one CPU; right ones 58 of 58 |
+| `loadtest`, S4 *j* | situation of F86, see above |
+| 128 bytes; three runs with many refusals; slow end of C | open, *ours until shown otherwise* |
+
 ## What this does not decide
 
 The cost of a count for each call on a descriptor (S11); whether spin locks are used at all; the final names and structures. S13, S15 and S16 exist without M: *they are not made worse by it, and M cannot be qualified on several processors before they are dealt with.*

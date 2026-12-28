@@ -11,3 +11,5 @@
 | `0005` | `task.resource`, `lddemon`, `stdc`: what a library hands out is held by all who opened it, and goes with the last of them or with the last block (F79) | step 4, **experiment**: [results so far](../../docs/part-2-results.md#red-and-what-the-unchanged-system-does); open: a block handed on to a program that never opened the library, and F85 |
 
 Tests: [`tests/part-2`](../../tests/part-2).
+
+`experiment-before-1809.diff`: no candidate. A control: `stdc.library` of `5e0716c030` with the `malloc()` pools of before #1809 ([use](../../docs/handed-on-contracts.md#results)).

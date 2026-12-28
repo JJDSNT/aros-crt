@@ -1,5 +1,7 @@
 # Evaluation of part 1: who runs, and whose is it
 
+> **Environment, added 2026-12-28.** "AArch64 with four processors" here means a guest with four virtual CPUs in QEMU. That the tasks ran on several was not shown, so these runs count as one CPU until they are repeated; none is a qualification on hardware. [What each environment can show](validation-environments.md)
+
 2026-12-27. Part 1 of the [definitive implementation](evaluation-before-4c.md#order-proposed), [design and results](design-part-1.md), [patches](../patches/part-1/README.md) `0001` to `0005` for `5e0716c030`. For the project owner, before part 2.
 
 ## In short

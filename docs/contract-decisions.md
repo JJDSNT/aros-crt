@@ -379,3 +379,11 @@ By the owner. [Conditions](part-2-results.md#authorized-as-an-experiment): the c
 ## 2026-12-27: an owner that ends with its last hold
 
 By the owner. A private kind of its own, told apart in the code and not by how it is used today; clients that may wait are refused, not only advised against; `HoldTaskOwner()` and `DropTaskOwner()` stay as they were for all others; tests for one end, re-entrance, concurrency and `Forbid()`. An end that may wait would need a deferred mechanism, to be judged when it is needed. [What it is](part-2-results.md#first-version-and-what-was-wrong-with-it).
+
+## 2026-12-28: the two blocks that change hands, contracts first
+
+By the owner, before step 5: the two open cases are investigated as F64 and F69 were, without taking a loss as unavoidable or acceptable, with the contracts of Exec and DOS apart from those of the C libraries; missing memory for a holder's record and the coincidence on several CPUs are tested. No code or interface changes before that, no alternative is approved in advance. [Results](handed-on-contracts.md). *Waiting for the owner: what c2 and F85 are, and the repair of F87.*
+
+## 2026-12-28: what an environment can show
+
+By the owner. A permanent criterion: tests on the build machine, AROS with one CPU, AROS SMP in emulation and AROS SMP on hardware are kept apart, also for performance and scaling. What is shown in emulation keeps its value and gets no guarantee that the environment can not give. On record for the final evaluation of M; no obstacle by itself to the present steps. [Text](validation-environments.md).

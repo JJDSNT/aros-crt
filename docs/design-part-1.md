@@ -1,5 +1,7 @@
 # Design of part 1: who runs, and whose is it
 
+> **Environment, added 2026-12-28.** "AArch64 with four processors" here means a guest with four virtual CPUs in QEMU. That the tasks ran on several was not shown, so these runs count as one CPU until they are repeated; none is a qualification on hardware. [What each environment can show](validation-environments.md)
+
 2026-12-27. Part 1 of the [definitive implementation](evaluation-before-4c.md#order-proposed) (4C-1). **[Approved](contract-decisions.md#2026-12-27-part-1-approved-implementation-begins) by the owner the same day.** The text up to *For the owner* is what was approved; what was made more precise before the code is [below](#precisions-before-the-code). All names are provisional. *Read* = read in the source at `5e0716c030`; *proposed* = our choice; *expected* = to be shown.
 
 ## In short

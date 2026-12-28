@@ -8,6 +8,7 @@ libs="stdc stdcio posixc z1 png jfif tiff lzma zstd bz2 usergroup"
 targets="compiler-stdc-quick compiler-stdcio-quick compiler-posixc-quick workbench-libs-z-quick workbench-libs-png-quick workbench-libs-jpeg-quick workbench-libs-tiff-quick workbench-libs-lzma-library-quick workbench-libs-zstd-library-quick external-bz2-lib-quick workbench-libs-usergroup-quick"
 conf="compiler/crt/stdc/stdc.conf compiler/crt/stdc/stdcio.conf compiler/crt/posixc/posixc.conf workbench/libs/z/z1.conf workbench/libs/png/png.conf workbench/libs/jpeg/jfif.conf workbench/libs/tiff/tiff.conf workbench/libs/lzma/lzma.conf workbench/libs/zstd/zstd.conf external/bz2/bz2.conf workbench/libs/usergroup/usergroup.conf"
 [ "${ONLY:-}" != posixc ] || { libs=posixc targets=compiler-posixc-quick conf=compiler/crt/posixc/posixc.conf; }   # ONLY=posixc: that library alone
+[ "${ONLY:-}" != stdc ] || { libs=stdc targets=compiler-stdc-quick conf=compiler/crt/stdc/stdc.conf; }
 [ "${ONLY:-}" != stdcio ] || { libs=stdcio targets=compiler-stdcio-quick conf=compiler/crt/stdc/stdcio.conf; }
 src() { git -C $W/src checkout -q -- rom compiler tools arch; git -C $W/src clean -fdq rom compiler tools arch; }
 mk() { local t; for t in $targets; do make -j${J:-7} $t >> $L 2>&1 || { echo "$t failed"; tail -30 $L | strings | cut -c1-300; return 1; }; done; }

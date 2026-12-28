@@ -15,4 +15,8 @@ static void *volatile kept;
 void *Give(int size) { return malloc(size); }
 void Take(void *block) { kept = block; }
 void Drop(void *block) { free(block); }
+/* a block for later, and then the C library is closed: from here on this library has none */
+extern struct Library *StdCBase; static unsigned char *volatile stock;
+void Stock(int size) { int i; if (stock || !(stock = malloc(size))) return; for (i = 0; i < size; i++) stock[i] = i * 7; CloseLibrary(StdCBase); StdCBase = NULL; }
+void *Stocked(void) { return stock; }
 #endif

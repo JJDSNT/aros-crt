@@ -1,5 +1,7 @@
 # Part 2: results, step by step
 
+> **Environment, added 2026-12-28.** "AArch64 with four processors" here means a guest with four virtual CPUs in QEMU. That the tasks ran on several was not shown, so these runs count as one CPU until they are repeated; none is a qualification on hardware. [What each environment can show](validation-environments.md)
+
 By the [design](design-part-2.md) as corrected by [step 0](step-0-part-2.md). In no base. [Patches](../patches/part-2/README.md).
 
 ## Step 1: a block names its owner
@@ -495,7 +497,7 @@ Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sa
 
 ### Results of step 4, so far
 
-*Experiment, not accepted.* [All output](evidence/part-2/step-4.txt). The same on x86_64 and m68k, with one CPU, and on AArch64 in QEMU, with four.
+*Experiment, not accepted.* [All output](evidence/part-2/step-4.txt). The same on x86_64 and m68k, with one CPU, and on AArch64 in QEMU, in a guest with four, *where all ran on one: [corrected](handed-on-contracts.md#on-several-cpus)*.
 
 | | Predicted | Found |
 | --- | --- | --- |
@@ -529,6 +531,8 @@ Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sa
 The target of 24.8 ms for m68k is *not met*, as before. The five per cent beside step 3 are proposed, not accepted.
 
 **Not shown:** *on several CPUs* the tests above have run, but none of them makes the last block, the end of a holder and the unloading meet on purpose in AROS; only the test on the build machine does. *Read, not tested:* a library that closes `stdc` itself while it stays loaded, and then somebody opens it and there is no memory for his record: he is not noticed as unknown, and a block that the library still gives him could go too early.
+
+**Since then, 2026-12-28:** the hole is shown and is [F87](handed-on-contracts.md#4-missing-memory-the-hypothesis-holds-a-defect-of-step-4-f87); the coincidence on several CPUs [has run](handed-on-contracts.md#on-several-cpus).
 
 **To be decided before any integration:** *c2* and F85. Until then step 4 stays an experiment.
 

@@ -1,0 +1,298 @@
+Step 5, models and measurements, 2026-12-28
+
+== second form of J as published: younger.c on the build machine
+   40 owners, 60 libraries                      opened    5633 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    4358 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    5710 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    5256 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6049
+   the same, many of each                       opened    4523 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 15880
+   at most 16 entries in one hold of the lock; exact in all
+
+   none                                         opened    5256 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6049
+   1 not asked who is younger                   opened    5061 | LOST  548 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   2 not asked whether it could be opened then  opened    5247 | LOST   19 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   3 a bit not cleared                          opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   4 what was dying is not looked up            opened    5256 | LOST    0 | kept too long 1296, at the end 566 | no room   0 | twice 0 | broken off 6049
+
+   1094317 owners, 1675378 memories, 2565121 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 672; at most 16 entries in one hold of the lock
+
+   libraries first, then owners                                 40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1600 bits set aside,    200 bytes
+   owners first, then libraries                                 40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1920 bits set aside,    240 bytes
+   mixed                                                        40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1728 bits set aside,    216 bytes
+   the same after 20000 ends and new starts                     40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1920 bits set aside,    240 bytes
+   one owner that lives long, 500 loadings, each forgets a block    2 owners,   1 loaded,  500 kept:      2 pairs that can be opened,   16096 bits set aside,   2012 bytes
+      the owner that came after them has room for 32 bits
+   WORST: of 1000 owners only the last is left, then 10 loadings    1 owners,  10 loaded,    0 kept:     10 pairs that can be opened,   10272 bits set aside,   1284 bytes
+
+   40 owners,    0 memories: an owner made and ended   149 ns, at most 16 entries in one hold of the lock
+   40 owners,    1 memories: an owner made and ended   161 ns, at most 16 entries in one hold of the lock
+   40 owners,   10 memories: an owner made and ended   201 ns, at most 16 entries in one hold of the lock
+   40 owners,   50 memories: an owner made and ended   445 ns, at most 16 entries in one hold of the lock
+   40 owners,  200 memories: an owner made and ended  1466 ns, at most 16 entries in one hold of the lock
+   40 owners, 1000 memories: an owner made and ended  5145 ns, at most 16 entries in one hold of the lock
+   40 owners, 10 memories, and    0 unloaded ones that one owner still holds: another owner made and ended   183 ns
+   40 owners, 10 memories, and  500 unloaded ones that one owner still holds: another owner made and ended   193 ns
+   40 owners, 10 memories, and 5000 unloaded ones that one owner still holds: another owner made and ended   188 ns
+
+race with fault 3
+   556185 owners, 846775 memories, 1302007 openings: gone too early 3140, twice 0, no room 0, never back 0; births tried again 318; at most 16 entries in one hold of the lock
+   (found)
+
+race with fault 5
+   551411 owners, 843211 memories, 1292546 openings: gone too early 1, twice 0, no room 35, never back 0; births tried again 0; at most 16 entries in one hold of the lock
+   (found)
+
+race with fault 6
+timeout: the monitored command dumped core
+   (found)
+
+== address and undefined behaviour sanitizers
+   40 owners, 60 libraries                      opened    1998 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    1995 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened     900 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    2291 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    1916 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 2482
+   the same, many of each                       opened     846 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 4858
+   at most 16 entries in one hold of the lock; exact in all
+   824657 owners, 1314667 memories, 1966350 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 1269; at most 16 entries in one hold of the lock
+
+== thread sanitizer
+   89906 owners, 141187 memories, 212459 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 165; at most 16 entries in one hold of the lock
+
+== another seed, longer
+   40 owners, 60 libraries                      opened   11418 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened   10302 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    9884 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened   11581 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened   10236 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 11470
+   the same, many of each                       opened    9760 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 31423
+   at most 16 entries in one hold of the lock; exact in all
+
+== before: an end looked at all that is kept
+   40 owners, 10 memories, and    0 unloaded ones that one owner still holds: another owner made and ended   181 ns
+   40 owners, 10 memories, and  500 unloaded ones that one owner still holds: another owner made and ended  1968 ns
+   40 owners, 10 memories, and 5000 unloaded ones that one owner still holds: another owner made and ended 20495 ns
+
+== before the repair of the search (now fault 6): one thread right, 8 threads crash
+   40 owners, 60 libraries                      opened    5633 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    4358 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    5710 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    5273 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6551
+   the same, many of each                       opened    4496 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 16696
+   at most 16 entries in one hold of the lock; exact in all
+
+   none                                         opened    5273 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6551
+   1 not asked who is younger                   opened    5044 | LOST  503 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   2 not asked whether it could be opened then  opened    5302 | LOST  107 | kept too long  114, at the end  32 | no room   0 | twice 9 | broken off 0
+   3 a bit not cleared                          opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   4 what was dying is not looked up            opened    5273 | LOST    0 | kept too long 1304, at the end 570 | no room   0 | twice 0 | broken off 6551
+
+timeout: the monitored command dumped core
+/bin/bash: line 406: 993493 Segmentation fault      timeout 20 $B race 5
+==993523==ERROR: AddressSanitizer: heap-use-after-free on address 0x507000028a40 at pc 0x641a189f3e6b bp 0x763eb4dac9b0 sp 0x763eb4dac9a0
+    #0 0x641a189f3e6a in y_out tests/part-2/host/younger.h:22
+    #1 0x641a189f5391 in y_drop tests/part-2/host/younger.h:81
+    #2 0x641a189f7c52 in racer tests/part-2/host/younger.c:63
+    #0 0x763ebc2fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x641a189f48d3 in race_gone tests/part-2/host/younger.c:56
+    #2 0x641a189f6e92 in y_end tests/part-2/host/younger.h:62
+    #0 0x763ebc2fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x641a189f73a7 in mem_born tests/part-2/host/younger.c:24
+    #2 0x641a189f7a59 in racer tests/part-2/host/younger.c:62
+    #0 0x763ebc2f51f9 in pthread_create ../../../../src/libsanitizer/asan/asan_interceptors.cpp:245
+    #1 0x641a189fb47a in race tests/part
+
+== prediction for m68k and the census
+2026-12-28 14:46:09 predicted, m68k: J costs less than the two records of today for each first opening, and an owner made and ended with 10 memories less than one AllocMem/FreeMem pair times 3; census: some 40 to 70 tasks, below 10 libraries that hand out memory idle, below 40 with all of LIBS:
+
+== m68k, 40 owners
+[yc1] Wait 5: rc 0
+[yc1] ycost: rc 0
+    AllocMem() and FreeMem() 193591 ns; sizes: struct y 50, with 32 bits
+    J, 40 owners, 0 memories: an owner made and ended 210768 ns, with 3 openings 210768 ns; at most 16 in one hold
+    J, 40 owners, 3 memories: an owner made and ended 234228 ns, with 3 openings 324770 ns; at most 16 in one hold
+    J, 40 owners, 10 memories: an owner made and ended 284180 ns, with 3 openings 379485 ns; at most 16 in one hold
+    J, 40 owners, 50 memories: an owner made and ended 636973 ns, with 3 openings 730722 ns; at most 16 in one hold
+    J, 40 owners, 200 memories: an owner made and ended 1909984 ns, with 3 openings 1984890 ns; at most 16 in one hold
+    J, an opening that is noted already 24090 ns
+    today: an owner made and ended 524748 ns; an opening 1331142 ns, the first by an owner 633064 ns more (two records)
+    RunCommand() of an empty program 2401618 ns
+
+== m68k, 22 owners, first guest
+[yc3] Wait 5: rc 0
+[yc3] ycost r: rc 0
+    AllocMem() and FreeMem() 199054 ns; sizes: struct y 50, with 32 bits
+    J, 22 owners, 0 memories: an owner made and ended 152976 ns, with 3 openings 156100 ns; at most 16 in one hold
+    J, 22 owners, 3 memories: an owner made and ended 181096 ns, with 3 openings 276415 ns; at most 16 in one hold
+    J, 22 owners, 8 memories: an owner made and ended 214676 ns, with 3 openings 312277 ns; at most 16 in one hold
+    J, 22 owners, 16 memories: an owner made and ended 271728 ns, with 3 openings 365428 ns; at most 16 in one hold
+    J, 22 owners, 24 memories: an owner made and ended 349765 ns, with 3 openings 446610 ns; at most 16 in one hold
+    J, an opening that is noted already 23702 ns
+    today: an owner made and ended 546621 ns; an opening 1405191 ns, the first by an owner 691454 ns more (two records)
+    RunCommand() of an empty program 4477486 ns
+
+== m68k, 22 owners, second guest
+[yc4] Wait 5: rc 0
+[yc4] ycost r: rc 0
+    AllocMem() and FreeMem() 202957 ns; sizes: struct y 50, with 32 bits
+    J, 22 owners, 0 memories: an owner made and ended 152973 ns, with 3 openings 154253 ns; at most 16 in one hold
+    J, 22 owners, 3 memories: an owner made and ended 181093 ns, with 3 openings 267777 ns; at most 16 in one hold
+    J, 22 owners, 8 memories: an owner made and ended 215480 ns, with 3 openings 306026 ns; at most 16 in one hold
+    J, 22 owners, 16 memories: an owner made and ended 273245 ns, with 3 openings 365425 ns; at most 16 in one hold
+    J, 22 owners, 24 memories: an owner made and ended 358395 ns, with 3 openings 446607 ns; at most 16 in one hold
+    J, an opening that is noted already 24285 ns
+    today: an owner made and ended 535683 ns; an opening 1301615 ns, the first by an owner 756090 ns more (two records)
+    RunCommand() of an empty program 5671513 ns
+
+== m68k, census without camd and gl
+[ce2] Wait 5: rc 0
+[ce2] census t: rc 0
+    popupmenu.library
+    mathieeesingbas.library
+    version.library
+    nonvolatile.library
+    realtime.library
+    680x0.library
+    application.library
+    icon.library
+    expat.library
+    ptedit.library
+    identify.library
+    pccard.library
+    dos.library
+    reaction.library
+    vmm.library
+    amigaguide.library
+    gallium.library
+    zstd.library
+    bz2.library
+    uuid.library
+    prometheus.library
+    egl.library
+    cgxvideo.library
+    glu.library
+    dnssd.library
+    freetype2.library
+    openurl.library
+    oop.library
+    keymap.library
+    mathffp.library
+    fd.library
+    decortheme.library
+    usergroup.library
+    pam.library
+    services.library
+    nipc.library
+    stdcio.library
+    posixc.library
+    z1.library
+    png.library
+    kms.library
+    dos64.library
+    bluetooth.library
+    muiscreen.library
+    datatypes.library
+    asl.library
+    diskfont.library
+    commodities.library
+    rexxsyslib.library
+    cybergraphics.library
+    coolimages.library
+    muimaster.library
+    poseidon.library
+    locale.library
+    workbench.library
+    stdc.library
+    iffparse.library
+    nvdisk.library
+    85 opened, 5 not
+    all of LIBS: open: 33 tasks, 157 libraries; owners: 7 runs, 35 modules, 0 tasks, 28 held (libraries that hand out memory, and at most 1 of lddemon); stdc open 50 times; owners made since the start 360
+
+== m68k, census: camd crashes
+[ce1] Wait 5: rc 0
+[ce1] census t: DID NOT END
+    as it is: 31 tasks, 109 libraries; owners: 7 runs, 15 modules, 0 tasks, 8 held (libraries that hand out memory, and at most 1 of lddemon); stdc open 15 times; owners made since the start 289
+    own.library
+    giveone.library
+    givetwo.library
+    hand68.library
+    mathtrans.library
+    camd.library
+    TRAP:
+    #                  Task : 0x0783EFF0 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07D31754
+    Module camd.library Segment 1 .text (0x07D306C0) Offset 0x00001094
+    Function Camd_33_ParseMidi (0x07D3173C) Offset 0x00000018
+    PC: 07D31754
+    RUN INCOMPLETE
+
+== the same, unchanged
+[ce0] Wait 5: rc 0
+[ce0] census t: DID NOT END
+    no owners: only opening
+    own.library
+    giveone.library
+    givetwo.library
+    hand68.library
+    mathtrans.library
+    camd.library
+    TRAP:
+    #                  Task : 0x0783FAA8 - Lib & Dev Loader Daemon                 #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07CFA7CC
+    Module camd.library Segment 1 .text (0x07CF9738) Offset 0x00001094
+    Function Camd_33_ParseMidi (0x07CFA7B4) Offset 0x00000018
+    PC: 07CFA7CC
+    RUN INCOMPLETE
+
+== x86_64: census stops at gl
+[cxo] census t: DID NOT END
+    as it is: 24 tasks, 53 libraries; owners: 6 runs, 11 modules, 0 tasks, 9 held (libraries that hand out memory, and at most 1 of lddemon); stdc open 16 times; owners made since the start 228
+    gl.library
+[cxo] census: DID NOT END
+    RUN INCOMPLETE
+
+== the same, unchanged
+[cx0] census t: DID NOT END
+    no owners: only opening
+    gl.library
+[cx0] census: DID NOT END
+    RUN INCOMPLETE
+
+== x86_64, cost with 40 owners
+[gx] ycost: rc 0
+    AllocMem() and FreeMem() 201 ns; sizes: struct y 72, with 32 bits
+    J, 40 owners, 0 memories: an owner made and ended 387 ns, with 3 openings 379 ns; at most 16 in one hold
+    J, 40 owners, 3 memories: an owner made and ended 532 ns, with 3 openings 564 ns; at most 16 in one hold
+    J, 40 owners, 10 memories: an owner made and ended 446 ns, with 3 openings 670 ns; at most 16 in one hold
+    J, 40 owners, 50 memories: an owner made and ended 837 ns, with 3 openings 968 ns; at most 16 in one hold
+    J, 40 owners, 200 memories: an owner made and ended 1938 ns, with 3 openings 2263 ns; at most 16 in one hold
+    J, an opening that is noted already 43 ns
+    today: an owner made and ended 657 ns; an opening 2197 ns, the first by an owner 659 ns more (two records)
+    RunCommand() of an empty program 9055 ns
+[gx] census a: DID NOT END
+    as it is: 24 tasks, 66 libraries; owners: 7 runs, 19 modules, 0 tasks, 13 held (libraries that hand out memory, and at most 1 of lddemon); stdc open 22 times; owners made since the start 2622734
+    RUN INCOMPLETE
+
+== x86_64, census without gl: did not end
+[cxp] census t: DID NOT END
+    as it is: 24 tasks, 53 libraries; owners: 6 runs, 11 modules, 0 tasks, 9 held (libraries that hand out memory, and at most 1 of lddemon); stdc open 16 times; owners made since the start 228
+    decortheme.library
+    coolimages.library
+    stdcio.library
+    fd.library
+    mathffp.library
+    kms.library
+    keymap.library
+    oop.library
+    cybergraphics.library
+    openurl.library
+    freetype2.library
+    commodities.library
+    dnssd.library
+    glu.library
+[cxp] ycost r: DID NOT END
+    RUN INCOMPLETE

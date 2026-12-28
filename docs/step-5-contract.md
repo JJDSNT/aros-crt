@@ -1,6 +1,6 @@
 # Step 5: the contract of F91
 
-2026-12-28, second version. **For the owner's deliberation. Nothing is implemented in AROS and no mechanism is chosen.** The first version offered room in H8; [the owner has refused that](contract-decisions.md#2026-12-28-h8-is-strict). Marks: *shown*, *read*, *model* (on the build machine only), *open*.
+2026-12-28, second version. **H1 to H9 are approved by the owner, H5 by the point of failure** ([decision](contract-decisions.md#2026-12-28-h1-to-h9-are-approved)). Nothing is implemented in AROS and no mechanism is chosen. *Continued in the [investigation](step-5-investigation.md), which corrects some of sections 3 to 5.* The first version offered room in H8; [the owner has refused that](contract-decisions.md#2026-12-28-h8-is-strict). Marks: *shown*, *read*, *model* (on the build machine only), *open*.
 
 ## 1. The question, without a mechanism
 
@@ -14,7 +14,7 @@ A library hands out a block. The system does not see to whom; it knows only who 
 | **H2** | **Safety.** A block stays whole and in place as long as one of H1 lives and it has not been freed, whatever could not be allocated | owner, criterion 1 |
 | **H3** | **Everything comes back** when the library is unloaded and the last of H1 has ended, or with the last block, whichever is first. Also what the keeping of accounts took | owner, criterion 2; M1, F79 |
 | **H4** | **Nothing grows by repetition,** neither with loadings nor with openings, with memory or without | owner, criterion 3; M2, M3 |
-| **H5** | **No new reason for a refusal.** What succeeds on the unchanged system succeeds with ours under equal conditions | owner, criterion 4. *Two readings of "equal", see section 3* |
+| **H5** | **No new reason for a refusal.** What succeeds on the unchanged system succeeds with ours under equal conditions | owner, criterion 4. *By the point:* no allocation can fail that the unchanged system does not have. Allocations it has may grow; what they cost is measured and accepted by the owner |
 | **H6** | **Neither an opening of a loaded library nor any end depends on memory that has yet to be found** for these accounts | follows from H2 and H5 |
 | **H7** | **An end comes once,** does not wait, may come under `Forbid()` and on any CPU, also when several end at the same time | part 1, `TOK_HELD` |
 | **H8** | **Possession does not depend on memory.** The set of H1 is exact at all times. Missing memory may change the mechanism, never who holds or for how long. No block stays because of an owner who did not open that library, not even for a time | owner; M5 |
@@ -37,7 +37,7 @@ From that:
 | **by the point:** no allocation can fail that the unchanged system does not have | can be met | can be met, if the room is part of an allocation that is made anyway |
 | **by the byte:** if it succeeds with *k* bytes free unchanged, it does with ours | can be met | **can not be met in general.** The start of a program without the C library asks for its stack and nothing we could make smaller. Its bits, and its record, come on top, or out of the stack that it was promised |
 
-**This is the one incompatibility found.** It is small, 1 byte for 8 libraries, and it is one of principle: H1 to H4 and H8 *or* H5 by the byte for every start. For loading it need not come to that, as other parts of the same loading can get smaller; *not shown.* **No reading has been chosen, and H5 is not relaxed by this page.**
+**This is the one incompatibility found.** It is small, 1 byte for 8 libraries, and it is one of principle: H1 to H4 and H8 *or* H5 by the byte for every start. For loading it need not come to that, as other parts of the same loading can get smaller; *not shown.* *The owner has chosen the reading by the point.*
 
 ### What our own code does today: F93
 
@@ -46,7 +46,7 @@ From that:
 | | Unchanged | Part 2 as it is |
 | --- | --- | --- |
 | **start a program**, `RunCommand()` | 3 allocations | 6. **Two new ones refuse the start:** 112 bytes, the context, and 80, the owner |
-| **load `giveone`** | - | **Refused if the first of 384, 112, 80, 648 or 8152 bytes fails.** The unchanged system has none of these. *The last is the index of one more pool* |
+| **load `giveone`** | - | **Refused if the first of 384, 112, 80, 648 or 8152 bytes fails.** The unchanged system had none of these in this run. *Corrected: the last two, the pool, it has at the first loading* |
 | **open it again** | 2, both refuse (F90) | the same 2 |
 
 So H5 fails by the point already, in what part 1 (starts) and part 2 brought. The first version of this page did not see that. *It has to be repaired with F91 and before any integration.*
@@ -120,7 +120,6 @@ So H5 fails by the point already, in what part 1 (starts) and part 2 brought. Th
 
 Apart from F91: that says how long something stays, this how much. 78 KB today for 20 000 forgotten bytes. [M4, M6](retention-criteria.md) stay as they are; one block has to be able to change its owner alone. *One thing joins them:* the pool's index of 8152 bytes is one of the refusals of F93.
 
-## 8. For the owner to decide
+## 8. Decided
 
-1. **H1 to H9** as in section 2.
-2. **H5 for the start of a program or task and for loading:** by the point, or by the byte. By the byte, section 3 says that it can not be had for every start together with H1 to H4 and H8.
+Both questions, [on 2026-12-28](contract-decisions.md#2026-12-28-h1-to-h9-are-approved).

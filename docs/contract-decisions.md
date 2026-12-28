@@ -403,6 +403,17 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: H1 to H9 are approved
+
+**Decided by the owner,** on the second version of the [contract of step 5](step-5-contract.md):
+
+- **H1 to H9 are in force. H5 is read by the point of failure.** H8 stays strict, without an exception for missing memory.
+- To represent what was not known before may take **more memory in structures whose allocation is already mandatory.** *No leave for growth out of proportion:* the cost is shown, measured and submitted for acceptance.
+- **J is a hypothesis of architecture, no decision to implement it.** Not authorized in AROS.
+- To be deepened, in models and by reading: bound and physical form; properties of the relation; identity, use again and duration of records; room and time, at worst and in representative cases; concurrency, time under the lock and H7; the real cost on m68k; F91 and F93 together, *without presuming one mechanism*. [First results](step-5-investigation.md).
+- **The qualification of F78 is closed.** It stays an independent repair, in no base.
+- Refuted hypotheses and limits of what was shown are published too.
+
 ## 2026-12-28: H8 is strict
 
 **Decided by the owner,** on the first version of the [contract of step 5](step-5-contract.md):
@@ -414,7 +425,7 @@ By the same decision: F87 is repaired and our call leaves the window, on the bra
 - **If the guarantees and the classic model are fundamentally incompatible, that is to be demonstrated.** Neither is a solution to be presumed, nor a guarantee to be relaxed without showing the need.
 - Models outside AROS continue: places used again, saturation, concurrency, tasks that live long. **No solution of F91 is implemented in AROS yet.**
 - **F80 is closed.** The cause shown is sufficient; the test keeps its criteria.
-- H1 to H9 are to be presented completely. *They are not yet approved.*
+- H1 to H9 are to be presented completely. *Approved later the same day, above.*
 
 ## 2026-12-28: step 4 is closed, step 5 begins
 

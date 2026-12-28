@@ -361,6 +361,57 @@ They depend on **being able to stand there**, and that works. *Nobody was found 
 
 Nothing is consolidated before that. Not part of steps 4 to 6.
 
+## Step 4: holders
+
+Design and predictions, 2026-12-27, before any code or run. On the approved [choice c](design-part-2.md#2-how-long-does-it-live): who opened a library holds what it hands out.
+
+### Rule
+
+The memory of a *library* goes when the library has ended **and** one of these is true: no block is left; or nobody who opened the library is left. While the library is loaded nothing changes. The memory of a *program* goes with the program, as now.
+
+| Who holds | |
+| --- | --- |
+| a run | from its first successful opening of the library until nobody works in its name, *threads too*; `CloseLibrary()` does not end it, for the block may stay in use |
+| a library that opens another | the same, until it is unloaded |
+| who left by `Exit()` or was removed | until then, no longer |
+
+**Only the memory is held, not the library.** Its code goes at unloading as today. *To hold the module's owner itself would be simple and wrong:* the segments would wait for the longest program.
+
+### How
+
+- `stdc` makes one more owner for the memory of a library, *what it hands out*. Whoever holds that has a count in it; the last count releases the memory. `task.resource` can do this already.
+- `lddemon` enters the count when `OpenLibrary()` succeeds: one record for each pair of run and library, only if that library has memory of its own. No work in `malloc()` or `free()`.
+- *When in doubt nothing is released:* no memory for a record, or a library whose memory began only after somebody had opened it, means as today, the last block.
+
+### The case that can not be told
+
+A library gives a block to program A. A hands it to B, **which never opened the library**. A ends, and the library is unloaded.
+
+- For the system this is the same as a block that A forgot. *Recovery asks for its release, keeping asks for the opposite.*
+- The criterion of F79 names "blocks handed from program to program". **It is not made narrower here.** The case is run on the unchanged system and on ours, and what AmigaOS does with such a block is looked up. If no way is found, the choice is the owner's.
+- *While the library stays loaded, or B has opened it, B keeps the block.*
+
+### Predictions
+
+| | | Predicted |
+| --- | --- | --- |
+| **a** | T30 *u_one*, *e_one* | **pass**; *v*, *each*: pass as now |
+| **b** | *h2*: B opened the library too; A ends, the library is unloaded | whole while B runs, back after it |
+| b2 | the same, B closed the library before | whole |
+| b3 | library Y opened X and has a block of X; X is unloaded | whole until Y is unloaded, then back |
+| b4 | a thread that A started goes on after `main()` | whole until it ends |
+| **c** | A hands to B, which never opened it; library stays loaded | whole |
+| **c2** | the same, library unloaded | **lost for B: fails the criterion as it is written.** On the unchanged system, form *one*: lost as soon as A ends, if A loaded the library |
+| d | A leaves by `Exit()`, or is removed with `RemTask()` | back, as at a normal end |
+| e | unloading while a holder still runs | the library's code goes at once |
+| f | M5, a program that never opened the library | 0 |
+| **g** | M4, a program that opens, forgets and unloads again and again | **not met yet on x86_64: about 78 KB each round until it ends,** a pool for each. That is step 5. *The design's table asked it of step 4; that was too early* |
+| h | no memory for the record | the opening succeeds, nothing is lost for a user |
+| i | start and end of a program | within 5 % of step 3 |
+| j | suite against step 3 | T30 *u_one*, *e_one* better, nothing else differs |
+
+*Red now:* a, and the return of memory in b, b3, d. *Right now, and to stay so:* the blocks in b to b4 and c, and e, f.
+
 ## Next
 
 **Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82, F83 and F84 after it.

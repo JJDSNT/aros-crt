@@ -2,6 +2,8 @@
 
 2026-12-28. [Authorized](contract-decisions.md#2026-12-28-part-1-may-be-looked-at-again) by the owner as a study, *in models and by reading only.* **The implementation is untouched, nothing is decided.** Marks: *shown* (earlier, in AROS), *model*, *read*, *open*. [Output](evidence/part-1/revisited.txt).
 
+> **Continued, and corrected, in [where the record lives](where-the-record-lives.md)**, the same day: who frees the memory decides, not where it lies. The recommendation below for a place beside the stack is withdrawn, and the first objection of section 5 was wrong about today's state.
+
 ## In short
 
 Part 1 holds up: owners, contexts and the rules of an end stay as they are. **What can go is the way their memory is found.** One rule replaces it:

@@ -403,6 +403,16 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: where the record of an owner lives
+
+By the owner:
+
+- *Who begins gives the room, the core only manages its life:* **promising.** Not decided.
+- **A third way is to be looked for** before choosing between the place beside the stack and an allocation of its own: a structure that is allocated anyway and lives as long as the owner. The place beside the stack is not ruled out. [Result](where-the-record-lives.md).
+- F95 adds to the concern about system records in memory that lives and dies with a task.
+- Asked for: simplification, H5 and integrity together, without compensating mechanisms out of proportion. Models and reading only.
+- *Open, for the owner:* may an allocation be added that can be shown never to be the reason of a refusal?
+
 ## 2026-12-28: part 1 may be looked at again
 
 By the owner:

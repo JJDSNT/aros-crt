@@ -32,16 +32,17 @@ static void work(int w)
     case 7: p = AllocVec(sizeof(struct module) - sizeof(struct block), MEMF_PUBLIC | MEMF_CLEAR); now(0); FreeVec(p); break;       /* loading a library that opens no C library */
     case 8: { struct module *m = AllocVec(sizeof *m, MEMF_PUBLIC | MEMF_CLEAR); lean_Make(&m->o, TOK_MODULE, NULL); lean_Begin(&B, me, &m->c, &m->o, TRUE); lean_Leave(&B, me, &m->c, FALSE); FreeVec(m); break; }
     case 9: x = owner_Begin(&A, me, NULL, TOK_HELD); owner_Enter(&A, x->tcn_Public.tcx_Owner, &c1); c1.oc_Uses = 0; o = owner_Leave(&A, me, x, TRUE); owner_Drop(&A, o); break;     /* what stdc makes for a library */
-    case 10: lean_Make(&b.o, TOK_HELD, NULL); lean_Enter(&B, &b.o, &c1); c1.oc_Uses = 0; lean_Out(&B, &b.o); break; }
+    case 10: lean_Make(&b.o, TOK_HELD, NULL); lean_Enter(&B, &b.o, &c1); c1.oc_Uses = 0; lean_Out(&B, &b.o); break;
+    case 11: { struct block *r = AllocMem(sizeof *r, MEMF_PUBLIC | MEMF_CLEAR); lean_Make(&r->o, TOK_RUN, NULL); lean_Begin(&B, me, &r->c, &r->o, TRUE); lean_Leave(&B, me, &r->c, FALSE); FreeMem(r, sizeof *r); break; } }
 }
 static ULONG timed(int w, ULONG n) { ULONG s = ticks(), i; while (ticks() == s); s = ticks(); for (i = 0; i < n; i++) work(w); return ticks() - s; }
 int main(void)
 {
-    static const char *name[] = { "loop", "run, as it is", "run, model", "run with one client, as it is", "run with one client, model", "with its stack block, as it is", "with its stack block, model", "library loaded, as it is", "library loaded, model", "TOK_HELD, as it is", "TOK_HELD, model" };
-    ULONG n[11], v[11][7], x; int i, j, k; me = FindTask(NULL); owner_Init(&A.t); owner_Init(&B.t); c1.oc_Function = f;
-    for (i = 0; i < 11; i++) for (n[i] = 64; (x = timed(i, n[i])) < 25 && n[i] < 100000000; ) n[i] = x < 4 ? n[i] * 8 : n[i] * 30 / x + 1;
-    for (j = 0; j < 7; j++) for (i = 0; i < 11; i++) v[i][j] = (ULONG)((UQUAD)timed(i, n[i]) * 20000000 / n[i]);
-    for (i = 0; i < 11; i++) { for (j = 0; j < 7; j++) for (k = j + 1; k < 7; k++) if (v[i][k] < v[i][j]) x = v[i][j], v[i][j] = v[i][k], v[i][k] = x; Printf("%-32s least %7ld  middle %7ld ns\n", (IPTR)name[i], (IPTR)v[i][0], (IPTR)v[i][3]); }
+    static const char *name[] = { "loop", "run, as it is", "run, model", "run with one client, as it is", "run with one client, model", "with its stack block, as it is", "with its stack block, model", "library loaded, as it is", "library loaded, model", "TOK_HELD, as it is", "TOK_HELD, model", "run, model, record in a block" };
+    ULONG n[12], v[12][7], x; int i, j, k; me = FindTask(NULL); owner_Init(&A.t); owner_Init(&B.t); c1.oc_Function = f;
+    for (i = 0; i < 12; i++) for (n[i] = 64; (x = timed(i, n[i])) < 25 && n[i] < 100000000; ) n[i] = x < 4 ? n[i] * 8 : n[i] * 30 / x + 1;
+    for (j = 0; j < 7; j++) for (i = 0; i < 12; i++) v[i][j] = (ULONG)((UQUAD)timed(i, n[i]) * 20000000 / n[i]);
+    for (i = 0; i < 12; i++) { for (j = 0; j < 7; j++) for (k = j + 1; k < 7; k++) if (v[i][k] < v[i][j]) x = v[i][j], v[i][j] = v[i][k], v[i][k] = x; Printf("%-32s least %7ld  middle %7ld ns\n", (IPTR)name[i], (IPTR)v[i][0], (IPTR)v[i][3]); }
     Printf("bytes: context %ld, owner %ld as they are; %ld, %ld in the model, one block %ld\n", (IPTR)sizeof(struct TaskContextNode), (IPTR)sizeof(struct TaskOwner), (IPTR)sizeof(struct LeanContext), (IPTR)sizeof(struct LeanOwner), (IPTR)sizeof(struct block));
     allocs = 0; now(0); Printf("allocations for a run: %ld as it is, 0 in the model\n", (IPTR)allocs); return 0;
 }

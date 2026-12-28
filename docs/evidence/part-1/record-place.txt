@@ -1,0 +1,73 @@
+Where the record of an owner lives, 2026-12-28. Models and m68k in emulation.
+
+== order: 60000 states for each line
+the allocator of AROS
+   start of a program: record 92, then a stack          of 41776 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 1, record inside 2591 (only the first 1, only the second 2591) | record asked for last: refused 1
+   the same with 200 more for openings and bits         of 41749 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 166, record inside 9368 (only the first 33, only the second 9235) | record asked for last: refused 166
+   a new task, m68k: entry 124, then its ETask of 140   of 43540 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 3197, record inside 8813 (only the first 37, only the second 5653) | record asked for last: refused 3197
+   a new task, 64 bit: entry 248, then its ETask of 672 of 32135 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 617, record inside 802 (only the first 30, only the second 215) | record asked for last: refused 617
+   WRONG ORDER OF SIZE: record 384, then 140            of 43486 that succeed today: the RECORD was refused 9982 | refused for the few bytes more: record first 10286, record inside 10796 (only the first 28, only the second 538) | record asked for last: refused 10286
+first fit, as the classic one
+   start of a program: record 92, then a stack          of 41808 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 39, record inside 2616 (only the first 0, only the second 2577) | record asked for last: refused 36
+   the same with 200 more for openings and bits         of 41710 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 480, record inside 9292 (only the first 0, only the second 8812) | record asked for last: refused 288
+   a new task, m68k: entry 124, then its ETask of 140   of 52741 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 2697, record inside 15959 (only the first 0, only the second 13262) | record asked for last: refused 1815
+   a new task, 64 bit: entry 248, then its ETask of 672 of 33547 that succeed today: the RECORD was refused 0 | refused for the few bytes more: record first 595, record inside 946 (only the first 0, only the second 351) | record asked for last: refused 307
+   WRONG ORDER OF SIZE: record 384, then 140            of 52768 that succeed today: the RECORD was refused 17337 | refused for the few bytes more: record first 17391, record inside 18361 (only the first 0, only the second 970) | record asked for last: refused 17591
+above a block of 40960 bytes: the next block begins 16 bytes further, and before it stands the allocator's header of it
+   its length field, before and after 16 bytes written above the first block: 70, aaaaaaaa
+
+== lean_test, OWN=1: record in a block of its own
+own block:
+   60000 lives, 1309265 calls of clients in the model: 0 lives differ, 0 errors; blocks left under a task that removed itself 0
+   12000 lives, 261277 calls of clients in the model: 0 lives differ, 0 errors; blocks left under a task that removed itself 0
+at the end of the stack block, once more:
+   6000 lives, 130936 calls of clients in the model: 0 lives differ, 0 errors; blocks left under a task that removed itself 1677
+fault 5, the memory goes with the task:
+==1016145==ERROR: AddressSanitizer: heap-use-after-free on address 0x5100000020c8 at pc 0x616f3fefcf0e bp 0x7fff004cd0d0 sp 0x7fff004cd0c0
+fault 1, own block:
+   WRONG line 56: p == q
+fault 2, own block:
+   WRONG line 70: blocks == 0
+fault 4, own block:
+==1016154==ERROR: AddressSanitizer: heap-use-after-free on address 0x5100000004d0 at pc 0x601ad2ac96ba bp 0x7ffca7edcda0 sp 0x7ffca7edcd90
+
+== m68k
+2026-12-28 15:44:35 predicted, m68k: a run with its record in one block of its own 280 to 320 us
+guest 1
+[own1] Wait 5: rc 0
+[own1] leancost: rc 0
+    loop                             least     124  middle     124 ns
+    run, as it is                    least  490693  middle  490693 ns
+    run, model                       least  112296  middle  112296 ns
+    run with one client, as it is    least  564663  middle  582877 ns
+    run with one client, model       least  177037  middle  177037 ns
+    with its stack block, as it is   least 1557632  middle 2242990 ns
+    with its stack block, model      least  532003  middle  714879 ns
+    library loaded, as it is         least  663716  middle  707964 ns
+    library loaded, model            least  301926  middle  312337 ns
+    TOK_HELD, as it is               least  564663  middle  582877 ns
+    TOK_HELD, model                  least  122070  middle  122070 ns
+    run, model, record in a block    least  273348  middle  282460 ns
+    bytes: context 58, owner 46 as they are; 58, 34 in the model, one block 92
+    allocations for a run: 2 as it is, 0 in the model
+guest 2
+[own2] Wait 5: rc 0
+[own2] leancost: rc 0
+    loop                             least     128  middle     128 ns
+    run, as it is                    least  604878  middle  604878 ns
+    run, model                       least  112296  middle  116039 ns
+    run with one client, as it is    least  679156  middle  679156 ns
+    run with one client, model       least  177037  middle  182244 ns
+    with its stack block, as it is   least 3108808  middle 3108808 ns
+    with its stack block, model      least 2572614  middle 2572614 ns
+    library loaded, as it is         least  829756  middle  829756 ns
+    library loaded, model            least  322748  middle  322748 ns
+    TOK_HELD, as it is               least  663716  middle  685840 ns
+    TOK_HELD, model                  least  122070  middle  122070 ns
+    run, model, record in a block    least  312337  middle  312337 ns
+    bytes: context 58, owner 46 as they are; 58, 34 in the model, one block 92
+    allocations for a run: 2 as it is, 0 in the model
+
+== bytes, from the headers
+m68k: IntETask 140, entry 32, context 58, owner of the model 34
+64 bit: IntETask 672, entry 72, context 112, owner of the model 64

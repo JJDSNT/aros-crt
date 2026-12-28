@@ -2,7 +2,7 @@
  * usage: lean_test same LIVES [SEED [FAULT]]   random lives, one script played by both: every call and its order compared
  *        lean_test race SECONDS [FAULT]        threads; the room is given back once, after the last use
  * build: put owner_core.c, owner_core.h (rom/task) and ../host/owner_place.h into a directory D, rom/task/task.h into D/resources, then
- *        gcc -std=gnu11 -O1 -fno-strict-aliasing -ID -I../host/stubs -I. lean_test.c D/owner_core.c -lpthread          faults 1 to 4: lean_fault in lean.h
+ *        gcc -std=gnu11 -O1 -fno-strict-aliasing -ID -I../host/stubs -I. lean_test.c D/owner_core.c -lpthread          faults 1 to 4: lean_fault in lean.h, 5 here
  *        leancost.c, for m68k: the same with an EMPTY owner_place.h, and lean.h and leancost.c in D too */
 #include <stdio.h>
 #include <string.h>
@@ -20,9 +20,9 @@ static void say(const char *f, ...) { va_list v; va_start(v, f); len[side] += vs
 struct cl { struct OwnerClient c; int id, side, out; };
 static void hears(struct OwnerClient *c, ULONG phase, ULONG how) { struct cl *k = (struct cl *)c; if (k->side != side) bad("side", __LINE__); say(" %d:%d%s", k->id, (int)phase, phase == OCP_END && how ? "f" : ""); if (phase == OCP_FREE || (phase == OCP_END && c->oc_Flags & OCF_ENDONLY)) free(k); }
 /* the room of a run, as the stack block of RunCommand() would be */
-struct block { struct LeanOwner o; struct LeanContext c; int task; }; static long blocks; static int standing = -1, leaked;
+struct block { struct LeanOwner o; struct LeanContext c; int task; }; static long blocks; static int standing = -1, leaked, own_block;     /* OWN=1 in the environment: a block of its own beside the stack, not at its end */
 static void block_free(struct block *b) { blocks--; memset(b, 0xdd, sizeof *b); free(b); }
-static void room(struct LeanOwner *o, ULONG self) { struct block *b = (struct block *)o; if (standing >= 0 && standing == b->task && !self) bad("the task stands on this block", __LINE__); if (self && standing == b->task) { leaked++; blocks--; free(b); return; } block_free(b); }
+static void room(struct LeanOwner *o, ULONG self) { struct block *b = (struct block *)o; if (own_block) { block_free(b); return; } if (standing >= 0 && standing == b->task && !self) bad("the task stands on this block", __LINE__); if (self && standing == b->task) { leaked++; blocks--; free(b); return; } block_free(b); }
 
 #define NT 3
 #define NO 24
@@ -57,7 +57,8 @@ static void life(unsigned seed)
         } else if (op < 15 && depth[t]) {                                    /* the program ends; what lies above was left behind */
             int d = op == 13 ? rand() % depth[t] : depth[t] - 1; struct ctx *x = &C[t][d]; struct block *b = x->room; owner_Leave(&A, &ta[t], x->a, FALSE); side = 1; if (lean_Leave(&B, &tb[t], x->b, FALSE)) block_free(b); depth[t] = d;
         } else if (op == 15 && rand() % 6 == 0) {                             /* the task goes: by itself, or stopped by another */
-            gone[t] = 1; if (rand() % 2) { owner_LeaveAll(&A, &ta[t]); side = 1; standing = t; lean_LeaveAll(&B, &tb[t]); standing = -1; } else { owner_TaskGone(&A, &ta[t], ta[t].id); side = 1; lean_TaskGone(&B, &tb[t], tb[t].id); } depth[t] = 0;
+            gone[t] = 1; if (rand() % 2) { owner_LeaveAll(&A, &ta[t]); side = 1; standing = t; lean_LeaveAll(&B, &tb[t]); standing = -1; } else { owner_TaskGone(&A, &ta[t], ta[t].id); side = 1; if (lean_fault == 5 && depth[t] && C[t][depth[t] - 1].room) block_free(C[t][depth[t] - 1].room);      /* 5, as F95: the record was in memory that exec frees with the task */
+                lean_TaskGone(&B, &tb[t], tb[t].id); } depth[t] = 0;
         }
         side = 0; if (len[0] != len[1]) { /* both sides get the line heads */ }
         { char *n0 = strrchr(text[0], '\n'); if (n0) { size_t l = strlen(n0 + 1); (void)l; } }
@@ -100,7 +101,7 @@ static void *thread(void *arg)
 }
 int main(int c, char **v)
 {
-    int i, wrong = 0; owner_Init(&A.table); owner_Init(&B.table); setvbuf(stdout, NULL, _IOLBF, 0); if (c < 3) return 2;
+    int i, wrong = 0; own_block = getenv("OWN") != NULL; owner_Init(&A.table); owner_Init(&B.table); setvbuf(stdout, NULL, _IOLBF, 0); if (c < 3) return 2;
     if (!strcmp(v[1], "same")) {
         int n = atoi(v[2]), seed = c > 3 ? atoi(v[3]) : 1; long calls = 0; lean_fault = c > 4 ? atoi(v[4]) : 0;
         for (i = 0; i < n; i++) { int e = errors; char *p; life(seed + i); if (differs() || errors != e) { if (!wrong++) printf("   first life that differs: seed %d\n", seed + i); if (lean_fault) break; } for (p = text[1]; *p; p++) calls += *p == ':'; }

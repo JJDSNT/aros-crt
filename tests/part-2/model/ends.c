@@ -6,7 +6,8 @@
  * usage: ends LIVES [SEED [VARIANT]]    VARIANT, wrong on purpose or simpler:
  *   1 the core of part 1 WITHOUT TOK_HELD: openers simply hold the library's owner    2 ONE, but code and memory go together ("two ends")
  *   3 ONE, a holder lets go only when its own memory has gone too                     4 ONE, the last free() does not release the holders
- *   5 as 0, and a library may close its memory and begin another while it stays loaded: where the two are NOT the same
+ *   5 as 0, and a library may close its memory and begin another while it stays loaded: where the two are NOT the same.
+ *     CORRECTED: REF is not faithful here. lddemon looks for one memory only, at the end of the setup, and holds it until unloading. See reopen.c and again.c
  * build: owner_core.c, owner_core.h and tests/part-1/host/owner_place.h in D, task.h in D/resources; gcc -std=gnu11 -O1 -ID -I../../part-1/host/stubs ends.c D/owner_core.c */
 #include <stdio.h>
 #include <string.h>

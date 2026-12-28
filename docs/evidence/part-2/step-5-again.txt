@@ -1,0 +1,153 @@
+A library closes its C library and opens it again. 2026-12-28. Systems: P2-n (part 2, AROS worktree 03504414) and unchanged (base 5e0716c030 + close1). One CPU.
+Programs: tests/part-2/again.c, givethree.c. 'again' lists its cases. m68k: 24 or 96 bytes once in 'v' did not come again in a third round (0); not followed up.
+
+== x86_64 hosted, part 2
+[ag-n1] again ksfghm: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again h
+       unloaded, A lives: first block whole, second whole
+    again m
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+
+== x86_64 hosted, part 2
+[ag-n2] again wcvvuu: rc 0
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again c
+       A ended, 78304 bytes less; library loaded, B there: block whole
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+== x86_64 hosted, part 2
+[ag-n3] again mu: rc 0
+    again m
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+== x86_64 hosted, UNCHANGED
+[ag-01] again ksfghm: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again m
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+
+== x86_64 hosted, UNCHANGED
+[ag-02] again wcvvuu: rc 0
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again c
+       A ended, 0 bytes less; library loaded, B there: block whole
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+== x86_64 hosted, UNCHANGED
+[ag-03] again mu: rc 0
+    again m
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+== m68k, emulated, part 2
+[ag-m1] Wait 5: rc 0
+[ag-m1] again ksfg: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 20440 20440 20440 20440 20440 20440 20440 20440 20440 20440
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 20440 20440 20440 20440 20440 20440 20440 20440 20440 20440
+    again done
+
+== m68k, emulated, part 2
+[ag-m2] Wait 5: rc 0
+[ag-m2] again vvvwu: rc 0
+    again v
+       A ended, -24 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 24 bytes missing
+    again v
+       A ended, -24 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 96 bytes missing
+    again v
+       A ended, -24 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again w
+       A ended, -24 bytes less; library loaded, B there: block LOST
+    again u
+       A ended, 20328 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+== AArch64, emulated, part 2
+[a64-ag2] Wait 6: rc 0
+[a64-ag2] again ksfgwuv: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 78368 78368 78368 78368 78368 78368 78368 78368 78368 78368
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 78368 78368 78368 78368 78368 78368 78368 78368 78368 78368
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again u
+       A ended, 78192 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again done
+
+== model, reopen 10
+   up to 10 events: 439745 states
+   L loaded, m block, c/r C library closed/opened again, a b opened, x y closed, 0-2 / 5-7 block of memory 0-2 given to A / B, A B ended, U unloaded
+   S: lost for one who HAS it 35274 (Lmcrmcrma0); lost by the letter of H1 81356 (Lmcrmcrmca); there for good 0 ()
+   P: lost for one who HAS it 0 (); lost by the letter of H1 0 (); there for good 4964 (LmcrmcrmcU)
+   L: lost for one who HAS it 0 (); lost by the letter of H1 1680 (LmcrcaxrmU); there for good 0 ()
+   M: lost for one who HAS it 0 (); lost by the letter of H1 0 (); there for good 0 ()

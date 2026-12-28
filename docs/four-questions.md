@@ -41,6 +41,8 @@
 | only *two* ends, code and memory together | code late at 12 %, and memory that never comes back |
 | a holder lets go only at its own E3 | 2138 memories never back: circles. **It has to let go at its E2** |
 
+> *Corrected: the present form does not work as this paragraph says. [What was really found](rights-and-their-ends.md#1-closing-and-opening-again): two faults of ours, F98 and F99. S1 to S3 of section 4 are narrowed there, too.*
+
 **Where the two are not the same.** A library that closes the C runtime *while it stays loaded*, and opens it again. `TOK_HELD` lets the first memory go when *its* holders have ended; one record keeps it until unloading. H3 speaks of unloading, which fits the second. H1 names *every* opener, also one who came after the first memory was closed; the present form does not count him for it. *Open: whether a library does that at all, and whether blocks are valid after closing the runtime.*
 
 **What it would save:** a kind of owner with three special rules, a second owner for each library, a context begun only to get it. **What it would not:** the pairs. That problem is the same. *Not shown:* threads, missing memory, `Forbid()`, AROS.

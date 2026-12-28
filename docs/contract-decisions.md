@@ -403,6 +403,15 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: part 1 may be looked at again
+
+By the owner:
+
+- **A study of part 1 is authorized, in models and by reading only.** The implementation stays as it is; the evidence is for a later decision. [The study](part-1-revisited.md).
+- Not only speed: also complexity, dependencies, states in between and reasons to fail.
+- **That a stage is closed does not make its decisions irreversible.** A revision has to keep the guarantees that were shown, and to justify what it gains.
+- "Who does not use it does not pay" is agreed to *as a criterion of design below the contract*, not as an absolute requirement. [Assessment](pay-for-use.md).
+
 ## 2026-12-28: the late pool, and who pays
 
 By the owner:

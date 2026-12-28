@@ -1,6 +1,6 @@
 # "Who does not use it does not pay": can this guide the architecture?
 
-2026-12-28. An assessment asked for by the owner. **Not a requirement, nothing is decided by it.** Marks: *shown*, *model*, *read*, *open*.
+2026-12-28. An assessment asked for by the owner. **Agreed to by the owner the same day as a criterion of design below the contract, not as a requirement.** First applied to [part 1](part-1-revisited.md). Marks: *shown*, *model*, *read*, *open*.
 
 **Short answer.** Yes, as a criterion of design *below* the contract, and it has already paid off. No, as an invariant: some of our guarantees are an insurance, and an insurance is paid by those too who never need it. The useful form is not "nobody pays" but **"each cost that all bear is named, together with the guarantee that forces it, and measured".**
 

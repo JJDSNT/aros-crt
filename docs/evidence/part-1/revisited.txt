@@ -1,0 +1,58 @@
+Part 1 looked at again, 2026-12-28. Models only.
+
+== first run
+   20000 lives, 436337 calls of clients in the model: 0 lives differ, 0 errors
+   race 3 s: 825255 runs, rooms given back 825255, 244805 of them by another task; errors 0
+   planted faults, script: 1 heap-use-after-free; 2 blocks left; 3 the task stands on this block; 4 heap-use-after-free
+
+== other seeds, sanitizers, faults with threads
+address same 12000 300000:
+   12000 lives, 262129 calls of clients in the model: 0 lives differ, 0 errors; blocks left under a task that removed itself 3303
+address same 12000 400000:
+   12000 lives, 262017 calls of clients in the model: 0 lives differ, 0 errors; blocks left under a task that removed itself 3244
+none same 60000 100000:
+   60000 lives, 1309791 calls of clients in the model: 0 lives differ, 0 errors; blocks left under a task that removed itself 16341
+thread race 15:
+   338094 runs, 169014 of them lent to threads; rooms given back 338094, 107984 of them by another task; errors 0
+address race 15:
+   3186318 runs, 1594176 of them lent to threads; rooms given back 3186318, 1137017 of them by another task; errors 0
+race with faults:
+fault 1: ==1010299==ERROR: AddressSanitizer: heap-use-after-free on address 0x5110000100b8 at pc 0x5ddb3ac0dc22 bp 0x7e65c11fbca0 sp 0x7e65c11fbc90
+fault 2:    WRONG line 108: runs == backs
+   534919 runs, 267487 of them lent to threads; rooms given back 319673, 0 of them by another task; errors 1
+fault 4: ==1010328==ERROR: AddressSanitizer: heap-use-after-free on address 0x5110000000d0 at pc 0x59627c5be67c bp 0x72d4f4ffec70 sp 0x72d4f4ffec60
+
+== m68k
+2026-12-28 15:30:14 predicted, m68k, before the run: a run as it is 500 to 600 us, in the model at most 200; with the stack block the same difference; a library loaded: two allocations less; TOK_HELD at most a third
+guest 1
+[lean1] Wait 5: rc 0
+[lean1] leancost: rc 0
+    loop                             least     124  middle     124 ns
+    run, as it is                    least  524534  middle  524534 ns
+    run, model                       least  112296  middle  116039 ns
+    run with one client, as it is    least  585365  middle  604878 ns
+    run with one client, model       least  177037  middle  182244 ns
+    with its stack block, as it is   least 1806853  middle 1869158 ns
+    with its stack block, model      least 1413721  middle 1455301 ns
+    library loaded, as it is         least  730478  middle  831234 ns
+    library loaded, model            least  300683  middle  309794 ns
+    TOK_HELD, as it is               least  604878  middle  604878 ns
+    TOK_HELD, model                  least  122070  middle  122070 ns
+    bytes: context 58, owner 46 as they are; 58, 34 in the model, one block 92
+    allocations for a run: 2 as it is, 0 in the model
+guest 2
+[lean2] Wait 5: rc 0
+[lean2] leancost: rc 0
+    loop                             least     123  middle     128 ns
+    run, as it is                    least  483996  middle  483996 ns
+    run, model                       least  110991  middle  110991 ns
+    run with one client, as it is    least  546448  middle  564663 ns
+    run with one client, model       least  177037  middle  182244 ns
+    with its stack block, as it is   least 1205821  middle 1871101 ns
+    with its stack block, model      least  468384  middle  546448 ns
+    library loaded, as it is         least  663716  middle  685840 ns
+    library loaded, model            least  291571  middle  300683 ns
+    TOK_HELD, as it is               least  564663  middle  564663 ns
+    TOK_HELD, model                  least  122070  middle  122070 ns
+    bytes: context 58, owner 46 as they are; 58, 34 in the model, one block 92
+    allocations for a run: 2 as it is, 0 in the model

@@ -77,15 +77,17 @@ So S13 needs rules 2 and 3 as well: *whoever has found the library holds a count
 
 | | Opened and gone, of 250 rounds | Crashes |
 | --- | --- | --- |
-| *g*, *e*, unchanged and step 4, both targets | not counted | **17 of 31** runs of 100 to 1 250 rounds; two more did not end |
+| *g*, *e*, unchanged and step 4, both targets | not counted | **15 of 30** runs, 14 of them among those of 400 rounds, one of 1 250; three more did not end; at 250 rounds none of 4 crashed |
 | *h*, unchanged | 67 to 122 | **0 of 6** |
 | *h*, *i*, step 4 | 26 to 100 | **0 of 12** |
 
-**With nothing but opening and unloading** (`loadmany`: four processes, one library, 150 rounds each, three runs on each of the four systems): plain, **0 of 12 runs came to their end**, unchanged and step 4 alike. When only these two operations exclude each other: **12 of 12, none of 7 200 openings refused.** So the exclusion of these two is enough here; *the semaphore of the test is no proposal*, for it lets one library load at a time and `RemLibrary()` may come under `Forbid()`.
+**Correction, the same day: this comparison was not equal and proves less than we wrote.** *h* and *i* ran 250 rounds, the crashes came in runs of 400 and more, and in *h*, *i* E also waits for D, which changes the timing. Repeated with an equal control (*j*, *k*: the same wait, the same 400 rounds, the library is used all the same); result to follow here.
 
-`loadtest` S4 *j* does the same as `loadmany` and stopped there in 2 of 4 runs on all CPUs. *That it is the same fault follows from the situation; `loadtest` itself was not run with the exclusion.*
+**With nothing but opening and unloading** (`loadmany`: four processes, one library, 150 rounds each, three runs on each of the four systems): plain, **no run came to its end; but only 4 of the 12 are known to have begun the test** (three crashes on the PC, two of them unchanged; one on AArch64 with step 4, not all came back). The others are not valid and are repeated. When only these two operations exclude each other: **12 of 12, none of 7 200 openings refused.** That speaks for the exclusion of these two being enough here; *the semaphore of the test is no proposal*, for it lets one library load at a time and `RemLibrary()` may come under `Forbid()`.
 
-The same experiment covers the message "Semaphore in an illegal state" and the crash in `CheckSemaphore()`, seen with step 4 only, in *e*: **0 of 6** in *i*. The unchanged system crashes in `FreePooled()` instead. *Read:* both are the first thing `malloc()` or `free()` of a library that is gone touches, the lock of our memory or the pool of theirs.
+`loadtest` S4 *j* does the same as `loadmany` and stopped there in 2 of 3 runs on all CPUs. *That it is the same fault follows from the situation; `loadtest` itself was not run with the exclusion.*
+
+The same experiment covers the message "Semaphore in an illegal state" and the crash in `CheckSemaphore()`, seen with step 4 only, 4 times in 18 runs of *e* and *g*. *Not shown to have the same cause until the equal control has run.* The unchanged system crashes in `FreePooled()` instead. *Read:* both are the first thing `malloc()` or `free()` of a library that is gone touches, the lock of our memory or the pool of theirs.
 
 ### What our parts change
 
@@ -113,8 +115,8 @@ It **is** longer, and most of that is not contention. The only code of ours in i
 
 | Kept apart | State |
 | --- | --- |
-| refusals and crashes at an opening during an unloading | **F86, inherited**; removed by exclusion |
-| semaphore error, step 4 only | consequence of F86: gone when the library that has gone is not touched, 0 of 6 against 6 of 10 |
+| refusals and crashes at an opening during an unloading | **F86, inherited** |
+| semaphore error, step 4 only | *open again:* consequence of F86 only if the equal control shows it |
 | `loadtest`, first crash | our old executables: the same crash on one CPU; right ones 58 of 58 |
 | `loadtest`, S4 *j* | situation of F86, see above |
 | 128 bytes; three runs with many refusals; slow end of C | open, *ours until shown otherwise* |

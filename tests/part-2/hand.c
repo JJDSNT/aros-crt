@@ -1,0 +1,93 @@
+/* Original project material, MIT licence. Step 4 of part 2: how long does memory live that a library gave, or was given? usage: hand CASE...
+ * A and B are processes of their own. After each stage 9 MB (m68k 1.8) are allocated, filled and freed, so that a block that was freed is seen to be lost.
+ *   u  A gets a block, forgets it, ends; the library is unloaded              x  the same, A leaves by Exit()       r  A is removed with RemTask()
+ *   h  as u, B opened the library as well and closed it before; B looks       o  the same, B has it open: it stays loaded
+ *   c  B never opened the library, which stays loaded                         k  the same, and the library is unloaded (c2)
+ *   m  mirror: a block of A's own malloc() that the library keeps (m0)        n  library givetwo holds a block of giveone's; giveone is unloaded, then givetwo
+ *   g  A lives on: ten times open, get a block, close, unload                 w  wrong case: the block is freed before B looks, and has to be reported lost
+ * A capital letter: the library was loaded by somebody else before A opened it. */
+#include "probe.h"
+void *volatile LT_base, *volatile LT_code; void light(void);
+#if defined(__x86_64__)
+asm(".text\nlight:\n movabsq $LT_code,%r11\n movq (%r11),%r10\n movabsq $LT_base,%r11\n movq (%r11),%r11\n jmp *%r10\n");
+#elif defined(__mc68000)
+asm(".text\nlight:\n move.l LT_code,%a1\n move.l LT_base,%a0\n jmp (%a1)\n");
+#define LEAVE() do { static ULONG room[100]; register APTR d __asm("a6") = DOSBase; register APTR g __asm("a2") = room + 50; register LONG r __asm("d1") = 0; __asm volatile ("jsr %%a6@(-144)" : : "r"(d), "r"(g), "r"(r) : "memory"); } while (0)
+#elif defined(__aarch64__)
+asm(".text\n.align 2\nlight:\n ldr x17,=LT_code\n ldr x17,[x17]\n ldr x16,=LT_base\n ldr x16,[x16]\n br x17\n.ltorg\n");
+#endif
+#ifndef LEAVE
+#define LEAVE() Exit(0)
+#endif
+#define CALL(b, lvo, type) (LT_base = (b), LT_code = __AROS_GETVECADDR(b, lvo), (type)(void *)light)
+#define Give(b, n) CALL(b, 5, void *(*)(int))(n)
+#define Take(b, p) CALL(b, 6, void (*)(void *))(p)
+#define Drop(b, p) CALL(b, 7, void (*)(void *))(p)
+#define Two(b) CALL(b, 5, void *(*)(void))()
+#define Malloc(b, n) CALL(b, 326, void *(*)(IPTR))(n)
+#define ONE "giveone.library"
+#define TWO "givetwo.library"
+#define SIZE 20000
+#ifdef __mc68000                   /* emulated: 1.8 MB, not 9 */
+#define BLOCKS 60
+#else
+#define BLOCKS 300
+#endif
+/* one seglist for all three, so these are shared; they work one after another */
+static struct Task *me; static char what; static UBYTE *volatile block; static volatile int go, ready, right, fault; static IPTR each[10];
+static void over(LONG rc, IPTR data) { Signal(me, SIGBREAKF_CTRL_F); }
+static int whole(UBYTE *m) { int i; if (!m) return 0; for (i = 0; i < SIZE; i++) if (m[i] != (UBYTE)(i * 7)) return 0; return 1; }
+static void quiet(void) { IPTR a, b = AvailMem(MEMF_ANY); int i, same = 0; for (i = 0; i < 60 && same < 4; i++) { Delay(2); a = AvailMem(MEMF_ANY); same = a == b ? same + 1 : 0; b = a; } }
+static void churn(void)
+{ static APTR a[BLOCKS]; static const int size[3] = { SIZE + 64, 66000, 4200 }; int i, k; for (i = 0; i < BLOCKS; i++) if ((a[i] = AllocMem(size[i % 3], MEMF_ANY))) for (k = 0; k < size[i % 3] / 4; k++) ((ULONG *)a[i])[k] = 0xEEEEEEEE;
+  for (i = 0; i < BLOCKS; i++) if (a[i]) FreeMem(a[i], size[i % 3]); }
+static int there(const char *n) { struct Library *l; Forbid(); l = (struct Library *)FindName(&SysBase->LibList, n); Permit(); return l != NULL; }
+static void unload(const char *n) { struct Library *l; int i; for (i = 0; i < 20 && there(n); i++) { Forbid(); l = (struct Library *)FindName(&SysBase->LibList, n); if (l && !l->lib_OpenCnt) RemLibrary(l); Permit(); Delay(2); } if (there(n)) { fault = __LINE__; say(S("   %s was not unloaded\n"), S(n)); } }
+static struct Process *begin(BPTR seg, const char *role) { SetSignal(0, SIGBREAKF_CTRL_F); return CreateNewProcTags(NP_Seglist, (IPTR)seg, NP_FreeSeglist, FALSE, NP_StackSize, 65536, NP_Name, (IPTR)"hand", NP_ExitCode, (IPTR)over, NP_Arguments, (IPTR)role, NP_Cli, TRUE, TAG_DONE); }
+static void until(volatile int *v, int n) { int i; for (i = 0; i < 500 && *v < n; i++) Delay(1); if (*v < n) fault = __LINE__; }
+static LONG first(void)                              /* A */
+{
+    struct Library *l = OpenLibrary(ONE, 0), *std = NULL; UBYTE *m = NULL; int i, k;
+    if (!l) { fault = 10000 + IoErr(); return 20; }
+    if (what == 'g') { for (k = 0; k < 10; k++) { IPTR a; quiet(); a = AvailMem(MEMF_ANY); if (!l && !(l = OpenLibrary(ONE, 0))) { fault = __LINE__; return 20; } if (!Give(l, SIZE)) fault = __LINE__; CloseLibrary(l); l = NULL; unload(ONE); quiet(); each[k] = a - AvailMem(MEMF_ANY); } return 0; }
+    if (what == 'm') { if ((std = OpenLibrary("stdc.library", 0)) && (m = Malloc(std, SIZE))) Take(l, m); } else m = Give(l, SIZE);
+    if (!m) { fault = __LINE__; return 20; }
+    for (i = 0; i < SIZE; i++) m[i] = i * 7;
+    block = m; if (what == 'w') { Drop(l, m); if ((m = Give(l, SIZE))) for (i = 0; i < SIZE; i++) m[i] = 0xEE; }   /* somebody else gets it */
+    CloseLibrary(l); if (std) CloseLibrary(std);
+    if (what == 'x') LEAVE(); if (what == 'r') RemTask(NULL);
+    return 0;
+}
+static LONG second(void)                             /* B */
+{
+    struct Library *l = NULL; if (what == 'h' || what == 'o') { if (!(l = OpenLibrary(ONE, 0))) fault = __LINE__; if (what == 'h' && l) { CloseLibrary(l); l = NULL; } }
+    ready = 1; until(&go, 1); right = whole(block); ready = 2; until(&go, 2); right |= whole(block) << 1; ready = 3; if (l) CloseLibrary(l); return 0;
+}
+static void one(BPTR seg, int loud)
+{
+    IPTR a, before; int b = what == 'h' || what == 'o' || what == 'c' || what == 'k' || what == 'w', stays = what == 'o' || what == 'c' || what == 'm', wb = 0; struct Library *l; quiet(); before = AvailMem(MEMF_ANY); block = NULL; go = ready = right = 0;
+    if (what == 'n') {
+        if (!(l = OpenLibrary(TWO, 0))) { fault = __LINE__; return; } block = Two(l); right = whole(block); unload(ONE); churn(); right = right && whole(block); CloseLibrary(l); if (loud) say(S("   giveone unloaded, givetwo there: block %s\n"), S(right ? "whole" : "LOST")); unload(TWO); quiet(); if (loud) say(S("   givetwo unloaded: %id bytes missing\n"), before - AvailMem(MEMF_ANY)); return; }
+    if (b) { if (!begin(seg, "2\n")) { fault = __LINE__; return; } until(&ready, 1); wb = 1; SetSignal(0, SIGBREAKF_CTRL_F); }
+    if (!begin(seg, "1\n")) { fault = __LINE__; return; } if (what == 'r') Delay(25); else Wait(SIGBREAKF_CTRL_F); quiet(); churn();
+    if (what == 'g') { if (loud) { int k; say(S("   A alive, each round:")); for (k = 0; k < 10; k++) say(S(" %id"), each[k]); quiet(); say(S("\n   after A's end: %id bytes missing\n"), before - AvailMem(MEMF_ANY)); } return; }
+    if (b) { go = 1; until(&ready, 2); if (loud) say(S("   A ended, library loaded: block %s\n"), S(right & 1 ? "whole" : "LOST")); }
+    if (what == 'm') { right = whole(block); if (loud) say(S("   A ended, library loaded and keeps it: block %s\n"), S(right ? "whole" : "LOST")); }
+    if (!stays || what == 'm') unload(ONE); quiet(); if (b) churn();
+    if (b) { a = before - AvailMem(MEMF_ANY); go = 2; until(&ready, 3); Wait(SIGBREAKF_CTRL_F); quiet(); if (loud) say(S("   %s, B there: block %s\n"), S(stays ? "library loaded" : "library unloaded"), S(right & 2 ? "whole" : "LOST")); if (stays) unload(ONE); quiet(); }
+    if (loud) say(S("   all ended and unloaded: %id bytes missing\n"), before - AvailMem(MEMF_ANY));
+}
+static LONG run(char *args, ULONG length)
+{
+    static const char *const lib[3] = { "stdc.library", "stdcio.library", "posixc.library" }; struct Library *keep[3], *l; BPTR seg; int i, big;
+    if (args[0] == '1') return first(); if (args[0] == '2') return second();
+    me = FindTask(NULL); if (!(seg = Cli()->cli_Module)) return 20;                 /* our own code: A, B and we share it */
+    for (i = 0; i < 3; i++) keep[i] = OpenLibrary(lib[i], 0);
+    for (i = 0; args[i] > ' '; i++) {
+        big = args[i] < 'a'; what = big ? args[i] + 32 : args[i]; fault = 0;
+        if (big && (l = OpenLibrary(ONE, 0))) CloseLibrary(l); one(seg, 0);      /* once before, so that what stays for good is there */
+        if (fault) say(S("   fault in the round before, line %id\n"), (IPTR)fault); fault = 0;
+        if (big && (l = OpenLibrary(ONE, 0))) CloseLibrary(l); { char n[2] = { args[i], 0 }; say(S("%s:\n"), S(n)); } one(seg, 1); if (fault) say(S("   FAULT in line %id: no result\n"), (IPTR)fault);
+    }
+    for (i = 0; i < 3; i++) if (keep[i]) CloseLibrary(keep[i]); return 0;
+}

@@ -438,6 +438,32 @@ A library gives a block to program A. A hands it to B, **which never opened the 
 
 *Red now:* a, and the return of memory in b, b3, d. *Right now, and to stay so:* the blocks in b to b4 and c, and e, f.
 
+### Red, and what the unchanged system does
+
+[`hand`](../tests/part-2/hand.c) with [two libraries](../tests/part-2/give.c); [all output](evidence/part-2/step-4-red.txt). The wrong case, a freed block, is reported lost on all.
+
+| | Unchanged x86_64 | Unchanged m68k | Step 3, three targets |
+| --- | --- | --- | --- |
+| *u*, forgotten, library unloaded | comes back | **never comes back:** 12 programs, 269 KB | **stays:** 78 KB each, m68k 20 KB (F79) |
+| *x*, *r*: A left or was removed | comes back; *r* 3.4 KB | never | stays |
+| *h*: B had opened the library | **LOST** at unloading | whole | whole |
+| *o*, *c*: library stays loaded | whole | whole | whole |
+| **c2** (*k*): B never opened it, unloaded | **LOST** at unloading | **whole** | whole |
+| *n*: held by another library | whole, comes back | whole, never comes back | whole, **stays** |
+| *g*: again and again | 0 | 21 KB each round | 78 KB each round, m68k 20 |
+| ***m0*** (*m*): library keeps a block of A's | **whole** if A loaded the library, **LOST** if somebody else had | **LOST** | **LOST** |
+
+**What is behind it.** On the unchanged system a library's memory is that of *whoever loaded it*. On x86_64 that is the program. On m68k the library is set up in the process of `lddemon` (*read, F70*), which never ends: nothing is ever lost, and nothing ever comes back. **The unchanged system has no rule of its own here; it depends on the target, and on who came first.**
+
+**Predictions looked at again.** *c2 on the unchanged system* was predicted "lost as soon as A ends": **refuted,** it is lost at unloading, and on m68k not at all. ***m0*:** lost with ours, as predicted; whole on the unchanged system only in one of three situations.
+
+| By the rule set before the runs: *what the unchanged system keeps and ours loses goes to the owner* | |
+| --- | --- |
+| ***m0*, x86_64, A loaded the library** | **a regression of ours, since step 1 of part 2** (whole on parts 1 and before): **F85** |
+| **c2 on m68k** | whole today. *Step 4 as designed will lose it.* The other side: today m68k recovers nothing at all |
+| c2 on x86_64 | inherited: lost on the unchanged system too |
+| *h*, x86_64 | better than the unchanged system since step 1 |
+
 ## Next
 
 **Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82, F83 and F84 after it.

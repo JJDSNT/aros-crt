@@ -1,0 +1,367 @@
+Step 4 of part 2 (holders), Red, 2026-12-27, before any code of step 4. tests/part-2/hand.c, give.c. 0, p1-control = unchanged; P1-kz = part 1 steps 1 to 3; P1-p = part 1; P2-a = step 1 of part 2; P2-f, p2f = step 3
+Capital letter: the library was loaded before by the controlling program. In m68k numbers below zero: an earlier round had more. Give libraries for AArch64 have to be built with -mcmodel=large, else the loader leaves GOT relocations
+
+=== unchanged, x86_64
+[h0] hand wukcm: rc 0
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+[h0] hand xrhon: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3376 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[h0] hand g: rc 0
+    g:
+       A alive, each round: -100672 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[h0] hand UKCM: rc 0
+    U:
+       all ended and unloaded: -22720 bytes missing
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 46912 bytes missing
+    C:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -22720 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -22720 bytes missing
+=== unchanged, x86_64, again, other order
+[h02] hand kmkmu: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+[h02] hand mk: rc 0
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+=== P1-kz
+[hsP1-kz] hand kmu: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+[hsP1-kz] hand M: rc 0
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -22752 bytes missing
+=== P1-p
+[hsP1-p] hand kmu: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+[hsP1-p] hand M: rc 0
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -22720 bytes missing
+=== P2-a
+[hsP2-a] hand kmu: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 78288 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 78288 bytes missing
+[hsP2-a] hand M: rc 0
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -101392 bytes missing
+=== step 3, x86_64
+[hf] hand wukcm: rc 0
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 78304 bytes missing
+    u:
+       all ended and unloaded: 78288 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 78304 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 78288 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[hf] hand xrhon: rc 0
+    x:
+       all ended and unloaded: 78288 bytes missing
+    r:
+       all ended and unloaded: 81616 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 78304 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 78304 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 78288 bytes missing
+[hf] hand g: rc 0
+    g:
+       A alive, each round: -23216 78288 78288 78304 78288 78288 78288 78288 78288 78288
+       after A's end: 782880 bytes missing
+[hf] hand UKCM: rc 0
+    U:
+       all ended and unloaded: -23200 bytes missing
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23200 bytes missing
+    C:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -23184 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -101472 bytes missing
+=== step 3, AArch64
+[a64-hfa] hand wukcm: rc 0
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 78176 bytes missing
+    u:
+       all ended and unloaded: 78176 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 78176 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 78176 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[a64-hfa] hand xrhon: rc 0
+    x:
+       all ended and unloaded: 78176 bytes missing
+    r:
+       all ended and unloaded: 80448 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 78176 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 78176 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 78176 bytes missing
+[a64-hfa] hand g: rc 0
+    g:
+       A alive, each round: -14144 78176 78176 78176 78176 78176 78176 78176 78176 78176
+       after A's end: 781760 bytes missing
+[a64-hfa] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -14128 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -92304 bytes missing
+=== unchanged, m68k
+[p2m-h0m1] hand kmku: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 40240 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 69632 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+=== unchanged, m68k, again
+[p2m-h0m2] hand kmku: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 40240 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 69632 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+=== unchanged, m68k
+[p2m-h0r] hand xrhon: rc 0
+    x:
+       all ended and unloaded: 40240 bytes missing
+    r:
+       all ended and unloaded: 71864 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -48 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 69632 bytes missing
+[p2m-h0r] hand g: rc 0
+    g:
+       A alive, each round: -12672 69632 0 0 69632 0 0 69632 0 0
+       after A's end: 208896 bytes missing
+=== unchanged, m68k
+[p2m-h0k] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 27432 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -12760 bytes missing
+[p2m-h0k] hand uuu: rc 0
+    u:
+       all ended and unloaded: 69632 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+=== unchanged, m68k, forgotten blocks
+[p2m-h0u] Avail: rc 0
+    Type    Available    In-Use   Maximum   Largest
+    chip       2024736     68320   2093056   2024424
+    fast      69879168   5618240  75497408  67108832
+    total     71903904   6735136  78639040  67108832
+[p2m-h0u] hand uuuuuu: rc 0
+    u:
+       all ended and unloaded: 40240 bytes missing
+    u:
+       all ended and unloaded: 69632 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 69632 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+[p2m-h0u] Avail: rc 0
+    Type    Available    In-Use   Maximum   Largest
+    chip       2024736     68320   2093056   2024424
+    fast      69609848   5887560  75497408  67108832
+    total     71634584   7004456  78639040  67108832
+=== step 3, m68k
+[p2m-hfm] hand wukcm: rc 0
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 20344 bytes missing
+    u:
+       all ended and unloaded: 20344 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 20344 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 20344 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+=== step 3, m68k
+[p2m-hfr] hand xrhon: rc 0
+    x:
+       all ended and unloaded: 20344 bytes missing
+    r:
+       all ended and unloaded: 22576 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 20296 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 20344 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 20344 bytes missing
+=== step 3, m68k
+[p2m-hfg] hand g: rc 0
+    g:
+       A alive, each round: 7208 20344 20344 20344 20344 20344 20344 20344 20344 20344
+       after A's end: 203440 bytes missing
+[p2m-hfg] hand KM: rc 0
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 7072 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -13224 bytes missing

@@ -257,7 +257,7 @@ At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()
 | e | another program in front of `OpenLibrary()` | as predicted: nothing closed, nothing breaks. **A limit** |
 | f | `RemTask()` | as predicted: nothing closed, nothing breaks |
 | g | cost | *being measured* |
-| h | suite | *running* |
+| h | suite | **as predicted: 177 cases, no verdict differs,** neither from step 2 run beside it nor from its earlier run. T16 *a*: 107 348 to **52** bytes for each program |
 
 *Steps 1 and 2 again:* the tests of owners, of the end of a program, of failing memory (each allocation fails in turn), of threads and of several programs are right as before, x86_64 and AArch64 with four processors, m68k.
 

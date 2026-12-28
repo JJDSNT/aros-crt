@@ -972,3 +972,20 @@ Step 3 of part 2 (F72), 2026-12-27. P2-e, p2e = step 2; P2-f, p2f = step 3; 0 = 
     handed over
 [gk] keep result: rc 0
     ok  the heir went on with base and memory, and closed it
+=== Suite 2.7, 177 cases, x86_64: step 2 (P2-e) and step 3 (P2-f) side by side; b = the earlier run of step 2
+g3-main against g3-main
+P2-e 62 cases; P2-f 62 cases
+0 verdicts differ
+b-main against g3-main
+P2-e 62 cases; P2-f 62 cases
+0 verdicts differ
+g3-compl against g3-compl
+P2-e 115 cases; P2-f 115 cases
+0 verdicts differ
+b-compl against g3-compl
+P2-e 115 cases; P2-f 115 cases
+0 verdicts differ
+P2-e T16 a: reported, bytes for each program: 107348
+P2-e T16 a: reported, bytes for each program: 52
+P2-f T16 a: reported, bytes for each program: 107348
+P2-f T16 a: reported, bytes for each program: 52

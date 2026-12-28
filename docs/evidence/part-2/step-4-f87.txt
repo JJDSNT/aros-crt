@@ -1,0 +1,553 @@
+Step 4 with patch 0006 (F87, the opening window) and the 128 bytes. 2026-12-28. Class U and m68k in emulation: hand; class E: hrace, QEMU TCG, four CPUs.
+
+== x86_64 before the repair (P2-j): q, y, z; y ends in CheckSemaphore
+-- red-qy.txt
+[red-qy] hand qy: DID NOT END
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: LOST; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+    y:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+    TRAP:
+        RSP=00000000436e9520  RBP=00000000436e9540  RIP=0000000051e0d240
+    Task : 0x0000000042EC8BC0 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051E0D240
+    Module kernel Segment 1 .text (0x0000000051DF9000) Offset 0x0000000000014240
+    Function CheckSemaphore (0x0000000051E0D210) Offset 0x0000000000000030
+    RUN INCOMPLETE
+-- red-z.txt
+[red-z] hand z6: DID NOT END
+    z:
+    TRAP:
+        RSP=0000000042e7f2e0  RBP=0000000042e7f360  RIP=0000000051593225
+    Task : 0x000000004265EBC0 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051593225
+    Module kernel Segment 1 .text (0x000000005158F000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000051593180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+-- rz10.txt
+[rz10] hand z10: rc 0
+    z:
+       19 allocations of the loading: no library or no block 0, block whole while A lives 10, LOST 0; most that stayed after A's end 78480
+-- rz7.txt
+[rz7] hand z7: DID NOT END
+    z:
+    TRAP:
+        RSP=0000000042fc4f90  RBP=0000000042fc5010  RIP=00000000516d9225
+    Task : 0x00000000427A4BC0 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000516D9225
+    Module kernel Segment 1 .text (0x00000000516D5000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x00000000516D9180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+-- rz8.txt
+[rz8] hand z8: rc 0
+    z:
+       19 allocations of the loading: no library or no block 0, block whole while A lives 12, LOST 0; most that stayed after A's end 78480
+
+== F89: opening stdc.library without memory. i0*, unchanged; ij*, step 4
+-- i0.txt
+[i0] hand i: DID NOT END
+    i:
+       1: 296 bytes fail: not opened, 0 bytes missing
+       2: 29 bytes fail: not opened, 0 bytes missing
+       3: 5584 bytes fail: not opened, 0 bytes missing
+    TRAP:
+        RSP=00000000430551b0  RBP=00000000430551d0  RIP=000000004297e1cd
+    Task : 0x000000004290EC40 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004297E1CD
+    Module stdc.library Segment 1 .text (0x0000000042943160) Offset 0x000000000003B06D
+    Function time (0x000000004297E1B0) Offset 0x000000000000001D
+    RUN INCOMPLETE
+-- i05.txt
+[i05] hand i5: DID NOT END
+    i:
+       5: 176 bytes fail: not opened, 0 bytes missing
+    TRAP:
+        RSP=0000000043416150  RBP=00000000434161d0  RIP=0000000051bcc225
+    Task : 0x0000000042CCFC40 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051BCC225
+    Module kernel Segment 1 .text (0x0000000051BC8000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000051BCC180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+-- ij.txt
+[ij] hand i: DID NOT END
+    i:
+       1: 296 bytes fail: not opened, 0 bytes missing
+       2: 29 bytes fail: not opened, 0 bytes missing
+       3: 112 bytes fail: opened, 0 bytes missing
+       4: 80 bytes fail: opened, 0 bytes missing
+       5: 5648 bytes fail: not opened, 0 bytes missing
+    TRAP:
+        RSP=0000000041f5f020  RBP=0000000041f5f040  RIP=00000000417e62ad
+    Task : 0x000000004173DBC0 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000417E62AD
+    Module stdc.library Segment 1 .text (0x00000000417AAC80) Offset 0x000000000003B62D
+    Function time (0x00000000417E6290) Offset 0x000000000000001D
+    RUN INCOMPLETE
+-- ij7.txt
+[ij7] hand i7: DID NOT END
+    i:
+       7: 472 bytes fail: not opened, 0 bytes missing
+    TRAP:
+        RSP=00000000431f5560  RBP=00000000431f55e0  RIP=00000000409de225
+    Task : 0x00000000429D4BC0 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000409DE225
+    Module kernel Segment 1 .text (0x00000000409DA000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x00000000409DE180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+
+== x86_64: h*-j before, h*-n after the repair
+-- ha-j.txt
+[ha-j] hand uxrhockmngw: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3392 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+    g:
+       A alive, each round: -23616 79136 78768 78784 78768 78768 78784 78768 78768 78768
+       after A's end: 0 bytes missing
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+-- ha-n.txt
+[ha-n] hand uxrhockmngw: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3344 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+    g:
+       A alive, each round: -23728 79120 78768 78768 78784 78768 78784 78784 78768 78784
+       after A's end: 0 bytes missing
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+-- hb-j.txt
+[hb-j] hand etlpfUHOCKM: rc 0
+    e:
+       A alive, each round: -102416 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    t:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72144 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    p:
+       the library stays, each program: 102192 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+    f:
+       allocation 1 fails: not opened, -102192 bytes missing
+       allocation 2 fails: not opened, -102192 bytes missing
+       allocation 3 fails: opened; library loaded: block whole, unloaded: whole, -23712 bytes missing
+       allocation 4 fails: opened; library loaded: block whole, unloaded: whole, -23712 bytes missing
+       allocation 5 fails: opened; library loaded: block whole, unloaded: whole, -23712 bytes missing
+       allocation 6 fails: opened; library loaded: block whole, unloaded: whole, -23728 bytes missing
+       7: none fails: opened; library loaded: block whole, unloaded: LOST, -102192 bytes missing
+    U:
+       all ended and unloaded: -23632 bytes missing
+    H:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23616 bytes missing
+    O:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -23616 bytes missing
+    C:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -23616 bytes missing
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23616 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -102400 bytes missing
+-- hb-n.txt
+[hb-n] hand etlpfUHOCKM: rc 0
+    e:
+       A alive, each round: -102544 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    t:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72176 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    p:
+       the library stays, each program: 102320 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+    f:
+       allocation 1 fails: not opened, -102320 bytes missing
+       allocation 2 fails: not opened, -102320 bytes missing
+       allocation 3 fails: opened; library loaded: block whole, unloaded: whole, -23664 bytes missing
+       allocation 4 fails: opened; library loaded: block whole, unloaded: whole, -23648 bytes missing
+       allocation 5 fails: opened; library loaded: block whole, unloaded: whole, -23632 bytes missing
+       allocation 6 fails: opened; library loaded: block whole, unloaded: whole, -23648 bytes missing
+       7: none fails: opened; library loaded: block whole, unloaded: LOST, -102272 bytes missing
+    U:
+       all ended and unloaded: -23728 bytes missing
+    H:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23744 bytes missing
+    O:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -23728 bytes missing
+    C:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -23728 bytes missing
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: -23728 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -102496 bytes missing
+-- hq-n.txt
+[hq-n] hand qy: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+    y:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+-- hz-n.txt
+[hz-n] hand z8: rc 0
+    z:
+       20 allocations of the loading: no library or no block 0, block whole while A lives 13, LOST 0; most that stayed after A's end 78672
+
+== m68k after the repair; mn-a: with its first version
+-- mn-a.txt
+[mn-a] Wait 5: rc 0
+[mn-a] hand uhockmngw: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+    g:
+       A alive, each round: 6912 20784 20600 20600 20600 20600 20600 20600 20600 20600
+       after A's end: 0 bytes missing
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+-- mn-b.txt
+[mn-b] Wait 5: rc 0
+[mn-b] hand UHO: rc 0
+    U:
+       all ended and unloaded: 6824 bytes missing
+    H:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 6776 bytes missing
+    O:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 6776 bytes missing
+-- mn-c.txt
+[mn-c] Wait 5: rc 0
+[mn-c] hand CKM: rc 0
+    C:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 6776 bytes missing
+    K:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 6776 bytes missing
+    M:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: -13776 bytes missing
+-- mn-qy.txt
+[mn-qy] Wait 5: rc 0
+[mn-qy] hand qy: rc 0
+    q:
+       allocation 1 fails: not opened, -384928 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 20544 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 20544 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 20544 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 20544 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+    y:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+-- mn-z.txt
+[mn-z] Wait 5: rc 0
+[mn-z] hand z6: rc 0
+    z:
+       18 allocations of the loading: no library or no block 0, block whole while A lives 13, LOST 0; most that stayed after A's end -364488
+
+== the campaign on several CPUs. k0, ctl unchanged; k5, p2n repaired; p2j before the repair. u51 and un1 not valid: the test denied a wrong allocation
+u51 k5 [hrace 250 u] began  rc 20 rounds, all at the same time in 1 noted 4 lost 0 refused 0 stay -1058421072 FAULT 93: no result 
+un1 p2n [hrace 400 u] began  rc 20 rounds, all at the same time in 1 noted 4 lost 0 refused 0 stay -990351344 FAULT 93: no result 
+w51 k5 [hrace 250 v] began  rc 0 rounds, all at the same time in 69 mean 18566. D lost 0 refused 7 stay 0 
+w01 k0 [hrace 250 v] began  rc 0 rounds, all at the same time in 0 mean 18075. D lost 0 refused 25 stay 0 
+wn1 p2n [hrace 250 v] began  rc 0 rounds, all at the same time in 150 mean 1211. D lost 0 refused 10 stay 0 
+wc1 ctl [hrace 250 v] began  rc 0 rounds, all at the same time in 1 mean 965. D lost 0 refused 16 stay 0 
+ln1 p2n [hrace 400 n log] began  rc 0 rounds, all at the same time in 353 lost 0 refused 0 stay 0 log: 0 allocations, 0 bytes still there 
+lj1 p2j [hrace 400 n log] began  rc 0 rounds, all at the same time in 352 lost 0 refused 0 stay 0 log: 0 allocations, 0 bytes still there 
+mn1 p2n [hrace 400 n log] began  rc 0 rounds, all at the same time in 358 lost 0 refused 0 stay 128 still there: 128 bytes, round 95, by hrace C, called from 4160900212 log: 1 allocations, 128 bytes still there 
+mj1 p2j [hrace 400 n log] began  rc 0 rounds, all at the same time in 349 lost 0 refused 0 stay 0 log: 0 allocations, 0 bytes still there 
+a51 k5 [hrace 250 a] began  rc 0 rounds, all at the same time in 236 lost 0 refused 0 stay 128 
+an1 p2n [hrace 400 a] began  rc 0 rounds, all at the same time in 387 lost 0 refused 0 stay 0 
+u52 k5 [hrace 250 u] began  rc 0 rounds, all at the same time in 222 noted 540 lost 0 refused 0 stay 0 
+un2 p2n [hrace 400 u] began  rc 0 rounds, all at the same time in 354 noted 840 lost 0 refused 0 stay 0 
+w52 k5 [hrace 250 v] began  rc 0 rounds, all at the same time in 126 mean 16306. D lost 0 refused 8 stay 0 
+w02 k0 [hrace 250 v] began  rc 0 rounds, all at the same time in 1 mean 15540. D lost 0 refused 18 stay 0 
+wn2 p2n [hrace 250 v] began  rc 0 rounds, all at the same time in 182 mean 1139. D lost 0 refused 14 stay 0 
+wc2 ctl [hrace 250 v] began  rc 0 rounds, all at the same time in 1 mean 966. D lost 0 refused 22 stay 0 
+ln2 p2n [hrace 400 n log] began  rc 0 rounds, all at the same time in 352 lost 0 refused 0 stay 128 still there: 128 bytes, round 82, by hrace C, called from 4160900212; after the actors have ended: freed log: 1 allocations, 128 bytes still there 
+lj2 p2j [hrace 400 n log] began  rc 0 rounds, all at the same time in 359 lost 0 refused 0 stay 128 still there: 128 bytes, round 21, by hrace C, called from 4160900212; after the actors have ended: freed log: 1 allocations, 128 bytes still there 
+mn2 p2n [hrace 400 n log] began  rc 0 rounds, all at the same time in 357 lost 0 refused 0 stay 128 still there: 128 bytes, round 21, by hrace C, called from 4160900212; after the actors have ended: freed log: 1 allocations, 128 bytes still there 
+mj2 p2j [hrace 400 n log] began  rc 0 rounds, all at the same time in 359 lost 0 refused 0 stay 128 still there: 128 bytes, round 81, by hrace C, called from 4160900212; after the actors have ended: freed log: 1 allocations, 128 bytes still there 
+a52 k5 [hrace 250 a] began  rc 0 rounds, all at the same time in 241 lost 0 refused 0 stay 0 
+an2 p2n [hrace 400 a] began  rc 0 rounds, all at the same time in 395 lost 0 refused 0 stay 0 
+u53 k5 [hrace 250 u] began  rc 0 rounds, all at the same time in 224 noted 540 lost 0 refused 0 stay 0 
+un3 p2n [hrace 400 u] began  rc 0 rounds, all at the same time in 363 noted 840 lost 0 refused 0 stay 0 
+w53 k5 [hrace 250 v] began  rc 0 rounds, all at the same time in 107 mean 15539. D lost 0 refused 14 stay 0 
+w03 k0 [hrace 250 v] began  rc 0 rounds, all at the same time in 0 mean 14897. D lost 0 refused 23 stay 0 
+wn3 p2n [hrace 250 v] began  rc 0 rounds, all at the same time in 193 mean 1218. D lost 0 refused 10 stay 0 
+wc3 ctl [hrace 250 v] began  rc 0 rounds, all at the same time in 3 mean 950. D lost 0 refused 20 stay 0 
+ln3 p2n [hrace 400 n log] began  rc 0 rounds, all at the same time in 356 lost 0 refused 0 stay 128 still there: 128 bytes, round 21, by hrace C, called from 4160900212; after the actors have ended: freed log: 1 allocations, 128 bytes still there 
+lj3 p2j [hrace 400 n log] began  rc 0 rounds, all at the same time in 349 lost 0 refused 0 stay 0 log: 0 allocations, 0 bytes still there 
+mn3 p2n [hrace 400 n log] began  rc 0 rounds, all at the same time in 349 lost 0 refused 0 stay 0 log: 0 allocations, 0 bytes still there 
+mj3 p2j [hrace 400 n log] began  rc 0 rounds, all at the same time in 365 lost 0 refused 0 stay 128 still there: 128 bytes, round 21, by hrace C, called from 4160900212; after the actors have ended: freed log: 1 allocations, 128 bytes still there 
+a53 k5 [hrace 250 a] began  rc 0 rounds, all at the same time in 224 lost 0 refused 0 stay 0 
+an3 p2n [hrace 400 a] began  rc 0 rounds, all at the same time in 392 lost 0 refused 0 stay 0 
+
+[exited with code 0]
+
+== the same, whole outputs: window, and where SetTaskStorageSlot() begins (128 bytes were called from 4160900212)
+-- pc-w01.txt
+[pc-w01] Wait 4: rc 0
+[pc-w01] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 0; last was A 6, C 3, D 166, E 75
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 2, A meets D 139, C meets D 194; mean time of A 2174, C 12405, D 1583189, E 8773114
+       E found it at once in 193 rounds; from there until exec looks again: mean 18075. D removed it later than E found it 151 times, mean 157903 after; inside the window 19. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 25 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-w02.txt
+[pc-w02] Wait 4: rc 0
+[pc-w02] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 1; last was A 2, C 2, D 182, E 64
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 3, A meets D 145, C meets D 198; mean time of A 1762, C 10829, D 1475061, E 7402807
+       E found it at once in 202 rounds; from there until exec looks again: mean 15540. D removed it later than E found it 161 times, mean 166361 after; inside the window 11. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 18 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-w03.txt
+[pc-w03] Wait 4: rc 0
+[pc-w03] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 0; last was A 4, C 3, D 173, E 70
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 18, A meets D 157, C meets D 200; mean time of A 14837, C 7296, D 1492899, E 8012979
+       E found it at once in 193 rounds; from there until exec looks again: mean 14897. D removed it later than E found it 148 times, mean 151109 after; inside the window 15. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 23 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-w51.txt
+[pc-w51] Wait 4: rc 0
+[pc-w51] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 69; last was A 0, C 179, D 20, E 51
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 187, A meets D 210, C meets D 239; mean time of A 171021, C 5670047, D 2012716, E 5608854
+       E found it at once in 203 rounds; from there until exec looks again: mean 18566. D removed it later than E found it 135 times, mean 388762 after; inside the window 4. CurrentTaskContext() itself: mean 5650; the task is a program that starts: 0
+       blocks lost 0, openings refused 7 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-w52.txt
+[pc-w52] Wait 4: rc 0
+[pc-w52] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 126; last was A 0, C 190, D 15, E 45
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 196, A meets D 226, C meets D 244; mean time of A 200567, C 5369311, D 1857270, E 4538954
+       E found it at once in 212 rounds; from there until exec looks again: mean 16306. D removed it later than E found it 136 times, mean 216315 after; inside the window 4. CurrentTaskContext() itself: mean 6417; the task is a program that starts: 0
+       blocks lost 0, openings refused 8 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- pc-w53.txt
+[pc-w53] Wait 4: rc 0
+[pc-w53] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 107; last was A 0, C 180, D 19, E 51
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 192, A meets D 221, C meets D 243; mean time of A 189781, C 5199191, D 1718237, E 4131020
+       E found it at once in 215 rounds; from there until exec looks again: mean 15539. D removed it later than E found it 129 times, mean 281858 after; inside the window 7. CurrentTaskContext() itself: mean 5297; the task is a program that starts: 0
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-wc1.txt
+[a64-wc1] Wait 4: rc 0
+[a64-wc1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 1; last was A 4, C 8, D 124, E 114
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 51, A meets D 147, C meets D 137; mean time of A 260, C 383, D 43885, E 128773
+       E found it at once in 196 rounds; from there until exec looks again: mean 965. D removed it later than E found it 117 times, mean 7693 after; inside the window 9. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 16 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-wc2.txt
+[a64-wc2] Wait 4: rc 0
+[a64-wc2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 1; last was A 3, C 1, D 136, E 110
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 55, A meets D 145, C meets D 143; mean time of A 361, C 425, D 45007, E 131021
+       E found it at once in 186 rounds; from there until exec looks again: mean 966. D removed it later than E found it 117 times, mean 11246 after; inside the window 8. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 22 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-wc3.txt
+[a64-wc3] Wait 4: rc 0
+[a64-wc3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 3; last was A 1, C 1, D 113, E 135
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 57, A meets D 156, C meets D 145; mean time of A 388, C 411, D 43546, E 160222
+       E found it at once in 171 rounds; from there until exec looks again: mean 950. D removed it later than E found it 99 times, mean 4765 after; inside the window 11. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 20 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-wn1.txt
+[a64-wn1] Wait 4: rc 0
+[a64-wn1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 150; last was A 5, C 10, D 118, E 117
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 206, A meets D 221, C meets D 216; mean time of A 8136, C 12708, D 59623, E 86532
+       E found it at once in 230 rounds; from there until exec looks again: mean 1211. D removed it later than E found it 120 times, mean 20757 after; inside the window 4. CurrentTaskContext() itself: mean 302; the task is a program that starts: 0
+       blocks lost 0, openings refused 10 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-wn2.txt
+[a64-wn2] Wait 4: rc 0
+[a64-wn2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 182; last was A 1, C 3, D 113, E 133
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 225, A meets D 232, C meets D 236; mean time of A 7409, C 10032, D 50439, E 72276
+       E found it at once in 232 rounds; from there until exec looks again: mean 1139. D removed it later than E found it 111 times, mean 14690 after; inside the window 9. CurrentTaskContext() itself: mean 374; the task is a program that starts: 0
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-wn3.txt
+[a64-wn3] Wait 4: rc 0
+[a64-wn3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 193; last was A 2, C 0, D 106, E 142
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 231, A meets D 236, C meets D 246; mean time of A 7815, C 10415, D 50244, E 83222
+       E found it at once in 226 rounds; from there until exec looks again: mean 1218. D removed it later than E found it 103 times, mean 12398 after; inside the window 8. CurrentTaskContext() itself: mean 373; the task is a program that starts: 0
+       blocks lost 0, openings refused 10 (the library still in the list then: 0), bytes that stay 0, library there 0
+-- a64-vec.txt
+[a64-vec] Wait 4: rc 0
+[a64-vec] hrace 100 nn log: rc 0
+    4 CPUs, this process on 0
+    n: 100 rounds, all at the same time in 87; last was A 0, C 0, D 19, E 81
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 100; A meets C 97, A meets D 99, C meets D 96; mean time of A 23848, C 13537, D 98971, E 536863
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+       SetTaskStorageSlot() begins at 4160899712
+       log: 0 allocations, 0 bytes still there
+    n: 100 rounds, all at the same time in 91; last was A 0, C 0, D 17, E 83
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 100; A meets C 96, A meets D 97, C meets D 96; mean time of A 22200, C 14360, D 105261, E 589248
+       blocks lost 0, openings refused 0 (the library still in the list then: 0), bytes that stay 0, library there 0
+       SetTaskStorageSlot() begins at 4160899712
+       log: 0 allocations, 0 bytes still there

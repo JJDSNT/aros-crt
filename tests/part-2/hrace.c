@@ -13,6 +13,8 @@
  *        q  as v, but A and C work in no new name, so nothing ends beside E and D: is the window longer because of the way, or because others are at work?
  *        h, i  as g, e, but E waits for D, and if the library is not in the list then, though he has opened it, he counts that and does not touch it: are all crashes gone then?
  *        j, k  the control of h, i: E waits and counts in the same way, and uses the library all the same
+ *        u  as a, but there is no memory to note A or C when they open the library (both open it at about the same time): A's block has to be whole, and
+ *           all memory comes back when he frees it
  * "log" after the modes: AllocMem() and FreeMem() are noted, and what was allocated in a mode and is still there at its end is shown: size, who, for what
  *        d  as a, but each on whatever CPU the system gives it
  *        s  control: one after another; no overlap may be reported      w  wrong case: a block is looked at when its last holder and the library have gone
@@ -51,13 +53,18 @@ static AROS_LH2(struct Node *, look, AROS_LHA(struct List *, list, A0), AROS_LHA
 static AROS_LH1(void, leave, AROS_LHA(struct Node *, node, A1), struct ExecBase *, SysBase, 42, Exec)
 { AROS_LIBFUNC_INIT if (FindTask(NULL) == remover && node->ln_Type == NT_LIBRARY) gone_at = now(); AROS_CALL1NR(void, old_remove, AROS_LCA(struct Node *, node, A1), struct ExecBase *, SysBase); AROS_LIBFUNC_EXIT }
 #define NOTES 4096
-static struct note { volatile APTR at; IPTR size; APTR place, above; int round; char who[16]; } *notes; static APTR old_alloc, old_free; static volatile int logging, full;
+static struct note { volatile APTR at; int seen; IPTR size; APTR place, above; int round; char who[16]; } *notes; static APTR old_alloc, old_free; static volatile int logging, full;
 static AROS_LH2(APTR, takes, AROS_LHA(IPTR, size, D0), AROS_LHA(ULONG, flags, D1), struct ExecBase *, SysBase, 33, Exec)
 { AROS_LIBFUNC_INIT APTR m = AROS_CALL2(APTR, old_alloc, AROS_LCA(IPTR, size, D0), AROS_LCA(ULONG, flags, D1), struct ExecBase *, SysBase);
   if (logging && m) { int i; for (i = 0; i < NOTES; i++) if (!notes[i].at && __sync_bool_compare_and_swap(&notes[i].at, NULL, m)) { const char *n = FindTask(NULL)->tc_Node.ln_Name; int k; notes[i].size = size; notes[i].place = __builtin_return_address(0); notes[i].round = round_seen; for (k = 0; k < 15 && n && n[k]; k++) notes[i].who[k] = n[k]; notes[i].who[k] = 0; break; } if (i == NOTES) full = 1; }
   return m; AROS_LIBFUNC_EXIT }
 static AROS_LH2(void, gives, AROS_LHA(APTR, m, A1), AROS_LHA(IPTR, size, D0), struct ExecBase *, SysBase, 35, Exec)
 { AROS_LIBFUNC_INIT if (logging) { int i; for (i = 0; i < NOTES; i++) if (notes[i].at == m) { notes[i].at = NULL; break; } } AROS_CALL2NR(void, old_free, AROS_LCA(APTR, m, A1), AROS_LCA(IPTR, size, D0), struct ExecBase *, SysBase); AROS_LIBFUNC_EXIT }
+/* the size of lddemon's struct LDHolderNote: a client and two pointers. (Its struct LDHolder has the size of a context, which A and C need.) */
+static APTR rich; static volatile int denied;
+static AROS_LH2(APTR, poor, AROS_LHA(IPTR, size, D0), AROS_LHA(ULONG, flags, D1), struct ExecBase *, SysBase, 33, Exec)
+{ AROS_LIBFUNC_INIT if (size == sizeof(struct OwnerClient) + 2 * sizeof(APTR)) { const char *n = FindTask(NULL)->tc_Node.ln_Name; if (n && n[0] == 'h' && n[1] == 'r' && n[5] == ' ' && (n[6] == 'A' || n[6] == 'C')) { __sync_fetch_and_add(&denied, 1); return NULL; } }
+  return AROS_CALL2(APTR, rich, AROS_LCA(IPTR, size, D0), AROS_LCA(ULONG, flags, D1), struct ExecBase *, SysBase); AROS_LIBFUNC_EXIT }
 static int whole(UBYTE *m) { int i; if (!m) return 0; for (i = 0; i < SIZE; i++) if (m[i] != (UBYTE)(i * 7)) return 0; return 1; }
 static void fill(UBYTE *m) { int i; if (m) for (i = 0; i < SIZE; i++) m[i] = i * 7; }
 static int there(void) { struct Library *l; Forbid(); l = (struct Library *)FindName(&SysBase->LibList, ONE); Permit(); return l != NULL; }
@@ -113,10 +120,12 @@ static LONG run(char *args, ULONG length)
         for (i = 0; i < actors; i++) if (!(t[i] = (struct Task *)CreateNewProcTags(NP_Entry, (IPTR)actor, NP_Name, (IPTR)names[i], NP_StackSize, 65536, mode == 'd' || cpus < 4 ? TAG_IGNORE : NP_Affinity, mode == 'd' || cpus < 4 ? 0 : (IPTR)on((i + 1) % 4), TAG_DONE))) { say(S("no process\n")); return 20; }
         before = 0; opened_gone = wn = win = rel_n = before_n = 0; rel = wsum = 0;
         if (watched) { old_find = SetFunction((struct Library *)SysBase, -46 * LIB_VECTSIZE, AROS_SLIB_ENTRY(look, Exec, 46)); old_remove = SetFunction((struct Library *)SysBase, -42 * LIB_VECTSIZE, AROS_SLIB_ENTRY(leave, Exec, 42)); }
+        denied = 0; if (mode == 'u') rich = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poor, Exec, 33));
         for (r = 1; r <= rounds + 20 && !fault; r++) {
             IPTR a = 0, b = ~(IPTR)0; int w, x;
-            if (r == 21) { unload(); before = quiet(); if (notes) { for (i = 0; i < NOTES; i++) notes[i].at = NULL; logging = 1; } opened_gone = wn = win = rel_n = before_n = 0; rel = wsum = 0; lost = refused = listed = over = n = apart = pair[0] = pair[1] = pair[2] = 0; for (i = 0; i < 4; i++) last[i] = took[i] = 0; }     /* 20 rounds first, so that what stays for good is there */
+            if (r == 21) { unload(); before = quiet(); if (notes) { for (i = 0; i < NOTES; i++) notes[i].at = NULL, notes[i].seen = 0; logging = 1; } opened_gone = wn = win = rel_n = before_n = 0; rel = wsum = 0; lost = refused = listed = over = n = apart = pair[0] = pair[1] = pair[2] = 0; for (i = 0; i < 4; i++) last[i] = took[i] = 0; }     /* 20 rounds first, so that what stays for good is there */
             round_seen = r; looks = 0; gone_at = found_at = 0; at_gate = turn = 0; for (i = 0, x = r; i < 4; i++, x /= 5) { spin[i] = step[x % 5]; done[i] = 0; }
+            if (mode == 'u') { struct Library *l = OpenLibrary(ONE, 0); if (l) CloseLibrary(l); else fault = __LINE__; }
             round_now = r; __sync_synchronize(); for (i = 0; i < actors; i++) Signal(t[i], SIGBREAKF_CTRL_E);
             for (i = 0; i < 1000 && at_gate < actors; i++) Delay(1); if (at_gate < actors) { fault = 9000 + at_gate; break; }
             gate = r; for (i = 0; !all(1) && i < 1000; i++) Delay(1); if (!all(1)) { fault = 9100; break; }
@@ -127,17 +136,19 @@ static LONG run(char *args, ULONG length)
             if (a < b) { over++; if (b - a > longest) longest = b - a; } last[w]++; n++;
             if (mode == 'w') { unload(); churn(); if (!whole(block)) lost++; }
         }
-        unload(); after = quiet(); logging = 0;                              /* the actors are still there, as at the beginning */
+        if (mode == 'u') SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, rich);
+        unload(); after = quiet(); if (notes) { for (i = 0; i < NOTES; i++) notes[i].seen = notes[i].at != NULL; }                              /* the actors are still there, as at the beginning */
         stop = 1; for (i = 0; i < actors; i++) Signal(t[i], SIGBREAKF_CTRL_E); for (i = 0; !all(2) && i < 300; i++) Delay(1);
-        quiet();
+        quiet(); logging = 0;
         say(S("%s: %id rounds, all at the same time in %id; last was A %id, C %id, D %id, E %id\n"), S(m), (IPTR)n, (IPTR)over, (IPTR)last[0], (IPTR)last[1], (IPTR)last[2], (IPTR)last[3]);
         say(S("   CPUs used (bits) A %id, C %id, D %id, E %id\n"), (IPTR)used[0], (IPTR)used[1], (IPTR)used[2], (IPTR)used[3]);
         say(S("   A, C, D on three CPUs %id; A meets C %id, A meets D %id, C meets D %id; mean time of A %id, C %id, D %id, E %id\n"), (IPTR)apart, (IPTR)pair[0], (IPTR)pair[1], (IPTR)pair[2], took[0] / n, took[1] / n, took[2] / n, took[3] / n);
         if (watched) { SetFunction((struct Library *)SysBase, -46 * LIB_VECTSIZE, old_find); SetFunction((struct Library *)SysBase, -42 * LIB_VECTSIZE, old_remove);
             say(S("   E found it at once in %id rounds; from there until exec looks again: mean %id. D removed it later than E found it %id times, mean %id after; inside the window %id. CurrentTaskContext() itself: mean %id; the task is a program that starts: %id\n"), (IPTR)wn, wn ? wsum / wn : 0, (IPTR)rel_n, rel_n ? rel / rel_n : 0, (IPTR)win, own_n ? own_call / own_n : 0, (IPTR)starting); }
+        if (mode == 'u') say(S("   A and C could not be noted %id times, in %id rounds and the 20 before\n"), (IPTR)denied, (IPTR)n);
         if (guard) say(S("   opened, but not in the list any more: %id\n"), (IPTR)opened_gone);
         say(S("   blocks lost %id, openings refused %id (the library still in the list then: %id), bytes that stay %id, library there %id"), (IPTR)lost, (IPTR)refused, (IPTR)listed, before - after, (IPTR)there()); if (fault) say(S(", FAULT %id: no result"), (IPTR)fault); say(S("\n"));
-        if (notes) { IPTR sum = 0; int shown = 0; for (i = 0; i < NOTES; i++) if (notes[i].at) { sum += notes[i].size; if (shown++ < 12) say(S("   still there: %id bytes, round %id, by %s, called from %p\n"), notes[i].size, (IPTR)notes[i].round, S(notes[i].who), notes[i].place); } say(S("   log: %id allocations, %id bytes still there%s\n"), (IPTR)shown, sum, S(full ? "; THE LOG WAS FULL" : "")); }
+        if (notes) { IPTR sum = 0; int shown = 0; for (i = 0; i < NOTES; i++) if (notes[i].seen) { sum += notes[i].size; if (shown++ < 12) say(S("   still there: %id bytes, round %id, by %s, called from %id; after the actors have ended: %s\n"), notes[i].size, (IPTR)notes[i].round, S(notes[i].who), (IPTR)notes[i].place, S(notes[i].at ? "STILL THERE" : "freed")); } say(S("   SetTaskStorageSlot() begins at %id\n"), (IPTR)__AROS_GETVECADDR(TaskResBase, 16)); say(S("   log: %id allocations, %id bytes still there%s\n"), (IPTR)shown, sum, S(full ? "; THE LOG WAS FULL" : "")); }
         if (fault) return 20;
     }
     if (notes) { SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old_alloc); SetFunction((struct Library *)SysBase, -35 * LIB_VECTSIZE, old_free); FreeMem(notes, NOTES * sizeof(*notes)); }

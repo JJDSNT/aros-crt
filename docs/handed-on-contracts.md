@@ -100,6 +100,21 @@ Unchanged m68k keeps the block. Unchanged x86_64, and both before #1809, lose it
 
 `hrace` *v*, *q*: the window becomes shorter with step 4; `CurrentTaskContext()` is no longer in it. How near it comes to the unchanged system is not predicted.
 
+**Result, 2026-12-28** ([outputs](evidence/part-2/step-4-f87.txt), patch `0006`):
+
+| | x86_64, one CPU | m68k |
+| --- | --- | --- |
+| *q*, allocations 3 to 6 | whole, 4 of 4; before the repair LOST, 4 of 4 | the same |
+| *y* | whole, 0 bytes stay | whole, 0 bytes stay |
+| *z* | 0 LOST; whole in 13 cases; not from the first allocations, which crash the unchanged system too ([F89](../AI_context/findings.md)) | 0 LOST; whole in 13 cases |
+| all others | as before | as before; *r*, *e*, *t*, *l*, *p*, *f* and *x* of the last build not compared case by case |
+
+**One prediction failed, by a fault of ours:** in the first version 96 to 112 bytes stayed in *y* (m68k 56). The record never gave up its own count. Repaired, 0 since. *q* would not have shown it.
+
+**Two holders without a record at the same time**, while the library is unloaded (`hrace` *u*, class E): PC two runs of 250 rounds, AArch64 two of 400, 2 760 openings that could not be noted, all actors at the same time in 1 163 of 1 300 rounds; *nothing lost, 0 bytes stay, no crash.* A first pair of runs denied a wrong allocation and is not valid.
+
+**What is held, by the repair:** the record is a client of what was handed out, of the kind `TOK_HELD`, whose rules are unchanged: it ends once, with the last count, and its end does not wait. Holders that are known are not touched. Cost: one allocation for each library that hands out memory, when it is loaded.
+
 ### What follows, as an assessment
 
 - **Inherent:** a block that is forgotten and one that is given to somebody unknown look the same to the system. Without more information no rule gives back the one and keeps the other.
@@ -120,7 +135,7 @@ Class E ([what that can show](validation-environments.md)): QEMU, TCG, four virt
 | `hrace` | AArch64 | native PC |
 | --- | --- | --- |
 | *a*, *f*: all three at the same time | 2 399 of 2 500 rounds, *nothing lost, 0 bytes* | 289 of 400, the same |
-| *n*: and a new holder comes; opening and unloading exclude each other | 988 and 998 of 1 250, 501 of 600; nothing lost; **128 bytes stay in two of three runs** | 310 of 400, nothing lost, 0 bytes |
+| *n*: and a new holder comes; opening and unloading exclude each other | 988 and 998 of 1 250, 501 of 600; nothing lost; 128 bytes stay in two of three runs: [explained, no leak](smp-design.md#what-our-parts-change) | 310 of 400, nothing lost, 0 bytes |
 | *s*, control, one after another | 0 | 0 |
 | *w*, wrong case | 50 of 50 reported | 50 of 50 reported |
 

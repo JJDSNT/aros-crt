@@ -4,13 +4,14 @@
 #   SDK        of a build of that revision; its static libraries, among them
 #              libpthread, become part of every program
 #   GENMODULE  of the same revision, unchanged
+#   CROSS      (environment) another compiler, with its options: for another target
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd); . "$here/pair.sh"; pair=$PAIR
+here=$(cd "$(dirname "$0")" && pwd); [ -n "${CROSS:-}" ] || { . "$here/pair.sh"; CROSS=$PAIR/crosstools/x86_64-aros-gcc; }
 [ ! -e "$1" ] || { echo "$1 exists" >&2; exit 2; }
 mkdir -p "$1"/{C,Libs,gen/{proto,clib,inline,defines}}; out=$(cd "$1" && pwd)
-gcc=("$pair/crosstools/x86_64-aros-gcc" "--sysroot=$(realpath -e "${SDK:?}")")
+gcc=($CROSS "--sysroot=$(realpath -e "${SDK:?}")")
 cc=("${gcc[@]}" -O2 -Wall -Wno-pointer-sign)
-"${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver"
+"${gcc[@]}" -O2 -Wall -fno-builtin -nostartfiles -nostdlib "$here/driver/qdriver.c" -o "$out/C/qdriver" ${CROSSLIBS:-}
 for p in qprog t09 t10 t12 t14 t23 t24 t25 t26 after3; do "${cc[@]}" "$here/cases/$p.c" -o "$out/C/$p"; done
 "${cc[@]}" -DAT_START "$here/cases/t09.c" -o "$out/C/t09s"
 "${cc[@]}" "$here/cases/logstress.c" -o "$out/C/logstress"; "${cc[@]}" -DLOG_WITHOUT_LOCK "$here/cases/logstress.c" -o "$out/C/logstress0"

@@ -1,0 +1,167 @@
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 2a8e0d55..e8c59ad7 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -271,6 +271,7 @@ struct LDOwned
+     BOOL               ldo_Released;        /* what is left to do is to free the segments */
+     struct OwnerClient ldo_Giver;           /* of dl_Givers, if it hands out memory; key: its name */
+     APTR               ldo_Handed;          /* see struct OwnerHanded */
++    struct LDUnknown   *ldo_Unknown;        /* not needed so far */
+ };
+ 
+ /* The LDOwned that a part of it belongs to */
+@@ -316,6 +317,10 @@ static BOOL LDBeginOwner(struct IntLDDemonBase *ldBase, struct LDOwned **owned,
+  * of that. Each is released once: the holder by the note, when what was handed out
+  * ends, or by itself if it could take the note out before; the note by the holder,
+  * whichever way that goes. The note lasts as long as the holder has its count.
++ *
++ * There may be no memory to note somebody who opens the library. One record for all
++ * of those is made when the library is loaded. It holds what was handed out from
++ * then on, also after the library has gone, until no block is left.
+  */
+ struct LDHolderNote;
+ struct LDHolder
+@@ -333,6 +338,41 @@ struct LDHolderNote
+     struct IntLDDemonBase *ldn_Base;
+ };
+ #define LDOK_HANDED     ((APTR)3)
++struct LDUnknown
++{
++    struct OwnerClient    ldu_Client;       /* of ldu_Handed, and has a count in it */
++    APTR                  ldu_Handed;
++    struct IntLDDemonBase *ldu_Base;
++};
++
++static void LDUnknownEnds(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    struct LDUnknown *unknown = (struct LDUnknown *)client;
++    struct IntLDDemonBase *ldBase = unknown->ldu_Base;
++
++    if (phase == OCP_END)                           /* no block is left */
++    {
++        RemOwnerClient(client);                     /* nobody has it open, so OCP_FREE comes */
++        DropTaskOwner(unknown->ldu_Handed);
++    }
++    else if (phase == OCP_FREE)
++        FreeMem(unknown, sizeof(*unknown));
++}
++
++/* Somebody has it open who could not be noted. Needs no memory */
++static void LDHoldUnknown(struct IntLDDemonBase *ldBase, struct LDOwned *owned)
++{
++    ObtainSemaphore(&ldBase->dl_LDObjectsListSigSem);
++    if (owned->ldo_Unknown)
++    {
++        HoldTaskOwner(owned->ldo_Handed);
++        if (AddOwnerClient(owned->ldo_Handed, &owned->ldo_Unknown->ldu_Client))
++            owned->ldo_Unknown = NULL;
++        else
++            DropTaskOwner(owned->ldo_Handed);       /* it has ended: there is nothing to hold */
++    }
++    ReleaseSemaphore(&ldBase->dl_LDObjectsListSigSem);
++}
+ 
+ static void LDLetGo(struct LDHolder *holder)
+ {
+@@ -425,20 +465,30 @@ static BOOL LDAddHolder(struct IntLDDemonBase *ldBase, APTR owner, APTR handed,
+ static void LDBeginGiver(struct IntLDDemonBase *ldBase, struct LDOwned *owned)
+ {
+     struct OwnerHanded *handed;
++    struct LDUnknown *unknown;
+ 
+     if (!owned->ldo_Module || !owned->ldo_Module->ln_Name)
+         return;
+     handed = (struct OwnerHanded *)FindOwnerClient(owned->ldo_Owner, TASKRES_HANDED, NULL);
+     if (!handed)
+         return;
+-    owned->ldo_Handed = handed->og_Handed;
+-    owned->ldo_Giver.oc_Key = owned->ldo_Module->ln_Name;
+-    HoldTaskOwner(owned->ldo_Handed);
+-    handed->og_AllKnown = AddOwnerClient(ldBase->dl_Givers, &owned->ldo_Giver);
+-    if (!handed->og_AllKnown)
++    unknown = AllocMem(sizeof(*unknown), MEMF_PUBLIC | MEMF_CLEAR);
++    if (unknown)
+     {
+-        DropTaskOwner(owned->ldo_Handed);
+-        owned->ldo_Handed = NULL;
++        unknown->ldu_Client.oc_Function = LDUnknownEnds;
++        unknown->ldu_Handed = owned->ldo_Handed = handed->og_Handed;
++        unknown->ldu_Base = ldBase;
++        owned->ldo_Unknown = unknown;
++        owned->ldo_Giver.oc_Key = owned->ldo_Module->ln_Name;
++        HoldTaskOwner(owned->ldo_Handed);
++        handed->og_AllKnown = AddOwnerClient(ldBase->dl_Givers, &owned->ldo_Giver);
++        if (!handed->og_AllKnown)
++        {
++            DropTaskOwner(owned->ldo_Handed);
++            owned->ldo_Handed = NULL;
++            owned->ldo_Unknown = NULL;
++            FreeMem(unknown, sizeof(*unknown));
++        }
+     }
+     RemOwnerClient(&handed->og_Client);     /* found */
+ }
+@@ -452,6 +502,9 @@ static void LDEndGiver(struct LDOwned *owned)
+     RemOwnerClient(&owned->ldo_Giver);
+     DropTaskOwner(owned->ldo_Handed);
+     owned->ldo_Handed = NULL;
++    if (owned->ldo_Unknown)
++        FreeMem(owned->ldo_Unknown, sizeof(*owned->ldo_Unknown));
++    owned->ldo_Unknown = NULL;
+ }
+ 
+ /* The caller has just opened this library, so it stays. All bases of a library
+@@ -478,16 +531,7 @@ static void LDHold(struct IntLDDemonBase *ldBase, struct Library *library, struc
+                 LDHolderOut((struct LDHolder *)known);
+         }
+         else if (!context || !LDAddHolder(ldBase, context->tcx_Owner, owned->ldo_Handed, SysBase))
+-        {
+-            /* Nothing is released for want of holders */
+-            struct OwnerHanded *handed = (struct OwnerHanded *)FindOwnerClient(owned->ldo_Owner, TASKRES_HANDED, NULL);
+-
+-            if (handed)
+-            {
+-                handed->og_AllKnown = FALSE;
+-                RemOwnerClient(&handed->og_Client);
+-            }
+-        }
++            LDHoldUnknown(ldBase, owned);
+     }
+     RemOwnerClient(giver);
+ }
+@@ -1292,11 +1336,8 @@ AROS_LH2(struct Library *, OpenLibrary,
+ 
+     D(bug("[LDDemon] %s()\n", __func__));
+ 
+-    object = LDRequestObject(libname, version, "libs", &SysBase->LibList, SysBase);
+-
+-    if (!object)
+-        return NULL;
+-
++    /* Nothing of this between LDRequestObject(), which finds the library, and
++       Exec, which looks for it again: it can be removed meanwhile. */
+     context = TaskResBase ? CurrentTaskContext(FALSE) : NULL;
+     if (context && context->tcx_Program == TCP_STARTING)
+     {
+@@ -1308,8 +1349,10 @@ AROS_LH2(struct Library *, OpenLibrary,
+         }
+     }
+ 
++    object = LDRequestObject(libname, version, "libs", &SysBase->LibList, SysBase);
++
+     /* Call the EXEC's OpenLibrary function */
+-    library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
++    library = object ? ExecOpenLibrary(object->ldon_Node.ln_Name, version) : NULL;
+ 
+     if (opening)
+     {
+@@ -1333,7 +1376,8 @@ AROS_LH2(struct Library *, OpenLibrary,
+     if (library)
+         LDHold(ldBase, library, SysBase);
+ 
+-    LDReleaseObject(object, SysBase);
++    if (object)
++        LDReleaseObject(object, SysBase);
+ 
+     return library;
+ 

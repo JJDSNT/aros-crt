@@ -4,6 +4,7 @@
 #   PROGRAMS     from build.sh
 #   CASES        (environment) another table than cases.tsv
 #   GUEST        (environment) another system image, see run.sh
+#   RUNNER, LIMIT  (environment) for another target: called like run.sh; seconds for each run
 #   SYSTEMS_DIR  one directory for each system, with the Libs/ it lays over the guest
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); prog=$(realpath -e "$1") sys=$(realpath -e "$2") out=$3 runs=$4 jobs=$5; shift 5
@@ -23,7 +24,7 @@ one() { # SYSTEM TEST CASE N COMMANDS
 	# A guest that the host could not start (no virtual display) is no run: try
 	# again, and say so. Nothing else is ever repeated.
 	for c in 1 2 3; do
-		"$here/../reproducers/pthread-keys/run.sh" "$r" 60 "$prog:$sys/$1" "${a[@]}" > "$r.res" 2>&1
+		"${RUNNER:-$here/../reproducers/pthread-keys/run.sh}" "$r" "${LIMIT:-60}" "$prog:$sys/$1" "${a[@]}" > "$r.res" 2>&1
 		grep -q "^NOT STARTED" "$r.res" || break
 		echo "$1 $2-$3-$4: not started, attempt $c" >> "$out/not-started.txt"; rm -rf "$r"
 	done

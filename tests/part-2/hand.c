@@ -14,7 +14,9 @@
  *   q  as f, but the library has closed its own stdc before A opens it, and hands out a block it had: A lives on while it is unloaded.
  *      Then A holds it, with a record or without
  *   y  as q, then A frees the block with free(), when the library has gone: all memory comes back, also where A could not be noted
- *   z  as q, but the allocations of the LOADING fail in turn, and A's opening has all it needs. A summary, and each block that is lost
+ *   z  as q, but the allocations of the LOADING fail in turn, from the moment the module is being set up (before, a file is read), and A's opening has all it needs. A summary, and each block that is lost
+ *   i  the opening of stdc.library itself, by a process: each allocation fails in turn. Runs on an unchanged system too
+ * A number after z or i: begin with that allocation
  * A capital letter: the library was loaded by somebody else before A opened it. */
 #include "probe.h"
 #include <proto/task.h>
@@ -62,8 +64,9 @@ static void unload(const char *n) { struct Library *l; int i; for (i = 0; i < 20
 static struct Process *begin(BPTR seg, const char *role) { SetSignal(0, SIGBREAKF_CTRL_F); return CreateNewProcTags(NP_Seglist, (IPTR)seg, NP_FreeSeglist, FALSE, NP_StackSize, 65536, NP_Name, (IPTR)"hand", NP_ExitCode, (IPTR)over, NP_Arguments, (IPTR)role, NP_Cli, TRUE, TAG_DONE); }
 static void until(volatile int *v, int n) { int i; for (i = 0; i < 500 && *v < n; i++) Delay(1); if (*v < n) fault = __LINE__; }
 APTR TaskResBase; static void *volatile whose; static APTR old; static struct Task *volatile victim, *volatile loader; static volatile int loaded; static volatile int left, hit, opened;
+static volatile int module; static volatile IPTR where; static int start_at; static int is_module(void) { struct TaskContext *c = TaskResBase ? CurrentTaskContext(FALSE) : NULL; return c && c->tcx_Kind == TOK_MODULE; }
 static AROS_LH2(APTR, poor, AROS_LHA(IPTR, size, D0), AROS_LHA(ULONG, flags, D1), struct ExecBase *, SysBase, 33, Exec)
-{ AROS_LIBFUNC_INIT if (victim && (FindTask(NULL) == victim || FindTask(NULL) == loader) && left > 0 && !--left) { hit = 1; return NULL; } return AROS_CALL2(APTR, old, AROS_LCA(IPTR, size, D0), AROS_LCA(ULONG, flags, D1), struct ExecBase *, SysBase); AROS_LIBFUNC_EXIT }
+{ AROS_LIBFUNC_INIT if (victim && (FindTask(NULL) == victim || FindTask(NULL) == loader) && (what != 'z' || (module |= is_module())) && left > 0 && !--left) { hit = 1; where = size; return NULL; } return AROS_CALL2(APTR, old, AROS_LCA(IPTR, size, D0), AROS_LCA(ULONG, flags, D1), struct ExecBase *, SysBase); AROS_LIBFUNC_EXIT }
 static BPTR code;
 static LONG first(void)                              /* A */
 {
@@ -104,10 +107,14 @@ static void one(BPTR seg, int loud)
             else say(S(h ? "   allocation %id fails: opened; A lives; library loaded: block %s, unloaded: %s; A ended: %id bytes missing\n" : "   %id: none fails: opened; A lives; library loaded: block %s, unloaded: %s; A ended: %id bytes missing\n"), (IPTR)n, S(w1 ? "whole" : "LOST"), S(w2 ? "whole" : "LOST"), before - AvailMem(MEMF_ANY));
             if (!h) break; }
         SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old); return; }
+    if (what == 'i') {
+        int n; if (!loud) return; old = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poor, Exec, 33));
+        for (n = start_at; n < 60 && !fault; n++) { quiet(); before = AvailMem(MEMF_ANY); hit = loaded = 0; where = 0; left = n; if (!begin(seg, "6\n")) { fault = __LINE__; break; } Wait(SIGBREAKF_CTRL_F); left = 0; quiet(); say(S("   %id: %id bytes fail: %s, %id bytes missing\n"), (IPTR)n, where, S(loaded ? "opened" : "not opened"), before - AvailMem(MEMF_ANY)); if (!hit) break; }
+        SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old); return; }
     if (what == 'z') {
         int n, w, none = 0, good = 0, bad = 0; IPTR most = 0; if (!loud) return; old = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poor, Exec, 33));
-        for (n = 1; n < 400 && !fault; n++) {
-            quiet(); before = AvailMem(MEMF_ANY); hit = loaded = 0; left = n; if (!begin(seg, "5\n")) { fault = __LINE__; break; } Wait(SIGBREAKF_CTRL_F); left = 0; loader = victim = NULL; quiet(); if (!hit) break; if (!loaded) { none++; unload(ONE); continue; }
+        for (n = start_at; n < 400 && !fault; n++) {
+            quiet(); before = AvailMem(MEMF_ANY); hit = loaded = module = 0; left = n; if (!begin(seg, "5\n")) { fault = __LINE__; break; } Wait(SIGBREAKF_CTRL_F); left = 0; loader = victim = NULL; quiet(); if (!hit) break; if (!loaded) { none++; unload(ONE); continue; }
             block = NULL; ready = go = 0; if (!begin(seg, "1\n")) { fault = __LINE__; break; } until(&ready, 1); if (!block) { none++; go = 1; Wait(SIGBREAKF_CTRL_F); unload(ONE); continue; }
             unload(ONE); churn(); w = whole(block); go = 1; Wait(SIGBREAKF_CTRL_F); quiet(); a = before - AvailMem(MEMF_ANY); if (a > most) most = a; if (w) good++; else { bad++; say(S("   allocation %id of the loading fails: loaded; A lives, unloaded: block LOST\n"), (IPTR)n); } }
         say(S("   %id allocations of the loading: no library or no block %id, block whole while A lives %id, LOST %id; most that stayed after A's end %id\n"), (IPTR)(n - 1), (IPTR)none, (IPTR)good, (IPTR)bad, most);
@@ -134,11 +141,13 @@ static LONG run(char *args, ULONG length)
     if (args[0] == '3') { if ((l = OpenLibrary(ONE, 0))) CloseLibrary(l); return 0; }      /* loads it and ends: holds nothing */
     if (args[0] == '4') { if ((l = OpenLibrary(ONE, 0))) { Stock(l, SIZE); CloseLibrary(l); } return 0; }   /* the same, and has the library take a block and close its stdc */
     if (args[0] == '5') { loader = FindTask("Lib & Dev Loader Daemon"); victim = FindTask(NULL); l = OpenLibrary(ONE, 0); victim = loader = NULL; if (l) { Stock(l, SIZE); loaded = 1; CloseLibrary(l); } return 0; }
+    if (args[0] == '6') { victim = FindTask(NULL); l = OpenLibrary("stdc.library", 0); victim = NULL; loaded = l != NULL; if (l) CloseLibrary(l); return 0; }
     if (args[0] == '1') return first(); if (args[0] == '2') return second();
     me = FindTask(NULL); if (!(seg = Cli()->cli_Module)) return 20; code = seg;                 /* our own code: A, B and we share it */
     TaskResBase = OpenResource("task.resource"); if (!TASKRES_HASOWNERS(TaskResBase)) TaskResBase = NULL;
     for (i = 0; i < 3; i++) keep[i] = OpenLibrary(lib[i], 0);
     for (i = 0; args[i] > ' '; i++) {
+        if (args[i] >= '0' && args[i] <= '9') continue; for (start_at = 0, big = i + 1; args[big] >= '0' && args[big] <= '9'; big++) start_at = start_at * 10 + args[big] - '0'; if (!start_at) start_at = 1;
         big = args[i] < 'a'; what = big ? args[i] + 32 : args[i]; fault = 0;
         if (big && (l = OpenLibrary(ONE, 0))) CloseLibrary(l); one(seg, 0);      /* once before, so that what stays for good is there */
         if (fault) say(S("   fault in the round before, line %id\n"), (IPTR)fault); fault = 0;

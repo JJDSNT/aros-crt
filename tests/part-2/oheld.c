@@ -36,8 +36,8 @@ static LONG run(char *args, ULONG length)
             if (!(o = make(TOK_HELD, &a, &b, &w))) { check("made", 0); break; }
             if (i == 0) { check("a client that may wait is refused", !AddOwnerClient(o, &w.c)); x = BeginTaskContext(o, 0); check("nobody can work in its name", !x); if (x) EndTaskContext(x, FALSE); }
             HoldTaskOwner(o); DropTaskOwner(o); if (a.end || b.end) { check("it lasts while it is held", 0); break; }
-            others = 0; turn = 0; if (forbid) { Forbid(); Signal(rival, SIGBREAKF_CTRL_E); } nest = SysBase->TDNestCnt;
-            DropTaskOwner(o); seen = others; if (nest != SysBase->TDNestCnt) seen = 100; if (forbid) Permit();
+            others = 0; turn = 0; if (forbid) { Forbid(); Signal(rival, SIGBREAKF_CTRL_E); } nest = FORBIDS();
+            DropTaskOwner(o); seen = others; if (nest != FORBIDS()) seen = 100; if (forbid) Permit();
             if (seen || a.end != 1 || b.end != 1 || a.gone != 1 || a.freed != 1 || a.let_in || w.end || b.order != 1 || a.order != 2) break;
         }
         check("200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then", i == 200);

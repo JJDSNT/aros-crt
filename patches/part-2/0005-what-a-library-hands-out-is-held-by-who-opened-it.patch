@@ -190,7 +190,7 @@ index 706f0bfe..200dd2e9 100644
  libbasetypeextern struct StdCBase
  libbasetype struct StdCIntBase
 diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
-index aba65df1..e406f7e0 100644
+index aba65df1..2a8e0d55 100644
 --- a/rom/lddemon/lddemon.c
 +++ b/rom/lddemon/lddemon.c
 @@ -269,6 +269,8 @@ struct LDOwned
@@ -202,7 +202,7 @@ index aba65df1..e406f7e0 100644
  };
  
  /* The LDOwned that a part of it belongs to */
-@@ -302,6 +304,177 @@ static BOOL LDBeginOwner(struct IntLDDemonBase *ldBase, struct LDOwned **owned,
+@@ -302,6 +304,194 @@ static BOOL LDBeginOwner(struct IntLDDemonBase *ldBase, struct LDOwned **owned,
      return FALSE;
  }
  
@@ -213,14 +213,18 @@ index aba65df1..e406f7e0 100644
 + * library itself is not held: it can be unloaded before. No block is left: they
 + * need not hold anything any more, however long they go on.
 + *
-+ * Two records, as each may have to go first. The holder is a client of the one who
++ * Two records, as either side may end first. The holder is a client of the one who
 + * opened the library, and has a count in what was handed out. The note is a client
-+ * of that, and is the one who has the holder open.
++ * of that. Each is released once: the holder by the note, when what was handed out
++ * ends, or by itself if it could take the note out before; the note by the holder,
++ * whichever way that goes. The note lasts as long as the holder has its count.
 + */
++struct LDHolderNote;
 +struct LDHolder
 +{
 +    struct OwnerClient    ldh_Client;       /* keys: ldh_Handed, LDOK_HANDED */
 +    APTR                  ldh_Handed;
++    struct LDHolderNote   *ldh_Note;
 +    BOOL                  ldh_HasLetGo;
 +    struct IntLDDemonBase *ldh_Base;
 +};
@@ -232,13 +236,28 @@ index aba65df1..e406f7e0 100644
 +};
 +#define LDOK_HANDED     ((APTR)3)
 +
++static void LDLetGo(struct LDHolder *holder)
++{
++    struct IntLDDemonBase *ldBase = holder->ldh_Base;
++    struct LDHolderNote *note = holder->ldh_Note;
++
++    holder->ldh_HasLetGo = TRUE;
++    if (note && RemOwnerClient(&note->ldn_Client))
++    {
++        /* The library goes on, and is not going to release the holder */
++        FreeMem(note, sizeof(*note));
++        RemOwnerClient(&holder->ldh_Client);
++    }
++    DropTaskOwner(holder->ldh_Handed);
++}
++
 +/* RemOwnerClient() has given it to us */
 +static void LDHolderOut(struct LDHolder *holder)
 +{
 +    struct IntLDDemonBase *ldBase = holder->ldh_Base;
 +
 +    if (!holder->ldh_HasLetGo)
-+        DropTaskOwner(holder->ldh_Handed);
++        LDLetGo(holder);
 +    FreeMem(holder, sizeof(*holder));
 +}
 +
@@ -248,10 +267,7 @@ index aba65df1..e406f7e0 100644
 +    struct IntLDDemonBase *ldBase = holder->ldh_Base;
 +
 +    if (phase == OCP_GONE)                          /* nobody works in that name any more */
-+    {
-+        holder->ldh_HasLetGo = TRUE;
-+        DropTaskOwner(holder->ldh_Handed);
-+    }
++        LDLetGo(holder);
 +    else if (phase == OCP_FREE)
 +        FreeMem(holder, sizeof(*holder));
 +}
@@ -263,7 +279,6 @@ index aba65df1..e406f7e0 100644
 +
 +    if (phase == OCP_END)
 +    {
-+        RemOwnerClient(client);                     /* nobody has it open, so OCP_FREE comes */
 +        if (RemOwnerClient(&note->ldn_Holder->ldh_Client))
 +            LDHolderOut(note->ldn_Holder);
 +    }
@@ -284,6 +299,7 @@ index aba65df1..e406f7e0 100644
 +        holder->ldh_Client.oc_Function = LDHolderEnds;
 +        note->ldn_Client.oc_Function = LDHandedEnds;
 +        note->ldn_Holder = holder;
++        holder->ldh_Note = note;
 +        holder->ldh_Base = note->ldn_Base = ldBase;
 +        HoldTaskOwner(handed);
 +        if (AddOwnerClient(owner, &holder->ldh_Client))
@@ -291,6 +307,7 @@ index aba65df1..e406f7e0 100644
 +            if (!AddOwnerClient(handed, &note->ldn_Client))
 +            {
 +                /* It has ended: there is nothing to hold */
++                holder->ldh_Note = NULL;
 +                FreeMem(note, sizeof(*note));
 +                if (RemOwnerClient(&holder->ldh_Client))
 +                    LDHolderOut(holder);
@@ -380,7 +397,7 @@ index aba65df1..e406f7e0 100644
  /*
   * The setup is over: remember the owner, if anybody has entered. That does not
   * ask whether it was successful. A module that failed ends when its segments are
-@@ -320,6 +493,7 @@ static void LDEndBegin(struct IntLDDemonBase *ldBase, struct LDOwned *owned, APT
+@@ -320,6 +510,7 @@ static void LDEndBegin(struct IntLDDemonBase *ldBase, struct LDOwned *owned, APT
          owned->ldo_Base = ldBase;
          owned->ldo_List = list;
          owned->ldo_Module = module;
@@ -388,7 +405,7 @@ index aba65df1..e406f7e0 100644
          AddOwnerClient(ldBase->dl_Owner, &owned->ldo_Client);
      }
      else
-@@ -502,6 +676,7 @@ static void LDEndOwned(struct IntLDDemonBase *ldBase, struct LDOwned *owned, BPT
+@@ -502,6 +693,7 @@ static void LDEndOwned(struct IntLDDemonBase *ldBase, struct LDOwned *owned, BPT
          owned->ldo_Msg.mn_Length = sizeof(struct LDOwned);
          owned->ldo_SegList = seglist;
          owned->ldo_FreeFunc = freefunc;
@@ -396,7 +413,7 @@ index aba65df1..e406f7e0 100644
          owned->ldo_Last.oc_Function = LDLastEnds;
          owned->ldo_Last.oc_Flags = OCF_LAST;
          AddOwnerClient(owned->ldo_Owner, &owned->ldo_Last);
-@@ -1138,6 +1313,8 @@ AROS_LH2(struct Library *, OpenLibrary,
+@@ -1138,6 +1330,8 @@ AROS_LH2(struct Library *, OpenLibrary,
                      list->tsl_Opening[i].tso_Inside = opening;
          LDOpened(context, opening, library, place);
      }
@@ -405,7 +422,7 @@ index aba65df1..e406f7e0 100644
  
      LDReleaseObject(object, SysBase);
  
-@@ -1774,6 +1951,12 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+@@ -1774,6 +1968,12 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
          ldBase->dl_Owner = context->tcx_Owner;
          HoldTaskOwner(ldBase->dl_Owner);
          EndTaskContext(context, TRUE);

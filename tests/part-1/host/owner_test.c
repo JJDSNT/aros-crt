@@ -354,14 +354,23 @@ static void h3(void)
 
 /* h4: step 4 of part 2. Each opener holds what a library handed out; it ends when the last one goes (end 0),
    or before, because no block is left (end 1). The records are those of rom/lddemon/lddemon.c. */
-struct holder { struct OwnerClient c; struct TaskOwner *handed; int has_let_go; };
+struct note; struct holder { struct OwnerClient c; struct TaskOwner *handed; struct note *note; int has_let_go; };
 struct note { struct OwnerClient c; struct holder *holder; };
-static atomic_int told, held;
-static void holder_out(struct holder *h) { if (!h->has_let_go) owner_Drop(P, h->handed); atomic_fetch_sub(&held, 1); free(h); }
+static atomic_int told, held, notes;
+/* Each of the two is released once: the holder by the end of what was handed out, or by itself if it has taken the
+   note out; the note by the holder, whichever way that goes. The note lasts as long as the holder's count. */
+static void let_go(struct holder *h)
+{
+    struct TaskOwner *handed = h->handed; struct note *n = h->note;
+    h->has_let_go = 1;
+    if (n && owner_Release(P, &n->c)) { atomic_fetch_sub(&notes, 1); free(n); owner_Release(P, &h->c); }
+    owner_Drop(P, handed);
+}
+static void holder_out(struct holder *h) { if (!h->has_let_go) let_go(h); atomic_fetch_sub(&held, 1); free(h); }
 static void holder_ends(struct OwnerClient *c, ULONG phase, ULONG how)
-{ struct holder *h = (struct holder *)c; if (phase == OCP_GONE) { h->has_let_go = 1; owner_Drop(P, h->handed); } else if (phase == OCP_FREE) { atomic_fetch_sub(&held, 1); free(h); } }
+{ struct holder *h = (struct holder *)c; if (phase == OCP_GONE) let_go(h); else if (phase == OCP_FREE) { atomic_fetch_sub(&held, 1); free(h); } }
 static void note_ends(struct OwnerClient *c, ULONG phase, ULONG how)
-{ struct note *n = (struct note *)c; if (phase == OCP_END) { owner_Release(P, c); if (owner_Release(P, &n->holder->c)) holder_out(n->holder); } else if (phase == OCP_FREE) free(n); }
+{ struct note *n = (struct note *)c; if (phase == OCP_END) { if (owner_Release(P, &n->holder->c)) holder_out(n->holder); } else if (phase == OCP_FREE) { atomic_fetch_sub(&notes, 1); free(n); } }
 static void sign(struct OwnerClient *c, ULONG phase, ULONG how) { if (phase == OCP_END) { atomic_fetch_add(&told, 1); owner_Release(P, c); } else if (phase == OCP_FREE) free(c); }
 static void *h4_opener(void *arg)
 {
@@ -370,9 +379,9 @@ static void *h4_opener(void *arg)
         struct OwnerClient *known = owner_Find(P, OWNER(ctx), handed, &held);
         if (known) { if (owner_Release(P, known)) holder_out((struct holder *)known); continue; }
         struct holder *h = calloc(1, sizeof(*h)); struct note *n = calloc(1, sizeof(*n));
-        h->c.oc_Key = h->handed = handed; h->c.oc_Key2 = &held; h->c.oc_Function = holder_ends; n->c.oc_Function = note_ends; n->holder = h;
-        owner_Hold(P, handed); atomic_fetch_add(&held, 1); CHECK(owner_Enter(P, OWNER(ctx), &h->c));
-        if (!owner_Enter(P, handed, &n->c)) { free(n); if (owner_Release(P, &h->c)) holder_out(h); }
+        h->c.oc_Key = h->handed = handed; h->c.oc_Key2 = &held; h->c.oc_Function = holder_ends; n->c.oc_Function = note_ends; n->holder = h; h->note = n;
+        owner_Hold(P, handed); atomic_fetch_add(&held, 1); atomic_fetch_add(&notes, 1); CHECK(owner_Enter(P, OWNER(ctx), &h->c));
+        if (!owner_Enter(P, handed, &n->c)) { h->note = NULL; atomic_fetch_sub(&notes, 1); free(n); if (owner_Release(P, &h->c)) holder_out(h); }
     }
     pthread_barrier_wait(&barrier);
     owner_Leave(P, me, ctx, FALSE); owner_Drop(P, handed); free(me); return NULL;     /* the drop: the library was open until here */
@@ -389,9 +398,10 @@ static void h4(void)
         if (i % 4 == 3) { owner_End(P, handed, OCH_OWN); CHECK(told == 1); }          /* while they are opening it */
         pthread_barrier_wait(&barrier);
         if (i % 4 == 1) { owner_End(P, handed, OCH_OWN); CHECK(told == 1); }          /* while they are ending */
-        owner_Drop(P, handed);
+        if (i % 4 != 2) owner_Drop(P, handed);
         for (k = 0; k < 4; k++) pthread_join(t[k], NULL);
-        pthread_barrier_destroy(&barrier); CHECK(told == 1); CHECK(held == 0);
+        if (i % 4 == 2) { CHECK(told == 0); CHECK(held == 0); CHECK(notes == 0); owner_Drop(P, handed); }     /* the library stays, and nothing of them */
+        pthread_barrier_destroy(&barrier); CHECK(told == 1); CHECK(held == 0); CHECK(notes == 0);
     }
     free(me); nothing_left();
 }

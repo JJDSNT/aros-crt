@@ -477,6 +477,8 @@ By the owner, 2026-12-27: step 4 may be implemented on our branch, criteria unch
 
 The first version freed what F79 asks for, and *grew by itself:* a program that lives on, opens a library and closes it, again and again, while the library is unloaded in between, lost 832 bytes each time (m68k 368) until its end. The unchanged system and step 3 lose none (*measured on x86_64*). The record of a holder stayed though no block was out. **Now holders let go as soon as no block is left.** `hand e` is the test.
 
+**The second version grew too, in the other case:** the library *stays loaded* and programs come and go. Each program left 208 bytes for each library with memory of its own, until that library was unloaded (`posixc` and `stdcio` are such: about 420 bytes for an ordinary C program). `hand` did not see it, for it measured after the unloading; the tests of step 3 on AArch64 did. **Now whichever side ends first takes both records out.** `hand p` is the test, and `h4` on the build machine counts the records before the library ends.
+
 **An owner that ends with its last hold.** For this, what a library handed out has to end from two sides: no holder, or no block. The first form of this changed `DropTaskOwner()` for *every* owner. No owner of part 1 can come there (*read*), but the contract became weaker: `OCP_END` could come from a function that does not look for `Forbid()`, to a client that may wait. **Decided by the owner, 2026-12-27:** a private kind, `TOK_HELD`, and nothing changes for the others.
 
 | | `TOK_RUN`, `TOK_MODULE`, `TOK_TASK` | `TOK_HELD` |

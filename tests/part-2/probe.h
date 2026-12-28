@@ -4,6 +4,12 @@
 #include <exec/memory.h>
 #include <dos/dos.h>
 #include <dos/dostags.h>
+/* How deep in Forbid(). On AArch64 exec keeps it for each CPU, out of reach: there it is only seen whether another task ran */
+#ifdef __aarch64__
+#define FORBIDS() 0
+#else
+#define FORBIDS() SysBase->TDNestCnt
+#endif
 #ifdef __mc68000
 #define ENTRY_SYSBASE(a6) (*(struct ExecBase *volatile *)4)
 #else

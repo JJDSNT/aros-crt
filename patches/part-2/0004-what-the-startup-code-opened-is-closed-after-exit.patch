@@ -1,0 +1,590 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index c9c06396..a72a07fb 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -10,6 +10,8 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ #include <exec/memory.h>
+ #include <exec/semaphores.h>
+ #include <dos/dos.h>
+@@ -863,8 +865,15 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+         return __init_stdfiles(PosixCBase) ? 1 : __posixc_open_failed(PosixCBase);
+ }
+ 
++extern APTR TaskResBase;
++
++#define POSIXC_FHF_WRITE 0x80000000     /* dos.library's FHF_WRITE: output in the buffer */
++
+ void __exit_fd(struct PosixCIntBase *PosixCBase)
+ {
++    struct TaskContext *context = CurrentTaskContext(FALSE);
++    BOOL left = context && context->tcx_Program == TCP_LEFT;
++    fdesc *desc;
+     int i;
+ 
+     /* A pthread worker shares its creator Process' descriptor table; the
+@@ -877,8 +886,13 @@ void __exit_fd(struct PosixCIntBase *PosixCBase)
+     {
+         /* Not a number that is only reserved. close() would set errno, and if
+            the opening of this base failed there is no stdc.library yet. */
+-        if (__getfdesc(--i))
+-            close(i);
++        if (!(desc = __getfdesc(--i)))
++            continue;
++        /* A program that left by Exit(): its files are closed, but only return
++           and exit() write what is still in their buffers. */
++        if (left && desc->fcb->opencount == 1 && !(desc->fcb->privflags & (_FCB_DONTCLOSE_FH | _FCB_ISDIR)))
++            ((struct FileHandle *)BADDR(desc->fcb->handle))->fh_Flags &= ~POSIXC_FHF_WRITE;
++        close(i);
+     }
+ }
+ 
+diff --git a/compiler/crt/posixc/posixc.conf b/compiler/crt/posixc/posixc.conf
+index e10b607b..dcd5cce6 100644
+--- a/compiler/crt/posixc/posixc.conf
++++ b/compiler/crt/posixc/posixc.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.57
++version 0.58
+ basename PosixC
+ libbasetypeextern struct PosixCBase
+ libbasetype struct PosixCIntBase
+diff --git a/compiler/crt/stdc/__stdc_startup.c b/compiler/crt/stdc/__stdc_startup.c
+index 77e1ab43..1e362f06 100644
+--- a/compiler/crt/stdc/__stdc_startup.c
++++ b/compiler/crt/stdc/__stdc_startup.c
+@@ -5,6 +5,8 @@
+ #include <dos/stdio.h>
+ #include <exec/alerts.h>
+ #include <proto/exec.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ 
+ #include <assert.h>
+ #include <setjmp.h>
+@@ -15,6 +17,23 @@
+ #include "__exitfunc.h"
+ #include "debug.h"
+ 
++extern APTR TaskResBase;
++
++/* So that dos.library knows whether the startup code of the program will close
++   the libraries that it opened. A program that leaves by Exit() has no end. */
++static void __stdc_tell_program(struct StdCIntBase *StdCBase, ULONG state)
++{
++    struct TaskContext *context = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(FALSE) : NULL;
++
++    if (!context || context->tcx_Program >= TCP_ENDED)
++        return;
++    if (state == TCP_RUNNING)
++        context->tcx_Started = (struct Library *)StdCBase;
++    else if (context->tcx_Started != (struct Library *)StdCBase)
++        return;
++    context->tcx_Program = state;
++}
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -62,6 +81,7 @@
+     StdCBase->startup_errorptr = errorptr;
+     *StdCBase->exit_jmpbuf = *exitjmp;
+     StdCBase->startup_task = FindTask(NULL);
++    __stdc_tell_program(StdCBase, TCP_RUNNING);
+ }
+ 
+ /*****************************************************************************
+@@ -109,6 +129,7 @@
+     struct ETask *etask = GetETask(FindTask(NULL));
+     if (etask)
+         etask->et_Result1 = *StdCBase->startup_errorptr;
++    __stdc_tell_program(StdCBase, TCP_ENDED);
+ 
+     if (!(StdCBase->flags & ABNORMAL_EXIT))
+         __callexitfuncs();
+diff --git a/compiler/crt/stdc/__stdio.c b/compiler/crt/stdc/__stdio.c
+index 725f6b27..eed05df8 100644
+--- a/compiler/crt/stdc/__stdio.c
++++ b/compiler/crt/stdc/__stdio.c
+@@ -10,6 +10,8 @@
+ #include <proto/alib.h>
+ #include <proto/exec.h>
+ #include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ 
+ #include "__stdio.h"
+ #include "__stdcio_intbase.h"
+@@ -18,6 +20,8 @@
+ 
+ #include "debug.h"
+ 
++extern APTR TaskResBase;
++
+ /* For each opener stdin, stdout and stderr may be different */
+ static int __init_stdio(struct StdCIOIntBase *StdCIOBase)
+ {
+@@ -69,6 +73,7 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+     FILE *stream;
+     struct Process *me;
+     BPTR cis = BNULL, cos = BNULL;
++    struct TaskContext *context = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(FALSE) : NULL;
+ 
+     D(bug("[%s] %s: StdCIOBase = 0x%p, DOSBase = 0x%p\n", STDCNAME, __func__, StdCIOBase, DOSBase));
+ 
+@@ -82,6 +87,7 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+        started the C runtime itself, so the Shell's Close() dropped the
+        program's buffered tail and its script stopped (2026-09-16). */
+ #define STDCIO_FHF_MODEBITS (0x00000004 | 0x00000008)   /* FHF_LINEBUF | FHF_NOBUF */
++#define STDCIO_FHF_WRITE 0x80000000                     /* FHF_WRITE: output in the buffer */
+     /* The base can outlive the handles it cached. A library's root base
+        is closed when the library is expunged, by whichever task ran the
+        low-memory handlers, long after the process it was opened in closed
+@@ -113,6 +119,9 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+     {
+         D(bug("[%s] %s: stream @ 0x%p, fh = 0x%p\n", STDCNAME, __func__, stream, stream->fh));
+         stream->flags |= __STDCIO_STDIO_DONTFREE;
++        /* Only return and exit() write what is still in the buffer */
++        if (context && context->tcx_Program == TCP_LEFT && !(stream->flags & __STDCIO_STDIO_DONTCLOSE))
++            ((struct FileHandle *)BADDR(stream->fh))->fh_Flags &= ~STDCIO_FHF_WRITE;
+         fclose(stream);
+     }
+ 
+diff --git a/compiler/crt/stdc/stdc.conf b/compiler/crt/stdc/stdc.conf
+index faddca98..706f0bfe 100644
+--- a/compiler/crt/stdc/stdc.conf
++++ b/compiler/crt/stdc/stdc.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.56
++version 0.57
+ basename StdC
+ libbasetypeextern struct StdCBase
+ libbasetype struct StdCIntBase
+diff --git a/compiler/crt/stdc/stdcio.conf b/compiler/crt/stdc/stdcio.conf
+index b03c07eb..291e709f 100644
+--- a/compiler/crt/stdc/stdcio.conf
++++ b/compiler/crt/stdc/stdcio.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.13
++version 0.14
+ basename StdCIO
+ libbasetypeextern struct StdCIOBase
+ libbasetype struct StdCIOIntBase
+diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
+index 07d6507a..907bbde0 100644
+--- a/rom/dos/dos_intern.h
++++ b/rom/dos/dos_intern.h
+@@ -163,7 +163,7 @@ extern struct DosPacket *BCPL_WaitPkt(struct Process *me);
+    the rights and the segments of the program are still there. */
+ struct TaskContext;
+ BOOL internal_BeginRun(struct TaskContext **run, struct DosLibrary *DOSBase);
+-void internal_EndRun(struct TaskContext *run, struct DosLibrary *DOSBase);
++void internal_EndRun(struct TaskContext *run, BPTR code, struct DosLibrary *DOSBase);
+ void internal_EndProcess(struct DosLibrary *DOSBase);
+ 
+ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
+diff --git a/rom/dos/run_support.c b/rom/dos/run_support.c
+index 6c1c91e2..337288f4 100644
+--- a/rom/dos/run_support.c
++++ b/rom/dos/run_support.c
+@@ -7,6 +7,7 @@
+ #include <proto/exec.h>
+ #include <proto/dos.h>
+ #include <resources/task.h>
++#include <dos/bptr.h>
+ 
+ #include "dos_intern.h"
+ 
+@@ -26,14 +27,67 @@ BOOL internal_BeginRun(struct TaskContext **run, struct DosLibrary *DOSBase)
+     return FALSE;
+ }
+ 
+-/* IoErr() is a result of the program, and stays. */
+-void internal_EndRun(struct TaskContext *run, struct DosLibrary *DOSBase)
++static BOOL is_Inside(APTR place, BPTR code)
++{
++    for (; code; code = AROS_SEG_NEXT(code))
++        if ((UBYTE *)place >= (UBYTE *)AROS_SEG_BASE(code)
++            && (UBYTE *)place < (UBYTE *)AROS_SEG_BASE(code) + AROS_SEG_SIZE(code))
++            return TRUE;
++    return FALSE;
++}
++
++/*
++ * A program that left by Exit() did not come back to its startup code, which
++ * would have closed the libraries that it was linked with. That is done here,
++ * as Exit() itself does it for dos.library.
++ *
++ * What the program opened by a call of its own is left alone: it may have given
++ * the base to somebody else, and we cannot know. The startup code opens all its
++ * libraries from one place. The one from which the program's stdc.library was
++ * opened is that place, for only the startup code hands over that base.
++ *
++ * code: the program's segments, or BNULL if they stay. Then it may go on, in
++ * another process.
++ */
++static void close_LeftOpenings(struct TaskContext *run, BPTR code)
++{
++    struct TaskOpenings *list;
++    struct TaskOpening *o;
++    APTR place = NULL;
++    ULONG i;
++
++    if (run->tcx_Program != TCP_RUNNING)
++        return;
++    run->tcx_Program = TCP_LEFT;
++    if (!code)
++        return;
++
++    for (list = run->tcx_Openings; list && !place; list = list->tsl_Next)
++        for (i = 0; i < TSL_OPENINGS && !place; i++)
++            if (list->tsl_Opening[i].tso_Base == run->tcx_Started)
++                /* It can have been opened for another library */
++                for (o = &list->tsl_Opening[i]; o && !place; o = o->tso_Inside)
++                    if (is_Inside(o->tso_Place, code))
++                        place = o->tso_Place;
++    if (!place)
++        return;
++
++    for (list = run->tcx_Openings; list; list = list->tsl_Next)
++        for (i = 0; i < TSL_OPENINGS; i++)
++            if (list->tsl_Opening[i].tso_Place == place)
++                for (; list->tsl_Opening[i].tso_Count; list->tsl_Opening[i].tso_Count--)
++                    CloseLibrary(list->tsl_Opening[i].tso_Base);
++}
++
++/* IoErr() is a result of the program, and stays. code: see above. */
++void internal_EndRun(struct TaskContext *run, BPTR code, struct DosLibrary *DOSBase)
+ {
+     LONG result2;
+ 
+     if (!run)
+         return;
+     result2 = IoErr();
++    close_LeftOpenings(run, code);
+     EndTaskContext(run, FALSE);
+     SetIoErr(result2);
+ }
+@@ -42,9 +96,13 @@ void internal_EndRun(struct TaskContext *run, struct DosLibrary *DOSBase)
+ void internal_EndProcess(struct DosLibrary *DOSBase)
+ {
+     struct TaskContext *context;
++    BPTR *segarray = BADDR(((struct Process *)FindTask(NULL))->pr_SegList);
+ 
+     if (!TaskResBase)
+         return;
+     while ((context = CurrentTaskContext(FALSE)))
++    {
++        close_LeftOpenings(context, segarray ? segarray[3] : BNULL);
+         EndTaskContext(context, FALSE);
++    }
+ }
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index 1299d3ba..36098f78 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -94,6 +94,8 @@
+     D(BOOL injected;)
+     APTR seccookie = NULL;
+     struct TaskContext *run;
++    struct CommandLineInterface *cli = BADDR(me->pr_CLI);
++    BPTR module = cli ? cli->cli_Module : BNULL, code;
+     struct Library *M68KEmuBase = NULL;
+ 
+     ASSERT_VALID_PROCESS(me);
+@@ -138,7 +140,7 @@
+         stack=(UBYTE *)AllocMem(stacksize,MEMF_ANY);
+         if(stack==NULL)
+         {
+-            internal_EndRun(run, DOSBase);
++            internal_EndRun(run, BNULL, DOSBase);
+             SetIoErr(ERROR_NO_FREE_STORE);
+             return -1;
+         }
+@@ -181,7 +183,18 @@
+ #endif
+     ret = NewStackSwap(&sss, CallEntry, &args);
+ 
+-    internal_EndRun(run, DOSBase);
++    /* A program can take its code away from its caller by clearing cli_Module,
++       or put other code there. Somebody who runs a program without this has the
++       code of his own there. */
++    code = segList;
++    if (cli)
++    {
++        if (module && !cli->cli_Module)
++            code = BNULL;
++        else if (module == segList)
++            code = cli->cli_Module;
++    }
++    internal_EndRun(run, code, DOSBase);
+ 
+     if (seccookie)
+         secSetUIDEnd(seccookie);
+diff --git a/rom/dos/systemtaglist.c b/rom/dos/systemtaglist.c
+index ae5cc6d1..d235b91a 100644
+--- a/rom/dos/systemtaglist.c
++++ b/rom/dos/systemtaglist.c
+@@ -607,7 +607,7 @@ LONG internal_RunBootShell(BPTR shellseg, BPTR sis, BPTR sos, BPTR script, struc
+         currdir = DupLock(me->pr_CurrentDir);
+         if (!currdir)
+         {
+-            internal_EndRun(run, DOSBase);
++            internal_EndRun(run, BNULL, DOSBase);
+             goto end;
+         }
+     }
+@@ -640,7 +640,7 @@ LONG internal_RunBootShell(BPTR shellseg, BPTR sis, BPTR sos, BPTR script, struc
+         oldName = me->pr_Task.tc_Node.ln_Name;
+         me->pr_Task.tc_Node.ln_Name = "Initial CLI";
+         CallEntry((STRPTR)dp, 0, (LONG_FUNC)((BPTR *)BADDR(shellseg) + 1), me);
+-        internal_EndRun(run, DOSBase);
++        internal_EndRun(run, BNULL, DOSBase);
+         me->pr_ReturnAddr = oldReturnAddr;
+         me->pr_Task.tc_Node.ln_Name = oldName;
+ 
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 5cc6551c..aba65df1 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -976,6 +976,109 @@ static struct LDObjectNode *LDLockObject(CONST_STRPTR name, struct ExecBase *Sys
+ }
+ #endif
+ 
++/*
++ * What a starting program opens, and from where. If it leaves by Exit(), its
++ * startup code does not close what it has opened, and dos.library does it. The
++ * openings that the program itself makes are not the system's to close, so the
++ * two have to be told apart; see rom/dos/run_support.c. Nothing is noted once
++ * the C library knows that the program runs.
++ *
++ * Without memory an opening is not noted, and not closed later.
++ */
++static void LDForgetOpenings(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    struct TaskOpenings *list = (struct TaskOpenings *)client, *next;
++
++    list->tsl_Context->tcx_Program = TCP_ENDED;
++    list->tsl_Context->tcx_Openings = NULL;
++    for (; list; list = next)
++    {
++        next = list->tsl_Next;
++        FreeMem(list, sizeof(*list));
++    }
++}
++
++static struct TaskOpening *LDNoteOpening(struct IntLDDemonBase *ldBase, struct TaskContext *context, struct ExecBase *SysBase)
++{
++    struct TaskOpenings *list, *last = NULL;
++    ULONG i;
++
++    for (list = context->tcx_Openings; list; last = list, list = list->tsl_Next)
++        for (i = 0; i < TSL_OPENINGS; i++)
++            if (!list->tsl_Opening[i].tso_Count)
++            {
++                list->tsl_Opening[i].tso_Count = 1;
++                return &list->tsl_Opening[i];
++            }
++
++    list = AllocMem(sizeof(*list), MEMF_PUBLIC | MEMF_CLEAR);
++    if (!list)
++        return NULL;
++    list->tsl_Context = context;
++    if (last)
++        last->tsl_Next = list;
++    else
++    {
++        list->tsl_Client.oc_Function = LDForgetOpenings;
++        list->tsl_Client.oc_Flags = OCF_ENDONLY | OCF_LAST;
++        if (!AddOwnerClient(context->tcx_Owner, &list->tsl_Client))
++        {
++            FreeMem(list, sizeof(*list));
++            return NULL;
++        }
++        context->tcx_Openings = list;
++    }
++    list->tsl_Opening[0].tso_Count = 1;
++    return &list->tsl_Opening[0];
++}
++
++/* The last one that is noted for this base, and for this place if it is given */
++static struct TaskOpening *LDFindOpening(struct TaskContext *context, struct Library *library, APTR place, struct TaskOpening *but)
++{
++    struct TaskOpenings *list;
++    struct TaskOpening *found = NULL;
++    ULONG i;
++
++    for (list = context->tcx_Openings; list; list = list->tsl_Next)
++        for (i = 0; i < TSL_OPENINGS; i++)
++        {
++            struct TaskOpening *o = &list->tsl_Opening[i];
++
++            if (o->tso_Count && o != but && o->tso_Base == library && (!place || o->tso_Place == place))
++                found = o;
++        }
++    return found;
++}
++
++/* A program that opens and closes without end must not make the list longer */
++static void LDOpened(struct TaskContext *context, struct TaskOpening *opening, struct Library *library, APTR place)
++{
++    struct TaskOpening *same;
++
++    if (library && !(same = LDFindOpening(context, library, place, opening)))
++    {
++        opening->tso_Base = library;
++        opening->tso_Place = place;
++        return;
++    }
++    if (library)
++        same->tso_Count++;
++    opening->tso_Base = NULL;
++    opening->tso_Inside = NULL;
++    opening->tso_Count = 0;
++}
++
++static void LDClosed(struct TaskContext *context, struct Library *library)
++{
++    struct TaskOpening *opening = LDFindOpening(context, library, NULL, NULL);
++
++    if (opening && !--opening->tso_Count)
++    {
++        opening->tso_Base = NULL;
++        opening->tso_Inside = NULL;
++    }
++}
++
+ AROS_LH2(struct Library *, OpenLibrary,
+     AROS_LHA(STRPTR, libname, A1),
+     AROS_LHA(ULONG, version, D0),
+@@ -986,6 +1089,9 @@ AROS_LH2(struct Library *, OpenLibrary,
+     struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
+     struct Library *library;
+     struct LDObjectNode *object;
++    struct TaskContext *context;
++    struct TaskOpening *opening = NULL, *inside = NULL;
++    APTR place = __builtin_return_address(0);
+ 
+ #ifdef __mc68000__
+     /* Match Exec's classic m68k low-word version handling before lookup. */
+@@ -999,9 +1105,40 @@ AROS_LH2(struct Library *, OpenLibrary,
+     if (!object)
+         return NULL;
+ 
++    context = TaskResBase ? CurrentTaskContext(FALSE) : NULL;
++    if (context && context->tcx_Program == TCP_STARTING)
++    {
++        opening = LDNoteOpening(ldBase, context, SysBase);
++        if (opening)
++        {
++            opening->tso_Inside = inside = context->tcx_Opening;
++            context->tcx_Opening = opening;
++        }
++    }
++
+     /* Call the EXEC's OpenLibrary function */
+     library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
+ 
++    if (opening)
++    {
++        context->tcx_Opening = inside;
++        LDOpened(context, opening, library, place);
++    }
++    else if (!context && library && TaskResBase
++             && (context = CurrentTaskContext(FALSE)) && context->tcx_Program == TCP_STARTING
++             && (opening = LDNoteOpening(ldBase, context, SysBase)))
++    {
++        /* The context was begun inside this opening, and so were all others */
++        struct TaskOpenings *list;
++        ULONG i;
++
++        for (list = context->tcx_Openings; list; list = list->tsl_Next)
++            for (i = 0; i < TSL_OPENINGS; i++)
++                if (list->tsl_Opening[i].tso_Count && !list->tsl_Opening[i].tso_Inside && &list->tsl_Opening[i] != opening)
++                    list->tsl_Opening[i].tso_Inside = opening;
++        LDOpened(context, opening, library, place);
++    }
++
+     LDReleaseObject(object, SysBase);
+ 
+     return library;
+@@ -1064,6 +1201,10 @@ AROS_LH1(void, CloseLibrary,
+         /* taken before the vector runs: the library may be gone after it */
+         struct LDObjectNode *object = LDLockObject(library->lib_Node.ln_Name, SysBase);
+ #endif
++        struct TaskContext *context = TaskResBase ? CurrentTaskContext(FALSE) : NULL;
++
++        if (context && context->tcx_Program == TCP_STARTING && context->tcx_Openings)
++            LDClosed(context, library);
+         Forbid();
+         seglist = AROS_LVO_CALL0(BPTR, struct Library *, library, 2, );
+         if( seglist )
+diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
+index 0c8cb191..5b5a8837 100644
+--- a/rom/task/owner_core.c
++++ b/rom/task/owner_core.c
+@@ -77,6 +77,8 @@ struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, stru
+     }
+     ctx->tcn_Public.tcx_Owner = owner;
+     ctx->tcn_Public.tcx_Kind = owner->to_Kind;
++    if (join || kind != TOK_RUN)
++        ctx->tcn_Public.tcx_Program = TCP_ENDED;        /* there is none to start */
+     ctx->tcn_Previous = PLACE_CONTEXT(op, me);
+     ctx->tcn_Task = me;
+     ctx->tcn_TaskID = PLACE_TASKID(me);
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 2c5bcdea..0b561d26 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -102,6 +102,28 @@ struct TaskContext
+                                                    one just before it opens that to work for its
+                                                    own opener, and to NULL after. For libraries
+                                                    with option ownerbase of genmodule           */
++    ULONG               tcx_Program;            /* TCP_#?                                       */
++    struct Library      *tcx_Started;           /* the stdc.library that the startup code of the
++                                                   program gave to __stdc_program_startup()     */
++    struct TaskOpenings *tcx_Openings;          /* by lddemon, as long as TCP_STARTING          */
++    struct TaskOpening  *tcx_Opening;           /* private to lddemon: what is being opened     */
++};
++
++/* What the C library knows of the program that a context was begun for */
++#define TCP_STARTING                    (0)     /* the C library has not been started, perhaps
++                                                   never will be: openings are noted            */
++#define TCP_RUNNING                     (1)
++#define TCP_ENDED                       (2)     /* the startup code closes what it opened       */
++#define TCP_LEFT                        (3)     /* by Exit(), so it does not: dos.library does.
++                                                   What was not written is not written now      */
++
++/* An opening of a library in a starting program */
++struct TaskOpening
++{
++    struct Library      *tso_Base;              /* or NULL: closed again, or not successful     */
++    APTR                tso_Place;              /* where the call returns to                    */
++    struct TaskOpening  *tso_Inside;            /* the opening during which it was made         */
++    ULONG               tso_Count;
+ };
+ 
+ /* BeginTaskContext(): kinds of a new owner */
+@@ -137,6 +159,15 @@ struct OwnerClient
+ #define OCP_GONE                        (2)     /* nobody uses the owner: release the contents  */
+ #define OCP_FREE                        (3)     /* nobody has the client open: free it          */
+ 
++#define TSL_OPENINGS                    (8)
++struct TaskOpenings
++{
++    struct OwnerClient  tsl_Client;             /* of the first one: frees them all             */
++    struct TaskOpenings *tsl_Next;
++    struct TaskContext  *tsl_Context;
++    struct TaskOpening  tsl_Opening[TSL_OPENINGS];
++};
++
+ /* How an owner ends */
+ #define OCH_OWN                         (0)     /* in the task that worked in its name          */
+ #define OCH_FOREIGN                     (1)     /* that task was removed by the present one     */

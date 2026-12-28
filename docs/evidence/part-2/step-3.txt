@@ -1,0 +1,974 @@
+Step 3 of part 2 (F72), 2026-12-27. P2-e, p2e = step 2; P2-f, p2f = step 3; 0 = without parts 1 and 2; P2-fk = kernel of step 3 with old libraries. x86_64 hosted, one CPU; AArch64 QEMU, four CPUs; m68k emulated
+
+=== Red: step 2
+[p2reda] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 107328 bytes, 107328 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1717264 bytes, 107329 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2reda] left -p crel: rc 10
+       one that ends as it should: 107328 bytes
+       1 programs: 107360 bytes, 107360 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 1717792 bytes, 107362 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:crel
+[p2reda] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 113088 bytes, 113088 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1809632 bytes, 113102 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[p2reda] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 107328 bytes, 107328 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1717376 bytes, 107336 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2reda] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 106624 bytes, 106624 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1706112 bytes, 106632 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2reda] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 107360 bytes, 107360 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1717616 bytes, 107351 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2reda] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[a64-p2reda] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 105984 bytes, 105984 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1695664 bytes, 105979 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2reda] left -p crel: rc 10
+       one that ends as it should: 105984 bytes
+       1 programs: 106016 bytes, 106016 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 1696224 bytes, 106014 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:crel
+[a64-p2reda] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 111600 bytes, 111600 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1785680 bytes, 111605 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[a64-p2reda] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 105968 bytes, 105968 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1695664 bytes, 105979 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2reda] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 105664 bytes, 105664 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1690592 bytes, 105662 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2reda] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 105984 bytes, 105984 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1695888 bytes, 105993 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2reda] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[p2m-reda] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12104 bytes, 12104 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 193664 bytes, 12104 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-reda] left -p crel: rc 10
+       one that ends as it should: 12104 bytes
+       1 programs: 12120 bytes, 12120 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 193920 bytes, 12120 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:crel
+[p2m-reda] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 16040 bytes, 16040 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 256640 bytes, 16040 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[p2m-reda] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 12104 bytes, 12104 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 193664 bytes, 12104 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-reda] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 11480 bytes, 11480 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 184400 bytes, 11525 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-reda] left -s cimp x: rc 10
+       one that ends as it should: 96 bytes
+       1 programs: 12208 bytes, 12208 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 193888 bytes, 12118 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-reda] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[p2redb] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[p2redb] lfile check leave: rc 0
+    file 0: "flushed ", in use, can not be deleted
+    file 1: "flushed ", in use, can not be deleted
+    file 2: "write ", in use, can not be deleted
+[p2redb] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[p2redb] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[p2redb] lctor: rc 0
+    handed over
+[p2redb] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[p2redb] lres: rc 0
+[p2redb] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[p2redb] keep resident: rc 0
+    stays
+[p2redb] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2redb] keep heir: rc 0
+    handed over
+[p2redb] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2redb] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 110704 bytes, 110704 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1771504 bytes, 110719 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[a64-p2redb] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[a64-p2redb] lfile check leave: rc 0
+    file 0: "flushed ", in use, can not be deleted
+    file 1: "flushed ", in use, can not be deleted
+    file 2: "write ", in use, can not be deleted
+[a64-p2redb] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[a64-p2redb] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[a64-p2redb] lctor: rc 0
+    handed over
+[a64-p2redb] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[a64-p2redb] lres: rc 0
+[a64-p2redb] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[a64-p2redb] keep resident: rc 0
+    stays
+[a64-p2redb] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[a64-p2redb] keep heir: rc 0
+    handed over
+[a64-p2redb] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[a64-p2redb] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 108256 bytes, 108256 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1732112 bytes, 108257 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-redb] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[p2m-redb] lfile check leave: rc 0
+    file 0: "flushed ", in use, can not be deleted
+    file 1: "flushed ", in use, can not be deleted
+    file 2: "write ", in use, can not be deleted
+[p2m-redb] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[p2m-redb] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[p2m-redb] lctor: rc 0
+    handed over
+[p2m-redb] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[p2m-redb] lres: rc 0
+[p2m-redb] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[p2m-redb] keep resident: rc 0
+    stays
+[p2m-redb] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2m-redb] keep heir: rc 0
+    handed over
+[p2m-redb] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-redb] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 14296 bytes, 14296 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 229464 bytes, 14341 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+=== Green: step 3, a, a2, c
+[gxa] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 560 bytes, 35 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[gxa] left -p crel: rc 10
+       one that ends as it should: 107344 bytes
+       1 programs: 64 bytes, 64 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1104 bytes, 69 for each; bases: stdc 1 stdcio 1 posixc 1
+    NOT zero: C:crel
+[gxa] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 113088 bytes, 113088 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1809792 bytes, 113112 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[gxa] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 720 bytes, 45 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[gxa] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 336 bytes, 336 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5360 bytes, 335 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[gxa] left -w cend: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 832 bytes, 52 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cend
+[gxa] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 64 bytes, 64 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 848 bytes, 53 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-p2gra] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 608 bytes, 38 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-p2gra] left -p crel: rc 10
+       one that ends as it should: 105984 bytes
+       1 programs: 96 bytes, 96 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1120 bytes, 70 for each; bases: stdc 1 stdcio 1 posixc 1
+    NOT zero: C:crel
+[a64-p2gra] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 111616 bytes, 111616 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1785728 bytes, 111608 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[a64-p2gra] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 64 bytes, 64 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 720 bytes, 45 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-p2gra] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 368 bytes, 368 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5408 bytes, 338 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-p2gra] left -w cend: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cend
+[a64-p2gra] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 832 bytes, 52 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-p2gra] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[p2m-ga] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 16 bytes, 16 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 256 bytes, 16 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[p2m-ga] left -p crel: rc 10
+       one that ends as it should: 12104 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 512 bytes, 32 for each; bases: stdc 1 stdcio 1 posixc 1
+    NOT zero: C:crel
+[p2m-ga] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 16040 bytes, 16040 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 256640 bytes, 16040 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[p2m-ga] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 16 bytes, 16 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 256 bytes, 16 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[p2m-ga] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 120 bytes, 120 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 2640 bytes, 165 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[p2m-ga] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 120 bytes, 120 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 480 bytes, 30 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+=== Green: b, d, f, places
+[gxb] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[gxb] lfile check leave: rc 0
+    file 0: "flushed ", deleted
+    file 1: "flushed ", deleted
+    file 2: "write ", deleted
+[gxb] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[gxb] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[gxb] lctor: rc 0
+    handed over
+[gxb] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[gxb] lres: rc 0
+[gxb] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[gxb] keep resident: rc 0
+    stays
+[gxb] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[gxb] keep heir: rc 0
+    handed over
+[gxb] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[gxb] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 110720 bytes, 110720 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1771664 bytes, 110729 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[gxb] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[a64-p2grb] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[a64-p2grb] lfile check leave: rc 0
+    file 0: "flushed ", deleted
+    file 1: "flushed ", deleted
+    file 2: "write ", deleted
+[a64-p2grb] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[a64-p2grb] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[a64-p2grb] lctor: rc 0
+    handed over
+[a64-p2grb] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[a64-p2grb] lres: rc 0
+[a64-p2grb] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[a64-p2grb] keep resident: rc 0
+    stays
+[a64-p2grb] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[a64-p2grb] keep heir: rc 0
+    handed over
+[a64-p2grb] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[a64-p2grb] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 108272 bytes, 108272 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1732208 bytes, 108263 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[p2m-gb] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[p2m-gb] lfile check leave: rc 0
+    file 0: "flushed ", deleted
+    file 1: "flushed ", deleted
+    file 2: "write ", deleted
+[p2m-gb] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[p2m-gb] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[p2m-gb] lctor: rc 0
+    handed over
+[p2m-gb] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[p2m-gb] lres: rc 0
+[p2m-gb] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[p2m-gb] keep resident: rc 0
+    stays
+[p2m-gb] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2m-gb] keep heir: rc 0
+    handed over
+[p2m-gb] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-gb] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 14296 bytes, 14296 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 229464 bytes, 14341 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+=== Only libraries left: cbare; e, first form
+[gd] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[gd] left -p cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[gd] left -w cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[gd] origins left >T:o cimp: rc 0
+[gd] Type T:o: rc 10
+    TYPE: can't open T:o
+    object not found
+[gd] origins left >T:o2 cexp: rc 0
+[gd] Type T:o2: rc 10
+    TYPE: can't open T:o2
+    object not found
+[gd] origins keep heir: rc 0
+    keep heir: opened by its own code
+       stdc.library from place 0, not given to it
+[gd] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[a64-gd] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[a64-gd] left -p cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[a64-gd] left -w cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[a64-gd] origins left >T:o cimp: rc 0
+[a64-gd] Type T:o: rc 10
+    TYPE: can't open T:o
+    object not found
+[a64-gd] origins left >T:o2 cexp: rc 0
+[a64-gd] Type T:o2: rc 10
+    TYPE: can't open T:o2
+    object not found
+[a64-gd] origins keep heir: rc 0
+    keep heir: opened by its own code
+       stdc.library from place 0, not given to it
+[a64-gd] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-gd] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-gd] left -p cbare: DID NOT END
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+[p2m-gd] left -w cbare: DID NOT END
+[p2m-gd] origins left >T:o cimp: DID NOT END
+[p2m-gd] Type T:o: DID NOT END
+[p2m-gd] origins left >T:o2 cexp: DID NOT END
+[p2m-gd] Type T:o2: DID NOT END
+[p2m-gd] origins keep heir: DID NOT END
+[p2m-gd] keep result: DID NOT END
+    RUN INCOMPLETE
+=== The run that did not end, again: h1, h2 alone, i1-i3 limit 100 s, j1 (step 3), j2 (step 2) limit 300 s
+[p2m-h1] left -p cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-h1] left -w cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-h2] left -p cbare: rc 10
+       one that ends as it should: 12088 bytes
+       1 programs: 12088 bytes, 12088 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 193408 bytes, 12088 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:cbare
+[p2m-h2] left -w cbare: rc 10
+       one that ends as it should: 12064 bytes
+       1 programs: 11360 bytes, 11360 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 181760 bytes, 11360 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:cbare
+[p2m-i1] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-i1] left -p cbare: DID NOT END
+[p2m-i1] left -w cbare: DID NOT END
+    RUN INCOMPLETE
+[p2m-i2] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-i2] left -p cbare: DID NOT END
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+[p2m-i2] left -w cbare: DID NOT END
+    RUN INCOMPLETE
+[p2m-i3] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-i3] left -p cbare: DID NOT END
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+[p2m-i3] left -w cbare: DID NOT END
+    RUN INCOMPLETE
+[p2m-j1] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-j1] left -p cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-j1] left -w cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-j2] left cbare: rc 10
+       one that ends as it should: 12088 bytes
+       1 programs: 12088 bytes, 12088 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 193408 bytes, 12088 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:cbare
+[p2m-j2] left -p cbare: rc 10
+       one that ends as it should: 12088 bytes
+       1 programs: 12088 bytes, 12088 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 193408 bytes, 12088 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:cbare
+[p2m-j2] left -w cbare: rc 10
+       one that ends as it should: 12088 bytes
+       1 programs: 11360 bytes, 11360 for each; bases: stdc 2 stdcio 2 posixc 2
+       16 programs: 181760 bytes, 11360 for each; bases: stdc 17 stdcio 17 posixc 17
+    NOT zero: C:cbare
+=== e: another program in front of OpenLibrary()
+[ge] origins + left cimp: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 107328 bytes, 107328 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1717248 bytes, 107328 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+    left cimp: opened by its own code
+       stdc.library from place 0, not given to it
+       stdcio.library from place 0
+       posixc.library from place 0
+[ge] origins + left cexp: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 113104 bytes, 113104 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1809472 bytes, 113092 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+    left cexp: opened by its own code
+       stdc.library from place 0, not given to it
+       stdcio.library from place 0
+       posixc.library from place 0
+[ge] origins + lctor: rc 0
+    handed over
+    lctor: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[ge] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[a64-ge] origins + left cimp: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 106000 bytes, 106000 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1695696 bytes, 105981 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+    left cimp: opened by its own code
+       stdc.library from place 0, not given to it
+       stdcio.library from place 0
+       posixc.library from place 0
+[a64-ge] origins + left cexp: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 111616 bytes, 111616 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1785680 bytes, 111605 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+    left cexp: opened by its own code
+       stdc.library from place 0, not given to it
+       stdcio.library from place 0
+       posixc.library from place 0
+[a64-ge] origins + lctor: rc 0
+    handed over
+    lctor: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[a64-ge] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[p2m-ge] origins + left cimp: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 12104 bytes, 12104 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 193664 bytes, 12104 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+    left cimp: opened by its own code
+       stdc.library from place 0, not given to it
+       stdcio.library from place 1
+       posixc.library from place 1
+[p2m-ge] origins + left cexp: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 16040 bytes, 16040 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 256640 bytes, 16040 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+    left cexp: opened by its own code
+       stdc.library from place 0, not given to it
+       stdcio.library from place 1
+       posixc.library from place 1
+[p2m-ge] origins + lctor: rc 0
+    handed over
+    lctor: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+[p2m-ge] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+=== Steps 1 and 2 again
+[gxc] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[gxc] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[gxc] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[gxc] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[gxc] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[gxc] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[gxc] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[gxc] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[gxc] mown fall: rc 0
+       one opening asks 32 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       32 allocations failed in turn
+    ok  fail: nothing is lost
+[gxc] leaves: rc 0
+    System:
+[gf] mshare: rc 0
+       base 0000000042d57640 memory 000000004341d4a0 pool 000000004354cc90 used by 1 bases
+       base 000000004386f400 memory 0000000042cf25f0 pool 000000004355dca0 used by 1 bases
+       base 0000000042dcc9e0 memory 0000000042d42fe0 pool 0000000043889240 used by 1 bases
+       base 0000000042dd0080 memory 0000000042cf17b0 pool 000000004389a250 used by 1 bases
+       base 0000000042dd3720 memory 000000004370e750 pool 00000000438ab260 used by 1 bases
+       base 0000000042dd4db0 memory 0000000042d28f50 pool 00000000438bc270 used by 1 bases
+       base 0000000042d3dc90 memory 0000000042d29130 pool 00000000438cd280 used by 1 bases
+       base 0000000042d41330 memory 0000000042d03b30 pool 00000000438de290 used by 1 bases
+[gf] mrace: rc 0
+    ok  race: 0 damaged, 0 refused; 3 ticks
+[gf] othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+[a64-gf] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[a64-gf] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[a64-gf] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[a64-gf] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-gf] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-gf] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-gf] mown fail: rc 0
+       one opening asks 13 times for memory
+       13 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-gf] mown fall: rc 0
+       one opening asks 48 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       48 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-gf] mshare: rc 0
+       base 00000000009525b0 memory 0000000000970370 pool 00000000009f1ac0 used by 1 bases
+       base 00000000009673d0 memory 00000000007bbc40 pool 0000000000a02ad0 used by 1 bases
+       base 0000000000a16b70 memory 000000000090a8c0 pool 0000000000a17100 used by 1 bases
+       base 0000000000a2b1a0 memory 000000000090aa30 pool 0000000000a2b730 used by 1 bases
+       base 0000000000a3f7d0 memory 00000000009c6580 pool 0000000000a3fd60 used by 1 bases
+       base 0000000000a53e00 memory 00000000009c66f0 pool 0000000000a54390 used by 1 bases
+       base 0000000000a68430 memory 00000000009c6860 pool 0000000000a689c0 used by 1 bases
+       base 0000000000a7ca60 memory 0000000000969b30 pool 0000000000a7cff0 used by 1 bases
+[a64-gf] leaves: rc 0
+    Aros:
+[a64-gf] mrace: rc 0
+    ok  race: 0 damaged, 0 refused; 258 ticks
+[p2m-gf] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2m-gf] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-gf] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[p2m-gf] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-gf] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-gf] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-gf] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-gf] mown fall: rc 0
+       one opening asks 31 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       31 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-gf] mshare: rc 0
+       base 07c701bc memory 07c704c0 pool 07831208 used by 1 bases
+       base 07ced124 memory 07831240 pool 078312e8 used by 1 bases
+       base 07d01a34 memory 07d01d38 pool 078313d8 used by 1 bases
+       base 07d03e3c memory 07d04140 pool 07d041e8 used by 1 bases
+       base 07d0627c memory 07d06580 pool 07831410 used by 1 bases
+       base 07d08684 memory 07d08988 pool 07d08a30 used by 1 bases
+       base 07d0aac4 memory 07d0adc8 pool 07831320 used by 1 bases
+       base 07d0cecc memory 07d0d1d0 pool 07d0d278 used by 1 bases
+[p2m-gf] leaves: rc 0
+    System:
+=== Inherited: unchanged system and step 3
+[inh0] left -w cend: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 784 bytes, 49 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cend
+[inh0] left cbare: rc 10
+       one that ends as it should: 12704 bytes
+       1 programs: 12704 bytes, 12704 for each; bases: stdc 4 stdcio 2 posixc 0
+       16 programs: 203264 bytes, 12704 for each; bases: stdc 34 stdcio 17 posixc 0
+    NOT zero: C:cbare
+[inh0] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 124928 bytes, 124928 for each; bases: stdc 4 stdcio 2 posixc 1
+       16 programs: 315968 bytes, 19748 for each; bases: stdc 34 stdcio 17 posixc 1
+    NOT zero: C:cimp
+[inh0] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 124224 bytes, 124224 for each; bases: stdc 4 stdcio 2 posixc 1
+       16 programs: 1987584 bytes, 124224 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[inh0] left -w cbare: rc 10
+       one that ends as it should: 124896 bytes
+       1 programs: 123888 bytes, 123888 for each; bases: stdc 8 stdcio 4 posixc 2
+       16 programs: 1982192 bytes, 123887 for each; bases: stdc 68 stdcio 34 posixc 17
+    NOT zero: C:cbare
+[inhP2-f] left -w cend: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 800 bytes, 50 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cend
+[inhP2-f] left cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[inhP2-f] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 512 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[inhP2-f] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 352 bytes, 352 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5456 bytes, 341 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[inhP2-f] left -w cbare: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cbare
+[p2m-gc] left -w cend: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: -48 bytes, -48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 408 bytes, 25 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cend
+[p2m-gc] left cend x: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cend
+=== Kernel of step 3, old libraries
+[gk] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 124928 bytes, 124928 for each; bases: stdc 4 stdcio 2 posixc 1
+       16 programs: 315968 bytes, 19748 for each; bases: stdc 34 stdcio 17 posixc 1
+    NOT zero: C:cimp
+[gk] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 130560 bytes, 130560 for each; bases: stdc 5 stdcio 2 posixc 1
+       16 programs: 406272 bytes, 25392 for each; bases: stdc 50 stdcio 17 posixc 1
+    NOT zero: C:cexp
+[gk] keep heir: rc 0
+    handed over
+[gk] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it

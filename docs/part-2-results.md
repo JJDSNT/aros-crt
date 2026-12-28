@@ -242,8 +242,58 @@ At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()
 
 *Red:* a, a2 and d fail on step 2; b, b2, b3, c, e, f are right there and must stay so.
 
+### Results of step 3
+
+**No base that the startup code opened stays behind, on three targets. But the C library does not yet give back everything it answers for:** what its startup code takes besides libraries stays (F82, F83).
+
+| | | Result |
+| --- | --- | --- |
+| **a** | bases | **as predicted: 0,** three targets; from a shell, as a process, from Workbench, in a run inside another |
+| | bytes | **not as predicted for `cimp`: 16 to 45 for each program, not 0.** They do not come from libraries: [`cbare`](../tests/part-2/cimp.c), the same program without a copy of the command line and without a window, leaves **0 bytes, 0 bases**, three targets, three ways to start |
+| a2 | relative bases | 0 more than a program that ends as it should. *But that one loses a whole set of bases* (F81). The prediction rested on a wrong assumption |
+| **b, b2, b3** | handed over | as predicted, three targets |
+| **c** | `cexp`, explicit and abandoned | as predicted: 2 `stdc`, 1 `stdcio`, 1 `posixc`; 113 088, m68k 16 040, AArch64 111 616 bytes. *Counted, not recovered* |
+| d | files | as predicted, three targets |
+| e | another program in front of `OpenLibrary()` | as predicted: nothing closed, nothing breaks. **A limit** |
+| f | `RemTask()` | as predicted: nothing closed, nothing breaks |
+| g | cost | *being measured* |
+| h | suite | *running* |
+
+*Steps 1 and 2 again:* the tests of owners, of the end of a program, of failing memory (each allocation fails in turn), of threads and of several programs are right as before, x86_64 and AArch64 with four processors, m68k.
+
+**Ledger, `cimp`, each program:**
+
+| Bytes | Unchanged | Step 1 | Step 2 | Step 3 |
+| --- | --- | --- | --- | --- |
+| x86_64, first | 124 928 | 125 488 | 107 344 | **32** |
+| m68k, first | 24 560 | 24 664 | 12 104 | **16** |
+| AArch64, first | | | 105 984 | **32** |
+| bases | 4 `stdc`, 2 `stdcio`, 1 `posixc` | the same | 1, 1, 1 | **0, 0, 0** |
+
+*The growth from 34 to 113 KB is ended for F72-a. For F72-c it stays by decision: counted, 113 KB.*
+
+**A change on the way.** Unwritten text is dropped in one place, where `posixc` closes the files of a program at its end, not in `close()`.
+
+**A run that did not end** was looked into: m68k, four commands in 100 s. It was the time limit. With 300 s step 2 needs 103 s and step 3 102 s, and all is right.
+
+Everything as it was printed: [evidence](evidence/part-2/step-3.txt).
+
+### Three inherited losses that are not F72
+
+*On the unchanged system too.* They are the C library's duty, and F72 must not be read as if it covered them.
+
+| | F81 | F82 | F83 |
+| --- | --- | --- | --- |
+| **What** | a program linked with relative bases opens `posixc` in [`relbases.c`](https://github.com/aros-development-team/AROS/blob/5e0716c030/compiler/startup/relbases.c) and **never closes it, not even at a normal end** | after `Exit()`: the copy of the command line, and `argv` | after `Exit()`, started from Workbench: three channels of the console window; *by reading:* the lock of its directory, the message to Workbench unanswered |
+| **How much** | x86_64 112 224 unchanged, 107 344 now; AArch64 105 984; m68k 12 104 | x86_64, AArch64 32 and more, m68k 16; grows with the command line | about 340, m68k 165, command line not included or not told apart |
+| **Not known** | whether other tasks of the program that got a table lose one each | | hosted x86_64 loses 48 bytes for each program from Workbench *that ends as it should*, unchanged system too; AArch64 0; m68k 25 to 36, varying. Origin open |
+| **Resolved when** | a normal end and `Exit()` leave 0 bases and 0 bytes, three targets; a program that hands its base over still works | `left cimp`, all ways to start: 0 bytes; somebody who still uses `argv` after `Exit()` (detached part, `cli_Module` cleared) keeps it | `left -w cimp` and `left -w cend`: 0 bytes, or a cause outside the C library is shown; message answered once; window as before |
+| **Taken up** | with step 6, which looks at programs linked anew against old ones | after step 6, before the evaluation of step 7 | with F82 |
+
+**Part 2 can not be reported as "0 bytes abandoned" before these three are resolved.**
+
 ## Next
 
-**Step 3, F72.** Then step 4, which has to end F79.
+**Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82 and F83 after it.
 
 **For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.

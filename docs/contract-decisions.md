@@ -359,3 +359,11 @@ By the owner, after the report on step 2 and the correction of step 1.
 - **F80:** the 280 bytes on m68k that nobody can explain stay open, with a criterion and a moment.
 - **Efficiency:** the gains, above all on m68k, are to be kept, and confirmed by more measurements.
 - The scope is not widened and step 4 is not begun early. Faults that we inherited and regressions of our own are kept apart. Nothing goes into the common base or upstream without the owner's approval.
+
+## 2026-12-27: no orphaned bases is not yet full recovery
+
+By the owner, on the first results of step 3.
+
+- **What the startup code leaves besides libraries is still the C library's duty:** the copy of the command line, `argv`, the channels of the console window. These are inherited and different from F72, and are [registered by themselves](part-2-results.md#three-inherited-losses-that-are-not-f72), F82 and F83, with a criterion and a moment. So is the loss of programs with relative bases, F81.
+- **"0 orphaned bases" must not be read as "everything the C library answers for comes back".**
+- They are not repaired early, and the scope of step 3 stays.

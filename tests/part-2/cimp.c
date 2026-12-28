@@ -11,11 +11,19 @@ extern struct DosLibrary *DOSBase;
 #else
 #define LEAVE() Exit(0)
 #endif
+/* cend: -DALWAYS=1, ends as it should also from Workbench, where it can not be told */
+/* cbare: -DBARE, always leaves by Exit(), and its startup code makes no copy of the command line and no window: only libraries are left */
+#ifdef BARE
+int __nocommandline = 1, __nostdiowin = 1;
+#endif
+#ifndef ALWAYS
+#define ALWAYS 0
+#endif
 int main(int argc, char **argv)
 {
-    char d[200]; void *volatile m = malloc(200); int end = argc > 1 && argv[1][0] == 'e'; getcwd(d, 200); free(m);
+    char d[200]; void *volatile m = malloc(200); int end = argc > 1 && argv[1][0] == 'e' || ALWAYS; getcwd(d, 200); free(m);
 #ifdef EXPLICIT
     { struct Library *volatile a = OpenLibrary("stdc.library", 0), *volatile b = OpenLibrary("posixc.library", 0); if (end) { CloseLibrary(b); CloseLibrary(a); } }
 #endif
-    if (!end) LEAVE(); return 0;
+    if (argc > 1 && argv[1][0] == 'r') RemTask(NULL); if (!end) LEAVE(); return 0;
 }

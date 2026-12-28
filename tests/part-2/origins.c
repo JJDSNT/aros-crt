@@ -1,5 +1,6 @@
 /* Original project material, MIT licence. Question C of part 2: can an opening that the *startup code* made be told from one that the program's author made?
  * usage: origins COMMAND...   Stands in front of OpenLibrary() while the command runs; notes openings of stdc, stdcio and posixc made by the code of the command itself.
+ *   origins + COMMAND...   the same, and the command's output is shown. Also used to see what happens if somebody stands in front of OpenLibrary()
  * Predicted, before the first run: all openings of the startup code come from one address; an opening written in the program comes from another;
  *   and of the stdc bases, the startup code's one alone was given to __stdc_program_startup(). */
 #include "probe.h"
@@ -22,8 +23,9 @@ static AROS_LH2(struct Library *, opened, AROS_LHA(CONST_STRPTR, name, A1), AROS
 }
 static LONG run(char *args, ULONG length)
 {
+    int shown = args[0] == '+'; if (shown) args += 2;
     char line[200]; int i, k; BPTR nil; for (i = 0; i < 199 && args[i] && args[i] != '\n'; i++) line[i] = args[i]; line[i] = 0; me = FindTask(NULL);
-    old = SetFunction((struct Library *)SysBase, -92 * LIB_VECTSIZE, AROS_SLIB_ENTRY(opened, Exec, 92)); nil = Open("NIL:", MODE_NEWFILE); SystemTags(line, SYS_Input, BNULL, SYS_Output, nil, TAG_DONE); Close(nil); SetFunction((struct Library *)SysBase, -92 * LIB_VECTSIZE, old);
+    old = SetFunction((struct Library *)SysBase, -92 * LIB_VECTSIZE, AROS_SLIB_ENTRY(opened, Exec, 92)); nil = Open("NIL:", MODE_NEWFILE); SystemTags(line, SYS_Input, BNULL, SYS_Output, shown ? Output() : nil, TAG_DONE); Close(nil); SetFunction((struct Library *)SysBase, -92 * LIB_VECTSIZE, old);
     say(S("%s: opened by its own code\n"), S(line));
     for (i = 0; i < n; i++) { APTR task = NULL; for (k = 0; k < i && e[k].pc != e[i].pc; k++); if (same(e[i].lib, "stdc.library")) task = ((struct StdCIntBase *)e[i].base)->startup_task;   /* only looked at: the command leaves by Exit(), so its bases are still there */
         say(S("   %s from place %id%s\n"), S(e[i].lib), (IPTR)k, S(same(e[i].lib, "stdc.library") ? task ? ", given to the startup function" : ", not given to it" : "")); }

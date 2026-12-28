@@ -39,3 +39,78 @@ For that rest there are only two answers, and both have a price: release (B lose
 - The design of step 4 stays, and gets a confirmation of its form.
 - *Inheritance* is noted as a possible addition, with a prediction to be written before it is tried: a child of A keeps the block after A's end and the unloading; T30 *u*, *e* still pass; M5 stays 0. **Not implemented without the owner's word.**
 - What the unchanged system and AmigaOS do with the case is run first, as planned.
+
+---
+
+# What is inherent, what is inherited, what would be ours
+
+2026-12-27, asked by the owner. **By reading and from earlier runs; no new run, no change of the design or of the criterion of F79.**
+
+## Inherent, but only half of it
+
+*That nobody can see a pointer change hands* is inherent to one shared address space. **That a block is lost by it is not.** It takes a second thing: somebody who frees memory without being asked.
+
+- `AllocMem()` has no owner. A block stays until somebody frees it, whoever ended. Handing it on is safe, and forgetting it is for ever. *Exec does not solve the question; it always decides for keeping.*
+- The C library promises more: what a program forgot comes back. **The conflict begins with that promise.** It is older than M: AROS's C library makes it today.
+
+So: *not seeing* is inherent, *recovering* is a choice of the C library, and **how the two are combined is our design, and our responsibility.**
+
+## Guarantees
+
+| | Classic AmigaOS | AROS today |
+| --- | --- | --- |
+| `AllocMem()` | valid until freed, by anybody; nothing comes back by itself | the same. *M does not touch it* |
+| `tc_MemEntry` | goes with the task, by statement | the same |
+| message | [lent](https://scratch.grimore.org/Libraries_Manual_guide/node02EA.html): "a temporary license for the receiving task to use a portion of the memory space of the sending task"; it stays "part of the task A context" until the reply | the same |
+| message without a reply port | `NT_FREEMSG`, ["use this feature only with extreme care"](https://amigadev.grimore.org/Includes_and_Autodocs_3._guide/node0235.html): given for good | the same |
+| `malloc()` | no text of the system; each compiler's library decides | goes with whoever the memory was opened for. *No text says who that is if a library allocates* |
+
+## Inherited, or ours
+
+| Case | Unchanged | With our parts | |
+| --- | --- | --- | --- |
+| a transfer can not be seen | yes | yes | **inherent** |
+| library's block, A gone, library loaded, used by B | not run in this form | should be whole | an improvement if the unchanged system loses it; *to be run* |
+| library's block, A gone, library **unloaded**, B never opened it (c2) | **not run** | step 1 to 3: whole. Step 4: lost | **decides the class:** lost there too: inherited. *Whole there: a regression of ours* |
+| block forgotten, library unloaded (T30 *u*) | comes back | **stays** (F79) | **a regression of ours,** mandatory |
+| **mirror case, *m0*:** a client's plain `malloc()` block that a *library* keeps after the client's end | **whole,** as everything the client forgot is kept too | prototype of M: **lost.** Our parts: not run, *expected lost since step 1* | **possibly a regression of ours.** No interface that asks for it was found, by a search by words. D4 and E3 ask for it where an interface provides for it |
+
+**The mirror case has to be on the table with F79.** It is the same question in the other direction. That the unchanged system keeps the block by accident does not take the compatibility question away.
+
+## A model, from contracts that exist
+
+| | Means | Exists already as |
+| --- | --- | --- |
+| **own** | one responsible, who frees, or whose end frees | program, library; `tc_MemEntry` |
+| **lend** | the owner has to outlast the use | messages until the reply; arguments of a call |
+| **share** | stays while one holder is left | `OpenLibrary()`; step 4 |
+| **give** | the responsible changes, by an act of the present one | clearing `cli_Module`; `NP_CloseInput` and its like in `CreateNewProc()`; moving a `MemList` |
+| **let go** | no owner: stays until freed | `AllocMem()` |
+
+*The first three can be had for old programs from what they do anyway.* The last two need a statement. **Without one, old programs get the rule of the C library, and the system does not guess.**
+
+## Optional, for new programs
+
+*Names are only examples; nothing is proposed for implementation.*
+
+| | Gives | Note |
+| --- | --- | --- |
+| **let go** a block of `malloc()` | behaves as from `AllocMem()`: survives A and the library, ends with `free()` | **the smallest and strongest.** Solves c2 and *m0* if A or the library says so. B may be an old program |
+| **give** to a run or a library | recovery is kept: it goes with the new owner | the receiver has to be named |
+| **hold** by B | stays while B lives | as `segattach()` |
+| **report** what was forgotten or freed with its library, by whom | finds such cases in old programs | a tool, no guarantee |
+
+- *Works today, everywhere, without anything new:* memory that is to be handed on comes from `AllocVec()`. That can be written down as advice at once.
+- **Who never calls them sees no difference,** and pays nothing if the information is in the header that each block has.
+- **It touches step 5.** With a pool a block can not leave its neighbours, and letting one go keeps the whole pool. With a list of blocks for each owner it is moved by changing links. *So step 5 should not choose a form that rules this out.* No more than that is asked of it.
+
+## What stays, whatever we do
+
+1. An old A gives for good to an old B that already runs, without any call that could be seen. **Release or keep: one of the two is wrong in some case.** The unchanged system decides what a regression is.
+2. A statement can be wrong, or missing. Without memory protection nobody can enforce it.
+3. After `free()` a second pointer is a stale one, as ever.
+4. Children of A can be covered by inheritance, others not.
+
+## Added to the runs of step 4
+
+On the unchanged system first, then on step 3 and step 4: **c, c2, and *m0*.** If the unchanged system keeps a block that ours loses, it is a regression and goes to the owner, whatever the reason was for which it was kept.

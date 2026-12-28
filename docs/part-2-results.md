@@ -411,6 +411,8 @@ A library gives a block to program A. A hands it to B, **which never opened the 
 | i | start and end of a program | within 5 % of step 3 |
 | j | suite against step 3 | T30 *u_one*, *e_one* better, nothing else differs |
 
+*Added the same day, before any run:* ***m0*,** a client's own `malloc()` block that a library keeps after the client's end. Predicted: whole on the unchanged system, **lost since step 1, and still after step 4.** That would be a regression of ours, [the mirror of c2](f79-other-models.md#inherited-or-ours).
+
 *Red now:* a, and the return of memory in b, b3, d. *Right now, and to stay so:* the blocks in b to b4 and c, and e, f.
 
 ## Next

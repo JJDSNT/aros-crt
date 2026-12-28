@@ -403,6 +403,18 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: F91 is a mandatory requirement of step 5, and step 4 may close
+
+**Decided by the owner,** on the [assessment](holder-without-memory.md):
+
+- **F91 stays on record as an open nonconformity.** It is no accepted behaviour and no relaxation of the invariants. To be resolved in step 5, *before any integration*.
+- Marking the owner without an allocation is a **candidate**. It is not approved in advance.
+- Step 5 looks in particular at: tasks that have no owner; blocks held for too long; contention on one place for all; the cost of keeping the records; ends that run at the same time.
+- **Four criteria of acceptance:** (1) a block is preserved as long as a legitimate holder may use it; (2) everything comes back after the last possible holder has ended; (3) nothing grows by repetition; (4) no opening is refused that succeeds today under equal conditions.
+- **F90 is a finding of its own.** That the libraries tried open again without an allocation on classic AmigaOS is a reference for efficiency and later compatibility.
+- The report keeps apart what is inherent in the classic model and what comes from our strategy.
+- **Step 4 may close** when the suite and the pending checks have ended satisfactorily, with guarantees, nonconformities and limits of qualification named. Step 5 is not begun in the same session. Nothing enters the common base or goes upstream without the owner's authorization.
+
 ## 2026-12-28: what an environment can show
 
 By the owner. A permanent criterion: tests on the build machine, AROS with one CPU, AROS SMP in emulation and AROS SMP on hardware are kept apart, also for performance and scaling. What is shown in emulation keeps its value and gets no guarantee that the environment can not give. On record for the final evaluation of M; no obstacle by itself to the present steps. [Text](validation-environments.md).

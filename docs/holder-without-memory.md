@@ -1,6 +1,6 @@
 # Nobody can be noted and the block is forgotten: has it to stay for good?
 
-2026-12-28. An assessment, asked for by the owner. *Nothing is implemented or decided by it.* The situation: step 4 with patch `0006`; there is no memory to note who opens a library, and a block that it handed out is never freed. The block and its pool stay for good, [78 KB on x86_64](handed-on-contracts.md#the-reserve-of-f87-three-guarantees-and-their-evidence), once for each loading in which both happen.
+2026-12-28. An assessment, asked for by the owner. *Nothing is implemented by it.* [Decided on it the same day](contract-decisions.md#2026-12-28-f91-is-a-mandatory-requirement-of-step-5-and-step-4-may-close): requirement of step 5, no accepted limit; D is a candidate, not approved. The situation: step 4 with patch `0006`; there is no memory to note who opens a library, and a block that it handed out is never freed. The block and its pool stay for good, [78 KB on x86_64](handed-on-contracts.md#the-reserve-of-f87-three-guarantees-and-their-evidence), once for each loading in which both happen.
 
 ## 1. May `OpenLibrary()` refuse instead?
 

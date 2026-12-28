@@ -64,7 +64,7 @@ The first version noted in `AllocMem()` itself. Taken literally:
 
 ## 5. The wrong level in the other direction
 
-**Read:** `struct TaskContext`, which every client of the shared part sees, has nine fields. **One is the account's** (its owner), one its kind. *Seven serve the CRT, `lddemon` and genmodule:* two words for the C library, the name of a member, the state of a program, its `stdc`, two for openings. The core sets `TCP_ENDED`, a state of C programs, in one line.
+**Read:** `struct TaskContext`, which every client of the shared part sees, has eight fields. **One is the account's** (its owner), one its kind. *Six serve the CRT, `lddemon` and genmodule:* two words for the C library, the name of a member, the state of a program, its `stdc`, two for openings. The core sets `TCP_ENDED`, a state of C programs, in one line.
 
 By section 4 these are policy in the mechanism. They got there because it was the only place that all three could reach. *A client's data belongs in the client's note.* **A fault of ours,** of structure and not of behaviour.
 
@@ -80,7 +80,7 @@ By section 4 these are policy in the mechanism. They got there because it was th
 
 ## 7. How to go on refuting it
 
-1. **Take the policy out of the shared part, in the model:** can `TaskContext` do with owner and kind? *If the seven fields only turn into seven agreements, section 5 is wrong.*
+1. **Take the policy out of the shared part, in the model:** can `TaskContext` do with owner and kind? *If the six fields only turn into six agreements, section 5 is wrong.*
 2. **A second policy on the same mechanism:** the sessions of `dnssd` or the buffers of `v3d`, as notes in a model. *If they need more than notes and moments, it is no shared mechanism but one of the CRT in disguise.* A proof of need it is not: responsibility decides, not the number of users.
 3. **The two moments of exec** on AROS SMP: is the first really too early? *Read only, so far.*
 4. **Count refusals** of a start with the record inside of what is allocated anyway.

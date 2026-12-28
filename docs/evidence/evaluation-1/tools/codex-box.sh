@@ -1,0 +1,4 @@
+#!/bin/bash
+# cx.sh FOLDER CODEX_HOME ARGS... : codex sees only its folder, the system's programs, and its own empty home
+f=$(realpath "$1") h=$(realpath "$2"); shift 2
+exec bwrap --unshare-pid --unshare-ipc --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --symlink usr/sbin /sbin --ro-bind /etc /etc $( [ -d /run/systemd/resolve ] && echo --ro-bind /run/systemd/resolve /run/systemd/resolve ) $( [ -d /mnt/wsl ] && echo --ro-bind /mnt/wsl /mnt/wsl ) --proc /proc --dev /dev --tmpfs /tmp --ro-bind "$(dirname "$(dirname "$(realpath ~/.local/bin/codex)")")" /opt/cx --bind "$h" /ch --bind "$(realpath ~/.codex/auth.json)" /ch/auth.json --bind "$f" /work --ro-bind "$f/src" /work/src $( [ -d "$f/history.git" ] && echo --ro-bind "$f/history.git" /work/history.git ) --chdir /work --setenv CODEX_HOME /ch --setenv HOME /ch /opt/cx/bin/codex "$@"

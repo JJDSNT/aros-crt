@@ -54,19 +54,19 @@ So three open points (older tasks, the limit on m68k, a missing entry) come from
 **Is that enough to change exec? Not today.**
 
 - *Against:* exec would learn of owners, which live in `task.resource`. In 2023 upstream moved slots *out* of exec as "AROS specific"; in 2026 their release went back, because only exec knows when a task has stopped. *Where such things belong is not settled there, and not ours to settle.*
-- *A more general form* would be an `ETask` that somebody can hold, without a word about owners. It could also serve a child that looks at a parent that is going ([A8](aros-guarantees-needed.md)). **That this is a defect today is not shown.** Without a need besides ours it would be a change to the core to suit our hypothesis.
+- *A more general form* would be an `ETask` that somebody can hold, without a word about owners. It could also serve a child that looks at a parent that is going ([A8](aros-guarantees-needed.md)). **That this is a defect today is not shown.** ~~Without a need besides ours it would be a change to the core to suit our hypothesis.~~ *Not a valid reason, by the corrected criterion below.*
 - *What is missing:* a model with three who may be last (task, parent, holder); the cost of keeping the whole record; whether the entry in `task.resource` does the same once it is asked for in time.
 
 ## When a change to AROS may be proposed
 
 1. The limit is of kind P, *with the reason stated*, and nobody was found who relies on it.
-2. **It pays without our hypothesis:** it ends a defect, or serves somebody else. If only we gain, the solution adapts, not the core.
+2. ~~It pays without our hypothesis: it ends a defect, or serves somebody else.~~ **Replaced by the owner the same day:** *what counts is whether the duty belongs to that component by its nature, not how many need it today.* Our own investigation can reveal a real lack in the core. [Four questions](who-is-responsible.md#4-the-criterion-for-changes-to-exec-corrected) tell that from a mere fitting to us.
 3. Compared with the best solution that leaves AROS as it is. *The change has to be better, not only possible.*
 4. The smallest form; cost on m68k, on one and on several CPUs; how to take it back.
 5. Red tests that fail today.
 6. Built with the community: the problem before the patch. Each contact with upstream needs the owner's authorization, as before.
 
-By these, F90 and F25 are the nearest: they are defects by the classic system or by the original intention, whoever uses M. The record in `IntETask` fails point 2 so far.
+By these, F90 and F25 are the nearest: they are defects by the classic system or by the original intention, whoever uses M. The record in `IntETask` is [judged anew](who-is-responsible.md#4-the-criterion-for-changes-to-exec-corrected).
 
 ## A correction found on the way
 

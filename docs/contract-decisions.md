@@ -403,6 +403,17 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: responsibility decides, not the number of users
+
+By the owner:
+
+- **Which component should be responsible for the life of an execution context,** apart from today's distribution? Do we give the CRT duties of exec or of shared infrastructure? [Study](who-is-responsible.md).
+- **A second, independent need is not required for a change to exec.** The investigation of the CRT can reveal a real lack in the core. The criterion is whether the duty belongs to exec by its nature. A change that fits our implementation and an evolution grounded in what the investigation reveals are kept apart.
+- **H5 is not relaxed.** A new allocation is not necessarily forbidden, if it brings no new possibility of refusal and that can be demonstrated within the intended contract.
+- **Simplicity of the architecture, clear responsibilities and right lives come first,** with x86_64 as the reference, AArch64, SMP and the future of AROS considered. Complexity is not kept because it did well in earlier experiments: a simpler way that satisfies the contracts at acceptable cost is to be reconsidered.
+- m68k stays a target of compatibility and qualification, not the centre. *This confirms the reading below.*
+- No alternative is privileged, J and `IntETask` included, and the space of solutions is not restricted artificially. The implementation stays untouched.
+
 ## 2026-12-28: the weight of m68k
 
 By the owner: *support for m68k is a very small part of the architecture of the system, and must not weigh more than what it sets out to offer.*

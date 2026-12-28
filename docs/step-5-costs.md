@@ -2,6 +2,8 @@
 
 2026-12-28. Continues the [investigation](step-5-investigation.md). **Models only. No code in AROS; J is not chosen.** [Output](evidence/part-2/step-5-costs.txt).
 
+*A [simpler form of the same rule](who-is-responsible.md#5-j-confronted-with-something-simpler) exists since the same day: exact, faster, larger, and with a limit against H9.*
+
 ## 1. The pool of `stdc` made by the first `malloc()` (F93 b)
 
 *The owner: compatible with H5 by the point, in principle. To be shown: same meaning, a new try after a failure, nothing half made, safe with several tasks.*

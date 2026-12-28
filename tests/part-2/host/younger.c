@@ -3,10 +3,12 @@
  *   younger rules SEED STEPS   random lives; every end is broken off at random between two holds of the lock and finished by "somebody else"
  *   younger wrong SEED STEPS   faults put in, the referee has to find each       younger race SECONDS [FAULT]   8 threads
  *   younger space              bits set aside against pairs that can still be opened: random, and the worst cases
+ * -DPLAIN: the same rule with plain entries, plain.h; "space" shows nothing there
  *   younger cost               time on this machine */
 #include <pthread.h>
 #include <setjmp.h>
 #include <stdatomic.h>
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,7 +20,10 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; static jmp_buf broken; 
 #define Y_LOCK(t) pthread_mutex_lock(&lock)
 #define Y_UNLOCK(t) pthread_mutex_unlock(&lock)
 #define Y_BETWEEN() do { if (may_break && rand() % 100 < may_break) { breaks++; longjmp(broken, 1); } } while (0)
-#ifdef THIRD
+#ifdef PLAIN
+#include "plain.h"
+#define y_end(t, o, gone, mark) y_end(t, o, gone)
+#elif defined THIRD
 #include "younger3.h"
 #define y_enter(t, x, kind, room) ((kind) == Y_OWNER ? y_owner(t, x, room) : y_load(t, x, room))
 #define y_end(t, o, gone, mark) y_end(t, o, gone)
@@ -26,8 +31,15 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; static jmp_buf broken; 
 #include "younger.h"
 #endif
 static atomic_long again;
-struct own { struct y mark; struct y y; };      /* the mark of its end lies beside it, not on a stack */
-static struct own *owner_born(struct ytable *t) { struct own *o; for (;;) { y_u32 b = Y_BITS(y_need(t, Y_OWNER)); o = malloc(sizeof *o + b / 8); if (y_enter(t, &o->y, Y_OWNER, b)) return o; free(o); again++; } }
+#ifdef PLAIN
+#define y_extra(b) ((b) * sizeof(struct pair))
+struct own { char mark; struct y y; };
+#else
+#define y_extra(b) ((b) / 8)
+struct own { struct y mark; struct y y; };
+#endif
+      /* the mark of its end lies beside it, not on a stack */
+static struct own *owner_born(struct ytable *t) { struct own *o; for (;;) { y_u32 b = Y_BITS(y_need(t, Y_OWNER)); o = malloc(sizeof *o + y_extra(b)); if (y_enter(t, &o->y, Y_OWNER, b)) return o; free(o); again++; } }
 static struct y *mem_born(struct ytable *t, void *user) { struct y *m; for (;;) { y_u32 b = Y_BITS(y_need(t, Y_LOADED)); m = malloc(Y_SIZE(b)); m->user = user; if (y_enter(t, m, Y_LOADED, b)) return m; free(m); again++; } }
 static void owner_end(struct ytable *t, struct own *o, void (*gone)(struct y *)) { setjmp(broken); y_end(t, &o->y, gone, &o->mark); free(o); }
 
@@ -82,6 +94,9 @@ static int race(int seconds)
     printf("   %ld owners, %ld memories, %ld openings: gone too early %d, twice %d, no room %d, never back %ld; births tried again %ld; at most %u entries in one hold of the lock\n", (long)ended, (long)bornm, (long)opensn, early, twice, noroom, left, (long)again, y_most); return early || twice || noroom || left;
 }
 /* ---- room ---- */
+#ifdef PLAIN
+static void counted(const char *n) { printf("   %-58s %4u owners, %3u loaded\n", n, T.owners, T.loaded); }
+#else
 static void counted(const char *n)
 {
     struct y *x; long o = 0, l = 0, k = 0, bits = 0, rounded = 0; for (x = T.owners.next; x != &T.owners; x = x->next) o++, rounded += x->room; 
@@ -92,6 +107,7 @@ static void counted(const char *n)
     bits = o * l;
     printf("   %-58s %4ld owners, %3ld loaded, %4ld kept: %6ld pairs that can be opened, %7ld bits set aside, %6ld bytes\n", n, o, l, k, bits, rounded, rounded / 8);
 }
+#endif
 static void nothing(struct y *m) { free(m); }
 static int space(void)
 {

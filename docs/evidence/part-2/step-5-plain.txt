@@ -1,0 +1,77 @@
+The rule of way J with plain entries (plain.h), 2026-12-28. Models on the build machine, x86_64. No AROS.
+
+== r1
+   40 owners, 60 libraries                      opened   13034 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened   11378 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened   10981 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened   12834 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened   11164 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6950
+   the same, many of each                       opened   10872 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 8650
+   at most 19 entries in one hold of the lock; exact in all
+exit 0
+
+== r2
+   40 owners, 60 libraries                      opened   13056 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened   11199 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened   10798 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened   13154 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened   11086 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6700
+   the same, many of each                       opened   10883 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 8691
+   at most 26 entries in one hold of the lock; exact in all
+exit 0
+
+== r3:asan+ubsan
+   40 owners, 60 libraries                      opened    3439 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    3309 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    2219 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    3619 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    3329 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 2116
+   the same, many of each                       opened    2254 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 3177
+   at most 14 entries in one hold of the lock; exact in all
+exit 0
+
+== o1:4500-scenes-2-interruptions
+   10137836 orders; scenes 4500; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 1571067
+exit 0
+
+== o2:60-scenes-3-interruptions
+   1105803 orders; scenes 60; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 277644
+exit 0
+
+== o4:2500-scenes-longer-scripts
+   7565519 orders; scenes 2500; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 1162689
+exit 0
+
+== t1:8-threads
+   2754489 owners, 4000000 memories, 6323291 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 515688; at most 61 entries in one hold of the lock
+exit 0
+
+== t2:8-threads-asan
+   1665130 owners, 2480667 memories, 3858302 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 820226; at most 60 entries in one hold of the lock
+exit 0
+
+== t3:8-threads-tsan
+   165403 owners, 260223 memories, 392160 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 83701; at most 59 entries in one hold of the lock
+exit 0
+
+== f1:fault-1-threads
+   1019726 owners, 1492204 memories, 2347084 openings: gone too early 92389, twice 0, no room 97503, never back 0; births tried again 186483; at most 39 entries in one hold of the lock
+
+== f3:fault-3-threads
+   1161712 owners, 1674856 memories, 2658202 openings: gone too early 0, twice 0, no room 0, never back 377561; births tried again 203651; at most 62 entries in one hold of the lock
+
+== cp:plaincost-plain.h
+64 bit: fixed part 56 bytes
+     40 owners,   9 libraries: record of an owner   416, of a library loaded now   1656 bytes; owner made and ended, 0 opened   37 ns, 3 opened   70 ns, 9 opened  155 ns; load and unload    50 ns
+     40 owners,  28 libraries: record of an owner  1176, of a library loaded now   1656 bytes; owner made and ended, 0 opened   48 ns, 3 opened   80 ns, 9 opened  166 ns; load and unload    50 ns
+     40 owners, 100 libraries: record of an owner  4056, of a library loaded now   1656 bytes; owner made and ended, 0 opened   47 ns, 3 opened   79 ns, 9 opened  166 ns; load and unload    50 ns
+   1000 owners,   9 libraries: record of an owner   416, of a library loaded now  40056 bytes; owner made and ended, 0 opened   33 ns, 3 opened   65 ns, 9 opened  153 ns; load and unload    56 ns
+
+== c3:plaincost-younger3.h
+64 bit: fixed part 80 bytes
+     40 owners,   9 libraries: record of an owner    84, of a library loaded now     88 bytes; owner made and ended, 0 opened   40 ns, 3 opened   79 ns, 9 opened  172 ns; load and unload    61 ns
+     40 owners,  28 libraries: record of an owner    84, of a library loaded now     88 bytes; owner made and ended, 0 opened   33 ns, 3 opened   78 ns, 9 opened  173 ns; load and unload   116 ns
+     40 owners, 100 libraries: record of an owner    96, of a library loaded now     88 bytes; owner made and ended, 0 opened   39 ns, 3 opened   79 ns, 9 opened  173 ns; load and unload   278 ns
+   1000 owners,   9 libraries: record of an owner    84, of a library loaded now    208 bytes; owner made and ended, 0 opened   34 ns, 3 opened   80 ns, 9 opened  173 ns; load and unload    61 ns
+
+== faults in orders, 200 scenes, 2 interruptions: 1 found in 120, 2 in 16, 3 in 68, 4 in 68, 5 in 109 scenes; 6 crashes at once

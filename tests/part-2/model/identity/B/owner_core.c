@@ -7,6 +7,7 @@ static void client_Hears(struct Ear *e, ULONG moment, ULONG how)
 {
     struct OwnerClient *c = (struct OwnerClient *)e; void (*f)(struct OwnerClient *, ULONG, ULONG) = c->oc_Function; BOOL unused;
     if (moment == LM_ENDS) { f(c, OCP_END, how); return; }
+    if (moment == LM_LOST) return;
     f(c, OCP_GONE, 0);
     place_Lock(place_); c->oc_State = OCS_LEFT; if ((unused = c->oc_Uses == 0)) list_Remove(&c->oc_All); place_Unlock(place_);
     if (unused) f(c, OCP_FREE, 0);

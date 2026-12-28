@@ -2,6 +2,8 @@
 
 2026-12-28. The owner's hypothesis: *identity, participation and news of ends are an infrastructure of their own, and the account of resources is one client of it.* A front of its own since today, **study only.** Marks: *model*; **run**, in a test on the build machine; **read**; **H**. Nothing in AROS or in the contracts was changed.
 
+> **Tried in AROS since, with a third form and a rival:** [identity in AROS](identity-in-aros.md). *F102 is confirmed. Form B below was no true client: it looks inside.*
+
 ## In short
 
 1. **It holds: the account can be a client.** The lower part knows nothing of memory, libraries, keys or users. The account of part 1, rewritten on top of it in two forms, passes **the unchanged tests of part 1's core**, with threads, also under both sanitizers.

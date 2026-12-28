@@ -1,0 +1,160 @@
+# Identity apart from the account, test builds. Hosted x86_64, one CPU, 2026-12-28. Suite 2.7, one run for each case
+
+## verdicts compared line by line, case and word (not the figures)
+main: P2-o 62 lines, PN-cl 62; 0 differ 
+compl: P2-o 115 lines, PN-cl 115; 0 differ 
+main: P2-o 62 lines, P2-q 62; 0 differ 
+compl: P2-o 115 lines, P2-q 115; 0 differ 
+main: 0 62 lines, EV 62; 0 differ 
+compl: 0 115 lines, EV 115; 0 differ 
+P2-o part 2; PN-cl form C on it; P2-q rule Q on it; 0 unchanged 5e07+close1; EV alternative E
+
+## costs, one guest at a time: o part 2, c form C
+o1:  O8 begin and end: 340 ns; with one client: 520 ns; CurrentTaskContext(): 4000 ps; ownertest: 20 of 20; a program without a C library: 3400 ns; runtest: 15 of 15;
+c1:  O8 begin and end: 560 ns; with one client: 800 ns; CurrentTaskContext(): 4000 ps; ownertest: 20 of 20; a program without a C library: 3600 ns; runtest: 15 of 15;
+o2:  O8 begin and end: 340 ns; with one client: 500 ns; CurrentTaskContext(): 4000 ps; ownertest: 20 of 20; a program without a C library: 3400 ns; runtest: 15 of 15;
+c2:  O8 begin and end: 600 ns; with one client: 880 ns; CurrentTaskContext(): 4000 ps; ownertest: 20 of 20; a program without a C library: 3600 ns; runtest: 15 of 15;
+o3:  O8 begin and end: 340 ns; with one client: 500 ns; CurrentTaskContext(): 4000 ps; ownertest: 20 of 20; a program without a C library: 3400 ns; runtest: 15 of 15;
+c3:  O8 begin and end: 560 ns; with one client: 800 ns; CurrentTaskContext(): 3000 ps; ownertest: 20 of 20; a program without a C library: 3600 ns; runtest: 15 of 15;
+
+[exited with code 0]
+
+## nc1, form C
+[nc1] ownertest: rc 0
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+       0 bytes missing
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 1220 ns
+    ok O8 below 2 us
+       with one client: 2180 ns
+       CurrentTaskContext(): 14000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 20 of 20
+[nc1] runtest: rc 0
+    ok P1 a program finds a context, without asking for one
+    ok P2 end by return, no C library
+    ok P11 IoErr() of the program is kept
+    ok P2 end by Exit()
+    ok P11 and after Exit()
+    ok P2 end by return, C program
+    ok P2 end by exit()
+    ok P1 a program inside a program: three owners, each told at its own end
+    ok P2 a command of another Shell
+    ok P2 a process returns
+    ok P2 told after pr_ExitCode, and before its files are closed
+    ok P2 a process calls RemTask(NULL)
+    ok P2 a process is removed by another
+       allocation 0 fails, 192 bytes, for 000000005195ddfd, 0000000000000000: -1, IoErr() 103
+       allocation 1 fails, 104 bytes, for 000000005195de86, 0000000000000000: -1, IoErr() 103
+       allocation 2 fails, 65536 bytes, for 0000000051a4b510, 0000000000000000: -1, IoErr() 103
+    ok P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged
+       0 bytes missing
+    ok P3 nothing lost, nor by 1000 programs
+       a program without a C library: 9800 ns
+    runtest: 15 of 15
+
+## nc2, form C
+[nc2] Wait 5: rc 0
+[nc2] loadtest: rc 0
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    ok S4 e by InternalUnLoadSeg(): the same
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 i an end unloads another module: both end once
+       180 set up, 180 ended
+    ok S4 j four tasks load and unload at the same time: as many ends as starts
+    ok S4 g past lddemon under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g by RemLibrary() under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g if no end may wait, it is done at once even under Forbid()
+       LoadSeg() and UnLoadSeg(): 1300 us
+    ok S4 d segments that are no module: nobody is told
+    ok S2 a module without segments is an owner too
+    ok S2 told when it goes, not when it comes again
+    ok S2 set up again: a new owner, not told
+    ok S3 a library that another task is still loading is not asked to go
+    ok S3 afterwards it is, and is told
+    ok S4 k found and set up
+    ok S4 k a module set up without lddemon is not in the name of who called
+    ok S4 k its end is told when it is unloaded
+    ok S5 a a device: an owner of its own, told when it is removed
+    ok S5 b a resource: refused while it is there; RemResource() alone does not end it
+    ok S5 b its end is told with its segments
+    ok S5 c one module sets up another
+    ok S5 c the inner one fails
+    ok S5 c the inner one fails and leaves a context
+       0 bytes missing after 100 failures
+    ok S5 d nothing is left of modules that failed
+    ok S5 e a module in ROM fails: told at once, as nobody unloads it
+    ok S5 f fails under Forbid() with an end that waits: later, once, code there
+       allocation 0 fails: not set up
+       allocation 1 fails: not set up
+       allocation 2 fails: not set up
+       allocation 3 fails: not set up
+    ok S5 g each allocation fails once: refused or whole, the caller's context back
+       after lddemon: con-handler -124
+       after lddemon: ram-handler -125
+       after lddemon: Emergency console -128
+       33 modules set up before lddemon (-123), 7 of them before task.resource; 3 after
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+       12 rounds, 11 times at the address of the one before
+    ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+       12 rounds, 23 times at the address of the one before
+    ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+       60 rounds, 57 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    ok S7 a an end that waits, while a library is set up: once, and what it waits for is served
+       an end that does not say that it waits: served
+    ok S7 b it does not say so: told once all the same
+    ok S4 h segments of a library that is still there are not freed
+    ok S4 h and it goes as usual later
+    loadtest: 58 of 58
+
+## nc4, form C
+[nc4] loadrace: rc 0
+    ok both have their library: 2 of 2 after 50 ticks
+[nc4] loadcross: rc 0
+    ok R0 R5 another library can be loaded afterwards
+    loadcross 0: right

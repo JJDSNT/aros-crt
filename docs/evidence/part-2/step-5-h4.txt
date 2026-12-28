@@ -1,0 +1,58 @@
+# H4 as corrected. tests/part-2/growth.c, hosted x86_64, one CPU, 2026-12-28
+
+## unchanged 5e07+close1
+[gr0] growth: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+
+## part 2, 03504414
+[gr1] growth: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 1575648 bytes more in 20 rounds, 78782 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 1575648 bytes more in 20 rounds, 78782 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+
+## part 2 with rule Q (test build)
+[gr2] growth: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 1575536 bytes more in 20 rounds, 78776 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 1575536 bytes more in 20 rounds, 78776 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing

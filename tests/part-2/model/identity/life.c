@@ -68,6 +68,17 @@ void life_Drop(struct OwnerPlace *op, struct Life *l)
         f(e, LM_GONE, 0);
         code_Left(op, code);
     }
+    for (;;)
+    {
+        struct Ear *e; EarFunc f; ULONG *code;
+        place_Lock(op);
+        e = (struct Ear *)FIRST(&l->lf_Waits);
+        if (!IS_NODE(&e->e_Node)) { place_Unlock(op); break; }
+        list_Remove(&e->e_Node); e->e_State = ES_OUT; e->e_Life = NULL; f = e->e_Function; code = e->e_Code;
+        place_Unlock(op);
+        f(e, LM_LOST, 0);
+        code_Left(op, code);
+    }
     if (l->lf_Room) l->lf_Room(op, l);
 }
 BOOL life_Listen(struct OwnerPlace *op, struct Life *l, struct Ear *e)
@@ -105,6 +116,7 @@ BOOL part_Begin(struct OwnerPlace *op, struct Task *me, struct Part *p, struct L
 static struct Life *part_Pop(struct OwnerPlace *op, struct Task *me, struct Part *p, BOOL keep)
 {
     struct Life *in = p->p_In;
+    if (keep) { place_Lock(op); keep = in->lf_Holds > 1 || IS_NODE(FIRST(&in->lf_Waits)); place_Unlock(op); }
     life_End(op, &p->p_Life, HOW_OWN);
     if (p->p_Responsible && !keep) life_End(op, in, HOW_OWN);
     while (PLACE_PART(op, me) != p) part_Pop(op, me, PLACE_PART(op, me), FALSE);      /* an ear began one and left it */

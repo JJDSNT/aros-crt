@@ -24,7 +24,7 @@
 | **I4** nothing goes while a legitimate holder has it | use after free | H2 |
 | **I5** the end is noticed by somebody who survives it, and takes effect once | who has crashed cannot clean up | H7 |
 | **I6** an end needs nothing that can be missing: memory, a wait, the ended one's help | an end can not be refused | H6, H7 |
-| **I7** repetition does not accumulate | follows from I2 and I5 | H4 |
+| **I7** repetition does not accumulate *what nobody has a right to* | follows from I2 and I5 | [H4](h4-corrected.md) |
 | **I8** what acts outside is settled at the first end | locks, output | - |
 
 The other five are legitimate, and of another kind:

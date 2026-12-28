@@ -120,3 +120,33 @@ The owner's distinction: *that a block was found whole does not make it a right.
 Q takes "one memory for each loading" from the evaluators' rule E, and the library's own right from M. *For what is lost it is M; its row follows from its definition and was not run on its own.* The forgotten blocks stay, by M4: they cost what they are.
 
 **What can be seen to differ from unchanged AROS:** where the library had its C library for itself, its forgotten blocks go back at the closing today, and would stay until the unloading. *In return the block that it keeps for somebody is whole, whoever loaded it.* **To be decided before anything is built:** the right itself. *Then Q, and a test with `again` and `hand` q.*
+
+### Rule Q, run
+
+2026-12-28. **The owner has authorized the experiment, not the rule.** A test build on part 2, 50 lines in `stdc` ([`rule-q.diff`](../patches/part-2/experiments/rule-q.diff)). Hosted x86_64, one CPU. [Output](evidence/part-2/step-5-rule-q.txt).
+
+| [`qgrow`](../tests/part-2/qgrow.c): a loaded library closes and opens its C library | Unchanged | Part 2 (as M) | **Q** |
+| --- | --- | --- | --- |
+| forgets 100 bytes each time, 100 rounds | 0 | 7.8 MB | **under 1 page seen** |
+| the same, 1000 rounds | 0 | **78 MB** | **139 264 bytes,** 139 for each |
+| forgets nothing, 200 rounds | 0 | 78 560 once | **0** |
+| the block that its set-up keeps | **lost** | whole | **whole** |
+| it opens the C library in its user's name (F99) | 0 | 78 304 once | 78 320 once: *no change* |
+
+| Tried against it | |
+| --- | --- |
+| another task frees the last block *while* the library closes and opens ([`qrace`](../tests/part-2/qrace.c), 53 815 blocks, three unloadings in the middle) | no block wrong, 0 bytes missing |
+| `again`, 14 cases | the same, but **F98 is gone: 78 480 bytes for each loading become 0** (*s, g, x*). *We had not predicted this.* Cause: there is one memory, so none is left without a note |
+| F99 (`again` *u*), F91 (`hand` *s*, *d*) | **still there.** Q is about the library's own memory, not about names or missing notes |
+| whole suite, 177 lines of verdicts | all the same |
+
+**H9 demands it, whatever H4 says:** a forgotten block may cost 5 KB at most. Under M it costs 78 KB here, under Q what it is. *We had asked whether the contract covers this case, and overlooked H9.*
+
+**What it costs, and what would be seen to differ:**
+
+- **Compared with unchanged AROS,** what a library forgot before it closed its C library stays until the unloading: 139 bytes for each 100. Unchanged AROS frees it, *also when it is still in use*.
+- While such a block stays, `stdc.library` itself can not be unloaded. *So it is in part 2 already.*
+- Set aside with it: up to one pool, 78 KB here, for a library with one small block. *That is the form of the memory (H9), still to be done, for Q as for everything else.*
+- **Not shown:** several CPUs, m68k, AArch64; a real library that does this.
+
+**Conclusion, for the owner to decide:** Q keeps what M keeps, costs what M4 allows, and removes one of our own faults. *No case was found where it is worse than part 2 as it is.* What stays a decision is the right behind it: that closing the C library does not end a loaded library's right to its own blocks.

@@ -17,3 +17,4 @@ static int Init(struct Library *base) { struct Library *TaskResBase = TRes = Ope
 ADD2INITLIB(Init, 0);
 void *Block(int which) { return block[which]; }
 void *More(int size) { return fresh(size); }
+void Give_Back(void *m) { free(m); }     /* for growth.c: a library that gives back what it took */

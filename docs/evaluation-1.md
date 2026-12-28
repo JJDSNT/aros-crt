@@ -5,7 +5,7 @@
 ## In short
 
 1. **The strongest result is an objection.** *Closing a library does not end its user's rights* (H1) carries nearly the whole construction of step 5, and is not sufficiently grounded. [Examined on a page of its own](ground-of-h1.md).
-2. **H4 is worded wrongly** and contradicts H2.
+2. **H4 was worded wrongly** and contradicted H2. *[Corrected](h4-corrected.md) by the owner on the same day.*
 3. **Three claims of ours were too strong.** The evaluators' predictions were run, and they were right.
 4. **Three alternatives had not been studied:** a library that says which blocks are its own; an account that moves to a survivor; a ledger for memory beside the core, without an artificial owner.
 5. **The deductions were repeated, the premises were not confirmed.** Much agreement follows from the contract that we gave them.

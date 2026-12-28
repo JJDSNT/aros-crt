@@ -1,0 +1,216 @@
+# F102: bsdsocket.library's base for each task. tests/part-2/sockrun.c, hosted x86_64, one CPU, no network. 2026-12-28
+
+## unchanged 5e07+close1, first run
+[sk1] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[sk1] sockrun g: rc 0
+    tidy: base 49B278A0, count 1, socket 8, errno 9
+[sk1] sockrun t: rc 0
+    next program: base 49B278A0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[sk1] sockrun f: rc 0
+    forgetful: base 49B278A0, count 1, socket 8, errno 9
+    *** 'sockrun' returned with unfreed signal 0x10000
+[sk1] sockrun t: rc 0
+    next program: base 49B278A0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 0 -> 9; mine 9
+[sk1] sockrun w: rc 0
+    clean up: base 49B278A0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+[sk1] sockrun t: rc 0
+    next program: base 49B278A0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 9 -> 9; mine 9
+[sk1] sockrun s: rc 0
+    outer: base 49B278A0, count 1, socket 8, errno 9
+    next program: base 498D2C70, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[sk1] sockrun n: rc 0
+    outer: base 49B278A0, count 1, socket 8, errno 9
+    next program: base 49B278A0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 0 (9 is right); my socket is there
+[sk1] sockrun r: rc 0
+    first process: task 49CF4660, base 49B278A0; it forgot the base and ended
+    process 1 has the same address: base 49B278A0, count 2, open socket 8 (-1: none): IT WAS GIVEN THE BASE OF THE DEAD ONE
+
+## unchanged, second run
+[sk2] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[sk2] sockrun g: rc 0
+    tidy: base 49CBA590, count 1, socket 8, errno 9
+[sk2] sockrun t: rc 0
+    next program: base 49CBA590, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[sk2] sockrun f: rc 0
+    forgetful: base 49CBA590, count 1, socket 8, errno 9
+    *** 'sockrun' returned with unfreed signal 0x10000
+[sk2] sockrun t: rc 0
+    next program: base 49CBA590, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 0 -> 9; mine 9
+[sk2] sockrun w: rc 0
+    clean up: base 49CBA590, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+[sk2] sockrun t: rc 0
+    next program: base 49CBA590, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 9 -> 9; mine 9
+[sk2] sockrun s: rc 0
+    outer: base 49CBA590, count 1, socket 8, errno 9
+    next program: base 49CBF0E0, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[sk2] sockrun n: rc 0
+    outer: base 49CBA590, count 1, socket 8, errno 9
+    next program: base 49CBA590, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 0 (9 is right); my socket is there
+[sk2] sockrun r: rc 5
+    first process: task 498E4120, base 49CBA590; it forgot the base and ended
+    no other of 200 processes had that address: NOTHING SHOWN
+
+## with part 2 (no part of it is used)
+[sk3] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[sk3] sockrun g: rc 0
+    tidy: base 498D17A0, count 1, socket 8, errno 9
+[sk3] sockrun t: rc 0
+    next program: base 498D17A0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[sk3] sockrun f: rc 0
+    forgetful: base 498D17A0, count 1, socket 8, errno 9
+    *** 'sockrun' returned with unfreed signal 0x10000
+[sk3] sockrun t: rc 0
+    next program: base 498D17A0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 0 -> 9; mine 9
+[sk3] sockrun w: rc 0
+    clean up: base 498D17A0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+[sk3] sockrun t: rc 0
+    next program: base 498D17A0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 9 -> 9; mine 9
+[sk3] sockrun s: rc 0
+    outer: base 498D17A0, count 1, socket 8, errno 9
+    next program: base 4181DD20, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[sk3] sockrun n: rc 0
+    outer: base 498D17A0, count 1, socket 8, errno 9
+    next program: base 498D17A0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 0 (9 is right); my socket is there
+[sk3] sockrun r: rc 0
+    first process: task 49CBC7C0, base 498D17A0; it forgot the base and ended
+    process 106 has the same address: base 498D17A0, count 2, open socket 8 (-1: none): IT WAS GIVEN THE BASE OF THE DEAD ONE
+
+## alternative E in kernel and dos, unchanged AROSTCP: control
+[ske0] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[ske0] sockrun g: rc 0
+    tidy: base 41D65A30, count 1, socket 8, errno 9
+[ske0] sockrun t: rc 0
+    next program: base 41D65A30, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[ske0] sockrun f: rc 0
+    forgetful: base 41D65A30, count 1, socket 8, errno 9
+    *** 'sockrun' returned with unfreed signal 0x10000
+[ske0] sockrun t: rc 0
+    next program: base 41D65A30, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 0 -> 9; mine 9
+[ske0] sockrun w: rc 0
+    clean up: base 41D65A30, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+[ske0] sockrun t: rc 0
+    next program: base 41DF01D0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 9 -> 9; mine 9
+[ske0] sockrun s: rc 0
+    outer: base 41DF01D0, count 1, socket 8, errno 9
+    next program: base 498D0180, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[ske0] sockrun n: rc 0
+    outer: base 41DF01D0, count 1, socket 8, errno 9
+    next program: base 41DF01D0, count 2; SOCKET 8 IS OPEN AND NOT MINE; my first one gets number 9; errno of the program that is gone: 9 -> 9; mine 9
+    outer again: errno 0 (9 is right); my socket is there
+[ske0] sockrun r: rc 0
+    first process: task 49909440, base 41DF01D0; it forgot the base and ended
+    process 1 has the same address: base 41DF01D0, count 2, open socket 8 (-1: none): IT WAS GIVEN THE BASE OF THE DEAD ONE
+
+## alternative E, trial client in AROSTCP
+[ske1] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[ske1] sockrun g: rc 0
+    tidy: base 42CB2B40, count 1, socket 8, errno 9
+[ske1] sockrun t: rc 0
+    next program: base 42CB2B40, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[ske1] sockrun f: rc 0
+    forgetful: base 42C88DB0, count 1, socket 8, errno 9
+[ske1] sockrun t: rc 0
+    next program: base 42C88DB0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[ske1] sockrun w: rc 0
+    clean up: base 42C88DB0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[ske1] sockrun t: rc 0
+    next program: base 42C88DB0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[ske1] sockrun s: rc 0
+    outer: base 42C88DB0, count 1, socket 8, errno 9
+    next program: base 425A9A00, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[ske1] sockrun n: rc 0
+    outer: base 42CB2B40, count 1, socket 8, errno 9
+    next program: base 425A9A00, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[ske1] sockrun r: rc 0
+    first process: task 42FAD580, base 42CB2B40; it forgot the base and ended
+    process 1 has the same address: base 42C88DB0, count 1, open socket -1 (-1: none): a base of its own
+
+## form C on part 2, trial client in AROSTCP
+[skc1] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[skc1] sockrun g: rc 0
+    tidy: base 498E1320, count 1, socket 8, errno 9
+[skc1] sockrun t: rc 0
+    next program: base 498E1320, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc1] sockrun f: rc 0
+    forgetful: base 498E1320, count 1, socket 8, errno 9
+[skc1] sockrun t: rc 0
+    next program: base 498E1320, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc1] sockrun w: rc 0
+    clean up: base 498E1320, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc1] sockrun t: rc 0
+    next program: base 498E1320, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc1] sockrun s: rc 0
+    outer: base 498E1320, count 1, socket 8, errno 9
+    next program: base 4125CE50, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[skc1] sockrun n: rc 0
+    outer: base 498E1320, count 1, socket 8, errno 9
+    next program: base 4125CE20, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[skc1] sockrun r: rc 0
+    first process: task 498E6600, base 498E1320; it forgot the base and ended
+    process 1 has the same address: base 498E37C0, count 1, open socket -1 (-1: none): a base of its own
+
+## the same, second run
+[skc2] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[skc2] sockrun g: rc 0
+    tidy: base 4348A0E0, count 1, socket 8, errno 9
+[skc2] sockrun t: rc 0
+    next program: base 4348A0E0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc2] sockrun f: rc 0
+    forgetful: base 4348A0E0, count 1, socket 8, errno 9
+[skc2] sockrun t: rc 0
+    next program: base 4348A0E0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc2] sockrun w: rc 0
+    clean up: base 4348A0E0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc2] sockrun t: rc 0
+    next program: base 4348A0E0, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skc2] sockrun s: rc 0
+    outer: base 4348A0E0, count 1, socket 8, errno 9
+    next program: base 42BABDE0, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[skc2] sockrun n: rc 0
+    outer: base 4348A0E0, count 1, socket 8, errno 9
+    next program: base 42BABDB0, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[skc2] sockrun r: rc 0
+    first process: task 4348F8C0, base 4348A0E0; it forgot the base and ended
+    process 1 has the same address: base 4348C580, count 1, open socket -1 (-1: none): a base of its own
+
+# task.resource's hooks, unchanged AROS. tests/part-2/hookdead.c
+[hk0] hookdead c: rc 0
+    a task ended inside the hook and came out of it
+    a task can still be made: yes
+    a hook can still be taken out (that task tries): yes
+    now a task is made ...
+    ... it is
+[hk1] hookdead: rc 0
+    a task ended inside the hook, removed by another
+    a task can still be made: yes
+    a hook can still be taken out (that task tries): NO, it waits for ever
+    now a task is made ...
+    ... it is
+    TRAP:
+        RSP=0000000042aecfd8  RBP=0000000042aed020  RIP=0000000042df3a57
+        RAX=0000000042271942  RBX=0000000042a2e900  RCX=0000000042884fd0  RDX=0000000042aecfe0
+    Task : 0x0000000042884FD0 - Shutdown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042DF3A57
+    Module Shutdown Segment 10 .bss (0x0000000042DF3A20) Offset 0x0000000000000037
+[hk2] hookdead d: rc 0
+    a hook takes another one out: IT WAITS FOR EVER, for itself
+    TRAP:
+        RSP=00000000428dded8  RBP=00000000428ddf20  RIP=00000000428202f0
+        RAX=0000000042062900  RBX=0000000042820b40  RCX=00000000427d42a0  RDX=00000000428ddee0
+    Task : 0x00000000427D42A0 - Shutdown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000428202F0

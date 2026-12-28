@@ -122,7 +122,7 @@ int main(void)
     check("O6 10000 owners leave no memory behind", !t);
     t = ticks(); for (i = 0; i < 1000000 / SLOWER; i++) EndTaskContext(BeginTaskContext(NULL, TOK_RUN), FALSE); t = ticks() - t;
     printf("   O8 begin and end: %d ns\n", (int)(t * 20 * SLOWER)); check("O8 below 2 us", (SLOWER > 1 || t * 20 < 2000));
-    t = ticks(); for (i = 0; i < 1000000 / SLOWER; i++) { a = BeginTaskContext(NULL, TOK_RUN); AddOwnerClient(a->tcx_Owner, &k[0].c); EndTaskContext(a, FALSE); } t = ticks() - t;
+    t = ticks(); for (i = 0; i < 1000000 / SLOWER; i++) { a = BeginTaskContext(NULL, TOK_RUN); AddOwnerClient(a->tcx_Owner, &k[0].c); EndTaskContext(a, FALSE); RemOwnerClient(&k[0].c); } t = ticks() - t;
     printf("   with one client: %d ns\n", (int)(t * 20 * SLOWER));
     a = BeginTaskContext(NULL, TOK_RUN);
     t = ticks(); for (i = 0; i < 20000000 / SLOWER; i++) CurrentTaskContext(FALSE); t = ticks() - t; printf("   CurrentTaskContext(): %d ps\n", (int)(t * 1000 * SLOWER)); EndTaskContext(a, FALSE);

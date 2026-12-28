@@ -1,0 +1,1129 @@
+diff --git a/rom/task/account_place.h b/rom/task/account_place.h
+new file mode 100644
+index 00000000..7852a824
+--- /dev/null
++++ b/rom/task/account_place.h
+@@ -0,0 +1,18 @@
++/* The account's own lock, apart from that of life.c. Whoever has it may take that one, never the other way round */
++#define place_ ((struct OwnerPlace *)SysBase->lb_TaskResBase)
++static inline void acc_Lock(struct OwnerPlace *op)
++{
++#if defined(__AROSEXEC_SMP__)
++    Disable(); EXEC_SPINLOCK_LOCK(&PLACE_BASE(op)->trb_AccountSpinLock, NULL, SPINLOCK_MODE_WRITE);
++#else
++    Forbid();
++#endif
++}
++static inline void acc_Unlock(struct OwnerPlace *op)
++{
++#if defined(__AROSEXEC_SMP__)
++    EXEC_SPINLOCK_UNLOCK(&PLACE_BASE(op)->trb_AccountSpinLock); Enable();
++#else
++    Permit();
++#endif
++}
+diff --git a/rom/task/life.c b/rom/task/life.c
+new file mode 100644
+index 00000000..c452ad0f
+--- /dev/null
++++ b/rom/task/life.c
+@@ -0,0 +1,162 @@
++#define LIFE_INSIDE
++/* see life.h. The lock is short; nobody's function is called while it is held. */
++#include <stddef.h>
++#include "owner_place.h"
++#include "life.h"
++#include "life.h"
++#include "list.h"
++
++void life_Begin(struct OwnerPlace *op, struct Life *l, BOOL loose)
++{
++    list_New(&l->lf_Waits); list_New(&l->lf_Told);
++    l->lf_State = LS_OPEN; l->lf_Loose = loose; l->lf_Holds = 1;
++    place_Lock(op); l->lf_Number = ++PLACE_NUMBER(op); place_Unlock(op);
++}
++static void code_Left(struct OwnerPlace *op, ULONG *code) { if (code) { place_Lock(op); --*code; place_Unlock(op); } }
++
++/* Each is moved before it is called: if this task is removed meanwhile, whoever removes it goes on with the others. again: he does; those that asked for it are called again */
++static void life_Tell(struct OwnerPlace *op, struct Life *l, ULONG how, BOOL again)
++{
++    for (;;)
++    {
++        struct Ear *e = NULL; struct MinNode *n; EarFunc f; ULONG *code; BOOL once;
++        place_Lock(op);
++        if (again)
++            for (n = FIRST(&l->lf_Told); IS_NODE(n) && !e; n = n->mln_Succ)
++                if (((struct Ear *)n)->e_State == ES_IN && ((struct Ear *)n)->e_Flags & EF_RESUME) e = (struct Ear *)n;
++        if (!e)
++        {
++            e = (struct Ear *)l->lf_Waits.mlh_TailPred;
++            if (!e->e_Node.mln_Pred) { place_Unlock(op); return; }
++            list_Remove(&e->e_Node);
++            if (e->e_Flags & EF_ONCE) { e->e_State = ES_OUT; e->e_Life = NULL; }
++            else { e->e_State = ES_IN; list_AddTail(&l->lf_Told, &e->e_Node); }
++        }
++        f = e->e_Function; code = e->e_Code; once = e->e_Flags & EF_ONCE;
++        place_Unlock(op);
++        f(e, LM_ENDS, how);
++        if (once) code_Left(op, code);
++        else { place_Lock(op); e->e_State = ES_TOLD; place_Unlock(op); }
++    }
++}
++void life_End(struct OwnerPlace *op, struct Life *l, ULONG how)
++{
++    BOOL first;
++    place_Lock(op); first = l->lf_State == LS_OPEN; l->lf_State = LS_ENDING; place_Unlock(op);
++    if (first) life_Tell(op, l, how, FALSE);
++}
++void life_Hold(struct OwnerPlace *op, struct Life *l) { place_Lock(op); l->lf_Holds++; place_Unlock(op); }
++void life_Drop(struct OwnerPlace *op, struct Life *l)
++{
++    BOOL last;
++    place_Lock(op);
++    if (l->lf_Loose && l->lf_Holds == 1 && l->lf_State == LS_OPEN)
++    {
++        l->lf_State = LS_ENDING; place_Unlock(op);
++        life_Tell(op, l, HOW_OWN, FALSE);               /* our hold keeps it meanwhile */
++        place_Lock(op);
++    }
++    last = --l->lf_Holds == 0;
++    place_Unlock(op);
++    if (!last) return;
++    for (;;)
++    {
++        struct Ear *e; EarFunc f; ULONG *code;
++        place_Lock(op);
++        e = (struct Ear *)FIRST(&l->lf_Told);
++        if (!IS_NODE(&e->e_Node)) { place_Unlock(op); break; }
++        list_Remove(&e->e_Node); e->e_State = ES_OUT; e->e_Life = NULL; f = e->e_Function; code = e->e_Code;
++        place_Unlock(op);
++        f(e, LM_GONE, 0);
++        code_Left(op, code);
++    }
++    for (;;)
++    {
++        struct Ear *e; EarFunc f; ULONG *code;
++        place_Lock(op);
++        e = (struct Ear *)FIRST(&l->lf_Waits);
++        if (!IS_NODE(&e->e_Node)) { place_Unlock(op); break; }
++        list_Remove(&e->e_Node); e->e_State = ES_OUT; e->e_Life = NULL; f = e->e_Function; code = e->e_Code;
++        place_Unlock(op);
++        f(e, LM_LOST, 0);
++        code_Left(op, code);
++    }
++    if (l->lf_Room) l->lf_Room(op, l);
++}
++BOOL life_Listen(struct OwnerPlace *op, struct Life *l, struct Ear *e)
++{
++    BOOL ok;
++    place_Lock(op);
++    if ((ok = l->lf_State == LS_OPEN))
++    {
++        e->e_Life = l; e->e_State = ES_WAITS; if (e->e_Code) ++*e->e_Code;
++        if (e->e_Flags & EF_LAST) list_AddHead(&l->lf_Waits, &e->e_Node); else list_AddTail(&l->lf_Waits, &e->e_Node);
++    }
++    place_Unlock(op);
++    return ok;
++}
++BOOL life_DeafLocked(struct Ear *e)
++{
++    if (e->e_State != ES_WAITS) return FALSE;
++    list_Remove(&e->e_Node); e->e_State = ES_OUT; e->e_Life = NULL; if (e->e_Code) --*e->e_Code;
++    return TRUE;
++}
++BOOL life_Deaf(struct OwnerPlace *op, struct Ear *e) { BOOL ok; place_Lock(op); ok = life_DeafLocked(e); place_Unlock(op); return ok; }
++
++BOOL part_Begin(struct OwnerPlace *op, struct Task *me, struct Part *p, struct Life *in, BOOL join)
++{
++    life_Begin(op, &p->p_Life, FALSE);
++    p->p_In = in; p->p_Below = PLACE_PART(op, me); p->p_Task = me; p->p_TaskID = PLACE_TASKID(me); p->p_Responsible = !join;
++    place_Lock(op);
++    if (join && (in->lf_State != LS_OPEN || in->lf_Loose)) { place_Unlock(op); return FALSE; }
++    if (join) in->lf_Holds++;                           /* else the first hold is that of the participation */
++    list_AddHead(PLACE_PARTS(op), &p->p_Node);
++    place_Unlock(op);
++    PLACE_SETPART(op, me, p);
++    return TRUE;
++}
++static struct Life *part_Pop(struct OwnerPlace *op, struct Task *me, struct Part *p, BOOL keep)
++{
++    struct Life *in = p->p_In;
++    if (keep) { place_Lock(op); keep = in->lf_Holds > 1 || IS_NODE(FIRST(&in->lf_Waits)); place_Unlock(op); }
++    life_End(op, &p->p_Life, HOW_OWN);
++    if (p->p_Responsible && !keep) life_End(op, in, HOW_OWN);
++    while (PLACE_PART(op, me) != p) part_Pop(op, me, PLACE_PART(op, me), FALSE);      /* an ear began one and left it */
++    PLACE_SETPART(op, me, p->p_Below);
++    place_Lock(op); list_Remove(&p->p_Node); place_Unlock(op);
++    life_Drop(op, &p->p_Life);
++    if (keep) return in;
++    life_Drop(op, in);
++    return NULL;
++}
++struct Life *part_Leave(struct OwnerPlace *op, struct Task *me, struct Part *p, BOOL keep)
++{
++    struct Part *q;
++    for (q = PLACE_PART(op, me); q && q != p; q = q->p_Below) ;
++    if (!q) return NULL;
++    while (PLACE_PART(op, me) != p) part_Pop(op, me, PLACE_PART(op, me), FALSE);
++    return part_Pop(op, me, p, keep && p->p_Responsible);
++}
++/* That task was stopped and will not run again. An end that it had begun is carried on */
++void part_TaskGone(struct OwnerPlace *op, struct Task *task, ULONG id)
++{
++    for (;;)
++    {
++        struct Part *p = NULL; struct MinNode *n; struct Life *in; BOOL own;
++        place_Lock(op);
++        for (n = FIRST(PLACE_PARTS(op)); IS_NODE(n) && !p; n = n->mln_Succ)
++            if (PART(n)->p_Task == task && PART(n)->p_TaskID == id) p = PART(n);
++        if (p)
++        {
++            list_Remove(&p->p_Node); p->p_Life.lf_State = LS_ENDING;
++            if (p->p_Responsible) p->p_In->lf_State = LS_ENDING;
++        }
++        place_Unlock(op);
++        if (!p) return;
++        in = p->p_In; own = p->p_Responsible;
++        life_Tell(op, &p->p_Life, HOW_FOREIGN, TRUE);
++        if (own) life_Tell(op, in, HOW_FOREIGN, TRUE);
++        life_Drop(op, &p->p_Life);
++        life_Drop(op, in);
++    }
++}
+diff --git a/rom/task/life.h b/rom/task/life.h
+new file mode 100644
+index 00000000..4f40838b
+--- /dev/null
++++ b/rom/task/life.h
+@@ -0,0 +1,15 @@
++/* Test build. Identity, participation and news of ends: see tests/part-2/model/identity in aros-crt. The types are in <resources/task.h> */
++#ifndef LIFE_H
++#define LIFE_H
++#include <resources/task.h>
++void life_Begin(struct OwnerPlace *, struct Life *, BOOL loose);
++void life_Hold(struct OwnerPlace *, struct Life *);
++void life_Drop(struct OwnerPlace *, struct Life *);
++void life_End(struct OwnerPlace *, struct Life *, ULONG how);
++BOOL life_Listen(struct OwnerPlace *, struct Life *, struct Ear *);
++BOOL life_Deaf(struct OwnerPlace *, struct Ear *);      /* TRUE: it will not be told, the room is yours */
++BOOL life_DeafLocked(struct Ear *);                     /* for who has the lock already */
++BOOL part_Begin(struct OwnerPlace *, struct Task *, struct Part *, struct Life *in, BOOL join);    /* FALSE: that life is ending, or is loose */
++struct Life *part_Leave(struct OwnerPlace *, struct Task *, struct Part *, BOOL keep);  /* keep: do not end the life, return it with this hold; NULL if nobody holds or hears it, so that nobody knows it */
++void part_TaskGone(struct OwnerPlace *, struct Task *, ULONG id);
++#endif
+diff --git a/rom/task/list.h b/rom/task/list.h
+new file mode 100644
+index 00000000..41b05403
+--- /dev/null
++++ b/rom/task/list.h
+@@ -0,0 +1,7 @@
++#define FIRST(l)        ((struct MinNode *)(l)->mlh_Head)
++#define IS_NODE(n)      ((n)->mln_Succ != NULL)
++#define PART(n)         ((struct Part *)((UBYTE *)(n) - offsetof(struct Part, p_Node)))
++static inline void list_New(struct MinList *l) { l->mlh_Head = (struct MinNode *)&l->mlh_Tail; l->mlh_Tail = NULL; l->mlh_TailPred = (struct MinNode *)&l->mlh_Head; }
++static inline void list_AddHead(struct MinList *l, struct MinNode *n) { n->mln_Succ = l->mlh_Head; n->mln_Pred = (struct MinNode *)&l->mlh_Head; l->mlh_Head->mln_Pred = n; l->mlh_Head = n; }
++static inline void list_AddTail(struct MinList *l, struct MinNode *n) { n->mln_Succ = (struct MinNode *)&l->mlh_Tail; n->mln_Pred = l->mlh_TailPred; l->mlh_TailPred->mln_Succ = n; l->mlh_TailPred = n; }
++static inline void list_Remove(struct MinNode *n) { n->mln_Pred->mln_Succ = n->mln_Succ; n->mln_Succ->mln_Pred = n->mln_Pred; }
+diff --git a/rom/task/mmakefile.src b/rom/task/mmakefile.src
+index d0995a88..eacee423 100644
+--- a/rom/task/mmakefile.src
++++ b/rom/task/mmakefile.src
+@@ -62,6 +62,7 @@ TASKRES_FILES :=             \
+         task_support         \
+         owner                \
+         owner_core           \
++        life                 \
+         $(TASKRES_FUNCS)
+ 
+ ifneq ($(ROM_OPTIMIZATION_CFLAGS),)
+diff --git a/rom/task/owner.c b/rom/task/owner.c
+index 105422f4..c60ffa47 100644
+--- a/rom/task/owner.c
++++ b/rom/task/owner.c
+@@ -423,3 +423,17 @@
+ 
+     AROS_LIBFUNC_EXIT
+ }
++
++/* Test build: what a component needs that wants names and ends, and no account. For CurrentTaskPart() there must be ONE maker of participations: the same as for CurrentTaskContext() */
++#include <proto/task.h>
++AROS_LH1(struct Part *, CurrentTaskPart, AROS_LHA(BOOL, make, D0), struct TaskResBase *, TaskResBase, 32, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct TaskContextNode *ctx = (struct TaskContextNode *)CurrentTaskContext(make);
++    return ctx ? &ctx->tcn_Part : NULL;
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH2(BOOL, LifeListen, AROS_LHA(struct Life *, life, A0), AROS_LHA(struct Ear *, ear, A1), struct TaskResBase *, TaskResBase, 33, Task)
++{ AROS_LIBFUNC_INIT return life_Listen(OP, life, ear); AROS_LIBFUNC_EXIT }
++AROS_LH1(BOOL, LifeDeaf, AROS_LHA(struct Ear *, ear, A0), struct TaskResBase *, TaskResBase, 34, Task)
++{ AROS_LIBFUNC_INIT return life_Deaf(OP, ear); AROS_LIBFUNC_EXIT }
+diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
+index 735d7ca6..0b7ae1a4 100644
+--- a/rom/task/owner_core.c
++++ b/rom/task/owner_core.c
+@@ -1,437 +1,99 @@
+-/*
+-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+-
+-    Owners and contexts: whose is what a task does now, and who hears of the
+-    end of it.
+-
+-    The lock is short: nodes are moved and counted under it. Nothing is
+-    allocated or freed, nobody's function is called and no other lock is taken
+-    while it is held.
+-*/
+-
+-#include <stddef.h>
++/* C: see owner_core.h. The order of the locks is: that of the account, then that of life.c, which calls nobody while it has its own. So there is no window between
++ * "has it users" and "is it still waiting", and neither side looks into the other. */
+ #include "owner_place.h"
+-#include "owner_core.h"
+-
+-#define FIRST(l)        ((struct MinNode *)(l)->mlh_Head)
+-#define IS_NODE(n)      ((n)->mln_Succ != NULL)
+-
+-static inline void list_New(struct MinList *l)
+-{
+-    l->mlh_Head = (struct MinNode *)&l->mlh_Tail;
+-    l->mlh_Tail = NULL;
+-    l->mlh_TailPred = (struct MinNode *)&l->mlh_Head;
+-}
+-static inline void list_AddHead(struct MinList *l, struct MinNode *n)
+-{
+-    n->mln_Succ = l->mlh_Head;
+-    n->mln_Pred = (struct MinNode *)&l->mlh_Head;
+-    l->mlh_Head->mln_Pred = n;
+-    l->mlh_Head = n;
+-}
+-static inline void list_AddTail(struct MinList *l, struct MinNode *n)
+-{
+-    n->mln_Succ = (struct MinNode *)&l->mlh_Tail;
+-    n->mln_Pred = l->mlh_TailPred;
+-    l->mlh_TailPred->mln_Succ = n;
+-    l->mlh_TailPred = n;
+-}
+-static inline void list_Remove(struct MinNode *n)
+-{
+-    n->mln_Pred->mln_Succ = n->mln_Succ;
+-    n->mln_Succ->mln_Pred = n->mln_Pred;
+-}
+-
+-void owner_Init(struct OwnerTable *ot)
+-{
+-    list_New(&ot->ot_Owners);
+-    list_New(&ot->ot_Contexts);
+-    list_New(&ot->ot_Clients);
+-    ot->ot_Number = 0;
+-}
+-
+-/*
+- * A context on top of those that the task has. Without an owner to join, a
+- * new owner, for whose end this context is responsible.
+- */
+-struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, struct TaskOwner *join, ULONG kind)
+-{
+-    struct OwnerTable *ot = PLACE_TABLE(op);
+-    struct TaskContextNode *ctx = place_Alloc(op, sizeof(*ctx));
+-    struct TaskOwner *owner = join;
+-
+-    if (!ctx)
+-        return NULL;
+-    if (!join)
+-    {
+-        if (!(owner = place_Alloc(op, sizeof(*owner))))
+-        {
+-            place_Free(op, ctx, sizeof(*ctx));
+-            return NULL;
+-        }
+-        owner->to_Kind = kind;
+-        owner->to_State = TOS_OPEN;
+-        list_New(&owner->to_Clients);
+-        list_New(&owner->to_Ended);
+-        ctx->tcn_Responsible = TRUE;
+-    }
+-    ctx->tcn_Public.tcx_Owner = owner;
+-    ctx->tcn_Public.tcx_Kind = owner->to_Kind;
+-    if (join || kind != TOK_RUN)
+-        ctx->tcn_Public.tcx_Program = TCP_ENDED;        /* there is none to start */
+-    ctx->tcn_Previous = PLACE_CONTEXT(op, me);
+-    ctx->tcn_Task = me;
+-    ctx->tcn_TaskID = PLACE_TASKID(me);
+-
+-    place_Lock(op);
+-    if (join && (join->to_State != TOS_OPEN || join->to_Kind == TOK_HELD))
++#include "list.h"
++#include "account_place.h"      /* acc_Lock(), acc_Unlock(), place_: whom to ask when an ear is called */
++#define CLIENT(n) ((struct OwnerClient *)((UBYTE *)(n) - offsetof(struct OwnerClient, oc_Entered)))
++/* oc_Entered: in the list of its owner, as long as it can be found there. oc_All: as in part 1, only for owner_Check(). One index for the whole system was tried first: then a client that
++ * somebody forgets, in memory that goes, brings down every search of everybody */
++static void room_Owner(struct OwnerPlace *op, struct Life *l) { place_Free(op, l, sizeof(struct TaskOwner)); }
++static void room_Part(struct OwnerPlace *op, struct Life *l) { struct TaskContextNode *c = CTX((struct Part *)l); place_Free(op, c, sizeof *c); }
++
++static void client_Hears(struct Ear *e, ULONG moment, ULONG how)
++{
++    struct OwnerClient *c = (struct OwnerClient *)e; void (*f)(struct OwnerClient *, ULONG, ULONG); BOOL unused;
++    acc_Lock(place_);
++    f = c->oc_Function;
++    if (moment == LM_ENDS)
+     {
+-        place_Unlock(op);
+-        place_Free(op, ctx, sizeof(*ctx));
+-        return NULL;
++        if (c->oc_State == OCS_ENTERED) list_Remove(&c->oc_Entered);
++        if (c->oc_Flags & OCF_ENDONLY) { c->oc_State = OCS_OUT; c->oc_Owner = NULL; } else c->oc_State = OCS_ENDED;
++        acc_Unlock(place_); f(c, OCP_END, how); return;
+     }
++    if (c->oc_State == OCS_ENTERED) list_Remove(&c->oc_Entered);    /* LM_LOST, or its LM_ENDS did not come so far: the task was removed */
++    if (moment == LM_LOST) { c->oc_Owner = NULL; c->oc_State = c->oc_Flags & OCF_ENDONLY ? OCS_OUT : OCS_LEFT; acc_Unlock(place_); return; }
++    c->oc_State = OCS_GOING; acc_Unlock(place_);
++    f(c, OCP_GONE, 0);
++    acc_Lock(place_); c->oc_Owner = NULL; c->oc_State = OCS_LEFT; if ((unused = c->oc_Uses == 0)) list_Remove(&c->oc_All); acc_Unlock(place_);
++    if (unused) f(c, OCP_FREE, 0);
++}
++void owner_Init(struct OwnerTable *ot) { list_New(&ot->ot_Owners); list_New(&ot->ot_Contexts); list_New(&ot->ot_Clients); ot->ot_Number = 0; }
++struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, struct TaskOwner *join, ULONG kind)
++{
++    struct TaskContextNode *ctx = place_Alloc(op, sizeof *ctx); struct TaskOwner *o = join;
++    if (!ctx) return NULL;
+     if (!join)
+     {
+-        owner->to_Number = ++ot->ot_Number;
+-        list_AddTail(&ot->ot_Owners, &owner->to_Node);
++        if (!(o = place_Alloc(op, sizeof *o))) { place_Free(op, ctx, sizeof *ctx); return NULL; }
++        o->to_Kind = kind; list_New(&o->to_Entered); life_Begin(op, &o->to_Life, kind == TOK_HELD); o->to_Life.lf_Room = room_Owner;
+     }
+-    owner->to_Holders++;
+-    list_AddHead(&ot->ot_Contexts, &ctx->tcn_Node);
+-    place_Unlock(op);
+-
+-    PLACE_CONTEXT(op, me) = ctx;
++    ctx->tcn_Public.tcx_Owner = o; ctx->tcn_Public.tcx_Kind = o->to_Kind; ctx->tcn_Part.p_Life.lf_Room = room_Part;
++#ifdef TCP_ENDED
++    if (join || kind != TOK_RUN) ctx->tcn_Public.tcx_Program = TCP_ENDED;
++#endif
++    if (!part_Begin(op, me, &ctx->tcn_Part, &o->to_Life, join != NULL)) { place_Free(op, ctx, sizeof *ctx); return NULL; }
+     return ctx;
+ }
++struct TaskOwner *owner_Leave(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep) { return (struct TaskOwner *)part_Leave(op, me, &ctx->tcn_Part, keep); }
++void owner_LeaveAll(struct OwnerPlace *op, struct Task *me) { struct Part *p; while ((p = PLACE_PART(op, me))) part_Leave(op, me, p, FALSE); }
++void owner_TaskGone(struct OwnerPlace *op, struct Task *task, ULONG id) { part_TaskGone(op, task, id); }
++void owner_End(struct OwnerPlace *op, struct TaskOwner *o, ULONG how) { life_End(op, &o->to_Life, how); }
++void owner_Hold(struct OwnerPlace *op, struct TaskOwner *o) { life_Hold(op, &o->to_Life); }
++void owner_Drop(struct OwnerPlace *op, struct TaskOwner *o) { life_Drop(op, &o->to_Life); }
+ 
+-/*
+- * The logical end: every client hears of it once, the last one entered first.
+- * Each is moved before it is called, so if this task is removed meanwhile,
+- * whoever removes it can go on with the others.
+- */
+-static void owner_Tell(struct OwnerPlace *op, struct TaskOwner *owner, ULONG how)
+-{
+-    for (;;)
+-    {
+-        struct OwnerClient *client;
+-        void (*function)(struct OwnerClient *, ULONG, ULONG);
+-
+-        place_Lock(op);
+-        client = (struct OwnerClient *)owner->to_Clients.mlh_TailPred;
+-        if (client->oc_Node.mln_Pred == NULL)
+-        {
+-            place_Unlock(op);
+-            return;
+-        }
+-        list_Remove(&client->oc_Node);
+-        function = client->oc_Function;
+-        if (client->oc_Flags & OCF_ENDONLY)
+-        {
+-            /* Its code may be gone after the call: not touched again */
+-            client->oc_State = OCS_OUT;
+-            client->oc_Owner = NULL;
+-        }
+-        else
+-        {
+-            client->oc_State = OCS_ENDED;
+-            list_AddTail(&owner->to_Ended, &client->oc_Node);
+-        }
+-        place_Unlock(op);
+-
+-        function(client, OCP_END, how);
+-    }
+-}
+-
+-void owner_End(struct OwnerPlace *op, struct TaskOwner *owner, ULONG how)
+-{
+-    BOOL first;
+-
+-    place_Lock(op);
+-    first = owner->to_State == TOS_OPEN;
+-    owner->to_State = TOS_CLOSING;
+-    place_Unlock(op);
+-    if (first)
+-        owner_Tell(op, owner, how);
+-}
+-
+-/* Whether a client that has not been told yet may wait when it is */
+-BOOL owner_MayWait(struct OwnerPlace *op, struct TaskOwner *owner)
+-{
+-    struct MinNode *n;
+-    BOOL wait = FALSE;
+-
+-    place_Lock(op);
+-    for (n = FIRST(&owner->to_Clients); IS_NODE(n) && !wait; n = n->mln_Succ)
+-        wait = (((struct OwnerClient *)n)->oc_Flags & OCF_MAYWAIT) != 0;
+-    place_Unlock(op);
+-    return wait;
+-}
+-
+-/* The caller holds the owner already, or works in its name */
+-void owner_Hold(struct OwnerPlace *op, struct TaskOwner *owner)
+-{
+-    place_Lock(op);
+-    owner->to_Holders++;
+-    place_Unlock(op);
+-}
+-
+-/* Whoever takes the last count releases the contents, in any task. The end comes
+-   before that and is somebody's duty, but for a TOK_HELD: that nobody holds it any
+-   more is its end. */
+-void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner)
+-{
+-    BOOL last;
+-
+-    place_Lock(op);
+-    if (owner->to_Kind == TOK_HELD && owner->to_Holders == 1 && owner->to_State == TOS_OPEN)
+-    {
+-        owner->to_State = TOS_CLOSING;
+-        place_Unlock(op);
+-        owner_Tell(op, owner, OCH_OWN);     /* our count keeps it meanwhile */
+-        place_Lock(op);
+-    }
+-    last = --owner->to_Holders == 0;
+-    if (last)
+-        list_Remove(&owner->to_Node);
+-    place_Unlock(op);
+-    if (!last)
+-        return;
+-
+-    for (;;)
+-    {
+-        struct OwnerClient *client;
+-        void (*function)(struct OwnerClient *, ULONG, ULONG);
+-        ULONG *users;
+-        BOOL unused;
+-
+-        place_Lock(op);
+-        client = (struct OwnerClient *)FIRST(&owner->to_Ended);
+-        if (!IS_NODE(&client->oc_Node))
+-        {
+-            place_Unlock(op);
+-            break;
+-        }
+-        list_Remove(&client->oc_Node);
+-        client->oc_State = OCS_GOING;
+-        function = client->oc_Function;
+-        users = client->oc_Users;
+-        place_Unlock(op);
+-
+-        function(client, OCP_GONE, 0);
+-
+-        place_Lock(op);
+-        client->oc_Owner = NULL;
+-        client->oc_State = OCS_LEFT;
+-        unused = client->oc_Uses == 0;
+-        if (unused)
+-            list_Remove(&client->oc_All);
+-        place_Unlock(op);
+-        /* If it is still open, its last user may free it from here on */
+-        if (unused)
+-            function(client, OCP_FREE, 0);
+-
+-        /* The library may be unloaded from here on */
+-        if (users)
+-        {
+-            place_Lock(op);
+-            (*users)--;
+-            place_Unlock(op);
+-        }
+-    }
+-    place_Free(op, owner, sizeof(*owner));
+-}
+-
+-static void owner_Unlink(struct OwnerPlace *op, struct TaskContextNode *ctx)
+-{
+-    place_Lock(op);
+-    list_Remove(&ctx->tcn_Node);
+-    place_Unlock(op);
+-}
+-
+-/* Takes the uppermost context off the calling task */
+-static struct TaskOwner *owner_Pop(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep)
+-{
+-    struct TaskOwner *owner = ctx->tcn_Public.tcx_Owner;
+-
+-    if (keep)
+-    {
+-        place_Lock(op);
+-        /* Nobody has entered and nobody else holds it, so nobody knows it */
+-        keep = owner->to_Holders > 1 || IS_NODE(FIRST(&owner->to_Clients));
+-        place_Unlock(op);
+-    }
+-    if (ctx->tcn_Responsible && !keep)
+-    {
+-        owner_End(op, owner, OCH_OWN);
+-        while (PLACE_CONTEXT(op, me) != ctx)            /* a client began one and left it */
+-            owner_Pop(op, me, PLACE_CONTEXT(op, me), FALSE);
+-    }
+-    PLACE_CONTEXT(op, me) = ctx->tcn_Previous;
+-    owner_Unlink(op, ctx);
+-    place_Free(op, ctx, sizeof(*ctx));
+-    if (keep)
+-        return owner;                                   /* with the count of the context */
+-    owner_Drop(op, owner);
+-    return NULL;
+-}
+-
+-/*
+- * Ends a context of the calling task, and those above it that were left behind.
+- * keep: do not end the owner but return it, if anybody knows it.
+- */
+-struct TaskOwner *owner_Leave(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep)
+-{
+-    struct TaskContextNode *c;
+-
+-    for (c = PLACE_CONTEXT(op, me); c && c != ctx; c = c->tcn_Previous)
+-        ;
+-    if (!c)
+-        return NULL;
+-    while (PLACE_CONTEXT(op, me) != ctx)
+-        owner_Pop(op, me, PLACE_CONTEXT(op, me), FALSE);
+-    return owner_Pop(op, me, ctx, keep && ctx->tcn_Responsible);
+-}
+-
+-void owner_LeaveAll(struct OwnerPlace *op, struct Task *me)
+-{
+-    while (PLACE_CONTEXT(op, me))
+-        owner_Pop(op, me, PLACE_CONTEXT(op, me), FALSE);
+-}
+-
+-/*
+- * Another task was stopped and will not run again. What it was responsible for
+- * ends here; an end that it had begun is carried on.
+- */
+-void owner_TaskGone(struct OwnerPlace *op, struct Task *task, ULONG id)
++BOOL owner_MayWait(struct OwnerPlace *op, struct TaskOwner *o)
+ {
+-    struct OwnerTable *ot = PLACE_TABLE(op);
+-
+-    for (;;)
+-    {
+-        struct TaskContextNode *ctx = NULL;
+-        struct MinNode *n;
+-        struct TaskOwner *owner;
+-
+-        place_Lock(op);
+-        for (n = FIRST(&ot->ot_Contexts); IS_NODE(n); n = n->mln_Succ)
+-        {
+-            if (TCN(n)->tcn_Task == task && TCN(n)->tcn_TaskID == id)
+-            {
+-                ctx = TCN(n);
+-                list_Remove(n);
+-                if (ctx->tcn_Responsible)
+-                    ((struct TaskOwner *)ctx->tcn_Public.tcx_Owner)->to_State = TOS_CLOSING;
+-                break;
+-            }
+-        }
+-        place_Unlock(op);
+-        if (!ctx)
+-            return;
+-
+-        owner = ctx->tcn_Public.tcx_Owner;
+-        if (ctx->tcn_Responsible)
+-            owner_Tell(op, owner, OCH_FOREIGN);
+-        place_Free(op, ctx, sizeof(*ctx));
+-        owner_Drop(op, owner);
+-    }
++    struct MinNode *n; BOOL w = FALSE;
++    acc_Lock(op);
++    for (n = FIRST(&o->to_Entered); IS_NODE(n); n = n->mln_Succ) w |= (CLIENT(n)->oc_Flags & OCF_MAYWAIT) != 0;
++    acc_Unlock(op); return w;
+ }
+-
+-BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client)
++BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *o, struct OwnerClient *c)
+ {
+     BOOL ok;
+-
+-    place_Lock(op);
+-    /* The end of a TOK_HELD comes where nobody can wait */
+-    ok = owner->to_State == TOS_OPEN && !(owner->to_Kind == TOK_HELD && (client->oc_Flags & OCF_MAYWAIT));
+-    if (ok)
+-    {
+-        client->oc_Owner = owner;
+-        client->oc_State = OCS_ENTERED;
+-        client->oc_Uses = 1;
+-        if (client->oc_Flags & OCF_ENDONLY)
+-            client->oc_Users = NULL;
+-        else
+-            list_AddHead(&PLACE_TABLE(op)->ot_Clients, &client->oc_All);
+-        if (client->oc_Users)
+-            (*client->oc_Users)++;
+-        if (client->oc_Flags & OCF_LAST)
+-            list_AddHead(&owner->to_Clients, &client->oc_Node);
+-        else
+-            list_AddTail(&owner->to_Clients, &client->oc_Node);
+-    }
+-    place_Unlock(op);
+-    return ok;
++    if (o->to_Kind == TOK_HELD && c->oc_Flags & OCF_MAYWAIT) return FALSE;
++    if (c->oc_Flags & OCF_ENDONLY) c->oc_Users = NULL;
++    c->oc_Ear.e_Function = client_Hears; c->oc_Ear.e_Code = c->oc_Users; c->oc_Ear.e_Flags = (c->oc_Flags & OCF_ENDONLY ? EF_ONCE : 0) | (c->oc_Flags & OCF_LAST ? EF_LAST : 0);
++    acc_Lock(op);
++    if ((ok = life_Listen(op, &o->to_Life, &c->oc_Ear))) { c->oc_Owner = o; c->oc_Uses = 1; c->oc_State = OCS_ENTERED; list_AddTail(&o->to_Entered, &c->oc_Entered); if (!(c->oc_Flags & OCF_ENDONLY)) list_AddHead(&PLACE_TABLE(op)->ot_Clients, &c->oc_All); }
++    acc_Unlock(op); return ok;
+ }
+-
+-/* Found and counted in one step: it cannot go in between */
+-struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2)
++struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *o, APTR k, APTR k2)
+ {
+-    struct MinNode *n;
+-
+-    place_Lock(op);
+-    for (n = FIRST(&owner->to_Clients); IS_NODE(n); n = n->mln_Succ)
+-    {
+-        struct OwnerClient *client = (struct OwnerClient *)n;
+-
+-        if (client->oc_Key == key && client->oc_Key2 == key2)
+-        {
+-            client->oc_Uses++;
+-            place_Unlock(op);
+-            return client;
+-        }
+-    }
+-    place_Unlock(op);
+-    return NULL;
++    struct MinNode *n; struct OwnerClient *r = NULL;
++    acc_Lock(op);
++    for (n = FIRST(&o->to_Entered); IS_NODE(n) && !r; n = n->mln_Succ)
++        if (CLIENT(n)->oc_Key == k && CLIENT(n)->oc_Key2 == k2) (r = CLIENT(n))->oc_Uses++;
++    acc_Unlock(op); return r;
+ }
+-
+-/*
+- * TRUE: this was the last use, and the client belongs to the caller again, with
+- * its contents if oc_State is OCS_OUT, without if it is OCS_LEFT.
+- * FALSE: others use it, or its owner is ending and will release it.
+- */
+-BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client)
++BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *c)
+ {
+     BOOL mine = FALSE;
+-
+-    place_Lock(op);
+-    if (--client->oc_Uses == 0)
++    acc_Lock(op);
++    if (--c->oc_Uses == 0)
+     {
+-        if (client->oc_State == OCS_ENTERED)
+-        {
+-            list_Remove(&client->oc_Node);
+-            client->oc_State = OCS_OUT;
+-            client->oc_Owner = NULL;
+-            if (client->oc_Users)
+-                (*client->oc_Users)--;
+-            mine = TRUE;
+-        }
+-        else if (client->oc_State == OCS_LEFT)
+-            mine = TRUE;
+-        if (mine && !(client->oc_Flags & OCF_ENDONLY))
+-            list_Remove(&client->oc_All);
++        /* Out of the owner's list first: once the ear is deaf, nothing keeps the owner, and that list is in it */
++        if (c->oc_State == OCS_ENTERED) { list_Remove(&c->oc_Entered); c->oc_State = OCS_ENDED; if (life_Deaf(op, &c->oc_Ear)) { c->oc_State = OCS_OUT; c->oc_Owner = NULL; mine = TRUE; } }   /* else its end is on the way */
++        else mine = c->oc_State == OCS_LEFT;
++        if (mine && !(c->oc_Flags & OCF_ENDONLY)) list_Remove(&c->oc_All);
+     }
+-    place_Unlock(op);
+-    return mine;
++    acc_Unlock(op); return mine;
+ }
+-
+-/*
+- * client may be an address that was right once. It is looked for, and only
+- * then looked at. The second key of a client that is there under key, or NULL.
+- */
+-APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *client, APTR key)
++APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *c, APTR key)
+ {
+-    struct MinNode *n;
+-    APTR key2 = NULL;
+-
+-    place_Lock(op);
++    struct MinNode *n; APTR r = NULL;
++    acc_Lock(op);
+     for (n = FIRST(&PLACE_TABLE(op)->ot_Clients); IS_NODE(n); n = n->mln_Succ)
+-    {
+-        if (n == &client->oc_All)
+-        {
+-            if (client->oc_Key == key)
+-                key2 = client->oc_Key2;
+-            break;
+-        }
+-    }
+-    place_Unlock(op);
+-    return key2;
++        if (n == &c->oc_All) { if (c->oc_Key == key) r = c->oc_Key2; break; }
++    acc_Unlock(op); return r;
+ }
+diff --git a/rom/task/owner_core.h b/rom/task/owner_core.h
+index ec6eb7fe..6896cd74 100644
+--- a/rom/task/owner_core.h
++++ b/rom/task/owner_core.h
+@@ -1,62 +1,31 @@
+-/*
+-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+-
+-    Owners and contexts: the rules, apart from their place. What is needed from
+-    outside is in owner_place.h: a short lock, memory, and a word in the task.
+-*/
+-
++/* The interface of rom/task/owner_core.h of part 1, over life.h. Names that the referee (tests/part-1/host/owner_test.c) looks at are kept. */
+ #ifndef OWNER_CORE_H
+ #define OWNER_CORE_H
+-
++#include <stddef.h>
+ #include <exec/lists.h>
+ #include <exec/nodes.h>
+ #include <resources/task.h>
+-
+-/* A run of a program, or a loaded library */
+-struct TaskOwner
+-{
+-    struct MinNode      to_Node;        /* ot_Owners */
+-    UQUAD               to_Number;      /* never given twice, never 0 */
+-    ULONG               to_Holders;
+-    UBYTE               to_Kind;        /* TOK_#? */
+-    UBYTE               to_State;       /* TOS_#? */
+-    struct MinList      to_Clients;     /* to be told of the end, last entered first */
+-    struct MinList      to_Ended;       /* have been told, contents still there */
+-};
+-
+-#define TOS_OPEN        0
+-#define TOS_CLOSING     1
+-
+-/* What a caller sees of a context comes first */
+-struct TaskContextNode
+-{
+-    struct TaskContext  tcn_Public;
+-    struct MinNode      tcn_Node;       /* ot_Contexts, newest first */
+-    struct TaskContextNode *tcn_Previous;
+-    struct Task         *tcn_Task;
+-    ULONG               tcn_TaskID;
+-    UBYTE               tcn_Responsible; /* its end is the end of the owner */
+-};
+-
+-#define TCN(node) ((struct TaskContextNode *)((UBYTE *)(node) - offsetof(struct TaskContextNode, tcn_Node)))
+-
+-/* oc_State */
+-#define OCS_OUT         0       /* belongs to no owner */
+-#define OCS_ENTERED     1       /* in to_Clients */
+-#define OCS_ENDED       2       /* in to_Ended; the owner releases it */
+-#define OCS_GOING       3       /* its OCP_GONE is running */
+-#define OCS_LEFT        4       /* the owner is gone, somebody still has it open */
+-
+-struct OwnerTable
+-{
+-    struct MinList      ot_Owners;
+-    struct MinList      ot_Contexts;
+-    struct MinList      ot_Clients;     /* newest first; all whose memory is there, so not OCF_ENDONLY */
+-    UQUAD               ot_Number;
+-};
+-
+-struct OwnerPlace;      /* what the lock, the memory and the task's word belong to */
+-
++#include "life.h"
++struct TaskOwner { struct Life to_Life; UBYTE to_Kind; struct MinList to_Entered; };
++#define to_Number to_Life.lf_Number
++#define to_State to_Life.lf_State
++#define TOS_OPEN LS_OPEN
++#define TOS_CLOSING LS_ENDING
++struct TaskContextNode { struct TaskContext tcn_Public; struct Part tcn_Part; };
++#define CTX(p) ((struct TaskContextNode *)((UBYTE *)(p) - offsetof(struct TaskContextNode, tcn_Part)))
++#define PLACE_NUMBER(op) (PLACE_TABLE(op)->ot_Number)
++#define PLACE_PARTS(op) (&PLACE_TABLE(op)->ot_Contexts)
++#define PLACE_PART(op, me) (PLACE_CONTEXT(op, me) ? &PLACE_CONTEXT(op, me)->tcn_Part : NULL)
++#define PLACE_SETPART(op, me, p) (PLACE_CONTEXT(op, me) = (p) ? CTX(p) : NULL)
++#ifndef ACCOUNT_LISTS
++#define ACCOUNT_LISTS 16      /* form C: more than one. The referee looks at the first only, so it judges with one, too */
++#endif
++struct OwnerTable { struct MinList ot_Owners /* nobody needs it: always empty */, ot_Contexts, ot_Clients; UQUAD ot_Number; };
++#define OCS_OUT 0
++#define OCS_ENTERED 1
++#define OCS_ENDED 2
++#define OCS_GOING 3
++#define OCS_LEFT 4
+ void owner_Init(struct OwnerTable *ot);
+ struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, struct TaskOwner *join, ULONG kind);
+ struct TaskOwner *owner_Leave(struct OwnerPlace *op, struct Task *me, struct TaskContextNode *ctx, BOOL keep);
+@@ -70,5 +39,4 @@ BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerCli
+ struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2);
+ BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client);
+ APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *client, APTR key);
+-
+-#endif /* OWNER_CORE_H */
++#endif
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index 2aae3ccf..1858988b 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -11,6 +11,9 @@ options noautoinit, noautolib
+ #include <utility/hooks.h>
+ struct TaskContext;
+ struct OwnerClient;
++struct Part;
++struct Life;
++struct Ear;
+ ##end cdef
+ 
+ ##begin cdefprivate
+@@ -47,4 +50,7 @@ BOOL AddOwnerClient(APTR owner, struct OwnerClient *client) (A0, A1)
+ struct OwnerClient *FindOwnerClient(APTR owner, APTR key, APTR key2) (A0, A1, A2)
+ BOOL RemOwnerClient(struct OwnerClient *client) (A0)
+ APTR CheckOwnerClient(struct OwnerClient *client, APTR key) (A0, A1)
++struct Part *CurrentTaskPart(BOOL make) (D0)
++BOOL LifeListen(struct Life *life, struct Ear *ear) (A0, A1)
++BOOL LifeDeaf(struct Ear *ear) (A0)
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index eb0d5c64..8ee12861 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -90,7 +90,7 @@ struct TaskNotifyMsg
+  * except for the clients that an end calls.
+  */
+ /* Is it there? The base of an older task.resource says 0 */
+-#define TASKRES_VECTORS (31)
++#define TASKRES_VECTORS (34)
+ #define TASKRES_HASOWNERS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= TASKRES_VECTORS * LIB_VECTSIZE)
+ 
+ struct TaskContext
+@@ -139,9 +139,39 @@ struct TaskOpening
+  */
+ #define TOK_HELD                        (3)
+ 
++struct OwnerPlace; struct Life; struct Ear;
++typedef void (*EarFunc)(struct Ear *, ULONG moment, ULONG how);
++struct Ear { struct MinNode e_Node; struct Life *e_Life; EarFunc e_Function; ULONG *e_Code; UBYTE e_Flags, e_State; };  /* e_Code: not 0 while e_Function may be called */
++#define EF_ONCE   1       /* LM_ENDS only; not touched after that call */
++#define EF_LAST   2       /* told after the others */
++#define EF_RESUME 4       /* if the task that tells it is removed in the call, it is told again: must bear that, also twice at a time */
++#define ES_OUT 0
++#define ES_WAITS 1
++#define ES_IN 2
++#define ES_TOLD 3
++#ifndef LIFE_INSIDE                                      /* what a client of this layer may know: that is all form C is compiled with */
++struct Life { UQUAD lf_Private1; ULONG lf_Private2; UBYTE lf_Private3[2]; struct MinList lf_Private4[2]; void (*lf_Room)(struct OwnerPlace *, struct Life *); };
++#else
++struct Life { UQUAD lf_Number; ULONG lf_Holds; UBYTE lf_State, lf_Loose; struct MinList lf_Waits, lf_Told; void (*lf_Room)(struct OwnerPlace *, struct Life *); };
++#endif
++/* lf_Loose: nobody is responsible, the last hold is the end. lf_Room: gives the room back; the last call for this life */
++#define LS_OPEN 0
++#define LS_ENDING 1
++#ifndef LIFE_INSIDE
++struct Part { struct Life p_Life; struct Life *p_In; APTR p_Private1; struct MinNode p_Private2; APTR p_Private3; ULONG p_Private4; UBYTE p_Private5; };
++#else
++struct Part { struct Life p_Life; struct Life *p_In; struct Part *p_Below; struct MinNode p_Node; struct Task *p_Task; ULONG p_TaskID; UBYTE p_Responsible; };
++#endif
++#define LM_ENDS 1
++#define LM_GONE 2
++#define LM_LOST 3      /* the last hold went and nobody had brought the end: this ear will hear nothing any more. Found by form C: who keeps an index of his own has to be told */
++#define HOW_OWN 0
++#define HOW_FOREIGN 1
++
+ struct OwnerClient
+ {
+-    struct MinNode      oc_Node;
++    struct Ear          oc_Ear;
++    struct MinNode      oc_Entered;
+     struct MinNode      oc_All;                 /* private                                      */
+     APTR                oc_Owner;               /* NULL when it has none, or its owner is gone  */
+     APTR                oc_Key;                 /* by which FindOwnerClient() finds it          */
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index c6d33bc3..a84d0ba0 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -73,6 +73,7 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+     TaskResBase->trb_LibNode.lib_NegSize = TASKRES_VECTORS * LIB_VECTSIZE;
+ #if defined(__AROSEXEC_SMP__)
+     EXEC_SPINLOCK_INIT(&TaskResBase->trb_OwnersSpinLock);
++    EXEC_SPINLOCK_INIT(&TaskResBase->trb_AccountSpinLock);
+ #endif
+ 
+ #ifdef TASKRES_ENABLE
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index 5b8b66e1..0dbc88d0 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -62,6 +62,7 @@ struct TaskResBase
+     struct OwnerTable           trb_Owners;                         /* owner_core.c                                                 */
+ #if defined(__AROSEXEC_SMP__)
+     spinlock_t                  trb_OwnersSpinLock;
++    spinlock_t                  trb_AccountSpinLock;
+ #endif
+ };
+ 
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.c b/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.c
+index 70cdc613..b52d1a4b 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.c
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.c
+@@ -343,6 +343,7 @@ VOID api_sharebase(struct SocketBase *p)
+ {
+     ObtainSemaphore(&baselist_semaphore);
+     p->shared = TRUE;
++    p->run = NULL;		/* the ear stays till the opener ends, or the base does */
+     p->thisTask = NULL;		/* FindSocketBase() no longer gives it out */
+     ReleaseSemaphore(&baselist_semaphore);
+     closeSleepTimer(&p->waiter);
+@@ -382,12 +383,65 @@ static void freeLentWaiters(struct SocketBase *p)
+ }
+ 
+ 
++/*
++ * TEST BUILD (F102): a base belongs to a task within one run of a program, not
++ * to a task. Of task.resource only names and ends are used, no account.
++ */
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
++
++struct Life *api_run(BOOL make)
++{
++    struct Part *part = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskPart(make) : NULL;
++    return part ? &part->p_Life : NULL;
++}
++
++/* The program, or the thread, ends and has not closed. How far, in which task: see <resources/task.h> */
++static void runEnds(struct Ear *ear, ULONG moment, ULONG how)
++{
++    struct SocketBase *p = (struct SocketBase *)((UBYTE *)ear - offsetof(struct SocketBase, runEnds));
++    BOOL mine;
++
++    ObtainSemaphore(&baselist_semaphore);
++    mine = p->run != NULL && !p->shared;	/* a shared one may outlive its opener */
++    p->run = NULL;
++    if(mine && how != HOW_OWN)
++        p->thisTask = NULL;		/* that task is gone: nobody else inherits it. Not closed here */
++    ReleaseSemaphore(&baselist_semaphore);
++    if(mine && how == HOW_OWN)
++        for(;;) {
++            BOOL last = p->libNode.lib_OpenCnt == 1;
++            CloseLibrary((struct Library *)p);
++            if(last)
++                break;
++        }
++}
++
++/* The base that this task opened in this run; without names, the one of this task */
++static struct SocketBase *findOwnBase(struct Life *run)
++{
++    struct Node *n;
++    struct SocketBase *found = NULL;
++
++    if(!run)
++        return FindSocketBase(FindTask(NULL));
++    ObtainSemaphoreShared(&baselist_semaphore);
++    for(n = socketBaseList.lh_Head; n->ln_Succ && !found; n = n->ln_Succ)
++        if(((struct SocketBase *)n)->run == run)
++            found = (struct SocketBase *)n;
++    ReleaseSemaphore(&baselist_semaphore);
++    return found;
++}
++
+ AROS_LH1(struct Library *, Open,
+          AROS_LHA(ULONG, version, D0),
+          struct Library *, libPtr, 1, ELL)
+ {
+     AROS_LIBFUNC_INIT
+     struct SocketBase *newBase;
++    struct Life *run = api_run(TRUE);
+     WORD *i;
+ 
+ #if defined(__AROS__)
+@@ -401,7 +455,7 @@ AROS_LH1(struct Library *, Open,
+      * receives the base it has opened already.
+      */
+     ObtainSemaphore(&baselist_semaphore);
+-    if((newBase = FindSocketBase(FindTask(NULL))) != NULL) {
++    if((newBase = findOwnBase(run)) != NULL) {
+         /* A same-task callback must not resurrect a base being closed. */
+         if(newBase->libNode.lib_OpenCnt == 0) {
+             ReleaseSemaphore(&baselist_semaphore);
+@@ -498,6 +552,10 @@ AROS_LH1(struct Library *, Open,
+                          ((newBase->dTableSize - 1) / NFDBITS + 1) * sizeof(fd_mask),
+                          MEMF_CLEAR | MEMF_PUBLIC)) != NULL &&
+             openSleepTimer(&newBase->waiter)) {
++        newBase->runEnds.e_Function = runEnds;
++        newBase->runEnds.e_Flags = EF_ONCE;	/* it closes itself in that call */
++        if(run && LifeListen(run, &newBase->runEnds))
++            newBase->run = run;
+         ObtainSemaphore(&baselist_semaphore);
+         AddTail(&socketBaseList, (struct Node *)newBase);
+         ReleaseSemaphore(&baselist_semaphore);
+@@ -742,6 +800,8 @@ ULONG *__UL_Close(struct SocketBase *libPtr)
+      * Note that the close may linger. In such case the linger time will be
+      * waited. The linger may be interrupted by any signal in sigIntrMask.
+      */
++    if(TASKRES_HASOWNERS(TaskResBase) && LifeDeaf(&libPtr->runEnds))
++        libPtr->run = NULL;	/* a shared one listens too: its room goes with the base */
+     libPtr->fdCallback = NULL; /* don't call the callback any more */
+     ObtainSyscallSemaphore(libPtr);
+     /*
+diff --git a/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.h b/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.h
+index c1ce0332..a997c2dc 100644
+--- a/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.h
++++ b/workbench/network/stacks/AROSTCP/bsdsocket/api/amiga_api.h
+@@ -39,6 +39,8 @@
+ #include <exec/tasks.h>
+ #endif
+ 
++#include <resources/task.h>	/* TEST BUILD: struct Ear */
++
+ #ifndef SYS_CDEFS_H
+ #include <sys/cdefs.h>
+ #endif
+@@ -133,6 +135,8 @@ struct SocketBase {
+   LONG			defErrno;
+ /* Task pointer of owner task */
+   struct Task *		thisTask;
++  struct Ear		runEnds;	/* TEST BUILD: whose base this is: this task in this run. Not a struct of any account */
++  struct Life *		run;		/* NULL: shared, a hook's, or nobody tells; then the task alone counts, as before */
+ /* not used: a call keeps its caller's priority itself (api_call_enter()) */
+   BYTE			myPri;
+   BYTE			libCallPri;
+@@ -417,6 +421,8 @@ static inline void ReleaseResolver(struct SocketBase *libPtr)
+   ReleaseSemaphore(&libPtr->ResolverLock);
+ }
+ 
++struct Life *api_run(BOOL make);	/* this task in this run, or NULL */
++
+ /*
+  * inline function for searching library base when taskpointer is known
+  */
+@@ -426,6 +432,16 @@ static inline struct SocketBase *FindSocketBase(struct Task *task)
+   struct Node *libNode;
+ 
+   ObtainSemaphoreShared(&baselist_semaphore);
++  if (task == FindTask(NULL)) {		/* that of the innermost program first */
++    struct Life *run = api_run(FALSE);
++    if (run)
++      for (libNode = socketBaseList.lh_Head; libNode->ln_Succ;
++           libNode = libNode->ln_Succ)
++        if (((struct SocketBase *)libNode)->run == run) {
++          ReleaseSemaphore(&baselist_semaphore);
++          return (struct SocketBase *)libNode;
++        }
++  }
+   for (libNode = socketBaseList.lh_Head; libNode->ln_Succ;
+        libNode = libNode->ln_Succ)
+     if (((struct SocketBase *)libNode)->thisTask == task) {

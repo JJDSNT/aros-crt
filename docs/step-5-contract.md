@@ -2,7 +2,9 @@
 
 2026-12-28, second version. **H1 to H9 are approved by the owner, H5 by the point of failure** ([decision](contract-decisions.md#2026-12-28-h1-to-h9-are-approved)). Nothing is implemented in AROS and no mechanism is chosen. *Continued in the [investigation](step-5-investigation.md), which corrects some of sections 3 to 5.* The first version offered room in H8; [the owner has refused that](contract-decisions.md#2026-12-28-h8-is-strict). Marks: *shown*, *read*, *model* (on the build machine only), *open*.
 
-> **Under examination, not changed:** the ground of "Closing the library does not end it" in H1, and the wording of H4, which lost the condition of M2 and M3. [Is H1 a need, or a premise of ours?](ground-of-h1.md)
+> **H4 was corrected by the owner on 2026-12-28:** it had lost the condition of M2 and M3. [Both wordings, reasons, consequences, results judged again](h4-corrected.md). H3 and H9 are untouched.
+>
+> **Under examination, not changed:** the ground of "Closing the library does not end it" in H1. [Is H1 a need, or a premise of ours?](ground-of-h1.md)
 
 ## 1. The question, without a mechanism
 
@@ -15,7 +17,7 @@ A library hands out a block. The system does not see to whom; it knows only who 
 | **H1** | **Who may hold.** Every owner in whose name the library was opened, from that opening until nobody works in that name any more. Closing the library does not end it. Who never opened it does not count | U2, E3, QA-044; *c2* accepted; M5 |
 | **H2** | **Safety.** A block stays whole and in place as long as one of H1 lives and it has not been freed, whatever could not be allocated | owner, criterion 1 |
 | **H3** | **Everything comes back** when the library is unloaded and the last of H1 has ended, or with the last block, whichever is first. Also what the keeping of accounts took | owner, criterion 2; M1, F79 |
-| **H4** | **Nothing grows by repetition,** neither with loadings nor with openings, with memory or without | owner, criterion 3; M2, M3 |
+| **H4** | **Growth.** (a) While client and library give back what they took, nothing grows: neither with the number of runs, nor of openings, nor of loadings, with memory or without. *That includes the system's own records.* (b) What was forgotten costs what it is, and a bounded addition for each library that was unloaded (H9). That includes the records kept for it. (c) Nothing stays for which there is neither a block nor an opening. (d) What stays by (b) goes with its last holder (H3). *[Corrected](h4-corrected.md), with the former wording* | owner, criterion 3; M2, M3, M4 |
 | **H5** | **No new reason for a refusal.** What succeeds on the unchanged system succeeds with ours under equal conditions | owner, criterion 4. *By the point:* no allocation can fail that the unchanged system does not have. Allocations it has may grow; what they cost is measured and accepted by the owner |
 | **H6** | **Neither an opening of a loaded library nor any end depends on memory that has yet to be found** for these accounts | follows from H2 and H5 |
 | **H7** | **An end comes once,** does not wait, may come under `Forbid()` and on any CPU, also when several end at the same time | part 1, `TOK_HELD` |
@@ -39,7 +41,7 @@ From that:
 | **by the point:** no allocation can fail that the unchanged system does not have | can be met | can be met, if the room is part of an allocation that is made anyway |
 | **by the byte:** if it succeeds with *k* bytes free unchanged, it does with ours | can be met | **can not be met in general.** The start of a program without the C library asks for its stack and nothing we could make smaller. Its bits, and its record, come on top, or out of the stack that it was promised |
 
-**This is the one incompatibility found.** It is small, 1 byte for 8 libraries, and it is one of principle: H1 to H4 and H8 *or* H5 by the byte for every start. For loading it need not come to that, as other parts of the same loading can get smaller; *not shown.* *The owner has chosen the reading by the point.*
+**This is the one incompatibility found.** *(Not so: H2 against the former H4 was a second, [corrected since](h4-corrected.md#5-earlier-results-that-rested-on-h4-judged-again).)* It is small, 1 byte for 8 libraries, and it is one of principle: H1 to H4 and H8 *or* H5 by the byte for every start. For loading it need not come to that, as other parts of the same loading can get smaller; *not shown.* *The owner has chosen the reading by the point.*
 
 ### What our own code does today: F93
 

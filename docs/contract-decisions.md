@@ -566,6 +566,19 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 3. The [wording of H4](ground-of-h1.md#4-h4-after-m2-and-m3), which contradicts M2 and M3 as it stands.
 4. Whether the *names* (which run, which library, which thread) may be studied as a front of their own, [apart from the account](facts-and-levels.md#4-what-follows-for-our-own-hypotheses).
 
+## 2026-12-28: H4 is corrected; experiments authorized
+
+**Decided by the owner:**
+
+- **H4 gets back the conditions of M2 and M3.** *A correction of how these criteria were carried over into the contract, no loosening of what has to come back.* **H3 and H9 stay whole.** [Former and new wording, reasons, consequences for acceptance and tests, earlier results judged again](h4-corrected.md).
+- **A test build** that keeps identity, participation and news of ends apart from the account. The independence has to be shown, not presumed. What exists in `task.resource` is examined before anything is built beside it.
+- **Rule Q may be tried**, with regard to the library's rights, to compatibility, and to growth by forgotten blocks. *The experiment is authorized, not the rule.*
+- H1 stays open.
+
+**Results:** [identity in AROS](identity-in-aros.md); [rule Q, run](closing-the-crt.md#rule-q-run).
+
+**Open, for the owner** (nothing waits for them): whether rule Q becomes the rule of part 2; which way the front on identity goes on.
+
 ## 2026-12-28: identity and ends are a front of their own
 
 **Decided by the owner:**
@@ -578,4 +591,4 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 
 **First result:** [the account can be a client](identity-and-ends.md), at the price of more code.
 
-**Open, for the owner:** (1) [H4, second proposal](ground-of-h1.md#4-h4-after-m2-and-m3); (2) [the right of a library to its own blocks while loaded, and rule Q](closing-the-crt.md#6-the-right-of-the-library-itself). H1 waits for more evidence.
+*Since decided: H4, below; rule Q may be tried.* **Was open, for the owner:** (1) [H4, second proposal](ground-of-h1.md#4-h4-after-m2-and-m3); (2) [the right of a library to its own blocks while loaded, and rule Q](closing-the-crt.md#6-the-right-of-the-library-itself). H1 waits for more evidence.

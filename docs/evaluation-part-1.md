@@ -48,6 +48,8 @@
 | start and end of a C program, m68k emulated, 7 runs each | 43.8 to 51.4 ms, median 46.6 | 36.2 to 53.8, median 47.6 | none was set. **No difference to be seen;** the noise is larger |
 | one `errno`, m68k | 28 to 29 µs | 19 | not slower: **met** |
 
+*2026-12-28, a fault of our test:* `ownertest`'s loop "with one client" added the same client again to each new owner without taking it out. No verdict and no figure in this table comes from it; *the 0.48 to 0.66 µs "with one client" in the [design](design-part-1.md) does*, and is measured again [there](identity-in-aros.md#2-form-c-is-the-separation-real). Corrected, as another form of the core [failed on it](identity-in-aros.md#2-form-c-is-the-separation-real).
+
 ## Efficiency step
 
 | Looked at | Result |

@@ -86,7 +86,7 @@ Taken from the code and texts of 1996 to 1998, without what we would like to see
 | | T, evolved | Rests on |
 | --- | --- | --- |
 | **H1, H2** | yes | *model;* old binaries that open in a call: no, *as with P* |
-| **H3, H4** | yes | *model* |
+| **H3, H4** | H3 yes; of [H4 as corrected](h4-corrected.md) (c) and (d) yes, **(a) and (b) not shown** | *model; it counts no bytes* |
 | **H5, H6, H8** | only with *room before*. That is the question of J and of plain entries, **the same one as ours** | *model;* open in AROS |
 | **H7** | the walk over the notes at the end allocates nothing (**read**). What must wait, a file, has to be apart, as in part 1 | *open:* several CPUs |
 | **H9** | as for the form of the relation. T neither helps nor harms | [reasoning](four-questions.md#3-what-the-bound-says-and-what-h9-says) |

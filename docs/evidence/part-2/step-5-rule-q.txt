@@ -1,0 +1,413 @@
+# Rule Q, test build on part 2. Hosted x86_64, one CPU, 2026-12-28
+
+## qgrow, unchanged
+[qg1] qgrow: rc 0
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 128 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 10 rounds: 0 bytes more; the set-up's block LOST, the others whole; after unloading 0 bytes missing
+    forgets, 100 rounds: 0 bytes more; the set-up's block LOST, the others whole; after unloading 0 bytes missing
+    forgets, 1000 rounds: 0 bytes more; the set-up's block LOST, the others whole; after unloading 0 bytes missing
+    forgets, in its opener's name, 100 rounds: 0 bytes more; the set-up's block LOST, the others whole; after unloading 0 bytes missing
+
+## qgrow, part 2
+[qg0] qgrow: rc 0
+    tidy, 20 rounds: 78560 bytes more; the set-up's block whole, the others whole; after unloading 78896 bytes missing
+    tidy, 20 rounds: 78560 bytes more; the set-up's block whole, the others whole; after unloading 78768 bytes missing
+    tidy, 200 rounds: 78560 bytes more; the set-up's block whole, the others whole; after unloading 78784 bytes missing
+    forgets, 10 rounds: 784896 bytes more; the set-up's block whole, the others whole; after unloading 785120 bytes missing
+    forgets, 100 rounds: 7848080 bytes more; the set-up's block whole, the others whole; after unloading 7848288 bytes missing
+    forgets, 1000 rounds: 78480096 bytes more; the set-up's block whole, the others whole; after unloading 78480304 bytes missing
+    forgets, in its opener's name, 100 rounds: 78304 bytes more; the set-up's block whole, the others whole; after unloading 78768 bytes missing
+
+## qgrow, rule Q
+[qg2] qgrow: rc 0
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78896 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78784 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78784 bytes missing
+    forgets, 10 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78768 bytes missing
+    forgets, 100 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78800 bytes missing
+    forgets, 1000 rounds: 139264 bytes more; the set-up's block whole, the others whole; after unloading 218032 bytes missing
+    forgets, in its opener's name, 100 rounds: 78320 bytes more; the set-up's block whole, the others whole; after unloading 78784 bytes missing
+
+## qrace, rule Q: another task frees while the library closes and opens
+[qr1] qrace 24: rc 0
+    22465 turns, 17983 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    22337 turns, 17916 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    22337 turns, 17916 blocks freed meanwhile, 0 wrong; 0 bytes missing
+
+## again, part 2
+[pa-P2-o] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[pa-P2-o] again s: rc 0
+    again s
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again done
+[pa-P2-o] again f: rc 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[pa-P2-o] again g: rc 0
+    again g
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again done
+[pa-P2-o] again h: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again done
+[pa-P2-o] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again done
+[pa-P2-o] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+    again done
+[pa-P2-o] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+    again done
+[pa-P2-o] again c: rc 0
+    again c
+       A ended, 78304 bytes less; library loaded, B there: block whole
+    again done
+[pa-P2-o] again u: rc 0
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[pa-P2-o] again x: rc 0
+    again x
+       A ended, 78560 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 78480 bytes missing
+    again done
+[pa-P2-o] again v: rc 0
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again done
+[pa-P2-o] again w: rc 0
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again done
+[pa-P2-o] again n: rc 0
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+
+## again, rule Q
+[pa-P2-q] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[pa-P2-q] again s: rc 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[pa-P2-q] again f: rc 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[pa-P2-q] again g: rc 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[pa-P2-q] again h: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again done
+[pa-P2-q] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again done
+[pa-P2-q] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+    again done
+[pa-P2-q] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+    again done
+[pa-P2-q] again c: rc 0
+    again c
+       A ended, 78304 bytes less; library loaded, B there: block whole
+    again done
+[pa-P2-q] again u: rc 0
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[pa-P2-q] again x: rc 0
+    again x
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again done
+[pa-P2-q] again v: rc 0
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again done
+[pa-P2-q] again w: rc 0
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again done
+[pa-P2-q] again n: rc 0
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+
+## hand without memory, part 2
+[pz-P2-o] hand s3: rc 0
+    s:
+       each round: 78656 78656 78656 78656 78672 78672 78672 78672 78672 78656
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-o] hand s4: rc 0
+    s:
+       each round: 78672 78672 78672 78688 78672 78640 78672 78688 78656 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-o] hand s5: rc 0
+    s:
+       each round: 78656 78672 78672 78656 78656 78656 78672 78672 78672 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-o] hand s6: rc 0
+    s:
+       each round: 78672 78656 78656 78672 78672 78672 78672 78672 78672 78656
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-o] hand d3: rc 0
+    d:
+       P lives, allocation 3 failed: opened; block whole, library unloaded: 150080 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150080, after P's end 78672
+[pz-P2-o] hand d5: rc 0
+    d:
+       P lives, allocation 5 failed: opened; block whole, library unloaded: 150288 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150288, after P's end 78672
+[pz-P2-o] hand d6: rc 0
+    d:
+       P lives, allocation 6 failed: opened; block whole, library unloaded: 150272 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150272, after P's end 78656
+[pz-P2-o] hand d9: rc 0
+    d:
+       P lives, allocation 9 did not come: opened; block whole, library unloaded: 150368 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150368, after P's end 0
+[pz-P2-o] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78656 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78688 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78688 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+[pz-P2-o] hand y: rc 0
+    y:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+
+## hand without memory, rule Q
+[pz-P2-q] hand s3: rc 0
+    s:
+       each round: 78656 78672 78672 78656 78672 78656 78672 78672 78672 78672
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-q] hand s4: rc 0
+    s:
+       each round: 78672 78672 78688 78656 78656 78672 78672 78688 78672 78656
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-q] hand s5: rc 0
+    s:
+       each round: 78672 78656 78672 78656 78688 78672 78656 78656 78672 78656
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-q] hand s6: rc 0
+    s:
+       each round: 78672 78656 78672 78672 78672 78656 78672 78672 78656 78656
+       the allocation failed 10 times, last time opened, blocks whole while A lived
+[pz-P2-q] hand d3: rc 0
+    d:
+       P lives, allocation 3 failed: opened; block whole, library unloaded: 150144 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150144, after P's end 78656
+[pz-P2-q] hand d5: rc 0
+    d:
+       P lives, allocation 5 failed: opened; block whole, library unloaded: 150336 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150336, after P's end 78672
+[pz-P2-q] hand d6: rc 0
+    d:
+       P lives, allocation 6 failed: opened; block whole, library unloaded: 150352 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150352, after P's end 78672
+[pz-P2-q] hand d9: rc 0
+    d:
+       P lives, allocation 9 did not come: opened; block whole, library unloaded: 150448 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block whole; bytes missing with P there 150448, after P's end 0
+[pz-P2-q] hand q: rc 0
+    q:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78688 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78656 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 78672 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+[pz-P2-q] hand y: rc 0
+    y:
+       allocation 1 fails: not opened, 0 bytes missing
+       allocation 2 fails: not opened, 0 bytes missing
+       allocation 3 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 4 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 5 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       allocation 6 fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+       7: none fails: opened; A lives; library loaded: block whole, unloaded: whole; A ended: 0 bytes missing
+
+## hand, part 2
+[ph-P2-o] hand u: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand x: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand r: rc 0
+    r:
+       all ended and unloaded: 3344 bytes missing
+[ph-P2-o] hand h: rc 0
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand o: rc 0
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand c: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand k: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand m: rc 0
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand n: rc 0
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[ph-P2-o] hand g: rc 0
+    g:
+       A alive, each round: -23728 79136 78784 78768 78768 78768 78768 78784 78784 78768
+       after A's end: 0 bytes missing
+[ph-P2-o] hand l: rc 0
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72192 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand e: rc 0
+    e:
+       A alive, each round: -102496 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ph-P2-o] hand w: rc 0
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ph-P2-o] hand p: rc 0
+    p:
+       the library stays, each program: 102288 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[ph-P2-o] hand s: rc 0
+    s:
+       each round: 0 0 0 0 0 0 0 0 0 0
+       the allocation failed 10 times, last time not opened, blocks whole while A lived
+[ph-P2-o] hand d: rc 0
+    d:
+       P lives, allocation 1 failed: not opened; block none, library unloaded: 71504 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block none; bytes missing with P there 71504, after P's end 0
+
+## hand, rule Q
+[ph-P2-q] hand u: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand x: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand r: rc 0
+    r:
+       all ended and unloaded: 3344 bytes missing
+[ph-P2-q] hand h: rc 0
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand o: rc 0
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand c: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand k: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand m: rc 0
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand n: rc 0
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[ph-P2-q] hand g: rc 0
+    g:
+       A alive, each round: -23712 79120 78768 78800 78784 78784 78784 78784 78768 78768
+       after A's end: 0 bytes missing
+[ph-P2-q] hand l: rc 0
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72144 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand e: rc 0
+    e:
+       A alive, each round: -102496 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ph-P2-q] hand w: rc 0
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ph-P2-q] hand p: rc 0
+    p:
+       the library stays, each program: 102288 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[ph-P2-q] hand s: rc 0
+    s:
+       each round: 0 0 0 0 0 0 0 0 0 0
+       the allocation failed 10 times, last time not opened, blocks whole while A lived
+[ph-P2-q] hand d: rc 0
+    d:
+       P lives, allocation 1 failed: not opened; block none, library unloaded: 71504 bytes missing
+       each round: 0 0 0 0 0 0 0 0 0 0
+       P's block none; bytes missing with P there 71504, after P's end 0

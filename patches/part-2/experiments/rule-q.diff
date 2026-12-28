@@ -1,0 +1,101 @@
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 674ee913..3b9e6836 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -36,6 +36,10 @@ struct __stdc_memctx {
+     struct SignalSemaphore lock;        /* for the three below */
+     APTR                pool;
+     IPTR                blocks;         /* handed out and not freed */
++    ULONG               bases;          /* that use it now */
++    BOOL                idle;           /* TEST BUILD, rule Q: the library is loaded and has no base open, but
++                                           blocks. One use in client.oc_Uses stands for the library itself */
++    BOOL                ended;          /* the library is being unloaded */
+     BOOL                closed;         /* no base any more: goes with its last block */
+     BOOL                alone;          /* the owner is ending: for one base only */
+     BOOL                outlives;       /* a library's: what it gave away stays valid */
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index baa70e33..e873b89c 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -191,7 +191,12 @@ void __stdc_memfree(void *memory)
+     FreePooled(ctx->pool, head, head->size + MALLOC_HDRSIZE);
+     if(--ctx->blocks == 0 && ctx->closed)
+         __stdc_memctx_check(ctx);
+-    else
++    else if(ctx->blocks == 0 && ctx->idle) {
++        ctx->idle = FALSE;
++        ReleaseSemaphore(&ctx->lock);
++        if(RemOwnerClient(&ctx->client))
++            __stdc_memctx_unused(ctx);
++    } else
+         ReleaseSemaphore(&ctx->lock);
+ }
+ 
+@@ -199,8 +204,21 @@ void __stdc_memfree(void *memory)
+    without closing them. So only the last phase counts. */
+ static void __stdc_memctx_owner(struct OwnerClient *client, ULONG phase, ULONG how)
+ {
++    struct __stdc_memctx *ctx = (struct __stdc_memctx *)client;
++    BOOL idle;
++
+     if(phase == OCP_FREE)
+-        __stdc_memctx_unused((struct __stdc_memctx *)client);
++        __stdc_memctx_unused(ctx);
++    if(phase == OCP_END && ctx->outlives) {
++        /* The library's own right ends with it. Those of its openers go on */
++        ObtainSemaphore(&ctx->lock);
++        ctx->ended = TRUE;
++        idle = ctx->idle;
++        ctx->idle = FALSE;
++        ReleaseSemaphore(&ctx->lock);
++        if(idle)
++            RemOwnerClient(client);     /* FALSE: OCP_FREE comes */
++    }
+ }
+ 
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+@@ -235,6 +253,19 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+         }
+     }
+ 
++    if(ctx) {
++        BOOL idle;
++
++        ObtainSemaphore(&ctx->lock);
++        ctx->bases++;
++        idle = ctx->idle;
++        ctx->idle = FALSE;
++        ReleaseSemaphore(&ctx->lock);
++        if(idle) {                      /* the same memory, but a new C library: its locale is "C" */
++            ctx->lc_ready = 0;
++            RemOwnerClient(&ctx->client);       /* FALSE, for we have found it */
++        }
++    }
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+     StdCBase->memctx = ctx;
+@@ -248,11 +279,24 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+ void __exit_memstuff(struct StdCIntBase *StdCBase)
+ {
+     struct __stdc_memctx *ctx = StdCBase->memctx;
++    BOOL idle;
+ 
+     if(!ctx)
+         return;
+     StdCBase->memctx = NULL;
+ 
++    /* What a library took is its own as long as it is loaded: closing its C library
++       ends a use, not a life. The use of this base becomes that of the library */
++    ObtainSemaphore(&__stdc_memsem);
++    ObtainSemaphore(&ctx->lock);
++    if(--ctx->bases == 0 && ctx->outlives && !ctx->alone && !ctx->ended && ctx->blocks)
++        ctx->idle = TRUE;
++    idle = ctx->idle;
++    ReleaseSemaphore(&ctx->lock);
++    ReleaseSemaphore(&__stdc_memsem);
++    if(idle)
++        return;
++
+     /* FALSE: other bases use it, or task.resource will call us */
+     if(ctx->alone || RemOwnerClient(&ctx->client))
+         __stdc_memctx_unused(ctx);

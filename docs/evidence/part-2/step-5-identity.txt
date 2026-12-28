@@ -32,3 +32,46 @@ B, fault put in: a life that is ending can be joined
 == statements (semicolons without comments): part 1's core 200; life.c 149, A 147, B 100 (A and B with core_common.c)
 
 == first runs: thread sanitizer reported races on one variable of our test frame (place_) and on a counter of clients.c (room_r); both corrected, nothing in life.c or the accounts
+
+# 2026-12-28, later: form C added; life.h with a last word for every ear (LM_LOST). Whole run again
+
+clients without an account, life.c alone
+   300000 lives, 345608 sessions, 2320226 looks at errno
+   a session noted for the task (dnssd, v3d, vc4 today)        open too long    12275, closed too early    0
+   a session noted for the run                                 open too long    13681, closed too early    0
+   a session noted for this task in this run                   open too long     1194, closed too early    0
+   a session noted for that, or the run, whichever ends first  open too long        0, closed too early    0
+   errno kept for the task: another program's value 85314; for this task in this run: 0
+   right
+   a service leaves while four lives end, 3000 rounds: 19709 ears told, 4291 taken out before
+   right
+
+A, the account is one ear; thread sanitizer
+   all eight cases right
+A; address sanitizer
+   all eight cases right
+B, each thing is an ear, no account; thread sanitizer
+   all eight cases right
+B; address sanitizer
+   all eight cases right
+C, as B, but the account sees only what life.h shows to a client; own lock, own lists; thread sanitizer
+   all eight cases right
+C; address sanitizer
+   all eight cases right
+A, but an ear is told once even if its teller is removed in the call (no EF_RESUME)
+   h2 2 150 1: exit 1, WRONG line 322: ends == 5 && foreign == i % 5
+B, fault put in: an ear is moved only after its call
+   h1 8 1500 1: exit 1, AddressSanitizer: heap-use-after-free on
+   h1 8 1500 2: exit 1, AddressSanitizer: heap-use-after-free on
+   h1 3 1500 3: exit 1, AddressSanitizer: heap-use-after-free on
+   h4 2 1500 1: exit 1, AddressSanitizer: heap-use-after-free on
+B, fault put in: a life that is ending can be joined
+   rules: exit 1, WRONG line 129: c == NULL
+C, fault put in: deaf first, out of the owner's list after (this was a fault of ours)
+   h4 2 1500 1: exit 66, ThreadSanitizer: data race
+C, fault put in: the account lets go of its lock before it asks whether the end is on the way
+   h4 2 1500 1: exit 1, AddressSanitizer: heap-use-after-free on
+
+real	0m31.938s
+user	0m46.280s
+sys	0m45.895s

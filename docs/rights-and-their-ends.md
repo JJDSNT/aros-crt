@@ -101,7 +101,7 @@ Not by who has them or where they are kept. **For each, four questions decide it
 
 | Before | Now |
 | --- | --- |
-| one record with two counts does without `TOK_HELD` "except when a library reopens the C library" | *There it is even the only one of four rules that meets H2, H3 and H4.* Still a model, without threads and without missing memory |
+| one record with two counts does without `TOK_HELD` "except when a library reopens the C library" | *There it is even the only one of four rules that meets H2, H3 and [H4 (c)](h4-corrected.md#5-earlier-results-that-rested-on-h4-judged-again); in a library that reopens its C library again and again it fails H9.* Still a model, without threads and without missing memory |
 | F91, F93, F95 to F97 before any integration | **F98 and F99 with them** |
 
 **Next:** (1) **the name,** S5: who acts for whom, in calls, callbacks, threads made in a call, `vfork()`; on paper and with tests on unchanged AROS and ours. *It comes before the relation, for a right noted under a wrong name is exactly wrong.* (2) The second model of the two counts, with threads, missing memory, removal by others, *and with F98 and F99 as cases.* (3) Do classic libraries refuse to open without memory? (4) The form of the relation, last.

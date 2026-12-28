@@ -1,6 +1,7 @@
 /* Original project material, MIT licence. Step 5 of part 2, F91: who may hold what a library handed out? A model on the build machine, no AROS code.
  * Words: an owner (a run, a task) opens a memory (what one loaded library hands out). The memory has to stay until it is unloaded AND each owner that
- * opened it has ended, or until its last block is freed; and not a step longer (H1 to H4, H8 strict).
+ * opened it has ended, or until its last block is freed; and not a step longer (H1 to H3, H4 c and d, H8 strict).
+ * It counts blocks and holders, no bytes: H4 a and b, H9 are not judged here.
  *   holders bound            how much has to be remembered: every two histories of m owners and n memories are told apart by what is right later
  *   holders rules SEED STEPS each way against an exact referee: lost, kept too long, never back, refused
  *   holders wrong SEED STEPS the way "younger" with faults put in: the referee has to find each

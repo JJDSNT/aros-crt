@@ -9,7 +9,7 @@
 3. **As long as somebody has a library open, it can not be unloaded.** So H1 protects one situation only: *a block is used after its user has closed the library, and the library has been unloaded.* No program and no interface that needs this was found. **That is no proof that there is none.**
 4. *Model:* without that part, **the core of part 1, unchanged, meets the judge.** No relation, no loans, no room before the opening.
 5. *Model:* of the four changes that we called necessary for the design of 1996/97, **three were needed only because of H1.** One is left: a thing is noted for whom the code works, not for who happens to run it.
-6. **H4 contradicts H2 as it is worded.** M2 and M3, its ground, have a condition that was lost on the way.
+6. **H4 contradicted H2 as it was worded.** M2 and M3, its ground, have a condition that was lost on the way. [Corrected since](h4-corrected.md). *That was a fault of H4, no argument against H1.*
 7. **Dropping that part is not free:** some blocks that unchanged AROS keeps today would be lost. *That is for the owner to decide, with better facts than we have now.*
 
 ## 1. Where H1 comes from
@@ -79,7 +79,7 @@ The owner's first criterion for F91 says "as long as a *legitimate holder* may u
 
 **What went wrong:** H4 cites M2 and M3 and drops their condition. The criterion of the owner was about F91, where *our records* and blocks without a holder grew. Read so, the three agree.
 
-**Wording, second proposal, not in force.** It takes M2, M3 and M4 back word for word where possible:
+**Second proposal, in force since 2026-12-28 by the owner's decision:** [H4 corrected](h4-corrected.md), with the readings and the results judged again. It takes M2, M3 and M4 back word for word where possible:
 
 > **H4. Growth.**
 > (a) While client and library give back what they took, nothing grows: neither with the number of runs, nor of openings, nor of loadings, with memory or without. *That includes the system's own records.*
@@ -91,7 +91,7 @@ The owner's first criterion for F91 says "as long as a *legitimate holder* may u
 | --- | --- |
 | Shell, 1000 loadings, one forgotten block each | allowed by (b): 1000 blocks, and at most 1000 bounded additions. *H2 and H4 no longer contradict* |
 | F79, F91: memory nobody has a right to | **forbidden** by (c) and (d). *The criterion of the owner is kept* |
-| F98: 78 480 bytes for each loading, for a few forgotten bytes | **forbidden** by the bound in (b) |
+| F98: 78 480 bytes for each loading, for a few forgotten bytes | **forbidden** by (c), as nobody has a right to it any more. *Corrected: we had said by (b)* |
 | a tidy program that opens and closes 1000 times | nothing may grow, (a) |
 
 *Our first proposal was wrong in one point:* it said that the system's records never grow. Under H1 each unloaded library with a forgotten block needs a record, so they do. *What is weaker than H4 today:* growth by forgetting is allowed, and named. **M2 and M3 do not speak of a library that closes its C library again and again while loaded;** [proposed apart](closing-the-crt.md#6-the-right-of-the-library-itself), not slipped in here.

@@ -15,3 +15,5 @@ Tests: [`tests/part-2`](../../tests/part-2).
 `experiment-before-1809.diff`: no candidate. A control: `stdc.library` of `5e0716c030` with the `malloc()` pools of before #1809 ([use](../../docs/handed-on-contracts.md#results)).
 
 `0006-who-cannot-be-noted-still-holds.patch`: completes `0005`: F87, and our call out of the opening window. State: *experimental*, on the branch of step 4 only ([result](../../docs/handed-on-contracts.md#4-missing-memory-the-hypothesis-holds-a-defect-of-step-4-f87)).
+
+[`experiments/`](experiments): test builds of step 5, no candidates.

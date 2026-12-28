@@ -16,7 +16,8 @@ done
 {
 	printf 'FailAt 30\nMakeDir RAM:T\nAssign T: RAM:T\nMakeDir RAM:ENV\nAssign ENV: RAM:ENV\nAssign LIBS: SYS:Classes ADD\nMount DEVS:DOSDrivers/PIPE\nStack 262144\n'; n=0
 	for c in "$@"; do n=$((n + 1)); q=${c%% *}; a=; [ "$q" = "$c" ] || a=${c#* }
-		printf '%s >SYS:out/%d.txt %s\nEcho "rc $RC" >SYS:out/%d.rc\n' "$q" $n "$a" $n; done
+		o=SYS:out/$n.txt; [ "$q" != Run ] || o=NIL:	# Run cannot take its output from a file on this file system
+		printf '%s >%s %s\nEcho "rc $RC" >SYS:out/%d.rc\n' "$q" "$o" "$a" $n; done
 	printf 'Echo done >SYS:out/done.log\nWait 4\nReboot\n'
 } > "$run/S/Startup-Sequence"
 mcopy -oQ -i "$p" "$run/S/Startup-Sequence" ::/S/; mmd -i "$p" ::/out

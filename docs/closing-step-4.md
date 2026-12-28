@@ -25,6 +25,10 @@
 | Part 1 | 93 of 93 | PENDING | PENDING |
 | Own tests of steps 1 to 4 | as before, some tens of bytes apart | PENDING | PENDING |
 
+### An error of ours in the AArch64 control
+
+2026-12-28. The first run of the suite on AArch64 is **void**. The libraries laid over the "unchanged" system held one of ours, `stdcio.library` of step 3; every C program restarted that guest. With the libraries of the unchanged card it runs. So every earlier AArch64 run of the *unchanged* system with those libraries is repeated (`hrace`, `loadmany`, used for F86, the refusals and the opening window). First results: the crash of F86 on use stays, 2 of 2, and no crash without use, 1 of 1. Ours was not touched by it. Second error, in the suite: its libraries need `-mcmodel=large` on that target; without it they do not open, on either system.
+
 ## Accepted differences
 
 [*c2* and F85](contract-decisions.md#2026-12-28-c2-and-f85-are-accepted-differences), open to revision if a legitimate consumer is found.

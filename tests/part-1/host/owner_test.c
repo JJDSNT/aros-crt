@@ -175,6 +175,46 @@ static void rules(void)
     free(me); free(other);
 }
 
+/* TOK_HELD: ends with its last hold, and only it does */
+static struct TaskOwner *again; static int calls;
+static void takes_again(struct OwnerClient *c, ULONG phase, ULONG how)
+{   /* holds and lets go in the middle of its own end: twice, and that must not begin it again */
+    int i; static struct OwnerClient late;
+    calls++; CHECK(!locked);
+    if (phase != OCP_END) return;
+    CHECK(!owner_Enter(P, again, &late));       /* nobody new: he would not be told */
+    for (i = 0; i < 2; i++) { owner_Hold(P, again); owner_End(P, again, OCH_OWN); owner_Drop(P, again); }
+    owner_Release(P, c);
+}
+static void heard(struct OwnerClient *c, ULONG phase, ULONG how) { calls++; }
+static void held_kind(void)
+{
+    struct Task *me = task(), *other = task(); struct TaskContextNode *a; struct TaskOwner *o; struct base *x; ULONG k;
+    struct OwnerClient waits = { .oc_Function = heard, .oc_Flags = OCF_MAYWAIT }, r = { .oc_Function = takes_again }, e = { .oc_Function = heard, .oc_Flags = OCF_ENDONLY };
+
+    /* holds keep it open; the last one ends it, once, in order; the client is told and released */
+    a = owner_Begin(P, me, NULL, TOK_HELD); o = OWNER(a); x = enter(o, &forever, me, 0); ends = 0; CHECK(owner_Leave(P, me, a, TRUE) == o && !me->context);
+    owner_Hold(P, o); owner_Hold(P, o); owner_Drop(P, o); owner_Drop(P, o); CHECK(ends == 0 && o->to_State == TOS_OPEN);
+    CHECK(owner_Begin(P, other, o, 0) == NULL && !other->context);                  /* cannot be joined */
+    CHECK(!owner_Enter(P, o, &waits) && !waits.oc_Owner && !owner_MayWait(P, o));   /* nobody that may wait */
+    owner_Release(P, owner_Find(P, o, me, NULL)); owner_Drop(P, o); CHECK(ends == 1 && atomic_load(&x->gone) == 1); release(x); nothing_left();
+
+    /* ended before its last hold goes: not again */
+    a = owner_Begin(P, me, NULL, TOK_HELD); o = OWNER(a); x = enter(o, &forever, NULL, 0); ends = 0; owner_Leave(P, me, a, TRUE); owner_Hold(P, o);
+    owner_End(P, o, OCH_OWN); CHECK(ends == 1); owner_Drop(P, o); CHECK(!atomic_load(&x->gone)); owner_Drop(P, o); CHECK(ends == 1 && atomic_load(&x->gone) == 1); release(x); nothing_left();
+
+    /* its end holds it and lets go of it */
+    a = owner_Begin(P, me, NULL, TOK_HELD); o = again = OWNER(a); CHECK(owner_Enter(P, o, &r)); owner_Leave(P, me, a, TRUE); calls = 0; owner_Drop(P, o); CHECK(calls == 3); nothing_left();
+
+    /* the others: the last count tells nobody, whatever they are; they can be joined, and entered by who may wait */
+    for (k = TOK_RUN; k <= TOK_TASK; k++) {
+        a = owner_Begin(P, me, NULL, k); o = OWNER(a); CHECK(owner_Enter(P, o, &waits)); CHECK(owner_Release(P, &waits)); CHECK(owner_Enter(P, o, &e)); CHECK(owner_Leave(P, me, a, TRUE) == o);
+        { struct TaskContextNode *j = owner_Begin(P, other, o, 0); CHECK(j != NULL); owner_Leave(P, other, j, FALSE); }
+        owner_Hold(P, o); owner_Drop(P, o); CHECK(o->to_State == TOS_OPEN); calls = 0; owner_Drop(P, o); CHECK(calls == 0); nothing_left();
+    }
+    free(me); free(other);
+}
+
 /* H1: owners are published; other threads join them while their maker ends them */
 static pthread_mutex_t shelf_lock = PTHREAD_MUTEX_INITIALIZER;
 static struct TaskOwner *shelf[4];
@@ -312,6 +352,50 @@ static void h3(void)
     slow = 0; free(me); nothing_left();
 }
 
+/* h4: step 4 of part 2. Each opener holds what a library handed out; it ends when the last one goes (end 0),
+   or before, because no block is left (end 1). The records are those of rom/lddemon/lddemon.c. */
+struct holder { struct OwnerClient c; struct TaskOwner *handed; int has_let_go; };
+struct note { struct OwnerClient c; struct holder *holder; };
+static atomic_int told, held;
+static void holder_out(struct holder *h) { if (!h->has_let_go) owner_Drop(P, h->handed); atomic_fetch_sub(&held, 1); free(h); }
+static void holder_ends(struct OwnerClient *c, ULONG phase, ULONG how)
+{ struct holder *h = (struct holder *)c; if (phase == OCP_GONE) { h->has_let_go = 1; owner_Drop(P, h->handed); } else if (phase == OCP_FREE) { atomic_fetch_sub(&held, 1); free(h); } }
+static void note_ends(struct OwnerClient *c, ULONG phase, ULONG how)
+{ struct note *n = (struct note *)c; if (phase == OCP_END) { owner_Release(P, c); if (owner_Release(P, &n->holder->c)) holder_out(n->holder); } else if (phase == OCP_FREE) free(n); }
+static void sign(struct OwnerClient *c, ULONG phase, ULONG how) { if (phase == OCP_END) { atomic_fetch_add(&told, 1); owner_Release(P, c); } else if (phase == OCP_FREE) free(c); }
+static void *h4_opener(void *arg)
+{
+    struct TaskOwner *handed = arg; struct Task *me = task(); struct TaskContextNode *ctx = owner_Begin(P, me, NULL, TOK_RUN); int i;
+    for (i = 0; i < 2; i++) {                                       /* opens it twice */
+        struct OwnerClient *known = owner_Find(P, OWNER(ctx), handed, &held);
+        if (known) { if (owner_Release(P, known)) holder_out((struct holder *)known); continue; }
+        struct holder *h = calloc(1, sizeof(*h)); struct note *n = calloc(1, sizeof(*n));
+        h->c.oc_Key = h->handed = handed; h->c.oc_Key2 = &held; h->c.oc_Function = holder_ends; n->c.oc_Function = note_ends; n->holder = h;
+        owner_Hold(P, handed); atomic_fetch_add(&held, 1); CHECK(owner_Enter(P, OWNER(ctx), &h->c));
+        if (!owner_Enter(P, handed, &n->c)) { free(n); if (owner_Release(P, &h->c)) holder_out(h); }
+    }
+    pthread_barrier_wait(&barrier);
+    owner_Leave(P, me, ctx, FALSE); owner_Drop(P, handed); free(me); return NULL;     /* the drop: the library was open until here */
+}
+static void h4(void)
+{
+    int i, k; struct Task *me = task();
+    for (i = 0; i < rounds; i++) {
+        pthread_t t[4]; struct TaskContextNode *ctx = owner_Begin(P, me, NULL, TOK_HELD); struct TaskOwner *handed = OWNER(ctx); struct OwnerClient *c = calloc(1, sizeof(*c));
+        c->oc_Function = sign; atomic_store(&told, 0); CHECK(owner_Enter(P, handed, c)); CHECK(owner_Leave(P, me, ctx, TRUE) == handed);
+        for (k = 0; k < 4; k++) owner_Hold(P, handed);
+        pthread_barrier_init(&barrier, NULL, 5);
+        for (k = 0; k < 4; k++) pthread_create(&t[k], NULL, h4_opener, handed);
+        if (i % 4 == 3) { owner_End(P, handed, OCH_OWN); CHECK(told == 1); }          /* while they are opening it */
+        pthread_barrier_wait(&barrier);
+        if (i % 4 == 1) { owner_End(P, handed, OCH_OWN); CHECK(told == 1); }          /* while they are ending */
+        owner_Drop(P, handed);
+        for (k = 0; k < 4; k++) pthread_join(t[k], NULL);
+        pthread_barrier_destroy(&barrier); CHECK(told == 1); CHECK(held == 0);
+    }
+    free(me); nothing_left();
+}
+
 int main(int argc, char **argv)
 {
     int n = argc > 2 ? atoi(argv[2]) : 8, i; unsigned seed = argc > 4 ? atoi(argv[4]) : 1;
@@ -329,6 +413,8 @@ int main(int argc, char **argv)
     }
     else if (!strcmp(argv[1], "h2")) { h2(seed); h2_removed(); }
     else if (!strcmp(argv[1], "h3")) h3();
+    else if (!strcmp(argv[1], "held")) held_kind();
+    else if (!strcmp(argv[1], "h4")) h4();
     else return 2;
     printf("%s: %s\n", argv[1], errors ? "WRONG" : "right");
     return errors != 0;

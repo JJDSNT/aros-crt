@@ -297,7 +297,7 @@ Start and end of a program, one guest at a time by turns on x86_64 (5 for each s
 
 - **The gain on m68k is real:** 12 guests each, and the slowest of ours is faster than the fastest of the unchanged system. About 40 %.
 - **Step 3 costs nothing that can be seen.** In the same round, step 3 to step 2: median 0.95 and 0.99. *But single rounds go from 0.64 to 1.57, so a few per cent more or less could not be seen on m68k.*
-- **The limit of 23.6 ms, with 5 % 24.8, was wrong as a limit:** one run in one guest, and near the fastest that step 2 ever does. Step 2 itself has a median of 30.4. *It is not raised to fit.* It is replaced by a comparison: a later step is measured beside step 3, by turns, 12 guests each, and must not be slower in the median by more than 5 %; if it is, the cause is looked for. The absolute numbers stay in this table.
+- **The limit of 23.6 ms, with 5 % 24.8, was wrong as a limit:** one run in one guest, and near the fastest that step 2 ever does. Step 2 itself has a median of 30.4. *It is not raised to fit.* **It stays on record as a target that was not met.** *Proposed instead, not yet accepted by the owner:* a comparison: a later step is measured beside step 3, by turns, 12 guests each, and must not be slower in the median by more than 5 %; if it is, the cause is looked for. The absolute numbers stay in this table.
 
 **Two series were not used.** In one the third system was always started last, and it showed step 3 slower with one program and faster with another of the same kind. In the other the time limit cut off the slowest guests; what was left would have looked too good.
 
@@ -463,6 +463,33 @@ A library gives a block to program A. A hands it to B, **which never opened the 
 | **c2 on m68k** | whole today. *Step 4 as designed will lose it.* The other side: today m68k recovers nothing at all |
 | c2 on x86_64 | inherited: lost on the unchanged system too |
 | *h*, x86_64 | better than the unchanged system since step 1 |
+
+### Authorized as an experiment
+
+By the owner, 2026-12-27: step 4 may be implemented on our branch, criteria unchanged, and its results are shown before anything is consolidated.
+
+- **c2 on m68k is a potential regression, not an accepted limit,** until the legitimate contract of that behaviour is understood.
+- **F85 has to be resolved or decided before any integration.**
+- That the unchanged system differs by target is a reason to state ownership independently of who loaded the library.
+- Optional extensions may add guarantees. *They do not justify a regression for old programs.* No new interface without deliberation.
+
+### First version, and what was wrong with it
+
+The first version freed what F79 asks for, and *grew by itself:* a program that lives on, opens a library and closes it, again and again, while the library is unloaded in between, lost 832 bytes each time (m68k 368) until its end. The unchanged system and step 3 lose none (*measured on x86_64*). The record of a holder stayed though no block was out. **Now holders let go as soon as no block is left.** `hand e` is the test.
+
+**An owner that ends with its last hold.** For this, what a library handed out has to end from two sides: no holder, or no block. The first form of this changed `DropTaskOwner()` for *every* owner. No owner of part 1 can come there (*read*), but the contract became weaker: `OCP_END` could come from a function that does not look for `Forbid()`, to a client that may wait. **Decided by the owner, 2026-12-27:** a private kind, `TOK_HELD`, and nothing changes for the others.
+
+| | `TOK_RUN`, `TOK_MODULE`, `TOK_TASK` | `TOK_HELD` |
+| --- | --- | --- |
+| Who ends it | who is responsible | the last hold, or before `EndTaskOwner()` |
+| `HoldTaskOwner()` | does not delay the end | keeps it from ending |
+| `DropTaskOwner()` | never brings `OCP_END` | the last one does |
+| A client that may wait | enters; `EndTaskOwner()` refuses under `Forbid()` | **is refused when it enters** |
+| A task that works in its name | yes | refused |
+
+Should such an owner ever need an end that waits, that will be a deferred one, decided then. *Known limit, as with `EndTaskOwner()` before:* if the task that is telling the clients is removed in the middle, its hold is lost and the memory stays.
+
+Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sanitizers and twelve faults put in, all noticed; [in AROS](../tests/part-2/oheld.c), also under `Forbid()`.
 
 ## Next
 

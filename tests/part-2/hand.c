@@ -5,8 +5,15 @@
  *   c  B never opened the library, which stays loaded                         k  the same, and the library is unloaded (c2)
  *   m  mirror: a block of A's own malloc() that the library keeps (m0)        n  library givetwo holds a block of giveone's; giveone is unloaded, then givetwo
  *   g  A lives on: ten times open, get a block, close, unload                 w  wrong case: the block is freed before B looks, and has to be reported lost
+ *   e  as g, but no block is taken: a program that lives on and opens the library again and again
+ *   t  as k, but B is a process that A started and that joined A's owner, as a thread does; where there are no owners it is only a process
+ *   l  as h, then B frees the block under Forbid(), when the library has gone: the memory comes back at once, while B goes on
+ *   f  each allocation of the opening fails in turn: a block may stay for good then, but it must not be lost where the opening was refused a record.
+ *      The library is loaded by a process that ends, so only A could hold it: with a record the block goes, and that is right
  * A capital letter: the library was loaded by somebody else before A opened it. */
 #include "probe.h"
+#include <proto/task.h>
+#include <resources/task.h>
 void *volatile LT_base, *volatile LT_code; void light(void);
 #if defined(__x86_64__)
 asm(".text\nlight:\n movabsq $LT_code,%r11\n movq (%r11),%r10\n movabsq $LT_base,%r11\n movq (%r11),%r11\n jmp *%r10\n");
@@ -25,6 +32,7 @@ asm(".text\n.align 2\nlight:\n ldr x17,=LT_code\n ldr x17,[x17]\n ldr x16,=LT_ba
 #define Drop(b, p) CALL(b, 7, void (*)(void *))(p)
 #define Two(b) CALL(b, 5, void *(*)(void))()
 #define Malloc(b, n) CALL(b, 326, void *(*)(IPTR))(n)
+#define Free(b, p) CALL(b, 325, void (*)(void *))(p)
 #define ONE "giveone.library"
 #define TWO "givetwo.library"
 #define SIZE 20000
@@ -45,43 +53,60 @@ static int there(const char *n) { struct Library *l; Forbid(); l = (struct Libra
 static void unload(const char *n) { struct Library *l; int i; for (i = 0; i < 20 && there(n); i++) { Forbid(); l = (struct Library *)FindName(&SysBase->LibList, n); if (l && !l->lib_OpenCnt) RemLibrary(l); Permit(); Delay(2); } if (there(n)) { fault = __LINE__; say(S("   %s was not unloaded\n"), S(n)); } }
 static struct Process *begin(BPTR seg, const char *role) { SetSignal(0, SIGBREAKF_CTRL_F); return CreateNewProcTags(NP_Seglist, (IPTR)seg, NP_FreeSeglist, FALSE, NP_StackSize, 65536, NP_Name, (IPTR)"hand", NP_ExitCode, (IPTR)over, NP_Arguments, (IPTR)role, NP_Cli, TRUE, TAG_DONE); }
 static void until(volatile int *v, int n) { int i; for (i = 0; i < 500 && *v < n; i++) Delay(1); if (*v < n) fault = __LINE__; }
+APTR TaskResBase; static void *volatile whose; static APTR old; static struct Task *volatile victim; static volatile int left, hit, opened;
+static AROS_LH2(APTR, poor, AROS_LHA(IPTR, size, D0), AROS_LHA(ULONG, flags, D1), struct ExecBase *, SysBase, 33, Exec)
+{ AROS_LIBFUNC_INIT if (FindTask(NULL) == victim && left > 0 && !--left) { hit = 1; return NULL; } return AROS_CALL2(APTR, old, AROS_LCA(IPTR, size, D0), AROS_LCA(ULONG, flags, D1), struct ExecBase *, SysBase); AROS_LIBFUNC_EXIT }
+static BPTR code;
 static LONG first(void)                              /* A */
 {
-    struct Library *l = OpenLibrary(ONE, 0), *std = NULL; UBYTE *m = NULL; int i, k;
+    struct Library *l, *std = NULL; UBYTE *m = NULL; int i, k; if (what == 'f') victim = FindTask(NULL);
+    l = OpenLibrary(ONE, 0); victim = NULL; opened = l != NULL; if (what == 'f' && !l) return 5;
     if (!l) { fault = 10000 + IoErr(); return 20; }
-    if (what == 'g') { for (k = 0; k < 10; k++) { IPTR a; quiet(); a = AvailMem(MEMF_ANY); if (!l && !(l = OpenLibrary(ONE, 0))) { fault = __LINE__; return 20; } if (!Give(l, SIZE)) fault = __LINE__; CloseLibrary(l); l = NULL; unload(ONE); quiet(); each[k] = a - AvailMem(MEMF_ANY); } return 0; }
+    if (what == 'g' || what == 'e') { for (k = 0; k < 10; k++) { IPTR a; quiet(); a = AvailMem(MEMF_ANY); if (!l && !(l = OpenLibrary(ONE, 0))) { fault = __LINE__; return 20; } if (what == 'g' && !Give(l, SIZE)) fault = __LINE__; CloseLibrary(l); l = NULL; unload(ONE); quiet(); each[k] = a - AvailMem(MEMF_ANY); } return 0; }
     if (what == 'm') { if ((std = OpenLibrary("stdc.library", 0)) && (m = Malloc(std, SIZE))) Take(l, m); } else m = Give(l, SIZE);
     if (!m) { fault = __LINE__; return 20; }
     for (i = 0; i < SIZE; i++) m[i] = i * 7;
     block = m; if (what == 'w') { Drop(l, m); if ((m = Give(l, SIZE))) for (i = 0; i < SIZE; i++) m[i] = 0xEE; }   /* somebody else gets it */
+    if (what == 't') { struct TaskContext *c = TaskResBase ? CurrentTaskContext(TRUE) : NULL; whose = c ? c->tcx_Owner : NULL; if (!begin(code, "2\n")) fault = __LINE__; until(&ready, 1); }
     CloseLibrary(l); if (std) CloseLibrary(std);
     if (what == 'x') LEAVE(); if (what == 'r') RemTask(NULL);
     return 0;
 }
 static LONG second(void)                             /* B */
 {
-    struct Library *l = NULL; if (what == 'h' || what == 'o') { if (!(l = OpenLibrary(ONE, 0))) fault = __LINE__; if (what == 'h' && l) { CloseLibrary(l); l = NULL; } }
-    ready = 1; until(&go, 1); right = whole(block); ready = 2; until(&go, 2); right |= whole(block) << 1; ready = 3; if (l) CloseLibrary(l); return 0;
+    struct TaskContext *c = NULL; struct Library *l = NULL; if (what == 't' && whose && !(c = BeginTaskContext(whose, 0))) fault = __LINE__; if (what == 'h' || what == 'o' || what == 'l') { if (!(l = OpenLibrary(ONE, 0))) fault = __LINE__; if (what != 'o' && l) { CloseLibrary(l); l = NULL; } }
+    ready = 1; until(&go, 1); right = whole(block); ready = 2; until(&go, 2); right |= whole(block) << 1;
+    if (what == 'l') { struct Library *std = OpenLibrary("stdc.library", 0); BYTE n; if (std) { Forbid(); n = SysBase->TDNestCnt; Free(std, block); if (n != SysBase->TDNestCnt) fault = __LINE__; Permit(); CloseLibrary(std); } else fault = __LINE__; }
+    ready = 3; if (what == 'l') until(&go, 3); if (l) CloseLibrary(l); if (c) EndTaskContext(c, FALSE); return 0;
 }
 static void one(BPTR seg, int loud)
 {
-    IPTR a, before; int b = what == 'h' || what == 'o' || what == 'c' || what == 'k' || what == 'w', stays = what == 'o' || what == 'c' || what == 'm', wb = 0; struct Library *l; quiet(); before = AvailMem(MEMF_ANY); block = NULL; go = ready = right = 0;
+    IPTR a, before; int b = what == 'h' || what == 'o' || what == 'c' || what == 'k' || what == 'w' || what == 't' || what == 'l', stays = what == 'o' || what == 'c' || what == 'm', wb = 0; struct Library *l; quiet(); before = AvailMem(MEMF_ANY); block = NULL; go = ready = right = 0;
     if (what == 'n') {
         if (!(l = OpenLibrary(TWO, 0))) { fault = __LINE__; return; } block = Two(l); right = whole(block); unload(ONE); churn(); right = right && whole(block); CloseLibrary(l); if (loud) say(S("   giveone unloaded, givetwo there: block %s\n"), S(right ? "whole" : "LOST")); unload(TWO); quiet(); if (loud) say(S("   givetwo unloaded: %id bytes missing\n"), before - AvailMem(MEMF_ANY)); return; }
-    if (b) { if (!begin(seg, "2\n")) { fault = __LINE__; return; } until(&ready, 1); wb = 1; SetSignal(0, SIGBREAKF_CTRL_F); }
+    if (what == 'f') {
+        int n, w1, w2, h; if (!loud) return; old = SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, AROS_SLIB_ENTRY(poor, Exec, 33));
+        for (n = 1; n < 60; n++) {
+            if (!begin(seg, "3\n")) { fault = __LINE__; break; } Wait(SIGBREAKF_CTRL_F); quiet(); before = AvailMem(MEMF_ANY); hit = 0; block = NULL; left = n; if (!begin(seg, "1\n")) { fault = __LINE__; break; } Wait(SIGBREAKF_CTRL_F); left = 0; h = hit; quiet(); churn(); w1 = whole(block);
+            unload(ONE); churn(); w2 = whole(block); quiet(); if (loud) { if (!opened) say(S("   allocation %id fails: not opened, %id bytes missing\n"), (IPTR)n, before - AvailMem(MEMF_ANY)); else say(S(h ? "   allocation %id fails: opened; library loaded: block %s, unloaded: %s, %id bytes missing\n" : "   %id: none fails: opened; library loaded: block %s, unloaded: %s, %id bytes missing\n"), (IPTR)n, S(w1 ? "whole" : "LOST"), S(w2 ? "whole" : "LOST"), before - AvailMem(MEMF_ANY)); }
+            if (!h) break; }
+        SetFunction((struct Library *)SysBase, -33 * LIB_VECTSIZE, old); return; }
+    if (b && what != 't') { if (!begin(seg, "2\n")) { fault = __LINE__; return; } until(&ready, 1); wb = 1; SetSignal(0, SIGBREAKF_CTRL_F); }
     if (!begin(seg, "1\n")) { fault = __LINE__; return; } if (what == 'r') Delay(25); else Wait(SIGBREAKF_CTRL_F); quiet(); churn();
-    if (what == 'g') { if (loud) { int k; say(S("   A alive, each round:")); for (k = 0; k < 10; k++) say(S(" %id"), each[k]); quiet(); say(S("\n   after A's end: %id bytes missing\n"), before - AvailMem(MEMF_ANY)); } return; }
+    if (what == 'g' || what == 'e') { if (loud) { int k; say(S("   A alive, each round:")); for (k = 0; k < 10; k++) say(S(" %id"), each[k]); quiet(); say(S("\n   after A's end: %id bytes missing\n"), before - AvailMem(MEMF_ANY)); } return; }
     if (b) { go = 1; until(&ready, 2); if (loud) say(S("   A ended, library loaded: block %s\n"), S(right & 1 ? "whole" : "LOST")); }
     if (what == 'm') { right = whole(block); if (loud) say(S("   A ended, library loaded and keeps it: block %s\n"), S(right ? "whole" : "LOST")); }
     if (!stays || what == 'm') unload(ONE); quiet(); if (b) churn();
-    if (b) { a = before - AvailMem(MEMF_ANY); go = 2; until(&ready, 3); Wait(SIGBREAKF_CTRL_F); quiet(); if (loud) say(S("   %s, B there: block %s\n"), S(stays ? "library loaded" : "library unloaded"), S(right & 2 ? "whole" : "LOST")); if (stays) unload(ONE); quiet(); }
+    if (b) { a = before - AvailMem(MEMF_ANY); go = 2; until(&ready, 3); if (what == 'l') { quiet(); if (loud) say(S("   freed by B, who goes on: %id bytes missing\n"), before - AvailMem(MEMF_ANY)); go = 3; } Wait(SIGBREAKF_CTRL_F); quiet(); if (loud) say(S("   %s, B there: block %s\n"), S(stays ? "library loaded" : "library unloaded"), S(right & 2 ? "whole" : "LOST")); if (stays) unload(ONE); quiet(); }
     if (loud) say(S("   all ended and unloaded: %id bytes missing\n"), before - AvailMem(MEMF_ANY));
 }
 static LONG run(char *args, ULONG length)
 {
     static const char *const lib[3] = { "stdc.library", "stdcio.library", "posixc.library" }; struct Library *keep[3], *l; BPTR seg; int i, big;
+    if (args[0] == '3') { if ((l = OpenLibrary(ONE, 0))) CloseLibrary(l); return 0; }      /* loads it and ends: holds nothing */
     if (args[0] == '1') return first(); if (args[0] == '2') return second();
-    me = FindTask(NULL); if (!(seg = Cli()->cli_Module)) return 20;                 /* our own code: A, B and we share it */
+    me = FindTask(NULL); if (!(seg = Cli()->cli_Module)) return 20; code = seg;                 /* our own code: A, B and we share it */
+    TaskResBase = OpenResource("task.resource"); if (!TASKRES_HASOWNERS(TaskResBase)) TaskResBase = NULL;
     for (i = 0; i < 3; i++) keep[i] = OpenLibrary(lib[i], 0);
     for (i = 0; args[i] > ' '; i++) {
         big = args[i] < 'a'; what = big ? args[i] + 32 : args[i]; fault = 0;

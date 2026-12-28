@@ -8,5 +8,6 @@
 | `0002` | one `stdc` and one `stdcio` for each owner and task. genmodule: option `ownerbase` | step 2, [as predicted on three targets](../../docs/part-2-results.md#results-of-step-2) |
 | `0003` | genmodule, `posixc`: an opening that fails gives back what it took (F80) | step 2; libraries have to be linked again |
 | `0004` | `task.resource`, `lddemon`, `dos`, `stdc`, `posixc`, `stdcio`: libraries that the startup code opened are closed when a program leaves by `Exit()` (F72-a) | step 3, [results](../../docs/part-2-results.md#results-of-step-3); not everything of the startup code comes back (F81 to F83) |
+| `0005` | `task.resource`, `lddemon`, `stdc`: what a library hands out is held by all who opened it, and goes with the last of them or with the last block (F79) | step 4, **experiment**: [results so far](../../docs/part-2-results.md#red-and-what-the-unchanged-system-does); open: a block handed on to a program that never opened the library, and F85 |
 
 Tests: [`tests/part-2`](../../tests/part-2).

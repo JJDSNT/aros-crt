@@ -371,3 +371,11 @@ By the owner, on the first results of step 3.
 ## 2026-12-27: F84, the contract comes before the solution
 
 By the owner. The registration and the moment of [F84](part-2-results.md#somebody-in-front-of-openlibrary-f84) are accepted. When it is taken up: original documentation, the classic ROMs, equal tests, as for F64, F69 and #2632. *That the startup code states what it opened is promising, but not taken for granted,* above all because of old programs. Classic tools and recovery both have to be kept. The scope of the present steps does not change.
+
+## 2026-12-27: step 4 as an experiment
+
+By the owner. [Conditions](part-2-results.md#authorized-as-an-experiment): the criteria of F79 stay; the block handed on indirectly on m68k is a potential regression and F85 stays open, both to be settled before integration; optional extensions are no excuse for a loss in old programs; no new interface without deliberation; the target for the start of a program on m68k stays on record as not met, and the proposed way of measuring is not accepted by itself. Results come before a definitive solution.
+
+## 2026-12-27: an owner that ends with its last hold
+
+By the owner. A private kind of its own, told apart in the code and not by how it is used today; clients that may wait are refused, not only advised against; `HoldTaskOwner()` and `DropTaskOwner()` stay as they were for all others; tests for one end, re-entrance, concurrency and `Forbid()`. An end that may wait would need a deferred mechanism, to be judged when it is needed. [What it is](part-2-results.md#first-version-and-what-was-wrong-with-it).

@@ -1,0 +1,564 @@
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 28150bd5..674ee913 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -39,11 +39,20 @@ struct __stdc_memctx {
+     BOOL                closed;         /* no base any more: goes with its last block */
+     BOOL                alone;          /* the owner is ending: for one base only */
+     BOOL                outlives;       /* a library's: what it gave away stays valid */
++    BOOL                unheld;         /* nobody who could have been given a block is left */
++    BOOL                released;       /* and nobody will call us any more */
+     /* __locale.c: the owner's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+ };
+ 
++/* That of a library, which can hand out what it has allocated */
++struct __stdc_memlib {
++    struct __stdc_memctx ctx;
++    struct OwnerHanded  handed;         /* of the library's owner, for lddemon */
++    struct OwnerClient  holders;        /* of handed.og_Handed */
++};
++
+ /* Gives a block back to the memory it came from. Not for aligned_alloc()'s */
+ void __stdc_memfree(void *memory);
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 0a2b7554..baa70e33 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -8,6 +8,7 @@
+ #include "__memalign.h"
+ 
+ #include <errno.h>
++#include <stddef.h>
+ #include <stdint.h>
+ #include <dos/dos.h>
+ #include <exec/memory.h>
+@@ -96,40 +97,102 @@ static struct SignalSemaphore __stdc_memsem;    /* one memory for each owner */
+ static ULONG __stdc_memusers;                   /* task.resource may call us */
+ #define MEMKEY ((APTR)&__stdc_memsem)
+ 
+-static void __stdc_memctx_destroy(struct __stdc_memctx *ctx)
++#define MEMLIB(ctx) ((struct __stdc_memlib *)(ctx))
++#define MEMSIZE(ctx) ((ctx)->outlives ? sizeof(struct __stdc_memlib) : sizeof(struct __stdc_memctx))
++
++/* The caller has locked it, and it is closed. The pool goes with the last
++   block, or when nobody is left who could have been given one. Without blocks
++   nobody has to hold anything. Unlocks. */
++static void __stdc_memctx_check(struct __stdc_memctx *ctx)
+ {
+-    DeletePool(ctx->pool);
+-    FreeMem(ctx, sizeof(*ctx));
++    APTR pool = NULL, handed = NULL;
++    BOOL gone;
++
++    if(ctx->blocks == 0 || (ctx->unheld && MEMLIB(ctx)->handed.og_AllKnown)) {
++        pool = ctx->pool;
++        ctx->pool = NULL;
++        if(!ctx->unheld) {
++            handed = MEMLIB(ctx)->handed.og_Handed;
++            HoldTaskOwner(handed);      /* it is there: its end needs our lock */
++        }
++    }
++    gone = !ctx->pool && ctx->released;
++    ReleaseSemaphore(&ctx->lock);
++    if(pool)
++        DeletePool(pool);
++    if(handed)
++        EndTaskOwner(handed);           /* may free ctx */
++    if(gone)
++        FreeMem(ctx, MEMSIZE(ctx));
+ }
+ 
+ /* No base uses it any more. What a program did not free goes now. What a
+-   library did not may be in the hands of a program, and goes with free(). */
++   library did not may be in the hands of those who opened it. It goes with
++   free(), or with the last of them. */
+ static void __stdc_memctx_unused(struct __stdc_memctx *ctx)
+ {
+-    BOOL gone = TRUE;
++    APTR handed = ctx->outlives ? MEMLIB(ctx)->handed.og_Handed : NULL;
+ 
+-    if(ctx->outlives) {
+-        ObtainSemaphore(&ctx->lock);
+-        ctx->closed = TRUE;
+-        gone = ctx->blocks == 0;
+-        ReleaseSemaphore(&ctx->lock);
+-    }
+-    if(gone)
+-        __stdc_memctx_destroy(ctx);
++    if(handed)
++        RemOwnerClient(&MEMLIB(ctx)->handed.og_Client);
++    ObtainSemaphore(&ctx->lock);
++    ctx->closed = TRUE;
++    if(!ctx->outlives)
++        ctx->blocks = 0;
++    if(!handed)
++        ctx->unheld = ctx->released = TRUE;
++    __stdc_memctx_check(ctx);
++    if(handed)
++        DropTaskOwner(handed);          /* if nobody else holds it, it ends */
++}
++
++static void __stdc_memctx_holders(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    struct __stdc_memctx *ctx = (struct __stdc_memctx *)((UBYTE *)client - offsetof(struct __stdc_memlib, holders));
++
++    if(phase == OCP_GONE)
++        return;
++    if(phase == OCP_END)
++        RemOwnerClient(client);         /* nobody has it open, so OCP_FREE comes */
++    ObtainSemaphore(&ctx->lock);
++    ctx->unheld = TRUE;
++    ctx->released = phase == OCP_FREE;
++    __stdc_memctx_check(ctx);
++}
++
++/* Only a sign for lddemon. It is called no more after this */
++static void __stdc_memctx_handed(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++}
++
++/* Without memory for this, blocks stay until free() */
++static void __stdc_memctx_hand(struct __stdc_memlib *lib, APTR owner)
++{
++    struct TaskContext *context = BeginTaskContext(NULL, TOK_HELD);
++
++    if(!context)
++        return;
++    lib->holders.oc_Function = __stdc_memctx_holders;
++    lib->holders.oc_Users = &__stdc_memusers;
++    AddOwnerClient(context->tcx_Owner, &lib->holders);
++    lib->handed.og_Handed = EndTaskContext(context, TRUE);
++    lib->handed.og_Client.oc_Key = TASKRES_HANDED;
++    lib->handed.og_Client.oc_Function = __stdc_memctx_handed;
++    lib->handed.og_Client.oc_Flags = OCF_ENDONLY;
++    AddOwnerClient(owner, &lib->handed.og_Client);
+ }
+ 
+ void __stdc_memfree(void *memory)
+ {
+     struct __stdc_memhead *head = MALLOC_HEAD(memory);
+     struct __stdc_memctx *ctx = head->ctx;
+-    BOOL gone;
+ 
+     ObtainSemaphore(&ctx->lock);
+     FreePooled(ctx->pool, head, head->size + MALLOC_HDRSIZE);
+-    gone = --ctx->blocks == 0 && ctx->closed;
+-    ReleaseSemaphore(&ctx->lock);
+-    if(gone)
+-        __stdc_memctx_destroy(ctx);
++    if(--ctx->blocks == 0 && ctx->closed)
++        __stdc_memctx_check(ctx);
++    else
++        ReleaseSemaphore(&ctx->lock);
+ }
+ 
+ /* The end of the owner is not the end of its bases: a program can leave
+@@ -156,16 +219,18 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     owner = from ? from->client.oc_Owner : context->tcx_Owner;
+ 
+     ctx = owner ? (struct __stdc_memctx *)FindOwnerClient(owner, MEMKEY, NULL) : NULL;
+-    if(!ctx && (ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR))) {
++    if(!ctx && (ctx = AllocMem(context->tcx_Kind == TOK_MODULE ? sizeof(struct __stdc_memlib) : sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR))) {
++        ctx->outlives = context->tcx_Kind == TOK_MODULE;
+         if((ctx->pool = CreatePool(MEMF_ANY, 65536L, 4096L))) {
+             InitSemaphore(&ctx->lock);
+-            ctx->outlives = context->tcx_Kind == TOK_MODULE;
+             ctx->client.oc_Key = MEMKEY;
+             ctx->client.oc_Function = __stdc_memctx_owner;
+             ctx->client.oc_Users = &__stdc_memusers;
+             ctx->alone = !AddOwnerClient(context->tcx_Owner, &ctx->client);
++            if(ctx->outlives && !ctx->alone)
++                __stdc_memctx_hand(MEMLIB(ctx), context->tcx_Owner);
+         } else {
+-            FreeMem(ctx, sizeof(*ctx));
++            FreeMem(ctx, MEMSIZE(ctx));
+             ctx = NULL;
+         }
+     }
+diff --git a/compiler/crt/stdc/stdc.conf b/compiler/crt/stdc/stdc.conf
+index 706f0bfe..200dd2e9 100644
+--- a/compiler/crt/stdc/stdc.conf
++++ b/compiler/crt/stdc/stdc.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.57
++version 0.58
+ basename StdC
+ libbasetypeextern struct StdCBase
+ libbasetype struct StdCIntBase
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index aba65df1..e406f7e0 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -269,6 +269,8 @@ struct LDOwned
+     BPTR               ldo_SegList;
+     VOID_FUNC          ldo_FreeFunc;        /* for InternalUnLoadSeg(), or NULL for UnLoadSeg() */
+     BOOL               ldo_Released;        /* what is left to do is to free the segments */
++    struct OwnerClient ldo_Giver;           /* of dl_Givers, if it hands out memory; key: its name */
++    APTR               ldo_Handed;          /* see struct OwnerHanded */
+ };
+ 
+ /* The LDOwned that a part of it belongs to */
+@@ -302,6 +304,177 @@ static BOOL LDBeginOwner(struct IntLDDemonBase *ldBase, struct LDOwned **owned,
+     return FALSE;
+ }
+ 
++/*
++ * Whoever opens a library may be given memory by it, and nobody sees that
++ * happen. So what the library hands out is held by all who opened it, until
++ * nobody works in their name any more, and not only until they close it. The
++ * library itself is not held: it can be unloaded before. No block is left: they
++ * need not hold anything any more, however long they go on.
++ *
++ * Two records, as each may have to go first. The holder is a client of the one who
++ * opened the library, and has a count in what was handed out. The note is a client
++ * of that, and is the one who has the holder open.
++ */
++struct LDHolder
++{
++    struct OwnerClient    ldh_Client;       /* keys: ldh_Handed, LDOK_HANDED */
++    APTR                  ldh_Handed;
++    BOOL                  ldh_HasLetGo;
++    struct IntLDDemonBase *ldh_Base;
++};
++struct LDHolderNote
++{
++    struct OwnerClient    ldn_Client;
++    struct LDHolder       *ldn_Holder;
++    struct IntLDDemonBase *ldn_Base;
++};
++#define LDOK_HANDED     ((APTR)3)
++
++/* RemOwnerClient() has given it to us */
++static void LDHolderOut(struct LDHolder *holder)
++{
++    struct IntLDDemonBase *ldBase = holder->ldh_Base;
++
++    if (!holder->ldh_HasLetGo)
++        DropTaskOwner(holder->ldh_Handed);
++    FreeMem(holder, sizeof(*holder));
++}
++
++static void LDHolderEnds(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    struct LDHolder *holder = (struct LDHolder *)client;
++    struct IntLDDemonBase *ldBase = holder->ldh_Base;
++
++    if (phase == OCP_GONE)                          /* nobody works in that name any more */
++    {
++        holder->ldh_HasLetGo = TRUE;
++        DropTaskOwner(holder->ldh_Handed);
++    }
++    else if (phase == OCP_FREE)
++        FreeMem(holder, sizeof(*holder));
++}
++
++static void LDHandedEnds(struct OwnerClient *client, ULONG phase, ULONG how)
++{
++    struct LDHolderNote *note = (struct LDHolderNote *)client;
++    struct IntLDDemonBase *ldBase = note->ldn_Base;
++
++    if (phase == OCP_END)
++    {
++        RemOwnerClient(client);                     /* nobody has it open, so OCP_FREE comes */
++        if (RemOwnerClient(&note->ldn_Holder->ldh_Client))
++            LDHolderOut(note->ldn_Holder);
++    }
++    else if (phase == OCP_FREE)
++        FreeMem(note, sizeof(*note));
++}
++
++/* FALSE: he may be given a block, and is not known */
++static BOOL LDAddHolder(struct IntLDDemonBase *ldBase, APTR owner, APTR handed, struct ExecBase *SysBase)
++{
++    struct LDHolder *holder = AllocMem(sizeof(*holder), MEMF_PUBLIC | MEMF_CLEAR);
++    struct LDHolderNote *note = AllocMem(sizeof(*note), MEMF_PUBLIC | MEMF_CLEAR);
++
++    if (holder && note)
++    {
++        holder->ldh_Client.oc_Key = holder->ldh_Handed = handed;
++        holder->ldh_Client.oc_Key2 = LDOK_HANDED;
++        holder->ldh_Client.oc_Function = LDHolderEnds;
++        note->ldn_Client.oc_Function = LDHandedEnds;
++        note->ldn_Holder = holder;
++        holder->ldh_Base = note->ldn_Base = ldBase;
++        HoldTaskOwner(handed);
++        if (AddOwnerClient(owner, &holder->ldh_Client))
++        {
++            if (!AddOwnerClient(handed, &note->ldn_Client))
++            {
++                /* It has ended: there is nothing to hold */
++                FreeMem(note, sizeof(*note));
++                if (RemOwnerClient(&holder->ldh_Client))
++                    LDHolderOut(holder);
++            }
++            return TRUE;
++        }
++        DropTaskOwner(handed);
++    }
++    if (holder)
++        FreeMem(holder, sizeof(*holder));
++    if (note)
++        FreeMem(note, sizeof(*note));
++    return FALSE;
++}
++
++/* A module has been set up. Has it memory that it can hand out? */
++static void LDBeginGiver(struct IntLDDemonBase *ldBase, struct LDOwned *owned)
++{
++    struct OwnerHanded *handed;
++
++    if (!owned->ldo_Module || !owned->ldo_Module->ln_Name)
++        return;
++    handed = (struct OwnerHanded *)FindOwnerClient(owned->ldo_Owner, TASKRES_HANDED, NULL);
++    if (!handed)
++        return;
++    owned->ldo_Handed = handed->og_Handed;
++    owned->ldo_Giver.oc_Key = owned->ldo_Module->ln_Name;
++    HoldTaskOwner(owned->ldo_Handed);
++    handed->og_AllKnown = AddOwnerClient(ldBase->dl_Givers, &owned->ldo_Giver);
++    if (!handed->og_AllKnown)
++    {
++        DropTaskOwner(owned->ldo_Handed);
++        owned->ldo_Handed = NULL;
++    }
++    RemOwnerClient(&handed->og_Client);     /* found */
++}
++
++static void LDEndGiver(struct LDOwned *owned)
++{
++    struct IntLDDemonBase *ldBase = owned->ldo_Base;
++
++    if (!owned->ldo_Handed)
++        return;
++    RemOwnerClient(&owned->ldo_Giver);
++    DropTaskOwner(owned->ldo_Handed);
++    owned->ldo_Handed = NULL;
++}
++
++/* The caller has just opened this library, so it stays. All bases of a library
++   that makes several have the name of the first, at the same address. */
++static void LDHold(struct IntLDDemonBase *ldBase, struct Library *library, struct ExecBase *SysBase)
++{
++    struct OwnerClient *giver, *known;
++    struct TaskContext *context;
++    struct LDOwned *owned;
++
++    if (!TaskResBase || !library->lib_Node.ln_Name)
++        return;
++    giver = FindOwnerClient(ldBase->dl_Givers, library->lib_Node.ln_Name, NULL);
++    if (!giver)
++        return;
++    owned = LDOWNED(ldo_Giver, giver);
++    context = CurrentTaskContext(TRUE);
++    if (!context || context->tcx_Owner != owned->ldo_Owner)
++    {
++        known = context ? FindOwnerClient(context->tcx_Owner, owned->ldo_Handed, LDOK_HANDED) : NULL;
++        if (known)
++        {
++            if (RemOwnerClient(known))
++                LDHolderOut((struct LDHolder *)known);
++        }
++        else if (!context || !LDAddHolder(ldBase, context->tcx_Owner, owned->ldo_Handed, SysBase))
++        {
++            /* Nothing is released for want of holders */
++            struct OwnerHanded *handed = (struct OwnerHanded *)FindOwnerClient(owned->ldo_Owner, TASKRES_HANDED, NULL);
++
++            if (handed)
++            {
++                handed->og_AllKnown = FALSE;
++                RemOwnerClient(&handed->og_Client);
++            }
++        }
++    }
++    RemOwnerClient(giver);
++}
++
+ /*
+  * The setup is over: remember the owner, if anybody has entered. That does not
+  * ask whether it was successful. A module that failed ends when its segments are
+@@ -320,6 +493,7 @@ static void LDEndBegin(struct IntLDDemonBase *ldBase, struct LDOwned *owned, APT
+         owned->ldo_Base = ldBase;
+         owned->ldo_List = list;
+         owned->ldo_Module = module;
++        LDBeginGiver(ldBase, owned);
+         AddOwnerClient(ldBase->dl_Owner, &owned->ldo_Client);
+     }
+     else
+@@ -502,6 +676,7 @@ static void LDEndOwned(struct IntLDDemonBase *ldBase, struct LDOwned *owned, BPT
+         owned->ldo_Msg.mn_Length = sizeof(struct LDOwned);
+         owned->ldo_SegList = seglist;
+         owned->ldo_FreeFunc = freefunc;
++        LDEndGiver(owned);
+         owned->ldo_Last.oc_Function = LDLastEnds;
+         owned->ldo_Last.oc_Flags = OCF_LAST;
+         AddOwnerClient(owned->ldo_Owner, &owned->ldo_Last);
+@@ -1138,6 +1313,8 @@ AROS_LH2(struct Library *, OpenLibrary,
+                     list->tsl_Opening[i].tso_Inside = opening;
+         LDOpened(context, opening, library, place);
+     }
++    if (library)
++        LDHold(ldBase, library, SysBase);
+ 
+     LDReleaseObject(object, SysBase);
+ 
+@@ -1774,6 +1951,12 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+         ldBase->dl_Owner = context->tcx_Owner;
+         HoldTaskOwner(ldBase->dl_Owner);
+         EndTaskContext(context, TRUE);
++        context = BeginTaskContext(NULL, TOK_MODULE);
++        if (!context)
++            Alert( AN_RAMLib | AG_NoMemory | AT_DeadEnd );
++        ldBase->dl_Givers = context->tcx_Owner;
++        HoldTaskOwner(ldBase->dl_Givers);
++        EndTaskContext(context, TRUE);
+     }
+ 
+     /*
+diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
+index 15633c5a..315de519 100644
+--- a/rom/lddemon/lddemon.h
++++ b/rom/lddemon/lddemon.h
+@@ -41,6 +41,7 @@ struct IntLDDemonBase
+ 
+     APTR                    dl_TaskResBase;     /* NULL if task.resource knows no owners */
+     APTR                    dl_Owner;           /* the records of loaded modules are its clients */
++    APTR                    dl_Givers;          /* those of modules that hand out memory */
+ };
+ 
+ #endif /* LDDEMON_H */
+diff --git a/rom/task/owner.c b/rom/task/owner.c
+index a9997557..105422f4 100644
+--- a/rom/task/owner.c
++++ b/rom/task/owner.c
+@@ -38,7 +38,8 @@
+         kind - TOK_#?, for a new owner.
+ 
+     RESULT
+-        The context, or NULL: no memory, or the owner is ending.
++        The context, or NULL: no memory, or the owner is ending, or it
++        is a TOK_HELD.
+ 
+     NOTES
+         Private to the system. See <resources/task.h>.
+@@ -200,7 +201,8 @@
+ 
+ /*  FUNCTION
+         Keep the record of an owner, and the contents of its clients,
+-        until DropTaskOwner(). This does not delay its end.
++        until DropTaskOwner(). This does not delay its end, but for a
++        TOK_HELD, which lasts as long as it is held.
+ 
+     INPUTS
+         owner - the owner.
+@@ -237,7 +239,8 @@
+ 
+ /*  FUNCTION
+         Give up a hold. The last one releases the contents of the
+-        clients, in the calling task.
++        clients, in the calling task. If the owner is a TOK_HELD that
++        nobody has ended, it ends before that: OCP_END comes here too.
+ 
+     INPUTS
+         owner - the owner.
+@@ -282,7 +285,8 @@
+         client - oc_Key, oc_Key2, oc_Function, oc_Users and oc_Flags are filled in.
+ 
+     RESULT
+-        FALSE if the owner is ending.
++        FALSE if the owner is ending, or is a TOK_HELD and the client
++        may wait (OCF_MAYWAIT).
+ 
+     NOTES
+         Private to the system. See <resources/task.h>.
+diff --git a/rom/task/owner_core.c b/rom/task/owner_core.c
+index 5b5a8837..735d7ca6 100644
+--- a/rom/task/owner_core.c
++++ b/rom/task/owner_core.c
+@@ -84,7 +84,7 @@ struct TaskContextNode *owner_Begin(struct OwnerPlace *op, struct Task *me, stru
+     ctx->tcn_TaskID = PLACE_TASKID(me);
+ 
+     place_Lock(op);
+-    if (join && join->to_State != TOS_OPEN)
++    if (join && (join->to_State != TOS_OPEN || join->to_Kind == TOK_HELD))
+     {
+         place_Unlock(op);
+         place_Free(op, ctx, sizeof(*ctx));
+@@ -174,12 +174,21 @@ void owner_Hold(struct OwnerPlace *op, struct TaskOwner *owner)
+     place_Unlock(op);
+ }
+ 
+-/* Whoever takes the last count releases the contents, in any task */
++/* Whoever takes the last count releases the contents, in any task. The end comes
++   before that and is somebody's duty, but for a TOK_HELD: that nobody holds it any
++   more is its end. */
+ void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner)
+ {
+     BOOL last;
+ 
+     place_Lock(op);
++    if (owner->to_Kind == TOK_HELD && owner->to_Holders == 1 && owner->to_State == TOS_OPEN)
++    {
++        owner->to_State = TOS_CLOSING;
++        place_Unlock(op);
++        owner_Tell(op, owner, OCH_OWN);     /* our count keeps it meanwhile */
++        place_Lock(op);
++    }
+     last = --owner->to_Holders == 0;
+     if (last)
+         list_Remove(&owner->to_Node);
+@@ -331,7 +340,8 @@ BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerCli
+     BOOL ok;
+ 
+     place_Lock(op);
+-    ok = owner->to_State == TOS_OPEN;
++    /* The end of a TOK_HELD comes where nobody can wait */
++    ok = owner->to_State == TOS_OPEN && !(owner->to_Kind == TOK_HELD && (client->oc_Flags & OCF_MAYWAIT));
+     if (ok)
+     {
+         client->oc_Owner = owner;
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 0b561d26..eb0d5c64 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -130,6 +130,14 @@ struct TaskOpening
+ #define TOK_RUN                         (0)
+ #define TOK_MODULE                      (1)
+ #define TOK_TASK                        (2)
++/*
++ * What several hold together. Nobody is responsible for its end: it ends with the
++ * last hold, in DropTaskOwner(), or before by EndTaskOwner(). Its maker leaves it
++ * with EndTaskContext(context, TRUE) and has the first hold. No other context can
++ * join it, and no client can enter that may wait (OCF_MAYWAIT): the end comes
++ * wherever the last hold is given up, also under Forbid().
++ */
++#define TOK_HELD                        (3)
+ 
+ struct OwnerClient
+ {
+@@ -168,6 +176,22 @@ struct TaskOpenings
+     struct TaskOpening  tsl_Opening[TSL_OPENINGS];
+ };
+ 
++/*
++ * What a library hands out. The C library enters this in the owner of a library
++ * under the key TASKRES_HANDED. og_Handed is an owner without a task: whoever
++ * opened the library holds it, and by that the memory of the blocks he may have
++ * been given, but not the library. Of the kind TOK_HELD: it ends when nobody holds it any more, or when
++ * no block is left; the holders, who have entered there, let go of it then.
++ */
++#define TASKRES_HANDED                  ((APTR)1)
++struct OwnerHanded
++{
++    struct OwnerClient  og_Client;
++    APTR                og_Handed;
++    BOOL                og_AllKnown;            /* by lddemon: everybody who opened the library
++                                                   holds it. If not, blocks stay until free()   */
++};
++
+ /* How an owner ends */
+ #define OCH_OWN                         (0)     /* in the task that worked in its name          */
+ #define OCH_FOREIGN                     (1)     /* that task was removed by the present one     */

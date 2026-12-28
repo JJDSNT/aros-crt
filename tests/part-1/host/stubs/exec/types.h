@@ -3,6 +3,7 @@
 #define EXEC_TYPES_H
 #include <stddef.h>
 #include <stdint.h>
+typedef const char *CONST_STRPTR;
 typedef void *APTR; typedef uintptr_t IPTR; typedef uint64_t UQUAD;
 typedef uint32_t ULONG; typedef int32_t LONG; typedef uint16_t UWORD; typedef uint8_t UBYTE; typedef int BOOL;
 #define TRUE 1

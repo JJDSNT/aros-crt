@@ -493,6 +493,28 @@ Should such an owner ever need an end that waits, that will be a deferred one, d
 
 Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sanitizers and twelve faults put in, all noticed; [in AROS](../tests/part-2/oheld.c), also under `Forbid()`.
 
+### Results of step 4, so far
+
+*Experiment, not accepted.* [All output](evidence/part-2/step-4.txt). The same on x86_64, m68k and AArch64 (one CPU used for each statement here).
+
+| | Predicted | Found |
+| --- | --- | --- |
+| *a*, *u*: forgotten, library unloaded (F79) | comes back | **0 bytes** |
+| *d*, *x*, *r*: A left or was removed | comes back | 0; *r* 2.2 to 3.3 KB, as on the unchanged x86_64 system: what `RemTask()` leaves of the process |
+| *b*, *h*, *o*: B had opened it | whole, comes back when B ends | as predicted |
+| *b3*, *n*: held by another library | whole, comes back at its unloading | as predicted |
+| *b4*, *t*: somebody goes on in A's name | whole until he ends | as predicted |
+| *c*: library stays loaded | whole | as predicted |
+| **c2**, *k*: B never opened it, unloaded | **lost** | **lost.** *On m68k a potential regression, open* |
+| ***m0*** (F85) | lost since step 1 | lost, *open* |
+| *f*, M5: opened and unloaded again and again | 0 | 0 |
+| *g*, M4: A lives on and forgets again and again | 78 KB each round | 79 KB each round, all back at A's end; *step 5* |
+| *h*, *f*: no memory for a record | harmless | block stays, nothing lost |
+| the last block is freed under `Forbid()`, library gone | *(added)* | comes back, `Forbid()` holds |
+| programs come and go, library stays | *(added)* | 0 for each |
+
+**Tests of steps 1 to 3:** as with step 3, on the three targets. **Of part 1:** 93 of 93 on x86_64. *Not yet:* the suite, part 1 on m68k, the cost; several CPUs.
+
 ## Next
 
 **Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82, F83 and F84 after it.

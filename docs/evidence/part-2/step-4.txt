@@ -1,0 +1,1065 @@
+Step 4 of part 2, Green, 2026-12-27. Patches part-2/0001 to 0005. Red and the unchanged system: step-4-red.txt
+Bytes below zero in hand f, e, g: the library was loaded before the measurement and is unloaded in it. The four numbers before the first use of p, e, g are the loading.
+
+=== rules on the build machine, with twelve faults
+as it is, thread sanitizer
+  rules: right
+  held: right
+  h1 8 1500 1: right
+  h1 8 1500 2: right
+  h1 3 1500 3: right
+  h2 2 150 1: right
+  h3 2 150 1: right
+  h4 2 1500 1: right
+as it is, address sanitizer
+  rules: right
+  held: right
+  h1 8 1500 1: right
+  h1 8 1500 2: right
+  h1 3 1500 3: right
+  h2 2 150 1: right
+  h3 2 150 1: right
+  h4 2 1500 1: right
+fault 1: the library's counter goes down before the call
+  rules: right
+  held: right
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: exit 1, WRONG line 57: !atomic_load(&lib->unloaded)
+  h4 2 375 1: right
+fault 2: a client is moved after its call, not before
+  rules: exit 1, AddressSanitizer: heap-use-after-free on
+  held: right
+  h1 8 375 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 375 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 375 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 37 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h3 2 37 1: right
+  h4 2 375 1: exit 1, AddressSanitizer: heap-use-after-free on
+fault 3: a release does not see that the end has begun
+  rules: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  held: exit 1, WRONG line 207: calls == 3
+  h1 8 375 1: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 8 375 2: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h1 3 375 3: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h2 2 37 1: right
+  h3 2 37 1: exit 1, WRONG line 78: b->c.oc_State == OCS_LEFT ? atomic_load(&b->gone) == 1 : !atomic_load(&b->ended)
+  h4 2 375 1: exit 1, WRONG line 404: held == 0
+fault 4: an owner that is ending can be joined
+  rules: exit 1, WRONG line 129: c == NULL
+  held: right
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: right
+fault 5: found without counting
+  rules: exit 1, WRONG line 136: owner_Find(P, OWNER(a), me, me) == NULL && x->c.oc_Uses == 2
+  held: exit 1, WRONG line 200: ends == 1 && atomic_load(&x->gone) == 1
+  h1 8 375 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 375 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 375 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: right
+fault 6: the contexts of a removed task are forgotten
+  rules: exit 1, WRONG line 120: ends == 1 && foreign == 1
+  held: right
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: exit 1, WRONG line 324: atomic_load(&b[k]->ended) == 1 && atomic_load(&b[k]->gone) == 1
+  h3 2 37 1: right
+  h4 2 375 1: right
+fault 7: a client that was released is still taken for one
+  rules: exit 1, WRONG line 85: PLACE_TABLE(P)->ot_Clients.mlh_TailPred == (struct MinNode *)&PLACE_TABLE(P)->ot_Clients
+  held: exit 1, WRONG line 85: PLACE_TABLE(P)->ot_Clients.mlh_TailPred == (struct MinNode *)&PLACE_TABLE(P)->ot_Clients
+  h1 8 375 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 8 375 2: exit 1, AddressSanitizer: heap-use-after-free on
+  h1 3 375 3: exit 1, AddressSanitizer: heap-use-after-free on
+  h2 2 37 1: exit 1, WRONG line 85: PLACE_TABLE(P)->ot_Clients.mlh_TailPred == (struct MinNode *)&PLACE_TABLE(P)->ot_Clients
+  h3 2 37 1: exit 1, AddressSanitizer: heap-use-after-free on
+  h4 2 375 1: exit 1, AddressSanitizer: heap-use-after-free on
+fault 8: the last count goes and nobody is told of the end
+  rules: right
+  held: exit 1, WRONG line 200: ends == 1 && atomic_load(&x->gone) == 1
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: exit 1, WRONG line 404: told == 1
+fault 9: the last count ends an owner of any kind
+  rules: right
+  held: exit 1, WRONG line 213: calls == 0
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: right
+fault 10: a client that may wait can enter a TOK_HELD
+  rules: right
+  held: exit 1, WRONG line 199: !owner_Enter(P, o, &waits) && !waits.oc_Owner && !owner_MayWait(P, o)
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: right
+fault 11: a TOK_HELD can be joined
+  rules: right
+  held: exit 1, WRONG line 198: owner_Begin(P, other, o, 0) == NULL && !other->context
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: right
+fault 12: the end by the last count does not close the owner first
+  rules: right
+  held: exit 1, WRONG line 185: !owner_Enter(P, again, &late)
+  h1 8 375 1: right
+  h1 8 375 2: right
+  h1 3 375 3: right
+  h2 2 37 1: right
+  h3 2 37 1: right
+  h4 2 375 1: right
+=== second version (records stayed while the library was loaded), x86_64
+[hpi] hand p: rc 0
+    p:
+       the library stays, each program: 102096 208 208 208 208 208 208 208 208 208
+       unloaded: 0 bytes missing
+[hpi] left -p cend: rc 10
+       one that ends as it should: 416 bytes
+       1 programs: 416 bytes, 416 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 848 bytes, 424 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 1696 bytes, 424 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 3360 bytes, 420 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 6752 bytes, 422 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cend
+=== the same test, unchanged
+[hp0] hand p: rc 0
+    p:
+       the library stays, each program: 100704 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[hp0] left -p cend: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cend
+=== the same test, step 3
+[hpf] hand p: rc 0
+    p:
+       the library stays, each program: 101504 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[hpf] left -p cend: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cend
+=== oheld on step 3: the new kind is not there, the others are the same
+[hlf] hand lh: rc 0
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72192 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 78288 bytes missing
+[hlf] oheld: rc 10
+    NOT a client that may wait is refused
+    NOT nobody can work in its name
+    NOT 200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then
+       round 0: end 0 0, gone 0, freed 0, let in 0, others ran 0
+    ok  nothing is lost
+    ok  ended before the last hold goes: once, and gone with that hold
+    the other kinds, as in part 1:
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    WRONG
+=== x86_64, hj1
+[hj1] oheld: rc 0
+    under Forbid():
+    ok  a client that may wait is refused
+    ok  nobody can work in its name
+    ok  200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then
+    ok  nothing is lost
+    ok  ended before the last hold goes: once, and gone with that hold
+    the other kinds, as in part 1:
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    all right
+[hj1] hand pwuk: rc 0
+    p:
+       the library stays, each program: 101872 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+    w:
+       A ended, library loaded: block LOST
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[hj1] hand cmxr: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3344 bytes missing
+=== x86_64, hj2
+[hj2] hand hon: rc 0
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[hj2] hand eg: rc 0
+    e:
+       A alive, each round: -102112 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    g:
+       A alive, each round: -23344 79152 78784 78784 78784 78768 78800 78768 78784 78768
+       after A's end: 0 bytes missing
+[hj2] hand f: rc 0
+    f:
+       allocation 1 fails: not opened, -101888 bytes missing
+       allocation 2 fails: not opened, -101888 bytes missing
+       allocation 3 fails: opened; library loaded: block whole, unloaded: whole, -23408 bytes missing
+       allocation 4 fails: opened; library loaded: block whole, unloaded: whole, -23408 bytes missing
+       allocation 5 fails: opened; library loaded: block whole, unloaded: whole, -23392 bytes missing
+       allocation 6 fails: opened; library loaded: block whole, unloaded: whole, -23408 bytes missing
+       7: none fails: opened; library loaded: block whole, unloaded: LOST, -101888 bytes missing
+[hj2] hand tl: rc 0
+    t:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72144 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+=== x86_64, j3a-x
+[j3a] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 576 bytes, 36 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[j3a] left -p crel: rc 10
+       one that ends as it should: 107344 bytes
+       1 programs: 80 bytes, 80 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1168 bytes, 73 for each; bases: stdc 1 stdcio 1 posixc 1
+    NOT zero: C:crel
+[j3a] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 113104 bytes, 113104 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1810032 bytes, 113127 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[j3a] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 640 bytes, 40 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[j3a] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 352 bytes, 352 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5424 bytes, 339 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[j3a] left -w cend: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 784 bytes, 49 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cend
+[j3a] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 816 bytes, 51 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+=== x86_64, j3b-x
+[j3b] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[j3b] lfile check leave: rc 0
+    file 0: "flushed ", deleted
+    file 1: "flushed ", deleted
+    file 2: "write ", deleted
+[j3b] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[j3b] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[j3b] lctor: rc 0
+    handed over
+[j3b] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[j3b] lres: rc 0
+[j3b] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[j3b] keep resident: rc 0
+    stays
+[j3b] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[j3b] keep heir: rc 0
+    handed over
+[j3b] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[j3b] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 110688 bytes, 110688 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1771840 bytes, 110740 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+[j3b] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+=== x86_64, j3c-x
+[j3c] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[j3c] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[j3c] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[j3c] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[j3c] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[j3c] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[j3c] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[j3c] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[j3c] mown fall: rc 0
+       one opening asks 36 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       36 allocations failed in turn
+    ok  fail: nothing is lost
+[j3c] leaves: rc 0
+    System:
+=== x86_64, p1j-loadtest
+[p1j-loadtest] loadtest: rc 0
+    ok P7 the library is there after the program that loaded it
+    ok P7 the end of that program is not its own
+    ok P7 told once, by its unloading, and its code is still there
+    ok P7 three owners: program, library, library inside it
+    ok P7 the program's context is as before
+    ok P7 the outer one goes, the inner one stays
+    ok P7 the inner one goes
+    ok P7 one that refuses is told, while its code is there
+    ok P7 and the program's context is as before
+       0 bytes missing after 50 rounds
+    ok P7 nothing is left of any of them
+       39 of 40 at the place of the one before
+    ok S1 a list of segments used again: each owner told once, by its own unloading
+    ok S4 a unloaded past lddemon: told once, its code still there, the other library's counter at 0
+       0 bytes missing after 50 times
+    ok S4 b nothing is left, 50 times
+    ok S4 c by RemLibrary(): the same, once
+    ok S4 e by InternalUnLoadSeg(): the same
+    ok S4 f control: a second release of the same block is seen
+    ok S4 f past lddemon: a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 f by RemLibrary(): a thread that holds the module keeps its segments
+       given back 1 times, the first by another task, 0 times while free, seen after 15 + 0 ticks
+    ok S4 f they go when it has left
+    ok S4 f once: one end of the module, one of the client, one release of the segments
+    ok S4 i an end unloads another module: both end once
+       188 set up, 188 ended
+    ok S4 j four tasks load and unload at the same time: as many ends as starts
+    ok S4 g past lddemon under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g by RemLibrary() under Forbid(): nothing waits
+    ok S4 g ended afterwards, once, code there; the end could load a library
+    ok S4 g if no end may wait, it is done at once even under Forbid()
+       LoadSeg() and UnLoadSeg(): 1520 us
+    ok S4 d segments that are no module: nobody is told
+    ok S2 a module without segments is an owner too
+    ok S2 told when it goes, not when it comes again
+    ok S2 set up again: a new owner, not told
+    ok S3 a library that another task is still loading is not asked to go
+    ok S3 afterwards it is, and is told
+    ok S4 k found and set up
+    ok S4 k a module set up without lddemon is not in the name of who called
+    ok S4 k its end is told when it is unloaded
+    ok S5 a a device: an owner of its own, told when it is removed
+    ok S5 b a resource: refused while it is there; RemResource() alone does not end it
+    ok S5 b its end is told with its segments
+    ok S5 c one module sets up another
+    ok S5 c the inner one fails
+    ok S5 c the inner one fails and leaves a context
+       0 bytes missing after 100 failures
+    ok S5 d nothing is left of modules that failed
+    ok S5 e a module in ROM fails: told at once, as nobody unloads it
+    ok S5 f fails under Forbid() with an end that waits: later, once, code there
+       allocation 0 fails: not set up
+       allocation 1 fails: not set up
+       allocation 2 fails: not set up
+       allocation 3 fails: not set up
+    ok S5 g each allocation fails once: refused or whole, the caller's context back
+       after lddemon: con-handler -124
+       after lddemon: ram-handler -125
+       after lddemon: Emergency console -128
+       33 modules set up before lddemon (-123), 7 of them before task.resource; 3 after
+    ok S6 a another task has lddemon's list: a module and the device in its code are gone at the return
+    ok S6 a the same under Forbid()
+    ok S6 b the device alone is gone at the return
+       12 rounds, 11 times at the address of the one before
+    ok S6 c another task sets it up: its device goes at once, the module is left and marked; afterwards it goes at once
+       12 rounds, 23 times at the address of the one before
+    ok S6 d the same, and the set-up fails: nothing left, the next one goes at once
+       60 rounds, 59 times at the address of the one before, 0 times still there
+    ok S6 e three others open libraries: always gone at the return
+    ok S7 a an end that waits, while a library is set up: once, and what it waits for is served
+       an end that does not say that it waits: served
+    ok S7 b it does not say so: told once all the same
+    ok S4 h segments of a library that is still there are not freed
+    ok S4 h and it goes as usual later
+    loadtest: 58 of 58
+=== x86_64, p1j-runtest
+[p1j-runtest] runtest: rc 0
+    ok P1 a program finds a context, without asking for one
+    ok P2 end by return, no C library
+    ok P11 IoErr() of the program is kept
+    ok P2 end by Exit()
+    ok P11 and after Exit()
+    ok P2 end by return, C program
+    ok P2 end by exit()
+    ok P1 a program inside a program: three owners, each told at its own end
+    ok P2 a command of another Shell
+    ok P2 a process returns
+    ok P2 told after pr_ExitCode, and before its files are closed
+    ok P2 a process calls RemTask(NULL)
+    ok P2 a process is removed by another
+       allocation 0 fails, 112 bytes, for 000000005115dc5d, 0000000000000000: -1, IoErr() 103
+       allocation 1 fails, 80 bytes, for 000000005115dd88, 0000000000000000: -1, IoErr() 103
+       allocation 2 fails, 65536 bytes, for 000000005124a7b0, 0000000000000000: -1, IoErr() 103
+    ok P3 each allocation of a start fails: -1, ERROR_NO_FREE_STORE, caller unchanged
+       0 bytes missing
+    ok P3 nothing lost, nor by 1000 programs
+       a program without a C library: 8600 ns
+    runtest: 15 of 15
+=== x86_64, p1j-ownertest
+[p1j-ownertest] ownertest: rc 0
+    ok O1 a nested run has another owner, and nothing of its caller's
+    ok O1 the caller's is back unchanged
+    ok O2 the end calls once, in the task that ran
+    ok O2 a task that ends by itself: its own end
+    ok O2 a task that is removed: marked, in the remover
+    ok O2 removed in the middle of its end: the rest is taken over, each called once
+    ok O3 a second task holds: the end comes at once, the release does not
+    ok O3 the release comes with its leaving, in its task
+    ok O4 an owner that ends is neither joined nor entered
+    ok O5 still open after the end: not freed
+    ok O5 the last close gets it
+    ok O5 found and counted
+    ok O5 closed twice under Forbid(): the second is the last, and Forbid() holds
+    ok O5 nobody left to call
+    ok a library that enters nothing keeps nothing
+    ok a library that enters is ended by its loader
+       0 bytes missing
+    ok O6 10000 owners leave no memory behind
+       O8 begin and end: 1020 ns
+    ok O8 below 2 us
+       with one client: 1360 ns
+       CurrentTaskContext(): 12000 ps
+    ok O7 no memory: refused, nothing changed
+    ok the counter of the library is back at 0
+    ownertest: 20 of 20
+=== AArch64, 1
+[a64-j1] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 720 bytes, 45 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-j1] left -p crel: rc 10
+       one that ends as it should: 105984 bytes
+       1 programs: 80 bytes, 80 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1136 bytes, 71 for each; bases: stdc 1 stdcio 1 posixc 1
+    NOT zero: C:crel
+[a64-j1] left cexp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 111616 bytes, 111616 for each; bases: stdc 2 stdcio 1 posixc 1
+       16 programs: 1785904 bytes, 111619 for each; bases: stdc 32 stdcio 16 posixc 16
+    NOT zero: C:cexp
+[a64-j1] left -p cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 576 bytes, 36 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-j1] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 336 bytes, 336 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5440 bytes, 340 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-j1] left -w cend: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cend
+[a64-j1] left -s cimp x: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 80 bytes, 80 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 848 bytes, 53 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[a64-j1] left -p cimp r: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 108240 bytes, 108240 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 1732592 bytes, 108287 for each; bases: stdc 16 stdcio 16 posixc 16
+    NOT zero: C:cimp
+=== AArch64, 2
+[a64-j2] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[a64-j2] lfile check leave: rc 0
+    file 0: "flushed ", deleted
+    file 1: "flushed ", deleted
+    file 2: "write ", deleted
+[a64-j2] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[a64-j2] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[a64-j2] lctor: rc 0
+    handed over
+[a64-j2] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[a64-j2] lres: rc 0
+[a64-j2] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[a64-j2] keep resident: rc 0
+    stays
+[a64-j2] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[a64-j2] keep heir: rc 0
+    handed over
+[a64-j2] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[a64-j2] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+=== AArch64, 3
+[a64-j3] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[a64-j3] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[a64-j3] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[a64-j3] mown wrong: rc 10
+       the program that ended as it should left 200704 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[a64-j3] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-j3] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-j3] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[a64-j3] mown fail: rc 0
+       one opening asks 13 times for memory
+       13 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-j3] mown fall: rc 0
+       one opening asks 52 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       52 allocations failed in turn
+    ok  fail: nothing is lost
+[a64-j3] leaves: rc 0
+    Aros:
+[a64-j3] mshare: rc 0
+       base 000000000096cca0 memory 00000000003d0820 pool 0000000000a4e2a0 used by 1 bases
+       base 0000000000a60330 memory 0000000000970250 pool 0000000000a608c0 used by 1 bases
+       base 0000000000a74960 memory 00000000009703d0 pool 0000000000a74ef0 used by 1 bases
+       base 0000000000a88f90 memory 00000000007bbae0 pool 0000000000a89520 used by 1 bases
+       base 0000000000a9d5c0 memory 00000000007bbc60 pool 0000000000a9db50 used by 1 bases
+       base 0000000000ab1bf0 memory 0000000000961e30 pool 0000000000ab2180 used by 1 bases
+       base 0000000000ac6220 memory 0000000000961fb0 pool 0000000000ac67b0 used by 1 bases
+       base 0000000000ada850 memory 0000000000962130 pool 0000000000adade0 used by 1 bases
+    same: 8 programs left 674688 bytes
+[a64-j3] othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+[a64-j3] othread memory: rc 0
+       0 works: create 0, ran 1, for the run, asked by nobody
+       1 fails: create 0, ran 0, PTHREAD_CANCELED, asked by pthread thread #1
+    ok M3 a thread that cannot join does not run, its joiner is told, and the next one works: 0 of 40 wrong
+[a64-j3] mrace: rc 0
+    ok  race: 0 damaged, 0 refused; 593 ticks
+=== AArch64, 4
+[a64-j4] hand p: rc 0
+    p:
+       the library stays, each program: 92688 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[a64-j4] oheld: rc 0
+    ok  instrument: the other task runs when it may
+    ok  instrument: not under Forbid(), but if somebody waits there it is seen
+    without Forbid():
+    ok  a client that may wait is refused
+    ok  nobody can work in its name
+    ok  200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then
+    ok  nothing is lost
+    ok  ended before the last hold goes: once, and gone with that hold
+    under Forbid():
+    ok  a client that may wait is refused
+    ok  nobody can work in its name
+    ok  200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then
+    ok  nothing is lost
+    ok  ended before the last hold goes: once, and gone with that hold
+    the other kinds, as in part 1:
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    all right
+[a64-j4] hand ukcm: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[a64-j4] hand xhon: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[a64-j4] hand etl: rc 0
+    e:
+       A alive, each round: -92896 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    t:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 70688 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[a64-j4] hand r: rc 0
+    r:
+       all ended and unloaded: 2272 bytes missing
+[a64-j4] hand f: rc 0
+    f:
+       allocation 1 fails: not opened, -92672 bytes missing
+       allocation 2 fails: not opened, -92672 bytes missing
+       allocation 3 fails: opened; library loaded: block whole, unloaded: whole, -14304 bytes missing
+       allocation 4 fails: opened; library loaded: block whole, unloaded: whole, -14304 bytes missing
+       allocation 5 fails: opened; library loaded: block whole, unloaded: whole, -14304 bytes missing
+       allocation 6 fails: opened; library loaded: block whole, unloaded: whole, -14304 bytes missing
+       7: none fails: opened; library loaded: block whole, unloaded: LOST, -92672 bytes missing
+=== m68k, 1
+[p2m-j-1] hand p: rc 0
+    p:
+       the library stays, each program: 13360 24 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[p2m-j-1] oheld: rc 0
+    ok  instrument: the other task runs when it may
+    ok  instrument: not under Forbid(), but if somebody waits there it is seen
+    without Forbid():
+    ok  a client that may wait is refused
+    ok  nobody can work in its name
+    ok  200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then
+    ok  nothing is lost
+    ok  ended before the last hold goes: once, and gone with that hold
+    under Forbid():
+    ok  a client that may wait is refused
+    ok  nobody can work in its name
+    ok  200 times: last hold, one end, in order, then gone and freed; its own end holds it, ends it and lets go; nobody enters then
+    ok  nothing is lost
+    ok  ended before the last hold goes: once, and gone with that hold
+    the other kinds, as in part 1:
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    ok  can be joined
+    ok  a client that may wait can enter
+    ok  a hold that goes does not end it
+    ok  EndTaskOwner() refuses under Forbid(), and nobody was told
+    ok  without it: all told once; the hold does not delay the end, but the release
+    ok  gone with the last hold
+    all right
+[p2m-j-1] hand e: rc 0
+    e:
+       A alive, each round: -13432 184 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[p2m-j-1] hand t: rc 0
+    t:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[p2m-j-1] hand r: rc 0
+    r:
+       all ended and unloaded: 2232 bytes missing
+[p2m-j-1] hand c: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+=== m68k, 2
+[p2m-j-2] hand uk: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[p2m-j-2] hand mn: rc 0
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[p2m-j-2] hand xh: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[p2m-j-2] hand o: rc 0
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[p2m-j-2] hand l: rc 0
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 68712 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+=== m68k, 3
+[p2m-j-3] hand f: rc 0
+    f:
+       allocation 1 fails: not opened, -13360 bytes missing
+       allocation 2 fails: not opened, -13360 bytes missing
+       allocation 3 fails: opened; library loaded: block whole, unloaded: whole, 7080 bytes missing
+       allocation 4 fails: opened; library loaded: block whole, unloaded: whole, 7080 bytes missing
+       allocation 5 fails: opened; library loaded: block whole, unloaded: whole, 7080 bytes missing
+       allocation 6 fails: opened; library loaded: block whole, unloaded: whole, 7080 bytes missing
+       7: none fails: opened; library loaded: block whole, unloaded: LOST, -13360 bytes missing
+[p2m-j-3] left cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 16 bytes, 16 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 256 bytes, 16 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[p2m-j-3] left -p crel: rc 10
+       one that ends as it should: 12112 bytes
+       1 programs: 32 bytes, 32 for each; bases: stdc 1 stdcio 1 posixc 1
+       16 programs: 512 bytes, 32 for each; bases: stdc 1 stdcio 1 posixc 1
+    NOT zero: C:crel
+[p2m-j-3] left -w cimp: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 120 bytes, 120 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 2640 bytes, 165 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+=== m68k, 4
+[p2m-j-4] lfile leave: rc 0
+    text on the output of the Shell, without an end of the line[p2m-j-4] lfile check leave: rc 0
+    file 0: "flushed ", deleted
+    file 1: "flushed ", deleted
+    file 2: "write ", deleted
+[p2m-j-4] lfile end: rc 0
+    text on the output of the Shell, without an end of the line[p2m-j-4] lfile check end: rc 0
+    file 0: "flushed not flushed ", deleted
+    file 1: "flushed not flushed ", deleted
+    file 2: "write stream over a copy ", deleted
+[p2m-j-4] lctor: rc 0
+    handed over
+[p2m-j-4] lheir result: rc 0
+    ok  bases opened by a constructor, handed on, used and closed by another process
+[p2m-j-4] lres: rc 0
+[p2m-j-4] Type T:lres: rc 0
+    ok  the detached part goes on with the library that the startup code opened
+[p2m-j-4] keep resident: rc 0
+    stays
+[p2m-j-4] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[p2m-j-4] keep heir: rc 0
+    handed over
+[p2m-j-4] keep result: rc 0
+    ok  the heir went on with base and memory, and closed it
+[p2m-j-4] origins C:cexp: rc 0
+    C:cexp: opened by its own code
+       posixc.library from place 0
+       stdcio.library from place 0
+       stdc.library from place 0, given to the startup function
+       stdc.library from place 3, not given to it
+       posixc.library from place 4
+=== m68k, 5
+[p2m-j-5] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2m-j-5] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-j-5] mown nested: rc 0
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+    ok  nested: the program that was run found the blocks whole, freed and grew them
+    ok  nested: what stayed here is whole
+    ok  nested: and new blocks do not lie in it
+[p2m-j-5] ctwo: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-j-5] ctwo exit: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-j-5] ctwor: rc 3
+    ok  errno is 0 at the start
+    ok  both open, and two bases
+    ok  rand() of the program goes on undisturbed
+    ok  that of the second opening too
+    ok  and after the first is closed
+    ok  and the second
+    ok  opened again: a new state
+    ok  two openings of stdcio, two bases
+    written after stdcio was closed
+    ok  file written and read
+    ok  errno reaches the program
+    atexit: after main
+    no newline at the endatexit: last of all
+[p2m-j-5] leaves: rc 0
+    System:
+[p2m-j-5] mshare: rc 0
+       base 07caf7e4 memory 07cafae8 pool 07841290 used by 1 bases
+       base 07cc4bcc memory 07cc4ed0 pool 078412c8 used by 1 bases
+       base 07cc6fdc memory 07cc72e0 pool 07841300 used by 1 bases
+       base 07cc93ec memory 07cc96f0 pool 07841cb0 used by 1 bases
+       base 07ccb7fc memory 07ccbb00 pool 07ccbbb0 used by 1 bases
+       base 07ccdc44 memory 07ccdf48 pool 07ccdff8 used by 1 bases
+       base 07cd008c memory 07cd0390 pool 07cd0440 used by 1 bases
+       base 07cd24d4 memory 07cd27d8 pool 07cd2888 used by 1 bases
+    same: 8 programs left 78400 bytes
+[p2m-j-5] othread: rc 0
+    ok P8 a thread of a program runs in the name of the run
+    ok P8 a thread that this thread starts, too
+[p2m-j-5] othread memory: rc 0
+       0 works: create 0, ran 1, for the run, asked by nobody
+       1 fails: create 0, ran 0, PTHREAD_CANCELED, asked by pthread thread #1
+    ok M3 a thread that cannot join does not run, its joiner is told, and the next one works: 0 of 40 wrong
+=== m68k, 6
+[p2m-j-6] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-j-6] mown fall: rc 0
+       one opening asks 35 times for memory
+    mown: Could not open version 0 or higher of library "stdc.library".
+    mown: Could not open version 0 or higher of library "stdc.library".
+       35 allocations failed in turn
+    ok  fail: nothing is lost
+[p2m-j-6] mown wrong: rc 10
+       the program that ended as it should left 200000 bytes
+    NOT spill: what a program does not free comes back when it ends, whoever ran before
+[p2m-j-6] mrace: rc 0
+    started
+    joined 0
+    joined 1
+    joined 2
+    joined 3
+    ok  race: 0 damaged, 0 refused; 2907 ticks

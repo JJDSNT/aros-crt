@@ -390,6 +390,7 @@ A library gives a block to program A. A hands it to B, **which never opened the 
 - For the system this is the same as a block that A forgot. *Recovery asks for its release, keeping asks for the opposite.*
 - The criterion of F79 names "blocks handed from program to program". **It is not made narrower here.** The case is run on the unchanged system and on ours, and what AmigaOS does with such a block is looked up. If no way is found, the choice is the owner's.
 - *While the library stays loaded, or B has opened it, B keeps the block.*
+- [What Plan 9 and classic AmigaOS say](f79-other-models.md): the form is confirmed; one addition had not been considered, a child holds what its parent held.
 
 ### Predictions
 

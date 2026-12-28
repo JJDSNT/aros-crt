@@ -27,7 +27,7 @@
 ## 3. The removal in 2021
 
 - **F** [36d512db33](https://github.com/aros-development-team/AROS/commit/36d512db33), 2021-02-21: *"Removed non-working remains of resource tracking."* No more is said. The check above bears "non-working" out.
-- **F** The same day brought several removals of unused parts (gadget classes, a country file). **It was tidying, not a decision against the idea.** We found no discussion; *mailing lists and forums were not searched.*
+- **F** The same day brought several removals of unused parts (gadget classes, a country file). **It looks like tidying.** *(We had written "not a decision against the idea"; the commit does not show that.)* We found no discussion; *mailing lists and forums were not searched.*
 - **F** The field stayed, with its comment, and has no user upstream. *Our part 1 took it for the current context.* It should get a name of its own if that place is kept.
 
 **What it teaches.** The state was tied to the task, the clean-up to the program's own code. When the code was gone, so was the clean-up. **Whoever cleans up must outlive the one that is cleaned up after.** *It does not prove that exec has to do it.*

@@ -78,10 +78,10 @@ So a common record would hold *both* sets of fields, for the longer of the two l
 **Does the impossibility reach H9?** H9 is measured over many rounds, for each unloaded library (**F**, M4). Let *m* owners live on, *k* libraries be kept, and *s* bits for each owner be free in memory that exists anyway. Then the *k* libraries together need at least *km* - *sm* bits. **So yes, in the letter,** if all of this holds at once:
 
 - more than **40 960 owners alive** that could all have opened them;
-- the holders are an arbitrary half of them. *Three holders among 1000 are told by 27 bits, not 1000;*
+- the holders are an arbitrary half of them. *Three holders among 1000 are told by 28 bits, not 1000;*
 - it is repeated until *s* is used up.
 
-A run has a stack of at least 40 KB: that is some **1.6 GB of stacks**. **For one library, or a few, there is no impossibility. No system in our scope meets this limit. H9 does not have to be reworded for it.**
+A run has a stack of at least 40 KB: that is some **1.6 GB of stacks**. **For one library, or a few, there is no impossibility.** *Withdrawn: "No system in our scope meets this limit. H9 does not have to be reworded for it." Modules have no stack of their own, on m68k it is 16 KB, and a cost is no bound ([evaluations](evaluation-1.md#3-claims-of-ours-that-fall-or-shrink)).*
 
 **But the forms we studied are worse off than we said.** M4 words the 5 KB as *"one page for a pool, and what describes it"*. The page takes 4096. If some 900 bytes remain for the relation:
 

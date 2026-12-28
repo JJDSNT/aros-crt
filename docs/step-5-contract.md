@@ -2,6 +2,8 @@
 
 2026-12-28, second version. **H1 to H9 are approved by the owner, H5 by the point of failure** ([decision](contract-decisions.md#2026-12-28-h1-to-h9-are-approved)). Nothing is implemented in AROS and no mechanism is chosen. *Continued in the [investigation](step-5-investigation.md), which corrects some of sections 3 to 5.* The first version offered room in H8; [the owner has refused that](contract-decisions.md#2026-12-28-h8-is-strict). Marks: *shown*, *read*, *model* (on the build machine only), *open*.
 
+> **Under examination, not changed:** the ground of "Closing the library does not end it" in H1, and the wording of H4, which lost the condition of M2 and M3. [Is H1 a need, or a premise of ours?](ground-of-h1.md)
+
 ## 1. The question, without a mechanism
 
 A library hands out a block. The system does not see to whom; it knows only who *opened* the library. So each block has a set of owners who **may** have it. If one is missing from the set, a block in use is lost. If the set never becomes empty, memory stays for good: F91.

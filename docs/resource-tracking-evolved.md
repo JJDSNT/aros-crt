@@ -6,6 +6,8 @@ Below, **T** is that idea, completed. **P** is part 2 as it is, with its known f
 
 > **Continued: T and part 1 have [a common core](common-core.md). The opposition of T and P in section 7 is not kept up.**
 
+> **Corrected:** points 2 and 3 are too strong. The judge was H1. If a right ends with closing the library, [three of the four changes are not needed](ground-of-h1.md#6-the-initiative-of-199697-in-this-light). And in 1997 the code that asked *wrote* the note, while the *task* was charged: noting for whose code asks is a step of ours.
+
 ## In short
 
 1. **No contradiction was found between the intention and H1 to H9.** What fails are single rules of the *mechanism*, and each has a replacement that keeps the rest.

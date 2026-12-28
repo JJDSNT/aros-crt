@@ -380,6 +380,18 @@ By the owner. [Conditions](part-2-results.md#authorized-as-an-experiment): the c
 
 By the owner. A private kind of its own, told apart in the code and not by how it is used today; clients that may wait are refused, not only advised against; `HoldTaskOwner()` and `DropTaskOwner()` stay as they were for all others; tests for one end, re-entrance, concurrency and `Forbid()`. An end that may wait would need a deferred mechanism, to be judged when it is needed. [What it is](part-2-results.md#first-version-and-what-was-wrong-with-it).
 
+## 2026-12-28: the ground of H1 is examined before its means are perfected
+
+By the owner, after the independent evaluations:
+
+- First it is to be found out whether the guarantee of H1 answers a real need or is a premise of ours. H4 is judged again by M2 and M3.
+- A further development of the initiative of 1996/97 stays possible, above all for its level and for what it could simplify.
+- No oracle: neither AROS as it is, nor history, nor the evaluators, nor our own constructions. The aim is the simplest architecture that meets invariants with a sufficient ground.
+- **The approved contracts stay, and no implementation goes ahead without deliberation.**
+- The evaluators are to stay independent, also where they contradict each other. Consensus is not the aim.
+
+[Study](ground-of-h1.md), [evaluations compared](evaluation-1.md). *Nothing in H1 to H9 is changed by them.*
+
 ## 2026-12-28: the two blocks that change hands, contracts first
 
 By the owner, before step 5: the two open cases are investigated as F64 and F69 were, without taking a loss as unavoidable or acceptable, with the contracts of Exec and DOS apart from those of the C libraries; missing memory for a holder's record and the coincidence on several CPUs are tested. No code or interface changes before that, no alternative is approved in advance. [Results](handed-on-contracts.md). *Waiting for the owner: what c2 and F85 are, and the repair of F87.*

@@ -2,6 +2,8 @@
 
 2026-12-28. The owner: *do not set T against P too early; look for a core that keeps what part 1 has achieved and takes in what was valid in the initiative of 1996/97, above all lending as part of the account. Lines are not the only measure of simplicity.* H1 to H9 and all implementations are untouched. **Everything here is a model on the build machine.** Nothing is chosen.
 
+> **Corrected after the [independent evaluations](evaluation-1.md#3-claims-of-ours-that-fall-or-shrink):** point 2 is too strong. The synthesis was given the right name and the room, part 2 was not. With both, part 2 fails only on F98. And the form of the relation can not simply wait: with the room inside a record, this core touches freed memory.
+
 ## In short
 
 1. **There is a common core, and most of it is part 1.** Its account already has the three moments that lending needs. One thing was missing: *that somebody else may have something of it.*

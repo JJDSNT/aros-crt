@@ -49,7 +49,7 @@ So the direction of part 1 holds: 1145 changed lines are in `rom/task` and 1068 
 
 ## 3. What is missing in exec
 
-> **Exec is the only one who knows when a task has stopped for good, and it tells nobody.**
+> **Exec is the only one who knows when a task has stopped for good, and it tells nobody.** *Corrected: it tells a parent that asked for it (`NP_NotifyOnDeath`), and for a task that ends itself too early.*
 
 | Evidence (R) | |
 | --- | --- |

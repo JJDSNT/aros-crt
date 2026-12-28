@@ -2,6 +2,8 @@
 
 2026-12-28. The owner: *closing the C library (CRT) must not by itself end legitimate rights to memory handed out before. Nor may memory be kept without limit where no right justifies it. Both, without loosening the contracts.* H1 to H9 and the implementations are untouched.
 
+> *This page takes H1 as given. [Its ground is under examination](ground-of-h1.md); without that part of it, the question of this page mostly goes away.*
+
 ## In short
 
 1. **Both can be had, by the contract as it stands.** What kept memory without a right was **ours:** our rule M counted *the library, while loaded,* as a holder. H1 does not name it.

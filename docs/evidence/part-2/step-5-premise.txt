@@ -1,0 +1,36 @@
+The premise under H1, and what the evaluators predicted for our model. 2026-12-28. MODELS on the build machine, x86_64; no AROS.
+tests/part-2/model/premise.sh (loans.c with small changes; O = core of part 1, 03504414, without loan_core.diff), one thread; track.c with -DJUDGE_OPEN, 10 events.
+
+== is the lead of S over P given to it? (architectural 4.1, systemic 4a)
+P, right name and room granted, not reopened (gl)         P, cases gl   , 10000 lives, 1110000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0; errors 0
+P, the same, C library opened again (rgl)                 P, cases rgl  , 10000 lives, 1110000 steps: memory gone too early 0, too late 197297, never back 22081; code wrong 0; accounts wrong 0; errors 0
+S, memory noted for the caller (c)                        ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+S, room can lack (f)                                      ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+S, neither                                                S, cases -    , 10000 lives, 1110000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0; errors 0
+== can the form of the relation really wait? a loan that lies in a record is touched when it is let go (architectural 4.2)
+loan in the lender's record                               ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+== contract 'who has it open holds it', with the core of PART 1, unchanged: no loans, no relation
+judge: open = holds; all cases                            O, cases all  , 10000 lives, 1110000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0; errors 0
+the same, sanitizers                                      O, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0; errors 0
+judge: H1 (what would be lost by it)                      O, cases all  , 10000 lives, 1110000 steps: memory gone too early 143344, too late 0, never back 0; code wrong 0; accounts wrong 0; errors 0
+
+== resource tracking of 1996/97, the same rules, another judge: a block is somebody's as long as he has the library open
+   up to 10 events, 426968 histories
+   account  noted for      borrowed       no memory    | lost for one who has it  lost by H1  there though nobody of H1 lives  refused
+   task     who executes   none           -            | 1472       2016       24720      0        
+   run      who executes   none           -            | 3224       13368      14128      0        
+   task     whose code     none           -            | 0          0          0          0        <- meets all three
+   run      whose code     none           -            | 0          0          0          0        <- meets all three
+   task     whose code     until closed   refuse       | 0          0          0          12010    
+   run      whose code     until closed   refuse       | 0          0          0          12010    
+   task     whose code     until his end  refuse       | 0          0          9962       12010    
+   run      whose code     until his end  refuse       | 0          0          5754       12010    
+   task     whose code     until closed   not noted    | 0          0          0          0        <- meets all three
+   run      whose code     until closed   not noted    | 0          0          0          0        <- meets all three
+   task     whose code     until his end  not noted    | 0          0          14864      0        
+   run      whose code     until his end  not noted    | 0          0          9200       0        
+   task     whose code     until closed   room before  | 0          0          0          0        <- meets all three
+   run      whose code     until closed   room before  | 0          0          0          0        <- meets all three
+   task     whose code     until his end  room before  | 0          0          24720      0        
+   run      whose code     until his end  room before  | 0          0          15992      0        
+

@@ -5,6 +5,7 @@
  *   borrowed     none | until closed | until the borrower ends    (1997 marks borrowed things, "must not be freed", but the lender does not wait for them)
  *   no memory    refuse: as in 1997 | not noted | room was there before
  * World: runs 0 and 1, one after the other in one Shell; run 2 in a task of its own; a library that is loaded up to twice and hands out one block each time.
+ * -DJUDGE_OPEN: another judge: a block is somebody's as long as he HAS THE LIBRARY OPEN, instead of H1 (until his end). The rules that are judged are the same.
  * usage: track N */
 #include <stdio.h>
 #include <string.h>
@@ -12,6 +13,11 @@
 #define CF 36
 struct st { char run[3], task[2], n, up, open[3], h1[2][3], rich[2][3], b[2], maker[2], given[2][3]; unsigned long long freed[2], out; };
 static long lostreal[CF], lost[CF], late[CF], refused[CF], states; static int N;
+#ifdef JUDGE_OPEN
+#define RIGHT(l, r) (s.up && s.n == (l) + 1 && s.open[r])
+#else
+#define RIGHT(l, r) 1
+#endif
 static const int T[3] = { 0, 0, 1 };
 static int kept(struct st *s, int c, int l)
 {
@@ -23,7 +29,7 @@ static int kept(struct st *s, int c, int l)
 static void go(struct st s, int n)
 {
     struct st t; int c, l, r; states++;
-    for (l = 0; l < s.n; l++) if (s.b[l]) { int real = 0, h1 = 0; for (r = 0; r < 3; r++) { real |= s.given[l][r] && s.run[r] == 1; h1 |= s.h1[l][r] && s.run[r] == 1; }
+    for (l = 0; l < s.n; l++) if (s.b[l]) { int real = 0, h1 = 0; for (r = 0; r < 3; r++) { real |= s.given[l][r] && s.run[r] == 1 && RIGHT(l, r); h1 |= s.h1[l][r] && s.run[r] == 1 && RIGHT(l, r); }
         for (c = 0; c < CF; c++) if (!(s.out >> c & 1)) { if (!(s.freed[l] >> c & 1) && !kept(&s, c, l)) s.freed[l] |= 1ULL << c; if (s.freed[l] >> c & 1) { lostreal[c] += real; lost[c] += h1; } else late[c] += !h1 && !(s.up && s.n == l + 1); } }
     if (n == N) return;
 #define DO(...) do { t = s; __VA_ARGS__; go(t, n + 1); } while (0)

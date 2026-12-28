@@ -1,0 +1,181 @@
+F80, the 280 bytes on m68k. 2026-12-28, Amiberry, one CPU. p2nz: part 2 with z1 linked again. p1-control: unchanged
+2026-12-28 13:46:43 predicted: with the z1 linked again no loss that stays, in 40 guests; now and then some 270 to 290 bytes that are back after two seconds
+2026-12-28 14:12:13 predicted: the unchanged system shows the same, some 270 to 290 bytes for an instant, held by NIPC, input.device and lddemon
+
+40 guests, 3 commands each. 37 guests: nothing. The other three, whole:
+[c280-3] Wait 5: rc 0
+[c280-3] mown fail: rc 10
+       one opening asks 11 times for memory
+       allocation 12 fails: 288 bytes lost, two seconds later 0
+       11 allocations failed in turn
+    NOT fail: nothing is lost
+[c280-3] mown fall: rc 0
+       one opening asks 35 times for memory
+       35 allocations failed in turn
+    ok  fail: nothing is lost
+[c280-3] mown falz: rc 0
+       one opening asks 45 times for memory
+       45 allocations failed in turn
+    ok  fail: nothing is lost
+
+[c280-8] Wait 5: rc 0
+[c280-8] mown fail: rc 0
+       one opening asks 11 times for memory
+       11 allocations failed in turn
+    ok  fail: nothing is lost
+[c280-8] mown fall: rc 0
+       one opening asks 35 times for memory
+       35 allocations failed in turn
+    ok  fail: nothing is lost
+[c280-8] mown falz: rc 10
+       one opening asks 45 times for memory
+       allocation 1 fails: 272 bytes lost, two seconds later 0
+       allocation 15 fails: 272 bytes lost, two seconds later 0
+       45 allocations failed in turn
+    NOT fail: nothing is lost
+
+[c280-15] Wait 5: rc 0
+[c280-15] mown fail: rc 10
+       one opening asks 11 times for memory
+       allocation 1 fails: -272 bytes lost, two seconds later -272
+       11 allocations failed in turn
+    NOT fail: nothing is lost
+[c280-15] mown fall: rc 0
+       one opening asks 35 times for memory
+       35 allocations failed in turn
+    ok  fail: nothing is lost
+[c280-15] mown falz: rc 0
+       one opening asks 45 times for memory
+       45 allocations failed in turn
+    ok  fail: nothing is lost
+
+
+Who else takes memory (tests/part-2/others.c). The test itself opens nothing.
+
+== 1, p2nz
+[oth-1] Wait 5: rc 0
+[oth-1] others 3: rc 0
+       3 seconds, 4800 readings, the free memory changed 0 times
+       input.device: 34 bytes, taken 50, given back 50
+       input.device: 166 bytes, taken 25, given back 25
+       NIPC: 72 bytes, taken 2, given back 2
+       NIPC: 22 bytes, taken 2, given back 2
+       Lib & Dev Loader Daemon: 23 bytes, taken 12, given back 12
+       Lib & Dev Loader Daemon: 56 bytes, taken 10, given back 10
+       Lib & Dev Loader Daemon: 72 bytes, taken 14, given back 14
+       Lib & Dev Loader Daemon: 28 bytes, taken 4, given back 4
+       Lib & Dev Loader Daemon: 16 bytes, taken 2, given back 2
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== 2, p2nz
+[oth-2] Wait 5: rc 0
+[oth-2] others 30: rc 0
+       30 seconds, 47872 readings, the free memory changed 2 times
+       reading 577: 288 bytes less than at first, 8 blocks of others out: 72 (NIPC) 22 (NIPC) 34 (input.device)
+       reading 578: 0 bytes less than at first, 1 blocks of others out: 34 (input.device)
+       input.device: 34 bytes, taken 500, given back 500
+       input.device: 166 bytes, taken 250, given back 250
+       NIPC: 72 bytes, taken 25, given back 25
+       NIPC: 22 bytes, taken 25, given back 25
+       Lib & Dev Loader Daemon: 23 bytes, taken 150, given back 150
+       Lib & Dev Loader Daemon: 56 bytes, taken 125, given back 125
+       Lib & Dev Loader Daemon: 72 bytes, taken 175, given back 175
+       Lib & Dev Loader Daemon: 28 bytes, taken 50, given back 50
+       Lib & Dev Loader Daemon: 16 bytes, taken 25, given back 25
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== n3, p2nz
+[oth-n3] Wait 5: rc 0
+[oth-n3] others 60: rc 0
+       60 seconds, 95808 readings, the free memory changed 2 times
+       reading 1857: 288 bytes less than at first, 8 blocks of others out: 72 (NIPC) 22 (NIPC) 34 (input.device) 23 (Lib & Dev Loader Daemon) 56 (Lib & Dev Loader Daemon) 16 (Lib & Dev Loader Daemon) 23 (Lib & Dev Loader Daemon) 72 (Lib & Dev Loader Daemon)
+       reading 1870: 0 bytes less than at first, 1 blocks of others out: 34 (input.device)
+       input.device: 34 bytes, taken 1000, given back 1000
+       input.device: 166 bytes, taken 500, given back 500
+       NIPC: 72 bytes, taken 49, given back 49
+       NIPC: 22 bytes, taken 49, given back 49
+       Lib & Dev Loader Daemon: 23 bytes, taken 294, given back 294
+       Lib & Dev Loader Daemon: 56 bytes, taken 245, given back 245
+       Lib & Dev Loader Daemon: 72 bytes, taken 343, given back 343
+       Lib & Dev Loader Daemon: 28 bytes, taken 98, given back 98
+       Lib & Dev Loader Daemon: 16 bytes, taken 49, given back 49
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== u1, unchanged
+[oth-u1] Wait 5: rc 0
+[oth-u1] others 60: rc 0
+       60 seconds, 95872 readings, the free memory changed 0 times
+       input.device: 34 bytes, taken 1000, given back 1000
+       input.device: 166 bytes, taken 500, given back 500
+       NIPC: 72 bytes, taken 50, given back 50
+       NIPC: 22 bytes, taken 50, given back 50
+       Lib & Dev Loader Daemon: 23 bytes, taken 300, given back 300
+       Lib & Dev Loader Daemon: 56 bytes, taken 250, given back 250
+       Lib & Dev Loader Daemon: 72 bytes, taken 350, given back 350
+       Lib & Dev Loader Daemon: 28 bytes, taken 100, given back 100
+       Lib & Dev Loader Daemon: 16 bytes, taken 50, given back 50
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== u2, unchanged
+[oth-u2] Wait 5: rc 0
+[oth-u2] others 60: rc 0
+       60 seconds, 95817 readings, the free memory changed 0 times
+       input.device: 34 bytes, taken 998, given back 998
+       input.device: 166 bytes, taken 499, given back 499
+       NIPC: 72 bytes, taken 50, given back 50
+       NIPC: 22 bytes, taken 50, given back 50
+       Lib & Dev Loader Daemon: 23 bytes, taken 300, given back 300
+       Lib & Dev Loader Daemon: 56 bytes, taken 250, given back 250
+       Lib & Dev Loader Daemon: 72 bytes, taken 350, given back 350
+       Lib & Dev Loader Daemon: 28 bytes, taken 100, given back 100
+       Lib & Dev Loader Daemon: 16 bytes, taken 50, given back 50
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== u3, unchanged
+[oth-u3] Wait 5: rc 0
+[oth-u3] others 150: rc 0
+       150 seconds, 239616 readings, the free memory changed 0 times
+       input.device: 34 bytes, taken 2496, given back 2496
+       input.device: 166 bytes, taken 1248, given back 1248
+       NIPC: 72 bytes, taken 114, given back 114
+       NIPC: 22 bytes, taken 114, given back 114
+       Lib & Dev Loader Daemon: 23 bytes, taken 684, given back 684
+       Lib & Dev Loader Daemon: 56 bytes, taken 570, given back 570
+       Lib & Dev Loader Daemon: 72 bytes, taken 798, given back 798
+       Lib & Dev Loader Daemon: 28 bytes, taken 228, given back 228
+       Lib & Dev Loader Daemon: 16 bytes, taken 114, given back 114
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== u4, unchanged
+[oth-u4] Wait 5: rc 0
+[oth-u4] others 150: rc 0
+       150 seconds, 239616 readings, the free memory changed 4 times
+       reading 129: 272 bytes less than at first, 6 blocks of others out: 72 (NIPC) 22 (NIPC) 23 (Lib & Dev Loader Daemon) 56 (Lib & Dev Loader Daemon) 23 (Lib & Dev Loader Daemon) 72 (Lib & Dev Loader Daemon)
+       reading 130: 280 bytes less than at first, 6 blocks of others out: 72 (NIPC) 22 (NIPC) 23 (Lib & Dev Loader Daemon) 56 (Lib & Dev Loader Daemon) 28 (Lib & Dev Loader Daemon) 72 (Lib & Dev Loader Daemon)
+       reading 131: 288 bytes less than at first, 7 blocks of others out: 72 (NIPC) 22 (NIPC) 23 (Lib & Dev Loader Daemon) 56 (Lib & Dev Loader Daemon) 16 (Lib & Dev Loader Daemon) 23 (Lib & Dev Loader Daemon) 72 (Lib & Dev Loader Daemon)
+       reading 132: 0 bytes less than at first, 0 blocks of others out:
+       NIPC: 72 bytes, taken 114, given back 114
+       NIPC: 22 bytes, taken 114, given back 114
+       Lib & Dev Loader Daemon: 23 bytes, taken 684, given back 684
+       Lib & Dev Loader Daemon: 56 bytes, taken 570, given back 570
+       Lib & Dev Loader Daemon: 72 bytes, taken 798, given back 798
+       Lib & Dev Loader Daemon: 28 bytes, taken 228, given back 228
+       Lib & Dev Loader Daemon: 16 bytes, taken 114, given back 114
+       input.device: 34 bytes, taken 2496, given back 2496
+       input.device: 166 bytes, taken 1248, given back 1248
+       given back from before the start: 1, 34 bytes; not noted: 0
+
+== u5, unchanged
+[oth-u5] Wait 5: rc 0
+[oth-u5] others 150: rc 0
+       150 seconds, 239616 readings, the free memory changed 0 times
+       input.device: 34 bytes, taken 2496, given back 2496
+       input.device: 166 bytes, taken 1248, given back 1248
+       NIPC: 72 bytes, taken 114, given back 114
+       NIPC: 22 bytes, taken 114, given back 114
+       Lib & Dev Loader Daemon: 23 bytes, taken 684, given back 684
+       Lib & Dev Loader Daemon: 56 bytes, taken 570, given back 570
+       Lib & Dev Loader Daemon: 72 bytes, taken 798, given back 798
+       Lib & Dev Loader Daemon: 28 bytes, taken 228, given back 228
+       Lib & Dev Loader Daemon: 16 bytes, taken 114, given back 114
+       given back from before the start: 1, 34 bytes; not noted: 0

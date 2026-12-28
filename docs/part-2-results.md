@@ -172,7 +172,7 @@ P7 found an old loss, on the unchanged system as well: if memory runs out *in th
 | `posixc`, `stdcio`, `stdc` | 31 | 30 | 47 |
 | `z1` | 41 | 40 | 59 |
 
-**One thing is open:** in one of nine m68k guests, 288 and 280 bytes were missing after the 12th failure. Not seen again in four more guests with the same commands. *Cause not known.*
+**One thing is open:** in one of nine m68k guests, 288 and 280 bytes were missing after the 12th failure. Not seen again in four more guests with the same commands. *Cause not known then; see below the table.*
 
 | The 280 bytes | |
 | --- | --- |
@@ -180,6 +180,18 @@ P7 found an old loss, on the unchanged system as well: if memory runs out *in th
 | **How** | `mown fail` and `z1` in 40 m68k guests, the count after each failure written down, `AvailMem()` read twice with a pause between |
 | **Closed when** | the cause is shown, and ended if it is ours; *or* 0 of 40. If the rate were 1 in 13 as seen, 40 clean guests would come by chance in 4 of 100 cases. *Then it is recorded as not seen again, not as explained* |
 | **Until then** | F80 is repaired, but not qualified on m68k |
+
+**2026-12-28: the cause is shown, and it is not an opening of ours.** *It did not come to 0 of 40:* 3 of 40 guests showed a difference, 4 times in all. Three times it was gone two seconds later; once it was *minus* 272, because the first reading had fallen into such a moment.
+
+`NIPC`, a process of the network, wakes about once a second and asks `lddemon` for something. Between them they hold 6 to 8 small blocks for an instant. [`others`](../tests/part-2/others.c) opens nothing itself, notes the allocations of all other tasks and says who has what whenever the free memory differs:
+
+| | 72 `NIPC`, 22 `NIPC`, 56 and 72 `lddemon`, and | Seen |
+| --- | --- | --- |
+| **272** | 23, 23 `lddemon` | unchanged system |
+| **280** | 23, 28 `lddemon` | unchanged system |
+| **288** | 23, 23, 16 `lddemon` | unchanged system and ours |
+
+Each size rounded up to 8, they add up exactly. All of it is given back, on both systems, in the same numbers. *Shown by themselves:* 1 of 5 guests unchanged, 2 of 3 with ours; the chance of meeting the moment was not compared. *What `NIPC` asks for was not looked into.* **F80 has no open point on m68k any more.** `mown` still calls such a moment a loss, so that a real one is not excused: its line "two seconds later" has to be read. [Output](evidence/part-2/f80-280-bytes.txt).
 
 **A library has to be linked again to have this repair,** as any change of genmodule. An old one loses as before.
 

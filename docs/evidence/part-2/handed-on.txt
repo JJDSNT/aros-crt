@@ -1656,3 +1656,74 @@ rc 0
     ok P3 nothing lost, nor by 1000 programs
        a program without a C library: 408200 ns
     runtest: 15 of 15
+
+== equal control: eq0 k0 PC unchanged, eqc AArch64 unchanged, eq4 PC step 4, eqj AArch64 step 4; lr* loadmany. The loadmany runs above without a recorded first wait are not valid.
+eq0j1 [hrace 400 j] began TRAP no-end  Task : 0x0000000001848850 - hrace E;Error: 0x80000003 - Illegal address access;
+eqcj1 [hrace 400 j] began TRAP no-end  Task : 0x00000000007A8650 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq4j1 [hrace 400 j] began TRAP no-end  Task : 0x0000000001849420 - hrace E;Error: 0x80000003 - Illegal address access;
+eqjj1 [hrace 400 j] began TRAP no-end  Task : 0x0000000000897880 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq0h1 [hrace 400 h] began  rc 0 any more: 150 refused 29  
+eqch1 [hrace 400 h] began  rc 0 any more: 121 refused 20  
+eq4h1 [hrace 400 h] began  rc 0 any more: 149 refused 25  
+eqjh1 [hrace 400 h] began  rc 0 any more: 23 refused 21  
+eq4k1 [hrace 400 k] began TRAP no-end  Task : 0x00000000018492A0 - hrace E;Error: 0x80000003 - Illegal address access;
+eqjk1 [hrace 400 k] began TRAP no-end  Task : 0x0000000000897890 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq4i1 [hrace 400 i] began  rc 0 any more: 155 refused 19  
+eqji1 [hrace 400 i] began  rc 0 any more: 51 refused 18  
+lrc1: attempt 1 did not record its first wait, trap yes
+lrc1: attempt 2 did not record its first wait, trap yes
+lrc1 [loadmany 150 p] began TRAP no-end  
+lr01: attempt 1 did not record its first wait, trap no
+lr01: attempt 2 did not record its first wait, trap no
+lr01: attempt 3 did not record its first wait, trap no
+lr01 [loadmany 150 p] NOT-BEGUN  no-end  
+lrj1: attempt 1 did not record its first wait, trap yes
+lrj1: attempt 2 did not record its first wait, trap yes
+lrj1 [loadmany 150 p] began TRAP no-end  Task : 0x00000000003CC010 - load 0;Error: 0x80000004 - Illegal instruction;
+lr41: attempt 1 did not record its first wait, trap no
+lr41: attempt 2 did not record its first wait, trap no
+lr41 [loadmany 150 p] began TRAP no-end  Task : 0x0000000001720E30 - load 2;Error: 0x80000003 - Illegal address access;
+eq0j2 [hrace 400 j] began TRAP no-end  Task : 0x0000000001720150 - hrace E;Error: 0x80000003 - Illegal address access;
+eqcj2 [hrace 400 j] began TRAP no-end  Task : 0x00000000007A8650 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq4j2 [hrace 400 j] began TRAP no-end  Task : 0x00000000018492A0 - hrace E;Error: 0x80000003 - Illegal address access;
+eqjj2 [hrace 400 j] began TRAP no-end  Task : 0x0000000000897880 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq0h2 [hrace 400 h] began  rc 0 any more: 148 refused 34  
+eqch2 [hrace 400 h] began  rc 0 any more: 110 refused 12  
+eq4h2 [hrace 400 h] began  rc 0 any more: 156 refused 36  
+eqjh2 [hrace 400 h] began  rc 0 any more: 52 refused 20  
+eq4k2 [hrace 400 k] began TRAP no-end  Task : 0x00000000018492A0 - hrace E;Error: 0x80000003 - Illegal address access;
+eqjk2 [hrace 400 k] began TRAP no-end  Task : 0x0000000000897800 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq4i2 [hrace 400 i] began  rc 0 any more: 154 refused 31  
+eqji2 [hrace 400 i] began  rc 0 any more: 49 refused 22  
+lr02 [loadmany 150 p] began TRAP no-end  Task : 0x000000000184B6A0 - load 0;Error: 0x80000003 - Illegal address access;
+lrc2: attempt 1 did not record its first wait, trap yes
+lrc2 [loadmany 150 p] began TRAP no-end  
+lrj2: attempt 1 did not record its first wait, trap yes
+lr42: attempt 1 did not record its first wait, trap no
+lr42 [loadmany 150 p] began TRAP no-end  Task : 0x0000000001718260 - load 0;Error: 0x80000003 - Illegal address access;
+lrj2: attempt 2 did not record its first wait, trap no
+lrj2 [loadmany 150 p] began TRAP no-end  Task : 0x00000000003CC010 - load 0;Error: 0x80000004 - Illegal instruction;
+eq0j3 [hrace 400 j] began TRAP no-end  Task : 0x0000000001720150 - hrace E;Error: 0x80000003 - Illegal address access;
+eqcj3 [hrace 400 j] began TRAP no-end  Task : 0x00000000007A8630 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq4j3 [hrace 400 j] began TRAP no-end  Task : 0x00000000018492A0 - hrace E;Error: 0x80000003 - Illegal address access;
+eqjj3 [hrace 400 j] began TRAP no-end  Task : 0x0000000000897880 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq0h3 [hrace 400 h] began  rc 0 any more: 161 refused 31  
+eqch3 [hrace 400 h] began  rc 0 any more: 82 refused 18  
+eq4h3 [hrace 400 h] began  rc 0 any more: 149 refused 31  
+eqjh3 [hrace 400 h] began  rc 0 any more: 38 refused 17  
+eq4k3 [hrace 400 k] began TRAP no-end  Task : 0x0000000001720A10 - hrace E;Error: 0x80000003 - Illegal address access;
+eqjk3 [hrace 400 k] began TRAP no-end  Task : 0x0000000000897870 - hrace E;Error: 0x80000002 - Hardware bus fault/address error;
+eq4i3 [hrace 400 i] began  rc 0 any more: 145 refused 30  
+eqji3 [hrace 400 i] began  rc 0 any more: 42 refused 13  
+lr03 [loadmany 150 p] began TRAP no-end  Task : 0x0000000001715AC0 - load 2;Error: 0x80000003 - Illegal address access;
+lrc3 [loadmany 150 p] began TRAP no-end  
+lrj3: attempt 1 did not record its first wait, trap yes
+lrj3: attempt 2 did not record its first wait, trap yes
+lrj3: attempt 3 did not record its first wait, trap yes
+lrj3 [loadmany 150 p] NOT-BEGUN TRAP no-end  
+lr43: attempt 1 did not record its first wait, trap no
+lr43: attempt 2 did not record its first wait, trap no
+lr43: attempt 3 did not record its first wait, trap yes
+lr43 [loadmany 150 p] NOT-BEGUN TRAP no-end  Task : 0x0000000001716020 - load 0;Error: 0x80000003 - Illegal address access;
+
+[exited with code 0]

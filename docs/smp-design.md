@@ -81,13 +81,20 @@ So S13 needs rules 2 and 3 as well: *whoever has found the library holds a count
 | *h*, unchanged | 67 to 122 | **0 of 6** |
 | *h*, *i*, step 4 | 26 to 100 | **0 of 12** |
 
-**Correction, the same day: this comparison was not equal and proves less than we wrote.** *h* and *i* ran 250 rounds, the crashes came in runs of 400 and more, and in *h*, *i* E also waits for D, which changes the timing. Repeated with an equal control (*j*, *k*: the same wait, the same 400 rounds, the library is used all the same); result to follow here.
+**Correction, the same day: this comparison was not equal and proves less than we wrote.** *h* and *i* ran 250 rounds, the crashes came in runs of 400 and more, and in *h*, *i* E also waits for D, which changes the timing. Repeated with an equal control, 400 rounds each, three runs of each kind on each system. The only difference is whether E uses a library that has gone:
 
-**With nothing but opening and unloading** (`loadmany`: four processes, one library, 150 rounds each, three runs on each of the four systems): plain, **no run came to its end; but only 4 of the 12 are known to have begun the test** (three crashes on the PC, two of them unchanged; one on AArch64 with step 4, not all came back). The others are not valid and are repeated. When only these two operations exclude each other: **12 of 12, none of 7 200 openings refused.** That speaks for the exclusion of these two being enough here; *the semaphore of the test is no proposal*, for it lets one library load at a time and `RemLibrary()` may come under `Forbid()`.
+| | Unchanged, AArch64 and PC | Step 4, AArch64 and PC |
+| --- | --- | --- |
+| used all the same (*j*, *k*) | **6 of 6 crash** | **12 of 12 crash** |
+| not touched (*h*, *i*) | **0 of 6**; it had gone in 82 to 161 rounds | **0 of 12**; in 23 to 156 rounds |
+
+So the crash comes from using a library that Exec has handed out and that has gone. *Shown, in emulation, and inherited.*
+
+**With nothing but opening and unloading** (`loadmany`: four processes, one library, 150 rounds each, three runs on each of the four systems): plain, **no run came to its end; but only 4 of the 12 are known to have begun the test.** Repeated, each guest up to three times: 9 more are known to have begun, and all 9 crashed. Together *13 of 13 valid runs did not end, 7 of them unchanged*. Guests with no record of a beginning are not counted; some of them crashed, and a crash may lose the record. When only these two operations exclude each other: **12 of 12, none of 7 200 openings refused.** That speaks for the exclusion of these two being enough here; *the semaphore of the test is no proposal*, for it lets one library load at a time and `RemLibrary()` may come under `Forbid()`.
 
 `loadtest` S4 *j* does the same as `loadmany` and stopped there in 2 of 3 runs on all CPUs. *That it is the same fault follows from the situation; `loadtest` itself was not run with the exclusion.*
 
-The same experiment covers the message "Semaphore in an illegal state" and the crash in `CheckSemaphore()`, seen with step 4 only, 4 times in 18 runs of *e* and *g*. *Not shown to have the same cause until the equal control has run.* The unchanged system crashes in `FreePooled()` instead. *Read:* both are the first thing `malloc()` or `free()` of a library that is gone touches, the lock of our memory or the pool of theirs.
+The same experiment covers the message "Semaphore in an illegal state" and the crash in `CheckSemaphore()`, seen with step 4 only, 4 times in 18 runs of *e* and *g*. **The same cause is not shown.** The crashes of *j*, *k* are at another place, before any semaphore, so they say nothing about it. What we have: 3 of 9 runs of *e* showed it, and none of 9 guests of *n*, 400 rounds and more, where opening and unloading exclude each other. That points to the same occasion. The mechanism is read, not shown. The unchanged system crashes in `FreePooled()` instead. *Read:* both are the first thing `malloc()` or `free()` of a library that is gone touches, the lock of our memory or the pool of theirs.
 
 ### What our parts change
 
@@ -98,7 +105,7 @@ The same experiment covers the message "Semaphore in an illegal state" and the c
 | native PC, ten runs each (*v*, *q*, *r*) | 252 of 2 500 | 235 of 2 500 |
 | AArch64, six runs each (*v*, *q*) | 87 of 1 500 | 81 of 1 500 |
 
-*An earlier report of ours, "8 to 55 % instead of 4 %", came from single runs and does not hold as a general statement.* **But three runs of *g* on the PC, all with step 4, refused 138 of 250, 174 and 223 of 400.** In *g* E uses libraries that are gone and may damage the system without a crash. With the guard (*h*, *i*) six runs refused 8 to 16. That points to damage as the reason and does not prove it. *Open.*
+*An earlier report of ours, "8 to 55 % instead of 4 %", came from single runs and does not hold as a general statement.* **But three runs of *g* on the PC, all with step 4, refused 138 of 250, 174 and 223 of 400.** In *g* E uses libraries that are gone and may damage the system without a crash. In *h* at 400 rounds the two systems refuse the same: PC 94 and 92 of 1 200, AArch64 50 and 58. That points to damage as the reason and does not prove it. *Open.*
 
 **The window** from the first look to the second, for E, means of three runs each:
 
@@ -116,7 +123,7 @@ It **is** longer, and most of that is not contention. The only code of ours in i
 | Kept apart | State |
 | --- | --- |
 | refusals and crashes at an opening during an unloading | **F86, inherited** |
-| semaphore error, step 4 only | *open again:* consequence of F86 only if the equal control shows it |
+| semaphore error, step 4 only | *open:* very likely the occasion of F86, mechanism not shown |
 | `loadtest`, first crash | our old executables: the same crash on one CPU; right ones 58 of 58 |
 | `loadtest`, S4 *j* | situation of F86, see above |
 | 128 bytes; three runs with many refusals; slow end of C | open, *ours until shown otherwise* |

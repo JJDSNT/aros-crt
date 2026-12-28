@@ -34,6 +34,8 @@
 
 ## 4. Do the five users reveal one responsibility?
 
+> **Withdrawn in part the same day:** [`dnssd` is our own work and its contract names the task](from-the-invariants.md#2-self-criticism-dnssd). Finding 1 below does not hold for it, and for `v3d` it is not shown. *What is common is the need to be told of an end, not our account.* The text is kept as written.
+
 `security`, `audio_esys`, `dnssd`, `v3d`, `vc4gallium`. **All by reading.** The last two are the same code twice, so there are **four cases, not five.**
 
 | | What it keeps for a task | What it wants to know | Is "about to end", as today, enough? |

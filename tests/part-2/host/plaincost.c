@@ -9,8 +9,12 @@ typedef uint32_t y_u32; typedef uint64_t y_u64; static pthread_mutex_t lock = PT
 #define Y_LOCK(t) pthread_mutex_lock(&lock)
 #define Y_UNLOCK(t) pthread_mutex_unlock(&lock)
 #define Y_BETWEEN() do { } while (0)
-#ifdef PLAIN
+#if defined ENTRY || defined PLAIN
+#ifdef ENTRY
+#include "entry.h"
+#else
 #include "plain.h"
+#endif
 #define y_owner(t, x, r) y_enter(t, x, Y_OWNER, r)
 #define y_load(t, x, r) y_enter(t, x, Y_LOADED, r)
 #else

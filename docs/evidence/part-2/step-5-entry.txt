@@ -1,0 +1,104 @@
+entry.h: an opening brings its own entry, or is refused. 2026-12-28. Models on the build machine, x86_64. No AROS.
+POOR=n: n of 100 openings get no memory. 'no room' counts the refused ones. A race with refusals ends with exit 1 for that reason alone.
+First run: the referee of the threads took refused openings for holders and reported 137482 too early. An error of the referee, corrected; planted faults p3, p4 are still found.
+
+== r1:no-refusals
+   40 owners, 60 libraries                      opened    8605 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    7808 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    7218 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    8577 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    7636 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 5279
+   the same, many of each                       opened    7096 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6724
+   at most 16 entries in one hold of the lock; exact in all
+exit 0
+
+== r2:POOR=10
+   40 owners, 60 libraries                      opened    8727 | LOST    0 | kept too long    0, at the end   0 | no room 867 | twice 0 | broken off 0
+   three owners live to the end                 opened    7989 | LOST    0 | kept too long    0, at the end   0 | no room 757 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    7294 | LOST    0 | kept too long    0, at the end   0 | no room 725 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    8776 | LOST    0 | kept too long    0, at the end   0 | no room 824 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    7924 | LOST    0 | kept too long    0, at the end   0 | no room 814 | twice 0 | broken off 5202
+   the same, many of each                       opened    7261 | LOST    0 | kept too long    0, at the end   0 | no room 725 | twice 0 | broken off 6294
+   at most 14 entries in one hold of the lock; exact in all
+exit 0
+
+== r3:POOR=100
+   40 owners, 60 libraries                      opened    4537 | LOST    0 | kept too long    0, at the end   0 | no room 4537 | twice 0 | broken off 0
+   three owners live to the end                 opened    4914 | LOST    0 | kept too long    0, at the end   0 | no room 4914 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    3077 | LOST    0 | kept too long    0, at the end   0 | no room 3077 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    4980 | LOST    0 | kept too long    0, at the end   0 | no room 4980 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    4796 | LOST    0 | kept too long    0, at the end   0 | no room 4796 | twice 0 | broken off 2219
+   the same, many of each                       opened    3005 | LOST    0 | kept too long    0, at the end   0 | no room 3005 | twice 0 | broken off 3292
+   at most 0 entries in one hold of the lock; exact in all
+exit 0
+
+== r4:POOR=30,asan+ubsan
+   40 owners, 60 libraries                      opened    1971 | LOST    0 | kept too long    0, at the end   0 | no room 643 | twice 0 | broken off 0
+   three owners live to the end                 opened    1940 | LOST    0 | kept too long    0, at the end   0 | no room 560 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened     887 | LOST    0 | kept too long    0, at the end   0 | no room 235 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    2315 | LOST    0 | kept too long    0, at the end   0 | no room 717 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    2044 | LOST    0 | kept too long    0, at the end   0 | no room 601 | twice 0 | broken off 1387
+   the same, many of each                       opened     857 | LOST    0 | kept too long    0, at the end   0 | no room 254 | twice 0 | broken off 2134
+   at most 9 entries in one hold of the lock; exact in all
+exit 0
+
+== o1:3000-scenes-2-interruptions
+   6762602 orders; scenes 3000; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 0
+exit 0
+
+== o2:50-scenes-3-interruptions
+   912891 orders; scenes 50; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 0
+exit 0
+
+== t1:8-threads
+   2739290 owners, 4000000 memories, 6297308 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 0; at most 62 entries in one hold of the lock
+exit 0
+
+== t2:8-threads,POOR=20,asan
+   2036919 owners, 3014693 memories, 4866688 openings: gone too early 0, twice 0, no room 971836, never back 0; births tried again 0; at most 61 entries in one hold of the lock
+exit 1
+
+== t3:8-threads,POOR=20,tsan
+   284861 owners, 438505 memories, 694481 openings: gone too early 0, twice 0, no room 138505, never back 0; births tried again 0; at most 60 entries in one hold of the lock
+exit 1
+
+== b1:plain.h-again
+   1440777 owners, 2085505 memories, 3300028 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 255033; at most 60 entries in one hold of the lock
+exit 0
+
+== b2:younger3.h-again
+   766818 owners, 1122830 memories, 1766501 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 371; at most 20 entries in one hold of the lock
+exit 0
+
+== f2:orders-fault-2-harmless
+   448170 orders; scenes 200; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 0
+exit 0
+
+== f3:orders-fault-3
+   first scene that is wrong: BMLUEE | BWVWbE | BLNVME
+   303197 orders; scenes 132; wrong scenes 68: too early 0, too late 192, no room 0, twice 0; births tried again 0
+exit 1
+
+== f4:orders-fault-4
+   first scene that is wrong: BMLUEE | BWVWbE | BLNVME
+   303197 orders; scenes 132; wrong scenes 68: too early 0, too late 192, no room 0, twice 0; births tried again 0
+exit 1
+
+== f6:orders-fault-6
+timeout: the monitored command dumped core
+exit 139
+
+== p3:threads-fault-3
+   1802843 owners, 2590115 memories, 4243192 openings: gone too early 0, twice 0, no room 847080, never back 569323; births tried again 0; at most 61 entries in one hold of the lock
+exit 1
+
+== p4:threads-fault-4
+   1798705 owners, 2594719 memories, 4241575 openings: gone too early 0, twice 0, no room 846743, never back 573404; births tried again 0; at most 61 entries in one hold of the lock
+exit 1
+
+== ce:plaincost
+64 bit: fixed part 40 bytes
+     40 owners,   9 libraries: record of an owner    40, of a library loaded now     40 bytes; owner made and ended, 0 opened   16 ns, 3 opened   81 ns, 9 opened  255 ns; load and unload     5 ns
+     40 owners,  28 libraries: record of an owner    40, of a library loaded now     40 bytes; owner made and ended, 0 opened   17 ns, 3 opened   82 ns, 9 opened  254 ns; load and unload     5 ns
+     40 owners, 100 libraries: record of an owner    40, of a library loaded now     40 bytes; owner made and ended, 0 opened   16 ns, 3 opened   81 ns, 9 opened  254 ns; load and unload     5 ns
+   1000 owners,   9 libraries: record of an owner    40, of a library loaded now     40 bytes; owner made and ended, 0 opened   18 ns, 3 opened   81 ns, 9 opened  255 ns; load and unload     5 ns

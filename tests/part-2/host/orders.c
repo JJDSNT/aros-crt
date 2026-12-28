@@ -25,8 +25,12 @@ static void yield(void) { swap(&ctx[now_at], mainc); }
 #define Y_BETWEEN() yield()
 #define Y_BATCH 1
 #define Y_BITS(need) (need)       /* no rounding: it would hide that there is too little room */
-#ifdef PLAIN
+#if defined ENTRY || defined PLAIN
+#ifdef ENTRY
+#include "entry.h"
+#else
 #include "plain.h"
+#endif
 #define y_owner(t, x, room) y_enter(t, x, Y_OWNER, room)
 #define y_load(t, x, room) y_enter(t, x, Y_LOADED, room)
 static int y_late;

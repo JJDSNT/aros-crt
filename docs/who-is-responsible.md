@@ -4,6 +4,8 @@
 
 Marks: **R** read in the code or its texts; **I** inference; *model*; *open*.
 
+> **Partly overtaken the same day by [Starting again from the invariants](from-the-invariants.md):** the relation of holders is a matter of the C runtime, not of shared infrastructure; the outside users are no evidence for a shared account.
+
 ## In short
 
 1. "Execution context" is **four things** with four lives. No single component can answer for all of them, *exec included.*

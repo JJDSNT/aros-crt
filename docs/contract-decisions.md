@@ -403,6 +403,10 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: invariants, not oracles, for our own work too
+
+By the owner: an intention can be legitimate though its implementation failed. Invariants hold for AROS, its history **and our own constructions**, part 1, J and `dnssd` included. The next steps follow from what is intrinsic to ownership, not from the way taken so far; earlier decisions of ours may be revised. `dnssd` is an object of self-criticism, not evidence for shared infrastructure. Implementations stay untouched, approved contracts are kept, no alternative is privileged. [Answer](from-the-invariants.md).
+
 ## 2026-12-28: responsibility decides, not the number of users
 
 By the owner:

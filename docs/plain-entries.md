@@ -2,6 +2,8 @@
 
 2026-12-28, questions of the owner. [`plain.h`](../tests/part-2/host/plain.h) against [`younger3.h`](../tests/part-2/host/younger3.h), models on the build machine, 64 bit. **No AROS, no choice.** [Output](evidence/part-2/step-5-plain.txt).
 
+> *The premise behind both forms, room before the opening, is [examined here](from-the-invariants.md#4-j-inherent-or-from-a-premise).*
+
 **In one paragraph.** It is simpler, as exact and as fast. **As it stands it does not satisfy H9, and near births it is harder to bring under H5 than the bits.** The bits buy room, some 19 times less for a kept library in a system with 40 owners. Neither is out of the race; neither has won.
 
 ## 1. Where the entries come from, and where they go

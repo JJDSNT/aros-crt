@@ -4,6 +4,7 @@
  *   younger wrong SEED STEPS   faults put in, the referee has to find each       younger race SECONDS [FAULT]   8 threads
  *   younger space              bits set aside against pairs that can still be opened: random, and the worst cases
  * -DPLAIN: the same rule with plain entries, plain.h; "space" shows nothing there
+ * -DENTRY: entry.h, where an opening brings its own entry or is refused; POOR=n in the environment: n of 100 are
  *   younger cost               time on this machine */
 #include <pthread.h>
 #include <setjmp.h>
@@ -20,7 +21,11 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; static jmp_buf broken; 
 #define Y_LOCK(t) pthread_mutex_lock(&lock)
 #define Y_UNLOCK(t) pthread_mutex_unlock(&lock)
 #define Y_BETWEEN() do { if (may_break && rand() % 100 < may_break) { breaks++; longjmp(broken, 1); } } while (0)
-#ifdef PLAIN
+#ifdef ENTRY
+#define PLAIN
+#include "entry.h"
+#define y_end(t, o, gone, mark) y_end(t, o, gone)
+#elif defined PLAIN
 #include "plain.h"
 #define y_end(t, o, gone, mark) y_end(t, o, gone)
 #elif defined THIRD
@@ -29,6 +34,11 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; static jmp_buf broken; 
 #define y_end(t, o, gone, mark) y_end(t, o, gone)
 #else
 #include "younger.h"
+#endif
+#ifdef ENTRY
+#define REFUSES 1     /* an opening that is refused makes nobody a holder */
+#else
+#define REFUSES 0
 #endif
 static atomic_long again;
 #ifdef PLAIN
@@ -61,12 +71,12 @@ static struct result play(unsigned seed, int steps, int owners, int mems, int lo
         case 3: m = rnd(mems); if (mem[m].there) break; memset(&mem[m], 0, sizeof mem[m]); mem[m].there = mem[m].loaded = 1; released[m] = 0; { int b = may_break; may_break = 0; mem[m].y = mem_born(&T, (void *)(intptr_t)m); may_break = b; } break;
         case 4: m = rnd(mems); if (!mem[m].there || !mem[m].loaded) break; mem[m].loaded = 0; y_drop(&T, mem[m].y, 0, model_gone); break;
         case 5: if (rnd(4)) break; m = rnd(mems); if (!mem[m].there || mem[m].loaded) break; y_drop(&T, mem[m].y, 1, model_gone); mem[m].there = 0; break;
-        default: o = rnd(owners); m = rnd(mems); if (longlived && !rnd(20)) o = rnd(3); if (!own[o].o || !mem[m].there || !mem[m].loaded) break; r.opened++; mem[m].real[o] = 1; if (!y_open(&T, &own[o].o->y, mem[m].y)) r.noroom++; }
+        default: o = rnd(owners); m = rnd(mems); if (longlived && !rnd(20)) o = rnd(3); if (!own[o].o || !mem[m].there || !mem[m].loaded) break; r.opened++; { char before = mem[m].real[o]; mem[m].real[o] = 1; if (!y_open(&T, &own[o].o->y, mem[m].y)) { r.noroom++; if (REFUSES) mem[m].real[o] = before; } } }
         for (m = 0; m < MM; m++) if (mem[m].there) { int w = wanted(m); if (released[m] > 1) r.twice++; if (w && released[m]) { r.lost++; mem[m].there = 0; } else if (released[m]) mem[m].there = 0; else if (!w) { r.kept++; if (s == steps) r.left++; mem[m].there = s == steps; } } }
     may_break = 0; return r;
 }
 static void add(struct result *a, struct result b) { long *x = (long *)a, *y = (long *)&b; int i; for (i = 0; i < (int)(sizeof *a / sizeof(long)); i++) x[i] += y[i]; }
-static int show(const char *n, struct result r) { printf("   %-44s opened %7ld | LOST %4ld | kept too long %4ld, at the end %3ld | no room %3ld | twice %ld | broken off %ld\n", n, r.opened, r.lost, r.kept, r.left, r.noroom, r.twice, breaks); breaks = 0; fflush(stdout); return r.lost || r.kept || r.noroom || r.twice; }
+static int show(const char *n, struct result r) { printf("   %-44s opened %7ld | LOST %4ld | kept too long %4ld, at the end %3ld | no room %3ld | twice %ld | broken off %ld\n", n, r.opened, r.lost, r.kept, r.left, r.noroom, r.twice, breaks); breaks = 0; fflush(stdout); return r.lost || r.kept || (r.noroom && !REFUSES) || r.twice; }
 
 /* ---- threads ---- */
 #define CELLS 4000000
@@ -80,7 +90,7 @@ static void *racer(void *arg)
         for (i = 0; i < (slow ? 400 : 1 + (int)(rand_r(&s) % 12)); i++) { k = rand_r(&s) % 40; pthread_mutex_lock(&shelf[k].l);       /* opening and unloading of one library exclude each other */
             if (!shelf[k].m) { int c = ncell++; if (c >= CELLS) { stop = 1; pthread_mutex_unlock(&shelf[k].l); break; } cells[c].alive = 1; shelf[k].c = c; shelf[k].m = mem_born(&T, &cells[c]); bornm++; }
             else if (rand_r(&s) % 3 == 0) { struct y *m = shelf[k].m; shelf[k].m = NULL; y_drop(&T, m, 0, race_gone); }
-            else if (n < 64) { if (!y_open(&T, &o->y, shelf[k].m)) noroom++; mine[n++] = &cells[shelf[k].c]; opensn++; }
+            else if (n < 64) { int ok = y_open(&T, &o->y, shelf[k].m); if (!ok) noroom++; if (ok || !REFUSES) mine[n++] = &cells[shelf[k].c]; opensn++; }
             pthread_mutex_unlock(&shelf[k].l); }
         for (i = 0; i < n; i++) if (!mine[i]->alive) early++;
         y_end(&T, &o->y, race_gone, &o->mark); free(o); ended++; }
@@ -117,7 +127,11 @@ static int space(void)
     FRESH(); for (i = 0; i < 40; i++) o[i] = owner_born(&T); for (i = 0; i < 10; i++) m[i] = mem_born(&T, 0); counted("owners first, then libraries");
     FRESH(); srand(1); { int no = 0, nm = 0; while (no < 40 || nm < 10) if (nm == 10 || (no < 40 && rnd(5))) o[no++] = owner_born(&T); else m[nm++] = mem_born(&T, 0); } counted("mixed");
     for (k = 0; k < 20000; k++) { i = rnd(40); y_end(&T, &o[i]->y, nothing, &o[i]->mark); free(o[i]); o[i] = owner_born(&T); if (!rnd(10)) { i = rnd(10); y_drop(&T, m[i], 0, nothing); m[i] = mem_born(&T, 0); } } counted("the same after 20000 ends and new starts");
-    FRESH(); o[0] = owner_born(&T); for (k = 0; k < 500; k++) { m[0] = mem_born(&T, 0); y_open(&T, &o[0]->y, m[0]); y_drop(&T, m[0], 0, nothing); } o[1] = owner_born(&T); m[1] = mem_born(&T, 0); counted("one owner that lives long, 500 loadings, each forgets a block"); printf("      the owner that came after them has room for %u bits\n", o[1]->y.room);
+    FRESH(); o[0] = owner_born(&T); for (k = 0; k < 500; k++) { m[0] = mem_born(&T, 0); y_open(&T, &o[0]->y, m[0]); y_drop(&T, m[0], 0, nothing); } o[1] = owner_born(&T); m[1] = mem_born(&T, 0); counted("one owner that lives long, 500 loadings, each forgets a block"); 
+#ifndef ENTRY
+    printf("      the owner that came after them has room for %u bits\n", o[1]->y.room);
+#endif
+   
     FRESH(); for (i = 0; i < 1000; i++) o[i] = owner_born(&T); for (i = 0; i < 999; i++) { y_end(&T, &o[i]->y, nothing, &o[i]->mark); } for (i = 0; i < 10; i++) m[i] = mem_born(&T, 0); counted("WORST: of 1000 owners only the last is left, then 10 loadings"); return 0;
 }
 static double now(void) { struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t); return t.tv_sec * 1e9 + t.tv_nsec; }
@@ -133,6 +147,10 @@ int main(int c, char **v)
     unsigned seed = c > 2 ? atoi(v[2]) : 1; int steps = c > 3 ? atoi(v[3]) : 4000, k, i, bad = 0; struct result r; if (c < 2) return 2;
 #ifdef THIRD
     if (getenv("LATE")) y_late = 1;
+#endif
+    
+#ifdef ENTRY
+    if (getenv("POOR")) y_poor = atoi(getenv("POOR"));
 #endif
     if (!strcmp(v[1], "race")) { if (c > 3) y_fault = atoi(v[3]); return race(c > 2 ? atoi(v[2]) : 5); } if (!strcmp(v[1], "space")) return space(); if (!strcmp(v[1], "cost")) return cost();
     if (!strcmp(v[1], "rules")) { static const struct { const char *n; int o, m, l, b; } sc[] = { { "40 owners, 60 libraries", 40, 60, 0, 0 }, { "three owners live to the end", 40, 60, 1, 0 }, { "300 owners, 200 libraries", 300, 200, 1, 0 }, { "few of each, places used again all the time", 5, 6, 0, 0 }, { "ends broken off, 30 %", 40, 60, 1, 30 }, { "the same, many of each", 300, 200, 1, 30 } };

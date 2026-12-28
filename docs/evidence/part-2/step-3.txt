@@ -985,7 +985,5 @@ P2-e 115 cases; P2-f 115 cases
 b-compl against g3-compl
 P2-e 115 cases; P2-f 115 cases
 0 verdicts differ
-P2-e T16 a: reported, bytes for each program: 107348
-P2-e T16 a: reported, bytes for each program: 52
-P2-f T16 a: reported, bytes for each program: 107348
-P2-f T16 a: reported, bytes for each program: 52
+P2-e: T16 a: reported, bytes for each program: 107348
+P2-f: T16 a: reported, bytes for each program: 52

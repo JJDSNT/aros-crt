@@ -513,11 +513,24 @@ Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sa
 | the last block is freed under `Forbid()`, library gone | *(added)* | comes back, `Forbid()` holds |
 | programs come and go, library stays | *(added)* | 0 for each |
 
-**Tests of steps 1 to 3:** as with step 3, on the three targets. **Of part 1:** 93 of 93 on x86_64. 
+**Tests of steps 1 to 3:** as with step 3, on the three targets. **Of part 1:** 93 of 93 on the three targets. 
 
 **Suite 2.7, x86_64, step 3 and step 4 in the same campaign:** 177 cases. [Two verdicts differ](evidence/part-2/suite-step-4.txt), T30 *u one* and *e one*, fail to pass: 78 300 and 28 700 bytes for each program are 0. Beside the unchanged system, worse only in what is registered as F76 (T08 *a*, *d*, T20 *l*, T29 *c one*, part 3).
 
-*Not yet:* part 1 on m68k, the cost. *On several CPUs* the tests above have run, but none of them makes the last block, the end of a holder and the unloading meet on purpose in AROS; only the test on the build machine does.
+**Cost,** start and end of a program, median, the order of the systems turning:
+
+| | Unchanged | Step 3 | Step 4 |
+| --- | --- | --- | --- |
+| m68k, 12 guests each | 46.2 ms | 29.2 ms | 29.4 ms, +1 % |
+| m68k, with `stdio` and `posixc` | 47.7 ms | 30.4 ms | 30.6 ms, +1 % |
+| x86_64, 6 guests each | 108 us | 88 us | 92 us: one tick of the clock, *too coarse to say more* |
+| `malloc()` and `free()`, x86_64 | 186 to 200 ns, no difference to be seen | | |
+
+The target of 24.8 ms for m68k is *not met*, as before. The five per cent beside step 3 are proposed, not accepted.
+
+**Not shown:** *on several CPUs* the tests above have run, but none of them makes the last block, the end of a holder and the unloading meet on purpose in AROS; only the test on the build machine does. *Read, not tested:* a library that closes `stdc` itself while it stays loaded, and then somebody opens it and there is no memory for his record: he is not noticed as unknown, and a block that the library still gives him could go too early.
+
+**To be decided before any integration:** *c2* and F85. Until then step 4 stays an experiment.
 
 ## Next
 

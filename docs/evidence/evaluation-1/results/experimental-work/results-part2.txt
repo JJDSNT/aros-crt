@@ -1,0 +1,6 @@
+erase all history at last block: indistinguishable holder sets: injected fault DETECTED; corrected case PASS
+ENOMEM: omit opener: injected fault DETECTED; corrected case PASS
+ENOMEM: retain for all live owners: injected fault DETECTED; corrected case PASS
+CRT close destroys exported block: injected fault DETECTED; corrected case PASS
+bounded-history example: 5 membership bits in 4 bits collide at (0, 16)
+literal equal-byte H5: original 64-byte request succeeds; grown 80-byte request fails

@@ -1,0 +1,10 @@
+lookup bad: exit=1; heap-use-after-free
+lookup fixed: exit=0; PASS
+owner bad: exit=1; heap-use-after-free
+owner fixed: exit=0; PASS
+identity bad: exit=2; detected wrong program accepted after address reuse
+identity fixed: exit=0; PASS
+callback bad: exit=2; detected callback would enter unloaded code
+callback fixed: exit=0; PASS
+nested bad: exit=2; detected outer program split across pools after nested run
+nested fixed: exit=0; PASS

@@ -403,6 +403,15 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: the late pool, and who pays
+
+By the owner:
+
+- **Making the pool of `stdc` with the first `malloc()` is in principle compatible with H5 by the point.** To be shown: same meaning, new try after a failure, nothing half made, safe with several tasks. [In a model](step-5-costs.md#1-the-pool-of-stdc-made-by-the-first-malloc-f93-b).
+- The results justify *investigating* J further. **The main concern is what it costs tasks that do not use the libraries.** The contract is not relaxed for it.
+- The three problems of F91 and F93 stay apart; one mechanism is not required.
+- **"Who does not use it does not pay" is looked at as a premise, and is no requirement.** Asked for is a critical assessment: [here](pay-for-use.md).
+
 ## 2026-12-28: H1 to H9 are approved
 
 **Decided by the owner,** on the second version of the [contract of step 5](step-5-contract.md):

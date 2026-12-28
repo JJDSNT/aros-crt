@@ -1,4 +1,5 @@
-/* Original project material, MIT licence. Step 5 of part 2: the way J in its second form, younger.h, against an exact referee. No AROS.
+/* Original project material, MIT licence. Step 5 of part 2: the way J in its second form, younger.h, or with -DTHIRD in its third,
+ * younger3.h, against an exact referee. No AROS.
  *   younger rules SEED STEPS   random lives; every end is broken off at random between two holds of the lock and finished by "somebody else"
  *   younger wrong SEED STEPS   faults put in, the referee has to find each       younger race SECONDS [FAULT]   8 threads
  *   younger space              bits set aside against pairs that can still be opened: random, and the worst cases
@@ -17,7 +18,13 @@ static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER; static jmp_buf broken; 
 #define Y_LOCK(t) pthread_mutex_lock(&lock)
 #define Y_UNLOCK(t) pthread_mutex_unlock(&lock)
 #define Y_BETWEEN() do { if (may_break && rand() % 100 < may_break) { breaks++; longjmp(broken, 1); } } while (0)
+#ifdef THIRD
+#include "younger3.h"
+#define y_enter(t, x, kind, room) ((kind) == Y_OWNER ? y_owner(t, x, room) : y_load(t, x, room))
+#define y_end(t, o, gone, mark) y_end(t, o, gone)
+#else
 #include "younger.h"
+#endif
 static atomic_long again;
 struct own { struct y mark; struct y y; };      /* the mark of its end lies beside it, not on a stack */
 static struct own *owner_born(struct ytable *t) { struct own *o; for (;;) { y_u32 b = Y_BITS(y_need(t, Y_OWNER)); o = malloc(sizeof *o + b / 8); if (y_enter(t, &o->y, Y_OWNER, b)) return o; free(o); again++; } }
@@ -77,8 +84,12 @@ static int race(int seconds)
 /* ---- room ---- */
 static void counted(const char *n)
 {
-    struct y *x; long o = 0, l = 0, k = 0, bits = 0, rounded = 0; for (x = T.owners.next; x != &T.owners; x = x->next) o++, rounded += x->room; for (x = T.loaded.next; x != &T.loaded; x = x->next) l++, rounded += x->room; for (x = T.kept.next; x != &T.kept; x = x->next) k++, rounded += x->room;
-    { struct y *a, *b; for (a = T.owners.next; a != &T.owners; a = a->next) for (b = T.loaded.next; b != &T.loaded; b = b->next) bits++; }
+    struct y *x; long o = 0, l = 0, k = 0, bits = 0, rounded = 0; for (x = T.owners.next; x != &T.owners; x = x->next) o++, rounded += x->room; 
+#ifdef THIRD
+    for (x = T.waiting.next; x != &T.waiting; x = x->next) o++, rounded += x->room;
+#endif
+    for (x = T.loaded.next; x != &T.loaded; x = x->next) l++, rounded += x->room; for (x = T.kept.next; x != &T.kept; x = x->next) k++, rounded += x->room;
+    bits = o * l;
     printf("   %-58s %4ld owners, %3ld loaded, %4ld kept: %6ld pairs that can be opened, %7ld bits set aside, %6ld bytes\n", n, o, l, k, bits, rounded, rounded / 8);
 }
 static void nothing(struct y *m) { free(m); }
@@ -104,6 +115,9 @@ static int cost(void)
 int main(int c, char **v)
 {
     unsigned seed = c > 2 ? atoi(v[2]) : 1; int steps = c > 3 ? atoi(v[3]) : 4000, k, i, bad = 0; struct result r; if (c < 2) return 2;
+#ifdef THIRD
+    if (getenv("LATE")) y_late = 1;
+#endif
     if (!strcmp(v[1], "race")) { if (c > 3) y_fault = atoi(v[3]); return race(c > 2 ? atoi(v[2]) : 5); } if (!strcmp(v[1], "space")) return space(); if (!strcmp(v[1], "cost")) return cost();
     if (!strcmp(v[1], "rules")) { static const struct { const char *n; int o, m, l, b; } sc[] = { { "40 owners, 60 libraries", 40, 60, 0, 0 }, { "three owners live to the end", 40, 60, 1, 0 }, { "300 owners, 200 libraries", 300, 200, 1, 0 }, { "few of each, places used again all the time", 5, 6, 0, 0 }, { "ends broken off, 30 %", 40, 60, 1, 30 }, { "the same, many of each", 300, 200, 1, 30 } };
         for (i = 0; i < 6; i++) { memset(&r, 0, sizeof r); for (k = 0; k < 20; k++) add(&r, play(seed + k, steps, sc[i].o, sc[i].m, sc[i].l, sc[i].b)); bad |= show(sc[i].n, r); } printf("   at most %u entries in one hold of the lock; %s\n", y_most, bad ? "NOT EXACT" : "exact in all"); return bad; }

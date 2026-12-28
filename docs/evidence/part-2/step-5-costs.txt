@@ -1,0 +1,204 @@
+Step 5, late pool and the third form of J, 2026-12-28
+
+== lazypool
+all:
+   262144 lives; with all memory 256 of 256 orders give the same answers; openings refused: eager 114688, lazy 65536; lazy refused where eager was not 0
+   state after a NULL wrong 0; malloc() again after a NULL failed 0; something left 0; freed into nothing 0; first malloc() NULL: eager 0, lazy 49152
+
+fault 2: block counted before it is there
+   262144 lives; with all memory 256 of 256 orders give the same answers; openings refused: eager 114688, lazy 65536; lazy refused where eager was not 0
+   state after a NULL wrong 533308; malloc() again after a NULL failed 0; something left 0; freed into nothing 0; first malloc() NULL: eager 0, lazy 49152
+fault 2: block counted before it is there
+fault 3: gives up for good after a failure
+   262144 lives; with all memory 256 of 256 orders give the same answers; openings refused: eager 114688, lazy 65536; lazy refused where eager was not 0
+   state after a NULL wrong 20130; malloc() again after a NULL failed 0; something left 0; freed into nothing 0; first malloc() NULL: eager 0, lazy 49152
+fault 2: block counted before it is there
+fault 3: gives up for good after a failure
+fault 4: no pool is taken for: all is done
+   262144 lives; with all memory 256 of 256 orders give the same answers; openings refused: eager 114688, lazy 65536; lazy refused where eager was not 0
+   state after a NULL wrong 0; malloc() again after a NULL failed 0; something left 17377; freed into nothing 0; first malloc() NULL: eager 0, lazy 49152
+fault 2: block counted before it is there
+fault 3: gives up for good after a failure
+fault 4: no pool is taken for: all is done
+
+race:
+   11594 rounds, malloc() gave a block 356419 times and NULL 14589 times: two pools made 0, count wrong 0, left 0, freed into nothing 0
+race with fault 1, not under the lock:
+   5662 rounds, malloc() gave a block 147339 times and NULL 33845 times: two pools made 5634, count wrong 0, left 5636, freed into nothing 1804
+address sanitizer:
+   262144 lives; with all memory 256 of 256 orders give the same answers; openings refused: eager 114688, lazy 65536; lazy refused where eager was not 0
+   state after a NULL wrong 0; malloc() again after a NULL failed 0; something left 0; freed into nothing 0; first malloc() NULL: eager 0, lazy 49152
+   9765 rounds, malloc() gave a block 296790 times and NULL 15690 times: two pools made 0, count wrong 0, left 0, freed into nothing 0
+thread sanitizer:
+   7235 rounds, malloc() gave a block 214328 times and NULL 17192 times: two pools made 0, count wrong 0, left 0, freed into nothing 0
+
+== third form: rules, planted faults, threads, room, cost
+   40 owners, 60 libraries                      opened    5633 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    4358 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    5710 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    5256 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 1841
+   the same, many of each                       opened    4414 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 3658
+   at most 16 entries in one hold of the lock; exact in all
+
+   none                                         opened    5256 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 1841
+   1 not asked who is younger                   opened    5037 | LOST  510 | kept too long  313, at the end  59 | no room   0 | twice 8 | broken off 0
+   2 not asked whether it could be opened then  opened    5247 | LOST   19 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   3 a bit not cleared                          opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   4 what was dying is not looked up            opened    5256 | LOST    0 | kept too long 1331, at the end 552 | no room   0 | twice 0 | broken off 1841
+
+   1153896 owners, 1702933 memories, 2665263 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 518; at most 18 entries in one hold of the lock
+
+   libraries first, then owners                                 40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1600 bits set aside,    200 bytes
+   owners first, then libraries                                 40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1920 bits set aside,    240 bytes
+   mixed                                                        40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1728 bits set aside,    216 bytes
+   the same after 20000 ends and new starts                     40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1920 bits set aside,    240 bytes
+   one owner that lives long, 500 loadings, each forgets a block    2 owners,   1 loaded,  500 kept:      2 pairs that can be opened,   16096 bits set aside,   2012 bytes
+      the owner that came after them has room for 32 bits
+   WORST: of 1000 owners only the last is left, then 10 loadings    1 owners,  10 loaded,    0 kept:     10 pairs that can be opened,     352 bits set aside,     44 bytes
+
+   40 owners,    0 memories: an owner made and ended    53 ns, at most 0 entries in one hold of the lock
+   40 owners,    1 memories: an owner made and ended    94 ns, at most 0 entries in one hold of the lock
+   40 owners,   10 memories: an owner made and ended    55 ns, at most 0 entries in one hold of the lock
+   40 owners,   50 memories: an owner made and ended    56 ns, at most 0 entries in one hold of the lock
+   40 owners,  200 memories: an owner made and ended    65 ns, at most 0 entries in one hold of the lock
+   40 owners, 1000 memories: an owner made and ended   140 ns, at most 0 entries in one hold of the lock
+   40 owners, 10 memories, and    0 unloaded ones that one owner still holds: another owner made and ended   107 ns
+   40 owners, 10 memories, and  500 unloaded ones that one owner still holds: another owner made and ended   109 ns
+   40 owners, 10 memories, and 5000 unloaded ones that one owner still holds: another owner made and ended    91 ns
+race with fault 3
+   629237 owners, 937243 memories, 1459523 openings: gone too early 794, twice 0, no room 0, never back 653; births tried again 287; at most 19 entries in one hold of the lock
+race with fault 5
+   612837 owners, 911438 memories, 1419850 openings: gone too early 2, twice 0, no room 23, never back 0; births tried again 0; at most 19 entries in one hold of the lock
+race with fault 6
+   627524 owners, 935256 memories, 1455707 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 257; at most 18 entries in one hold of the lock
+race with fault 7
+   616443 owners, 905478 memories, 1423894 openings: gone too early 82, twice 0, no room 0, never back 153; births tried again 254; at most 18 entries in one hold of the lock
+race with fault 8
+   562427 owners, 839463 memories, 1306357 openings: gone too early 56, twice 0, no room 534, never back 3; births tried again 185; at most 16 entries in one hold of the lock
+address sanitizer
+   at most 16 entries in one hold of the lock; exact in all
+   532459 owners, 814256 memories, 1246054 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 783; at most 19 entries in one hold of the lock
+thread sanitizer
+   60150 owners, 92113 memories, 141581 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 89; at most 19 entries in one hold of the lock
+
+== orders, planted faults (fault 6 then in one of two searches only)
+planted faults, two interruptions:
+fault 1:
+timeout: the monitored command dumped core
+exit 139
+fault 2:
+   first scene that is wrong: LBaVLaUUXE | BMXBE | BbbVE
+   21594756 orders; scenes 3991; wrong scenes 9: too early 9, too late 0, no room 0, twice 0; births tried again 4617899
+exit 1
+fault 3:
+   first scene that is wrong: LBMbMaE | BBcWUE | BWLLWMVaMVE
+   21292621 orders; scenes 3947; wrong scenes 53: too early 38, too late 184, no room 0, twice 0; births tried again 4548015
+exit 1
+fault 4:
+   first scene that is wrong: BEE | BaNUNcUE | BcVBLVUMcE
+   5616877 orders; scenes 1208; wrong scenes 2792: too early 0, too late 12635, no room 0, twice 0; births tried again 1128372
+exit 1
+fault 5:
+   first scene that is wrong: BEE | BaNUNcUE | BcVBLVUMcE
+   4143453 orders; scenes 588; wrong scenes 3412: too early 673, too late 0, no room 3745, twice 0; births tried again 0
+exit 1
+fault 6:
+   21627802 orders; scenes 4000; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 4625369
+exit 0
+fault 7:
+   first scene that is wrong: BUMMMNLEUWE | BNUUUcMLE | BVNMbWXcE
+   20734546 orders; scenes 3883; wrong scenes 117: too early 19, too late 447, no room 0, twice 0; births tried again 4408402
+exit 1
+fault 8:
+   first scene that is wrong: BEE | BaNUNcUE | BcVBLVUMcE
+   6775705 orders; scenes 1027; wrong scenes 2973: too early 601, too late 0, no room 3020, twice 0; births tried again 943178
+exit 1
+
+== the scene for fault 6, planted in both
+the scene made for fault 6, at most three interruptions; first without a fault:
+   16014 orders; scenes 1; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 2430
+with fault 6:
+timeout: the monitored command dumped core
+   Segmentation fault      timeout 30 $O = 3 6 LULNBacUWE M X
+fault 6 in 4000 scenes:
+timeout: the monitored command dumped core
+   Segmentation fault      timeout 60 $O 4000 2 6 7 9
+
+== final version (some runs before it were cut off by their time limit and are not counted)
+final version, no fault. Two interruptions, 3 seeds of 3000 scenes; three interruptions, 4 seeds of 25 scenes; undefined behaviour sanitizer, 300 scenes:
+   1776127 orders; scenes 25; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 641782
+three, seed 43: exit 0
+   2075361 orders; scenes 25; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 810926
+three, seed 44: exit 0
+   2106538 orders; scenes 25; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 791477
+three, seed 42: exit 0
+   2481999 orders; scenes 25; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 904415
+three, seed 41: exit 0
+   1655379 orders; scenes 300; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 349277
+sanitizer: exit 0
+   16299310 orders; scenes 3000; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 3465626
+two, seed 31: exit 0
+   16275424 orders; scenes 3000; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 3427369
+two, seed 33: exit 0
+   16262469 orders; scenes 3000; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 3463819
+two, seed 32: exit 0
+   770488 owners, 1134633 memories, 1778579 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 361; at most 19 entries in one hold of the lock
+with fault 6 in both searches:
+timeout: the monitored command dumped core
+   Segmentation fault      timeout 20 .work/part2/y3 race 4 6
+(found)
+   at most 16 entries in one hold of the lock; exact in all
+
+== numbered late; faults 9 and 10
+numbered late: rules
+   40 owners, 60 libraries                      opened    5633 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    4358 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    5710 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    5256 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 1841
+   the same, many of each                       opened    4414 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 3658
+   at most 16 entries in one hold of the lock; exact in all
+race
+   957806 owners, 1404367 memories, 2206039 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 478; at most 19 entries in one hold of the lock
+thread sanitizer
+   40716 owners, 62947 memories, 95522 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 85; at most 19 entries in one hold of the lock
+orders, two interruptions
+   13610731 orders; scenes 2500; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 2895188
+three
+   1249024 orders; scenes 12; wrong scenes 0: too early 0, too late 0, no room 0, twice 0; births tried again 439551
+fault 9
+   first scene that is wrong: BaNMLBEcE | BUbUMBUbBNE | BbVE
+   2228181 orders; scenes 341; wrong scenes 1159: too early 257, too late 0, no room 1439, twice 0; births tried again 218987
+fault 10
+   first scene that is wrong: BaNMLBEcE | BUbUMBUbBNE | BbVE
+   1973954 orders; scenes 375; wrong scenes 1125: too early 310, too late 9, no room 1599, twice 0; births tried again 358035
+
+== m68k
+2026-12-28 15:12:51 predicted, m68k: an owner that opens nothing costs less than 80 us in all, at most 40 more than number and link, the same with 0 and with 50 memories
+[y31] Wait 5: rc 0
+[y31] ycost3: rc 0
+    number and link, as today, 24692 ns; struct y 54 bytes
+    22 owners, 0 memories: an owner that opens nothing 64405 ns, 1 opening 65463, 3 openings 65463 ns
+    22 owners, 3 memories: an owner that opens nothing 64405 ns, 1 opening 117048, 3 openings 198407 ns
+    22 owners, 8 memories: an owner that opens nothing 64405 ns, 1 opening 117048, 3 openings 198407 ns
+    22 owners, 24 memories: an owner that opens nothing 64405 ns, 1 opening 117048, 3 openings 198407 ns
+    22 owners, 50 memories: an owner that opens nothing 64405 ns, 1 opening 117048, 3 openings 198407 ns
+    a memory loaded and unloaded, 22 owners with places 189951 ns
+    the same with 20 owners that came since, and their birth and end: 1355013 ns; at most 16 entries in one hold
+    today: an owner made and ended 555680 ns; the first opening by an owner 579208 ns more than another
+[y31] ycost3 s: rc 0
+    RunCommand() of an empty program, 15 times: least 3743315, middle 3850267, most 3850267 ns
+[y32] Wait 5: rc 0
+[y32] ycost3: rc 0
+    number and link, as today, 25099 ns; struct y 54 bytes
+    22 owners, 0 memories: an owner that opens nothing 63347 ns, 1 opening 64405, 3 openings 64405 ns
+    22 owners, 3 memories: an owner that opens nothing 63347 ns, 1 opening 117048, 3 openings 198407 ns
+    22 owners, 8 memories: an owner that opens nothing 63345 ns, 1 opening 117048, 3 openings 198407 ns
+    22 owners, 24 memories: an owner that opens nothing 63345 ns, 1 opening 117783, 3 openings 197762 ns
+    22 owners, 50 memories: an owner that opens nothing 63345 ns, 1 opening 117783, 3 openings 198407 ns
+    a memory loaded and unloaded, 22 owners with places 192555 ns
+    the same with 20 owners that came since, and their birth and end: 1367989 ns; at most 16 entries in one hold
+    today: an owner made and ended 573903 ns; the first opening by an owner 792912 ns more than another
+[y32] ycost3 s: rc 0
+    RunCommand() of an empty program, 15 times: least 2305295, middle 2367601, most 2367601 ns

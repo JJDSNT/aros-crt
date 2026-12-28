@@ -2,6 +2,8 @@
 
 2026-12-28. Follows the [contract H1 to H9](step-5-contract.md), approved the same day. **Models and reading only. J is a hypothesis, not chosen; nothing of it is in AROS.** Marks: *shown* in AROS; *model*: on the build machine, or as a program beside the system; *read*; *open*.
 
+*Continued in [the late pool and the third form](step-5-costs.md): who opens nothing pays 40 µs and not 215.*
+
 **In short:** J can be made exact, bounded under the lock and cheap for programs that open libraries. It makes a program that opens none dearer. Where its records live, and who gives an owner to every task, is not solved. F91 and F93 are three problems, not one, and can be solved apart.
 
 ## 1. The bound, and what it takes in memory

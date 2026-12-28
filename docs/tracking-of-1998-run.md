@@ -93,3 +93,27 @@
 - several CPUs, and an end that comes while others use the account.
 
 *Not proposed for AROS. It is an alternative on equal terms.*
+
+## 5. The same code as a client
+
+**Run:** `rt.c` and `rt_exec.c` of 1998, *not one character changed,* on top of the [lower part](identity-and-ends.md) that knows only runs, participations and ends ([`rt1998-life.sh`](../tests/part-2/model/rt1998-life.sh), [output](evidence/part-2/step-5-1998.txt)). Whoever begins a run switches the account in the field; at the end the lower part tells it. All as predicted, but for one crash that we had only read before:
+
+| | alone | as a client |
+| --- | --- | --- |
+| a program in a Shell | the Shell's account is lost | **right** |
+| a task removed in the middle of a program | nobody looks after it | **both accounts back,** by another task |
+| a thread opens something for the program and ends | a thread had no way to belong | **the program has it** |
+| a library in set-up and call | lost for the next user (F99) | **right,** *if the library names itself* |
+| no memory for the program's account | **crash:** writes to address 8 | the Shell is safe; *the program can open no library* |
+| no memory for a note | refused | **refused still** |
+
+| What we called its limits | Where it belongs, now that it was run |
+| --- | --- |
+| lists emptied, crash without memory | **faults of the code** |
+| no run within a run, none after a removal, no thread | **a missing part beside it,** not a limit of the account. *It was thought of as whole by itself* |
+| written for one CPU, one program for each task, a debugging aid that a program asked for | **its time and purpose** |
+| the lender does not wait for borrowers; room for them | **ours,** by H1 |
+| a note needs room; nobody sees who is meant | **intrinsic** |
+| no lock; the freeing code lies in the program | *open:* can be added, was not tried |
+
+**So its potential is larger as a ledger than as a system:** list, note, function that gives back, openings among them. That is form A of the [comparison](identity-and-ends.md#2-the-account-on-top-in-two-forms), thirty years earlier. *What it lacked is just what the lower part has.* **H**, one thread, a toy for exec; *no reason to take over its code.*

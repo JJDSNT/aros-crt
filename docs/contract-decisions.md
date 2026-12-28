@@ -565,3 +565,17 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 2. H1's "closing does not end it": [keep, drop, or change](ground-of-h1.md#5-between-the-two). *No legitimate user found so far, by a narrow search. Too early to decide.*
 3. The [wording of H4](ground-of-h1.md#4-h4-after-m2-and-m3), which contradicts M2 and M3 as it stands.
 4. Whether the *names* (which run, which library, which thread) may be studied as a front of their own, [apart from the account](facts-and-levels.md#4-what-follows-for-our-own-hypotheses).
+
+## 2026-12-28: identity and ends are a front of their own
+
+**Decided by the owner:**
+
+- **The names of runs, libraries and threads, and the news of ends, may be studied as an independent front** (question 4 above). Confronted with the CRT, `dnssd` and others where it fits, *without forcing a generalization.* The question: is the account a client of it, instead of its core?
+- The potential of 1996 to 1998 goes on being examined: intrinsic limits, faults of the code, circumstances of the time, and demands of ours are kept apart.
+- H1 stays open. For H4 a wording is to be weighed that brings back the conditions of M2 and M3. At the closing of the C library, the library's own legitimate rights are to be kept while it is loaded, without unjustified retention.
+- **What Kalamatee asks is a measure for our reasons, not a direction for the architecture.**
+- Contracts in force stay. Changes come to the owner first.
+
+**First result:** [the account can be a client](identity-and-ends.md), at the price of more code.
+
+**Open, for the owner:** (1) [H4, second proposal](ground-of-h1.md#4-h4-after-m2-and-m3); (2) [the right of a library to its own blocks while loaded, and rule Q](closing-the-crt.md#6-the-right-of-the-library-itself). H1 waits for more evidence.

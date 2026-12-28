@@ -53,3 +53,21 @@ form 3: 15 lines of rt.c differ
    what the program forgot is back when the program ends                                                    yes
    after the Shell everything is back                                                                       yes
    no memory for the program's account: the Shell keeps library and account                                 NO
+
+== the same code, unchanged, as a client of identity and ends: tests/part-2/model/rt1998-life.sh
+   first run ended in a crash: RT_Init() without memory for its own account writes to address 8 (rt.c line 132). Who begins the run now looks before
+rt.c and rt_exec.c of fc4fdf0e33, unchanged
+predictions, written before the first run: all yes, but for the last two
+   a program in a Shell: what it forgot is back at its end, the Shell has everything                        yes
+   after the Shell everything is back                                                                       yes
+   removed in the middle of a program: both accounts back, by another task                                  yes
+   a thread opens for the program and ends: the program has it                                              yes
+   back with the program                                                                                    yes
+   a library with an account of its own, in set-up and call: whole after the first user                     yes
+   nobody has the library open any more                                                                     yes
+   its account ends in any task: everything is back                                                         yes
+   no memory for the program's account: the Shell keeps library and account                                 yes
+      and that program can open libraries                                                                   NO
+   no memory for the note: the library is opened all the same                                               NO
+   nothing left                                                                                             yes
+all as predicted

@@ -9,6 +9,7 @@
  *   E  one account for the loading: opening the C library again gives the library its old memory back. It stays while the C library is open or one of H1 lives
  *      (proposed by two of the independent evaluators, docs/evidence/evaluation-1)
  *   V  as N, but a memory closed before anybody has ever opened the library waits for the first one (evaluation-1, architectural-3, section 7.5)
+ *   Q  (only in the table of growth; for what is lost and kept it is M) one memory for each loading, and the library itself counts as a holder while it is loaded
  * The library is loaded BY AN OPENING of A, which is over with the first a. Its setup runs in between.
  * Asked, for each: a block lost for one who was given it before the closing; for one who was given it only after; lost by the letter of H1;
  *   kept although nobody of H1 lives; kept although nobody lives who could have been given it before the closing; there for good after unloading.
@@ -69,6 +70,7 @@ static void growth(void)
                 left += held; }
             printf(" %4d", left); } printf(" ;"); }
         printf("\n"); }
+    printf("   Q: as M, but a library that opens its C library again gets the memory it has (one for each loading). Whoever uses it: memories 1 1 1, and the forgotten blocks 10 100 1000\n");
 }
 int main(int c, char **v)
 {

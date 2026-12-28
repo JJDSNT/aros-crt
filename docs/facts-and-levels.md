@@ -15,7 +15,7 @@
 | | Is responsible today for (**read**) | Is not told |
 | --- | --- | --- |
 | **exec** | tasks, memory, the count of openings; the words of a task (slots) | that several programs run in one task |
-| **dos** | starting and ending a program, `RunCommand()`, `Exit()` | *tells nobody else* that a run has begun or ended |
+| **dos** | starting and ending a program, `RunCommand()`, `Exit()` | *tells only `security`* that a run has begun or ended, and only for programs with other rights (corrected later the same day) |
 | **`lddemon`** | loading a module, its set-up, its unloading | in whose name the set-up opens things |
 | **genmodule** (code in each library) | which base a task gets: same task and same return address, so the same base | that both can be the same for the *next* program |
 | **`stdc`, `posixc`** | heap, streams, errno, `atexit()` | whose heap it is; that a library and no program asked |
@@ -66,5 +66,7 @@
 - That a set is *enough* holds in the model only. That a fact is *needed* rests on one history each, which can be read and repeated.
 - The first column of section 3 is counted; *"disappears" and "moves" are judged by reading*. Our parts 1 and 2 add 3 128 lines and take away 316, in exec, dos, `lddemon`, `task.resource`, the CRT, `libpthread` and genmodule together. **So for the system as a whole nothing has become simpler so far,** and this must be said wherever we claim that complexity goes away.
 - **To refute:** find a failure of #2100 that remains with R, M, C and T; or a way to stop one of the four without its fact, other than per opener.
+
+**Continued:** [is the account the core, or a client?](identity-and-ends.md)
 
 **Not known, and needed before anything is said upstream:** how much of our 3 128 lines the names alone would take; the failure in threads of gl.library, run by ourselves; how many libraries open their C library in a call.

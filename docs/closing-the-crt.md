@@ -93,3 +93,30 @@ The owner's distinction: *that a block was found whole does not make it a right.
 - **The font shows the clean form of "outlives the lender":** the thing is handed to somebody who stays, with a count and a function of its own. *Nobody has to know who borrowed.*
 
 **Limits.** Search by text for functions that open *and* close a library themselves: AROS's own tree and 19 repositories ([list and counts](evidence/part-2/step-5-after-close.txt)). Libraries opened in one function and closed in another are not seen. Of what was listed, the likely ones were read, not each one. Nothing here was run in AROS.
+
+## 6. The right of the library itself
+
+2026-12-28, for the owner's question: *keep the legitimate rights of the library while it is loaded, without unjustified retention.*
+
+**The ground.** A block that a library took is *its own*, not borrowed. `malloc()` promises to free what is left *"when the application exits"*: at the end of the life of whoever took it. For a library that is its **unloading.** Closing the C library ends a *use*, not a life. *An application of the text by analogy, no quotation. It does not depend on H1:* what is one's own is another matter than what is lent, and it holds under contract O as well.
+
+**What can not be had.** Whether the library still knows the address of a block, nobody else can see. So a block that it forgot, and one that it keeps for its first user, are treated alike. *"Unjustified" can only mean what can be seen from outside:*
+
+| Retention | Justified? |
+| --- | --- |
+| blocks not freed, while the library is loaded | **yes** |
+| the same after the unloading, for nobody who has a right | **no** |
+| the C library closed and no block left | **no:** the memory goes at once |
+| **a new pool for each time that the C library is opened again,** the old one kept for one small block | **no.** *This is how our part 2 does it* (**read**, `malloc.c`): up to 64 KB for 100 bytes |
+
+**So a rule Q,** better than M: *as long as the library is loaded, the memory that it did not free stays, and there is **one** memory for each loading. Who opens the C library again gets it back.*
+
+| | lost for a later user | memories after 10, 100, 1000 rounds of open, forget, close | forgotten blocks |
+| --- | --- | --- | --- |
+| **M** | 0 | 10, 100, 1000 | 10, 100, 1000 |
+| **N** (withdrawn) | 24 809 | 0 to 1000 | 0 to 1000 |
+| **Q** | 0 | **1, 1, 1** | 10, 100, 1000 |
+
+Q takes "one memory for each loading" from the evaluators' rule E, and the library's own right from M. *For what is lost it is M; its row follows from its definition and was not run on its own.* The forgotten blocks stay, by M4: they cost what they are.
+
+**What can be seen to differ from unchanged AROS:** where the library had its C library for itself, its forgotten blocks go back at the closing today, and would stay until the unloading. *In return the block that it keeps for somebody is whole, whoever loaded it.* **To be decided before anything is built:** the right itself. *Then Q, and a test with `again` and `hand` q.*

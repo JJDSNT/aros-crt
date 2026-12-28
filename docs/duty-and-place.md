@@ -58,6 +58,6 @@ It keeps sessions in a service for tasks that may end without a word.
 
 ## 4. How to refute this
 
-1. Write the lower layer alone in the model, with part 1's account, `dnssd`'s ledger and errno as its three clients. *If the account needs a way around it, the two layers are wrong.*
+1. Write the lower layer alone in the model, with part 1's account, `dnssd`'s ledger and errno as its three clients. *If the account needs a way around it, the two layers are wrong.* **Done:** [it needs none if there is no single account](identity-and-ends.md).
 2. `dnssd` in a Shell, on unchanged AROS: is the session of a program that forgot it there until the Shell ends? *Predicted, not run.*
 3. Put `task.resource` first in a build for tests, and count what still comes before it.

@@ -77,9 +77,24 @@ The owner's first criterion for F91 says "as long as a *legitimate holder* may u
 
 **The contradiction (derived; found apart by two evaluators).** A Shell lives on. A library is loaded 1000 times, the Shell opens it each time, and each loading forgets one block. H2 keeps 1000 blocks. H4 forbids it. *Our own table for the relation showed this growth, and we did not go back to H4.*
 
-**What went wrong:** H4 cites M2 and M3 and drops their condition. The criterion of the owner was about F91, where *our records* and blocks without a holder grew. Read so, the three agree. A wording that says it, **as a proposal, not in force:**
+**What went wrong:** H4 cites M2 and M3 and drops their condition. The criterion of the owner was about F91, where *our records* and blocks without a holder grew. Read so, the three agree.
 
-> **H4.** What the system itself keeps does not grow by repetition, neither with loadings nor with openings, with memory or without. Neither does the memory of a library, if client and library give back what they took. What somebody forgot costs what it is and a bounded addition (H9), and goes with its last holder (H3).
+**Wording, second proposal, not in force.** It takes M2, M3 and M4 back word for word where possible:
+
+> **H4. Growth.**
+> (a) While client and library give back what they took, nothing grows: neither with the number of runs, nor of openings, nor of loadings, with memory or without. *That includes the system's own records.*
+> (b) What was forgotten costs what it is, and a bounded addition for each library that was unloaded (H9). That includes the records kept for it.
+> (c) Nothing stays for which there is neither a block nor an opening.
+> (d) What stays by (b) goes with its last holder (H3).
+
+| Test of the wording | |
+| --- | --- |
+| Shell, 1000 loadings, one forgotten block each | allowed by (b): 1000 blocks, and at most 1000 bounded additions. *H2 and H4 no longer contradict* |
+| F79, F91: memory nobody has a right to | **forbidden** by (c) and (d). *The criterion of the owner is kept* |
+| F98: 78 480 bytes for each loading, for a few forgotten bytes | **forbidden** by the bound in (b) |
+| a tidy program that opens and closes 1000 times | nothing may grow, (a) |
+
+*Our first proposal was wrong in one point:* it said that the system's records never grow. Under H1 each unloaded library with a forgotten block needs a record, so they do. *What is weaker than H4 today:* growth by forgetting is allowed, and named. **M2 and M3 do not speak of a library that closes its C library again and again while loaded;** [proposed apart](closing-the-crt.md#6-the-right-of-the-library-itself), not slipped in here.
 
 *It hides nothing:* under H1, forgotten blocks of a library that is loaded again and again **do** grow while one opener lives. Under O they do not. Without H1 the original H4 can be met to the letter.
 

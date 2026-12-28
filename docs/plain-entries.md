@@ -21,7 +21,7 @@ An entry says *"this owner holds this library"*. It stands in two lists: the own
 | **H5** no new refusal | an **opening** allocates nothing. A **birth** needs room for the row | in the model: "no room" 0 in every run | **the birth is not solved by this form.** It only makes the request larger, see 3 |
 | **H6** nothing depends on memory still to be found | entries exist before the opening; ends only unlink | same | - |
 | **H7** an end comes once, waits for nobody, on any CPU | an entry leaves both lists in *one* hold of the lock; who takes the count to zero, and only that one, frees. What is being freed is noted in the owner, so that somebody else can finish an end broken off | 17.7 million orders with two and 1.1 million with three interruptions; ends broken off at random; 8 threads, thread sanitizer: twice 0 | other CPUs' memory order: the model has one lock. AArch64 and `Forbid()` in AROS: not run. *Length of a hold:* unlinking stops after 16, but **the search at an opening has no limit** (61 seen) |
-| **H8** possession exact, whatever memory does | entry there = holds. No estimate, no substitute mode | against the referee: too early 0, too late 0; 7 marked faults, those tried were found | that a birth can always get its row: H5 again |
+| **H8** possession exact, whatever memory does | entry there = holds. No estimate, no substitute mode | against the referee: too early 0, too late 0; 6 faults planted, all found (the last one by a crash) | that a birth can always get its row: H5 again |
 
 ## 3. Memory in the worst case
 
@@ -40,7 +40,7 @@ An entry is 40 bytes, the fixed part 56. *J: 80 bytes fixed, and one **bit** for
 
 **The worst case has no fixed bound.** It is *40 bytes × living owners × loaded libraries*, and once more for each library that is kept: 40 bytes for every owner that was alive when it was loaded, **opened or not**. J has the same formula with a bit in place of 40 bytes, so it has no fixed bound either; it reaches 5 KB at some 40 000 owners, plain entries at **127**.
 
-- **H9 is violated from 127 living owners on.** If the row came in pieces and the unused ones went back at unloading, only real holders would count. **Correction of what we wrote this morning: that would lessen it, not mend it.** With 127 or more *living holders* it is still beyond 5 KB. *Pieces not modelled.*
+- **H9 is violated from 127 living owners on.** If the row came in pieces and the unused ones went back at unloading, only real holders would count. **Correction of what we wrote earlier: that would lessen it, not mend it.** With 127 or more *living holders* it is still beyond 5 KB. *Pieces not modelled.*
 - **For H5** the size matters where room is limited. A row of 28 entries does not fit the entry that `task.resource` keeps for a task (at most 672 bytes on 64 bit). A fixed reserve of 64 bytes would serve J for 512 libraries, and plain entries for one. **So for tasks the simple form makes the open question of births harder.**
 
 ## 4. How much simpler, really?

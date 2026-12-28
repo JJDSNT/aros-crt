@@ -20,7 +20,7 @@
 | **F** Switched off on native systems | 1998-08-29, [fc4fdf0e33](https://github.com/aros-development-team/AROS/commit/fc4fdf0e33): *"(temporarily)"*, with a `FIXME`. It stayed so to the end. **No reason is given** |
 | **F** Later it tracked nothing, anywhere | In 1997 `proto/exec.h` and others switched the macros on. On 2000-05-12 ([478baa00d7](https://github.com/aros-development-team/AROS/commit/478baa00d7)) those headers became generated files; the generators that still wrote those lines were removed one by one, the last in 2011. In 2021 **no file switched them on** |
 
-*Checked:* in 1997 the demo's 14 calls for memory, a library and files become tracked calls. In 2021 the same demo keeps `RT_Init()` and `RT_Exit()`, and **not one call between them is tracked** ([output](evidence/part-2/rt-demo-preprocessed.txt)). *Not known:* the day it broke; between 2000 and 2011.
+*Checked:* in 1997 the demo's 16 calls for memory, a library and files become tracked calls. In 2021 the same demo keeps `RT_Init()` and `RT_Exit()`, and **not one call between them is tracked** ([output](evidence/part-2/rt-demo-preprocessed.txt)). *Not known:* the day it broke; between 2000 and 2011.
 
 **H** Why the last step was not taken. Nobody wrote it down. What we can say is that this design *could not* have taken it safely: the task's own code did the freeing, so nobody could do it for a dead task; and only programs compiled for it took part. *That is our reading, not their reason.*
 

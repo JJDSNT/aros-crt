@@ -94,7 +94,7 @@ J has one idea and much machinery. The idea: *the younger of the two brings the 
 | *Model, x86_64* | J, third form | **Plain entries** |
 | --- | --- | --- |
 | statements, functions | 180, 16 | **104, 9** |
-| exact against the referee | yes | **yes:** 206 000 openings; 18.8 million orders with two and 1.1 million with three interruptions; 8 threads, 2.7 million owners; address, undefined and thread sanitizers |
+| exact against the referee | yes | **yes:** 158 708 openings; 17.7 million orders with two and 1.1 million with three interruptions; 8 threads, 2.7 million owners; address, undefined and thread sanitizers |
 | faults planted | 10, all found | 6, all found |
 | owner made and ended; 0, 3, 9 openings | 40, 79, 172 ns | 37, 70, 155 ns |
 | library loaded and unloaded, 100 libraries | 278 ns | **50 ns**, the same for any number |

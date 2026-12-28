@@ -1,0 +1,196 @@
+Is a block of a library used after the library was closed? Search by text (tests/part-2/after_close.py), 2026-12-28; then read by hand where something is returned.
+
+== repositories
+BSzili_aros-stuff e8e7729112
+BlitterStudio_dopus5 67f4057d99
+amiga-mui_htmlview 2ecb98466e
+amiga-mui_nlist a48723de10
+amiga-mui_texteditor ceef9b7454
+aros-development-team_contrib ae57ac530e
+aros-development-team_ports 5c62142cf4
+bitplane_datatypes a9aebd50ab
+deadwood2_mplayer-mui 5f89d78a6b
+jens-maus_amissl 54955e8a29
+jens-maus_libcodesets 34442b75bb
+jens-maus_libopenurl 21eefc6424
+jens-maus_yam 28d6cc60f3
+jonx_aros-pkg d549166deb
+kaffeine1_bebbossh-aros 80399e75a8
+salass00_filesysbox 4f06d8b7ca
+sba1_simplemail 6f86120421
+sodero_MUI-Vim 55abc49640
+tomaszstaniak_arospkg cc150a0018
+
+== counts
+## BSzili_aros-stuff	397 files, 3 functions open and close such a library themselves, 0 go on with something
+## BlitterStudio_dopus5	815 files, 281 functions open and close such a library themselves, 230 go on with something
+## amiga-mui_htmlview	206 files, 5 functions open and close such a library themselves, 2 go on with something
+## amiga-mui_nlist	160 files, 8 functions open and close such a library themselves, 3 go on with something
+## amiga-mui_texteditor	98 files, 6 functions open and close such a library themselves, 3 go on with something
+## aros-development-team_contrib	9787 files, 145 functions open and close such a library themselves, 39 go on with something
+## aros-development-team_ports	26 files, 0 functions open and close such a library themselves, 0 go on with something
+## bitplane_datatypes	430 files, 1 functions open and close such a library themselves, 0 go on with something
+## deadwood2_mplayer-mui	3760 files, 3 functions open and close such a library themselves, 0 go on with something
+## jens-maus_amissl	2556 files, 15 functions open and close such a library themselves, 11 go on with something
+## jens-maus_libcodesets	62 files, 10 functions open and close such a library themselves, 0 go on with something
+## jens-maus_libopenurl	98 files, 6 functions open and close such a library themselves, 1 go on with something
+## jens-maus_yam	694 files, 5 functions open and close such a library themselves, 3 go on with something
+## jonx_aros-pkg	359 files, 0 functions open and close such a library themselves, 0 go on with something
+## kaffeine1_bebbossh-aros	133 files, 0 functions open and close such a library themselves, 0 go on with something
+## salass00_filesysbox	97 files, 6 functions open and close such a library themselves, 0 go on with something
+## sba1_simplemail	355 files, 6 functions open and close such a library themselves, 1 go on with something
+## sodero_MUI-Vim	305 files, 0 functions open and close such a library themselves, 0 go on with something
+## tomaszstaniak_arospkg	1371 files, 3 functions open and close such a library themselves, 1 go on with something
+
+== what remained to be read, without the start-up code of libraries (libinit.c, mccinit.c)
+BlitterStudio_dopus5/source/Library/filetypes.c:212  ?  return match_okay
+BlitterStudio_dopus5/source/Modules/ftp/ftp_main.c:3134  ?  return ing\n")
+aros-development-team_contrib/aminet/games/think/soliton/common/Cardgame.c:1644  xadmaster  return obj
+aros-development-team_contrib/aminet/util/misc/Shutdown2_3/Shutdown/ShutdownSetup.c:77  shutdown  return Result
+aros-development-team_contrib/aminet/util/dir/filemaster/screen.c:1127  ?  return tf
+aros-development-team_contrib/aminet/comm/term/term/Extras/Source/Transfer.c:638  ?  return Result
+aros-development-team_contrib/aminet/comm/term/term/Extras/Source/Init.c:3643  gtlayout  return LocaleString(MSG_TERMINIT_FAILED_TO_ALLOCATE_CONSOLE_REQUEST
+aros-development-team_contrib/aminet/comm/term/term/Extras/Source/Tools.c:4044  translator  return SpeechAvailable
+aros-development-team_contrib/workbench/classes/datatypes/maud/class.c:15  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/info/info_class.c:13  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/bonk/class.cpp:15  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/dds/dds_class.c:10  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/ico/ico_class.c:13  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/au/au_class.c:23  ?  return libBase->DTClass
+aros-development-team_contrib/workbench/classes/datatypes/amr/class.c:15  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/icns/icns_class.c:11  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/wavpack/class.c:18  ?  return cl
+aros-development-team_contrib/workbench/classes/datatypes/jpeg2000/jp2_class.c:13  ?  return cl
+aros-development-team_contrib/scout/source/classes/scout_extras.c:103  ?  return listview ; listview ; group ; TextObject, MyTextFrame, End ;
+aros-development-team_contrib/scout/source/classes/scout_extras.c:125  ?  return listview ; listview ; group ; TextObject, MyTextFrame, End ;
+aros-development-team_contrib/scout/source/classes/scout_extras.c:148  ?  return listview ; listview ; group ; TextObject, MyTextFrame, End ;
+aros-development-team_contrib/FryingPan/DTLib/rMP3Audio.cpp:185  mpega  return false ; bRes
+aros-development-team_contrib/bgui/gadgets/PopButton/PopButtonClass.c:910  bgui  return IPTR)NULL
+aros-development-team_contrib/bgui/gadgets/common/bguiclass_lib.c:129  bgui  return lib
+aros-development-team_contrib/bgui/gadgets/Bar/BarClass.c:564  bgui  return (IPTR)obj
+aros-development-team_contrib/dopus/Program/main.c:1603  xfdmaster  return struct Library *)xfdMasterBase
+aros-development-team_contrib/dopus/Program/main.c:1622  xadmaster  return struct Library *)xadMasterBase
+aros-development-team_contrib/scalos/main/ScalosInit.c:398  ?  return Success
+aros-development-team_contrib/scalos/main/Thumbnails.c:369  ?  return Success
+aros-development-team_contrib/scalos/main/ToolTip.c:2243  ?  return ttshd->ttshd_Buffer
+aros-development-team_contrib/scalos/main/Tools/LoadWB.c:63  preferences  return Result
+aros-development-team_contrib/scalos/Plugins/OOP/wb39_plugin/Scalos_Helper.c:324  preferences  return Result
+aros-development-team_contrib/scalos/Plugins/Menu/Sorted_Cleanup/sorted_cleanup.c:440  scalos  return base ; LibExpunge(Self ; LibExpunge( ; LibExpunge(base
+aros-development-team_contrib/scalos/Plugins/Menu/Sorted_Cleanup/sorted_cleanup.c:445  scalos  return base ; LibExpunge(Self ; LibExpunge( ; LibExpunge(base
+aros-development-team_contrib/scalos/Prefs/MainPrefs/ReadWritePrefs.c:2374  ?  return Success
+aros-development-team_contrib/scalos/libraries/scalosgfx/scalosgfx.c:106  newlib  return Success
+aros-development-team_contrib/scalos/libraries/preferences/Preferences.c:183  newlib  return Success
+aros-development-team_contrib/scalos/Modules/Execute_Command.MUI/Execute_Command.c:704  ?  return Result
+jens-maus_amissl/src/amissl_libinit.c:650  elf  return base ; base
+jens-maus_amissl/src/amissl_libinit.c:690  newlib  return ed by LIB___UserLibInit()" ; ed by CreateExtLibrary()" ; ed 
+jens-maus_amissl/src/amissl_libinit.c:693  newlib  return ed by LIB___UserLibInit()" ; ed by CreateExtLibrary()" ; ed 
+jens-maus_amissl/src/amissl_libinit.c:697  newlib  return ed by LIB___UserLibInit()" ; ed by CreateExtLibrary()" ; ed 
+jens-maus_amissl/src/amissl_libinit.c:705  newlib  return base
+jens-maus_amissl/src/amisslmaster_libinit.c:627  elf  return base ; base
+jens-maus_amissl/src/amisslmaster_libinit.c:667  newlib  return ed by __UserLibInit()"
+jens-maus_amissl/src/amisslmaster_libinit.c:670  newlib  return ed by __UserLibInit()"
+jens-maus_amissl/src/amisslmaster_libinit.c:674  newlib  return ed by __UserLibInit()"
+jens-maus_amissl/src/amisslmaster_libinit.c:682  newlib  return base
+jens-maus_amissl/libcmt/libcmt.c:55  timezone  return ITimezone != NULL
+jens-maus_libopenurl/cmd/OpenURL.c:93  openurl  return return_code
+jens-maus_yam/src/UpdateCheck.c:157  openurl  return request
+jens-maus_yam/src/YAM.c:171  ?  return BOOL)(base != NULL
+jens-maus_yam/src/tcp/Connection.c:692  genesis,miami  return isonline
+sba1_simplemail/amiga-mui/amigasupport.c:50  ?  return lib
+tomaszstaniak_arospkg/tests/links/lk_openurl.c:17  openurl  return ok ? 0 : 20
+
+== AROS's own tree at 03504414
+-- rom
+2715 files, 66 functions open and close such a library themselves, 21 go on with something
+rom/devs/trackdisk/trackdisk_device.c:53  ?  return unit
+rom/devs/nvme/nvme_init.c:73  ?  return enabled
+rom/filesys/afs/error.c:25  ?  return answer
+rom/filesys/fat/support.c:86  ?  return answer
+rom/filesys/fat/charset.c:53  ?  return fh ? TRUE : FALSE
+rom/usb/pcixhci/xhci_hcd.c:4538  ?  return s TRUE..." DEBUGCOLOR_RESET" \n"
+rom/usb/pcixhci/pcixhci_dev.c:55  ?  return base ? TRUE : FALSE
+rom/m68kemu/m68kemu_boopsi.c:2357  ?  return mb
+rom/m68kemu/m68kemu_memory.c:857  ?  return base_addr
+rom/security/security_login.c:815  ?  return secBase->sec_PamBase
+rom/hidds/spi/spiclass.c:22  ?  return o
+rom/hidds/acpi/fan/acpifan_init.c:93  acpica  return retVal
+rom/hidds/acpi/thermal/acpithermal_init.c:59  acpica  return retVal
+rom/hidds/acpi/battery/acpibattery_init.c:93  acpica  return retVal
+rom/hidds/acpi/powermeter/acpipowermeter_init.c:149  acpica  return retVal
+rom/hidds/acpi/button/acpibutton_init.c:194  acpica  return retVal
+rom/hidds/acpi/acad/acpiacad_init.c:93  acpica  return retVal
+rom/hidds/pwm/pwmclass.c:22  ?  return o
+rom/hidds/scsi/wd33c93/wd33c93_probe.c:46  ?  return ctrllrfound
+rom/dosboot/menu.c:796  ?  return newpage
+rom/exec/useralert.c:70  ?  return choice
+-- workbench
+11652 files, 123 functions open and close such a library themselves, 42 go on with something
+workbench/devs/AHI/Drivers/EMU10kx/CAMD/emu10kx.c:107  camd  return &MidiPortData
+workbench/devs/AHI/Drivers/EMU10kx/CAMD/emu10kx.c:142  camd  return &MidiPortData
+workbench/devs/AHI/Drivers/EMU10kx/CAMD/emu10kx.c:286  camd  return &MidiPortData
+workbench/devs/AHI/Device/modeinfo.c:416  ?  return ULONG) rc
+workbench/devs/printer/driver.c:473  ?  return LONG)CallHookA(hook, ior, pem
+workbench/devs/diskimage/device/password.c:34  ?  return passwd
+workbench/devs/diskimage/plugins/dmg/dmg.c:233  bz2,expat,z,z1  return image
+workbench/network/stacks/AROSTCP/bsdsocket/api/res_mdns.c:96  ?  return n
+workbench/network/stacks/AROSTCP/bsdsocket/net/netmodule_lib.c:177  ?  return NMA_RESULT(NMA_OLDCORE
+workbench/network/envoy/nipc/nipc_inquiry.c:366  ?  return v
+workbench/network/envoy/efsservice/fs_server.c:529  accounts,security  return ok ? 0 : RETURN_FAIL
+workbench/c/Assign.c:227  ?  return multi
+workbench/c/security/Passwd.c:116  ?  return r == PAM_SUCCESS ; secPasswd(oldpwd, newpwd
+workbench/prefs/locale/prefs.c:534  ?  return found
+workbench/hidds/amdgpu/amdgpu_amdd.c:116  ?  return sd->radeonsiIface
+workbench/libs/icon/diskobjPNGio.c:121  ?  return argb
+workbench/libs/locale/initlocale.c:145  ?  return mibenum
+workbench/libs/reqtools/palettereq.c:286  ?  return (LONG)LoopReqHandler ((struct rtHandlerInfo *)glob)
+workbench/libs/libssh/libssh_net_aros.c:36  miami  return unsigned int)idx
+workbench/libs/diskfont/bullet.c:898  ?  return &dfh->dfh_TF.ctf_TF
+workbench/libs/pam/pam_builtin.c:48  ?  return state
+workbench/libs/pam/pam_modules.c:72  ?  return base
+workbench/libs/pam/pam_security.c:39  ?  return base
+workbench/libs/pam/pam_access.c:170  ?  return res == PAM_IGNORE) ? PAM_SUCCESS : res
+workbench/libs/muimaster/support_classes.c:155  ?  return cl
+workbench/libs/muimaster/zunemaster_init-aos4.c:61  ?  return lib
+workbench/libs/muimaster/classes/coloradjust.c:401  ?  return IPTR)NULL ; IPTR) obj
+workbench/classes/datatypes/amigaguide/nodeclass.c:1190  ?  return rv
+workbench/classes/datatypes/amigaguide/classbase.c:457  ?  return = 0x%lx\n",retval)
+workbench/fs/ntfs/main.c:45  codesets,uuid  return ing startup packet\n", __func__)
+workbench/tools/AHIRecord/AHIRecord.c:1508  asyncio  return BytesConverted ; BytesConverted
+workbench/system/accounts/accounts.c:117  ?  return Acc_Load(st
+workbench/system/Wanderer/wandererprefs.c:222  ?  return title
+-- external
+95 files, 6 functions open and close such a library themselves, 1 go on with something
+external/openurl/cmd/OpenURL.c:93  openurl  return return_code
+-- developer
+1112 files, 101 functions open and close such a library themselves, 21 go on with something
+developer/debug/test/m68kjit/m68kjitprobe.c:291  ?  return failures ? RETURN_FAIL : nohost ? RETURN_WARN : RETURN_OK
+developer/debug/test/m68kemu/test_m68kemu.c:316  m68kemu  return result == 1 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:347  m68kemu  return result == 42 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:393  m68kemu  return result == 8 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:448  m68kemu  return result == 12 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:496  m68kemu  return tf && w8 != w15 && result == ((w8 << 16) | w15) ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:577  m68kemu  return result == 12 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:626  m68kemu  return result >= 35 && result <= 65 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:670  m68kemu  return result >= 20 && result <= 30 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:729  m68kemu  return ed as the program's addresses or handles: %ld%s\n", (long)re
+developer/debug/test/m68kemu/test_m68kemu.c:765  m68kemu  return result == 1 ? 0 : 20
+developer/debug/test/m68kemu/test_m68kemu.c:799  m68kemu  return result == 3 ? 0 : 20
+developer/debug/test/diskfont/colorglyph.c:146  freetype2  return failures ? RETURN_FAIL : RETURN_OK
+developer/debug/test/security/pamtest.c:24  security  return owner
+developer/debug/test/security/pamexample/example.c:47  ?  return r
+developer/debug/test/application/apptest.c:837  application  return failed ? RETURN_ERROR : RETURN_OK
+developer/debug/test/library/norootreltest.c:64  ?  return after - before
+developer/debug/test/speech/narrator/narrator.c:116  translator  return failed ? RETURN_FAIL : RETURN_OK
+developer/debug/test/crt/posixc/usergroup_release.c:39  usergroup  return rc == 0 && ug1 == ug0 && px1 == px0) ? RETURN_OK : RETURN_FA
+developer/debug/test/crt/posixc/random_state_release_child.c:13  ?  return value >= 0 ? 0 : 20
+developer/debug/shellcommands/TaskTrace.c:310  debug  return return_code
+-- compiler
+1943 files, 4 functions open and close such a library themselves, 3 go on with something
+compiler/include/aros/shcommands_notembedded.h:58  ?  return __retcode
+compiler/include/aros/shcommands_embedded.h:56  ?  return __retcode
+compiler/startup/startup.c:86  ?  return ing %d\n", __func__, __startup_error)
+
+== functions that get a font from diskfont.library, close the library, and go on with the font
+aros-development-team_contrib/aminet/dev/gui/gtlayout/Source/LTP_GlyphSetup.c 41
+aros-development-team_contrib/aminet/util/dir/filemaster/screen.c 1127
+aros-development-team_contrib/aminet/comm/term/term/Extras/Source/Tools.c 4098

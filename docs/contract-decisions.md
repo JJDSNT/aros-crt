@@ -548,3 +548,20 @@ By the owner:
 ## 2026-12-28: what an environment can show
 
 By the owner. A permanent criterion: tests on the build machine, AROS with one CPU, AROS SMP in emulation and AROS SMP on hardware are kept apart, also for performance and scaling. What is shown in emulation keeps its value and gets no guarantee that the environment can not give. On record for the final evaluation of M; no obstacle by itself to the present steps. [Text](validation-environments.md).
+
+## 2026-12-28: the mechanisms of H1 rest, its ground is examined
+
+**Decided by the owner:**
+
+- **Work on mechanisms that serve H1 is suspended** (J, plain entries, loans, rules for a closed C library). H1 to H9 stay approved and in force while their ground is examined.
+- The investigation of responsibility, identity, lives and level goes on, whatever becomes of H1. No commitment to any architecture. *The present code, the historic design, the reports and our own hypotheses are no oracles.*
+- **Survival that is observed is no promise of survival.** Each case is asked who allocated, whose it is, who frees, and whether it depends on unloading.
+- **Faults of an implementation are kept apart from limits of its architecture,** for historic designs too.
+- **What Kalamatee asks in #2100 becomes a demand on the investigation:** understanding of the present borders that can be shown, and a precise explanation of how a change addresses the failure. Solutions at different levels are confronted by *what disappears* and *what only moves*. No answer to the community for now.
+
+**Open, for the owner** (none is urgent; nothing waits for them but the mechanisms that rest):
+
+1. Does a library that has closed its C library keep a right to its blocks *while it stays loaded?* [Rule N assumed no, F87 assumed yes](closing-the-crt.md#in-short). **Recommended: yes,** as nothing then is lost that a user could still get; the price is growth in a library that restarts its C library and forgets.
+2. H1's "closing does not end it": [keep, drop, or change](ground-of-h1.md#5-between-the-two). *No legitimate user found so far, by a narrow search. Too early to decide.*
+3. The [wording of H4](ground-of-h1.md#4-h4-after-m2-and-m3), which contradicts M2 and M3 as it stands.
+4. Whether the *names* (which run, which library, which thread) may be studied as a front of their own, [apart from the account](facts-and-levels.md#4-what-follows-for-our-own-hypotheses).

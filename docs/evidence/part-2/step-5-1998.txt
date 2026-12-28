@@ -1,0 +1,55 @@
+The resource tracking of AROS of 1998-08-29, run. 2026-12-28. tests/part-2/model/rt1998.sh; build machine, one thread, a toy for exec. 'NO' where a NO was predicted is no fault of the run.
+
+# e0914755e5b326aef024abbce50601085f01894c  rt.c
+# b575ccba1a1ae7fc92256424df7d3edeb7fc6833  rt_exec.c
+# e5291bb8ad10be9f849b44612d38722a66599125  rt.h
+# 98d7cf6350e529f09bd5f57f2ed78e68469f9d20  i/aros/rt.h
+1. a program forgets memory and a library, and ends
+   block of the library whole while the program has it open                                                 yes
+   all memory back                                                                                          yes
+   the library can be unloaded                                                                              yes
+2. two programs have something of one library; the first forgets to close it and ends
+   block whole for the second, who still has it open                                                        yes
+   after the second everything is back, without a record of who borrowed                                    yes
+3. somebody else gives back what a dead task had
+   all back, done in another task                                                                           yes
+4. a Shell runs a program in its own task; both take part. As it was
+   the Shell still has its library                                                                          yes
+   the Shell still has its account                                                                          NO
+   after the Shell everything is back                                                                       NO
+5. the same, and whoever runs the program sets the field aside and puts it back. No line of the tracking is changed
+   the Shell has its library and its block                                                                  yes
+   what the program forgot is back                                                                          yes
+   after the Shell everything is back                                                                       yes
+6. a library opens its C library in a call by a program. As it was: noted for the task that runs
+   the library's memory whole, a second program has it open                                                 NO
+7. the same, the library puts an account of its own into the field during the call
+   the library's memory whole, a second program has it open                                                 yes
+   nobody has the library open any more                                                                     yes
+   the library's account ends, in any task: everything is back                                              yes
+8. no memory for the note
+   the library is opened all the same                                                                       NO
+   a library that is loaded is opened all the same                                                          NO
+all as predicted
+
+== the second RT_Init(): fault or design? tests/part-2/model/rt1998-nested.sh; predictions stand in rt1998.c
+form 0: 0 lines of rt.c differ
+   a Shell keeps its library and block over a program                                                       yes
+   what the program forgot is back when the program ends                                                    yes
+   after the Shell everything is back                                                                       NO
+   no memory for the program's account: the Shell keeps library and account                                 NO
+form 1: 5 lines of rt.c differ
+   a Shell keeps its library and block over a program                                                       NO
+   what the program forgot is back when the program ends                                                    yes
+   after the Shell everything is back                                                                       yes
+   no memory for the program's account: the Shell keeps library and account                                 NO
+form 2: 9 lines of rt.c differ
+   a Shell keeps its library and block over a program                                                       yes
+   what the program forgot is back when the program ends                                                    NO
+   after the Shell everything is back                                                                       yes
+   no memory for the program's account: the Shell keeps library and account                                 yes
+form 3: 15 lines of rt.c differ
+   a Shell keeps its library and block over a program                                                       yes
+   what the program forgot is back when the program ends                                                    yes
+   after the Shell everything is back                                                                       yes
+   no memory for the program's account: the Shell keeps library and account                                 NO

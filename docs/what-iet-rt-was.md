@@ -16,7 +16,7 @@
 | --- | --- |
 | **F** The part for dead tasks is not there | In three revisions looked at (1997-04, 1998-08, 2021-02) only the tracking code and the declaration name `iet_RT`. **Exec's end of a task never looked at it** |
 | **F** Its authors said so | same manual: *"The only disadvantage of the current implementation is that the resources won't be freed if the program crashes."* |
-| **F** The rest did exist | commit of 1997-04-03: *"RT works now (see demo)"*. *Their statement; we did not run it* |
+| **F** The rest did exist | commit of 1997-04-03: *"RT works now (see demo)"*. *Their statement. The code of 1998 [was run](tracking-of-1998-run.md) on 2026-12-28, on the build machine: it does* |
 | **F** Switched off on native systems | 1998-08-29, [fc4fdf0e33](https://github.com/aros-development-team/AROS/commit/fc4fdf0e33): *"(temporarily)"*, with a `FIXME`. It stayed so to the end. **No reason is given** |
 | **F** Later it tracked nothing, anywhere | In 1997 `proto/exec.h` and others switched the macros on. On 2000-05-12 ([478baa00d7](https://github.com/aros-development-team/AROS/commit/478baa00d7)) those headers became generated files; the generators that still wrote those lines were removed one by one, the last in 2011. In 2021 **no file switched them on** |
 

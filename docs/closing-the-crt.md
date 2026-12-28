@@ -6,12 +6,25 @@
 
 ## In short
 
-1. **Both can be had, by the contract as it stands.** What kept memory without a right was **ours:** our rule M counted *the library, while loaded,* as a holder. H1 does not name it.
-2. **Rule N:** *closing ends the library's own right, and nobody else's.* The closed memory stays as long as one lives in whose name the library was opened, and goes at once when nobody does, *also while the library is still loaded.*
-3. **An opening counts from its beginning.** Else a set-up that closes the CRT loses what it is about to hand out.
-4. **One kind of growth remains, and it is the contract's own:** users who overlap without end, or one that never ends. Only a narrower H1, or a word from the library, could change that. *Not proposed.*
+*Corrected on 2026-12-28, after the objection of the architectural evaluator. **Rule N is no longer recommended.***
+
+1. **The objection is right.** A library takes a block, closes its C library, stays loaded; the loader ends; *later* the first user comes and gets the block. **Under N it is gone:** 24 809 situations in the model. Our first model could not show it, because there the first user had always loaded the library.
+2. **We had even demanded the opposite ourselves.** `hand` *q* is this case. That the block was lost there was our finding F87, and we repaired it.
+3. **No rule can have both:** *whoever gets it later finds it whole*, and *nothing is kept while no holder lives*. In the gap, a history in which the block will be handed out and one in which it never will look the same.
+4. **So a question of contract is behind it, not one of mechanism:** does a library that closed its C library keep a right to its blocks while it is loaded? [No text answers it](#5-survival-seen-and-survival-promised). *For the owner.*
+5. **An opening counts from its beginning,** under every rule. That stands.
+
+| Rule | who gets it later | kept without a holder | grows if a loaded library restarts its C library |
+| --- | --- | --- | --- |
+| **M** as long as the library is loaded or a holder lives | **never lost** | 29 700 | yes, by what it forgets each time |
+| **N** as long as a holder lives | **24 809 lost** | 0 | no |
+| **V** as N, but a memory closed before anybody ever opened the library waits for the first one (*the evaluator's way*) | 1 401 lost: somebody opened it, got nothing, ended; then the next one came | 1 439 | little |
+
+*Model, 658 262 states, [output](evidence/part-2/step-5-closing.txt), last part.* Under the contract "who has it open holds it" ([O](ground-of-h1.md#3-what-hangs-on-it)) M is the natural rule: the library is loaded, so its memory is there.
 
 ## 1. The rules, against every history
+
+*First form of the model: the library is always loaded by its first user. For what is lost **after** the closing, the table above holds.*
 
 [`closing`](../tests/part-2/model/closing.c), [output](evidence/part-2/step-5-closing.txt): every history of up to 11 events, two programs, one library, three memories one after another. *A model.*
 
@@ -59,3 +72,24 @@ So its life depends on **who happened to load the library.** A correct program c
 3. **Growth with a user that never ends,** like Workbench. H4 speaks of loadings and openings; closings of the CRT are not in its words.
 4. **The form.** *Tried in the [common core](common-core.md):* one operation, *"I have closed, this is no longer mine"* ([`loan_closing.diff`](../tests/part-2/model/loan_closing.diff)). 3.3 million steps against the referee and 8 threads, sanitizers too: clean. **The first form was wrong:** exact with one thread, *memory corrupted with eight.* An owner that was already ending was held once more and ended twice. Repaired by one condition. *Put back on purpose, that fault was not found in the short run of the [fault script](../tests/part-2/model/loans_closing_faults.py), only in two runs before it: the race is rare, so clean runs are weak evidence here.* Every order of three actors has to be played, as was done for J.
 5. m68k: part 2 only. AArch64 and several CPUs: not run.
+
+## 5. Survival seen, and survival promised
+
+The owner's distinction: *that a block was found whole does not make it a right.* Asked of each case: who allocated it, whose is it, who has to free it, does it depend on the library staying loaded?
+
+| | Allocated by | Belongs to | Freed by | Depends on unloading? | Promised? |
+| --- | --- | --- | --- | --- | --- |
+| **the evaluator's case,** `hand` *q* | the library, with its own C library | the library until handed out; then what its interface says | what its interface says | *on the closing of its C library* | **No text.** `malloc()` says: freed for you *"when the application exits"*. A library is no application. *Unchanged AROS:* whole on m68k, lost on x86_64 when the loader had no C library of its own. **Survival by accident, on some targets** |
+| `icon.library`, picture of a PNG icon (`ReadMemPNG()`) | `icon.library`, `AllocMemIcon()` | the icon | with the icon | **no.** *A copy is made, and the original freed, before `png.datatype` is closed* | **yes,** and correct |
+| the same function, the `icOn` chunk it returns by the way | **`png.datatype`**, `AllocVec()` | the caller | the caller, by `PNG_FreeChunk()` *of the datatype* | by the text yes: *"Keep the datatype open until its handles have been released"*. **In fact no,** `AllocVec()` is exec's | **no.** *It is read after the closing, and never freed* (F101) |
+| password of `diskimage` | the caller itself | the plugin that asked | that plugin, `FreeVec()` | no | yes; `requester.class` only fills it |
+| YAM, text for its server | the program | the program | the program | no | yes |
+| **a font,** `OpenDiskFont()`, then `diskfont.library` closed: three programs | `diskfont.library`, from the file | **`graphics.library`'s list**, with a count of users | `CloseFont()`, of graphics; the memory by diskfont when it gets short | the font does not. *If diskfont is unloaded before, nobody is left to free it* (**read**) | **probably:** it is given back to another library that stays. *AROS's text says nothing about closing* |
+
+**What this shows.**
+
+- *Of all places read, one uses a block of the closed library,* and it does so against the text. **No legitimate case for H1 found.**
+- **It works because the memory is exec's.** With `malloc()` from a pool that goes with the library, the same mistake would be a crash once the datatype is unloaded. *So such mistakes exist, and stay unseen. That is a reason for care with old software, not a right.*
+- **The font shows the clean form of "outlives the lender":** the thing is handed to somebody who stays, with a count and a function of its own. *Nobody has to know who borrowed.*
+
+**Limits.** Search by text for functions that open *and* close a library themselves: AROS's own tree and 19 repositories ([list and counts](evidence/part-2/step-5-after-close.txt)). Libraries opened in one function and closed in another are not seen. Of what was listed, the likely ones were read, not each one. Nothing here was run in AROS.

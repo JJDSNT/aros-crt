@@ -117,9 +117,11 @@ We had written that four of its rules have to be replaced, and that "each one is
 
 *This does not show that the design of 1996/97 is right, nor that it belongs into exec.* It shows that we had judged it by a demand that is itself in question.
 
+**2026-12-28: the code of 1998 has been run since.** [Which limits are its own, and which came from us](tracking-of-1998-run.md).
+
 ## 7. What would decide
 
-1. **Look for the user.** Programs and libraries of third parties for AROS and classic systems: a block of `malloc()` from a library, used after closing it. *One legitimate case found: H1 has a ground, and we learn how exact it must be.*
+1. **Look for the user.** Programs and libraries of third parties for AROS and classic systems: a block of `malloc()` from a library, used after closing it. *One legitimate case found: H1 has a ground, and we learn how exact it must be.* **Begun 2026-12-28:** AROS's tree and 19 repositories, by text. One user of a block after closing, `icon.library`, and that against the text it uses; [no legitimate one](closing-the-crt.md#5-survival-seen-and-survival-promised). *Weak evidence: the search sees only functions that open and close themselves.*
 2. **Measure on the unchanged system,** without changing it: which blocks are out when the last opener closes a library, whether they are private or given, and whether anybody touches them later. For real libraries under a normal desktop.
 3. **Names** (F99), as it is needed under every contract: who runs, whose code asks, and who is meant. In calls, callbacks and threads.
 

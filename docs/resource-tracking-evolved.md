@@ -8,6 +8,8 @@ Below, **T** is that idea, completed. **P** is part 2 as it is, with its known f
 
 > **Corrected:** points 2 and 3 are too strong. The judge was H1. If a right ends with closing the library, [three of the four changes are not needed](ground-of-h1.md#6-the-initiative-of-199697-in-this-light). And in 1997 the code that asked *wrote* the note, while the *task* was charged: noting for whose code asks is a step of ours.
 
+*2026-12-28: [the code of 1998 was run](tracking-of-1998-run.md). It notes openings of libraries, which this page did not weigh; and what we call its limits below is in part H1's.*
+
 ## In short
 
 1. **No contradiction was found between the intention and H1 to H9.** What fails are single rules of the *mechanism*, and each has a replacement that keeps the rest.

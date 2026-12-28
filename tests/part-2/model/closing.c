@@ -8,28 +8,30 @@
  *   n  as N, but an opening counts only when it is over, not while the library is being loaded for it
  *   E  one account for the loading: opening the C library again gives the library its old memory back. It stays while the C library is open or one of H1 lives
  *      (proposed by two of the independent evaluators, docs/evidence/evaluation-1)
+ *   V  as N, but a memory closed before anybody has ever opened the library waits for the first one (evaluation-1, architectural-3, section 7.5)
  * The library is loaded BY AN OPENING of A, which is over with the first a. Its setup runs in between.
  * Asked, for each: a block lost for one who was given it before the closing; for one who was given it only after; lost by the letter of H1;
  *   kept although nobody of H1 lives; kept although nobody lives who could have been given it before the closing; there for good after unloading.
+ * closing N s: also loaded BY NOBODY (S): resident, or by somebody whose opening failed or who has ended, as in hand q
  * usage: closing N     closing g   growth: what is there after 10, 100, 1000 rounds of close and open, in four ways of using the library */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #define H 3
-struct st { int up, was, loading, open[2], alive[2], h1[2], heaps, cur, bl[H], closed[H], at[H][2], before[H][2], after[H][2], gone[6][H], dry[H]; };       /* gone: what went once does not come back when somebody opens the library later */
-static const char *name = "UMNFnE", *asked[6] = { "lost, given before the closing", "lost, given only after it", "lost by the letter of H1", "kept, nobody of H1 lives", "kept, nobody from before lives", "there for good" };
-static long total, n6[6][6]; static char h[32], ex[6][6][32]; static int N;
+struct st { int up, was, loading, open[2], alive[2], h1[2], heaps, cur, bl[H], closed[H], at[H][2], before[H][2], after[H][2], gone[7][H], dry[H]; };       /* gone: what went once does not come back when somebody opens the library later */
+static const char *name = "UMNFnEV", *asked[6] = { "lost, given before the closing", "lost, given only after it", "lost by the letter of H1", "kept, nobody of H1 lives", "kept, nobody from before lives", "there for good" };
+static long total, n6[7][6]; static char h[32], ex[7][6][32]; static int N, S;
 static int holds(struct st *s, int r, int k)
 {
     int a, held = 0; if (!s->bl[k]) return 0; if (!s->closed[k]) return 1; if (!r) return 0;
     for (a = 0; a < 2; a++) held |= s->alive[a] && (r == 3 ? s->at[k][a] : s->h1[a] && !(r == 4 && !a && s->loading));
-    return held || (r == 1 && s->up) || (r == 5 && s->up && !s->closed[s->cur]);
+    return held || (r == 1 && s->up) || (r == 5 && s->up && !s->closed[s->cur]) || (r == 6 && s->up && !s->h1[0] && !s->h1[1]);
 }
 static int kept(struct st *s, int r, int k) { if (!holds(s, r, k)) s->gone[r][k] |= s->bl[k]; return s->bl[k] && !s->gone[r][k]; }
 static void look(struct st *s)
 {
     int r, k, a, q; total++;
-    for (r = 0; r < 6; r++) { int f[6] = { 0 };
+    for (r = 0; r < 7; r++) { int f[6] = { 0 };
         for (k = 0; k < s->heaps; k++) if (s->bl[k] && s->closed[k]) { int b = 0, l = 0, h1 = 0, was = 0, there = kept(s, r, k);
             for (a = 0; a < 2; a++) if (s->alive[a]) { b |= s->before[k][a]; l |= s->after[k][a]; h1 |= s->h1[a]; was |= s->at[k][a]; }
             if (!h1) s->dry[k] = 1;
@@ -41,6 +43,7 @@ static void go(struct st s, int n)
     struct st t; int a, k; h[n] = 0; look(&s); if (n == N) return;
 #define DO(c, ...) do { t = s; __VA_ARGS__; h[n] = c; go(t, n + 1); h[n] = 0; } while (0)
 #define SHUT(k) (t.closed[k] = 1, t.at[k][0] = t.h1[0], t.at[k][1] = t.h1[1])
+    if (S && !s.was) DO('S', t.up = t.was = 1; t.heaps = 1);
     if (!s.was) DO('L', t.up = t.was = t.loading = t.h1[0] = 1; t.heaps = 1);
     if (s.up) { k = s.cur;
         if (!s.closed[k] && !s.bl[k]) DO('m', t.bl[k] = 1);
@@ -70,8 +73,8 @@ static void growth(void)
 int main(int c, char **v)
 {
     struct st s; int r, q; if (c > 1 && *v[1] == 'g') { growth(); return 0; }
-    memset(&s, 0, sizeof s); s.alive[0] = s.alive[1] = 1; N = c > 1 ? atoi(v[1]) : 10; go(s, 0);
+    memset(&s, 0, sizeof s); s.alive[0] = s.alive[1] = 1; N = c > 1 ? atoi(v[1]) : 10; S = c > 2; go(s, 0);
     printf("   up to %d events: %ld states. L loaded, m block, c/r C library closed/opened again, a b library opened, x y closed, 0-2 / 5-7 block of memory 0-2 given to A / B, A B ended, U unloaded\n", N, total);
-    for (q = 0; q < 6; q++) { printf("   %-32s", asked[q]); for (r = 0; r < 6; r++) printf(" %c %8ld %-10s", name[r], n6[r][q], ex[r][q]); printf("\n"); }
+    for (q = 0; q < 6; q++) { printf("   %-32s", asked[q]); for (r = 0; r < 7; r++) printf(" %c %8ld %-10s", name[r], n6[r][q], ex[r][q]); printf("\n"); }
     return 0;
 }

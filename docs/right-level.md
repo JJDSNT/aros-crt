@@ -2,6 +2,8 @@
 
 2026-12-28. The owner's hypothesis, to be refuted: **part of the complexity we met comes from solving some problems at the wrong architectural level.** Resource tracking was begun inside exec in 1996; we began in the C library (CRT). Neither exec as the first place, nor AROS's present borders, count as an oracle. H1 to H9 and the implementations are untouched. Builds on [who is responsible](who-is-responsible.md). Marks: *model*, **shown** in AROS, **read**, **H** hypothesis.
 
+*Continued and corrected in [duty and place](duty-and-place.md) and [facts and levels](facts-and-levels.md): of the failures of #2100, only one needs a fact that is exec's.*
+
 ## In short
 
 1. **Upheld, in two places.** *Lending* is spread over three components that have to agree. The *end of a task* is watched from outside exec.
@@ -63,6 +65,8 @@ The first version noted in `AllocMem()` itself. Taken literally:
 **Where the shared part stands is a second question,** and three facts bear on it: it should be there before the first module; it should not refuse a task for want of a record; its code must never go. *Exec meets all three. `task.resource` meets the last, and could meet the others only with exec's help.* **Against exec:** each processor port and the ROM of the Amiga carry it, and a mistake there concerns everything. *Open.*
 
 ## 5. The wrong level in the other direction
+
+*Half wrong, see [duty and place](duty-and-place.md#2-the-policy-in-taskcontext): two of the six are notes already, two need a note for a task within a run, two stay an agreement.*
 
 **Read:** `struct TaskContext`, which every client of the shared part sees, has eight fields. **One is the account's** (its owner), one its kind. *Six serve the CRT, `lddemon` and genmodule:* two words for the C library, the name of a member, the state of a program, its `stdc`, two for openings. The core sets `TCP_ENDED`, a state of C programs, in one line.
 

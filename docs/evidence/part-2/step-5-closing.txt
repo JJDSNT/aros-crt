@@ -70,3 +70,12 @@ thread sanitizer: warnings 0
     FOUND | lender not held while its things go | heap-use-after-free
     NOT FOUND | a lender that is ending is held again | [(0, 'S, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder'), (0, 'S, 8 threads: 751362 openings, 241577 loadings, 140219 reopened in a call, 41523 runs removed by others, 642076 looks; memories left 0, code left 0, a')]
     FOUND | opening counts only when it is over | heap-use-after-free
+
+== the library is also loaded BY NOBODY (S), and rule V of the architectural evaluator. closing 10 s (published above: always loaded by an opening of A)
+   up to 10 events: 658262 states. L loaded, m block, c/r C library closed/opened again, a b library opened, x y closed, 0-2 / 5-7 block of memory 0-2 given to A / B, A B ended, U unloaded
+   lost, given before the closing   U    74499 Smcrmaxa1c M        0            N        0            F        0            n        0            E        0            V        0           
+   lost, given only after it        U   156264 Smcrmcrma0 M        0            N    24809 Smcrmcrma0 F    28880 Smcrmcrma0 n    36513 Smcrmcrma0 E    24568 Smcrmcrma0 V     1401 SmcrmaxAb5
+   lost by the letter of H1         U   355240 Smcrmcrmac M        0            N        0            F    12528 SmcrmacxbA n    21526 Lmc        E        0            V        0           
+   kept, nobody of H1 lives         U        0            M    29700 Smc        N        0            F        0            n        0            E     7160 SmcrmacrxA V     1439 Smc       
+   kept, nobody from before lives   U        0            M    90790 Smc        N    12528 SmcrmacxbA F        0            n    11079 SmcrmacxbA E    20943 SmcrmacrxA V    56673 Smc       
+   there for good                   U        0            M        0            N        0            F        0            n        0            E        0            V        0           

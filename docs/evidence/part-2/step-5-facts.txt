@@ -1,0 +1,48 @@
+17621 histories of up to 9 events, 50 sets of facts
+p program starts, o opens L, c L works, k L opens its C library in a call, u uses that, h L makes a thread, n returns, x Exit(), U L unloaded, S Shell ends
+
+1. the smallest sets of facts without that failure
+   a program gets the base of an earlier program                                R   (without facts: pxp)
+   a library uses, from its set-up, a base that is gone or an ended program's   M   (without facts: pxpoc)
+   the same, opened in a call                                                   C   (without facts: pxpoku)
+   a thread of the library does not find the library's base                     T   (without facts: poh)
+   Exit(): something left after Shell and library are gone                      X or RE   (without facts: pxS)
+   Exit(): something left when the next program starts                          RE   (without facts: pxp)
+   of the second and third: the base is even FREED while the library uses it    -   (without facts: -)
+   none of these failures: REMCT
+
+2. what each step alone leaves
+   facts                                               stale  resident    incall    thread      left     left2      gone     apart
+   nothing: noted for the task that runs                6828      1795       735     11087       846      3782         0         0
+   X: exec tells the end of a task                      6900      1804       736     11207         0      3846         0         0
+   XT: exec, and who made the task                      6900      1804       736         0         0      3846         0         0
+   R: dos names the run                                    0       889       209     11087       846      4061         0       889
+   REX: dos names it and tells its end                     0       928       212     12509         0         0      1084       928
+   MC: libraries have an identity, runs do not          4061         0         0     11087       846      4061         0     11087
+   RMC: both, nobody tells an end                          0         0         0     11087       846      4061         0     11087
+   REMX                                                    0         0       212     12509         0         0       212     12509
+   REMCX                                                   0         0         0     12509         0         0         0     12509
+   REMCTX: all                                             0         0         0         0         0         0         0     12509
+   O: a base for each opening, no fact                     0         0         0         0       846      4061         0     11087
+   O, and dos tells the end of a run                       0         0         0         0         0         0         0     12509
+   apart: L works for a program with another base than the program's: no common heap, files, errno. A cost and no failure
+
+3. a step that makes something worse, alone
+   R       + E: gone appears, ponpoc
+   T       + R: thread appears, ponpoh
+   T       + M: thread appears, poh
+   T       + C: thread appears, poh
+   RM      + E: gone appears, poknpou
+   RC      + E: gone appears, ponpoc
+   RT      + E: gone appears, ponpoc
+   RX      + E: gone appears, ponpoc
+   TX      + R: thread appears, ponpoh
+   TX      + M: thread appears, poh
+   TX      + C: thread appears, poh
+   RMT     + E: gone appears, poknpou
+   RMX     + E: gone appears, poknpou
+   RCT     + E: gone appears, ponpoc
+   RCX     + E: gone appears, ponpoc
+   RTX     + E: gone appears, ponpoc
+   RMTX    + E: gone appears, poknpou
+   RCTX    + E: gone appears, ponpoc

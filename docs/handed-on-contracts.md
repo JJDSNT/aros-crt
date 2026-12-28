@@ -135,7 +135,7 @@ Asked for by the owner on 2026-12-28. The *reserve* is the record that `lddemon`
 | `hrace` *u*: 540 and 840 openings that could not be noted, twice each, while the library is unloaded | nothing lost, 0 bytes, class E |
 | *q*, *z*: used, and **the block is never freed** | **it stays for good**, 78 KB on x86_64, 20 KB on m68k |
 
-*The limit:* where memory for a record was missing **and** a block is forgotten, that block and its pool stay, once for each loading in which both happen. If that happens again and again, it adds up. Whoever is not known may still have the block, so giving it back would be F87 again. Without missing memory nothing of this happens: F79 stays closed. The other way would be to refuse the opening, as already happens when its first two allocations fail; *not chosen*, for openings that succeed today would fail.
+*The limit:* where memory for a record was missing **and** a block is forgotten, that block and its pool stay, once for each loading in which both happen. If that happens again and again, it adds up. Whoever is not known may still have the block, so giving it back would be F87 again. Without missing memory nothing of this happens: F79 stays closed. That it stays *for good* is no necessity: [alternatives and recommendation](holder-without-memory.md).
 
 **3. The reserve itself cannot be allocated.** Shown on x86_64. Each allocation of the loading fails in turn, from the eighth on (*z*: A forgets the block; *j*, new: A frees it):
 

@@ -600,3 +600,45 @@ an3 p2n [hrace 400 a] began  rc 0 rounds, all at the same time in 392 lost 0 ref
     e:
        A alive, each round: -102512 368 0 0 0 0 0 0 0 0
        after A's end: 0 bytes missing
+
+== does an opening need memory? open68: co31 KS 3.1, co20 KS 2.0, co68 AROS m68k unchanged; of0: hand f, x86_64 unchanged
+-- co31
+exec 40.10
+dos.library: loaded; opened again: yes, 0 allocations; all refused: opened, 0 asked for
+utility.library: loaded; opened again: yes, 0 allocations; all refused: opened, 0 asked for
+intuition.library: loaded; opened again: yes, 0 allocations; all refused: opened, 0 asked for
+mathtrans.library: not on this system
+asl.library: not on this system
+iffparse.library: not on this system
+commodities.library: not on this system
+open68: ended
+rc 0
+-- co20
+exec 37.132
+dos.library: loaded; opened again: yes, 0 allocations; all refused: opened, 0 asked for
+utility.library: loaded; opened again: yes, 0 allocations; all refused: opened, 0 asked for
+intuition.library: loaded; opened again: yes, 0 allocations; all refused: opened, 0 asked for
+mathtrans.library: not on this system
+asl.library: not on this system
+iffparse.library: not on this system
+commodities.library: not on this system
+open68: ended
+rc 0
+-- co68
+[co68] Wait 5: rc 0
+[co68] open68: rc 0
+    exec 51.22
+    dos.library: loaded; opened again: yes, 2 allocations; all refused: NOT OPENED, 1 asked for
+    utility.library: loaded; opened again: yes, 2 allocations; all refused: NOT OPENED, 1 asked for
+    intuition.library: loaded; opened again: yes, 2 allocations; all refused: NOT OPENED, 1 asked for
+    mathtrans.library: loaded; opened again: yes, 2 allocations; all refused: NOT OPENED, 1 asked for
+    asl.library: loaded; opened again: yes, 9 allocations; all refused: NOT OPENED, 1 asked for
+    iffparse.library: loaded; opened again: yes, 2 allocations; all refused: NOT OPENED, 1 asked for
+    commodities.library: loaded; opened again: yes, 2 allocations; all refused: NOT OPENED, 1 asked for
+    open68: ended
+-- of0
+[of0] hand f: rc 0
+    f:
+       allocation 1 fails: not opened, -101040 bytes missing
+       allocation 2 fails: not opened, -101040 bytes missing
+       3: none fails: opened; library loaded: block whole, unloaded: LOST, -101040 bytes missing

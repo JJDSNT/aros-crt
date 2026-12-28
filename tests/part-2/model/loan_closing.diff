@@ -1,0 +1,79 @@
+--- a/owner_core.h
++++ b/owner_core.h
+@@ -88,6 +88,7 @@
+ void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner);
+ BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client);
+ struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2);
++void owner_GiveUp(struct OwnerPlace *op, struct OwnerClient *client);
+ BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client);
+ void owner_Lend(struct OwnerPlace *op, struct TaskOwner *lender, struct TaskOwner *borrower, struct OwnerLoan *room);
+ APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *client, APTR key);
+--- a/owner_core.c
++++ b/owner_core.c
+@@ -189,7 +189,9 @@
+ 
+         place_Lock(op);
+         client = (struct OwnerClient *)FIRST(list);
+-        if (!IS_NODE(&client->oc_Node))
++        /* given up by an owner that goes on: somebody may borrow again, and
++           something else may have been given up since */
++        if (!IS_NODE(&client->oc_Node) || (list == &owner->to_Lent && owner->to_Settled == TOL_NO && owner->to_Borrowers))
+         {
+             place_Unlock(op);
+             break;
+@@ -267,7 +269,7 @@
+    before that and is somebody's duty. What is lent stays until nobody borrows. */
+ void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner)
+ {
+-    BOOL last, due;
++    BOOL last, due, given;
+ 
+     place_Lock(op);
+     last = --owner->to_Holders == 0;
+@@ -290,9 +292,18 @@
+         list_Remove(&loan->ol_In);
+         loan->ol_Lender->to_Borrowers--;
+         due = owner_Due(loan->ol_Lender);
++        /* It goes on, and nobody borrows: what it has given up can go */
++        given = !due && loan->ol_Lender->to_Holders && !loan->ol_Lender->to_Borrowers && IS_NODE(FIRST(&loan->ol_Lender->to_Lent));
++        if (given)
++            loan->ol_Lender->to_Holders++;
+         place_Unlock(op);
+         if (due)
+             owner_Finish(op, loan->ol_Lender);
++        if (given)
++        {
++            owner_Contents(op, loan->ol_Lender, &loan->ol_Lender->to_Lent);
++            owner_Drop(op, loan->ol_Lender);
++        }
+         PLACE_FREELOAN(op, loan);
+     }
+     owner->to_Settled = TOL_WAITS;
+@@ -470,6 +481,27 @@
+  * its contents if oc_State is OCS_OUT, without if it is OCS_LEFT.
+  * FALSE: others use it, or its owner is ending and will release it.
+  */
++/* The owner goes on, but has no use for this any more: it stays only as long
++   as somebody borrows. Called in the owner's name */
++void owner_GiveUp(struct OwnerPlace *op, struct OwnerClient *client)
++{
++    struct TaskOwner *owner;
++
++    place_Lock(op);
++    owner = client->oc_Owner;
++    if (client->oc_State != OCS_ENTERED)
++        owner = NULL;
++    else
++    {
++        list_Remove(&client->oc_Node);
++        client->oc_State = OCS_LENT;
++        list_AddTail(&owner->to_Lent, &client->oc_Node);
++    }
++    place_Unlock(op);
++    if (owner)
++        owner_Contents(op, owner, &owner->to_Lent);
++}
++
+ BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client)
+ {
+     BOOL mine = FALSE, due = FALSE;

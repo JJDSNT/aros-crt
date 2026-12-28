@@ -1,0 +1,72 @@
+Closing the C library while the library stays loaded. 2026-12-28.
+
+== model on the build machine, tests/part-2/model/closing.c
+   up to 11 events: 835949 states. L loaded, m block, c/r C library closed/opened again, a b library opened, x y closed, 0-2 / 5-7 block of memory 0-2 given to A / B, A B ended, U unloaded
+   lost, given before the closing   U   112304 Lmcrmcrma2c M        0            N        0            F        0            n        0            E        0           
+   lost, given only after it        U   254759 Lmcrmcrmca0 M        0            N     2325 LmcrmcaxAb5 F    13116 LmcrmcaxAb5 n    55854 Lmcrmcrmca0 E     1711 LmcrmcaxAb5
+   lost by the letter of H1         U   555853 Lmc        M        0            N        0            F    28733 LmcrmcraxbA n    88394 Lmc        E        0           
+   kept, nobody of H1 lives         U        0            M    39985 LmcrmcrmaxA N        0            F        0            n        0            E    12407 LmcrmcrmaxA
+   kept, nobody from before lives   U        0            M    76900 LmcrmcrmaxA N    28733 LmcrmcraxbA F        0            n    20424 LmcrmacrxbA E    43550 LmcrmcrmaxA
+   there for good                   U        0            M        0            N        0            F        0            n        0            E        0           
+   nobody has the library open          M   10  100 1000 ; N    0    0    0 ; F    0    0    0 ;
+   one after another, with gaps         M   10  100 1000 ; N    1    1    1 ; F    1    1    1 ;
+   one after another, overlapping       M   10  100 1000 ; N   10  100 1000 ; F    2    2    2 ;
+   one that opened it first and stays   M   10  100 1000 ; N   10  100 1000 ; F   10  100 1000 ;
+
+== AROS, x86_64, one CPU, unchanged (5e0716c030 + close1)
+[close-u] again hijlw: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again i
+       library loaded, A lives: first block whole, second whole
+    again j
+       library loaded, A lives: first block whole, second whole
+    again l
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again done
+
+== AROS, x86_64, one CPU, part 2 (03504414)
+[close-p] again hijlw: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again i
+       library loaded, A lives: first block whole, second whole
+    again j
+       library loaded, A lives: first block whole, second whole
+    again l
+       library loaded, A lives: first block whole, second whole
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again done
+
+== m68k, emulated, part 2 (03504414)
+[cl-mp] again hijlw: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again i
+       library loaded, A lives: first block whole, second whole
+    again j
+       library loaded, A lives: first block whole, second whole
+    again l
+       library loaded, A lives: first block whole, second whole
+    again w
+       A ended, -24 bytes less; library loaded, B there: block LOST
+    again done
+
+== rule N in the core of loans.c (loan_core.diff + loan_closing.diff, -DRULE_N)
+first form, with threads: heap-use-after-free, double free. After the repair:
+   S, cases all  , 30000 lives, 3330000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   S, 8 threads: 1600806 openings, 482722 loadings, 301082 reopened in a call, 88828 runs removed by others, 1370781 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+   S, 8 threads: 1115772 openings, 326945 loadings, 208185 reopened in a call, 61807 runs removed by others, 951489 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+   S, 8 threads: 891960 openings, 261197 loadings, 167004 reopened in a call, 49636 runs removed by others, 760432 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+   S, 8 threads: 114024 openings, 34654 loadings, 21850 reopened in a call, 6249 runs removed by others, 97465 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+thread sanitizer: warnings 0
+    FOUND | nothing given up at closing | S, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 247617, never back 0; code wrong 0; accounts wrong 5741 (1018: too many, a
+    FOUND | last borrower gone, what was given up stays | S, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 5670, never back 0; code wrong 0; accounts wrong 156 (23: too many, and a 
+    FOUND | given up: goes though somebody borrows | heap-use-after-free || heap-use-after-free
+    FOUND | lender not held while its things go | heap-use-after-free
+    NOT FOUND | a lender that is ending is held again | [(0, 'S, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder'), (0, 'S, 8 threads: 751362 openings, 241577 loadings, 140219 reopened in a call, 41523 runs removed by others, 642076 looks; memories left 0, code left 0, a')]
+    FOUND | opening counts only when it is over | heap-use-after-free

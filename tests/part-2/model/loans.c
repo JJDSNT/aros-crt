@@ -3,6 +3,7 @@
  *   -DFORM=1  R  P repaired as well as we could: ONE artificial owner for each loading, all memories are its clients; whose code; room for holder and note is there before
  *   -DFORM=2  S  synthesis: lending is part of the account (loan_core.diff on part 1's owner_core.c); no artificial owner, no kind TOK_HELD; whose code; room before
  * P and R use rom/task/owner_core.c of part 1 as it is. "Room before" is only assumed here (an allocation that never fails): the form of the relation is not the question.
+ *   -DFORM=2 -DRULE_N   S, and closing the C library gives its memory up (loan_closing.diff on top): it stays only while a borrower lives, also while the library is loaded; the opening that loads the library counts from its beginning
  * usage: loans LIVES [SEED]     random lives, one thread; after each step every memory, all code and the number of accounts are compared with the referee
  *        loans -t MS [SEED]     8 threads; blocks are looked at while somebody may have them; at the end nothing may be left
  * env CASES=letters leaves things in: f missing memory at an opening, r the C library opened again (setup, or in the library's own name), c the same in a client's call, g removal by another, l libraries that open libraries. Default all */
@@ -40,7 +41,11 @@ static void heap_ends(struct OwnerClient *c, ULONG phase, ULONG how) { struct he
 static void heap_new(struct lib *l, struct heap *x, struct TaskOwner *caller, int setup) { memset(x, 0, sizeof *x); pthread_mutex_init(&x->m, NULL); x->lib = l; x->c.oc_Function = heap_ends; x->c.oc_Flags = OCF_LENT; owner_Enter(&A, l->o, &x->c); }
 /* closed and no block left: the memory goes at once; its entry perhaps later, if the library has ended and a thread of it goes on */
 static void heap_done(struct heap *x) { pool_gone(x); if (owner_Release(&A, &x->c)) x->freed = 1; }
+#ifdef RULE_N
+static void heap_close(struct heap *x) { int d; pthread_mutex_lock(&x->m); x->closed = 1; d = !x->blocks; pthread_mutex_unlock(&x->m); if (d) heap_done(x); else owner_GiveUp(&A, &x->c); }
+#else
 static void heap_close(struct heap *x) { int d; pthread_mutex_lock(&x->m); x->closed = 1; d = !x->blocks; pthread_mutex_unlock(&x->m); if (d) heap_done(x); }
+#endif
 static void block_free(struct heap *x, struct mem *b) { int d; pthread_mutex_lock(&x->m); block_out(x, b); d = !--x->blocks && x->closed; pthread_mutex_unlock(&x->m); if (d) heap_done(x); }
 static void lib_open(struct lib *l, struct TaskOwner *o) { owner_Lend(&A, l->o, o, loan_new()); }
 static void setup_begin(struct lib *l) { } static void setup_end(struct lib *l) { } static void unload_begin(struct lib *l) { }
@@ -93,10 +98,10 @@ static void lib_open(struct lib *l, struct TaskOwner *o) { if (o != l->o) hold(o
 #endif
 /* ---- common ---- */
 static void last_ends(struct OwnerClient *c, ULONG phase, ULONG how) { struct lib *l = (struct lib *)((char *)c - offsetof(struct lib, last)); if (phase == OCP_END) owner_Release(&A, c); else if (phase == OCP_FREE) __atomic_store_n(&l->code_gone, 1, __ATOMIC_SEQ_CST); }
-static void lib_load(struct lib *l, struct heap *h, int again)
+static void lib_load(struct lib *l, struct heap *h, int again, struct TaskOwner *opener)
 {
     struct TaskContextNode *c; struct handed *hd = l->hd; memset(l, 0, sizeof *l); l->hd = hd; l->t.id = ADD(ids, 1); c = owner_Begin(&A, &l->t, NULL, TOK_MODULE); l->o = c->tcn_Public.tcx_Owner; l->last.oc_Function = last_ends; l->last.oc_Flags = OCF_LAST; owner_Enter(&A, l->o, &l->last);
-    setup_begin(l); heap_new(l, h, NULL, 1); if (again) { block_new(h); heap_close(h); heap_new(l, h + 1, NULL, 1); } owner_Leave(&A, &l->t, c, TRUE); setup_end(l);
+    setup_begin(l); if (opener) lib_open(l, opener); heap_new(l, h, NULL, 1); if (again) { block_new(h); heap_close(h); heap_new(l, h + 1, NULL, 1); } owner_Leave(&A, &l->t, c, TRUE); setup_end(l);
 }
 static void lib_unload(struct lib *l, struct heap *h, int n) { int k; for (k = 0; k < n; k++) if (!h[k].closed) heap_close(&h[k]); unload_begin(l); owner_End(&A, l->o, OCH_OWN); owner_Drop(&A, l->o); }
 
@@ -119,13 +124,19 @@ static void inside(struct TaskOwner *o, int workers)
     if (o->to_Settled && o->to_In.mlh_Head->mln_Succ) bad("borrows after its second end", __LINE__);
 }
 #endif
+#ifdef RULE_N
+#define RULE 1
+#else
+#define RULE 0
+#endif
+static int dry[NL][NH];       /* closed, and there was a moment when nobody who had opened the library lived */
 static void compare(void)
 {
     int i, k, q, want = 0; steps++;
     for (i = 0; i < NL; i++) if (there[i]) { int held = mainw[i] || (FORM && thr[i]), left = 0;     /* P: a library's own thread keeps the memory by its own base, which is not modelled. Not held against P */
         for (q = 0; q < NL + NP; q++) held |= opened[q][i] && ALIVE(q);
         if (L[i].code_gone != !ALIVE(i)) codew++;
-        for (k = 0; k < nh[i]; k++) { struct heap *x = &H[i][k]; int gone = (x->closed && !x->blocks) || !held; if (x->gone && !gone) { early++; } if (!x->gone && gone) late++; left |= !gone; }
+        for (k = 0; k < nh[i]; k++) { struct heap *x = &H[i][k]; int gone; if (RULE && x->closed) { int b = 0; for (q = 0; q < NL + NP; q++) b |= opened[q][i] && ALIVE(q) && q != i; dry[i][k] |= !b; } gone = (x->closed && !x->blocks) || !held || dry[i][k]; if (x->gone && !gone) { early++; } if (!x->gone && gone) late++; left |= !gone; }
 #if FORM == 2
         { int out = 0; for (q = 0; q < NL + NP; q++) out |= opened[q][i] && ALIVE(q) && q != i; if (ALIVE(i) || (left && out)) inside(L[i].o, 0); }
 #endif
@@ -140,11 +151,12 @@ static void quit(int p, int foreign) { int q = NL + p; if (!mainw[q]) return; if
 static void unload(int i) { if (!mainw[i]) return; lib_unload(&L[i], H[i], nh[i]); mainw[i] = 0; }
 static void life(unsigned seed)
 {
+    memset(dry, 0, sizeof dry);
     int s, i, q, k, t; rnd = seed * 7919; memset(there, 0, sizeof there); memset(mainw, 0, sizeof mainw); memset(thr, 0, sizeof thr); memset(opened, 0, sizeof opened); memset(TC, 0, sizeof TC); memset(nh, 0, sizeof nh);
     for (s = 0; s < 110; s++) {
         i = R(NL); q = NL + R(NP); t = R(NT); poor = 0;
         switch (R(13)) {
-        case 0: if (!there[i]) { int a = (cases & 2) && !R(3); L[i].hd = &HD[i]; lib_load(&L[i], H[i], a); nh[i] = 1 + a; there[i] = mainw[i] = 1; } break;
+        case 0: if (!there[i]) { int a = (cases & 2) && !R(3); L[i].hd = &HD[i]; lib_load(&L[i], H[i], a, RULE && mainw[q] && R(2) ? (opened[q][i] = 1, po[q - NL]) : NULL); nh[i] = 1 + a; there[i] = mainw[i] = 1; } break;
         case 1: if (!there[q]) { PT[q - NL].context = NULL; PT[q - NL].id = ++ids; PC[q - NL] = owner_Begin(&A, &PT[q - NL], NULL, TOK_RUN); po[q - NL] = PC[q - NL]->tcn_Public.tcx_Owner; there[q] = mainw[q] = 1; } break;
         case 2: case 3: case 4: if (mainw[i] && mainw[q]) { poor = (cases & 1) && !R(6); lib_open(&L[i], po[q - NL]); opened[q][i] = 1; } break;
         case 5: k = R(NL); if ((cases & 16) && k != i && mainw[i] && mainw[k]) { lib_open(&L[i], L[k].o); opened[k][i] = 1; } break;
@@ -163,7 +175,7 @@ static void life(unsigned seed)
 /* ---- threads ---- */
 struct tlib { pthread_mutex_t m; struct lib *l; struct heap *h; int nh, open; }; static struct tlib TL[4]; static int stop; static long nopen, nload, nlook, nforeign, nagain;
 struct old { struct lib *l; struct heap *h; struct handed *hd; struct old *next; }; static struct old *olds; static pthread_mutex_t om = PTHREAD_MUTEX_INITIALIZER;
-static void tload(struct tlib *T, unsigned *r) { T->l = calloc(1, sizeof *T->l); T->h = calloc(NH, sizeof *T->h); T->l->hd = calloc(1, sizeof(struct handed)); T->nh = 1 + !(rand_r(r) % 3); lib_load(T->l, T->h, T->nh - 1); T->open = 0; ADD(nload, 1); }
+static void tload(struct tlib *T, unsigned *r) { T->l = calloc(1, sizeof *T->l); T->h = calloc(NH, sizeof *T->h); T->l->hd = calloc(1, sizeof(struct handed)); T->nh = 1 + !(rand_r(r) % 3); lib_load(T->l, T->h, T->nh - 1, NULL); T->open = 0; ADD(nload, 1); }
 static void tunload(struct tlib *T) { struct old *o = malloc(sizeof *o); lib_unload(T->l, T->h, T->nh); o->l = T->l; o->h = T->h; o->hd = T->l->hd; pthread_mutex_lock(&om); o->next = olds; olds = o; pthread_mutex_unlock(&om); T->l = NULL; }
 static void *worker(void *v)
 {

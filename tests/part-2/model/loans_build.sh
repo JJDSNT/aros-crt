@@ -1,0 +1,3 @@
+# build.sh FORM OUT FLAGS... ; R=repository, CORE=directory with owner_core.[ch] (a: part 1; b: with loan_core.diff; n: with loan_closing.diff too)
+f=$1; shift; o=$1; shift; d=${CORE:-$([ $f = 2 ] && echo b || echo a)}; cat $R/tests/part-2/model/loans.c > u$f.c; { [ $f = 2 ] && { sed -n '1,/^#include "owner_place.h"/p' u2.c; echo '#include "owner_core.c"'; sed '1,/^#include "owner_place.h"/d' u2.c; } || { sed -n '1,/^#include "owner_place.h"/p' u$f.c; echo '#include "owner_core.c"'; sed '1,/^#include "owner_place.h"/d' u$f.c; }; } > w$f.c
+gcc -std=gnu11 -g -w -DFORM=$f "$@" -I$d -I$R/tests/part-1/host/stubs w$f.c -o $o -lpthread

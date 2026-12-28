@@ -48,6 +48,7 @@
 - **The tempting repair of F98 is a trap:** note the new memory for those who open *from now on*. Who has the library open *already* is forgotten. A first version of rule L did just that, and lost blocks.
 - **L against M:** they differ for one who had closed the library before the memory was made. He can hardly have a block of it, but H1 says that closing does not end it. **M follows the contract as approved.** L would need a narrower H1. *We do not ask for that.*
 - **M, too, has a price, which has to be named:** on unchanged AROS, closing the C library gives all its memory back. A library that uses this to *start afresh*, again and again while loaded, gets it back at once there; under M, what it had not freed stays until unloading. That is so in the present form already. H4 speaks of loadings and openings of the library, not of this. *Open, for the owner, before a design.*
+- **M keeps memory without a right** while the library is loaded and nobody of H1 lives. *Corrected on the same day: [rule N](closing-the-crt.md).*
 - **M does not mend F99.** Its set is right; the memory is not *the library's*.
 
 ## 2. The rights, by their nature

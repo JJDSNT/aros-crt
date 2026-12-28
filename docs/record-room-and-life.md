@@ -6,7 +6,7 @@
 
 1. **It is a property, and it can be proved, but for less than we had said.** Proved: *the record is never the reason of a refusal*. Not true, and never claimed by the numbers: *nothing is refused that was granted before*. The larger thing can fail for the bytes that the record took.
 2. The property belongs to **each allocator**, not to `AllocMem()`. No document promises it. AROS's two have it. An allocator with cells for small sizes does not.
-3. **We found three situations in which it does not hold.** So our sentence *"those lines never run, except in a test"* was wrong, and is corrected.
+3. **We found situations in which it does not hold:** a handler that judges by size, and foreign allocators. *A third, 68k programs under emulation, [was a mistake of ours](limits-of-aros.md#a-correction-found-on-the-way).* So our sentence *"those lines never run, except in a test"* was wrong, and is corrected.
 4. The life of the **memory** is independent of the task by construction, under five conditions. The **logical end** of the owner is not, and must not be.
 
 ## 1. The property
@@ -36,9 +36,9 @@ From it follows: if the record is refused, the larger thing would have been refu
 | --- | --- | --- |
 | **a handler for low memory that judges by size** | the handler gets the size asked for. If it helps only who asks for much, the record is refused and the stack would have been granted: **801 of 9947** in a model built for that | none of the handlers in the tree reads the size (*read*). *Third-party ones may* |
 | **another allocator** put in place of `AllocMem()`, or a region with its own `mhe_Alloc` | depends on it. Cells for small sizes are usual | not on AROS as it is |
-| **no larger request follows.** A 68k program on another CPU: `RunCommand()` asks for no stack, `stack = NULL`, and `m68kemu` finds its memory its own way | *the argument has no second half there.* The record can be the reason | **regular use on x86 and ARM.** We had overlooked it |
+| ~~no larger request follows, for a 68k program on another CPU~~ | *Corrected the same day:* `RunCommand()` asks for no stack there, but `RunHunk()` always asks for 32 MB, with stricter demands, and fails the same way. **The property holds** | - |
 
-The third is the serious one. Whether some allocation of `m68kemu` that is always made could take the place of the stack in the argument is *open*.
+The first can not be repaired from our side: the size is public, so it is a contract.
 
 ## 3. The refusal that remains
 
@@ -95,5 +95,5 @@ Between the two requests other tasks can take memory. In the model with many of 
 | | |
 | --- | --- |
 | for the owner | H5 says *no allocation is added that can fail*. This way adds one. It is not the reason of a refusal **where section 1 holds**, and section 2 names where it does not |
-| to be clarified by us | the 68k programs under emulation; a handler that judges by size |
-| ways that remain | own block; own block with the end of the stack as a way out, *which is reachable after all, by section 2*, and gives nothing where there is no stack; end of the stack block; registration with exec, not examined |
+| to be clarified by us | a startup message from Workbench, when the record is refused before `RunHunk()` |
+| ways that remain | own block; own block with the end of the stack as a way out, *which is reachable after all, by section 2*, and gives nothing where there is no stack; end of the stack block. For tasks, not for runs: [inside exec's own record](limits-of-aros.md#the-one-that-was-put-aside-too-early-the-record-of-a-task-in-intetask) |

@@ -2,7 +2,7 @@
 
 2026-12-28. Asked by the owner after [part 1 was looked at again](part-1-revisited.md): *not only beside the stack or in an allocation of its own, but in a structure that has to be allocated anyway and lives as long as the owner.* **Models and reading only.** Marks as there. [Output](evidence/part-1/record-place.txt).
 
-> **Continued, and corrected, in [refusals and lifetime](record-room-and-life.md)**, the same day. That the record is never the reason of a refusal is a property of the allocators of AROS and can be proved, *but it does not hold* for 68k programs under emulation, which get no stack here, nor with a handler for low memory that judges by size. So the way out of section 4 can be reached, and **the recommendation of section 7 for runs is suspended** until the owner decides.
+> **Continued, and corrected, in [refusals and lifetime](record-room-and-life.md)**, the same day. That the record is never the reason of a refusal is a property of the allocators of AROS and can be proved, *but it does not hold* with a handler for low memory that judges by size, nor with every foreign allocator. So the way out of section 4 can be reached, and **the recommendation of section 7 for runs is suspended** until the owner decides.
 
 ## In short
 
@@ -27,7 +27,7 @@
 | --- | --- | --- | --- |
 | **stack block of `RunCommand()`** | `RunCommand()` | R1, R2, R3, R5. *R4 is weak* | - |
 | stack, `struct Process`, `tc_MemEntry` | exec, with the task | no, R3. *This is F95* | no, R3 |
-| `IntETask` | exec, sometimes the parent, later | no, R2: one for each task | R3 only if exec is changed to ask |
+| `IntETask` | exec, sometimes the parent, later | no, R2: one for each task | R3 only if exec is changed to ask. *Put aside too early, [looked at again](limits-of-aros.md)* |
 | `TaskStorageSave`, a copy of the slots for each change of stack | exec and `task.resource` | *looked ideal, and is not there* ([nor would it be ideal](task-storage-history.md#4-against-our-present-hypotheses)): the call is switched off, `#if (0)` in `task_init.c`; and without memory it is silently left out | - |
 | segments of the program | whoever loaded them | no, R2: a resident program runs several times at once | - |
 | `struct CommandLineInterface` | the Shell's process | no, R2 | - |

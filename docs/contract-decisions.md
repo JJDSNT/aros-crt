@@ -403,6 +403,10 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: AROS as it is, is no fixed restriction
+
+By the owner, a permanent principle, [number 16](../AGENTS.md): intrinsic restrictions, legitimate contracts and contingent limits of the present code are kept apart; a limit that stands in the way of a promising alternative is itself looked into; no change to the core only to suit our hypotheses. [Applied](limits-of-aros.md) to what we had taken as given. *No change to AROS is proposed by this, and none is authorized.*
+
 ## 2026-12-28: history informs, it does not bind
 
 By the owner, on the [history of the saved slots](task-storage-history.md):

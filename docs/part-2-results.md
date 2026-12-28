@@ -534,7 +534,7 @@ The target of 24.8 ms for m68k is *not met*, as before. The five per cent beside
 
 **Since then, 2026-12-28:** the hole is shown and is [F87](handed-on-contracts.md#4-missing-memory-the-hypothesis-holds-a-defect-of-step-4-f87); the coincidence on several CPUs [has run](handed-on-contracts.md#on-several-cpus).
 
-**To be decided before any integration:** *c2* and F85. Until then step 4 stays an experiment.
+*c2* and F85 were [accepted](contract-decisions.md#2026-12-28-c2-and-f85-are-accepted-differences) on 2026-12-28. **[Closing report of step 4](closing-step-4.md).**
 
 ## Next
 

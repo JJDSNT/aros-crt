@@ -987,3 +987,79 @@ P2-e 115 cases; P2-f 115 cases
 0 verdicts differ
 P2-e: T16 a: reported, bytes for each program: 107348
 P2-f: T16 a: reported, bytes for each program: 52
+
+=== Cost, first series: 5 guests each, m68k always in the order control, step 2, step 3 (not used for m68k starts)
+0            errno                          n=5 median 15 range 15-15
+0            malloc and free                n=5 median 200 range 200-206
+0            start and end of a program     n=5 median 108000 range 108000-112000
+0            cs_stdc (middle, us)           n=5 median 15 range 15-15
+0            cs_all (middle, us)            n=5 median 115 range 115-115
+0            cs_file (middle, us)           n=5 median 360 range 360-360
+P2-e         errno                          n=5 median 10 range 10-11
+P2-e         malloc and free                n=5 median 206 range 200-213
+P2-e         start and end of a program     n=5 median 92000 range 88000-92000
+P2-e         cs_stdc (middle, us)           n=5 median 15 range 15-15
+P2-e         cs_all (middle, us)            n=5 median 95 range 90-95
+P2-e         cs_file (middle, us)           n=5 median 340 range 320-340
+P2-f         errno                          n=5 median 11 range 10-11
+P2-f         malloc and free                n=5 median 200 range 200-200
+P2-f         start and end of a program     n=5 median 88000 range 88000-92000
+P2-f         cs_stdc (middle, us)           n=5 median 15 range 15-15
+P2-f         cs_all (middle, us)            n=5 median 95 range 90-95
+P2-f         cs_file (middle, us)           n=5 median 340 range 340-340
+m68k p1-control errno                          n=5 median 29000 range 28000-29000
+m68k p1-control malloc and free                n=5 median 506666 range 493333-546666
+m68k p1-control start and end of a program     n=5 median 47400000 range 45400000-51800000
+m68k p1-control cs_stdc (middle, us)           n=5 median 11666 range 7500-17500
+m68k p1-control cs_all (middle, us)            n=5 median 42500 range 36666-54166
+m68k p1-control cs_file (middle, us)           n=5 median 56666 range 46666-73333
+m68k p2e     errno                          n=5 median 19000 range 19000-20000
+m68k p2e     malloc and free                n=5 median 506666 range 493333-586666
+m68k p2e     start and end of a program     n=5 median 28800000 range 25200000-35000000
+m68k p2e     cs_stdc (middle, us)           n=5 median 12500 range 9166-15000
+m68k p2e     cs_all (middle, us)            n=5 median 30833 range 25000-37500
+m68k p2e     cs_file (middle, us)           n=5 median 46666 range 36666-50000
+m68k p2f     errno                          n=5 median 19000 range 18000-19000
+m68k p2f     malloc and free                n=5 median 520000 range 506666-520000
+m68k p2f     start and end of a program     n=5 median 32000000 range 27800000-33400000
+m68k p2f     cs_stdc (middle, us)           n=5 median 13333 range 8333-13333
+m68k p2f     cs_all (middle, us)            n=5 median 29166 range 25000-33333
+m68k p2f     cs_file (middle, us)           n=5 median 43333 range 36666-46666
+
+=== Cost, m68k, 12 guests each, three at a time, order turning; middle of five series of 48 starts, us (cs_all, ccost)
+p1-control 1: all least 48333 middle 48333; ccost least 46666 middle 47083
+p1-control 2: all least 40833 middle 42916; ccost least 41250 middle 43750
+p1-control 3: all least 46666 middle 47500; ccost least 45833 middle 45833
+p1-control 4: all least 46250 middle 48750; ccost least 46250 middle 47500
+p1-control 5: all least 47083 middle 47500; ccost least 47083 middle 47500
+p1-control 6: all least 41250 middle 41666; ccost least 40416 middle 40833
+p1-control 7: all least 42083 middle 42916; ccost least 40833 middle 41250
+p1-control 8: all least 47916 middle 48750; ccost least 45833 middle 46666
+p1-control 9: all least 45416 middle 47083; ccost least 42916 middle 44583
+p1-control 10: all least 45833 middle 48333; ccost least 46666 middle 47500
+p1-control 11: all least 49583 middle 49583; ccost least 47500 middle 48333
+p1-control 12: all least 46250 middle 47083; ccost least 45416 middle 45416
+p2e 1: all least 29583 middle 30000; ccost least 27083 middle 27916
+p2e 2: all least 30000 middle 33333; ccost least 30833 middle 33333
+p2e 3: all least 27500 middle 27500; ccost least 25833 middle 26250
+p2e 4: all least 32916 middle 33333; ccost least 32083 middle 32500
+p2e 5: all least 31250 middle 33750; ccost least 31666 middle 33333
+p2e 6: all least 32500 middle 32500; ccost least 30000 middle 30833
+p2e 7: all least 30833 middle 31666; ccost least 30833 middle 31250
+p2e 8: all least 39583 middle 40000; ccost least 37916 middle 38333
+p2e 9: all least 25416 middle 25833; ccost least 24166 middle 24166
+p2e 10: all least 30833 middle 31666; ccost least 28750 middle 30000
+p2e 11: all least 26250 middle 26666; ccost least 24166 middle 24583
+p2e 12: all least 25416 middle 25833; ccost least 23750 middle 24166
+p2f 1: all least 27500 middle 27916; ccost least 26250 middle 26666
+p2f 2: all least 26666 middle 32083; ccost least 24166 middle 27916
+p2f 3: all least 26250 middle 27916; ccost least 24583 middle 25000
+p2f 4: all least 27083 middle 27500; ccost least 25416 middle 25833
+p2f 5: all least 38750 middle 39583; ccost least 36666 middle 38750
+p2f 6: all least 33750 middle 34583; ccost least 30833 middle 32916
+p2f 7: all least 27500 middle 28333; ccost least 25833 middle 26666
+p2f 8: all least 25833 middle 26666; ccost least 24166 middle 24583
+p2f 9: all least 30833 middle 32500; ccost least 30000 middle 30416
+p2f 10: all least 25833 middle 26250; ccost least 24166 middle 25000
+p2f 11: all least 27500 middle 27916; ccost least 26250 middle 26666
+p2f 12: all least 35833 middle 37083; ccost least 35000 middle 37916

@@ -202,6 +202,8 @@ P7 found an old loss, on the unchanged system as well: if memory runs out *in th
 
 m68k start and end, 49 to 24 ms, is *one run in one guest*. Before it is quoted as a gain of the architecture: five guests for each system by turns, median and range, also with a program that uses only `stdc`, and with one that uses files. **Moment:** at the end of step 3, whose code runs in the same place, and again in step 7. *No later step may give the gain back without saying so:* limits are now those of step 2, 96 µs and 23.6 ms, each with 5 %.
 
+*Done at the end of step 3: [confirmed, with the limit for m68k corrected](#cost-and-the-gains-confirmed).*
+
 ## Step 3: F72
 
 Design and predictions, 2026-12-27, before anything was run.
@@ -256,7 +258,7 @@ At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()
 | d | files | as predicted, three targets |
 | e | another program in front of `OpenLibrary()` | as predicted: nothing closed, nothing breaks. **F72-a is not met there:** [F84](#somebody-in-front-of-openlibrary-f84) |
 | f | `RemTask()` | as predicted: nothing closed, nothing breaks |
-| g | cost | *being measured* |
+| g | cost | x86_64 **as predicted**: 88 µs (step 2: 92, unchanged 108). m68k: **no loss against step 2, but the predicted limit of 24.8 ms is not met, by step 2 neither:** [below](#cost-and-the-gains-confirmed) |
 | h | suite | **as predicted: 177 cases, no verdict differs,** neither from step 2 run beside it nor from its earlier run. T16 *a*: 107 348 to **52** bytes for each program |
 
 *Steps 1 and 2 again:* the tests of owners, of the end of a program, of failing memory (each allocation fails in turn), of threads and of several programs are right as before, x86_64 and AArch64 with four processors, m68k.
@@ -277,6 +279,27 @@ At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()
 **A run that did not end** was looked into: m68k, four commands in 100 s. It was the time limit. With 300 s step 2 needs 103 s and step 3 102 s, and all is right.
 
 Everything as it was printed: [evidence](evidence/part-2/step-3.txt).
+
+### Cost, and the gains confirmed
+
+Start and end of a program, one guest at a time by turns on x86_64 (5 for each system), three at a time with the order turning on m68k (12 for each). Median, range:
+
+| | Unchanged | Step 2 | Step 3 |
+| --- | --- | --- | --- |
+| x86_64, `ccost` | 108 µs, 108-112 | 92, 88-92 | **88**, 88-92 |
+| x86_64, all of the C library | 115 | 95 | 95 |
+| x86_64, a program that writes a file | 360 | 340 | 340 |
+| x86_64, `stdc` alone | 15 | 15 | 15 |
+| x86_64, `malloc()` and `free()` | 200 ns | 206 | 200 |
+| m68k, `ccost` | 46.2 ms, 40.8-48.3 | 30.4, 24.2-38.3 | **26.7**, 24.6-38.8 |
+| m68k, all of the C library | 47.5 ms, 41.7-49.6 | 31.7, 25.8-40.0 | **28.1**, 26.3-39.6 |
+| m68k, `errno` | 29 µs | 19 | 18 |
+
+- **The gain on m68k is real:** 12 guests each, and the slowest of ours is faster than the fastest of the unchanged system. About 40 %.
+- **Step 3 costs nothing that can be seen.** In the same round, step 3 to step 2: median 0.95 and 0.99. *But single rounds go from 0.64 to 1.57, so a few per cent more or less could not be seen on m68k.*
+- **The limit of 23.6 ms, with 5 % 24.8, was wrong as a limit:** one run in one guest, and near the fastest that step 2 ever does. Step 2 itself has a median of 30.4. *It is not raised to fit.* It is replaced by a comparison: a later step is measured beside step 3, by turns, 12 guests each, and must not be slower in the median by more than 5 %; if it is, the cause is looked for. The absolute numbers stay in this table.
+
+**Two series were not used.** In one the third system was always started last, and it showed step 3 slower with one program and faster with another of the same kind. In the other the time limit cut off the slowest guests; what was left would have looked too good.
 
 ### Three inherited losses that are not F72
 

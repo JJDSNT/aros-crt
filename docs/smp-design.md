@@ -103,7 +103,7 @@ The same experiment covers the message "Semaphore in an illegal state" and the c
 | | Unchanged | Step 4 |
 | --- | --- | --- |
 | native PC, ten runs each (*v*, *q*, *r*) | 252 of 2 500 | 235 of 2 500 |
-| AArch64, six runs each (*v*, *q*) | 87 of 1 500 | 81 of 1 500 |
+| AArch64, six runs each (*v*, *q*) | 87 of 1 500; again with a [right control](closing-step-4.md#an-error-of-ours-in-the-aarch64-control) 91 | 81 of 1 500 |
 
 *An earlier report of ours, "8 to 55 % instead of 4 %", came from single runs and does not hold as a general statement.* **But three runs of *g* on the PC, all with step 4, refused 138 of 250, 174 and 223 of 400.** In *g* E uses libraries that are gone and may damage the system without a crash. In *h* at 400 rounds the two systems refuse the same: PC 94 and 92 of 1 200, AArch64 50 and 58. That points to damage as the reason and does not prove it. *Open.*
 
@@ -118,7 +118,7 @@ It **is** longer, and most of that is not contention. The only code of ours in i
 
 **The end of C**, a holder without a block, takes 6 million cycles on the PC in *v* and *h* (3 ms, unchanged system 14 000), in *a*, *f* 0.3 million, on AArch64 always short. Not explained: *open*, a matter of time and not of correctness.
 
-**After our call has left it** (patch `0006`; in turn, three runs each, 250 rounds): PC 15 500 to 18 600 cycles, beside 14 900 to 18 100 unchanged; AArch64 1 140 to 1 220 ticks, beside 950 to 970. *The PC is where the unchanged system is, within its spread; on AArch64 about 250 ticks more remain, 4 us, not explained.* So most of the difference was the way we did it, no cost of the model. The windows of F86 themselves are open as before.
+**After our call has left it** (patch `0006`; in turn, three runs each, 250 rounds): PC 15 500 to 18 600 cycles, beside 14 900 to 18 100 unchanged; AArch64 1 140 to 1 220 ticks, beside 950 to 970. *The PC is where the unchanged system is, within its spread; on AArch64 about 250 ticks more remained.* **Corrected:** with a [right control](closing-step-4.md#an-error-of-ours-in-the-aarch64-control), in turn, 609 to 733 with ours, 513 to 1 019 unchanged: no difference to be seen. So most of the difference was the way we did it, no cost of the model. The windows of F86 themselves are open as before.
 
 **The 128 bytes are explained, and no leak.** With every allocation noted: one of 128 bytes, always by the actor C, from inside `SetTaskStorageSlot()` of `task.resource`. It is the table of slots of a task that still lives when we measure. *In 6 of 6 cases it was free when the task had ended*, with step 4 before and after the repair. 128 bytes were seen once on the PC too, in a run without the notes. The text as it was before:
 

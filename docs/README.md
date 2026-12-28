@@ -59,7 +59,7 @@ By subject. For an overview begin with the [README of the project](../README.md)
 ## Stage 4: structure of line M
 
 - **[Design of part 1: who runs, and whose is it](design-part-1.md)**, **[its evaluation](evaluation-part-1.md)**
-- **[Design of part 2: whose memory, and when it goes](design-part-2.md)**, **[results of its step 0](step-0-part-2.md)**, **[results of the steps](part-2-results.md)**, [who has to close a base (question C)](openings-and-responsibility.md)
+- **[Design of part 2: whose memory, and when it goes](design-part-2.md)**, **[results of its step 0](step-0-part-2.md)**, **[closing of step 4, and where step 5 begins](closing-step-4.md)**, **[results of the steps](part-2-results.md)**, [who has to close a base (question C)](openings-and-responsibility.md)
 - [`norootrellibs`, seen from M](norootrellibs.md)
 - [Proposal for the stage](stage-4-proposal.md), [what M needs from AROS](aros-guarantees-needed.md)
 - [Who holds a block (S2)](s2-holders.md), [numbers of files (S3)](s3-numbers.md), [end of a library (S4)](s4-end-of-a-library.md), code that is nobody's program (S5): [tests](s5-tests.md), [results](s5-results.md)

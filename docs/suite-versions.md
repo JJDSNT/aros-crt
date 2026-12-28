@@ -154,6 +154,10 @@ So T23 *c* `errno` on R.1, whose *pass* did not count in 2.2, **counts now**.
 
 **Results of 2.1 remain valid** with these exceptions, and lines are compared from now on with 2.2. *Some of the known answers were ours to correct first:* two named *pass* where the design says *not reproduced*, one contradicted the decision on T13, and in two entries only one of two runs had been damaged, so that a *fail* of the other was right.
 
+## Suite 2.7 on other targets, 2026-12-28: no new version
+
+`build.sh` takes another compiler (`CROSS`, `CROSSLIBS`), `campaign.sh` another runner and time limit (`RUNNER`, `LIMIT`). Cases, programs and judge are the same, so the verdicts are those of 2.7. For AArch64 the compiler needs `-mcmodel=large`, or the libraries of the suite do not open; `run-raspi.sh` gives `Run` no output file, which that file system refuses. m68k needs a limit of 400 s for T18.
+
 ## Commits renamed on 2026-12-26
 
 62 files written by the compiler, with local paths of our machine, had been published by accident. They were taken out of the history with the owner's consent. Thirteen commits got new names; dates, messages and the present content are the same. Older evidence still says the old name (`campaign.txt` of suite 2: `238286e`).

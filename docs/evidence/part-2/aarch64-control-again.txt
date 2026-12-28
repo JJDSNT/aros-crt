@@ -1,0 +1,325 @@
+AArch64, the control again with its own libraries (lctl2), 2026-12-28; QEMU raspi3b, four CPUs
+
+== a64-rc-g1.txt
+[a64-rc-g1] Wait 4: rc 0
+[a64-rc-g1] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0xfffffffffffff5d8 PC=0x00000000009a20d4
+    Task : 0x00000000007A8D90 - hrace E
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000009A20D4
+    RUN INCOMPLETE
+
+== a64-rc-g2.txt
+[a64-rc-g2] Wait 4: rc 0
+[a64-rc-g2] hrace 400 g: rc 0
+    4 CPUs, this process on 0
+    g: 400 rounds, all at the same time in 2; last was A 0, C 0, D 105, E 295
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 76, A meets D 227, C meets D 230; mean time of A 257, C 290, D 27915, E 128721
+       blocks lost 0, openings refused 22 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-g3.txt
+[a64-rc-g3] Wait 4: rc 0
+[a64-rc-g3] hrace 400 g: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0xfffffffffffff5d8 PC=0x00000000009a15f4
+    Task : 0x00000000007A8CE0 - hrace E
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000009A15F4
+    RUN INCOMPLETE
+
+== a64-rc-h2.txt
+[a64-rc-h2] Wait 4: rc 0
+[a64-rc-h2] hrace 400 h: rc 0
+    4 CPUs, this process on 0
+    h: 400 rounds, all at the same time in 7; last was A 1, C 0, D 15, E 384
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 78, A meets D 244, C meets D 241; mean time of A 358, C 351, D 32726, E 108686
+       opened, but not in the list any more: 112
+       blocks lost 0, openings refused 15 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-h3.txt
+[a64-rc-h3] Wait 4: rc 0
+[a64-rc-h3] hrace 400 h: rc 0
+    4 CPUs, this process on 0
+    h: 400 rounds, all at the same time in 7; last was A 2, C 0, D 27, E 371
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 93, A meets D 262, C meets D 244; mean time of A 329, C 350, D 30363, E 117373
+       opened, but not in the list any more: 126
+       blocks lost 0, openings refused 27 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-j3.txt
+[a64-rc-j3] Wait 4: rc 0
+[a64-rc-j3] hrace 400 j: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0xfffffffffffff5d0 PC=0x00000000009a1634
+    Task : 0x00000000007A8CF0 - hrace E
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000009A1634
+    RUN INCOMPLETE
+
+== a64-rc-p1.txt
+[a64-rc-p1] Wait 4: DID NOT END
+[a64-rc-p1] loadmany 150 p: DID NOT END
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    RUN INCOMPLETE
+
+== a64-rc-p2.txt
+[a64-rc-p2] Wait 4: DID NOT END
+[a64-rc-p2] loadmany 150 p: DID NOT END
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    RUN INCOMPLETE
+
+== a64-rc-p3.txt
+[a64-rc-p3] Wait 4: DID NOT END
+[a64-rc-p3] loadmany 150 p: DID NOT END
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    RUN INCOMPLETE
+
+== a64-rc-q1.txt
+[a64-rc-q1] Wait 4: rc 0
+[a64-rc-q1] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 1; last was A 12, C 26, D 130, E 82
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 42, A meets D 126, C meets D 117; mean time of A 238, C 283, D 46249, E 103031
+       E found it at once in 209 rounds; from there until exec looks again: mean 839. D removed it later than E found it 134 times, mean 35938 after; inside the window 10. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 18 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-q2.txt
+[a64-rc-q2] Wait 4: rc 0
+[a64-rc-q2] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 0; last was A 19, C 17, D 126, E 88
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 45, A meets D 122, C meets D 115; mean time of A 290, C 353, D 49097, E 121453
+       E found it at once in 202 rounds; from there until exec looks again: mean 720. D removed it later than E found it 133 times, mean 45951 after; inside the window 11. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 21 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-q3.txt
+[a64-rc-q3] Wait 4: rc 0
+[a64-rc-q3] hrace 250 q: rc 0
+    4 CPUs, this process on 0
+    q: 250 rounds, all at the same time in 2; last was A 11, C 14, D 144, E 81
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 46, A meets D 131, C meets D 120; mean time of A 357, C 381, D 51937, E 118227
+       E found it at once in 204 rounds; from there until exec looks again: mean 717. D removed it later than E found it 148 times, mean 28450 after; inside the window 5. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-r1.txt
+[a64-rc-r1] Wait 4: rc 0
+[a64-rc-r1] hrace 400 r: rc 0
+    4 CPUs, this process on 0
+    r: 400 rounds, all at the same time in 3; last was A 2, C 1, D 190, E 207
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 81, A meets D 245, C meets D 253; mean time of A 554, C 338, D 42047, E 170241
+       blocks lost 0, openings refused 27 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-r2.txt
+[a64-rc-r2] Wait 4: rc 0
+[a64-rc-r2] hrace 400 r: rc 0
+    4 CPUs, this process on 0
+    r: 400 rounds, all at the same time in 2; last was A 1, C 0, D 188, E 211
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 81, A meets D 248, C meets D 240; mean time of A 410, C 420, D 40481, E 148198
+       blocks lost 0, openings refused 18 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-v1.txt
+[a64-rc-v1] Wait 4: rc 0
+[a64-rc-v1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 3; last was A 0, C 0, D 139, E 111
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 59, A meets D 156, C meets D 160; mean time of A 221, C 263, D 29937, E 81438
+       E found it at once in 198 rounds; from there until exec looks again: mean 519. D removed it later than E found it 120 times, mean 4644 after; inside the window 9. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-v2.txt
+[a64-rc-v2] Wait 4: rc 0
+[a64-rc-v2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 4; last was A 0, C 0, D 136, E 114
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 61, A meets D 146, C meets D 151; mean time of A 323, C 265, D 29735, E 88211
+       E found it at once in 191 rounds; from there until exec looks again: mean 517. D removed it later than E found it 111 times, mean 4671 after; inside the window 6. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-v3.txt
+[a64-rc-v3] Wait 4: rc 0
+[a64-rc-v3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 1; last was A 0, C 0, D 135, E 115
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 59, A meets D 152, C meets D 147; mean time of A 437, C 365, D 31245, E 104891
+       E found it at once in 176 rounds; from there until exec looks again: mean 593. D removed it later than E found it 110 times, mean 5141 after; inside the window 9. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rc-x1.txt
+[a64-rc-x1] Wait 4: rc 0
+[a64-rc-x1] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+
+== a64-rc-x2.txt
+[a64-rc-x2] Wait 4: rc 0
+[a64-rc-x2] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+
+== a64-rc-x3.txt
+[a64-rc-x3] Wait 4: rc 0
+[a64-rc-x3] loadmany 150 x: rc 0
+    x: 4 CPUs, used (bits) 15; all came back; openings refused 0 of 600; rounds reached 149 149 149 149
+
+== a64-reh1.txt
+[a64-reh1] Wait 4: rc 0
+[a64-reh1] hrace 400 h: rc 0
+    4 CPUs, this process on 0
+    h: 400 rounds, all at the same time in 1; last was A 14, C 21, D 15, E 350
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 400; A meets C 67, A meets D 206, C meets D 215; mean time of A 443, C 375, D 50956, E 263947
+       opened, but not in the list any more: 105
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-rej1.txt
+[a64-rej1] Wait 4: rc 0
+[a64-rej1] hrace 400 j: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0xfffffffffffff5d0 PC=0x00000000009a1874
+    Task : 0x00000000008C33E0 - hrace E
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000009A1874
+    RUN INCOMPLETE
+
+== a64-rej2.txt
+[a64-rej2] Wait 4: rc 0
+[a64-rej2] hrace 400 j: DID NOT END
+    4 CPUs, this process on 0
+    TRAP:
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000110000
+    [PCIBcm2712] starting bring-up of /axi/pcie@1000120000
+    [Kernel]    exception #2 (Bus Error)
+    [Kernel]    ESR_EL1=0x0000000096000004 FAR_EL1=0xfffffffffffff5d0 PC=0x000000000079abd4
+    Task : 0x0000000000906660 - hrace E
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000000079ABD4
+    RUN INCOMPLETE
+
+== a64-vw-c1.txt
+[a64-vw-c1] Wait 4: rc 0
+[a64-vw-c1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 2; last was A 2, C 0, D 119, E 129
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 63, A meets D 153, C meets D 150; mean time of A 453, C 407, D 34784, E 126111
+       E found it at once in 159 rounds; from there until exec looks again: mean 647. D removed it later than E found it 105 times, mean 4149 after; inside the window 9. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-vw-c2.txt
+[a64-vw-c2] Wait 4: rc 0
+[a64-vw-c2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 3; last was A 0, C 1, D 108, E 141
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 59, A meets D 163, C meets D 152; mean time of A 391, C 437, D 34961, E 156669
+       E found it at once in 149 rounds; from there until exec looks again: mean 1019. D removed it later than E found it 90 times, mean 3047 after; inside the window 10. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 17 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-vw-c3.txt
+[a64-vw-c3] Wait 4: rc 0
+[a64-vw-c3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 4; last was A 0, C 0, D 110, E 140
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 63, A meets D 153, C meets D 155; mean time of A 441, C 452, D 33339, E 126853
+       E found it at once in 163 rounds; from there until exec looks again: mean 513. D removed it later than E found it 97 times, mean 3839 after; inside the window 6. CurrentTaskContext() itself: mean 0; the task is a program that starts: 0
+       blocks lost 0, openings refused 12 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-vw-n1.txt
+[a64-vw-n1] Wait 4: rc 0
+[a64-vw-n1] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 126; last was A 0, C 0, D 117, E 133
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 220, A meets D 232, C meets D 237; mean time of A 5711, C 7154, D 40142, E 79498
+       E found it at once in 202 rounds; from there until exec looks again: mean 609. D removed it later than E found it 114 times, mean 7409 after; inside the window 9. CurrentTaskContext() itself: mean 244; the task is a program that starts: 0
+       blocks lost 0, openings refused 13 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-vw-n2.txt
+[a64-vw-n2] Wait 4: rc 0
+[a64-vw-n2] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 153; last was A 0, C 1, D 114, E 135
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 232, A meets D 235, C meets D 242; mean time of A 5786, C 7543, D 39102, E 68941
+       E found it at once in 216 rounds; from there until exec looks again: mean 715. D removed it later than E found it 114 times, mean 8119 after; inside the window 4. CurrentTaskContext() itself: mean 190; the task is a program that starts: 0
+       blocks lost 0, openings refused 7 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+== a64-vw-n3.txt
+[a64-vw-n3] Wait 4: rc 0
+[a64-vw-n3] hrace 250 v: rc 0
+    4 CPUs, this process on 0
+    v: 250 rounds, all at the same time in 132; last was A 0, C 0, D 102, E 148
+       CPUs used (bits) A 2, C 4, D 8, E 1
+       A, C, D on three CPUs 250; A meets C 225, A meets D 230, C meets D 238; mean time of A 6503, C 8053, D 42501, E 102234
+       E found it at once in 195 rounds; from there until exec looks again: mean 733. D removed it later than E found it 102 times, mean 6840 after; inside the window 11. CurrentTaskContext() itself: mean 330; the task is a program that starts: 0
+       blocks lost 0, openings refused 14 (the library still in the list then: 0), bytes that stay 0, library there 0
+
+######## T14 a, vfork(): programs built as usual (o, qa64) and with -mcmodel=large (qa64d, x)
+a64-t14ctl1: did not end, starts 2
+a64-t14ctl2: did not end, starts 2
+a64-t14ctl3: did not end, starts 2
+a64-t14ctl4: did not end, starts 2
+a64-t14ctl5: did not end, starts 2
+a64-t14ctl6: did not end, starts 2
+a64-t14ctl7: did not end, starts 2
+a64-t14ctl8: did not end, starts 2
+a64-t14ctl9: did not end, starts 1
+a64-t14octl1: did not end, starts 2
+a64-t14octl2: did not end, starts 2
+a64-t14octl3: did not end, starts 2
+a64-t14op2n1: right, starts 1
+a64-t14op2n2: right, starts 1
+a64-t14op2n3: right, starts 1
+a64-t14p2n1: TRAP, starts 1
+a64-t14p2n2: TRAP, starts 1
+a64-t14p2n3: TRAP, starts 1
+a64-t14p2n4: TRAP, starts 1
+a64-t14p2n5: TRAP, starts 1
+a64-t14p2n6: TRAP, starts 1
+a64-t14p2n7: TRAP, starts 1
+a64-t14p2n8: TRAP, starts 1
+a64-t14p2n9: TRAP, starts 1
+a64-t14qa64dp1q1: did not end, starts 2
+a64-t14qa64dp1q2: did not end, starts 2
+a64-t14qa64dp2f1: TRAP, starts 1
+a64-t14qa64dp2f2: TRAP, starts 1
+a64-t14qa64dp2j1: right, starts 1
+a64-t14qa64dp2j2: right, starts 1
+a64-t14qa64p1q1: did not end, starts 2
+a64-t14qa64p1q2: did not end, starts 2
+a64-t14qa64p2f1: right, starts 1
+a64-t14qa64p2f2: right, starts 1
+a64-t14qa64p2j1: TRAP, starts 1
+a64-t14qa64p2j2: TRAP, starts 1

@@ -2,6 +2,8 @@
 
 > The experiment proposed here was run on 2026-12-25: [results](r1-results.md). The predictions in "Relation to the R0 defects" held. The risks "slots that own memory" and "saved copy naming a freed base" are real, and there are two more: errno and `Exit()`.
 
+> **Continued on 2026-12-28:** [what the history teaches](task-storage-history.md), with the origin of F25 and the limits of the time.
+
 Date: 2026-12-22. Source read at upstream master `d02e9b6ff6`. Nothing here was built or run: every statement about the effect of restoring the mechanism is a prediction for R1. Each section separates verified facts, hypotheses and open questions.
 
 ## Summary
@@ -87,7 +89,7 @@ The last two rows need separate changes. This matches the two contracts in [root
 
 | Area | Assessment |
 | --- | --- |
-| Failure of `SaveTaskStorage()` | It returns NULL both for "no slots yet" and "no memory", and `RestoreTaskStorage(NULL)` clears the slots. After a failed allocation the caller would lose all its slots. Must be resolved first. Verified in source; the ambiguity already existed in 2012–2023. |
+| Failure of `SaveTaskStorage()` | It returns NULL both for "no slots yet" and "no memory", and `RestoreTaskStorage(NULL)` clears the slots. After a failed allocation the caller would lose all its slots. Must be resolved first. Verified in source; the ambiguity already existed in 2012–2023. *More exactly (2026-12-28): it clears since a8b38b3e3f, 2012-07-20; before that a NULL was ignored.* |
 | Slots that own memory | A slot has no destructor. libpthread allocates a value table for a task that is not a pthread and stores only its address in a slot. A resident library with its own libpthread would leave one table behind per command. Today the table is found again. The other slot users need the same audit. |
 | Saved copy naming a freed base | If a command expunges a library whose base is in the caller's saved slots, the restored slot is stale. genmodule's check ([f83161c21e](https://github.com/aros-development-team/AROS/commit/f83161c21e)) reads the freed base to detect that. #1809 checks its list instead and is safe. |
 | Slot freed and handed out again during a command | The restored value would belong to the previous user of that slot. |

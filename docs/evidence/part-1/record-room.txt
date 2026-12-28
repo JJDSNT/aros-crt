@@ -1,0 +1,28 @@
+Refusals of a record in a block of its own, 2026-12-28. Model on the build machine. tlsf.c of upstream 5e0716c030, unchanged.
+TLSF with 32-bit pointers was not run: no 32-bit libraries here; with 64-bit pointers and alignment 4 the program does not run, which is no valid setting.
+
+== monotone 60000, 64 bit
+1. the class where the search begins never falls when more is asked for: 8388607 sizes, up to 128 MB: 0 wrong
+2. every size asked for in 6000 states, tlsf.c: 1572852000 questions, a larger one granted where a smaller one is refused: 0
+   control, cells for small sizes: 1530000 questions, 3008 times
+3. record granted, then the larger thing refused that would have been granted alone: 164 of 35598
+   predicted by the rule "one single free block serves both, and what is left of it falls below": 164, in another state than predicted: 0; at most 2176 bytes above what was asked for
+4. two regions, other tasks active between any two steps: 12687 granted today; record refused in 18048 states; the RECORD refused where the larger thing is granted at the same moments: 0; larger thing refused afterwards 2536; granted only now 1008
+5. handlers for low memory that help whoever asks: 9947 granted today; record refused in 30030 states; the RECORD refused where the larger thing is granted at the same moments: 0; larger thing refused afterwards 1525; granted only now 0
+   control: a handler that helps only who asks for much: 9947 granted today; record refused in 34761 states; the RECORD refused where the larger thing is granted at the same moments: 801; larger thing refused afterwards 1037; granted only now 0
+exit 0
+
+== the same with address and undefined-behaviour sanitizers, 1500: no address error; three remarks on shifts of int inside tlsf.c
+b/tlsf.c:194:49: runtime error: left shift of negative value -1
+b/tlsf.c:204:43: runtime error: left shift of negative value -1
+b/tlsf.c:150:24: runtime error: left shift of 1 by 31 places cannot be represented in type 'int'
+b/tlsf.c:155:25: runtime error: left shift of 1 by 31 places cannot be represented in type 'int'
+1. the class where the search begins never falls when more is asked for: 8388607 sizes, up to 128 MB: 0 wrong
+2. every size asked for in 150 states, tlsf.c: 39321300 questions, a larger one granted where a smaller one is refused: 0
+   control, cells for small sizes: 38250 questions, 76 times
+3. record granted, then the larger thing refused that would have been granted alone: 4 of 886
+   predicted by the rule "one single free block serves both, and what is left of it falls below": 4, in another state than predicted: 0; at most 1760 bytes above what was asked for
+4. two regions, other tasks active between any two steps: 310 granted today; record refused in 444 states; the RECORD refused where the larger thing is granted at the same moments: 0; larger thing refused afterwards 65; granted only now 26
+5. handlers for low memory that help whoever asks: 243 granted today; record refused in 753 states; the RECORD refused where the larger thing is granted at the same moments: 0; larger thing refused afterwards 36; granted only now 0
+   control: a handler that helps only who asks for much: 243 granted today; record refused in 855 states; the RECORD refused where the larger thing is granted at the same moments: 12; larger thing refused afterwards 33; granted only now 0
+exit 0

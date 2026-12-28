@@ -403,6 +403,15 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: history informs, it does not bind
+
+By the owner, on the [history of the saved slots](task-storage-history.md):
+
+- Not to start from the premise that the mechanism has to be used again.
+- Weigh the technology and the means of the time against ours, investigation with AI agents included. Keep **limits of the architecture** apart from **limits of circumstance**: implementation, investigation, validation, maintenance.
+- What was given up in 2012 is not ruled out today for that reason. *New tools do not make the technical reasons for giving it up invalid.*
+- On the block of its own: is the absence of new refusals a property or a condition of the experiment, and how is the life of the record independent of the task? [Answer](record-room-and-life.md). **No architectural decision is to be anticipated;** these questions come before the choice.
+
 ## 2026-12-28: where the record of an owner lives
 
 By the owner:

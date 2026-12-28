@@ -9,7 +9,7 @@
 | "we fused the two ends of a library, then invented `TOK_HELD`" | **Half wrong.** Part 1 has two ends already. The *third* one was missing |
 | "two books of the same fact" | **Refuted.** Two facts, seen at the same moment |
 | "no way at all satisfies H9 for every number of owners", so it needs a number | **True only in the letter. The conclusion is withdrawn** |
-| I1 to I8 are what every ownership needs | **None holds as it was worded.** Five are narrowed, three refuted |
+| I1 to I8 are what every ownership needs | **None holds as it was worded.** Four are narrowed, four refuted |
 
 ## 1. Phases of one entity, and `TOK_HELD`
 

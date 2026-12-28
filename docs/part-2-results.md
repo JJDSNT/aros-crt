@@ -339,7 +339,7 @@ They depend on **being able to stand there**, and that works. *Nobody was found 
 | | Way | Recovers | Compatible | |
 | --- | --- | --- | --- | --- |
 | 1 | leave it | no | yes | today |
-| 2 | **the startup code tells the system what it took,** besides the way by place | programs linked again: all, whoever stands in front. Old ones as today | yes: nobody else sees it | **the best candidate.** The same statement can hold the command line, `argv` and the window (F82, F83), and the bases of F81: *one mechanism in place of four repairs* |
+| 2 | **the startup code tells the system what it took,** besides the way by place | programs linked again: all, whoever stands in front. Old ones as today | yes: nobody else sees it | a candidate, *not the solution yet*. The same statement can hold the command line, `argv` and the window (F82, F83), and the bases of F81: *one mechanism in place of four repairs* |
 | 3 | `lddemon` keeps an entry of its own in front of all others | old programs too | **doubtful:** the vector would no longer hold what `SetFunction()` was given. Programs that read the table exist: [PatchSetFunc](https://aminet.net/package/util/misc/PatchSetFunc) had to leave out GPFax for that | only with proof |
 | 4 | look further up the stack for the program's code | often | yes | **rejected:** it guesses, and can close what was handed over |
 | 5 | ask that such tools jump, and do not call | those | **no:** a tool has to see the result | rejected |
@@ -351,6 +351,15 @@ They depend on **being able to stand there**, and that works. *Nobody was found 
 | **Resolved when** | `cimp` linked again leaves 0 bases with somebody in front, three targets, with Snoopy as well as with `origins`; `cexp`, `keep`, `lctor` as today; a tool that jumps, and a program that unpacks itself, are run; for old programs either a compatible way is found, or the rest is laid before the owner with its size |
 | **Taken up** | with F82 and F83, after step 6 and before the evaluation of step 7: the same place in the startup code. *Earlier if step 4 changes who notes openings* |
 | **Until then** | F72-a counts as met **except in this case** |
+
+**First the contract, then a solution** (owner, 2026-12-27). As with F64, F69 and #2632, in this order:
+
+1. *Documentation:* what the RKRM, the autodocs of `SetFunction()` and `OpenLibrary()`, and AmigaMail promise to who stands in front of a function, and to who is called through it. May the system look at the return address, or keep an entry in front?
+2. *The classic ROMs,* 1.3, 2.0 and 3.1: what `SetFunction()` writes into the vector, who in the ROM calls `OpenLibrary()` through it, and what `ramlib` does with it.
+3. *Tests that are the same on AmigaOS and AROS:* a tool that calls, one that jumps, two at once, taken away in the wrong order, while a program starts, a reader of the vector; real tools where the licence permits.
+4. *Then the alternatives,* with old programs as a question of their own: a statement by the startup code does nothing for them.
+
+Nothing is consolidated before that. Not part of steps 4 to 6.
 
 ## Next
 

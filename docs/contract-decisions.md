@@ -367,3 +367,7 @@ By the owner, on the first results of step 3.
 - **What the startup code leaves besides libraries is still the C library's duty:** the copy of the command line, `argv`, the channels of the console window. These are inherited and different from F72, and are [registered by themselves](part-2-results.md#three-inherited-losses-that-are-not-f72), F82 and F83, with a criterion and a moment. So is the loss of programs with relative bases, F81.
 - **"0 orphaned bases" must not be read as "everything the C library answers for comes back".**
 - They are not repaired early, and the scope of step 3 stays.
+
+## 2026-12-27: F84, the contract comes before the solution
+
+By the owner. The registration and the moment of [F84](part-2-results.md#somebody-in-front-of-openlibrary-f84) are accepted. When it is taken up: original documentation, the classic ROMs, equal tests, as for F64, F69 and #2632. *That the startup code states what it opened is promising, but not taken for granted,* above all because of old programs. Classic tools and recovery both have to be kept. The scope of the present steps does not change.

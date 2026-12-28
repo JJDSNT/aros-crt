@@ -495,7 +495,7 @@ Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sa
 
 ### Results of step 4, so far
 
-*Experiment, not accepted.* [All output](evidence/part-2/step-4.txt). The same on x86_64, m68k and AArch64 (one CPU used for each statement here).
+*Experiment, not accepted.* [All output](evidence/part-2/step-4.txt). The same on x86_64 and m68k, with one CPU, and on AArch64 in QEMU, with four.
 
 | | Predicted | Found |
 | --- | --- | --- |
@@ -513,7 +513,7 @@ Tests: [on the build machine](../tests/part-1/host/run.sh) with threads, both sa
 | the last block is freed under `Forbid()`, library gone | *(added)* | comes back, `Forbid()` holds |
 | programs come and go, library stays | *(added)* | 0 for each |
 
-**Tests of steps 1 to 3:** as with step 3, on the three targets. **Of part 1:** 93 of 93 on x86_64. *Not yet:* the suite, part 1 on m68k, the cost; several CPUs.
+**Tests of steps 1 to 3:** as with step 3, on the three targets. **Of part 1:** 93 of 93 on x86_64. *Not yet:* the suite, part 1 on m68k, the cost. *On several CPUs* the tests above have run, but none of them makes the last block, the end of a holder and the unloading meet on purpose in AROS; only the test on the build machine does.
 
 ## Next
 

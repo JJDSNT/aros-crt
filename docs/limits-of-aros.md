@@ -49,7 +49,7 @@ It was named in the [contract of step 5](step-5-contract.md) as possible, and th
 | cost for a task that does not use it | the record, in both | the same |
 | for runs | no, one for each task | **no.** Runs still need a place of their own |
 
-So three open points (older tasks, the limit on m68k, a missing entry) come from the place, not from the problem.
+So three open points (older tasks, the limit on m68k, a missing entry) come from the place, not from the problem. *Of these the limit on m68k [does not count by itself](contract-decisions.md#2026-12-28-the-weight-of-m68k):* with 64 bits the entry has 248 of 672 bytes, and J fits. The other two can perhaps be mended in `task.resource`. **That makes the case for changing exec weaker.**
 
 **Is that enough to change exec? Not today.**
 

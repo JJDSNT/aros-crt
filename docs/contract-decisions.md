@@ -403,6 +403,18 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: the weight of m68k
+
+By the owner: *support for m68k is a very small part of the architecture of the system, and must not weigh more than what it sets out to offer.*
+
+How we read it, open to correction by the owner:
+
+- **m68k does not choose the architecture.** A limit or a cost that exists only there is no reason by itself to prefer or reject a form, and none to change the core. The same goes for 68k programs under emulation.
+- It stays a target that has to work, without regressions, and is measured in proportion.
+- *Not touched by this:* compatibility with the behaviour of classic AmigaOS ([principle 12](behavioural-compatibility.md)), which concerns every target; and the approved targets (M4, M6, cost), which only the owner changes.
+
+**Consequence at once:** the limit of 140 bytes for a task's entry exists on m68k only; with 64 bits there are 248 of 672, so the numbers and bits of J fit. *One of three arguments for a record inside `IntETask` loses its weight* ([page](limits-of-aros.md)).
+
 ## 2026-12-28: AROS as it is, is no fixed restriction
 
 By the owner, a permanent principle, [number 16](../AGENTS.md): intrinsic restrictions, legitimate contracts and contingent limits of the present code are kept apart; a limit that stands in the way of a promising alternative is itself looked into; no change to the core only to suit our hypotheses. [Applied](limits-of-aros.md) to what we had taken as given. *No change to AROS is proposed by this, and none is authorized.*

@@ -1,0 +1,277 @@
+--- a/owner_core.h
++++ b/owner_core.h
+@@ -22,11 +22,30 @@
+     UBYTE               to_State;       /* TOS_#? */
+     struct MinList      to_Clients;     /* to be told of the end, last entered first */
+     struct MinList      to_Ended;       /* have been told, contents still there */
++    struct MinList      to_Lent;        /* clients that others may still have something of */
++    struct MinList      to_Out;         /* loans to others */
++    struct MinList      to_In;          /* loans from others */
++    ULONG               to_Borrowers;   /* length of to_Out */
++    UBYTE               to_Settled;     /* TOL_#? */
+ };
+ 
+ #define TOS_OPEN        0
+ #define TOS_CLOSING     1
+ 
++/* Whoever opened a library may have something of it. One for each pair, once */
++struct OwnerLoan
++{
++    struct MinNode      ol_Out;         /* to_Out of the lender */
++    struct MinNode      ol_In;          /* to_In of the borrower */
++    struct TaskOwner    *ol_Lender;
++};
++/* This client has things that others may hold. It is released when nobody works for the owner any more AND nobody borrows from it */
++#define OCF_LENT        (1 << 3)
++/* to_Settled */
++#define TOL_NO          0       /* somebody works in its name */
++#define TOL_WAITS       1       /* nobody does; to_Lent and to_Out are not empty */
++#define TOL_GOES        2       /* one task releases the rest */
++
+ /* What a caller sees of a context comes first */
+ struct TaskContextNode
+ {
+@@ -46,6 +65,7 @@
+ #define OCS_ENDED       2       /* in to_Ended; the owner releases it */
+ #define OCS_GOING       3       /* its OCP_GONE is running */
+ #define OCS_LEFT        4       /* the owner is gone, somebody still has it open */
++#define OCS_LENT        5       /* in to_Lent */
+ 
+ struct OwnerTable
+ {
+@@ -69,6 +89,7 @@
+ BOOL owner_Enter(struct OwnerPlace *op, struct TaskOwner *owner, struct OwnerClient *client);
+ struct OwnerClient *owner_Find(struct OwnerPlace *op, struct TaskOwner *owner, APTR key, APTR key2);
+ BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client);
++void owner_Lend(struct OwnerPlace *op, struct TaskOwner *lender, struct TaskOwner *borrower, struct OwnerLoan *room);
+ APTR owner_Check(struct OwnerPlace *op, struct OwnerClient *client, APTR key);
+ 
+ #endif /* OWNER_CORE_H */
+--- a/owner_core.c
++++ b/owner_core.c
+@@ -15,6 +15,7 @@
+ 
+ #define FIRST(l)        ((struct MinNode *)(l)->mlh_Head)
+ #define IS_NODE(n)      ((n)->mln_Succ != NULL)
++#define OL_IN(n)        ((struct OwnerLoan *)((UBYTE *)(n) - offsetof(struct OwnerLoan, ol_In)))
+ 
+ static inline void list_New(struct MinList *l)
+ {
+@@ -73,6 +74,9 @@
+         owner->to_State = TOS_OPEN;
+         list_New(&owner->to_Clients);
+         list_New(&owner->to_Ended);
++        list_New(&owner->to_Lent);
++        list_New(&owner->to_Out);
++        list_New(&owner->to_In);
+         ctx->tcn_Responsible = TRUE;
+     }
+     ctx->tcn_Public.tcx_Owner = owner;
+@@ -84,7 +88,7 @@
+     ctx->tcn_TaskID = PLACE_TASKID(me);
+ 
+     place_Lock(op);
+-    if (join && (join->to_State != TOS_OPEN || join->to_Kind == TOK_HELD))
++    if (join && join->to_State != TOS_OPEN)
+     {
+         place_Unlock(op);
+         place_Free(op, ctx, sizeof(*ctx));
+@@ -174,28 +178,8 @@
+     place_Unlock(op);
+ }
+ 
+-/* Whoever takes the last count releases the contents, in any task. The end comes
+-   before that and is somebody's duty, but for a TOK_HELD: that nobody holds it any
+-   more is its end. */
+-void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner)
++static void owner_Contents(struct OwnerPlace *op, struct TaskOwner *owner, struct MinList *list)
+ {
+-    BOOL last;
+-
+-    place_Lock(op);
+-    if (owner->to_Kind == TOK_HELD && owner->to_Holders == 1 && owner->to_State == TOS_OPEN)
+-    {
+-        owner->to_State = TOS_CLOSING;
+-        place_Unlock(op);
+-        owner_Tell(op, owner, OCH_OWN);     /* our count keeps it meanwhile */
+-        place_Lock(op);
+-    }
+-    last = --owner->to_Holders == 0;
+-    if (last)
+-        list_Remove(&owner->to_Node);
+-    place_Unlock(op);
+-    if (!last)
+-        return;
+-
+     for (;;)
+     {
+         struct OwnerClient *client;
+@@ -204,13 +188,20 @@
+         BOOL unused;
+ 
+         place_Lock(op);
+-        client = (struct OwnerClient *)FIRST(&owner->to_Ended);
++        client = (struct OwnerClient *)FIRST(list);
+         if (!IS_NODE(&client->oc_Node))
+         {
+             place_Unlock(op);
+             break;
+         }
+         list_Remove(&client->oc_Node);
++        if ((client->oc_Flags & OCF_LENT) && client->oc_Uses && list != &owner->to_Lent)
++        {
++            client->oc_State = OCS_LENT;
++            list_AddTail(&owner->to_Lent, &client->oc_Node);
++            place_Unlock(op);
++            continue;
++        }
+         client->oc_State = OCS_GOING;
+         function = client->oc_Function;
+         users = client->oc_Users;
+@@ -237,9 +228,101 @@
+             place_Unlock(op);
+         }
+     }
++}
++
++/* Nobody works for it and nobody can have anything of it, or nothing is lent. One task comes here */
++static void owner_Finish(struct OwnerPlace *op, struct TaskOwner *owner)
++{
++    owner_Contents(op, owner, &owner->to_Lent);
++    for (;;)
++    {
++        struct OwnerLoan *loan;
++
++        place_Lock(op);
++        loan = (struct OwnerLoan *)FIRST(&owner->to_Out);
++        if (!IS_NODE(&loan->ol_Out))
++        {
++            place_Unlock(op);
++            break;
++        }
++        list_Remove(&loan->ol_Out);
++        list_Remove(&loan->ol_In);
++        owner->to_Borrowers--;
++        place_Unlock(op);
++        PLACE_FREELOAN(op, loan);
++    }
+     place_Free(op, owner, sizeof(*owner));
+ }
+ 
++/* With the lock. TRUE: the caller has to finish it */
++static BOOL owner_Due(struct TaskOwner *owner)
++{
++    if (owner->to_Settled != TOL_WAITS || (owner->to_Borrowers && IS_NODE(FIRST(&owner->to_Lent))))
++        return FALSE;
++    owner->to_Settled = TOL_GOES;
++    return TRUE;
++}
++
++/* Whoever takes the last count releases the contents, in any task. The end comes
++   before that and is somebody's duty. What is lent stays until nobody borrows. */
++void owner_Drop(struct OwnerPlace *op, struct TaskOwner *owner)
++{
++    BOOL last, due;
++
++    place_Lock(op);
++    last = --owner->to_Holders == 0;
++    if (last)
++        list_Remove(&owner->to_Node);
++    place_Unlock(op);
++    if (!last)
++        return;
++
++    owner_Contents(op, owner, &owner->to_Ended);
++    for (;;)                                        /* it borrows no more */
++    {
++        struct OwnerLoan *loan;
++
++        place_Lock(op);
++        loan = OL_IN(FIRST(&owner->to_In));
++        if (!IS_NODE(&loan->ol_In))
++            break;
++        list_Remove(&loan->ol_Out);
++        list_Remove(&loan->ol_In);
++        loan->ol_Lender->to_Borrowers--;
++        due = owner_Due(loan->ol_Lender);
++        place_Unlock(op);
++        if (due)
++            owner_Finish(op, loan->ol_Lender);
++        PLACE_FREELOAN(op, loan);
++    }
++    owner->to_Settled = TOL_WAITS;
++    due = owner_Due(owner);
++    place_Unlock(op);
++    if (due)
++        owner_Finish(op, owner);
++}
++
++/* The caller works for the borrower, and the lender can not end meanwhile. Nothing is allocated: the room is there */
++void owner_Lend(struct OwnerPlace *op, struct TaskOwner *lender, struct TaskOwner *borrower, struct OwnerLoan *room)
++{
++    struct MinNode *n;
++
++    place_Lock(op);
++    for (n = FIRST(&borrower->to_In); IS_NODE(n) && OL_IN(n)->ol_Lender != lender; n = n->mln_Succ)
++        ;
++    if (!IS_NODE(n) && lender != borrower)
++    {
++        room->ol_Lender = lender;
++        list_AddTail(&lender->to_Out, &room->ol_Out);
++        list_AddTail(&borrower->to_In, &room->ol_In);
++        lender->to_Borrowers++;
++        room = NULL;
++    }
++    place_Unlock(op);
++    if (room)
++        PLACE_FREELOAN(op, room);
++}
++
+ static void owner_Unlink(struct OwnerPlace *op, struct TaskContextNode *ctx)
+ {
+     place_Lock(op);
+@@ -340,8 +423,7 @@
+     BOOL ok;
+ 
+     place_Lock(op);
+-    /* The end of a TOK_HELD comes where nobody can wait */
+-    ok = owner->to_State == TOS_OPEN && !(owner->to_Kind == TOK_HELD && (client->oc_Flags & OCF_MAYWAIT));
++    ok = owner->to_State == TOS_OPEN;
+     if (ok)
+     {
+         client->oc_Owner = owner;
+@@ -390,9 +472,11 @@
+  */
+ BOOL owner_Release(struct OwnerPlace *op, struct OwnerClient *client)
+ {
+-    BOOL mine = FALSE;
++    BOOL mine = FALSE, due = FALSE;
++    struct TaskOwner *owner;
+ 
+     place_Lock(op);
++    owner = client->oc_Owner;
+     if (--client->oc_Uses == 0)
+     {
+         if (client->oc_State == OCS_ENTERED)
+@@ -406,10 +490,21 @@
+         }
+         else if (client->oc_State == OCS_LEFT)
+             mine = TRUE;
++        else if (client->oc_State == OCS_LENT)      /* the last thing came back */
++        {
++            list_Remove(&client->oc_Node);
++            client->oc_State = OCS_OUT;
++            if (client->oc_Users)
++                (*client->oc_Users)--;
++            due = owner_Due(owner);
++            mine = TRUE;
++        }
+         if (mine && !(client->oc_Flags & OCF_ENDONLY))
+             list_Remove(&client->oc_All);
+     }
+     place_Unlock(op);
++    if (due)
++        owner_Finish(op, owner);
+     return mine;
+ }
+ 

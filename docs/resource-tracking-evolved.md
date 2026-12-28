@@ -4,6 +4,8 @@
 
 Below, **T** is that idea, completed. **P** is part 2 as it is, with its known faults repaired.
 
+> **Continued: T and part 1 have [a common core](common-core.md). The opposition of T and P in section 7 is not kept up.**
+
 ## In short
 
 1. **No contradiction was found between the intention and H1 to H9.** What fails are single rules of the *mechanism*, and each has a replacement that keeps the rest.

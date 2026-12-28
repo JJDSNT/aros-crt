@@ -1,0 +1,43 @@
+Three forms of lending under one referee. 2026-12-28. A MODEL on the build machine, x86_64; no AROS. tests/part-2/model/loans.c; P and R with rom/task/owner_core.c of part 1 (03504414) as it is, S with loan_core.diff on it.
+
+== random lives, one thread, compared after each step
+   P, cases all  , 60000 lives, 6660000 steps: memory gone too early 13418, too late 1226463, never back 146126; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   R, cases all  , 60000 lives, 6660000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 7465 (7465: too many, and a holder has ended while threads of it go on); errors 0
+   S: rules inside of the account looked at 29281988 times
+   S, cases all  , 60000 lives, 6660000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+
+== P, one special case at a time (f missing memory, r reopened by the library, c reopened in a client's call, g removal by another, l libraries that open libraries, - none)
+   P, cases -    , 10000 lives, 1110000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   P, cases f    , 10000 lives, 1110000 steps: memory gone too early 0, too late 6532, never back 4056; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   P, cases r    , 10000 lives, 1110000 steps: memory gone too early 0, too late 218391, never back 22037; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   P, cases c    , 10000 lives, 1110000 steps: memory gone too early 3992, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   P, cases g    , 10000 lives, 1110000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   P, cases l    , 10000 lives, 1110000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+
+== address and undefined sanitizers
+   R, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 367 (367: too many, and a holder has ended while threads of it go on); errors 0
+   S, cases all  , 3000 lives, 333000 steps: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 0
+   R, 8 threads: 546054 openings, 154354 loadings, 101676 reopened in a call, 30399 runs removed by others, 465503 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+   S, 8 threads: 746988 openings, 220682 loadings, 141379 reopened in a call, 41286 runs removed by others, 637853 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+
+== thread sanitizer: warnings 0 0 
+   R, 8 threads: 79434 openings, 18700 loadings, 14702 reopened in a call, 4328 runs removed by others, 67628 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+   S, 8 threads: 132858 openings, 41184 loadings, 25930 reopened in a call, 7422 runs removed by others, 111939 looks; memories left 0, code left 0, accounts 0, records 0, errors 0
+
+== faults put in on purpose
+   S: lent things go with the rest, borrowers or not: FOUND: ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+   S: a borrower never lets go: FOUND: memory gone too early 0, too late 7558, never back 4296; code wrong 0; accounts wrong 0 (0: too many, and a holder has ended while threads of it go on); errors 25615
+   S: a borrower lets go at his FIRST end: FOUND: ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+   S: loans stay when nothing is lent any more: FOUND: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 6698 (1561: too many, and a holder has ended while threads of it go on); errors 0
+   S: the same pair twice: FOUND: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 24172 (6942: too many, and a holder has ended while threads of it go on); errors 0
+   S: an unused lent client waits like the others: FOUND: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 32 (0: too many, and a holder has ended while threads of it go on); errors 0
+   S: the last thing that comes back finishes nothing: FOUND: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 804 (226: too many, and a holder has ended while threads of it go on); errors 0
+   R: no hold by the borrower: FOUND: ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+   R: note of the holder not entered: FOUND: memory gone too early 22046, too late 0, never back 0; code wrong 0; accounts wrong 84593 (0: too many, and a holder has ended while threads of it go on); errors 0
+   R: early end forgotten at unloading: FOUND: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 6698 (1561: too many, and a holder has ended while threads of it go on); errors 0
+   R: early end while still loaded: FOUND: ERROR: AddressSanitizer: heap-use-after-free on address  at pc  bp  sp 
+   R: early end forgotten at the last free: FOUND: memory gone too early 0, too late 0, never back 0; code wrong 0; accounts wrong 905 (327: too many, and a holder has ended while threads of it go on); errors 0
+
+== sizes, x86_64 host
+S: owner 160, loan 40, client 80
+core -O2: part 1 4531 bytes of code, with loans 5539

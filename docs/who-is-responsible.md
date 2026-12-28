@@ -45,6 +45,8 @@ And two that are not lives, but are needed by all four:
 
 So the direction of part 1 holds: 1145 changed lines are in `rom/task` and 1068 in `lddemon`, against some 585 in `stdc` and `posixc`. *Where* the shared mechanism lives, `task.resource`, was taken because it was there. **That was convenience, not a reason.**
 
+*Taken up again, with mechanism and policy kept apart: [the right level](right-level.md).*
+
 ## 3. What is missing in exec
 
 > **Exec is the only one who knows when a task has stopped for good, and it tells nobody.**

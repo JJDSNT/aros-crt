@@ -403,6 +403,10 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: no winner is sought between T and P; the level is to be examined
+
+By the owner: a synthesis may emerge if it is better by architecture. Simplicity is judged by separation of duties, coupling, inner invariants, special cases and by how well correctness can be shown, not by lines alone. Second, the hypothesis that some complexity comes from the wrong level is to be refuted, with mechanisms and policies kept apart; neither exec nor the present borders of AROS are an oracle. [Common core](common-core.md), [level](right-level.md). No choice is made.
+
 ## 2026-12-28: the initiative of 1997 is an architectural hypothesis
 
 By the owner: the question is viability, not authorship. Resource tracking is to be refuted like our own alternatives. A function missing in 1997 is no evidence of impossibility. If it stands, its evolution is considered on equal terms; nothing has to be new for its own sake. It stood the first round: [T, with four rules changed](resource-tracking-evolved.md). No choice is made.

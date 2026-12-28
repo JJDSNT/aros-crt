@@ -50,6 +50,7 @@
 | **F86**, inherited | opening and unloading at the same time on several CPUs. *Dependency of the qualification of M on SMP.* A front of its own, design first |
 | **F89**, inherited | opening `stdc.library` without memory crashes in two places |
 | **F90**, inherited | an opening always allocates. Reference: Kickstart 2.0 and 3.1 open the libraries tried again without |
+| **F71**, inherited, m68k | `Exit()` of a C program writes to a foreign address. The suite's T16 *a* breaks by it on all four systems: 25 of 32 runs. [Shown as the cause](evidence/part-2/t16-exit-m68k.txt), as predicted: 12 of 12 with it, 0 of 12 without. Then 50 programs leave 439 600 bytes on the unchanged system, 1 600 on ours. *This should have been looked at before the campaign, as F71 itself says* |
 | F76 | ours, part 3, mandatory |
 | F81 to F84 | registered, their moment is after step 6 |
 

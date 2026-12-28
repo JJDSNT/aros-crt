@@ -1,0 +1,61 @@
+T16 a on m68k (Amiberry, 68030), 2026-12-28. p1-control unchanged, p2f step 3, p2j step 4, p2n step 4 with 0006
+
+== the suite's own program, turning (1, 2: before; 11 to 16)
+p1-control-T16-a-1: DID NOT END; Error: 0x81000005 - Corrupt memory list detected; PC : 0x00E1CF5C; Error: 0x8100000C - Sanity check on memory list failed ; PC : 0x00F845BA
+p1-control-T16-a-11: DID NOT END; Error: 0x80000003 - Illegal address access ; PC : 0x0784C2F9
+p1-control-T16-a-12: ends
+p1-control-T16-a-13: DID NOT END; Error: 0x8100000C - Sanity check on memory list failed ; PC : 0x00F845BA
+p1-control-T16-a-14: DID NOT END; Error: 0x0100000F - Memory header not located; PC : 0x00F897E4
+p1-control-T16-a-15: DID NOT END; Error: 0x0100000F - Memory header not located; PC : 0x00F897E4
+p1-control-T16-a-16: ends
+p1-control-T16-a-2: DID NOT END; Error: 0x81000005 - Corrupt memory list detected ; PC : 0x00F9534C
+p2f-T16-a-1: ends
+p2f-T16-a-11: Error: 0x0100000F - Memory header not located; PC : 0x00F897E8
+p2f-T16-a-12: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8DCA
+p2f-T16-a-13: DID NOT END; Error: 0x0100000F - Memory header not located; PC : 0x00F897E8
+p2f-T16-a-14: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F95490
+p2f-T16-a-15: DID NOT END; Error: 0x81000005 - Corrupt memory list detected ; PC : 0x00F851E4
+p2f-T16-a-16: ends
+p2j-T16-a-1: ends
+p2j-T16-a-11: Error: 0x0100000F - Memory header not located; PC : 0x00F897E8
+p2j-T16-a-12: Error: 0x8100000C - Sanity check on memory list failed ; PC : 0x00F8999A
+p2j-T16-a-13: DID NOT END; Error: 0x0100000F - Memory header not located; PC : 0x00F897E8
+p2j-T16-a-14: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8E66
+p2j-T16-a-15: DID NOT END; Error: 0x81000005 - Corrupt memory list detected ; PC : 0x00FEA66E
+p2j-T16-a-16: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F95490
+p2n-T16-a-1: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8DCA
+p2n-T16-a-11: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F95464
+p2n-T16-a-12: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F95464
+p2n-T16-a-13: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8DCA
+p2n-T16-a-14: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8E66
+p2n-T16-a-15: ends
+p2n-T16-a-16: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8E66
+p2n-T16-a-2: Error: 0x8100000C - Sanity check on memory list failed ; PC : 0x00F845BE
+and in the campaign: p1-control ends, p2n Error 0x80000002, PC 0x00F95464
+
+== 2026-12-28 09:08:15 prediction: q68own 0 of 12 with a trap; q68raw as qprog so far, 25 of 32
+
+q68own-p1-control-T16-a-1: ends; 455376 bytes missing after 50
+q68own-p1-control-T16-a-2: ends; 439600 bytes missing after 50
+q68own-p1-control-T16-a-3: ends; 439600 bytes missing after 50
+q68own-p1-control-T16-a-4: ends; 439600 bytes missing after 50
+q68own-p1-control-T16-a-5: ends; 439600 bytes missing after 50
+q68own-p1-control-T16-a-6: ends; 439600 bytes missing after 50
+q68own-p2n-T16-a-1: ends; 1600 bytes missing after 50
+q68own-p2n-T16-a-2: ends; 1600 bytes missing after 50
+q68own-p2n-T16-a-3: ends; 1600 bytes missing after 50
+q68own-p2n-T16-a-4: ends; 1600 bytes missing after 50
+q68own-p2n-T16-a-5: ends; 1600 bytes missing after 50
+q68own-p2n-T16-a-6: ends; 1600 bytes missing after 50
+q68raw-p1-control-T16-a-1: DID NOT END
+q68raw-p1-control-T16-a-2: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00EF14B8
+q68raw-p1-control-T16-a-3: DID NOT END; Error: 0x81000005 - Corrupt memory list detected ; PC : 0x00F9534C
+q68raw-p1-control-T16-a-4: DID NOT END; Error: 0x81000005 - Corrupt memory list detected ; PC : 0x00F9534C
+q68raw-p1-control-T16-a-5: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F8611C
+q68raw-p1-control-T16-a-6: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE86E6
+q68raw-p2n-T16-a-1: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8DCA
+q68raw-p2n-T16-a-2: DID NOT END
+q68raw-p2n-T16-a-3: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F95464
+q68raw-p2n-T16-a-4: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00F95464
+q68raw-p2n-T16-a-5: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00FE8E66
+q68raw-p2n-T16-a-6: DID NOT END; Error: 0x80000002 - Hardware bus fault/address error ; PC : 0x00EF14B8

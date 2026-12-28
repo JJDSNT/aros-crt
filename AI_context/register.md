@@ -60,6 +60,7 @@ Kept as patch files. They are records, not part of a product, and none is qualif
 
 | Question | What we know | What would decide it |
 | --- | --- | --- |
+| **T: resource tracking of 1996/97, completed and evolved**, as an alternative to part 2 repaired | Stood a first refutation, by a model and one test in AROS. [Study](../docs/resource-tracking-evolved.md) | threads, rings, size against ours, who acts for whom |
 | Does the pthread rework make the m68k reload stop more often? | 5 of 20 with the rework, 3 of 20 unchanged: no difference shown, no equivalence either. The kinds of stop differ. A question of its own, whatever the origin | attribute the ROM address `0x00F83B64`; then reloads with #2904 ([ISSUE-0006](issues/ISSUE-0006.md)) |
 | Where do these stops come from? | Three of eight are ISSUE-0008's `__init_fd()`; three at a ROM address not attributed; two without a trace, both unchanged | as above |
 | Is the pthread rework slower or contended on SMP? | Measured in QEMU: creating a key costs 60 to 90 % more, reading and writing the same, no contention fault ([table](../docs/pthread-keys.md#cost-on-smp-2026-12-25)) | hardware with a weak memory order |

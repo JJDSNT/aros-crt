@@ -1,0 +1,68 @@
+Resource tracking of 1996/97, completed and evolved. 2026-12-28.
+
+== model, track 10 (build machine)
+   up to 10 events, 426968 histories
+   account  noted for      borrowed       no memory    | lost for one who has it  lost by H1  there though nobody of H1 lives  refused
+   task     who executes   none           -            | 1472       3696       8728       0        
+   run      who executes   none           -            | 4880       20632      0          0        
+   task     whose code     none           -            | 14128      15992      0          0        
+   run      whose code     none           -            | 14128      15992      0          0        
+   task     whose code     until closed   refuse       | 5288       5754       0          12010    
+   run      whose code     until closed   refuse       | 5288       5754       0          12010    
+   task     whose code     until his end  refuse       | 0          0          4208       12010    
+   run      whose code     until his end  refuse       | 0          0          0          12010    
+   task     whose code     until closed   not noted    | 14128      15992      0          0        
+   run      whose code     until closed   not noted    | 14128      15992      0          0        
+   task     whose code     until his end  not noted    | 5318       5784       4656       0        
+   run      whose code     until his end  not noted    | 5860       6792       0          0        
+   task     whose code     until closed   room before  | 14128      15992      0          0        
+   run      whose code     until closed   room before  | 14128      15992      0          0        
+   task     whose code     until his end  room before  | 0          0          8728       0        
+   run      whose code     until his end  room before  | 0          0          0          0        <- meets all three
+
+== AROS x86_64 hosted, one CPU, part 2 (03504414): x, the library names itself
+[ag-x1] again vuxxw: rc 0
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 0 bytes missing
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again x
+       A ended, 78560 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 78480 bytes missing
+    again x
+       A ended, 78560 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 78480 bytes missing
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again done
+
+== the same, UNCHANGED system: x is the same as u there
+[ag-x0] again vuxw: rc 0
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again x
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+    again done
+
+== part 2, the cases of step-5-again.txt with the new library
+[ag-x2] again ksfgh: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78496 78480
+    again h
+       unloaded, A lives: first block whole, second whole
+    again done

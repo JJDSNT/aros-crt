@@ -2,6 +2,8 @@
 
 2026-12-28, a question of the owner: *do our findings continue, in concept, the initiative behind `iet_RT`? The answer must come out of the investigation, and must not be wished for.* It changes no invariant and favours no solution. [History of the field](what-iet-rt-was.md).
 
+> **This page compares histories. Whether the architecture of 1997 can be evolved to carry what we need is another question, and the more important one: [resource tracking, completed](resource-tracking-evolved.md).** Differences listed below are no evidence against it.
+
 *Weakness of this page:* the points of comparison were written **after** reading the texts. They could not be a prediction.
 
 ## The sources

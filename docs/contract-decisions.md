@@ -403,6 +403,10 @@ What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79
 
 By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
 
+## 2026-12-28: the initiative of 1997 is an architectural hypothesis
+
+By the owner: the question is viability, not authorship. Resource tracking is to be refuted like our own alternatives. A function missing in 1997 is no evidence of impossibility. If it stands, its evolution is considered on equal terms; nothing has to be new for its own sake. It stood the first round: [T, with four rules changed](resource-tracking-evolved.md). No choice is made.
+
 ## 2026-12-28: the nature of the rights leads
 
 By the owner: the next studies follow the nature of the rights and their life cycles, without fixing beforehand how many phases, parties or structures are needed. The present implementation is no reference of correctness when alternatives are judged by the approved contracts. H9 stays; the form of the relation comes last. The conclusion on 1997 is accepted: convergence of needs and principles, no continuity of design. [Study](rights-and-their-ends.md).

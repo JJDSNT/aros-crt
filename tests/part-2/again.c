@@ -5,6 +5,7 @@
  *   h  as s, one round: A opens the library AFTER the first memory was closed and lives on; the library is unloaded; are both blocks whole?
  *   c  the library is loaded, B has it open. A calls it, and in that call it closes and opens stdc and takes a block. A ends. Is the block whole for B?
  *   u  as c, then the library is unloaded, while B lives on. Is the block whole? And does all come back after B?
+ *   x  as u, but the library names itself when it opens stdc in A's call
  *   v  control for u: as n, then unloaded
  *   m  as c, then B calls the library, which takes another block through what it opened in A's call. May crash
  *   w  control: the block is of A's own malloc(), A closes stdc and ends. It HAS to be reported lost where a run has its own memory, or this program sees nothing
@@ -22,6 +23,7 @@ asm(".text\n.align 2\nlight:\n ldr x17,=LT_code\n ldr x17,[x17]\n ldr x16,=LT_ba
 #define Block(b, w) CALL(b, 5, UBYTE *(*)(int))(w)
 #define Again(b) CALL(b, 6, int (*)(void))()
 #define More(b, n) CALL(b, 7, UBYTE *(*)(int))(n)
+#define AgainNamed(b) CALL(b, 8, int (*)(void))()
 #define LIB "givethree.library"
 #define SIZE 20000
 static struct Task *me; static volatile char what; static UBYTE *volatile block[2]; static APTR volatile where; static volatile int go, ready, fault, right;
@@ -36,13 +38,13 @@ static void until(volatile int *v, int n) { int i; for (i = 0; i < 300 && *v < n
 static LONG first(void)                 /* A */
 {
     struct Library *l = OpenLibrary(LIB, 0); if (!l) { fault = __LINE__; return 20; }
-    if (what == 'c' || what == 'm' || what == 'u') { if (!Again(l)) fault = __LINE__; block[0] = More(l, SIZE); } else if (what == 'w') { struct Library *std = OpenLibrary("stdc.library", 0); int i; if (std) { block[0] = CALL(std, 326, UBYTE *(*)(IPTR))(SIZE); for (i = 0; i < SIZE; i++) block[0][i] = i * 7; CloseLibrary(std); } } else if (what == 'n' || what == 'v') block[0] = More(l, SIZE); else { block[0] = Block(l, 0); block[1] = Block(l, 1); if (what == 'f' || what == 'g') { struct Library *std = OpenLibrary("stdc.library", 0); if (std) { CALL(std, 325, void (*)(void *))(block[what == 'g']); CloseLibrary(std); } } }
+    if (what == 'c' || what == 'm' || what == 'u' || what == 'x') { if (!(what == 'x' ? AgainNamed(l) : Again(l))) fault = __LINE__; block[0] = More(l, SIZE); } else if (what == 'w') { struct Library *std = OpenLibrary("stdc.library", 0); int i; if (std) { block[0] = CALL(std, 326, UBYTE *(*)(IPTR))(SIZE); for (i = 0; i < SIZE; i++) block[0][i] = i * 7; CloseLibrary(std); } } else if (what == 'n' || what == 'v') block[0] = More(l, SIZE); else { block[0] = Block(l, 0); block[1] = Block(l, 1); if (what == 'f' || what == 'g') { struct Library *std = OpenLibrary("stdc.library", 0); if (std) { CALL(std, 325, void (*)(void *))(block[what == 'g']); CloseLibrary(std); } } }
     where = FindTask(NULL); CloseLibrary(l); if (what == 'h') { ready = 1; until(&go, 1); } return 0;
 }
 static LONG second(void)                /* B */
 {
     struct Library *l = OpenLibrary(LIB, 0); UBYTE *m; if (!l) { fault = __LINE__; return 20; } ready = 1; until(&go, 1); right = whole(block[0]);
-    if (what == 'u' || what == 'v') { CloseLibrary(l); ready = 2; until(&go, 2); right |= whole(block[0]) << 1; return 0; }
+    if (what == 'u' || what == 'x' || what == 'v') { CloseLibrary(l); ready = 2; until(&go, 2); right |= whole(block[0]) << 1; return 0; }
     if (what == 'm' || what == 'n') { m = More(l, SIZE); churn(); right |= whole(m) << 1; } CloseLibrary(l); return 0;
 }
 static LONG run(char *args, ULONG length)
@@ -55,7 +57,7 @@ static LONG run(char *args, ULONG length)
         say(S("again %lc\n"), (IPTR)what);
         if (what == 'k' || what == 's' || what == 'f' || what == 'g') { if (begin(seg, "1\n")) Wait(SIGBREAKF_CTRL_F); unload(); say(S("   each round:")); for (k = 0; k < 10; k++) { quiet(); a = AvailMem(MEMF_ANY); if (begin(seg, "1\n")) Wait(SIGBREAKF_CTRL_F); unload(); quiet(); say(S(" %id"), a - AvailMem(MEMF_ANY)); } say(S("\n")); }
         else if (what == 'h') { struct Library *l = OpenLibrary(LIB, 0); if (l) CloseLibrary(l); if (begin(seg, "1\n")) { until(&ready, 1); unload(); churn(); w = whole(block[0]) | whole(block[1]) << 1; go = 1; Wait(SIGBREAKF_CTRL_F); say(S("   unloaded, A lives: first block %s, second %s\n"), S(w & 1 ? "whole" : "LOST"), S(w & 2 ? "whole" : "LOST")); } }
-        else { quiet(); all = AvailMem(MEMF_ANY); if (begin(seg, "2\n")) { until(&ready, 1); quiet(); before = AvailMem(MEMF_ANY); if (begin(seg, "1\n")) { Wait(SIGBREAKF_CTRL_F); quiet(); a = AvailMem(MEMF_ANY); churn(); go = 1; if (what == 'u' || what == 'v') { until(&ready, 2); unload(); churn(); go = 2; } Wait(SIGBREAKF_CTRL_F); say(S("   A ended, %id bytes less; library loaded, B there: block %s"), before - a, S(right & 1 ? "whole" : "LOST")); say(S(what == 'c' || what == 'w' ? "\n" : "; unloaded, or a further one: %s\n"), S(right & 2 ? "whole" : "LOST")); } } unload(); if (what == 'u' || what == 'v') { quiet(); say(S("   all ended and unloaded: %id bytes missing\n"), all - AvailMem(MEMF_ANY)); } }
+        else { quiet(); all = AvailMem(MEMF_ANY); if (begin(seg, "2\n")) { until(&ready, 1); quiet(); before = AvailMem(MEMF_ANY); if (begin(seg, "1\n")) { Wait(SIGBREAKF_CTRL_F); quiet(); a = AvailMem(MEMF_ANY); churn(); go = 1; if (what == 'u' || what == 'x' || what == 'v') { until(&ready, 2); unload(); churn(); go = 2; } Wait(SIGBREAKF_CTRL_F); say(S("   A ended, %id bytes less; library loaded, B there: block %s"), before - a, S(right & 1 ? "whole" : "LOST")); say(S(what == 'c' || what == 'w' ? "\n" : "; unloaded, or a further one: %s\n"), S(right & 2 ? "whole" : "LOST")); } } unload(); if (what == 'u' || what == 'x' || what == 'v') { quiet(); say(S("   all ended and unloaded: %id bytes missing\n"), all - AvailMem(MEMF_ANY)); } }
         if (fault) say(S("   FAULT at line %id\n"), (IPTR)fault); if (port) { RemPort(port); DeleteMsgPort(port); port = NULL; }
     }
     say(S("again done\n")); for (i = 0; i < 3; i++) if (keep[i]) CloseLibrary(keep[i]); return 0;

@@ -1,0 +1,99 @@
+tests/part-2/host/holders.c on the build machine (x86_64, gcc), 2026-12-28. No AROS
+   1 owners, 1 memories:    2 histories, 0 pairs for which the same is right in every future: 1 bits needed
+   1 owners, 2 memories:    4 histories, 0 pairs for which the same is right in every future: 2 bits needed
+   1 owners, 3 memories:    8 histories, 0 pairs for which the same is right in every future: 3 bits needed
+   2 owners, 1 memories:    4 histories, 0 pairs for which the same is right in every future: 2 bits needed
+   2 owners, 2 memories:   16 histories, 0 pairs for which the same is right in every future: 4 bits needed
+   2 owners, 3 memories:   64 histories, 0 pairs for which the same is right in every future: 6 bits needed
+   3 owners, 1 memories:    8 histories, 0 pairs for which the same is right in every future: 3 bits needed
+   3 owners, 2 memories:   64 histories, 0 pairs for which the same is right in every future: 6 bits needed
+   3 owners, 3 memories:  512 histories, 0 pairs for which the same is right in every future: 9 bits needed
+   4 owners, 1 memories:   16 histories, 0 pairs for which the same is right in every future: 4 bits needed
+   4 owners, 2 memories:  256 histories, 0 pairs for which the same is right in every future: 8 bits needed
+   4 owners, 3 memories: 4096 histories, 0 pairs for which the same is right in every future: 12 bits needed
+
+memory is there
+   record, else nobody ends it (step 4)     opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   A refuse the opening                     opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   D mark in the owner                      opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   G all that live at the unloading         opened   1866 refused     0 | LOST     0 | kept too long  1218, never back    0 | no room 0
+   H 64 places, else refuse                 opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   I 64 places, others share                opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   J the younger carries the bit            opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+one opening in ten without
+   record, else nobody ends it (step 4)     opened   2658 refused     0 | LOST     0 | kept too long   200, never back  117 | no room 0
+   A refuse the opening                     opened   2564 refused   260 | LOST     0 | kept too long     0, never back    0 | no room 0
+   D mark in the owner                      opened   2747 refused     0 | LOST     0 | kept too long   126, never back    0 | no room 0
+   G all that live at the unloading         opened   1866 refused     0 | LOST     0 | kept too long  1218, never back    0 | no room 0
+   H 64 places, else refuse                 opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   I 64 places, others share                opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   J the younger carries the bit            opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+none has any
+   record, else nobody ends it (step 4)     opened   2006 refused     0 | LOST     0 | kept too long   806, never back  409 | no room 0
+   A refuse the opening                     opened      0 refused  3105 | LOST     0 | kept too long     0, never back    0 | no room 0
+   D mark in the owner                      opened   2006 refused     0 | LOST     0 | kept too long   692, never back    0 | no room 0
+   G all that live at the unloading         opened   1866 refused     0 | LOST     0 | kept too long  1218, never back    0 | no room 0
+   H 64 places, else refuse                 opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   I 64 places, others share                opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   J the younger carries the bit            opened   2816 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+one in ten, three owners live to the end
+   record, else nobody ends it (step 4)     opened   2550 refused     0 | LOST     0 | kept too long   171, never back  111 | no room 0
+   A refuse the opening                     opened   2462 refused   288 | LOST     0 | kept too long     0, never back    0 | no room 0
+   D mark in the owner                      opened   2550 refused     0 | LOST     0 | kept too long   100, never back    0 | no room 0
+   G all that live at the unloading         opened   1545 refused     0 | LOST     0 | kept too long   874, never back    0 | no room 0
+   H 64 places, else refuse                 opened   2629 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   I 64 places, others share                opened   2629 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   J the younger carries the bit            opened   2629 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+more owners than 64 places
+   record, else nobody ends it (step 4)     opened   1885 refused     0 | LOST     0 | kept too long   104, never back   95 | no room 0
+   A refuse the opening                     opened   1788 refused   190 | LOST     0 | kept too long     0, never back    0 | no room 0
+   D mark in the owner                      opened   1895 refused     0 | LOST     0 | kept too long    26, never back    0 | no room 0
+   G all that live at the unloading         opened   1225 refused     0 | LOST     0 | kept too long   726, never back    0 | no room 0
+   H 64 places, else refuse                 opened    809 refused  1403 | LOST     0 | kept too long     0, never back    0 | no room 0
+   I 64 places, others share                opened   1829 refused     0 | LOST     0 | kept too long   116, never back    0 | no room 0
+   J the younger carries the bit            opened   1914 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+J: exact in all
+
+   none                                     opened   2545 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   1 not asked who is younger               opened   2589 refused     0 | LOST   405 | kept too long     0, never back    0 | no room 0
+   2 always with the memory                 opened   2293 refused     0 | LOST    42 | kept too long   372, never back  247 | no room 183
+   3 place given back too early             opened   2545 refused     0 | LOST     0 | kept too long     0, never back    0 | no room 0
+   4 bits of younger memories forgotten     opened   2115 refused     0 | LOST     0 | kept too long   539, never back  346 | no room 0
+
+   290638 owners, 502857 memories, 719063 openings: gone too early 0, twice 0, no room 0, never back 0; lists empty; at most 142 memories in one hold of the lock
+   40 owners,   0 memories: an owner made and ended    91 ns, an opening   0 ns; bits:  1 bytes in the new owner, 6 in a new memory
+   40 owners,   1 memories: an owner made and ended    93 ns, an opening   0 ns; bits:  1 bytes in the new owner, 6 in a new memory
+   40 owners,  10 memories: an owner made and ended   124 ns, an opening   9 ns; bits:  2 bytes in the new owner, 6 in a new memory
+   40 owners,  50 memories: an owner made and ended   401 ns, an opening  11 ns; bits:  7 bytes in the new owner, 6 in a new memory
+   40 owners, 200 memories: an owner made and ended  2031 ns, an opening  10 ns; bits: 26 bytes in the new owner, 6 in a new memory
+
+== fault 3, 8 threads
+timeout: the monitored command dumped core
+/bin/bash: line 95: 991490 Segmentation fault      timeout 60 ./holders race 5 3
+== address and undefined behaviour
+J: exact in all
+   169409 owners, 310310 memories, 429819 openings: gone too early 0, twice 0, no room 0, never back 0; lists empty; at most 141 memories in one hold of the lock
+== thread sanitizer
+   45083 owners, 84838 memories, 115218 openings: gone too early 0, twice 0, no room 0, never back 0; lists empty; at most 140 memories in one hold of the lock
+== another seed
+J: exact in all
+
+== tests/part-2/births.c in AROS, x86_64 hosted, one CPU
+2026-12-28 14:35:16 predicted: run a program: step 4 refuses at 2 allocations that the unchanged system does not have; load: 3 more refusals (LDOwned, context, owner); open again: the first allocation refuses on both, the 2 of the record do not
+(The two records of an opening do not come in case o: the opener is known already.)
+-- part 2 with the repair of F78
+[bjo] births rox: rc 0
+    run a program: 6 allocations, at most 66404 bytes at once; refuses at 1(112) 2(80) 3(65536) 5(296) 6(28)
+       refused 5 of 6
+    open it again: 2 allocations, at most 328 bytes at once; refuses at 1(296) 2(32)
+       refused 2 of 2
+    load a library, the first allocation of a size fails: 384 REFUSED; 112 REFUSED; 80 REFUSED; 272 REFUSED;births: Could not open version 0 or higher of library "stdc.library".
+     648 REFUSED;births: Could not open version 0 or higher of library "stdc.library".
+     8152 REFUSED; 96 opened;
+-- unchanged
+[bj0] births rox: rc 0
+    run a program: 3 allocations, at most 65860 bytes at once; refuses at 1(65536) 2(296) 3(28)
+       refused 3 of 3
+    open it again: 2 allocations, at most 328 bytes at once; refuses at 1(296) 2(32)
+       refused 2 of 2
+    load a library, the first allocation of a size fails: 384 does not come; 112 does not come; 80 does not come; 272 REFUSED; 648 does not come; 8152 does not come; 96 does not come;

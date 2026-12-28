@@ -197,3 +197,49 @@ F78, 2026-12-28
     mown: Could not open version 0 or higher of library "stdc.library".
        46 allocations failed in turn
     ok  fail: nothing is lost
+
+== m68k to its end, limit 560 s
+[f78-m2] Wait 5: rc 0
+[f78-m2] pool: rc 0
+    begins
+    ok  flags 00000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 00000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 10000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 56, 0 calls
+    ok  flags 100000 puddle  1024, call 0 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  1024, call 1 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  1024, call 2 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  1024, call 3 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  4096, call 0 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  4096, call 1 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  4096, call 2 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle  4096, call 3 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle 65536, call 0 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle 65536, call 1 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle 65536, call 2 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    ok  flags 100000 puddle 65536, call 3 fails: 0 refused, 0 bytes stay; a pool takes 104, 0 calls
+    pool: 0 wrong
+
+== suite 2.7, x86_64, one run each. k: unchanged. P2-n: step 4 (run before). P2-o: the same with the repair
+main 62 and complement 115 verdicts. unchanged against repair alone: no verdict differs. P2-n against P2-o: no verdict differs.
+Only T16 a reports a few bytes more or less: 12757 and 12756; 55 and 52.

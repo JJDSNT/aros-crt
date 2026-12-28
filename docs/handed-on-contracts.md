@@ -88,6 +88,18 @@ A library closed its `stdc` and stays loaded. A opens it, gets a block that the 
 
 Unchanged m68k keeps the block. Unchanged x86_64, and both before #1809, lose it earlier, when the library closes `stdc`. *Cause, read:* the sign "not all holders are known" is a client of the library's owner that `stdc` takes away when it is closed.
 
+**Repair, authorized 2026-12-28; predictions, before any run.** `lddemon` makes one record when the library is loaded. When somebody who opens it cannot be noted, that record holds what was handed out, without needing memory, until no block is left. It hangs on the memory and no longer on the library's `stdc`.
+
+| `hand` | Step 4 so far | Prediction |
+| --- | --- | --- |
+| *q*, allocations 3 to 6 | LOST | whole; after A's end the block stays, for A was never known |
+| *q*, 1 and 2; none | not opened; whole | the same |
+| *y* (new): A frees that block after the unloading | not run | whole, and 0 bytes stay, at every allocation |
+| *z* (new): each allocation of the loading fails | not run | never LOST once the library is loaded |
+| all others | | as before |
+
+`hrace` *v*, *q*: the window becomes shorter with step 4; `CurrentTaskContext()` is no longer in it. How near it comes to the unchanged system is not predicted.
+
 ### What follows, as an assessment
 
 - **Inherent:** a block that is forgotten and one that is given to somebody unknown look the same to the system. Without more information no rule gives back the one and keeps the other.

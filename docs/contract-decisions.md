@@ -384,6 +384,25 @@ By the owner. A private kind of its own, told apart in the code and not by how i
 
 By the owner, before step 5: the two open cases are investigated as F64 and F69 were, without taking a loss as unavoidable or acceptable, with the contracts of Exec and DOS apart from those of the C libraries; missing memory for a holder's record and the coincidence on several CPUs are tested. No code or interface changes before that, no alternative is approved in advance. [Results](handed-on-contracts.md). *Waiting for the owner: what c2 and F85 are, and the repair of F87.*
 
+## 2026-12-28: *c2* and F85 are accepted differences
+
+**Decided by the owner:** the two differences are accepted, on the historical, contractual and experimental evidence.
+
+| | What a program can see | Why it is accepted |
+| --- | --- | --- |
+| **c2** | m68k only: a block that a library handed out goes when the library is unloaded and nobody who opened it is left. The unchanged m68k keeps it for good; the unchanged x86_64 does not | no text promises it; the block came to B without B opening the library; before #1809 it was lost on both |
+| **F85** | x86_64: a client's plain `malloc()` block that a library keeps goes with the client, also if that client had loaded the library | the text of `malloc()`: freed "when the application exits". Before #1809 lost on both; unchanged m68k loses it |
+
+What keeps such blocks today came with #1809 (2026-10-25) and is the leak of F79 seen from its other side. `AllocMem()` and `AllocVec()` do outlive their task and serve such transfers, today and in classic AmigaOS. Evidence: [contracts and runs](handed-on-contracts.md).
+
+**Limits of the investigation.** Classic behaviour was run on Kickstart 2.0 and 3.1 with libnix, other C libraries were only read. No real program was searched for in a systematic way. *That none depends on it is not shown.*
+
+**Open to revision:** a legitimate consumer that depends on one of the two reopens this decision.
+
+**For step 5:** the form of memory has to leave room for one block to change its owner, or to be let go, alone and without a copy. That is a requirement on the design and *no authorization for a new API*; legacy programs must not have to change.
+
+By the same decision: F87 is repaired and our call leaves the window, on the branch of step 4 only. **F86 is a front of its own**, on which the qualification of M on several CPUs depends; its design comes before any code. The semaphore error, the unusual refusals and the slow end are not put down to F86 unless that is shown. Closing step 4 as a stage of implementation is not the qualification for SMP on hardware.
+
 ## 2026-12-28: what an environment can show
 
 By the owner. A permanent criterion: tests on the build machine, AROS with one CPU, AROS SMP in emulation and AROS SMP on hardware are kept apart, also for performance and scaling. What is shown in emulation keeps its value and gets no guarantee that the environment can not give. On record for the final evaluation of M; no obstacle by itself to the present steps. [Text](validation-environments.md).

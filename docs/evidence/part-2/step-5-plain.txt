@@ -75,3 +75,35 @@ exit 0
    1000 owners,   9 libraries: record of an owner    84, of a library loaded now    208 bytes; owner made and ended, 0 opened   34 ns, 3 opened   80 ns, 9 opened  173 ns; load and unload    61 ns
 
 == faults in orders, 200 scenes, 2 interruptions: 1 found in 120, 2 in 16, 3 in 68, 4 in 68, 5 in 109 scenes; 6 crashes at once
+
+== plainroom.c, bytes in the worst cases, 64 bit (-O1, address and undefined sanitizers)
+-- PLAIN
+  40 owners alive at loading, 1 opened it: beyond the block   1656 bytes; all ended: 0 left
+  40 owners alive at loading, all opened it: used of it   1656 bytes; all ended: 0 left
+ 126 owners alive at loading, 1 opened it: beyond the block   5096 bytes; all ended: 0 left
+ 126 owners alive at loading, all opened it: used of it   5096 bytes; all ended: 0 left
+ 127 owners alive at loading, 1 opened it: beyond the block   5136 bytes; all ended: 0 left
+ 127 owners alive at loading, all opened it: used of it   5136 bytes; all ended: 0 left
+1000 owners alive at loading, 1 opened it: beyond the block  40056 bytes; all ended: 0 left
+1000 owners alive at loading, all opened it: used of it  40056 bytes; all ended: 0 left
+40 owners, 500 rounds, each forgets a block, one owner lives: 828000 bytes more, 1656 a round; all ended: 0 left
+the same, nothing forgotten: 0 bytes more; all ended: 0 left
+  24 owners with   9 libraries, nobody opens:    10488 bytes, owners first;    10488, libraries first
+  24 owners with  28 libraries, nobody opens:    29792 bytes, owners first;    29792, libraries first
+ 100 owners with  50 libraries, nobody opens:   208400 bytes, owners first;   208400, libraries first
+1000 owners with 200 libraries, nobody opens:  8067200 bytes, owners first;  8067200, libraries first
+-- THIRD
+  40 owners alive at loading, 1 opened it: beyond the block     88 bytes; all ended: 0 left
+  40 owners alive at loading, all opened it: used of it     88 bytes; all ended: 0 left
+ 126 owners alive at loading, 1 opened it: beyond the block     96 bytes; all ended: 0 left
+ 126 owners alive at loading, all opened it: used of it     96 bytes; all ended: 0 left
+ 127 owners alive at loading, 1 opened it: beyond the block     96 bytes; all ended: 0 left
+ 127 owners alive at loading, all opened it: used of it     96 bytes; all ended: 0 left
+1000 owners alive at loading, 1 opened it: beyond the block    208 bytes; all ended: 0 left
+1000 owners alive at loading, all opened it: used of it    208 bytes; all ended: 0 left
+40 owners, 500 rounds, each forgets a block, one owner lives: 44000 bytes more, 88 a round; all ended: 0 left
+the same, nothing forgotten: 0 bytes more; all ended: 0 left
+  24 owners with   9 libraries, nobody opens:     2772 bytes, owners first;     2772, libraries first
+  24 owners with  28 libraries, nobody opens:     4368 bytes, owners first;     4368, libraries first
+ 100 owners with  50 libraries, nobody opens:    13200 bytes, owners first;    13000, libraries first
+1000 owners with 200 libraries, nobody opens:   125600 bytes, owners first;   124800, libraries first

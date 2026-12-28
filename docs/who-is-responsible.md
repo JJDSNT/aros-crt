@@ -51,9 +51,9 @@ So the direction of part 1 holds: 1145 changed lines are in `rom/task` and 1068 
 | --- | --- |
 | `task.resource` learns of ends by **replacing exec's own `RemTask()`** with `SetFunction()` | the need is met from outside |
 | Its hooks are called *"BEFORE exec removes the task"*, by its own header | a task on another CPU can still be running. *Who then frees what that task uses, frees too early* (I, not shown) |
-| **Five users without any tie to the CRT:** `security`, the `esys` audio driver, `dnssd`, and the graphics drivers `v3d` and `vc4gallium` | *no argument by number*, but each says in its comments what it lacks |
+| **Five users without any tie to the CRT:** `security`, the `esys` audio driver, `dnssd`, and the graphics drivers `v3d` and `vc4gallium` | *no argument by number.* **Looked at closely since: [four cases, three of them alike](what-iet-rt-was.md#4-do-the-five-users-reveal-one-responsibility), and for programs started from a Shell the end of the task is not enough** |
 | [#2438, then #2514](task-storage-history.md): slots freed too late, then too early, at last inside exec | the same lack, found twice in ten days |
-| exec's record of a task has had a field "for resource tracking", `iet_RT`, since 1997 ([e759f8148a](https://github.com/aros-development-team/AROS/commit/e759f8148a)). The *non-working remains* of the code outside exec were taken out in 2021 ([36d512db33](https://github.com/aros-development-team/AROS/commit/36d512db33)) | the thought is old, and was never finished. *That is no proof that it was right* |
+| exec's record of a task has had a field "for resource tracking", `iet_RT`, since 1997 ([e759f8148a](https://github.com/aros-development-team/AROS/commit/e759f8148a)). The *non-working remains* of the code outside exec were taken out in 2021 ([36d512db33](https://github.com/aros-development-team/AROS/commit/36d512db33)) | the thought is old; [what it was, and why it stopped](what-iet-rt-was.md). *That is no proof that it was right* |
 
 **What exec would owe, said without our structures:** two moments. *"It is about to end"*, in its own name if it ends itself, so that it can still act. *"It has ended"*, after no CPU runs it, in both cases, exactly once.
 
@@ -104,11 +104,11 @@ J has one idea and much machinery. The idea: *the younger of the two brings the 
 
 **Where it fails or is weaker, found by us and not hidden:**
 
-- **H9.** A library that is kept for one forgotten block keeps its record. Above some 120 owners alive at its loading that alone is more than 5 KB. *So as it stands it does not satisfy the contract in every case.* Room in pieces, the unused ones given back at unloading, would mend that, at the cost of more allocations. *Not tried.*
+- **H9.** A library that is kept for one forgotten block keeps its record. Above some 120 owners alive at its loading that alone is more than 5 KB. *So as it stands it does not satisfy the contract in every case.* ~~Room in pieces, the unused ones given back at unloading, would mend that.~~ *Corrected: it would lessen it; 127 living holders are still too many.* [Worst cases, guarantees and rules counted](plain-entries.md).
 - An owner that lives long and holds hundreds of kept libraries is slow to open, all of it under the lock: up to 61 entries were seen in one hold, against at most 32 by the code of J.
 - Room for each task, if every task is an owner from its birth: some 10 KB for 24 tasks with 9 libraries, 28 KB with 28. On x86_64 and AArch64 that is little; it is still 40 bytes where one bit would do.
 
-*What it shows whichever is chosen:* the part of J that was hard to get right, [two owners at one place](step-5-investigation.md#7-refuted), was not inherent. **The complexity of J buys room, not correctness and not time.** Neither is chosen. Between them lie mixtures: plain entries with the owner, bits with the library.
+*What it shows whichever is chosen:* the part of J that was hard to get right, [two owners at one place](step-5-investigation.md#7-refuted), was not inherent. **The complexity of J buys room, not correctness and not time.** Neither is chosen. ~~Between them lie mixtures.~~ *A mixture brings most of the rules back.*
 
 **Whose is this relation?** *"Who opened which library"* is about owners and modules. `stdc` happens to be the first to ask. It would belong to `lddemon` and the shared account, for every library that hands something out.
 

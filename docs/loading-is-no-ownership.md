@@ -118,9 +118,24 @@ H8 holds two things: possession is exact and does not depend on memory (*nothing
 
 Asked by the owner: do AROS of 1996 and 1997, the classic system and others help to tell *who asks, who owns, who uses, who has to release*? **Assessed as useful, if narrow and with the questions written first.** What we read already is in [other systems](other-systems.md), [the convergence of 1997](convergence-1997.md) and [the code of 1998, run](tracking-of-1998-run.md); not to be repeated.
 
-1. **Classic AmigaOS, the largest gap:** contracts of handing on, not of memory only. Messages, `tc_MemEntry`, pairs of get and release in libraries. *Does release need the library open?*
-2. **AROS 1996 to 1998 and ARP:** only the passing on of a resource and lists taken out of a task.
-3. **Two or three systems that name these roles.** Candidates from memory, *not verified:* NetWare, COM.
+**Order, revised after questions of the owner the same day:** first AROS's own history of `malloc()`, then classic AmigaOS, then what is left open in RISC OS and Plan 9. *NetWare and COM had been named from memory, without showing a gap that the others leave. They wait until one is shown.*
+
+1. **AROS's own `malloc()`.** The trail exists (**read**, history of the repository; *first look, not yet the investigation*):
+
+   | | | |
+   | --- | --- | --- |
+   | 2000-05-24 | [4f1d775ab6](https://github.com/aros-development-team/AROS/commit/4f1d775ab6) | one pool in each program's startup code; the note "must not be used in a shared library" comes in. *The message gives no reason* |
+   | 2001, 2002 | [fdb65cc756](https://github.com/aros-development-team/AROS/commit/fdb65cc756), [50c2934aeb](https://github.com/aros-development-team/AROS/commit/50c2934aeb) | another process may free a block while its owner lives; taken back a year later: "wasn't the correct one anyway" |
+   | 2011-09-04 | [02ce3fcdd0](https://github.com/aros-development-team/AROS/commit/02ce3fcdd0) | `arosc.library` no longer depends on fields in the task |
+   | 2013-09-08 | [8c3271ac59](https://github.com/aros-development-team/AROS/commit/8c3271ac59) | **the intention, in words:** not linked to modules by default, "but because these libraries are now peropenerbase they can be added to libraries **when certain precautions are made**" |
+   | the same day | [64c5a8be60](https://github.com/aros-development-team/AROS/commit/64c5a8be60) | `malloc()` moves to `stdc.library`, a base and a pool for each opener; the note goes. *The message does not mention it.* It went from about half of the functions that had it; 18 files have it today |
+   | 2026-10-25 | [5e23fd2970](https://github.com/aros-development-team/AROS/commit/5e23fd2970) (#1809) | one pool for each program, for memory "crossing the program, posixc, stdcio and pthread worker bases". **Libraries are not mentioned** |
+
+   *Open:* which precautions; whether the note was removed on purpose function by function; whether anybody discussed libraries at #1809. **H:** in 2013 *who opens the C library owns what it asks for,* so a library's block was the library's own; #1809 changed that for libraries without meaning to.
+   *This would speak against G3, not for it:* by the design of 2013 a library's blocks went with the library.
+2. **Classic AmigaOS:** contracts of handing on, not of memory only. Messages, `tc_MemEntry`, pairs of get and release in libraries. *Does release need the library open?*
+3. **RISC OS and Plan 9, only what we left open.** RISC OS: the *source* of its C library for modules, which we could not fetch; to whom belongs a block that a module asks for in a client's call? Plan 9: nothing new expected on blocks, [its answer needs a statement by the user](f79-other-models.md).
+4. AROS 1996 to 1998 and ARP: only the passing on of a resource.
 
 *Written before reading, what would speak against us:* a classic contract by which something handed over ends with closing the library (against G3); one in which who asks and in whose name it is asked differ, and the system goes by the first (against section 3). **It can not decide G3 or H8 by analogy.**
 

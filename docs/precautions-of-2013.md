@@ -22,7 +22,7 @@ Asked by the project owner on 2026-12-29. In September 2013 the C library was sp
 | undated | [discussion on ABI V1, copy at Wikibooks](https://en.wikibooks.org/wiki/Aros/Developer/ABIv1) | two bases in one task could serve "a shared library so that it's malloc allocates from another heap then the malloc inside the main program itself. **Another library could choose to share the libbase**", so that its output is the program's. *And:* "I think we can live without it" |
 | 2013 | [the workaround goes](https://github.com/aros-development-team/AROS/commit/0e26c16cb9) | "modules can have their own private libbase for these libraries" |
 
-**So the aim, in our words:** the state of the C library belongs to *who opened it*, not to the task that happens to call. A module can then have its own. That a library might instead work *in the name of its client* was seen as a choice of the library, and left aside.
+**So the aim, in our words:** the state of the C library belongs to *who opened it*, not to the task that happens to call. A module can then have its own. Sharing the client's state was seen as the other choice. *Corrected the same day:* it was not left aside. `posixc` has a base for each task, so a library that opens it in a program's task shares the program's; `stdc` is private. [What was thought dispensable belonged to another alternative](parallels-by-question.md#1-abi-v1-how-far-the-continuity-goes).
 
 ## 3. The precautions, one by one
 
@@ -67,7 +67,7 @@ Asked by the project owner on 2026-12-29. In September 2013 the C library was sp
 | | For "an evolution of the same aim" | Against |
 | --- | --- | --- |
 | **G1** | the same aim, in words (2010, 2013) and in the reason (the workaround). What tied the state to the caller's task came back in part with #1809 | - |
-| **In whose name** | the choice was seen: own heap, or the client's | thought dispensable. It chose a *base*, not the life of a block after the library |
+| **In whose name** | the choice was seen: own heap, or the client's; `stdc` and `posixc` stand for the two | the C library chooses by kind, not the library that uses it. It chose a *base*, not the life of a block after the library |
 | **G2, G3** | - | **no trace of such an aim,** and the design excludes both |
 | **A common `free()`** | wished for between parent and child (2009) | dropped in 2013: calls from several tasks with one base were thought to be enough |
 | **Forgotten blocks, growth, several CPUs** | - | not a subject then |

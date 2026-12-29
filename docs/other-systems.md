@@ -28,7 +28,7 @@
 
 ## RISC OS
 
-[`SharedCLibrary_LibInitModule`](https://www.riscosopen.org/wiki/documentation/show/SharedCLibrary_LibInitModule), documentation; *the source could not be fetched.*
+[`SharedCLibrary_LibInitModule`](https://www.riscosopen.org/wiki/documentation/show/SharedCLibrary_LibInitModule), documentation; *the source could not be fetched.* **Since read, [with a limit to hypothesis 6](parallels-by-question.md#risc-os-now-in-the-source):** the state is the module's own, its `malloc()` blocks are nobody's.
 
 A resident module is registered by a call of its own, other than a program's. It gives the workspace in which its copy of the library's data lies. *At each entry* into the module it has to set the offsets of its data, **and save those that were there before and put them back.**
 

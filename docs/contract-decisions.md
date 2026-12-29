@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: parallels are chosen by the problem they solve
+
+By the owner. No contract changed.
+
+- Wanted are mechanisms that teach something about identity, ownership, sharing, handing on and life, also from other settings; not systems that solved the problem of AROS's CRT. Each is pertinent by its problem and its guarantees. No implementation, old or new, is an oracle.
+- The interpretation that our work continues ABI V1 is to be assessed with what could refute it.
+- Historical intention, limits of circumstance and intrinsic needs are kept apart.
+
+**Result:** [parallels by question](parallels-by-question.md).
+
 ## 2026-12-29: the precautions of 2013, a hypothesis to be confronted
 
 By the owner. No contract changed.

@@ -118,7 +118,7 @@ H8 holds two things: possession is exact and does not depend on memory (*nothing
 
 Asked by the owner: do AROS of 1996 and 1997, the classic system and others help to tell *who asks, who owns, who uses, who has to release*? **Assessed as useful, if narrow and with the questions written first.** What we read already is in [other systems](other-systems.md), [the convergence of 1997](convergence-1997.md) and [the code of 1998, run](tracking-of-1998-run.md); not to be repeated.
 
-**Order, revised after questions of the owner the same day:** first AROS's own history of `malloc()`, then classic AmigaOS, then what is left open in RISC OS and Plan 9. *NetWare and COM had been named from memory, without showing a gap that the others leave. They wait until one is shown.*
+**Order, revised after questions of the owner the same day:** first AROS's own history of `malloc()`, then classic AmigaOS, then what is left open in RISC OS and Plan 9. *NetWare and COM had been named from memory, without showing a gap that the others leave. They wait until one is shown.* **Shown since, and read: [parallels by question](parallels-by-question.md);** RISC OS of point 3 as well.
 
 1. **AROS's own `malloc()`.** The trail exists (**read**, history of the repository; *first look, not yet the investigation*):
 

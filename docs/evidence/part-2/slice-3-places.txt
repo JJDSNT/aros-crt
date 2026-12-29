@@ -1,0 +1,147 @@
+Slice 3: places, objects, loans (F113). Hosted x86_64, one CPU, 2026-12-29, one run each. A script line of several commands shows only the output of the last one that is redirected.
+=== unchanged AROS [f1-u]
+[f1-u] Echo l
+muse 0 u: rc 0
+    l
+[f1-u] muse A kK: rc 0
+      k the library keeps a copy of my output, number 3
+      K behind the library's number 3: handle 42B676A0; my output 42CB0820: another
+[f1-u] muse B Kl: rc 0
+      K behind the library's number 3: handle 42B676A0; my output 42CB0820: another
+      l 7, errno of the library 0
+[f1-u] Echo x
+muse B2 Kl: rc 0
+    x
+[f1-u] muse C yK: rc 0
+      y client's file: library wrote -1, keeps a copy, number -1
+      K behind the library's number -1: handle 0; my output 42CB0820: none
+[f1-u] muse D KlY: rc 0
+      K behind the library's number -1: handle 0; my output 42CB0820: none
+      l -1, errno of the library 9
+      Y copy closed; the first client's file:
+=== unchanged AROS [f2-u]
+[f2-u] Echo l
+muse 0 u: rc 0
+    l
+[f2-u] musedos A kKSKl: rc 0
+      k the library keeps a copy of my output, number 3
+      K behind the library's number 3: handle 41DE66A0; my output 41F2F820: another
+      S wrote 33 through the copy; the second output has:
+      K behind the library's number 3: handle 41DE66A0; my output 41F2F820: another
+      l 7, errno of the library 0
+[f2-u] musedos B Kl: rc 0
+      K behind the library's number 3: handle 41DE66A0; my output 41F2F820: another
+      l 7, errno of the library 0
+[f2-u] musedos C Kl: rc 0
+      K behind the library's number 3: handle 41DE66A0; my output 41F2F820: another
+      l 7, errno of the library 0
+=== unchanged AROS [f3-u]
+[f3-u] Echo l
+muse 0 u: rc 0
+    l
+[f3-u] Echo x
+muse A k: rc 0
+    x
+[f3-u] muse B Ql: rc 0
+      Q the handle behind the library's copy is the one of the living Shell itself: yes
+      l 7, errno of the library 0
+=== slice 2 code of posixc [f1-S3]
+[f1-S3] Echo l
+muse 0 u: rc 0
+    l
+[f1-S3] muse A kK: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 498EBAF0; my output 498EBAF0: THE SAME
+[f1-S3] muse B Kl: rc 0
+      K behind the library's number 63: handle 498EBAF0; my output 498EBAF0: THE SAME
+    B: log
+      l 7, errno of the library 0
+[f1-S3] Echo x
+muse B2 Kl: rc 0
+    x
+[f1-S3] muse C yK: rc 0
+      y client's file: library wrote 26, keeps a copy, number 62
+      K behind the library's number 62: handle 42120650; my output 498EBAF0: another
+[f1-S3] muse D KlY: rc 0
+      K behind the library's number 62: handle 42120650; my output 498EBAF0: another
+      l 7, errno of the library 0
+      Y copy closed; the first client's file:
+        C: while the client lives
+        D: log
+=== slice 2 code of posixc [f2-S3]
+[f2-S3] Echo l
+muse 0 u: rc 0
+    l
+[f2-S3] musedos A kKSKl: DID NOT END
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 4224AC30; my output 4224AC30: THE SAME
+      S wrote 33 through the copy; the second output has:
+        A: to the second output
+        A: through the copy of the first
+        A: to the second output
+      K behind the library's number 63: handle 42741D80; my output 4224AC30: another
+[f2-S3] musedos B Kl: DID NOT END
+[f2-S3] musedos C Kl: DID NOT END
+    TRAP:
+        RSP=00000000423909a0  RBP=00000000423909c0  RIP=0000000051349e23
+        RAX=0000000000000000  RBX=000000004225a6f0  RCX=000000000000001a  RDX=0000000000000001
+    Task : 0x0000000042259B00 - RAM
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051349E23
+    Module ram-handler Segment 1 .text (0x0000000051348680) Offset 0x00000000000017A3
+    Function CmdWrite (0x0000000051349DD0) Offset 0x0000000000000053
+    RUN INCOMPLETE
+=== slice 3, place and object apart [f1-S4]
+[f1-S4] Echo l
+muse 0 u: rc 0
+    l
+[f1-S4] muse A kK: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 419C1CC0; my output 419C1CC0: THE SAME
+[f1-S4] muse B Kl: rc 0
+      K behind the library's number 63: handle 419C1CC0; my output 419C1CC0: THE SAME
+    B: log
+      l 7, errno of the library 0
+[f1-S4] Echo x
+muse B2 Kl: rc 0
+    x
+[f1-S4] muse C yK: rc 0
+      y client's file: library wrote 26, keeps a copy, number 62
+      K behind the library's number 62: handle 419C2220; my output 419C1CC0: another
+[f1-S4] muse D KlY: rc 0
+      K behind the library's number 62: handle 419C2220; my output 419C1CC0: another
+      l 7, errno of the library 0
+      Y copy closed; the first client's file:
+        C: while the client lives
+        D: log
+=== slice 3, place and object apart [f2-S4]
+[f2-S4] Echo l
+muse 0 u: rc 0
+    l
+[f2-S4] musedos A kKSKl: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 429AEC30; my output 429AEC30: THE SAME
+    A: through the copy of the first
+      S wrote 33 through the copy; the second output has:
+        A: to the second output
+        A: to the second output
+      K behind the library's number 63: handle 429AEC30; my output 429AEC30: THE SAME
+    A: log
+      l 7, errno of the library 0
+[f2-S4] musedos B Kl: rc 0
+      K behind the library's number 63: handle 429AEC30; my output 429AEC30: THE SAME
+    B: log
+      l 7, errno of the library 0
+=== slice 3, place and object apart [f3-S4]
+[f3-S4] Echo l
+muse 0 u: rc 0
+    l
+[f3-S4] Echo x
+muse A k: rc 0
+    x
+[f3-S4] muse B Ql: rc 0
+      Q the handle behind the library's copy is the one of the living Shell itself: yes
+      l 7, errno of the library 0
+
+=== suite 2.7, one run, 584 s: slice 3 with "in whose name it was asked for" (2) as the built-in value, against slice 2: no verdict differs
+main 47 pass, 8 fail; complement 87 pass, 17 fail, on both

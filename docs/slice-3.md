@@ -118,7 +118,7 @@ Branch `slice-3`, [`slice-3.diff`](../patches/part-2/experiments/slice-3.diff): 
 ### 9.1 In short
 
 1. **One mechanism serves both (H-1a, run).** A child of `vfork()` is to custody what a library is: a maker that ends before what it has made. The rule for the child is gone but for the one value that leaves it out, kept to compare with slice 2.
-2. **One principle may serve both as well, with different outcomes:** *what was made lives with the one in whose name it was asked for.* A library in a call works in its client's name, so its block stays with the client. A child works in its own name, so its block goes with it.
+2. **One principle may serve both as well, with different outcomes:** *what was made lives with the one in whose name it was asked for.* **(Narrowed in [section 11](#11-to-ask-to-hand-over-to-transfer): a default, not the principle.)** A library in a call works in its client's name, so its block stays with the client. A child works in its own name, so its block goes with it.
 3. **So the difference between the two contracts need not be written anywhere. It follows from who acts for whom.** *That is a hypothesis with one series of runs behind it.*
 4. **G3 has a legitimate intention and a poor measure** (9.4).
 
@@ -195,3 +195,126 @@ Branch `slice-3`, [`slice-3.diff`](../patches/part-2/experiments/slice-3.diff): 
 ### 9.7 Limits, and where we may deceive ourselves
 
 One CPU, one run, test libraries of our own. *The value we now favour is the one that needs least of us; that is a reason for suspicion.* To be tried against it: a store filled in one client's call and used by all after the library is gone; threads that ask in a program's name after its end; `gnulib` in the real `find`; the suite; missing memory. The search for real cases ([section 7](#7-real-cases-looked-for-before-the-build)) went once more through the AROS tree by words and found no new one; *programs outside it were not searched, so nothing follows from that.*
+
+## 10. F113: a place, an object, and a loan
+
+The [owner's question](contract-decisions.md#2026-12-29-to-ask-in-somebodys-name-to-hand-over-and-to-transfer-custody-are-three-relations): *do we confuse the identity of the call with the rights in an object acquired earlier?* **10.1 and 10.2 were written before the runs.**
+
+### 10.1 What the code does (read)
+
+Three things are called "file 1", and `posixc` keeps the first two in one structure:
+
+| | What it is | Whose, and until when |
+| --- | --- | --- |
+| **place** | "where output goes now": 0, 1, 2 | of the program of the moment; found anew in each call |
+| **object** | an open file with its position, shared by all numbers that `dup()` made | of who has a number for it, until the last one closes |
+| **loan** | the handle behind it, when the Shell opened it | of the Shell, which closes it when the program has ended. *Nobody who has the object is told* |
+
+- **a. The object outlives the loan.** `dup()` counts one more user of the object, as it should. At the end of the program the Shell closes the handle, and the object goes on pointing to it. *Upstream too.* Here identity is right, and **a right ends without a word.**
+- **b. The place writes into the object.** For a program without a C library, slice 2 puts the output of the moment *into the object* in each call. Whoever had acquired a copy earlier has the same object. **So the dynamic identity of the call changes something acquired before.** *That is the confusion the owner asked about, and it is ours.*
+
+### 10.2 Predictions
+
+| | Unchanged | Slice 2 |
+| --- | --- | --- |
+| **F1** the library keeps a copy of A's output, A ends, B calls: the handle behind the copy is the old address; if B's output has the same address, the line lands with B | as said, by chance | as said, by chance |
+| **F2** as F1, but a file that A itself *opened* | whole, *if the number is found at all* | whole |
+| **F3** program without a C library: copy kept, then `SelectOutput()`: the copy should go on to the first output | - | **goes to the second one** |
+
+**Remedy to be tried, in this experiment only.** *Place:* if the output of the moment is another one, and somebody else has the object, the place gets a new object. *Loan:* the object knows who had borrowed the handle; when that program ends, copies that are left lose it and say `EBADF`. No attempt to keep the file open: it was never ours. *Alternatives:* refuse the `dup()` (it is legitimate while the client lives); open the file again for the copy (another position, impossible for a pipe); lead it to `NIL:` (reports success, and hides the loss).
+
+### 10.3 Results
+
+[Output](evidence/part-2/slice-3-places.txt), [`muse`](../tests/part-2/muse.c). Hosted x86_64, one CPU, one run each.
+
+| | Unchanged AROS | Slice 2 | Place and object apart (branch `slice-3`) |
+| --- | --- | --- | --- |
+| **F1** the client that lent its output has ended | the copy points to the *loader's* output, as every file 1 there; 7 bytes "written", seen nowhere | the copy still has the old address; the next client's output got the same one; **the line lands there** | the same: *not repaired* |
+| **F2** a file that the client had opened itself | not reached (-1) | **whole:** both lines in the file | whole |
+| **F3** copy kept, then the client selects another output | - | **the copy follows to the second one;** when that is closed, the next line *crashes the RAM handler*, with the client alive | **stays with the first,** no crash |
+
+**So the answer is yes, in one of two halves.**
+
+- **b was that confusion.** A *place* is dynamic: it is found by who works now. An *object* has an identity of its own from the moment it is acquired, and no later call may change it. Slice 2 kept both in one structure. **The correction is small and adds no mechanism:** the place gets another object. *The same pattern stands in the public `updatestdio()` of upstream (read, not run).*
+- **a is something else.** There the identity is right, and *a right has ended without anybody saying so.* It is the counterpart of G3: there the thing vanishes while the right goes on; here the right vanishes while the thing goes on.
+
+### 10.4 The remedy for the loan, refuted before it was built
+
+10.2 proposed to end the loan with the client. **That would have been wrong:** without a redirection the client's output is the one of the Shell, *which lives on.* Run: after the client has ended, the handle behind the copy is still that of the living Shell, on unchanged AROS and on ours. A library that writes there works today, legitimately.
+
+*The end of the program is again a circumstance that mostly coincides with the end of the right.* It is the mistake of "who opened it" once more, and we were about to repeat it. **Only who closes the handle knows that the loan is over:** that is `Close()` of dos, or the lender who calls it.
+
+| Way | For | Against |
+| --- | --- | --- |
+| the lender's side tells: `Close()` lets those know who had asked for it | the one who knows says it; nothing is guessed; not only for the C library | touches dos, in a function that everybody uses. *Needs the owner* |
+| the borrower does not lend on: `dup()` of a borrowed handle is refused to a library | small, honest | takes away what works while the client lives |
+| nothing, written down: a copy of a borrowed output is valid as long as the lender keeps it open | it is the classic rule for a handle that is passed on | the error stays silent, and in another program's output |
+
+*Not chosen. None is needed for the rest of the slice.*
+
+## 11. To ask, to hand over, to transfer
+
+Three relations, and a fourth that they are measured by:
+
+| | What happens | Who knows of it | Can the system see it? |
+| --- | --- | --- | --- |
+| **asking** in somebody's name | a call is made while working for A | who makes the call | **yes**, by the name |
+| **handing over** | a pointer or a number reaches B, who may use it | giver and receiver | **no** |
+| **transfer of custody** | B now answers for its end, and the giver does not any more | both, *by the interface* | **no,** unless it is said. `free()` by B shows it, too late |
+| *opening* | A may call the library | exec | yes. *It says none of the three* |
+
+**Where they come apart, in cases already run:**
+
+| Case | Asked for | Handed to | Custody | What is owed | "asked for" (2) gives | "opened" (4) gives |
+| --- | --- | --- | --- | --- | --- | --- |
+| `chain s, l, b, o` library answers its client's request | A | A | A | whole | whole | in part |
+| `chain q` X keeps it for itself, during A's call | A | nobody | X | *goes with X* | too long, until A ends | too long |
+| `chain p` the same in X's set-up | X | nobody | X | goes with X | right | right |
+| `keepx l` X keeps it for itself, and closes Y | C | X | X | whole while X is there, *or X keeps Y open* | **lost** | **lost** |
+| `keepx h` C hands on to D | C | D | D | *open* | **lost** | whole by chance: D had opened Y |
+| lent only: FreeType's memory, a string of the library | A | A | the library | *nothing* after closing | whole: longer than owed | the same |
+| `lose`, F85: a client's block kept by a library | client | library | *not said* | accepted as lost | lost | lost |
+| `png_data_freer()` | client, *through the library's function* | library | library | whole | *not run* | - |
+| child of `vfork()`, forgotten | child | nobody | child | goes | right | right |
+| child of `vfork()`, F and T | child | parent | *not said* | *open* | lost | lost |
+
+**What this shows:**
+
+1. **"Asked for" is an approximation as well.** Better than "opened", as in the ordinary call all three relations coincide; but it is the name of a *request*, and the right comes from the *handing over*. We had called it the principle in 9.1. *That went too far.*
+2. **Its errors are of two kinds and of different weight.** *Too long* costs memory until a program ends. *Too short* loses a block, and happens exactly where custody passes to somebody other than who asked.
+3. **Too short has one form only in this table: a transfer to a third that nobody has said.** No rule can close that from outside (H-2). Every wider rule, "opened" too, buys single cases by chance.
+4. **So what a coherent organization owes is a default and a way to say otherwise.** *Default:* what was made stays as long as the one for whom it was asked. *To say otherwise exists for some resources already:*
+
+| Resource | How a transfer is said today |
+| --- | --- |
+| file | `dup()`: a reference of one's own. *Whole for a file that the client had opened (F2)* |
+| memory of exec | `AllocVec()` and `FreeVec()`: belongs to who has it. *The classic way, and it outlives everybody* |
+| memory of C | **nothing.** Or the library's own function, as in libpng |
+| library | keep it open (G1) |
+| state of a library | the declared form in its `.conf` |
+
+*That memory of C has no such word is no fault of AROS;* a program in C is one world with one end. **Whether AROS should have one is a question of an interface, for the owner, and not needed to go on.**
+
+**What would the reworded G3 be?** *For examination only; H1 and H8 stand as approved:* "A block stays as long as the one for whom it was asked, also when the library has gone. Who passes it on to somebody else takes care that it lasts." The second sentence puts the duty on the only party that knows. *Against it:* it asks something of programs that nobody has ever been told.
+
+## 12. The child of `vfork()`: three things to be kept apart
+
+| | What | Evidence | What follows |
+| --- | --- | --- | --- |
+| **The contract as intended** | the child is a program, with an end of its own; its heap goes at `_exit()` | exchange of the heap in 2011; written down in August 2013, with its reason (programs made for `fork()`) | default: it goes. *One rule with the library's, 9.1* |
+| **Historical adaptation** | since the split of September 2013 the child uses its parent's heap; ports use `vfork()` because there is no `fork()` | no word that the promise was taken back; git leaves three calls out *because they would stay in the parent* | evidence of a need, a child with a state of its own. **Neither a right to the parent's heap nor proof against one** |
+| **Legitimate transfer** | the child makes a thing *for* its parent, and both know | in memory: none found that is meant so. `quotearg.c` (F) comes nearest: *its author wrote for a copy and expects nothing back.* Files and pipes: always by number, by both | would need to be *said*. By number it is, for files |
+
+**So F is an accident of shared memory and no transfer (reading of `quotearg.c`),** but an accident that must not crash: after F the parent has a pointer to memory that is gone. *That is worse than what `fork()` would have given, where the parent keeps its old block.* The duty of principle 12 stays, and the choice is the owner's.
+
+## 13. State, and what is next
+
+**Suite 2.7** with "asked for" as the built-in value, one run: *no verdict differs from slice 2* (134 pass, 25 fail, the same ones). *It does not tell these rules apart well, so that shows no regression and no more.*
+
+| | |
+| --- | --- |
+| **Holds** | one mechanism for library and child; the default "stays with the one for whom it was asked" in all cases where asking and handing over coincide |
+| **Taken back** | that this is *the* principle (9.1). It is a default, and an approximation of the handing over |
+| **Corrected in our code** | place and object, F113 b |
+| **Open, for the owner** | the wording of G3; whether a transfer needs a word, and whose duty it is; the loan, F113 a; F and T |
+| **Next** | a store filled for one client and used by others; `gnulib` in the real `find`; missing memory; `updatestdio()`; the short matrix. *Then what slices 1 to 3 say together, before slice 4* |

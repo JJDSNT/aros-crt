@@ -1,3 +1,47 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index b7748c72..c3eacb1b 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -933,8 +933,8 @@ static int __init_nilfiles(struct PosixCIntBase *PosixCBase)
+     return f->opencount == 3;
+ }
+ 
+-/* A dos program changes its output by SelectOutput(), so it is asked each time. Whoever kept a copy of such a descriptor
+-   (dup()) holds the fcb: its handle then is the one of the last call */
++/* A dos program changes its output by SelectOutput(), so it is asked each time. 0, 1 and 2 are places here; what lies in them
++   is an object. Whoever kept a copy (dup()) has that object, and it stays what it was: the place gets another one */
+ BOOL __dos_stdfiles(struct __posixc_state *state)
+ {
+     struct Process *me = (struct Process *)FindTask(NULL);
+@@ -964,9 +964,26 @@ BOOL __dos_stdfiles(struct __posixc_state *state)
+     if (state->fd_ready)
+         for (i = 0; i < 3; i++)
+             if ((d = state->fd_array[i]))       /* the library may have closed it */
+-                d->fcb->handle = i == 0 ? Input() : i == 1 || !me->pr_CES ? Output() : me->pr_CES;
++            {
++                BPTR now = i == 0 ? Input() : i == 1 || !me->pr_CES ? Output() : me->pr_CES;
++
++                if (d->fcb->handle && d->fcb->handle != now && d->fcb->opencount > 1)
++                {
++                    fcb *f = AllocVec(sizeof(fcb), MEMF_ANY | MEMF_CLEAR);
++
++                    if (!f)
++                        break;
++                    InitSemaphore(&f->io_lock);
++                    f->opencount = 1;
++                    f->privflags = _FCB_DONTCLOSE_FH;
++                    f->flags = d->fcb->flags;
++                    __fcb_drop(d->fcb);
++                    d->fcb = f;
++                }
++                d->fcb->handle = now;
++            }
+     ReleaseSemaphore(&state->fd_sem);
+-    return state->fd_ready;
++    return state->fd_ready && i == 3;
+ }
+ 
+ void __free_dos_stdfiles(struct __posixc_state *state)
 diff --git a/compiler/crt/stdc/__stdc_child.c b/compiler/crt/stdc/__stdc_child.c
 index 7e228421..5baa3d46 100644
 --- a/compiler/crt/stdc/__stdc_child.c

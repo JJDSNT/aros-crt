@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: to ask in somebody's name, to hand over and to transfer custody are three relations
+
+By the owner, on the first series of slice 3.
+
+- **Three relations are to be told apart:** asking for something in somebody's name, handing a resource over, and transferring its custody. They may coincide, and are not equivalent.
+- **G3 is to be reworded, if at all, from there.** Perhaps opening was only a circumstantial approximation of the right that was meant. **H1 and H8 are not changed yet.**
+- **`vfork()`:** the contract originally meant, the historical adaptations, and a legitimate transfer of resources stay apart.
+- **F113 deserves special attention:** do we confuse the *dynamic identity of the call* with the identity of, or the rights in, an *object acquired earlier*?
+- **Different resources need no identical rules,** but coherent principles that let their contracts be expressed without artificial compensations.
+
 ## 2026-12-29: slice 2 is viable; slice 3: one principle perhaps, not one contract
 
 By the owner.

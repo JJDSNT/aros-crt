@@ -4,6 +4,7 @@
  *   k keeps a dup() of the client's descriptor n as its log
  *   h the handle behind the descriptor n, to *t; gives how often two were in here at once
  *   g text, packed by z1.library, to a copy of the descriptor n   x system(text)   a abort(), 77 if it returns   n the number of its log   d dup2(n, 1)   t stderr from a thread of its own */
+#include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -32,7 +33,8 @@ int Do(int what, int n, const char *t)
     case 'u': v = umask(0); umask(v); return v;
     case 'U': return umask(n);
     case 'd': return dup2(n, 1);
-    case 'k': return own = dup(n);
+    case 'k': case 'q': return own = dup(n);
+    case 'e': return errno;
 #ifndef NOZ
     case 'g': { gzFile g = gzdopen(dup(n), "wb"); int k = g ? gzputs(g, t) : -1; if (g) k = gzclose(g) ? -2 : k; return k; }
 #endif

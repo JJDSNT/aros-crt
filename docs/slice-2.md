@@ -169,3 +169,19 @@ The conclusion is limited to this mechanism. The GL library itself, with its dri
 2. **`dup2()` onto a library's number is refused.** POSIX allows it; today it mixes the files without a word.
 3. **Programs linked before**, whose threads say nothing.
 4. **`abort()` in a library** (QA-063): the name now says which program is meant. *Whether a library may end it is a question of contract.*
+
+## 8. Other targets
+
+2026-12-29, authorized by the owner. *8.1 was written before the builds and runs.* Same question and same classes as [slice 1, 8.1](slice.md#81-what-is-asked-and-what-is-not): is there an *obstacle*, not: is it fit to be integrated. What x86_64 has shown is not repeated.
+
+### 8.1 What is new for a target, and the predictions
+
+| New in slice 2 | Why a target could refuse it | Prediction |
+| --- | --- | --- |
+| a loaded library has no input and output of its own (`NIL:`) | m68k sets a library up in the process of `lddemon` | **Q1** as x86_64; *more robust than before, for the set-up asks nothing of the process it runs in* |
+| 0 to 2 are the client's, also of one without a C library | on m68k a classic program is entered by a `CallEntry()` of its own, and may have no name | **Q2** as x86_64. *Least certain on m68k* |
+| that place goes when the program ends, told by `task.resource` | the end was not told on m68k ([slice 1, 8.7](slice.md#87-the-end-of-a-program-on-m68k-never-told)) | **Q3** no memory lost, on m68k too |
+| a second list of locks: states and tables | several CPUs | **Q4** two clients at once in one library, each gets its own; no standstill |
+| `CallProgram()`, from slice 1, not run since on PC and AArch64 | - | **Q5** `tleft`, `loadby`, `tsees`, `exits` as before |
+
+**Refuted if** a target needs a rule that x86_64 does not have. Files can not be created in our guest of the native PC (class E, [8.4](slice.md#84-results)), so there the client writes to its output only.

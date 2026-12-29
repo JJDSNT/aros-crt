@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: coherence of the modules is meant, not a count
+
+By the owner. No contract changed.
+
+- Lower complexity does not mean counting code. It means the modular coherence of the CRT's architecture: duties in the right place, clear borders, legitimate dependences, and an end of the compensating mechanisms that came up over the years.
+- No new front of measuring. Back to the central question: how the architectural intention of AROS is given form by a more coherent organization of its components, invariants kept, character kept.
+
+**Proposal, for deliberation:** [a coherent C library](coherent-crt.md).
+
 ## 2026-12-29: the purpose: overcome compromises and lower the complexity
 
 By the owner. No contract changed.

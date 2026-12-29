@@ -1,0 +1,235 @@
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index ce0290d2..73db6ab0 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -15,6 +15,9 @@
+ 
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+    the pointer to the malloc() block it lies in sits in front of the mark. */
++struct __stdc_memctx;
++void __stdc_memctx_last(struct __stdc_memctx *ctx);
++
+ #define MEMALIGN_MAGIC ((size_t) 0x57E2CB09)
+ 
+ #endif
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index fd4c3c54..f096c222 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -37,6 +37,11 @@ struct __stdc_memctx {
+     struct Task         *task;
+     APTR                retaddr;
+     ULONG               refcnt;
++    /* TEST BUILD: blocks that are out, and one for whoever the memory belongs to. When a loaded library goes, what is out
++       passes to the memory of who had loaded it (heir), and goes with that or with the last block */
++    LONG                blocks;
++    IPTR                loader;
++    struct __stdc_memctx *heir;
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index c7626cb9..000964ac 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -60,7 +60,11 @@
+         }
+         else {
+             size += MALLOC_HDRSIZE;
+-            FreePooled (((APTR *)mem)[1], mem, size);
++            struct __stdc_memctx *ctx = ((APTR *)mem)[1];
++
++            FreePooled (ctx->pool, mem, size);
++            if (__atomic_sub_fetch(&ctx->blocks, 1, __ATOMIC_ACQ_REL) == 0)
++                __stdc_memctx_last(ctx);
+         }
+     }
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 0aca8ddf..4628c9e2 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -71,7 +71,8 @@
+     mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
+     if(mem) {
+         *((size_t *)mem) = size;
+-        ((APTR *)mem)[1] = StdCBase->mempool;   /* TEST BUILD: whoever frees it finds the pool it came from. Room for it is there where the header is 16 bytes */
++        ((APTR *)mem)[1] = StdCBase->memctx;    /* TEST BUILD: whoever frees it finds the memory it came from. Room for it is there where the header is 16 bytes */
++        __atomic_add_fetch(&StdCBase->memctx->blocks, 1, __ATOMIC_RELAXED);
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;
+@@ -94,6 +95,17 @@ static struct SignalSemaphore __stdc_memsem;
+ #define __stdc_retaddr(task) ((APTR)CurrentTaskRun())
+ 
+ /* Slots may name a context that has since been freed */
++/* what a loaded library gets at a time. It decides what one forgotten block costs when the library has gone */
++#ifndef MODULE_PIECE
++#define MODULE_PIECE 65536L
++#endif
++
++#ifdef CENSUS
++#define RESIDUE(c) bug("[residue] module %p: %d blocks out, loader %s\n", msg->tnm_Run, (int)(c)->blocks - 1, (c)->loader ? "known" : "-")
++#else
++#define RESIDUE(c)
++#endif
++
+ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+ {
+     struct __stdc_memctx *it;
+@@ -121,7 +133,19 @@ static struct __stdc_memctx *__stdc_memctx_module(IPTR run)
+ 
+ static void __stdc_memctx_free(struct __stdc_memctx *ctx)
+ {
++    struct __stdc_memctx *it, *next;
++
+     Remove((struct Node *)ctx);
++again:
++    ForeachNodeSafe(&__stdc_memctxs, it, next) {
++        if(it->heir == ctx) {
++            /* It kept something for this one. A library that goes empty passes it on; else its right has ended */
++            if((it->heir = ctx->heir))
++                continue;
++            __stdc_memctx_free(it);
++            goto again;
++        }
++    }
+     DeletePool(ctx->pool);
+     FreeMem(ctx, sizeof(*ctx));
+ }
+@@ -133,14 +157,24 @@ AROS_UFH3S(IPTR, __stdc_runends,
+ {
+     AROS_USERFUNC_INIT
+ 
+-    struct __stdc_memctx *ctx;
++    struct __stdc_memctx *ctx, *heir;
+ 
+     if(msg->tnm_Action == TNA_RUNENDS && TASKRES_ISMODULE(msg->tnm_Run)) {
+         ObtainSemaphore(&__stdc_memsem);
+         if((ctx = __stdc_memctx_module(msg->tnm_Run))) {
+             ctx->retaddr = NULL;        /* a base that it forgot to close: goes with that */
+-            if(!ctx->refcnt)
+-                __stdc_memctx_free(ctx);
++            if(!ctx->refcnt) {
++                RESIDUE(ctx);
++                if(ctx->loader)
++                    ForeachNode(&__stdc_memctxs, heir)
++                        if((IPTR)heir->retaddr == ctx->loader && heir != ctx) {
++                            ctx->heir = heir;
++                            break;
++                        }
++                /* our own share. If blocks are out, the last one takes the memory with it */
++                if(__atomic_sub_fetch(&ctx->blocks, 1, __ATOMIC_ACQ_REL) == 0 || !ctx->heir)
++                    __stdc_memctx_free(ctx);
++            }
+         }
+         ReleaseSemaphore(&__stdc_memsem);
+     }
+@@ -151,6 +185,15 @@ AROS_UFH3S(IPTR, __stdc_runends,
+ 
+ static struct Hook __stdc_runhook;
+ 
++/* free(): that was the last block of a memory that belongs to nobody any more */
++void __stdc_memctx_last(struct __stdc_memctx *ctx)
++{
++    ObtainSemaphore(&__stdc_memsem);
++    if(__stdc_memctx_live(ctx) && ctx->blocks == 0)
++        __stdc_memctx_free(ctx);
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
+     struct Task *me = FindTask(NULL);
+@@ -177,9 +220,15 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     if(!ctx) {
+         ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
+         if(ctx) {
+-            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L);
++            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, TASKRES_ISMODULE(CurrentTaskRun()) ? MODULE_PIECE : 65536L, 4096L);
+             if(ctx->pool) {
+                 ctx->task = me;
++                ctx->blocks = 1;
++                if(__stdc_runhook.h_Entry && TASKRES_ISMODULE(CurrentTaskRun()) && TASKRES_HASPROGRAMS(TaskResBase)) {
++                    struct TaskProgram *setup = CurrentTaskProgram();
++
++                    ctx->loader = setup ? setup->tp_Former : 0;
++                }
+                 ctx->retaddr = __stdc_retaddr(me);
+                 AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
+                 if(__stdc_memslot > 0)
+@@ -312,6 +361,13 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+         ctx = (struct __stdc_memctx *)GetParentTaskStorageSlot(__stdc_memslot);
+         if(!__stdc_memctx_live(ctx))
+             ctx = NULL;
++        else if(TASKRES_HASPROGRAMS(TaskResBase)) {
++            /* a library that this one loads is loaded for the program */
++            struct TaskProgram *program = CurrentTaskProgram();
++
++            if(program)
++                program->tp_Former = (IPTR)ctx->retaddr;
++        }
+     }
+     SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+     ReleaseSemaphore(&__stdc_memsem);
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index f1a153f3..02100b27 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -306,12 +306,22 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                     BOOL runs = TASKRES_HASRUNS(TaskResBase);
+                     IPTR former = 0;
+                     APTR saved = NULL;
++                    struct TaskProgram setup;
+ 
+                     if (runs)
+                     {
+-                        former = CurrentTaskRun();
++                        struct TaskProgram *program = CurrentTaskProgram();
++                        IPTR loader;
++
++                        loader = former = CurrentTaskRun();
++                        /* a thread works for the program whose memory it has */
++                        if (program && program->tp_Former && !TASKRES_ISMODULE(former))
++                            loader = program->tp_Former;
+                         saved = SaveTaskStorage();
+                         BeginTaskRun(TASKRES_MODULERUN(seglist));
++                        /* TEST BUILD: and for whom */
++                        AddTaskProgram(&setup);
++                        setup.tp_Former = loader;
+                     }
+                     Forbid();
+                     InitResident(res, seglist);
+@@ -319,6 +329,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                     Permit();
+                     if (runs)
+                     {
++                        RemTaskProgram(&setup);
+                         BeginTaskRun(former);
+                         RestoreTaskStorage(saved);
+                     }
+diff --git a/rom/task/run.c b/rom/task/run.c
+index b808beec..9ed40209 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -38,7 +38,7 @@ AROS_LH0(IPTR, CurrentTaskRun, struct TaskResBase *, TaskResBase, 24, Task)
+ AROS_LH1(VOID, AddTaskProgram, AROS_LHA(struct TaskProgram *, program, A0), struct TaskResBase *, TaskResBase, 25, Task)
+ {
+     AROS_LIBFUNC_INIT
+-    program->tp_Task = FindTask(NULL); program->tp_Run = RunNow(TaskResBase); program->tp_Left = NULL; program->tp_Users = NULL; program->tp_HasLeft = FALSE;
++    program->tp_Task = FindTask(NULL); program->tp_Run = RunNow(TaskResBase); program->tp_Left = NULL; program->tp_Users = NULL; program->tp_HasLeft = FALSE; program->tp_Former = 0;
+     task_ListLock(TaskResBase); AddHead((struct List *)&TaskResBase->trb_Programs, (struct Node *)program); task_ListUnlock(TaskResBase);
+     AROS_LIBFUNC_EXIT
+ }
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 71e9faf0..9e8f2e4c 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -102,6 +102,7 @@ struct TaskProgram
+        called it, lowers *tp_Users when it is out of it, and does what tp_Last says if that was the last one */
+     LONG                *tp_Users;
+     VOID                (*tp_Last)(struct ExecBase *);
++    IPTR                tp_Former;              /* set-up of a module: for whom it is loaded. The record is in lddemon's frame */
+ };
+ #define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
+ 

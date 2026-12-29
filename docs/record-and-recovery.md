@@ -108,6 +108,10 @@ Agreed by the owner, 2026-12-28. **Test programs only,** on the small build with
 3. **A stand-in, no call in passing.** `posixc.library` changes the current directory of whoever closes it, `dos` counts the one that ends. In a process of its own both do no harm.
 4. **It is recovery as well as it can be, no guarantee.** If there is no memory for the process, things stay as they do today. *Nobody is refused anything (H5), nobody waits (H7): who removes a program finds its memory back a little later.*
 
+### What was shown, and what was not
+
+**Shown:** recovery of what is on record is *feasible*, one CPU, with test programs. **Not shown:** that it respects everybody's right. *The consent of the one who left is not enough for that: what a third party may still use is not his alone to give back.* [Three classes, and the same border in H1](memory-after-a-library.md#5-the-same-border-as-in-the-recovery).
+
 ### Open
 
 - **Who has consented? (V6)** The startup code puts the program's libraries on record without the author's having said so. For the program's *own* end nothing changes by it: its C memory goes then in any case. For `RemTask()` it does: today that memory stays, and a partner may be using it. *(a)* for all C programs; *(b)* only for those that ask for it; *(c)* not at all. **For the owner to decide, later; principle 12 speaks against (a) as long as nobody has shown that no such program exists.**

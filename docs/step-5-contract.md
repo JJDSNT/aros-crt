@@ -4,7 +4,7 @@
 
 > **H4 was corrected by the owner on 2026-12-28:** it had lost the condition of M2 and M3. [Both wordings, reasons, consequences, results judged again](h4-corrected.md). H3 and H9 are untouched.
 >
-> **Under examination, not changed:** the ground of "Closing the library does not end it" in H1. [Is H1 a need, or a premise of ours?](ground-of-h1.md)
+> **Under examination, not changed:** the ground of "Closing the library does not end it" in H1. [Is H1 a need, or a premise of ours?](ground-of-h1.md) [Three guarantees in one](memory-after-a-library.md)
 
 ## 1. The question, without a mechanism
 

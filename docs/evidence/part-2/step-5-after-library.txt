@@ -1,0 +1,392 @@
+What a library gave, after the library (H1). Hosted x86_64, one CPU, 2026-12-29. 0 unchanged AROS; EXl exit-statement; LKl loader-keeps; LKp the same with pieces of 4 KB for libraries; LKc the same with a census
+=== ordinary C program, lent
+[unchanged]
+== lk-03
+    m: whole
+    t: whole
+    s: LOST
+[unchanged]
+== lk-01
+    n: bytes for each round 48742
+[unchanged]
+== lk-04
+[lk-04] lent n: DID NOT END
+    TRAP:
+    Task : 0x00000000416AEFD0 - lent
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+[unchanged]
+== lk-0
+[lk-0] lent mtsomt: DID NOT END
+    m: whole
+    t: whole
+    s: LOST
+    o: whole
+[lk-0] lent n: DID NOT END
+[lk-0] lent f: DID NOT END
+    TRAP:
+    Task : 0x000000004245F530 - lent
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x0000000050CF24B2
+    Module kernel Segment 1 .text (0x0000000050CEB000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+[EXl]
+== lk-e
+    m: LOST
+    t: LOST
+    s: LOST
+    o: whole
+    m: LOST
+    t: LOST
+    n: bytes for each round 0
+    f: bytes for each round 0
+[LKl, first form: a thread's library is not the program's]
+== lk-l
+    m: whole
+    t: LOST
+    s: LOST
+    o: whole
+    m: whole
+    t: LOST
+    n: bytes for each round 78016
+    f: bytes for each round 78016
+[LKl]
+== l1
+    m: whole
+    t: whole
+    s: LOST
+    o: whole
+    m: whole
+    t: whole
+    n: bytes for each round 78016
+    f: bytes for each round 78016
+    p: 54 ticks
+[LKp]
+== l2
+    m: whole
+    t: whole
+    s: LOST
+    o: whole
+    m: whole
+    t: whole
+    n: bytes for each round 58560
+    f: bytes for each round 58560
+    p: 104 ticks
+=== 4 million blocks taken and given back by a library, 20000 out at a time, three times, alone on the machine: LKl, LKp, EXl
+== p1
+    p: 53 ticks
+    p: 56 ticks
+    p: 58 ticks
+== p2
+    p: 65 ticks
+    p: 66 ticks
+    p: 63 ticks
+== p3
+    p: 50 ticks
+    p: 52 ticks
+    p: 51 ticks
+=== all comes back with the program that had loaded it
+== n1
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 78016 bytes missing
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255881216
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 78016 bytes missing
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255881216
+    m: whole
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255881216
+    n: bytes for each round 78016
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255881216
+    n: bytes for each round 78016
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255881216
+=== own tests, LKl
+== r1
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again i
+       library loaded, A lives: first block whole, second whole
+    again l
+       library loaded, A lives: first block whole, second whole
+    again j
+       library loaded, A lives: first block whole, second whole
+    again c
+       A ended, 78016 bytes less; library loaded, B there: block whole
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+== r2
+    u:
+       all ended and unloaded: 0 bytes missing
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3376 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: -16 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+== r3
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 78032 bytes missing
+    g:
+       A alive, each round: -100976 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    e:
+       A alive, each round: -101104 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    p:
+       the library stays, each program: 101088 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+== r4
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 10 rounds: 128 bytes more; the set-up's block whole, the others whole; after unloading 128 bytes missing
+    forgets, 100 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 1000 rounds: 139264 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, in its opener's name, 100 rounds: 78032 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    9473 turns, 7613 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    9281 turns, 7483 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    9217 turns, 7420 blocks freed meanwhile, 0 wrong; 0 bytes missing
+== r5
+    ok  outer program after three inner ones that left: 0
+    ok  outer program after three inner ones that left: 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255863648
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255863600
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255863552
+== r6
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4281; its file is closed
+        ended heap: rounds 50, on record 51, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3565
+== r7
+        ended thread: rounds 2, on record 3, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5560; ok  the thread worked on: 100 turns, 0 bad
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 145065
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4262; its file is closed
+== r8
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+== rc
+    ok  race: 0 damaged, 0 refused; 2 ticks
+=== the same on EXl
+== r9
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again h
+       unloaded, A lives: first block LOST, second LOST
+    again i
+       library loaded, A lives: first block whole, second whole
+    again l
+       library loaded, A lives: first block whole, second whole
+    again j
+       library loaded, A lives: first block whole, second whole
+    again c
+       A ended, 78000 bytes less; library loaded, B there: block whole
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 16 bytes missing
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+== ra
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block LOST
+       givetwo unloaded: 0 bytes missing
+    g:
+       A alive, each round: -100976 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    e:
+       A alive, each round: -101104 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    p:
+       the library stays, each program: 101104 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+=== census: libraries opened, closed, unloaded; what stdc says at their end
+== l4
+    decortheme.library: was there
+    coolimages.library: was there
+    stdcio.library: was there
+    fd.library has gone
+    mathffp.library stays
+    kms.library: was there
+    keymap.library: was there
+    oop.library: was there
+    cybergraphics.library: was there
+    openurl.library has gone
+    freetype2.library has gone
+    commodities.library: was there
+    dnssd.library has gone
+    asl.library: was there
+    cgxvideo.library stays
+    rexxsyslib.library: was there
+    prometheus.library does not open
+    uuid.library has gone
+    bz2.library has gone
+    zstd.library has gone
+    gallium.library has gone
+    amigaguide.library has gone
+    vmm.library does not open
+    reaction.library has gone
+    dos.library: was there
+    pccard.library has gone
+    m68kemu.library stays
+    identify.library has gone
+    ptedit.library has gone
+    expat.library has gone
+    icon.library: was there
+    application.library has gone
+    realtime.library has gone
+    nonvolatile.library has gone
+    diskfont.library: was there
+    usergroup.library: was there
+    version.library has gone
+    muiscreen.library: was there
+    mathieeesingbas.library stays
+    popupmenu.library has gone
+    reqtools.library has gone
+    datatypes.library: was there
+    vulkan.library has gone
+    partition.library: was there
+    dos64.library: was there
+    iffparse.library: was there
+    tiff.library has gone
+    stdc.library: was there
+    z1.library: was there
+    rexxsupport.library has gone
+    decorator.library: was there
+    layers.library: was there
+    aros.library: was there
+    lzma.library: was there
+    mathieeesingtrans.library has gone
+    bluetooth.library: was there
+    muimaster.library: was there
+    intuition.library: was there
+    workbench.library: was there
+    mathieeedoubbas.library has gone
+    jfif.library: was there
+    utility.library: was there
+    asyncio.library has gone
+    pam.library: was there
+    dosrelative.library has gone
+    lowlevel.library stays
+    accounts.library has gone
+    nipc.library: was there
+    translator.library stays
+    mathieeedoubtrans.library has gone
+    services.library: was there
+    gadtools.library: was there
+    nvdisk.library: was there
+    graphics.library: was there
+    utf8proc.library has gone
+    envoy.library has gone
+    codesets.library has gone
+    locale.library: was there
+    png.library: was there
+    m68kjit.library has gone
+    posixc.library: was there
+    camd.library has gone
+    mathtrans.library has gone
+    givetwo.library has gone
+    giveone.library: was there
+    own.library does not open
+    hears.library has gone
+    givethree.library has gone
+    opened 44, unloaded 38
+     12 [residue] module: 0 blocks out, loader known
+      1 [residue] module: 2 blocks out, loader known
+=== model after.py 8
+8927 states; blocks given, library unloaded, asked at each step
+      there for who has it  gone though he lives  kept, no opener lives
+G1                       0                  1120                      0
+G2                     498                   622                      0
+G2+                    996                   124                      0
+H1                    1120                     0                      0
+all                   1120                     0                     74
+=== the census again, without any library of ours
+     11 [residue] module: 0 blocks out, loader known
+    opened 41, unloaded 35
+=== suite 2.7: differences, LKl (<) and EXl (>)
+== main
+22c22
+<     observed: -16 bytes of the first program stay (library's own: 947424; margin 256); missing after the unloading 0
+---
+>     observed: 32 bytes of the first program stay (library's own: 947424; margin 256); missing after the unloading 0
+130c130
+< T16 a: reported, bytes for each program: 124967
+---
+> T16 a: reported, bytes for each program: 124947
+== compl
+222,225c222,225
+< T30 v_one, valid: pass (1 of 1)
+<     1x 1
+< T30 v_one, grown and freed: pass (1 of 1)
+<     1x (1, 1)
+---
+> T30 v_one, valid: FAIL (1 of 1)
+>     1x 0
+> T30 v_one, grown and freed: FAIL (1 of 1)
+>     1x (0, 0)
+238c238
+<     1x -0 bytes missing for each program, the block has 20000
+---
+>     1x 0 bytes missing for each program, the block has 20000
+
+[exited with code 0]

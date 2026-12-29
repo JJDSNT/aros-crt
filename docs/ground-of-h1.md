@@ -2,6 +2,8 @@
 
 2026-12-28, asked by the owner after the [independent evaluations](evaluation-1.md). **H1 to H9 stay in force as approved, and nothing in AROS was changed.** This page examines two of them. Marks: **read**; *model* (build machine, one thread); **shown** in AROS or on classic systems; **derived**; *open*.
 
+> **Continued 2026-12-29:** [H1 on the second approach](memory-after-a-library.md): three guarantees in one sentence; two of them kept by `stdc` alone, run.
+
 ## In short
 
 1. **The part of H1 that costs almost everything has no sufficient ground so far:** *"Closing the library does not end it."* None of the three sources that we cite says it. The step from them to H1 was ours, and it was presented to the owner as if the sources carried it.

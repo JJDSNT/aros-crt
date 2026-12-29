@@ -1,0 +1,271 @@
+Slice 3, hosted x86_64, one CPU, 2026-12-29, one run each. holder VALUE: 0 nobody, 1 who had it made, 2 in whose name it was asked for, 4 who opened it, sums; 17: as slice 2 (1 for libraries, nobody for a child).
+In the first series (h3a) "tforkx" said "whole" of memory that had been given back, as it refilled another pool, and then crashed at free(). Those lines are left out; the test was corrected and run again (h3c).
+
+=== chain, value 17
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain s:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 LOST (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+=== play, value 17
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 0/1 other 11/11; kept for nobody 0/12; missing 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 10/10 byloader 0/0 other 11/11; kept for nobody 0/18; missing 0
+=== chain, value 0
+      chain n:  1 LOST (0)  2 LOST (0)  3 LOST (-16)  4 LOST (0)  5 LOST (16)  6 LOST (0)
+      chain s:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain l:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (-16)
+      chain b:  1 LOST (16)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain o:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+=== play, value 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 1/1 other 11/11; kept for nobody 0/11; missing 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 4/4 opener 10/10 byloader 0/0 other 7/7; kept for nobody 0/18; missing 0
+=== chain, value 1
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain s:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 LOST (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+=== play, value 1
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 0/1 other 11/11; kept for nobody 0/12; missing 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 10/10 byloader 0/0 other 11/11; kept for nobody 0/18; missing 0
+=== chain, value 2
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+=== play, value 2
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 1/1 other 11/11; kept for nobody 0/12; missing 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 0/4 byloader 0/0 other 13/13; kept for nobody 0/14; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 0/10 byloader 0/0 other 15/15; kept for nobody 0/24; missing 0
+=== chain, value 4
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (-16)  5 whole (16)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+=== play, value 4
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 0/1 other 0/11; kept for nobody 0/24; missing 0; holes that looked whole
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 0/4 byloader 0/0 other 0/13; kept for nobody 0/27; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 0/10 byloader 0/0 other 0/15; kept for nobody 0/39; missing 0; holes that looked whole
+=== chain, value 6
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+=== play, value 6
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 0/1 other 0/11; kept for nobody 0/24; missing 0; holes that looked whole
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 0/4 byloader 0/0 other 0/13; kept for nobody 0/27; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 0/10 byloader 0/0 other 0/15; kept for nobody 0/39; missing 0
+=== tforkx, keepx, value 17
+[h3c-17] Echo as slice 2: rc 0
+    as slice 2
+[h3c-17] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 83 of 5000 bytes whole
+[h3c-17] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-17] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+      keepx h: Y unloaded: yes; D, who opened Y, finds 522 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+=== tforkx, keepx, value 0
+[h3c-0] holder 0: rc 0
+    holder: 0
+[h3c-0] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 20 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 20 of 5000 bytes whole
+[h3c-0] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-0] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+=== tforkx, keepx, value 1
+[h3c-1] holder 1: rc 0
+    holder: 1
+[h3c-1] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 20 of 5000 bytes whole
+[h3c-1] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 5996 KB of them still there
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-1] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+      keepx h: Y unloaded: yes; D, who opened Y, finds 522 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+=== tforkx, keepx, value 2
+[h3c-2] holder 2: rc 0
+    holder: 2
+[h3c-2] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 522 of 5000 bytes whole
+[h3c-2] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-2] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+=== tforkx, keepx, value 3
+[h3c-3] holder 3: rc 0
+    holder: 3
+[h3c-3] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 522 of 5000 bytes whole
+[h3c-3] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 5996 KB of them still there
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-3] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+=== tforkx, keepx, value 4
+[h3c-4] holder 4: rc 0
+    holder: 4
+[h3c-4] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 522 of 5000 bytes whole
+[h3c-4] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-4] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+      keepx h: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+=== tforkx, keepx, value 6
+[h3c-6] holder 6: rc 0
+    holder: 6
+[h3c-6] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 522 of 5000 bytes whole
+[h3c-6] tforkx NFTASL: rc 0
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[h3c-6] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+      keepx h: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+=== a library keeps dup() of a client's output, slice 2
+[h3k-S] Echo l
+muse 0 u: rc 0
+    l
+[h3k-S] muse A sk: rc 0
+    A: library's stderr
+      s 0
+      k the library keeps a copy of my output, number 63
+[h3k-S] Echo between, another program: rc 0
+    between, another program
+[h3k-S] muse B l: rc 0
+    B: log
+      l 7
+[h3k-S] muse C sL: rc 0
+    C: library's stderr
+      s 0
+      L log:
+        NOT OPENED
+[h3k-S] Type SYS:out/2.txt: rc 0
+    l
+=== a library keeps dup() of a client's output, unchanged AROS
+[h3k-u] Echo l
+muse 0 u: rc 0
+    l
+[h3k-u] muse A sk: rc 0
+      s 0
+      k the library keeps a copy of my output, number 3
+[h3k-u] Echo between, another program: rc 0
+    between, another program
+[h3k-u] muse B l: rc 0
+      l 7
+[h3k-u] muse C sL: rc 0
+      s 0
+      L log:
+        NOT OPENED
+[h3k-u] Type SYS:out/2.txt: rc 0
+    l

@@ -52,6 +52,7 @@ int main(int argc, char **argv)
         case 'T': { char b[80]; pthread_t t; int k; tfd = open("T:muse.t", O_CREAT | O_RDWR | O_TRUNC, 0666); pthread_create(&t, NULL, call, text(n, "from a thread")); pthread_join(t, NULL); lseek(tfd, 0, SEEK_SET); k = read(tfd, b, 79); b[k > 0 ? k - 1 : 0] = 0; OUT("  T a thread of the client let it write %ld, read back '%s'\n", (IPTR)tr, (IPTR)b); close(tfd); break; }
         case 'D': { int fd = open("T:muse.d", O_CREAT | O_RDWR | O_TRUNC, 0666); r = Do('n', 0, 0); errno = 0; { int g = dup2(fd, r); OUT("  D library has %ld, dup2() on it gives %ld, errno %ld\n", r, (IPTR)g, (IPTR)errno); } close(fd); break; }
 #endif
+        case 'k': r = Do('k', 1, ""); OUT("  k the library keeps a copy of my output, number %ld\n", r); break;
         case 'R': { long h; ULONG cpus = 0; int k, bad = 0, both = 0, first = Do('h', 1, (char *)&h); APTR KernelBase = OpenResource("kernel.resource"); for (k = 0; k < 20000; k++) { both = Do('h', 1, (char *)&h); if (h != (long)Output()) bad++; cpus |= 1UL << KrnGetCPUNumber(); if (k % 2000 == 1999) Delay(1); } OUT("  R 20000 calls: %ld times not my output; two in the library at once %ld times meanwhile; CPUs %lx\n", (IPTR)bad, (IPTR)(both - first), (IPTR)cpus); break; }
         case 'L': { BPTR f = Open("T:mlib.log", MODE_OLDFILE); char b[60]; OUT("  L log:\n"); if (!f) OUT("    NOT OPENED\n"); while (f && FGets(f, b, 60)) OUT("    %s", (IPTR)b); if (f) Close(f); break; }
     }

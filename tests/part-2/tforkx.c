@@ -19,6 +19,8 @@ static int childs, why, ret; static char *volatile sink; static char *block; sta
 static void bye(void) { write(1, "       the parent's atexit() function: at the end of the program\n", 65); }
 static void childbye(void) { childs++; }
 static int whole(char *p, int c, int n) { int i, w = 0; for (i = 0; i < n; i++) w += p[i] == c; return w; }
+/* takes the free memory of the system, so that a block that was given back does not look whole by chance */
+static void fill(void) { static const int size[] = { 66000, 21000, 6100, 1200, 400, 150 }; static char *a[600]; int i; for (i = 0; i < 600; i++) if ((a[i] = AllocMem(size[i % 6], MEMF_ANY))) memset(a[i], 9, size[i % 6]); for (i = 0; i < 600; i++) if (a[i]) FreeMem(a[i], size[i % 6]); }
 static int waitfor(pid_t p) { int st = -1; return p > 0 && waitpid(p, &st, 0) == p && WIFEXITED(st) ? WEXITSTATUS(st) : -1; }
 static void *thread(void *a) { errno = 8; if ((kid = vfork()) == 0) { errno = 77; _exit(4); } return (void *)(IPTR)errno; }
 int main(int argc, char **argv)
@@ -46,19 +48,19 @@ int main(int argc, char **argv)
         before = AvailMem(MEMF_ANY); for (i = 0; i < 200; i++) { if ((p = vfork()) == 0) { sink = malloc(30000); memset(sink, 1, 30000); _exit(0); } waitfor(p); } after = AvailMem(MEMF_ANY);
         printf("    N need: 200 children forgot 30000 bytes each: %ld KB of them still there\n", (long)(before - after) / 1024); break;
     case 'A': block = malloc(100); memset(block, 1, 100); if ((p = vfork()) == 0) { block = realloc(block, 6000); if (block) memset(block + 100, 1, 5900); _exit(block ? 0 : 1); } r = waitfor(p);
-        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); } fill();
         printf("    A realloc(): the parent finds %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
     case 'F': block = malloc(100); memset(block, 1, 100); if ((p = vfork()) == 0) { free(block); block = malloc(6000); memset(block, 1, 6000); _exit(0); } waitfor(p);
-        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); } fill();
         printf("    F the same by free() and malloc(): the parent finds %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
     case 'S': block = malloc(20000); memset(block, 1, 20000); if ((p = vfork()) == 0) { block = realloc(block, 6000); _exit(0); } waitfor(p);
-        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); } fill();
         printf("    S the child makes a block of the parent smaller: %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
     case 'L': block = aligned_alloc(256, 512); memset(block, 1, 512); if ((p = vfork()) == 0) { block = realloc(block, 6000); memset(block + 512, 1, 5488); _exit(0); } waitfor(p);
-        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); } fill();
         printf("    L the child enlarges an aligned block of the parent: %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
     case 'T': block = NULL; if ((p = vfork()) == 0) { block = malloc(6000); memset(block, 3, 6000); _exit(0); } waitfor(p);
-        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); } fill();
         n = whole(block, 3, 6000); printf("    T transfer: the parent finds %d of 6000 bytes whole", n); fflush(stdout);
         if (n == 6000) { free(block); printf(", and frees it\n"); } else printf("; not freed, it is gone\n"); break;
     } fflush(stdout); }

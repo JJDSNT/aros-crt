@@ -15,3 +15,5 @@ void *Own(int size) { unsigned char *m = malloc(size); int i; if (m) for (i = 0;
 void *Private(void) { return mine; }
 void *ForYou(void) { return OpenLibrary(Y, 0); }
 void KeepOne(void) { if (!y) y = OpenLibrary(Y, 0); if (y && !mine) mine = More(y, 5000); }
+/* closes Y, and goes on with the block that it took from it: allowed only if somebody still answers for the block */
+void Shut(void) { if (y) CloseLibrary(y); y = NULL; }

@@ -2,6 +2,14 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: binary compatibility with compiled programs comes last
+
+**By the owner:** at this stage we want to understand and judge the coherence of the organization. *Binary compatibility with programs already compiled is the last priority.* It must not shape decisions of architecture too early, nor lead to new compensating mechanisms. Incompatibilities are recorded and understood; **their resolution belongs to a later stage.**
+
+**Not to fail silently stays in force, and is a different thing** from guaranteeing binary compatibility.
+
+*How we read it:* the [decision of 2026-12-28](#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only) on programs of classic AmigaOS is not withdrawn; its time is later. **Changes of behaviour that also meet programs linked again are not binary compatibility** (F125, F128): principle 12 holds for them as before.
+
 ## 2026-12-29: two results of equal weight; no silent wrong behaviour; form is no ownership
 
 **By the owner:**

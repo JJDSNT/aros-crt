@@ -1,0 +1,109 @@
+T09, what exec() hands on. Hosted x86_64, one CPU, one run each
+
+== unchanged_AROS
+== k
+S0 not in this campaign: take it from one with the same programs and systems
+T09 a, mask: pass (1 of 1)
+    23
+T09 a, directory: pass (1 of 1)
+    System:S
+T09 a, variable: pass (1 of 1)
+    kept
+T09 a, open: pass (1 of 1)
+    old new parent
+T09 a, closed: pass (1 of 1)
+    (0, 9)
+T09 a, ignored: FAIL (1 of 1)
+    0
+T09 a, caught: pass (1 of 1)
+    0
+T09 a, exit functions: pass (1 of 1)
+    0
+T09 a, flushed data: pass (1 of 1)
+    flushed new
+T09 a, result: pass (1 of 1)
+    7
+T09 a, parent: pass (1 of 1)
+    (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 b, mask: pass (1 of 1)
+    23
+T09 b, directory: pass (1 of 1)
+    System:S
+T09 b, variable: pass (1 of 1)
+    kept
+T09 b, open: pass (1 of 1)
+    old new
+T09 b, closed: FAIL (1 of 1)
+    (1, 0)
+T09 b, ignored: FAIL (1 of 1)
+    0
+T09 b, caught: pass (1 of 1)
+    0
+T09 b, exit functions: pass (1 of 1)
+    0
+T09 b, flushed data: pass (1 of 1)
+    flushed new
+T09 b, result: pass (1 of 1)
+    7
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 c, end of data: pass (1 of 1)
+    (1, 1)
+T09 d, end of data: FAIL (1 of 1)
+    (1, 'line', 1)
+T09 e, end of data: INCONCLUSIVE, controls: must pass pass (1 of 1), wrong case NOT reported; FAIL (1 of 1)
+    (1, 'line', 1)
+
+== experiment-1,_linked_again
+== clean
+S0 not in this campaign: take it from one with the same programs and systems
+T09 a, mask: pass (1 of 1)
+    23
+T09 a, directory: pass (1 of 1)
+    System:S
+T09 a, variable: pass (1 of 1)
+    kept
+T09 a, open: pass (1 of 1)
+    old new parent
+T09 a, closed: pass (1 of 1)
+    (0, 9)
+T09 a, ignored: FAIL (1 of 1)
+    0
+T09 a, caught: pass (1 of 1)
+    0
+T09 a, exit functions: pass (1 of 1)
+    0
+T09 a, flushed data: pass (1 of 1)
+    flushed new
+T09 a, result: pass (1 of 1)
+    7
+T09 a, parent: pass (1 of 1)
+    (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 b, mask: pass (1 of 1)
+    23
+T09 b, directory: pass (1 of 1)
+    System:S
+T09 b, variable: pass (1 of 1)
+    kept
+T09 b, open: pass (1 of 1)
+    old new
+T09 b, closed: FAIL (1 of 1)
+    (1, 0)
+T09 b, ignored: FAIL (1 of 1)
+    0
+T09 b, caught: pass (1 of 1)
+    0
+T09 b, exit functions: pass (1 of 1)
+    0
+T09 b, flushed data: pass (1 of 1)
+    flushed new
+T09 b, result: pass (1 of 1)
+    7
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 c, end of data: pass (1 of 1)
+    (1, 1)
+T09 d, end of data: pass (1 of 1)
+    (1, 'line', 0)
+T09 e: INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), wrong case NOT reported; INCONCLUSIVE (1 of 1 crashed or did not end)
+    library stays 0000000000000001

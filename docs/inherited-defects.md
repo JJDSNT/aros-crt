@@ -2,6 +2,8 @@
 
 2026-12-29, stage [A3b](roadmap.md#before-the-judgement-the-inherited-defects-again), **first pass: only from evidence that we have, no new runs.** Numbers F.. are those of the [inventory](../AI_context/findings.md), where source and test of each stand. *No judgement of the architecture. Nothing here authorizes a correction.*
 
+**Order of priorities** ([owner](contract-decisions.md#2026-12-29-binary-compatibility-with-compiled-programs-comes-last)): the coherence of the organization is judged by *programs linked again*. What meets only programs linked before is recorded in [section 10](#10-programs-linked-before-recorded-for-later) and decides nothing here.
+
 **Five questions for each:** does it come from the fragmented evolution of the CRT? Does the organization resolve it, shown by a run? Does it show a gap in the organization? Is it independent? Do we change how often it happens, or what follows from it?
 
 ## 1. The suite on both systems, case by case
@@ -49,11 +51,11 @@ Suite 2.7, the same programs, *linked with the SDK of unchanged AROS*; one run e
 
 ## 4. Independent of the organization
 
-Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34** signal mask (P1 *a*). By their own runs or by reading:
+Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34** signal mask (P1 *a*), **F10, F11** what `exec()` hands on (T09). By their own runs or by reading:
 
 - **exec, `dos`, kernel:** F67, F68, F71, F78, F92, F100, F105; `lddemon` F64, F69, F70, F86, F90; `task.resource` F103.
 - **other libraries:** F94, F101; **F102** (`bsdsocket.library`) is *the same kind of fault as #2100 without any tie to the CRT*: it finds a program by its task.
-- **`posixc`, `stdc`, `libpthread`, single functions:** F01 to F06 (descriptors), F10, F11, F35, F45, F47 to F49, F57, F74, F75, F106, F108.
+- **`posixc`, `stdc`, `libpthread`, single functions:** F01 to F06 (descriptors), F35, F45, F47 to F49, F57, F74, F75, F106, F108.
 - **genmodule:** F26 (a number used up at each load), F62, F104.
 - **several CPUs:** F60 (`Forbid()` taken for a lock). *F59 was in a prototype only.*
 
@@ -61,14 +63,14 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 
 ## 5. Not placed yet
 
-- **Resolved by intention, no run found in this pass:** F07, F08, F12, F15 to F18, F21, F22, F27, F33, F54, F55, F58, F80. *Some have been run on earlier lines (part 1, part 2), which is not the same as on the slices.*
+- **Resolved by intention, no run found in this pass:** F07, F15 to F18, F22, F27, F33, F54, F55, F58, F80. *Some have been run on earlier lines (part 1, part 2), which is not the same as on the slices.*
 - **Origin unknown:** F42 to F44, F53, F61, F65, F110, F116, F124.
 - **Questions rather than defects:** F13, F28 (a blocked thread; `Exit()` with one is a [limit](slice-4-libraries.md) of ours too), F36 to F39, F46. *F32, F40, F41, F89 were not gone through in this pass.*
 
 ## 6. What this pass says, and what not
 
 - **For the organization:** every defect of section 2 comes from one question answered by a stand-in, *who is it, and when does it end*. F102 shows the same outside the CRT.
-- **Against it, or to be watched:** the gains are mostly for programs linked again. Those linked before are partly *worse off* than on unchanged AROS: wrong state in silence, a lost line, ten times the loss after `Exit()`; F125; the gaps of section 3 are mostly one, *a right that nobody states*.
+- **Against it, or to be watched:** F125 and F128, worse than unchanged AROS *also for programs linked again*; T07; the gaps of section 3 are mostly one, *a right that nobody states*.
 - **Not shown:** anything on several CPUs, and how often a fault happens. One run each.
 
 **Next, small and chosen for the question:** the first group of section 5 on the slices, where a test exists; the cost of F86 and F90 counted by openings.
@@ -116,6 +118,34 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 
 | | Result |
 | --- | --- |
+| **F12** a library opened by the new program keeps the old one's pipe open | **resolved:** T09 *d* fails on unchanged AROS, passes here ([both](evidence/part-2/t09-both.txt)). *From the fragmented evolution: whose files does an opening hold?* T09 *e*: no verdict |
+| **F08, F52** a process that outlives the program that made it | **not resolved:** T24 *b* crashes at the same place on both, linked again too: it calls through the base of a program that has ended. *With F125 and F128 it is one question: for whom does a plain process work?* |
+| **F21** `getenv()` of a library keeps its copy for everybody | **not resolved,** by reading: the copy lies in the library's own opening, which we did not touch. *From the fragmented evolution, small* |
 | **F82, F83** | stay with us as on unchanged AROS: 48 to 60 bytes for a command line; about 340 for a program from Workbench |
 | **F73** | the stale cases are right on both here (`pfiles stale`); *the crash of the unchanged system did not come in this run, so it shows no gain* |
 | **F50** | **says nothing:** `Avail FLUSH` went well in 10 of 10 guests of the experiment, *and in 6 of 6 of the control* |
+
+## 10. Programs linked before: recorded, for later
+
+*No compensation is built for these, and they do not count in the judgement of the organization.* Each is marked by whether it fails **silently**, which is not to stay so.
+
+| | Silent? |
+| --- | --- |
+| T20 *r*: threads with relative bases work in the wrong state | **yes** |
+| T20 `l_one`: a thread's line does not arrive | **yes** |
+| T16: 126 KB left after `Exit()` (F127) | **yes** |
+| T21 *r*: 113 KB instead of 33 KB in each round | **yes** |
+
+## 11. Where the review stands
+
+**One question explains most of what is resolved:** who runs, and when does it end (#2100, F12, F14, F19, F30, F31, F51, F77, F81).
+
+**Two questions make up what is missing in the organization:**
+
+1. **A party that says nothing.** Plain processes (F08, F52, F125, F128), blocks that change hands (F20, F85), a library's own thread (F122).
+2. **A fact that we had and dropped:** which library made the opening (T07).
+
+**Independent** is about half of the inventory, mostly exec, `lddemon` and single functions.
+
+*Still not placed:* the list of section 5, those without a run on the slices, the rest of unknown origin. **They do not hold up the judgement:** each is named, and none is counted for the organization.
+

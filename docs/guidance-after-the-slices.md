@@ -12,6 +12,8 @@ Set by the project owner on 2026-12-29, for the first experimental release and t
 6. **Then the [inherited defects](roadmap.md#before-the-judgement-the-inherited-defects-again),** with five questions for each. Knowledge that we have comes first; no decision is opened again without new grounds; no duty to repair all of AROS.
 7. **Method:** predictions before runs, controls that can refute, observation apart from reading, real software, readiness to revise. The architecture is not defended for what was invested in it, nor given up for a difficulty of circumstance.
 
+8. **Added the same day:** [binary compatibility with compiled programs comes last](contract-decisions.md#2026-12-29-binary-compatibility-with-compiled-programs-comes-last); not to fail silently stays in force and is a different thing.
+
 ## Original
 
 > **1. Preservação do propósito.** Nosso propósito continua sendo tornar coerente a evolução historicamente fragmentada do CRT do AROS, preservando as responsabilidades legítimas, os contratos e as particularidades históricas do sistema. A redução da complexidade deve decorrer dessa coerência, não de uma contagem de linhas ou da obrigação artificial de eliminar mecanismos. Uma compensação que permaneça deve ser compreendida e justificada pela responsabilidade que exerce.

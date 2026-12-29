@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: intention, need, technical possibility, practicability
+
+By the owner. No contract changed.
+
+- Technically possible is not practicable: effort, people, means of investigation and of showing guarantees conditioned the decisions of the time. AI changes this, not the intrinsic limits.
+- The finds of history are no new oracles. The intention of the pioneers does not decide what we build, nor their limits what we leave.
+- Sought are the problems behind those initiatives, and answers under the circumstances of today, by guarantees that can be verified.
+
+**Assessment:** [four questions, not one](possible-then-possible-now.md#6-four-questions-not-one). *Proposed, open:* practicability as a criterion in the comparison of the lines.
+
 ## 2026-12-29: intention and the means of an age are two things
 
 By the owner; [principle 17](../AGENTS.md). No contract changed.

@@ -14,7 +14,7 @@
 | **d** | its lack is named as a limit | a question that was seen |
 | **e** | silence | **nothing**, neither wish nor refusal |
 
-And "it was too hard then" needs evidence of its own: a reason given at the time, or a means that did not exist. *If others did it in those years with the same means, it was possible.*
+And "it was too hard then" needs evidence of its own: a reason given at the time, or a means that did not exist. *If others did it in those years, it was technically possible.* **That is not yet practicable for AROS:** [section 6](#6-four-questions-not-one).
 
 ## 2. Our guarantees, judged so
 
@@ -61,3 +61,33 @@ The change of 2001 puts in front of each block *the pool it came from*, so that 
 - **Small machines.** On m68k bytes and cycles are a present condition, not a memory of the past.
 
 *Possible today and once out of reach is not yet right.* G2 and G3 are still to be judged by their need. **Silence in the history does not count against them any more than for them.**
+
+## 6. Four questions, not one
+
+*Added the same day, after the owner's objection:* section 4 weighed only whether a thing **could be built**. Whether these people could build, show and keep it is another question.
+
+| | Asks | Is answered by |
+| --- | --- | --- |
+| **Intention** | what did they want? | their words and code. *Binds nobody* |
+| **Need** | what fails without it, for whom? | a failure, reproduced today. **The only one that can ground a guarantee** |
+| **Technical possibility** | does anything exclude it? | the intrinsic limits |
+| **Practicability** | can it be built, shown, brought in **and kept** by those who are there? | effort, people, tests; *it changes with the years* |
+
+**What the history shows of practicability (read):** the split of the C library was [decided on 2008-12-14](https://github.com/aros-development-team/documentation/commit/753c815), stood as done in a branch in [January 2011](https://github.com/aros-development-team/documentation/commit/af049ca), and came into the main line in September 2013: *nearly five years, more than half of them after it was built.* All 30 commits of the last series were entered by one person, with others credited in some messages. **The dear part was not the idea but bringing it in.** For 1997 and 2002 no such reason is on record; for 2002 the message says that there was no need. *We do not fill that in.*
+
+### The three initiatives and we
+
+| | Problem they met | What they left open | Ours |
+| --- | --- | --- | --- |
+| 1996, 1997 | a program ends and leaves things behind | whose they are when one task runs many programs; who still uses them | life after an end |
+| 2001, 2002 | memory crosses from one owner to another | the owner may end first | handing on, freeing |
+| 2008 to 2013 | a module lives longer than the task that calls | what a module *gives* to its client | identity |
+
+They did not seek one design, and no line of descent joins them. **What converges is the problem: in one address space with shared libraries, who asks, who uses and who ends are different parties.** Each initiative held one of the three and let the others go. *This is our reading, made knowing the end;* its test is whether the synthesis needs all three facts. So far it does: it notes who asked, lets others free, and hears of ends.
+
+### What it means for the synthesis
+
+1. **Need decides.** G1 and F20 have failures that can be reproduced. For G2 and G3 no real library was found that needs them. *That, and not the history, is what they lack.*
+2. **History gives test cases.** Each reason for stopping is a question to us: 1997, does it work for a program that never asked; 2001, does the holder outlast the end; 2013, does the module need to know about it.
+3. **Practicability is a criterion of the solution.** To be judged for each line beside its guarantees: can it come in small steps, each right by itself; how much must a maintainer understand; can the tests be run without us. *Five years between done and merged is the warning.*
+4. **AI changes the cost of searching, building and checking. It does not change** who has to agree, who maintains, or what only hardware can show.

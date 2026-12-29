@@ -29,7 +29,7 @@
 | --- | --- | --- |
 | the common owner object as the holder of all kinds (about 1100 lines) | told ends; each service keeps its own, as in Plan 9 | **order:** `posixc` before `stdio` before `stdc`. **Threads:** a run that has ended while one works |
 | holders in `lddemon` (most of 1039 lines) | the fact "opened by" told, the policy in `stdc` | **H1 decided;** then H5, H6, H8 (no new refusal, exact without memory) with it. *These were the reason for most of these lines* |
-| comparing return addresses in genmodule | the number of the run | *old binaries keep guessing* |
+| comparing return addresses in genmodule | the number of the run | nothing for binaries: what is not linked again goes on as today, *a consequence to record, [no requirement](contract-variants.md)* |
 
 ## Not to be concluded
 

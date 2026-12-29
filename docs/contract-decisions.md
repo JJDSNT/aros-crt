@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: the precautions of 2013, a hypothesis to be confronted
+
+By the owner. No contract changed.
+
+- To be told apart: the original intention, the guarantees really delivered, and the restrictions of the time.
+- *Hypothesis, not premise:* our work may be an evolution of the same aim, beyond limits that stayed through the later reworks of the CRT.
+
+**Result:** [it holds for G1, not for G2, G3 or a common `free()`](precautions-of-2013.md). **Open, for the owner:** the ground of G2 (today's behaviour is two months old); "nothing outlives the library" as a control in the comparison; who may free a library's block.
+
 ## 2026-12-29: loading alone gives no right; H8 and G3 stay open
 
 By the owner.

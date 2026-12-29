@@ -31,7 +31,7 @@
 
 | Who still lives | | Unchanged | M | O | P | synthesis, *loader* | synthesis, *every opener* |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| somebody has it open | G1 | *crashes* | 0 of 378 | 0 | 0 | 0 | 0 |
+| somebody has it open | G1 | [*by option `k`*](precautions-of-2013.md#4-what-was-delivered-run) | 0 of 378 | 0 | 0 | 0 | 0 |
 | loaded, nobody has it open | | | 0 of 286 | 0 | 0 | 0 | 0 |
 | who was given it, and had loaded it | G2 | | 0 of 9 | 0 | 0 | 0 | 0 |
 | who was given it; another had loaded it | **G3** | | **0 of 26** | **0** | **24 of 25** | **24 of 25** | **0 of 26** |
@@ -41,7 +41,7 @@
 
 - After all have ended nothing is missing (below 100 bytes); with `Exit()` some 1 KB in *all* lines.
 - *The numbers of a class differ where a block was lost before it came there.*
-- **Unchanged AROS crashes in all six histories tried in a guest of their own** (300 to 900 steps, always at the same place in the allocator; one of 200 steps ended). *So there is no column to compare with.* In three of them a library had allocated after its loader's end, the failure M with which this work began; **in the other three it had not. The cause of those is not determined.** H: the end of the loader takes the memory of the library, and its closing frees into it.
+- **Unchanged AROS crashed in all six histories tried in a guest of their own.** *Corrected the same day:* the cause is an act of the test. A program calls its own `free()` for a library's block, and AROS gives it to the wrong pool ([F20](../AI_context/findings.md)). Our lines allow it. **With option `k`, without that act, the unchanged system ends all histories tried, and [there is a column](precautions-of-2013.md#4-what-was-delivered-run).** "Unchanged keeps" and "loses" depend there on who had loaded.
 - The class of G2 is small (9). The last but one is the largest: *a third who had only opened the library.* G3 as we speak of it covers both; **they may deserve different answers:** the one was given the block, the other never.
 
 **What the histories do not contain,** a library that closes its C library and opens it again:

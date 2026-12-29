@@ -1,0 +1,135 @@
+What the C library of 2013 gives a library. Hosted x86_64, one CPU, 2026-12-29
+b1809: base 5e0716c030 + close1 with patches/part-2/experiment-before-1809.diff, that is one pool for each base of stdc.library, as from 2013-09-08 to 2026-10-25; 0: the same without it. The other names as in convergence.txt. Test libraries have ONE base
+
+=== chain nslpqob on b1809. In brackets: bytes missing
+      chain n:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain s:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain l:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain o:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain b:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+
+=== play with k: no program free()s a library's block
+== b1809
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/48 loader 1/1 opener 3/3 byloader 0/0 other 16/16; kept for nobody 0/28; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/51 loader 3/3 opener 3/3 byloader 3/3 other 23/23; kept for nobody 0/19; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/42 loader 1/1 opener 4/4 byloader 0/0 other 14/14; kept for nobody 0/23; missing 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/53 loader 0/0 opener 8/8 byloader 0/0 other 23/23; kept for nobody 0/22; missing 0
+== 0
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/48 loader 0/1 opener 2/3 byloader 0/0 other 13/17; kept for nobody 0/33; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/51 loader 0/3 opener 2/3 byloader 0/3 other 23/25; kept for nobody 0/26; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/42 loader 0/1 opener 0/4 byloader 0/0 other 10/16; kept for nobody 0/32; missing 0; holes that looked whole
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/53 loader 0/0 opener 8/8 byloader 0/0 other 20/23; kept for nobody 0/25; missing 0
+== M.2-p
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/48 loader 0/1 opener 0/3 byloader 0/0 other 0/18; kept for nobody 0/48; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/51 loader 0/3 opener 0/3 byloader 0/3 other 0/25; kept for nobody 0/51; missing 0; holes that looked whole
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/42 loader 0/1 opener 0/4 byloader 0/0 other 0/16; kept for nobody 0/42; missing 48
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/53 loader 0/0 opener 0/8 byloader 0/0 other 0/27; kept for nobody 0/53; missing 0
+== SYm
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/48 loader 0/1 opener 0/3 byloader 0/0 other 18/18; kept for nobody 0/30; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/51 loader 0/3 opener 0/3 byloader 0/3 other 25/25; kept for nobody 0/26; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/42 loader 0/1 opener 0/4 byloader 0/0 other 16/16; kept for nobody 0/26; missing 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/53 loader 0/0 opener 0/8 byloader 0/0 other 27/27; kept for nobody 0/26; missing 0
+== SYl
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/48 loader 0/1 opener 3/3 byloader 0/0 other 16/16; kept for nobody 0/29; missing 0; holes that looked whole
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/51 loader 0/3 opener 3/3 byloader 0/3 other 25/25; kept for nobody 0/23; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/42 loader 0/1 opener 4/4 byloader 0/0 other 14/14; kept for nobody 0/24; missing 0; holes that looked whole
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/53 loader 0/0 opener 8/8 byloader 0/0 other 23/23; kept for nobody 0/22; missing 0
+
+=== the same, 200 steps, and with threads (P2-s: parts 1 and 2)
+== b1809
+    seed 11: 19 programs, 8 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 1/1 opener 2/2 byloader 0/0 other 1/1; kept for nobody 0/7; missing 0
+    seed 12: 17 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 2/2 opener 1/1 byloader 0/0 other 1/1; kept for nobody 0/6; missing 0
+    seed 13: 15 programs, 11 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/6 loader 0/0 opener 2/2 byloader 0/0 other 1/1; kept for nobody 0/3; missing 0
+    seed 14: 17 programs, 6 loadings, 8 blocks, 0 refused; lost of open 0/8 rest 0/8 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/8; missing 0
+    seed 11, threads: 17 programs, 5 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/11; missing 0
+    seed 12, threads: 21 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 0/0 byloader 1/1 other 0/0; kept for nobody 0/9; missing 0
+    seed 13, threads: 14 programs, 8 loadings, 9 blocks, 0 refused; lost of open 0/9 rest 0/9 loader 1/1 opener 1/1 byloader 0/0 other 3/3; kept for nobody 0/4; missing 0
+== 0
+    seed 11: 19 programs, 8 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/1 opener 2/2 byloader 0/0 other 1/1; kept for nobody 0/8; missing 0
+    seed 12: 17 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/2 opener 0/1 byloader 0/0 other 1/3; kept for nobody 0/9; missing 0
+    seed 13: 15 programs, 11 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/6 loader 0/0 opener 0/2 byloader 0/0 other 0/1; kept for nobody 0/6; missing 0
+    seed 14: 17 programs, 6 loadings, 8 blocks, 0 refused; lost of open 0/8 rest 0/8 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/8; missing 0
+    seed 11, threads: 17 programs, 5 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/11; missing 0
+    seed 12, threads: 21 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 0/0 byloader 0/1 other 0/0; kept for nobody 0/10; missing 0
+    seed 13, threads: 14 programs, 8 loadings, 9 blocks, 0 refused; lost of open 0/9 rest 0/9 loader 0/1 opener 1/1 byloader 0/0 other 3/4; kept for nobody 0/5; missing 0
+== M.2-p
+    seed 11: 19 programs, 8 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/1 opener 0/2 byloader 0/0 other 0/2; kept for nobody 0/11; missing 0
+    seed 12: 17 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/2 opener 0/1 byloader 0/0 other 0/3; kept for nobody 0/10; missing 0; holes that looked whole
+    seed 13: 15 programs, 11 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/6 loader 0/0 opener 0/2 byloader 0/0 other 0/1; kept for nobody 0/6; missing 0
+    seed 14: 17 programs, 6 loadings, 8 blocks, 0 refused; lost of open 0/8 rest 0/8 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/8; missing 0
+    seed 11, threads: 17 programs, 5 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/11; missing 0
+    seed 12, threads: 21 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 0/0 byloader 0/1 other 0/0; kept for nobody 0/10; missing 0
+    seed 13, threads: 14 programs, 8 loadings, 9 blocks, 0 refused; lost of open 0/9 rest 0/9 loader 0/1 opener 0/1 byloader 0/0 other 0/4; kept for nobody 0/9; missing 0
+== P2-s
+    seed 11: 19 programs, 8 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/1 opener 0/2 byloader 0/0 other 0/2; kept for nobody 0/11; missing 0
+    seed 12: 17 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/2 opener 0/1 byloader 0/0 other 0/3; kept for nobody 0/10; missing 0
+    seed 13: 15 programs, 11 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/6 loader 0/0 opener 0/2 byloader 0/0 other 0/1; kept for nobody 0/6; missing 0
+    seed 14: 17 programs, 6 loadings, 8 blocks, 0 refused; lost of open 0/8 rest 0/8 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/8; missing 0
+    seed 11, threads: 17 programs, 5 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/11; missing 0
+    seed 12, threads: 21 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 0/0 byloader 0/1 other 0/0; kept for nobody 0/10; missing 0
+    seed 13, threads: 14 programs, 8 loadings, 9 blocks, 0 refused; lost of open 0/9 rest 0/9 loader 0/1 opener 0/1 byloader 0/0 other 0/4; kept for nobody 0/9; missing 0
+== SYm
+    seed 11: 19 programs, 8 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/1 opener 0/2 byloader 0/0 other 2/2; kept for nobody 0/9; missing 0
+    seed 12: 17 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/2 opener 0/1 byloader 0/0 other 3/3; kept for nobody 0/7; missing 0
+    seed 13: 15 programs, 11 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/6 loader 0/0 opener 0/2 byloader 0/0 other 1/1; kept for nobody 0/5; missing 0
+    seed 14: 17 programs, 6 loadings, 8 blocks, 0 refused; lost of open 0/8 rest 0/8 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/8; missing 0
+    seed 11, threads: 17 programs, 5 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/11; missing 0
+    seed 12, threads: 21 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 0/0 byloader 0/1 other 0/0; kept for nobody 0/10; missing 0
+    seed 13, threads: 14 programs, 8 loadings, 9 blocks, 0 refused; lost of open 0/9 rest 0/9 loader 0/1 opener 0/1 byloader 0/0 other 4/4; kept for nobody 0/5; missing 0
+== SYl
+    seed 11: 19 programs, 8 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/1 opener 2/2 byloader 0/0 other 1/1; kept for nobody 0/8; missing 0
+    seed 12: 17 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/2 opener 1/1 byloader 0/0 other 3/3; kept for nobody 0/6; missing 0
+    seed 13: 15 programs, 11 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/6 loader 0/0 opener 2/2 byloader 0/0 other 1/1; kept for nobody 0/3; missing 0
+    seed 14: 17 programs, 6 loadings, 8 blocks, 0 refused; lost of open 0/8 rest 0/8 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/8; missing 0
+    seed 11, threads: 17 programs, 5 loadings, 11 blocks, 0 refused; lost of open 0/11 rest 0/11 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/11; missing 0
+    seed 12, threads: 21 programs, 7 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 0/0 byloader 0/1 other 0/0; kept for nobody 0/10; missing 0
+    seed 13, threads: 14 programs, 8 loadings, 9 blocks, 0 refused; lost of open 0/9 rest 0/9 loader 0/1 opener 1/1 byloader 0/0 other 4/4; kept for nobody 0/4; missing 0
+
+=== play without k, last steps before the trap (F: a program calls its own free() for a library's block)
+== b1809,seed11
+      step: program part 2 does O 1
+      step: program part 2 does T 1
+      step: program part 2 does F 0
+    TRAP:
+    Module kernel Segment 1 .text (0x0000000040C22000) Offset 0x00000000000074B2
+== 0,seed11
+      step: program part 0 does C 1
+      step: program part 0 does E 0
+      step: program part 1 does F 0
+    TRAP:
+    Module kernel Segment 1 .text (0x00000000410DD000) Offset 0x00000000000074B2
+== 0,seed13
+      step: unload 1
+      step: program part 1 does C 0
+      step: program part 1 does F 0
+    TRAP:
+    Module kernel Segment 1 .text (0x0000000041B30000) Offset 0x00000000000074B2
+
+=== play without k after the repair of the test, 900 steps: same counts as published for all five
+== M.2-p
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 0/14; kept for nobody 0/32; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 0/16; kept for nobody 0/36; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 0/9; kept for nobody 0/25; missing 64
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 0/12; kept for nobody 0/30; missing 0
+== P2-s
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 0/14; kept for nobody 0/32; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 0/16; kept for nobody 0/36; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 0/9; kept for nobody 0/25; missing 0; holes that looked whole
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 0/12; kept for nobody 0/30; missing 0
+== SYm
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 14/14; kept for nobody 0/18; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 16/16; kept for nobody 0/20; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 9/9; kept for nobody 0/16; missing 0; holes that looked whole
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 12/12; kept for nobody 0/18; missing 0
+== SYl
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 2/2 byloader 0/0 other 13/13; kept for nobody 0/17; missing 0; holes that looked whole
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 3/3 byloader 0/3 other 16/16; kept for nobody 0/18; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 1/1 byloader 0/0 other 9/9; kept for nobody 0/15; missing 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 3/3 byloader 0/0 other 12/12; kept for nobody 0/17; missing 0
+== SYo
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 0/14; kept for nobody 0/32; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 0/16; kept for nobody 0/36; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 0/9; kept for nobody 0/25; missing 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 0/12; kept for nobody 0/30; missing 0

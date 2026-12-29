@@ -43,7 +43,7 @@ Asked for by the owner on 2026-12-26: nothing that we found may get lost while t
 | **F17** | a program's thread locale is lost after a nested program | read, same place | none | A | **3** | open |
 | **F18** | after a nested program a library gets another memory pool than the program | read, same place; related to F20 | none | L | **3** | open |
 | **F19** | `relbases.o`: threads do not share umask, streams, handlers, `srand()`, exit functions; a stream left open is lost even *without* threads | shown, [T20](../docs/qualification-6.md); a thread's stream closed by `main()` after its end: **crash** | none | A | **3** | open |
-| **F20** | a client in another process cannot exchange memory with a library with one base: crash | shown, [T13](../docs/qualification-5.md) | none | L | **3** | open |
+| **F20** | a client in another process cannot exchange memory with a library with one base: crash | shown, [T13](../docs/qualification-5.md); cause read and [seen again](../docs/precautions-of-2013.md#4-what-was-delivered-run): `free()` gives the block to the pool of who calls it, so since 2013 | none | L | **3** | open |
 | **F21** | a library's `getenv()` reads the caller's variables and keeps the copy for everybody | shown, [F4 there](../docs/openal-findings.md) | none | L | **3** | open |
 | **F22** | a stream opened through one base and closed through another is freed into the wrong pool | read, [basis](../docs/architectural-basis.md#12-sharing-contents-or-object) | none; #1809 leaves it open | L | **3** | open |
 

@@ -246,7 +246,7 @@ New in the slice, and so to be tried: names told by `CurrentTaskRun()`, states f
 | histories of 40 to 100 steps, with and without threads | nothing lost but `opener` (G3), *after 8.7* | nothing lost but `opener` (G3) | nothing lost but `opener` | m68k, PC: crash |
 | `sname`: one name, three processes at once | - | 0 wrong of 600; control 60 of 60 | the same | has no names |
 
-*No statement on the PC where a file is created:* the guest stops there, unchanged AROS as well (class E). *A case that followed a stop in the same guest says nothing, and is not counted.*
+*No statement on the PC where a file is created:* the guest stops there, unchanged AROS as well (class E). **Probable cause found since:** our disk lacked two libraries that `RAM:` needs, so there was no `T:` ([slice 4](slice-4.md#4-results)); *these cases have not been run again.* *A case that followed a stop in the same guest says nothing, and is not counted.*
 
 **The thread that stops** gives the same error on the slice and on unchanged AROS, `0x07000004` in `dopacket()`, at the same place of `dos.library` on the PC: F109 (class A), known from x86_64, and easy to meet on the PC. *The runs are too few to say that it is not more frequent with the slice.* It is the one case here where unchanged AROS came out right at times and the slice did not. Unchanged AROS stops or crashes in so many of these cases that it is hardly a control; the control is x86_64.
 

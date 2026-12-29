@@ -120,6 +120,8 @@ Four facts, and each has its own witness:
 
 On m68k `>>` the same. **On AArch64 and the PC `>>` gives `EBADF`:** the file system of those guests has no `ACTION_FH_FROM_LOCK` (F114). So the result depends on what DOS can grant there, *and it is honest in each case.*
 
+> **Verified and corrected the same day** ([slice 4](slice-4.md)): the loss below is real, and it was a fault of the experiment: the loan had been ended with the borrower, while the lender lived. It now goes back to the lender, and the line arrives. The statement under *Not covered*, that the CRT is not told of the return of the program, was wrong too.
+
 **What can be observed to differ (principle 12):** a library that writes on, through a copy, into the output of a *living* script that was started with `>`. The handle still exists, but the loan was to the program. Today that line arrives; now it is an error. *By reading, not run:* our script case did not show where the output went. Also a handle of one's own has a position of its own.
 
 **Not covered:** the loan is ended when the last thread of a program has gone, while the Shell closes the handle as soon as `main()` is back. A thread that goes on writing to number 1 after `main()` still uses a closed handle; the same for a child in the background that inherited it. *The right moment is the return of the program, which `dos` knows and the CRT is not told apart.*
@@ -139,7 +141,7 @@ On m68k `>>` the same. **On AArch64 and the PC `>>` gives `EBADF`:** the file sy
 | `posixc` keeps numbers apart by itself, over all its states | a second authority for the same fact. **This would be a new compensation** |
 | **`fd.library` is a requirement:** without it no number above 2 is given out, and the error is said | one authority. *A system without it could open no file by number:* it has to be there as early as `posixc` |
 
-**We lean to the second,** and do not build it here. **Our PC guest lacked the library because we had never built it there; that was a gap of our image, not of the platform.** With it the library got 63 and 62. *So F115 is no fault in the design of slice 2, but a requirement that was not stated.*
+**We lean to the second,** and do not build it here. *Narrowed since: [required at the border between modules, not for `posixc` as a whole](slice-4.md#9-is-fdlibrary-to-be-required).* **Our PC guest lacked the library because we had never built it there; that was a gap of our image, not of the platform.** With it the library got 63 and 62. *So F115 is no fault in the design of slice 2, but a requirement that was not stated.*
 
 **What `fd.library` can not do:** `dup2()` onto a library's number (question 2 of slice 2), and a number says nothing of whose table it is in. That is `posixc`'s.
 

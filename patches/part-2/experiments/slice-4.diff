@@ -1,0 +1,549 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 5dc31582..4e8fd59c 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -963,6 +963,10 @@ void __fcb_loan_ends(fcb *f)
+     __fcb_lock(f);
+     if (f->handle && (f->privflags & _FCB_DONTCLOSE_FH) && !(f->privflags & _FCB_LOANOVER))
+     {
++      /* Is it there still? Only if the program that is over has it itself. A Shell has given its streams back before it is over,
++         and whoever had lent them may have closed them by now: then nothing is asked of the handle any more */
++      if (f->handle == me->pr_COS || f->handle == me->pr_CIS || f->handle == me->pr_CES)
++      {
+         if (f->flags & (O_WRONLY | O_RDWR))
+             Flush(f->handle);
+         if ((lock = DupLockFromFH(f->handle)) && !(own = OpenFromLock(lock)))
+@@ -977,11 +981,11 @@ void __fcb_loan_ends(fcb *f)
+         }
+         if (own && !IsInteractive(own) && (f->flags & (O_WRONLY | O_RDWR)))
+             Seek(own, 0, OFFSET_END);
++      }
+         f->handle = own;
+         f->privflags &= ~(_FCB_DONTCLOSE_FH | _FCB_FLUSHONREAD);
+-        if (own)
+-            __dos64_probe(f);
+-        else
++        /* It is the same file system: _FCB_FS64 stays right. Nothing here may ask for a base: the program can have closed its own */
++        if (!own)
+             f->privflags |= _FCB_LOANOVER | _FCB_DONTCLOSE_FH;
+     }
+     f->lent = 0;
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index c1c04826..69d848dd 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -99,11 +99,40 @@ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
+     return yes;
+ }
+ 
+-/* What the program still has itself is closed by the caller. Others may have a copy: a library, a child */
+-void __posixc_loans_end(IPTR id)
++/* With the lock. Has whoever ran the program that is over this handle too? Then it was he who had lent it, and he goes on: the loan
++   is now one to him, for as long as he had it. If not, it was opened for that one run (>), and closed after it */
++static IPTR lender(BPTR handle, IPTR former)
++{
++    struct CommandLineInterface *cli = Cli();
++    struct __posixc_state *s = former ? find(former) : NULL;
++    int i;
++
++    if (!former || !handle)
++        return 0;
++    if (cli && (handle == cli->cli_StandardOutput || handle == cli->cli_StandardInput || handle == cli->cli_StandardError))
++        return former;
++    if (s)
++    {
++        ObtainSemaphore(&s->fd_sem);
++        for (i = 0; i < s->fd_slots; i++)
++            if (s->fd_array[i] && s->fd_array[i]->fcb && s->fd_array[i]->fcb->handle == handle)
++            {
++                IPTR lent = s->fd_array[i]->fcb->lent;
++
++                ReleaseSemaphore(&s->fd_sem);
++                return lent ? lent : former;
++            }
++        ReleaseSemaphore(&s->fd_sem);
++    }
++    return 0;
++}
++
++/* Who still has a copy: a library, a child, a thread that goes on after Exit() */
++void __posixc_loans_end(IPTR id, IPTR former)
+ {
+     struct __posixc_state *s;
+     fcb *f;
++    IPTR to = 0;
+     int i;
+ 
+     if (!id || TASKRES_ISMODULE(id))
+@@ -113,8 +142,6 @@ void __posixc_loans_end(IPTR id)
+         ObtainSemaphoreShared(&statesem);
+         ForeachNode(&states, s)
+         {
+-            if (s->id == id)
+-                continue;
+             ObtainSemaphore(&s->fd_sem);
+             for (i = 0; !f && i < s->fd_slots; i++)
+                 if (s->fd_array[i] && s->fd_array[i]->fcb && s->fd_array[i]->fcb->lent == id)
+@@ -123,8 +150,12 @@ void __posixc_loans_end(IPTR id)
+             if (f)
+                 break;
+         }
++        if (f && (to = lender(f->handle, former)))
++            f->lent = to;
+         ReleaseSemaphore(&statesem);
+-        if (f)
++        if (f && to)
++            __fcb_drop(f);
++        else if (f)
+         {
+             __fcb_loan_ends(f);         /* DOS is asked without a lock on the states */
+             __fcb_drop(f);
+@@ -132,7 +163,8 @@ void __posixc_loans_end(IPTR id)
+     } while (f);
+ }
+ 
+-/* A program that never opened this library is over */
++/* A program is over: for whoever ran it. Threads of it may go on (Exit()), so its state is not ended here, unless it never opened this
++   library: then nobody else would */
+ AROS_UFH3S(IPTR, __posixc_runends,
+     AROS_UFHA(struct Hook *, hook, A0),
+     AROS_UFHA(struct Task *, task, A2),
+@@ -150,10 +182,10 @@ AROS_UFH3S(IPTR, __posixc_runends,
+         else
+             s = NULL;
+         ReleaseSemaphore(&statesem);
++        __posixc_loans_end(msg->tnm_Run, msg->tnm_Former);
+     }
+     if (s)
+     {
+-        __posixc_loans_end(s->id);
+         __free_dos_stdfiles(s);
+         DeletePool(s->internalpool);
+         FreeMem(s, sizeof(*s));
+@@ -218,8 +250,6 @@ void __posixc_unusestate(struct __posixc_state *s)
+     if (left)
+         return;
+ 
+-    if (!s->vfork)
+-        __posixc_loans_end(s->id);
+     former = CurrentTaskRun();
+     if (former != s->id)
+         BeginTaskRun(s->id);
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index 21d5bf30..397152db 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -55,8 +55,8 @@ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but);
+ /* In __fdesc.c: 0, 1, 2 of a program that has no C library, as dos.library has them now */
+ BOOL __dos_stdfiles(struct __posixc_state *state);
+-/* The program of this name is over: so is every loan that was made to it */
+-void __posixc_loans_end(IPTR id);
++/* The program of this name is over. A loan that was made to it goes back to whoever ran it (former), or is over */
++void __posixc_loans_end(IPTR id, IPTR former);
+ void __free_dos_stdfiles(struct __posixc_state *state);
+ 
+ /* NULL, unless the calling task runs as the child of vfork() */
+diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+index 881c739a..52d56144 100644
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -2780,6 +2780,26 @@ int __pthread_Init_Func(void)
+     return TRUE;
+ }
+ 
++#ifdef __AROS__
++/* TEST BUILD. The program ends, and so does the caller, main() or a thread. A mutex that it still holds and that others wait for would
++   never be opened. They do not go on in what it protected, but end. With thread_sem */
++void _pthread_let_go(void)
++{
++    pthread_mutex_t *mutex;
++    pthread_t i, j;
++
++    for (i = 1; i < threads_used; i++)
++        if (threads[i]->task && (mutex = threads[i]->waits) && SemaphoreIsMine(&mutex->semaphore))
++        {
++            for (j = 1; j < threads_used; j++)
++                if (threads[j]->waits == mutex)
++                    threads[j]->given = TRUE;
++            while (SemaphoreIsMine(&mutex->semaphore))
++                ReleaseSemaphore(&mutex->semaphore);
++        }
++}
++#endif
++
+ void __pthread_Exit_Func(void)
+ {
+     pthread_t i;
+@@ -2797,6 +2817,30 @@ void __pthread_Exit_Func(void)
+     __stdc_set_taskexit(NULL);
+ #endif
+ 
++#ifdef __AROS__
++    /* TEST BUILD. Two things are asked for, and each of one witness: who still works, to be told that we end; and whether
++       anybody is still in our code, which dos.library says, or task.resource if the task was removed. Asked again and again: a
++       thread can make another one, or come to wait for a mutex of ours, only now */
++    for (;;)
++    {
++        BOOL working = FALSE;
++
++        ObtainSemaphore(&thread_sem);
++        for (i = 1; i < threads_used; i++)
++        {
++            inf = threads[i];
++            if (!inf->task || inf->finished || inf->out)
++                continue;
++            working = TRUE;
++            pthread_cancel(i);          // once: it knows whom it has told
++        }
++        _pthread_let_go();
++        ReleaseSemaphore(&thread_sem);
++        if (_pthread_taskres ? __atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) <= 1 : !working)
++            break;
++        Delay(1);
++    }
++#else
+     // if we don't do this we can easily end up with unloaded code being executed
+     for (i = 1; i < threads_used; i++)
+     {
+@@ -2812,10 +2856,6 @@ void __pthread_Exit_Func(void)
+         while (inf->task && !inf->finished)
+             Delay(1);
+     }
+-#ifdef __AROS__
+-    // "finished" is said while still in our code, which goes when we return
+-    while (__atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) > 1)
+-        Delay(1);
+ #endif
+ 
+     // the main thread's slot stays usable for later exit code
+diff --git a/compiler/pthread/pthread_cond_timedwait.c b/compiler/pthread/pthread_cond_timedwait.c
+index 89fa06e5..f18e9133 100644
+--- a/compiler/pthread/pthread_cond_timedwait.c
++++ b/compiler/pthread/pthread_cond_timedwait.c
+@@ -155,7 +155,7 @@ int _pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const
+     mutex->incond++;
+     pthread_mutex_unlock(mutex);
+     sigs = Wait(sigs);
+-    pthread_mutex_lock(mutex);
++    _pthread_mutex_get(mutex, FALSE);   // the timer and the condition know us still
+     mutex->incond--;
+ 
+     // remove the node from the list, unless a signal took it off already;
+diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
+index 3d24138d..0a96017e 100644
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -92,7 +92,13 @@ static void StarterFunc(void)
+ 
+         BeginTaskRun(inf->run);
+         if (program)
++        {
+             program->tp_Run = inf->run;
++            // we are counted since pthread_create(). However we leave, dos.library or task.resource says it
++            program->tp_Out = &inf->out;
++            program->tp_Last = _pthread_last_one;
++            program->tp_Users = &_pthread_users;
++        }
+     }
+ #endif
+ 
+@@ -162,19 +168,23 @@ static void StarterFunc(void)
+     ReleaseSemaphore(&tls_sem);
+ 
+ #if defined(__AROS__)
+-    // TEST BUILD: counted until dos.library has us back
++    // TEST BUILD: from here on we say ourselves that we have finished, and inf can become somebody else's
+     {
+         struct Library *TaskResBase = _pthread_taskres;
+         struct TaskProgram *program = TaskResBase ? CurrentTaskProgram() : NULL;
+ 
+         if (program)
+-            program->tp_Users = &_pthread_users, program->tp_Last = _pthread_last_one;
++            program->tp_Out = NULL;
+     }
+ #endif
+ 
+     // decide under thread_sem: pthread_detach() and pthread_join() may run
+     // concurrently. A joiner is woken even if we were detached meanwhile.
+     ObtainSemaphore(&thread_sem);
++#ifdef __AROS__
++    if (__pthread_exiting)
++        _pthread_let_go();
++#endif
+     waiter = inf->waiter;
+     if (!inf->detached)
+         inf->finished = TRUE;
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index 36983bcc..5f84e92f 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -125,6 +125,9 @@ typedef struct
+     pthread_mutex_t *condmutex;
+ #ifdef __AROS__
+     IPTR run;       // for whom it works: CurrentTaskRun()
++    volatile LONG out;                  // it has left the code without a word to us: Exit(), RemTask()
++    pthread_mutex_t *volatile waits;    // for this one
++    volatile BOOL given;                // whose holder, main(), is over
+ #endif
+ } ThreadInfo;
+ 
+@@ -147,6 +150,8 @@ extern int SemaphoreIsMine(struct SignalSemaphore *sem);
+ extern ThreadInfo *GetThreadInfo(pthread_t thread);
+ extern pthread_t GetThreadId(struct Task *task);
+ extern ThreadInfo *GetSelfInfo(void);
++extern void _pthread_let_go(void);
++extern void _pthread_mutex_get(pthread_mutex_t *, BOOL leave);
+ extern pthread_t GetForeignThreadId(void);
+ extern void **GetTLSValues(BOOL create);
+ 
+diff --git a/compiler/pthread/pthread_mutex_lock.c b/compiler/pthread/pthread_mutex_lock.c
+index 95ebc771..5ff9876d 100644
+--- a/compiler/pthread/pthread_mutex_lock.c
++++ b/compiler/pthread/pthread_mutex_lock.c
+@@ -23,6 +23,32 @@
+ #include "pthread_intern.h"
+ #include "debug.h"
+ 
++/* TEST BUILD. main() can be over with this mutex held: then nobody else opens it, and __pthread_Exit_Func() does. Who waited for it
++   must not go on in what the mutex protected. leave: he ends here; else the caller sees to that */
++void _pthread_mutex_get(pthread_mutex_t *mutex, BOOL leave)
++{
++#ifdef __AROS__
++    ThreadInfo *inf;
++
++    if (AttemptSemaphore(&mutex->semaphore))
++        return;
++    if ((inf = GetSelfInfo()))
++        inf->waits = mutex;
++    ObtainSemaphore(&mutex->semaphore);
++    if (inf)
++    {
++        inf->waits = NULL;
++        if (inf->given && leave)
++        {
++            ReleaseSemaphore(&mutex->semaphore);
++            longjmp(inf->jmp, 1);
++        }
++    }
++#else
++    ObtainSemaphore(&mutex->semaphore);
++#endif
++}
++
+ /****************************************************************************
+     NAME */
+         int pthread_mutex_lock(
+@@ -81,7 +107,7 @@
+     if (mutex->kind == PTHREAD_MUTEX_ERRORCHECK && SemaphoreIsMine(sem))
+         return EDEADLK;
+ 
+-    ObtainSemaphore(sem);
++    _pthread_mutex_get(mutex, TRUE);
+ 
+ #if 0 // let's just deadlock here, to be compatible with normal mutexes on other platforms
+     if (mutex->kind == PTHREAD_MUTEX_NORMAL && sem->ss_NestCount > 1) {
+diff --git a/rom/dos/callprogram.c b/rom/dos/callprogram.c
+index fd57cd59..de391a87 100644
+--- a/rom/dos/callprogram.c
++++ b/rom/dos/callprogram.c
+@@ -54,6 +54,8 @@ ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process
+             }
+         }
+ 
++        if (program.tp_Out)
++            *program.tp_Out = TRUE;
+         users = program.tp_Users;
+         last = program.tp_Last;
+         /* If we are not the last one, the code and its data can be gone from here on */
+@@ -72,3 +74,15 @@ ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process
+     }
+     return ret;
+ }
++
++/* TEST BUILD. For a process, which is one program for all its life: RunCommand() is not there to say when it is over */
++IPTR ProgramBegins(void)
++{
++    return TASKRES_HASTELL(TaskResBase) ? CurrentTaskRun() : 0;
++}
++
++void ProgramIsOver(IPTR run)
++{
++    if (run)
++        TellTaskRun(TNA_RUNENDS, run);
++}
+diff --git a/rom/dos/createnewproc.c b/rom/dos/createnewproc.c
+index ad566023..e0dc67b9 100644
+--- a/rom/dos/createnewproc.c
++++ b/rom/dos/createnewproc.c
+@@ -822,6 +822,7 @@ static void DosEntry(void)
+ {
+     struct Process *me = (struct Process *)FindTask(NULL);
+     LONG result;
++    IPTR run = 0;
+     ULONG argSize = me->pr_Arguments ? strlen(me->pr_Arguments) : 0;
+     APTR DOSBase;
+     APTR initialPC;
+@@ -897,6 +898,7 @@ static void DosEntry(void)
+ #endif
+ 
+     /* Call entry point of our process, remembering stack in its pr_ReturnAddr */
++    run = ProgramBegins();
+     result = CallProgram(me->pr_Arguments, argSize, initialPC, me);
+ skip_native_entry:
+ 
+@@ -933,6 +935,10 @@ skip_native_entry:
+ #endif
+     }
+ 
++    /* TEST BUILD: a program that is a process is over as one that RunCommand() ran. Its streams are still open. A thread took the
++       name of its program, and this one was never used */
++    ProgramIsOver(run);
++
+     D(bug("Deleting local variables\n"));
+ 
+     /* Clean up */
+diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
+index 56165f4f..777a652d 100644
+--- a/rom/dos/dos_intern.h
++++ b/rom/dos/dos_intern.h
+@@ -159,6 +159,8 @@ extern struct DosPacket *BCPL_WaitPkt(struct Process *me);
+ 
+ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
+ ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
++IPTR ProgramBegins(void);
++void ProgramIsOver(IPTR run);
+ 
+ struct MsgPort *RunHandler(struct DeviceNode *deviceNode, const char *path, struct DosLibrary *DOSBase);
+ BOOL namefrom_internal(struct DosLibrary *DOSBase, BPTR lock, STRPTR buffer, LONG length);
+diff --git a/rom/task/run.c b/rom/task/run.c
+index a72c13ce..605e76c6 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -18,7 +18,7 @@ AROS_LH1(VOID, EndTaskRun, AROS_LHA(IPTR, former, D0), struct TaskResBase *, Tas
+ {
+     AROS_LIBFUNC_INIT
+     struct Task *me = FindTask(NULL);
+-    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, TNA_RUNENDS, me, NULL, NULL, RUN(me));
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, TNA_RUNENDS, me, NULL, NULL, RUN(me), former);
+     RUN(me) = former;
+     AROS_LIBFUNC_EXIT
+ }
+@@ -39,7 +39,7 @@ AROS_LH0(IPTR, CurrentTaskRun, struct TaskResBase *, TaskResBase, 24, Task)
+ AROS_LH1(VOID, AddTaskProgram, AROS_LHA(struct TaskProgram *, program, A0), struct TaskResBase *, TaskResBase, 25, Task)
+ {
+     AROS_LIBFUNC_INIT
+-    program->tp_Task = FindTask(NULL); program->tp_Run = RunNow(TaskResBase); program->tp_Left = NULL; program->tp_Users = NULL; program->tp_HasLeft = FALSE; program->tp_Former = 0;
++    program->tp_Task = FindTask(NULL); program->tp_Run = RunNow(TaskResBase); program->tp_Left = NULL; program->tp_Users = NULL; program->tp_Out = NULL; program->tp_HasLeft = FALSE; program->tp_Former = 0;
+     task_ListLock(TaskResBase); AddHead((struct List *)&TaskResBase->trb_Programs, (struct Node *)program); task_ListUnlock(TaskResBase);
+     AROS_LIBFUNC_EXIT
+ }
+@@ -84,6 +84,6 @@ AROS_LH1(VOID, PutBackTaskWords, AROS_LHA(struct TaskWords *, words, A0), struct
+ AROS_LH2(VOID, TellTaskRun, AROS_LHA(ULONG, action, D0), AROS_LHA(IPTR, run, D1), struct TaskResBase *, TaskResBase, 30, Task)
+ {
+     AROS_LIBFUNC_INIT
+-    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, action, FindTask(NULL), NULL, NULL, run);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, action, FindTask(NULL), NULL, NULL, run, 0);
+     AROS_LIBFUNC_EXIT
+ }
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 68d6904e..44aac98c 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -74,6 +74,7 @@ struct TaskNotifyMsg
+     struct Task         *tnm_Parent;            /* Creator (TNA_ADDED/TNA_FAILED) or NULL       */
+     struct TagItem      *tnm_Tags;              /* NewAddTask() taglist (TNA_ADDED) or NULL     */
+     IPTR                tnm_Run;                /* TNA_RUNENDS: which, as CurrentTaskRun() told */
++    IPTR                tnm_Former;             /* TNA_RUNENDS: who ran it and goes on in this task, or 0 */
+ };
+ 
+ #define TNA_ADDED                       (1)
+@@ -105,6 +106,9 @@ struct TaskProgram
+        called it, lowers *tp_Users when it is out of it, and does what tp_Last says if that was the last one */
+     LONG                *tp_Users;
+     VOID                (*tp_Last)(struct ExecBase *);
++    /* A thread that left in a way that its maker does not see: this becomes TRUE before *tp_Users is lowered. Also if the task is
++       removed: then task.resource does both, and nobody calls tp_Last, for there is no task to do it in */
++    volatile LONG       *tp_Out;
+     IPTR                tp_Former;              /* set-up of a module: for whom it is loaded. The record is in lddemon's frame */
+ };
+ #define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
+diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c
+index 7e0d4b4c..f5a08179 100644
+--- a/rom/task/task_execfuncs.c
++++ b/rom/task/task_execfuncs.c
+@@ -76,7 +76,7 @@ AROS_LH4(APTR, NewAddTask,
+     }
+ 
+     if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_ADDED, task, FindTask(NULL), tagList, 0);
++        taskres_NotifyTasks(TaskResBase, TNA_ADDED, task, FindTask(NULL), tagList, 0, 0);
+ 
+     D(bug("[TaskRes] %s: Calling original Exec->NewAddTask()\n", __func__));
+ 
+@@ -88,7 +88,7 @@ AROS_LH4(APTR, NewAddTask,
+                 struct ExecBase *, SysBase);
+ 
+     if (!result && !IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_FAILED, task, FindTask(NULL), tagList, 0);
++        taskres_NotifyTasks(TaskResBase, TNA_FAILED, task, FindTask(NULL), tagList, 0, 0);
+ 
+     return result;
+ 
+@@ -118,7 +118,7 @@ AROS_LH1(void, RemTask,
+     )
+ 
+     if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_REMOVED, findTask, NULL, NULL, 0);
++        taskres_NotifyTasks(TaskResBase, TNA_REMOVED, findTask, NULL, NULL, 0, 0);
+ 
+     task_ListLock(TaskResBase);
+     ForeachNodeSafe(&TaskResBase->trb_NewTasks, taskEntry, tmpEntry)
+@@ -171,7 +171,14 @@ AROS_LH1(void, RemTask,
+             task_ListLock(TaskResBase);
+             ForeachNodeSafe(&TaskResBase->trb_Programs, program, next)
+                 if (program->tp_Task == findTask)
++                {
+                     Remove((struct Node *)program);
++                    /* it is not in that code any more, and can not say so */
++                    if (program->tp_Out)
++                        *program->tp_Out = TRUE;
++                    if (program->tp_Users)
++                        TaskUsersLess(program->tp_Users);
++                }
+             task_ListUnlock(TaskResBase);
+         }
+         AROS_CALL1(void, TaskResBase->trb_RemTask,
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index 32f23090..1c432625 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -163,6 +163,6 @@ struct TaskListHookEntry *GetHookTypeEntry(struct List *htList, ULONG thType, BO
+ struct TaskListEntry *GetTaskEntry(struct Task *thisTask, struct TaskResBase *TaskResBase);
+ void task_FreeEntry(struct TaskListEntry *taskEntry);
+ 
+-void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run);
++void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run, IPTR former);
+ 
+ #endif /* TASKRES_INTERN_H */
+diff --git a/rom/task/task_support.c b/rom/task/task_support.c
+index ffc5151b..936362c0 100644
+--- a/rom/task/task_support.c
++++ b/rom/task/task_support.c
+@@ -122,7 +122,7 @@ VOID TaskHooksDispose(struct TaskListHookEntry *task)
+  * Deliver a task lifecycle notification to every registered hook.
+  * Called from the NewAddTask()/RemTask() wrappers, never under Forbid().
+  */
+-void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run)
++void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run, IPTR former)
+ {
+     struct TaskNotifyMsg msg;
+ 
+@@ -131,6 +131,7 @@ void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct T
+     msg.tnm_Parent = parent;
+     msg.tnm_Tags = tags;
+     msg.tnm_Run = run;
++    msg.tnm_Former = former;
+ 
+     /* the end of a run: who came last is told first, as he may use what the others give */
+     notify_Tell(&TaskResBase->trb_Notify, task, &msg, action == TNA_RUNENDS);

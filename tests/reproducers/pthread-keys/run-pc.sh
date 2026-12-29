@@ -8,7 +8,7 @@ mkdir -p "$run"/{S,out}; run=$(cd "$run" && pwd); export MTOOLS_SKIP_CHECK=1; ca
 IFS=: read -ra list <<< "$dirs"
 for d in "${list[@]}"; do [ ! -d "$d/C" ] || mcopy -oQ -i "$p" "$d"/C/* ::/C/; [ ! -d "$d/Libs" ] || mcopy -oQ -i "$p" "$d"/Libs/* ::/Libs/; done
 {
-	printf 'FailAt 30\nMakeDir RAM:T\nAssign T: RAM:T\nMakeDir RAM:ENV\nAssign ENV: RAM:ENV\nStack 262144\n'; n=0
+	printf 'FailAt 30\nMakeDir RAM:T\nAssign T: RAM:T\nMakeDir RAM:ENV\nAssign ENV: RAM:ENV\nAssign >SYS:out/setup.txt\nStack 262144\n'; n=0
 	for c in "$@"; do n=$((n + 1)); q=${c%% *}; a=; [ "$q" = "$c" ] || a=${c#* }
 		printf '%s >SYS:out/%d.txt %s\nEcho "rc $RC" >SYS:out/%d.rc\n' "$q" $n "$a" $n; done
 	printf 'Echo done >SYS:out/done.log\nWait 4\nReboot\n'
@@ -25,6 +25,8 @@ done
 kill $q 2>/dev/null || true; wait $q 2>/dev/null || true
 { echo "seconds=$((i / 5))"; qemu-system-x86_64 --version | head -1; sha256sum "$SYSTEM"/*; for d in "${list[@]}"; do find "$d" -type f -exec sha256sum {} +; done; } > "$run/manifest.txt"
 mcopy -snQ -i "$p" ::/out "$run/" 2>/dev/null || true; rm "$card"
+# RAM: needs locale.library and iffparse.library on the disk. Without them T: is missing, and who uses it waits for an answer to a requester
+grep -qaE '^T +.*RAM' "$run/out/setup.txt" 2>/dev/null || echo "[$(basename "$run")] SETUP FAILED: no T: in RAM:, results that use it are void"
 n=0; for c in "$@"; do n=$((n + 1)); o=$run/out/$n
 	echo "[$(basename "$run")] $c: $(cat "$o.rc" 2>/dev/null || echo "DID NOT END")"; tail -n "${LINES_SHOWN:-6}" "$o.txt" 2>/dev/null | sed 's/^/    /' || true; done
 [ ! -f "$run/trap" ] || { echo "    TRAP:"; grep -aE "Task :|Error|Module|Function|PC" "$run/serial.log" | head -8 | sed 's/^/    /' || true; }

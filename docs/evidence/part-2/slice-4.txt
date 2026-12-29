@@ -1,0 +1,858 @@
+Slice 4, first series (docs/slice-4.md). 2026-12-29. Hosted x86_64, one CPU, unless said. S7, S8: slice 3 without and with the end of loans. S9: slice 4. Registers and empty lines left out
+=== unchanged [d0-1]
+[d0-1] ends B: rc 0
+      B: DID NOT END in 5 s
+=== unchanged [d0-2]
+[d0-2] ends b: rc 0
+      b: DID NOT END in 5 s
+[d0-2] ends a: rc 0
+      a: DID NOT END in 5 s
+[d0-2] ends d: rc 0
+      d: DID NOT END in 5 s
+=== unchanged [d0-3]
+[d0-3] ends e: rc 0
+      e: DID NOT END in 5 s
+[d0-3] ends E: rc 0
+      E: DID NOT END in 5 s
+[d0-3] ends r: rc 0
+      r: DID NOT END in 5 s
+=== unchanged [d0-4]
+[d0-4] ends x: rc 0
+      x: ended after 12 ticks, code 7
+=== unchanged [d0-5a]
+[d0-5a] living RAM:v: rc 0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 3
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      l 0, errno of the library 0
+      the file has 5 lines now
+=== unchanged [d0-5b]
+[d0-5b] living RAM:v musedos: rc 0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 3
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      l 7, errno of the library 0
+      the file has 5 lines now
+=== unchanged [d0-6]
+[d0-6] Echo x
+Echo >RAM:q start
+ends late >>RAM:q
+Echo >RAM:o other
+Echo y: rc 0
+    x
+[d0-6] Type RAM:q: rc 0
+    start
+[d0-6] Type RAM:o: rc 0
+    other
+[d0-6] ends log: rc 0
+        late: write gave, errno 14, 0
+=== unchanged [d0-7]
+[d0-7] Echo l
+muse 0 u: rc 0
+    l
+[d0-7] left -p musedos A p: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:musedos
+=== unchanged [d0-8]
+[d0-8] Echo x
+Echo >RAM:q start
+ends child >>RAM:q
+Echo y: rc 0
+    x
+[d0-8] Type RAM:q: rc 0
+    start
+[d0-8] ends log: rc 0
+        child: write gave, errno 14, 0
+=== unchanged [l0]
+[l0] living RAM:v: rc 0
+      lent handle 43369ab0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 3
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 3: handle 43369AB0; my output 434EB820: another
+      l 7, errno of the library 0
+      the file has 5 lines now
+[l0] Type T:next: rc 10
+    TYPE: can't open T:next
+    object is in use
+[l0] Type T:next2: rc 10
+    TYPE: can't open T:next2
+    object is in use
+=== unchanged [e0]
+[e0] muse A A: rc 0
+      A 0
+[e0] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     240836032      10813520     251649552     123018912
+    total    257601984      12785878     270387862     123018912
+[e0] Type T:mlib.end: rc 10
+    TYPE: can't open T:mlib.end
+    object not found
+[e0] Delete T:mlib.end: rc 5
+    No file to delete
+[e0] muse A W: rc 0
+      W 0
+[e0] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     240867904      10781648     251649552     123018912
+    total    257633856      12754006     270387862     123018912
+[e0] Type T:mlib.end: rc 0
+        the library's thread was cancelled
+[e0] muse B u: rc 0
+      u library hex 12
+=== S7 [d7-5]
+[d7-5] Echo l
+muse 0 u: rc 0
+    l
+[d7-5] living RAM:v: DID NOT END
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+    TRAP:
+    Task : 0x0000000042AAF9F0 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000405A800F
+    Module emul-handler Segment 1 .text (0x00000000405A4C20) Offset 0x00000000000033EF
+    Function EmulHandlerMain (0x00000000405A79C0) Offset 0x000000000000064F
+    RUN INCOMPLETE
+=== S7 [d7-8]
+[d7-8] Echo x
+Echo >RAM:q start
+ends child >>RAM:q
+Echo y: rc 0
+    x
+[d7-8] Type RAM:q: rc 0
+    start
+[d7-8] ends log: rc 0
+        child: write gave, errno 14, 0
+=== S7 [l7]
+[l7] Echo l: rc 0
+    l
+[l7] living RAM:v: rc 0
+      lent handle 42c62c30
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 42C62C30; my output 4315A580: another
+      l 7, errno of the library 0
+      the file has 5 lines now
+=== S8 [d8-1]
+[d8-1] ends B: rc 0
+      B: DID NOT END in 5 s
+=== S8 [d8-2]
+[d8-2] ends b: rc 0
+      b: DID NOT END in 5 s
+[d8-2] ends a: rc 0
+      a: DID NOT END in 5 s
+[d8-2] ends d: rc 0
+      d: DID NOT END in 5 s
+=== S8 [d8-3]
+[d8-3] ends e: rc 0
+      e: DID NOT END in 5 s
+[d8-3] ends E: rc 0
+      E: DID NOT END in 5 s
+[d8-3] ends r: rc 0
+      r: DID NOT END in 5 s
+=== S8 [d8-4]
+[d8-4] ends x: rc 0
+      x: ended after 12 ticks, code 7
+=== S8 [d8-5]
+[d8-5] Echo l
+muse 0 u: rc 0
+    l
+[d8-5] living RAM:v: rc 0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        |   l -1, errno of the library 9
+        | end
+      after its end:
+      l -1, errno of the library 9
+      the file has 4 lines now
+[d8-5] living RAM:w musedos: rc 0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 62
+        |   l -1, errno of the library 9
+        | end
+      after its end:
+      l -1, errno of the library 9
+      the file has 4 lines now
+=== S8 [d8-6]
+[d8-6] Echo x
+Echo >RAM:q start
+ends late >>RAM:q
+Echo >RAM:o other
+Echo y: rc 0
+    x
+[d8-6] Type RAM:q: rc 0
+    start
+[d8-6] Type RAM:o: rc 0
+    other
+[d8-6] ends log: rc 0
+        late: write gave, errno 14, 0
+=== S8 [d8-7]
+[d8-7] Echo l
+muse 0 u: rc 0
+    l
+[d8-7] left -p musedos A p: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 13680 bytes, 13680 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 27360 bytes, 13680 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 54720 bytes, 13680 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 109456 bytes, 13682 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 218912 bytes, 13682 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:musedos
+=== S8 [d8-8]
+[d8-8] Echo x
+Echo >RAM:q start
+ends child >>RAM:q
+Echo y: rc 0
+    x
+[d8-8] Type RAM:q: rc 0
+    start
+        late line
+[d8-8] ends log: rc 0
+        child: write gave, errno 14, 0
+=== S9, first form (crash, B, late asking) [d9-1]
+[d9-1] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 50 ticks, code 7
+      c: ended after 12 ticks, code 7
+      m: ended after 10 ticks, code 7
+[d9-1] ends B: rc 0
+      B: DID NOT END in 5 s
+=== S9, first form (crash, B, late asking) [d9-5]
+[d9-5] Echo l
+muse 0 u: rc 0
+    l
+[d9-5] living RAM:v: DID NOT END
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+[d9-5] living RAM:w musedos: DID NOT END
+    TRAP:
+    Task : 0x0000000043234BE0 - Shell
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042E84A40
+    Module posixc.library Segment 1 .text (0x0000000042E7B2A0) Offset 0x00000000000097A0
+    Function __dos64_available (0x0000000042E84A40) Offset 0x0000000000000000
+    RUN INCOMPLETE
+=== S9, first form (crash, B, late asking) [d9-8]
+[d9-8] Echo x
+Echo >RAM:q start
+ends child >>RAM:q
+Echo y: DID NOT END
+    x
+[d9-8] Type RAM:q: DID NOT END
+[d9-8] ends log: DID NOT END
+    TRAP:
+    Task : 0x0000000042F34110 - ends
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042E221E0
+    Module posixc.library Segment 1 .text (0x0000000042E18A40) Offset 0x00000000000097A0
+    Function __dos64_available (0x0000000042E221E0) Offset 0x0000000000000000
+    RUN INCOMPLETE
+=== S9, first form (crash, B, late asking) [f9-5]
+[f9-5] Echo l
+muse 0 u: rc 0
+    l
+[f9-5] living RAM:v: rc 0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      l 7, errno of the library 0
+      the file has 6 lines now
+[f9-5] living RAM:w musedos: rc 0
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 62
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      l 7, errno of the library 0
+      the file has 6 lines now
+=== S9, last form [k9-1]
+[k9-1] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 50 ticks, code 7
+      c: ended after 12 ticks, code 7
+      m: ended after 12 ticks, code 7
+[k9-1] ends B: rc 0
+      B: ended after 18 ticks, code 7
+=== S9, last form [k9-2]
+[k9-2] ends b: rc 0
+      b: ended after 12 ticks, code 7
+[k9-2] ends a: rc 0
+      a: DID NOT END in 5 s
+[k9-2] ends d: rc 0
+      d: DID NOT END in 5 s
+=== S9, last form [k9-3]
+[k9-3] ends e: rc 0
+      e: ended after 12 ticks, code 7
+[k9-3] ends E: rc 0
+      E: ended after 12 ticks, code 7
+[k9-3] ends r: rc 0
+      r: ended after 12 ticks, code 7
+=== S9, last form [k9-4]
+[k9-4] ends x: rc 0
+      x: ended after 12 ticks, code 7
+=== S9, last form [k9-5]
+[k9-5] Echo l
+muse 0 u: rc 0
+    l
+[k9-5] living RAM:v: rc 0
+      lent handle 4216ce60
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 0; my output 41AEDC30: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+[k9-5] living RAM:w musedos: rc 0
+      lent handle 41b21790
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 62
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 62: handle 0; my output 41AEDC30: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+=== S9, last form [k9-6]
+[k9-6] Echo x
+Echo >RAM:q start
+ends late >>RAM:q
+Echo >RAM:o other
+Echo y: rc 0
+    x
+[k9-6] Type RAM:q: rc 0
+    start
+        late line
+[k9-6] Type RAM:o: rc 0
+    other
+[k9-6] ends log: rc 0
+        late: write gave, errno 14, 0
+=== S9, last form [k9-7]
+[k9-7] Echo l
+muse 0 u: rc 0
+    l
+[k9-7] left -p musedos A p: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:musedos
+=== S9, last form [k9-8]
+[k9-8] Echo x
+Echo >RAM:q start
+ends child >>RAM:q
+Echo y: rc 0
+    x
+[k9-8] Type RAM:q: rc 0
+    start
+        late line
+[k9-8] ends log: rc 0
+        child: write gave, errno 14, 0
+=== S9, last form [m9-l]
+[m9-l] Echo l
+muse 0 u: rc 0
+    l
+[m9-l] Echo x
+muse A kl >RAM:c
+muse B Kl >RAM:d
+Echo y: rc 0
+    x
+[m9-l] Type RAM:c: rc 0
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+[m9-l] Type RAM:d: rc 0
+      K behind the library's number 63: handle 0; my output 436F8540: none
+      l -1, errno of the library 9
+=== S9, last form [m9-m]
+[m9-m] Echo l
+muse 0 u: rc 0
+    l
+[m9-m] Echo x
+Echo >RAM:a start
+muse A kl >>RAM:a
+muse B Kl >RAM:b
+Echo y: rc 0
+    x
+[m9-m] Type RAM:a: rc 0
+    start
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+    B: log
+[m9-m] Type RAM:b: rc 0
+      K behind the library's number 63: handle 4334DBE0; my output 42C27C30: another
+      l 7, errno of the library 0
+=== S9, last form [m9-c]
+[m9-c] Echo l
+muse 0 u: rc 0
+    l
+[m9-c] Echo x
+muse A kl >CON:0/0/300/80/x
+muse B Kl >RAM:b
+Echo y: rc 0
+    x
+[m9-c] Type RAM:b: rc 0
+      K behind the library's number 63: handle 41324D70; my output 417E48A0: another
+      l 7, errno of the library 0
+=== S9, last form [n9]
+[n9] tforkx AFTLSxn: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[n9] keepx hsHgGtc: rc 0
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[n9] scant: rc 0
+    0 times damaged memory; ok  scant: 16 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 0 bytes
+[n9] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 1/1 other 11/11; kept for nobody 0/12; missing 0
+[n9] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/17 loader 0/0 opener 0/4 byloader 0/0 other 10/10; kept for nobody 0/6; missing 0
+=== S9, last form [o9]
+[o9] Echo l: rc 0
+    l
+[o9] muse A sptiofluU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      o number 63
+      f number 3 wrote 17, read back 'A: client's file'
+      l 7, errno of the library 9
+      u library hex 12
+      U client octal 77, library hex 12
+[o9] muse B splfiuD: rc 0
+    B: library's stderr
+      s 0
+    B: library's stdout
+      p 0
+      l 7, errno of the library 0
+      f number 3 wrote 17, read back 'B: client's file'
+      i -1
+      u library hex 12
+      D library has 63, dup2() on it gives -1, errno 9
+[o9] musedos C sptuOL: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+    C: again to the first output
+      L log:
+        A: log
+        B: log
+[o9] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 62
+      K behind the library's number 62: handle 42ADB190; my output 42ADB190: THE SAME
+[o9] upstd: rc 0
+        through the copy of the first
+      written 34 and 21; the second output has:
+          through number 1
+=== S9, last form [p9]
+[p9] exits race: rc 0
+[p9] exits nest: rc 0
+    ok  outer program after three inner ones that left: 0
+[p9] exits nestl: rc 0
+    ok  outer program after three inner ones that left: 0
+[p9] after exits thread: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+[p9] Type T:thread.txt: rc 10
+    TYPE: can't open T:thread.txt
+    object not found
+=== S9, last form [e9]
+[e9] muse A A: rc 0
+      A 0
+[e9] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     240881920      10767632     251649552     120353008
+    total    257647872      12748014     270395886     120353008
+[e9] Type T:mlib.end: rc 10
+    TYPE: can't open T:mlib.end
+    object not found
+[e9] Delete T:mlib.end: rc 5
+    No file to delete
+[e9] muse A W: rc 0
+      W 0
+[e9] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     240913808      10735744     251649552     120353008
+    total    257679760      12716126     270395886     120353008
+[e9] Type T:mlib.end: rc 0
+        the library's thread was cancelled
+[e9] muse B u: rc 0
+      u library hex 12
+=== m68k: unchanged y4, slice 4 y3 [t-y4]
+[t-y4] ends nw: rc 0
+      n: ended after 10 ticks, code 130733088
+      w: ended after 38 ticks, code 130733088
+[t-y4] ends b: rc 0
+      b: DID NOT END in 5 s
+[t-y4] ends r: rc 0
+      r: DID NOT END in 5 s
+=== m68k: unchanged y4, slice 4 y3 [t-y3]
+[t-y3] ends nDwcm: rc 0
+      n: ended after 10 ticks, code 128199008
+      D: ended after 10 ticks, code 128199008
+      w: ended after 38 ticks, code 128199008
+      c: ended after 14 ticks, code 128199008
+      m: ended after 12 ticks, code 128199008
+[t-y3] ends B: rc 0
+      B: ended after 16 ticks, code 128199008
+[t-y3] ends b: rc 0
+      b: ended after 12 ticks, code 128199008
+[t-y3] ends e: rc 0
+      e: ended after 12 ticks, code 128199008
+[t-y3] ends E: rc 0
+      E: ended after 12 ticks, code 128199008
+[t-y3] ends r: rc 0
+      r: ended after 12 ticks, code 128199008
+[t-y3] Echo l
+muse 0 u: rc 0
+    l
+[t-y3] living T:v: rc 0
+      lent handle 1e0c2b7
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 0; my output 1E0C1BF: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+[t-y3] Echo x
+Echo >T:q start
+ends late >>T:q
+Echo >T:o other
+Echo y: rc 0
+    x
+[t-y3] Type T:q: rc 0
+    start
+        late line
+[t-y3] Type T:o: rc 0
+    other
+[t-y3] ends log: rc 0
+        late: write gave, errno 14, 0
+[t-y3] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[t-y3] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 62
+      K behind the library's number 62: handle 1E0C1BF; my output 1E0C1BF: THE SAME
+=== AArch64, four CPUs, slice 4 [t-y2]
+[t-y2] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 50 ticks, code 7
+      c: ended after 14 ticks, code 7
+      m: ended after 12 ticks, code 7
+[t-y2] ends B: rc 0
+      B: ended after 18 ticks, code 7
+[t-y2] ends b: rc 0
+      b: ended after 14 ticks, code 7
+[t-y2] ends e: rc 0
+      e: ended after 12 ticks, code 7
+[t-y2] ends E: rc 0
+      E: ended after 12 ticks, code 7
+[t-y2] ends r: rc 0
+      r: ended after 12 ticks, code 7
+[t-y2] Echo l
+muse 0 u: rc 0
+    l
+[t-y2] living T:v: rc 0
+      lent handle 7adf00
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 0; my output 7AE160: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+[t-y2] Echo x
+Echo >T:q start
+ends late >>T:q
+Echo >T:o other
+Echo y: rc 0
+    x
+[t-y2] Type T:q: rc 0
+    start
+        late line
+[t-y2] Type T:o: rc 0
+    other
+[t-y2] ends log: rc 0
+        late: write gave, errno 14, 0
+[t-y2] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[t-y2] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 62
+      K behind the library's number 62: handle 7AE160; my output 7AE160: THE SAME
+=== PC, four CPUs: slice 4 y1 y8, unchanged y7 [t-y1]
+[t-y1] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[t-y1] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 1718A90; my output 1718A90: THE SAME
+[t-y1] living SYS:v: DID NOT END
+[t-y1] Echo z: DID NOT END
+    RUN INCOMPLETE
+=== PC, four CPUs: slice 4 y1 y8, unchanged y7 [t-y8]
+[t-y8] Echo x
+Echo >SYS:q start
+ends late >>SYS:q
+Echo >SYS:o other
+Echo y: rc 0
+    x
+[t-y8] Type SYS:q: rc 0
+    start
+[t-y8] Type SYS:o: rc 0
+    other
+[t-y8] ends log: DID NOT END
+    RUN INCOMPLETE
+=== PC, four CPUs: slice 4 y1 y8, unchanged y7 [t-y7]
+[t-y7] Echo x
+Echo >T:q start
+Echo y: DID NOT END
+    x
+[t-y7] Type T:q: DID NOT END
+[t-y7] Echo z: DID NOT END
+    RUN INCOMPLETE
+=== PC, why T: stopped: old disk, unchanged, four CPUs and one [t-td4-a]
+[t-td4-a] Assign: rc 0
+    Volumes:
+    Aros [Mounted]
+    Directories:
+    ENVARC         <SYS:Prefs/Env-Archive>
+    ENV            <SYS:Prefs/Env-Archive>
+    DRIVERS        Aros:Devs/Drivers
+    FONTS          Aros:
+    S              Aros:s
+    L              Aros:l
+    DEVS           Aros:Devs
+    LIBS           Aros:Libs
+                 + Aros:Devs/Drivers
+    C              Aros:c
+    SYS            Aros:
+    Devices:
+    RAM CON RAW CD0 ATA0P0
+[t-td4-a] Info: rc 20
+    Info: Could not open version 39 or higher of library "locale.library".
+[t-td4-a] MakeDir RAM:X: rc 10
+    Cannot create directory RAM:X
+    MakeDir: device (or volume) is not mounted
+[t-td4-a] Dir RAM:: rc 20
+    Could not get information for RAM:
+    object not found
+[t-td4-a] Echo end: rc 0
+    end
+=== PC, why T: stopped: old disk, unchanged, four CPUs and one [t-td4-c]
+[t-td4-c] Echo x
+Echo >RAM:q start: rc 0
+    x
+[t-td4-c] Type RAM:q: rc 10
+    TYPE: can't open RAM:q
+    object not found
+[t-td4-c] Echo end: rc 0
+    end
+=== PC, why T: stopped: old disk, unchanged, four CPUs and one [t-td1-a]
+[t-td1-a] Assign: rc 0
+    Volumes:
+    Aros [Mounted]
+    Directories:
+    ENVARC         <SYS:Prefs/Env-Archive>
+    ENV            <SYS:Prefs/Env-Archive>
+    DRIVERS        Aros:Devs/Drivers
+    FONTS          Aros:
+    S              Aros:s
+    L              Aros:l
+    DEVS           Aros:Devs
+    LIBS           Aros:Libs
+                 + Aros:Devs/Drivers
+    C              Aros:c
+    SYS            Aros:
+    Devices:
+    RAM CON RAW CD0 ATA0P0
+[t-td1-a] Info: rc 20
+    Info: Could not open version 39 or higher of library "locale.library".
+[t-td1-a] MakeDir RAM:X: rc 10
+    Cannot create directory RAM:X
+    MakeDir: device (or volume) is not mounted
+[t-td1-a] Dir RAM:: rc 20
+    Could not get information for RAM:
+    object not found
+[t-td1-a] Echo end: rc 0
+    end
+=== PC, why T: stopped: old disk, unchanged, four CPUs and one [t-td1-c]
+[t-td1-c] Echo x
+Echo >RAM:q start: rc 0
+    x
+[t-td1-c] Type RAM:q: rc 10
+    TYPE: can't open RAM:q
+    object not found
+[t-td1-c] Echo end: rc 0
+    end
+=== PC with locale and iffparse: unchanged z1, slice 4 z2 z3 [t-z1]
+[t-z1] living T:v: rc 0
+      lent handle 1713240
+      rc 0; the script's output:
+        | begin
+        | muse: object not found
+        | muse: object not found
+        | end
+      after its end:
+    muse: object not found
+      the file has 4 lines now
+[t-z1] Echo x
+Echo >T:q start
+ends late >>T:q
+Echo >T:o other
+Echo y: rc 0
+    x
+[t-z1] Type T:q: rc 0
+    start
+[t-z1] Type T:o: rc 0
+    other
+[t-z1] ends log: rc 0
+[t-z1] Echo end: rc 0
+    end
+    TRAP:
+    Task : 0x0000000001719CB0 - pthread thread #1
+=== PC with locale and iffparse: unchanged z1, slice 4 z2 z3 [t-z2]
+[t-z2] living T:v: rc 0
+      lent handle 1721940
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 0; my output 1713750: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+[t-z2] Echo x
+Echo >T:q start
+ends late >>T:q
+Echo >T:o other
+Echo y: rc 0
+    x
+[t-z2] Type T:q: rc 0
+    start
+        late line
+[t-z2] Type T:o: rc 0
+    other
+[t-z2] ends log: rc 0
+        late: write gave, errno 14, 0
+[t-z2] Echo end: rc 0
+    end
+=== PC with locale and iffparse: unchanged z1, slice 4 z2 z3 [t-z3]
+[t-z3] Echo x
+Echo >SYS:q start
+ends late >>SYS:q
+Echo >SYS:o other
+Echo y: rc 0
+    x
+[t-z3] Type SYS:q: rc 0
+    start
+[t-z3] Type SYS:o: rc 0
+    other
+[t-z3] ends log: rc 0
+        late: write gave, errno -1, 9
+[t-z3] living SYS:v: rc 0
+      lent handle 16ff820
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 0; my output 1713810: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+[t-z3] Echo end: rc 0
+    end
+=== suite 2.7 on S9, verdicts equal to those of slice 3 [suite-s9b]
+finished 537 s
+main: 47 pass, 8 fail; compl: 87 pass, 17 fail

@@ -2,6 +2,19 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: keep with caution, but not for ever; slice 4 opened
+
+**By the owner:** the consolidation of slices 1 to 3 is satisfactory. **H1, H8 and the classic contracts of `dos` stay.**
+
+- **Where rights can not be fully seen, resources are kept with caution,** *as long as that does not mean keeping them without end, nor takes a presumption of ownership for ownership.*
+- **F113:** a promising direction. *No behaviour that exists is given up before it has been verified by experiment.*
+- **`fd.library`:** its duty for unique numbers is legitimate. Whether it is required is judged by the coherence of the modules and the contracts of `posixc`, not by convenience.
+- **Slice 4 may begin:** tell apart the return of `main()`, the logical end, the leaving of the code, the end of the threads and the release; who knows each, and who reacts. No complete qualification yet.
+
+**What the first point asks of us, open:** with "opened or asked for" a block is kept until the last of those ends. *A program that never ends, a server for instance, and opened the library once, would keep it for good.* That is the case to be examined before any wording of H1.
+
+**First results:** [slice 4](slice-4.md).
+
 ## 2026-12-29: rights before mechanisms; the memory of the vfork() child; F113 may be tried
 
 By the owner, on the three slices together, whose evaluation is found favourable.

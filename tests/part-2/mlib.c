@@ -3,7 +3,8 @@
  *   w text to the descriptor n   c close n   o opens a log of its own, gives its number   l text to that log   u umask() as it stands   U umask(n)
  *   k keeps a dup() of the client's descriptor n as its log
  *   h the handle behind the descriptor n, to *t; gives how often two were in here at once
- *   g text, packed by z1.library, to a copy of the descriptor n   x system(text)   a abort(), 77 if it returns   n the number of its log   d dup2(n, 1)   t stderr from a thread of its own */
+ *   g text, packed by z1.library, to a copy of the descriptor n   x system(text)   a abort(), 77 if it returns   n the number of its log    d dup2(n, 1)   t stderr from a thread of its own
+ *   A atexit(): the function says in T:mlib.end that it ran   W a thread of the library that waits on a condition for ever; its cleanup function says there that it ran */
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -17,6 +18,12 @@
 #endif
 #include <proto/exec.h>
 static int own = -1; static volatile int in, both; int __get_default_file(int fd, long *fh);
+#include <proto/dos.h>
+static void note(const char *t) { BPTR f = Open("T:mlib.end", MODE_READWRITE); if (f) { Seek(f, 0, OFFSET_END); Write(f, t, strlen(t)); Close(f); } }
+static void bye(void) { note("    atexit() function of the library ran\n"); }
+static void gone(void *a) { note("    the library's thread was cancelled\n"); }
+static pthread_mutex_t mx = PTHREAD_MUTEX_INITIALIZER; static pthread_cond_t cv = PTHREAD_COND_INITIALIZER;
+static void *waits(void *a) { pthread_cleanup_push(gone, NULL); pthread_mutex_lock(&mx); for (;;) pthread_cond_wait(&cv, &mx); pthread_cleanup_pop(0); return NULL; }
 static void *say(void *t) { return (void *)(long)(fputs(t, stderr) < 0 || fflush(stderr) ? -1 : 0); }
 int Do(int what, int n, const char *t)
 {
@@ -40,6 +47,8 @@ int Do(int what, int n, const char *t)
 #endif
     case 'x': return system(t);
     case 'a': abort(); return 77;
+    case 'A': return atexit(bye);
+    case 'W': return pthread_create(&th, NULL, waits, NULL);
     case 'h': Forbid(); if (++in > 1) both++; Permit(); { long fh = 0; __get_default_file(n, &fh); *(long *)t = fh; } Forbid(); in--; Permit(); return both;
     case 't': if (pthread_create(&th, NULL, say, (void *)t)) return -99; pthread_join(th, &r); return (int)(long)r;
     }

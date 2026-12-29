@@ -1,0 +1,28 @@
+# Hooks called outside the lock, on the build machine. tests/part-2/model/notify/run.sh, 3 s for each race, 2026-12-28
+as it is, address sanitizer
+   rules right
+   race right: 619741 tellings, 2572780 calls, 377298 hooks taken out and freed (10627 were just being called), 37794 took themselves out, 375 tellers stopped in a hook
+as it is, thread sanitizer
+   rules right
+   race right: 38867 tellings, 240124 calls, 113050 hooks taken out and freed (93 were just being called), 11187 took themselves out, 34 tellers stopped in a hook
+fault put in: does not wait for a call in progress
+   rules right
+   race: exit 1, WRONG line 86: h->in == 0
+fault put in: who goes on is not told that the next one has gone
+   rules: exit 1, AddressSanitizer: heap-use-after-free on address 
+   race: exit 1, AddressSanitizer: SEGV on unknown address 
+fault put in: the end of the telling is not moved
+   rules: exit 1, WRONG rule 8: abcz, right is abc
+   race right: 614514 tellings, 2651512 calls, 454391 hooks taken out and freed (14202 were just being called), 45535 took themselves out, 389 tellers stopped in a hook
+fault put in: what a stopped teller leaves is not taken away
+   rules right
+   race: exit 124 DOES NOT END, 
+fault put in: who waits is not woken when the teller is stopped
+   rules right
+   race: exit 124 DOES NOT END, 
+fault put in: waits for itself, as RemTaskNotifyHook() does today
+   rules: exit 124 DOES NOT END, 
+   race: exit 124 DOES NOT END, 
+fault put in: the stack of a stopped teller is used again before his record is taken away
+   rules right
+   race: exit 66, ThreadSanitizer: SEGV on unknown address 

@@ -149,4 +149,6 @@ Q takes "one memory for each loading" from the evaluators' rule E, and the libra
 - Set aside with it: up to one pool, 78 KB here, for a library with one small block. *That is the form of the memory (H9), still to be done, for Q as for everything else.*
 - **Not shown:** several CPUs, m68k, AArch64; a real library that does this.
 
-**Conclusion, for the owner to decide:** Q keeps what M keeps, costs what M4 allows, and removes one of our own faults. *No case was found where it is worse than part 2 as it is.* What stays a decision is the right behind it: that closing the C library does not end a loaded library's right to its own blocks.
+> **Approved by the owner on 2026-12-28 for the experimental branch of part 2 only** ([decision](contract-decisions.md#2026-12-28-rule-q-on-the-experimental-branch-first-the-convergence)). *H9 is not met by it, and several CPUs are not shown.*
+
+**Conclusion as it was put to the owner:** Q keeps what M keeps, costs what M4 allows, and removes one of our own faults. *No case was found where it is worse than part 2 as it is.* What stays a decision is the right behind it: that closing the C library does not end a loaded library's right to its own blocks.

@@ -566,6 +566,18 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 3. The [wording of H4](ground-of-h1.md#4-h4-after-m2-and-m3), which contradicts M2 and M3 as it stands.
 4. Whether the *names* (which run, which library, which thread) may be studied as a front of their own, [apart from the account](facts-and-levels.md#4-what-follows-for-our-own-hypotheses).
 
+## 2026-12-28: rule Q on the experimental branch; first the convergence
+
+**Decided by the owner:**
+
+- **Rule Q is approved for the experimental branch of part 2 only,** not for the common base, not for upstream. Ground: F98 is gone in the experiment, and memory falls. **This is no statement that H9 is met, nor that it is qualified for several CPUs.** Patch [`0007`](../patches/part-2/0007-a-loaded-library-keeps-one-memory.patch).
+- **First: do the existing mechanisms and our layer of identity and ends converge?** With special care for the validity of records and code during notifications, removals at the same time, and unloading.
+- **What exists is favoured if it is shown to satisfy our invariants, not because it exists. Our own infrastructure is justified only by what it adds.**
+- The connection by `iet_RT` between 1997 and today is to be explored, *without presuming that the historic design is superior*.
+- H1 stays under investigation. Evidence that a later discussion with Kalamatee may rest on is [collected](evidence-for-discussion.md). **No new contact with upstream for now.**
+
+**First result:** [one mechanism](one-mechanism.md).
+
 ## 2026-12-28: H4 is corrected; experiments authorized
 
 **Decided by the owner:**
@@ -577,7 +589,7 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 
 **Results:** [identity in AROS](identity-in-aros.md); [rule Q, run](closing-the-crt.md#rule-q-run).
 
-**Open, for the owner** (nothing waits for them): whether rule Q becomes the rule of part 2; which way the front on identity goes on.
+*Since decided: rule Q, above.* **Open, for the owner** (nothing waits for it): which way the front on identity goes on.
 
 ## 2026-12-28: identity and ends are a front of their own
 

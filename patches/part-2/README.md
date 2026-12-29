@@ -16,4 +16,6 @@ Tests: [`tests/part-2`](../../tests/part-2).
 
 `0006-who-cannot-be-noted-still-holds.patch`: completes `0005`: F87, and our call out of the opening window. State: *experimental*, on the branch of step 4 only ([result](../../docs/handed-on-contracts.md#4-missing-memory-the-hypothesis-holds-a-defect-of-step-4-f87)).
 
+`0007-a-loaded-library-keeps-one-memory.patch`: rule Q, [approved for this branch only](../../docs/contract-decisions.md#2026-12-28-rule-q-on-the-experimental-branch-first-the-convergence). Ends F98; [results](../../docs/closing-the-crt.md#rule-q-run). *H9 is not met, several CPUs are not shown.*
+
 [`experiments/`](experiments): test builds of step 5, no candidates.

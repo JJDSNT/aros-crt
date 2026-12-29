@@ -1,0 +1,216 @@
+# Hooks called outside the lock, and names. Hosted x86_64, one CPU, 2026-12-28
+
+## predictions, written first
+Written 2026-12-28, before any run of CV. CV = unchanged 5e07+close1, a number for each run in task.resource, hooks called outside the lock, and
+genmodule and stdc's malloc compare that number instead of the return address. No account, no owner, nobody closes anything at the end of a run.
+Fact R alone, and E told but used by bsdsocket only. From the model of facts (facts.py: R) and R1:
+  become right: T01a, T01c a, T02, T03a (the next program gets nothing of the last); T25 e and u, mask, errno, locale; T07 cn_one, cs_one isolation
+  T01b: right, no longer by accident, or stays inconclusive
+  stay wrong: T03b, T04, T07 *_each, T08 b_one c_one, T20 r (crash), T21, T22, T23 c_one descriptor, T25 l, P1
+  may get worse (model: stale old bases are kept, not reused): bytes left after Exit(), for each program; T08 d_one (R1: right today only because of T01's defect)
+Written 2026-12-28, before any run of CM. CM = CV, and lddemon gives each library that it sets up a number of its own (BeginTaskRun(0) ... BeginTaskRun(former)),
+with SaveTaskStorage()/RestoreTaskStorage() around it, both existing. Facts R and M. Nobody closes anything.
+  the verdicts of part 1 (P1-p), without its account: T03b, T04 right, T07 isolation right; and the same losses (F76: a library that shared its client's files does not any more)
+  different from P1-p only where an END is needed: what stays after Exit() (T20 r, T21, P1, T22)
+
+## hookload u, unchanged
+[hl0u] hookload u: rc 0
+    40 loadings, hook called 286 times, 22 times somebody was in it just before the unloading; still there 0 times
+
+## hookload k, unchanged
+[hl0k] hookload k: DID NOT END
+    a task was removed inside a hook; the hook is taken out ...
+    RUN INCOMPLETE
+
+## hookload u, E (hooks under the semaphore)
+[hlEu] hookload u: rc 0
+    40 loadings, hook called 294 times, 21 times somebody was in it just before the unloading; still there 0 times
+
+## hookload c, E
+[hlEc] hookload c: DID NOT END
+    a program forgets the library; the end of the program closes it, from its own hook ...
+    RUN INCOMPLETE
+
+## hookload k, E
+[hlEk] hookload k: DID NOT END
+    a task was removed inside a hook; the hook is taken out ...
+    RUN INCOMPLETE
+
+## hookload u, outside the lock
+[hlCu] hookload u: rc 0
+    40 loadings, hook called 289 times, 25 times somebody was in it just before the unloading; still there 0 times
+
+## hookload c, outside the lock
+[hlCc] hookload c: rc 0
+    a program forgets the library; the end of the program closes it, from its own hook ...
+    ... and came back; the library is still there, count 0
+    asked again: gone; tasks can still be made
+
+## hookload k, outside the lock
+[hlCk] hookload k: rc 0
+    a task was removed inside a hook; the hook is taken out ...
+    ... it is
+    60 times; 7 tasks were made meanwhile
+
+## hookdead c, outside the lock
+[hdCc] hookdead c: rc 0
+    a task ended inside the hook and came out of it
+    a task can still be made: yes
+    a hook can still be taken out (that task tries): yes
+    now a task is made ...
+    ... it is
+
+## hookdead d, outside the lock (the trap: this test ends with a hook still in the list, on every system)
+[hdCd] hookdead d: rc 0
+    a hook takes another one out: it could
+    TRAP:
+        RSP=0000000042c411d8  RBP=0000000042c41250  RIP=0000000042bc0960
+        RAX=0000000042bc11a0  RBX=000061c2ccd89b00  RCX=0000000000000000  RDX=0000000042c41268
+    Task : 0x0000000042B385B0 - Shutdown
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042BC0960
+
+## hookdead, outside the lock (does not end: its last task stays in the hook for ever, and who takes it out waits for that)
+[hdCw] hookdead w: DID NOT END
+    a task ended inside the hook, removed by another
+    a task can still be made: yes
+    a hook can still be taken out (that task tries): yes
+    now a task is made ...
+    ... it is
+    RUN INCOMPLETE
+
+## sockrun, outside the lock, names R
+[skv1] Execute SYS:System/Network/AROSTCP/S/startnet: rc 0
+[skv1] sockrun g: rc 0
+    tidy: base 439F9C20, count 1, socket 8, errno 9
+[skv1] sockrun t: rc 0
+    next program: base 439F9C20, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skv1] sockrun f: rc 0
+    forgetful: base 439F9C20, count 1, socket 8, errno 9
+[skv1] sockrun t: rc 0
+    next program: base 439F9C20, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skv1] sockrun w: rc 0
+    clean up: base 439F9C20, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skv1] sockrun t: rc 0
+    next program: base 439F9C20, count 1; no socket yet; my first one gets number 8; errno of the program that is gone: 0 -> 0; mine 9
+[skv1] sockrun s: rc 0
+    outer: base 439F9C20, count 1, socket 8, errno 9
+    next program: base 43612200, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[skv1] sockrun n: rc 0
+    outer: base 439F9C20, count 1, socket 8, errno 9
+    next program: base 436121D0, count 1; no socket yet; my first one gets number 9; errno of the program that is gone: 0 -> 0; mine 9
+    outer again: errno 9 (9 is right); my socket is there
+[skv1] sockrun r: rc 0
+    first process: task 42D59320, base 439F9C20; it forgot the base and ended
+    process 1 has the same address: base 439F9C20, count 1, open socket -1 (-1: none): a base of its own
+
+## again and hookload, names R and M
+[am] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[am] again s: rc 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[am] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[am] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[am] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[am] again c: rc 0
+    again c
+       A ended, 0 bytes less; library loaded, B there: block whole
+    again done
+[am] again u: rc 0
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[am] again x: rc 0
+    again x
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[am] hookload u: rc 0
+    40 loadings, hook called 279 times, 24 times somebody was in it just before the unloading; still there 0 times
+[am] hookload c: rc 0
+    a program forgets the library; the end of the program closes it, from its own hook ...
+    ... and came back; the library is still there, count 0
+    asked again: gone; tasks can still be made
+
+## again, unchanged
+[a0] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again done
+[a0] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[a0] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+    again done
+[a0] again c: rc 0
+    again c
+       A ended, 0 bytes less; library loaded, B there: block whole
+    again done
+[a0] again u: rc 0
+    again u
+       A ended, -16 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[a0] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[a0] again s: rc 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+
+## suite 2.7, unchanged -> R, lines that differ
+  T01a: FAIL (1 of 1) -> pass (1 of 1)
+  T01c a: FAIL (1 of 1) -> pass (1 of 1)
+  T02: FAIL (1 of 1) -> pass (1 of 1)
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cn_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cs_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T08 d_one: pass (1 of 1) -> FAIL (1 of 1)
+0 62 lines, CVl 62; 7 differ
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T26 a, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T29 c_one, client's file: pass (1 of 1) -> FAIL (1 of 1)
+  T30 e_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 e_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+0 115 lines, CVl 115; 10 differ
+
+## T30 pass_u and pass_e on R, repeated (pass_e-3 was cut off by us)
+T30-pass_e-1.res     RUN INCOMPLETE
+T30-pass_e-2.res     RUN INCOMPLETE
+T30-pass_e-3.res Terminated
+T30-pass_u-1.res     RUN INCOMPLETE
+T30-pass_u-2.res     RUN INCOMPLETE
+T30-pass_u-3.res     RUN INCOMPLETE
+[Kernel:TLSF] free-list corruption at FREE outside TLSF area: mhe=00000000428fc660 requirements=0x00100000 tlsf=00000000421114a0 bucket=4294967295/4294967295 block=00000000428eb8e0 size=0 flags=0x0 head=0000000000000000 prev=00000
+
+Written 2026-12-28, before any run of CN, after the three surprises of CV were traced. CN = CM, and: a block names its pool; errno's slot says for which run it was set; a library is
+unloaded under a number of its own. Expected: T30 right, T26 a errno right, T25 e and u errno right; the rest as CM. Different from part 1 only where an end is needed.

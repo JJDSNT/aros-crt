@@ -1,6 +1,6 @@
 # The slice: design, predictions and results
 
-> **Result, 2026-12-29 ([section 6](#6-results)):** the identities hold. **By itself the organization does not suffice:** it says *whose* a state is, not *how long* it must last. A block of an unloaded library is lost to the program that had loaded the library; unchanged AROS keeps it. One of the refuting cases of section 5 has thus occurred.
+> **Result, 2026-12-29 ([section 6](#6-results)):** the identities hold. **By itself the organization did not suffice:** it says *whose* a state is, not *how long* it must last. A block of an unloaded library is lost to the program that had loaded the library; unchanged AROS keeps it. One of the refuting cases of section 5 has thus occurred. **Joined with custody ([section 7](#7-identity-and-custody-together)) that loss is gone, without a new special case.**
 
 2026-12-29, written before the code. An experiment authorized by the owner ([decision](contract-decisions.md#2026-12-29-the-rules-of-state-and-the-slice)), on the branch `slice`, from unchanged AROS `5e0716c030`. *In no base.* Its question: does the [organization by three facts](rules-of-state.md) hold together as a whole? It is not there to prove itself right.
 
@@ -98,6 +98,8 @@ x86_64 hosted, one CPU. Sections 1 to 5 stand as they were before the runs. [Run
 
 ### 6.3 The heap of the `vfork()` child
 
+> **Corrected by 7.3.** The line *adaptation* measured a fault of ours, not a limit of form A: our `realloc()` took the new block from the caller's heap. Found by the owner on reading the patch.
+
 | | Unchanged, the three lines | A: its own | B: the program's |
 | --- | --- | --- | --- |
 | **need:** 200 children forget 30000 bytes each | 6800 KB stay | **0** | 6800 KB stay |
@@ -108,7 +110,7 @@ x86_64 hosted, one CPU. Sections 1 to 5 stand as they were before the runs. [Run
 
 ### 6.4 Suite 2.7, one run
 
-Main part: the same verdicts as the synthesis; against unchanged AROS seven better, two worse (`T08 a_one`, `d_one`: a library with its own identity does not reach the client's file, [known](qualification-2.md#why-t08-d-passes-upstream), question 6.2 of the rules of state). Complement: against the synthesis worse in `T30 v_one`, above. The `T20 r` cases no longer crash, but **fail**: not looked into. `T20 l_one`, `T23 c_one` and `T29 c_one` are without verdict because their control does not pass; so in the synthesis too.
+Main part: the same verdicts as the synthesis; against unchanged AROS seven better, two worse (`T08 a_one`, `d_one`: a library with its own identity does not reach the client's file, [known](qualification-2.md#why-t08-d-passes-upstream), question 6.2 of the rules of state). Complement: against the synthesis worse in `T30 v_one`, above. The `T20 r` cases no longer crash, but **fail**: programs linked with the old startup object, see 7.5. `T20 l_one`, `T23 c_one` and `T29 c_one` are without verdict because their control does not pass; so in the synthesis too.
 
 ### 6.5 Cost
 
@@ -128,3 +130,66 @@ About 10 to 20 ns for each question by name. *Hosted, one machine; m68k is not m
 ### 6.7 Limits, and what is next
 
 Not run: several CPUs, m68k, AArch64, a cancelled thread, the suite more than once. Proposed next, still as an experiment: put the synthesis's custody of blocks into the slice, and see whether 6.2 closes without a new special case.
+
+## 7. Identity and custody together
+
+2026-12-29, authorized by the owner, for the experiment. *7.1 and 7.2 were written before the code.*
+
+### 7.1 One kind of memory
+
+| Question | Answered by | By what |
+| --- | --- | --- |
+| whose memory does a new block come from? | **identity** | the name for whom the task works, and the module that calls |
+| where does a block belong that is there already? | **the block** | its header: `free()` *and `realloc()`* |
+| when does a memory end? | **custody** | who uses it, who holds it, whether a block is out (`life_core`, from the synthesis, word for word) |
+
+Program, loaded library and child of `vfork()` have **the same kind of memory**, found by name in one list. The pool of the child as a thing of its own goes. The task slot does not come back, nor `__stdc_inherit_mempool()`.
+
+### 7.2 Predictions, and what refutes
+
+- **K1** `T30 v_one` passes; `play` loses nothing in class `loader`; other classes as in the synthesis. **K2** Everything of 6.1 stays. **K3** The child in form A still leaves 0 KB. **K4** A library that a *thread* loads is held by the program, without help, for the thread has said for whom it works.
+- **Refuted if:** custody needs a rule for the child, for threads or for one library; a finder has to ask custody whose a block is; or custody has to ask which task runs.
+
+### 7.3 First, `realloc()`: a fault of ours, measured alone
+
+`free()` read in the block where it belongs. `realloc()` asked `malloc()` for the new one, so it came from the heap of *whoever calls*. That broke our own third fact, "what the object says". Now `realloc()` and `realloc_nocopy()` take it from the memory of the old block. Nothing else was changed for this measurement.
+
+| The child of `vfork()`; the parent looks afterwards | A before | A now | B, unchanged AROS |
+| --- | --- | --- | --- |
+| **A** enlarges a block of the parent with `realloc()` | lost | **whole** | whole |
+| **S** makes it smaller; **L** enlarges an aligned one | - | **whole** | whole |
+| **F** `free()`, then `malloc()`, into the same variable | - | lost | whole |
+| **T** makes a new block for the parent | lost | lost | whole |
+
+**So form A does not fail at adaptation as such.** What it loses are *new* blocks that the child makes and the parent uses. That includes the case that began this: gnulib's [`quotearg.c`](https://github.com/coreutils/gnulib/blob/master/lib/quotearg.c), used by `find`, enlarges a slot by `free()` and a fresh allocation; only its table goes through a `realloc()`. For the system F and T look the same: a new block, reachable for the parent. *Whether F is a legitimate transfer or an accident of shared memory, and whether a transfer has to be said, stays open.*
+
+### 7.4 The joined slice
+
+| | Outcome |
+| --- | --- |
+| **K1** | **holds.** `T30`: all eight pass. `play`: nothing lost in class `loader` (0 of 4, 0 of 3, 0 of 1). In nine histories run on both, each class has the numbers of the synthesis |
+| **K2** | holds: `tsees`, `tfork`, `tforkm`, `tlast`, both forms of linking. For the thread that stops now and then see 7.6 |
+| **K3** | holds: 0 KB |
+| **K4** | holds: histories with threads. *`lddemon` still has the way round of the synthesis for that; here nobody fills it in. Not taken out yet* |
+
+**The refuting cases did not occur.** `life_core` is the synthesis's, word for word; it knows names, and neither tasks nor children. The child's own pool, its flag and the free-standing `DeletePool()` are gone: its memory is one like any other, in its name. The finders do not ask custody, and custody does not ask who runs.
+
+*What that shows, and what not.* On one CPU, in these cases, identity and custody are two duties that need each other and do not mix. It is **not** shown that this is the only division, nor that it holds on several CPUs. G3 is as open as before (class `opener`: lost as in the synthesis), and the transfer between child and parent is not solved by custody: it knows who *loaded* a library, but nobody says that a child hands a block on.
+
+### 7.5 Suite, and programs linked before
+
+[Runs](evidence/part-2/slice-joined.txt), one run each. Main part: the verdicts of the synthesis. Complement: better in `T27 x_one`; otherwise the only difference to the synthesis is `T20 r`, which crashes there and fails here. These programs carry the *old* `relbases.o` with a base for each task. **Linked with that of the slice, all eight pass, and both forms of linking give the same; `T20 r0` and `T21 r` pass now too.** `T21 k` fails on all, also on unchanged AROS.
+
+*Open:* a native program linked before with the `*_rel` libraries does not crash, but works with the wrong state, and nobody says so. Old native binaries are not owed compatibility, but [no supported configuration may corrupt silently](contract-decisions.md#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only). It has to be refused or served before this could become a proposal.
+
+**Cost**, main task, one run: `malloc()`+`free()` 199 ns (before the joining 195, unchanged 180 to 187), `umask()` 22, `fcntl()` 180, `getpid()` 20, `errno` 25. *Too few runs to tell the joining from chance.*
+
+### 7.6 The thread that stops now and then (F109)
+
+In the first run of the joined slice it happened twice in two. That looked like a fault of ours. Under the same load, seven guests: **unchanged AROS 4 of 21, joined slice 0 of 28.** So it is not made by the slice. What the [notice](../patches/part-2/experiments/f109-notice.diff) in unchanged `dos.library` shows: the thread frees a lock and waits for the answer; `GetMsg()` gives it *the head of the list of its own port* as a message. The true answer is still at the tail. The list was damaged before; **by whom is not known.**
+
+### 7.7 Where this leaves the questions
+
+- **Shown** (hosted, one CPU): identity and custody complement each other in one organization, without a rule for a special case.
+- **Heap of the child:** A meets the need, and since 7.3 also `realloc()` of the parent's blocks. Open, for the owner: new blocks that pass from child to parent (F and T).
+- **Not run:** several CPUs, m68k, AArch64, cancelled threads.

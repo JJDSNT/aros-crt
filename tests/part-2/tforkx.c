@@ -3,7 +3,7 @@
  *   f exec() fails, and the child ends by _exit(9)
  *   E exit() of the child: its own atexit() function runs, once, the parent's does not     n a child of the child      t vfork() in a thread: errno of main() stays
  *   c the child closes a stream of its parent, who goes on with it
- *   heap: N need: what 200 children forget, is it gone?   A adaptation: the child enlarges a block of the parent's (static table, as in gnulib)   T transfer: the parent frees a block that the child made for it
+ *   heap: N need: what 200 children forget, is it gone?   A the child enlarges a block of the parent's by realloc() (static table, as in gnulib)   F the same by free() and malloc()   S smaller   L an aligned one   T transfer: the parent frees a block that the child made for it
  * R: used by x and X, the program that is run */
 #include <errno.h>
 #include <fcntl.h>
@@ -47,7 +47,16 @@ int main(int argc, char **argv)
         printf("    N need: 200 children forgot 30000 bytes each: %ld KB of them still there\n", (long)(before - after) / 1024); break;
     case 'A': block = malloc(100); memset(block, 1, 100); if ((p = vfork()) == 0) { block = realloc(block, 6000); if (block) memset(block + 100, 1, 5900); _exit(block ? 0 : 1); } r = waitfor(p);
         for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
-        printf("    A adaptation: the parent finds %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
+        printf("    A realloc(): the parent finds %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
+    case 'F': block = malloc(100); memset(block, 1, 100); if ((p = vfork()) == 0) { free(block); block = malloc(6000); memset(block, 1, 6000); _exit(0); } waitfor(p);
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        printf("    F the same by free() and malloc(): the parent finds %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
+    case 'S': block = malloc(20000); memset(block, 1, 20000); if ((p = vfork()) == 0) { block = realloc(block, 6000); _exit(0); } waitfor(p);
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        printf("    S the child makes a block of the parent smaller: %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
+    case 'L': block = aligned_alloc(256, 512); memset(block, 1, 512); if ((p = vfork()) == 0) { block = realloc(block, 6000); memset(block + 512, 1, 5488); _exit(0); } waitfor(p);
+        for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
+        printf("    L the child enlarges an aligned block of the parent: %d of 6000 bytes whole\n", whole(block, 1, 6000)); break;
     case 'T': block = NULL; if ((p = vfork()) == 0) { block = malloc(6000); memset(block, 3, 6000); _exit(0); } waitfor(p);
         for (i = 0; i < 40; i++) { char *x = malloc(6000); if (x) memset(x, 9, 6000); }
         n = whole(block, 3, 6000); printf("    T transfer: the parent finds %d of 6000 bytes whole", n); fflush(stdout);

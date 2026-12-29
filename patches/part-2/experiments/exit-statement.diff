@@ -1,0 +1,695 @@
+diff --git a/compiler/autoinit/initexitsets.c b/compiler/autoinit/initexitsets.c
+index 6e65ae1d..9b8e3860 100644
+--- a/compiler/autoinit/initexitsets.c
++++ b/compiler/autoinit/initexitsets.c
+@@ -6,6 +6,10 @@
+ #include <aros/startup.h>
+ #include <aros/symbolsets.h>
+ #include <setjmp.h>
++#include <exec/execbase.h>
++#include <exec/libraries.h>
++#include <resources/task.h>
++#include <proto/task.h>
+ 
+ #define DEBUG 0
+ #include <aros/debug.h>
+@@ -42,17 +46,45 @@ THIS_PROGRAM_HANDLES_SYMBOLSET(INIT_ARRAY)
+ THIS_PROGRAM_HANDLES_SYMBOLSET(FINI_ARRAY)
+ THIS_PROGRAM_HANDLES_SYMBOLSET(INIT)
+ THIS_PROGRAM_HANDLES_SYMBOLSET(EXIT)
++THIS_PROGRAM_HANDLES_SYMBOLSET(LEFT)
+ DEFINESET(CTORS);
+ DEFINESET(DTORS);
+ DEFINESET(INIT_ARRAY);
+ DEFINESET(FINI_ARRAY);
+ DEFINESET(INIT);
+ DEFINESET(EXIT);
++DEFINESET(LEFT);
++
++/*
++ * The program left by Exit(). dos.library calls this on the program's stack, as the last thing done with its code.
++ * Nothing of the program itself is run: no destructors, no exit functions, nothing of the set EXIT. Only the libraries
++ * that the startup code has opened are closed, by the list that it opened them from: what is not open, or not any
++ * more, has no base there. The functions of the set LEFT come first. They put right what the startup code of a library
++ * had changed, or say with 0 that somebody still works with the libraries. Then everything stays as it is, and who said
++ * so calls this again later.
++ */
++void __startup_left(struct ExecBase *SysBase)
++{
++    if (set_call_funcs(SETNAME(LEFT), 1, 1))
++        set_close_libraries();
++}
++
++extern APTR _TaskResBase;
++
++static void __startup_say(VOID (*left)(struct ExecBase *))
++{
++    APTR TaskResBase = _TaskResBase;
++    struct TaskProgram *program = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
++
++    if (program)
++        program->tp_Left = left;
++}
+ 
+ static void __startup_initexit(struct ExecBase *SysBase)
+ {
+     D(bug("Entering __startup_initexit\n"));
+ 
++    __startup_say(__startup_left);      /* before the first one, so that it holds for those that follow */
+     if (set_open_libraries())
+     {
+         __register_frame(&__eh_frame_start);
+@@ -74,6 +106,7 @@ static void __startup_initexit(struct ExecBase *SysBase)
+ 
+         __deregister_frame(&__eh_frame_start);
+     }
++    __startup_say(NULL);
+     set_close_libraries();
+     
+     D(bug("Leaving __startup_initexit\n"));
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 0f58d401..5f4db807 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -10,6 +10,8 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ #include <exec/memory.h>
+ #include <exec/semaphores.h>
+ #include <dos/dos.h>
+@@ -863,6 +865,27 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+         return __init_stdfiles(PosixCBase);
+ }
+ 
++extern APTR TaskResBase;
++
++#define POSIXC_FHF_WRITE 0x80000000     /* dos.library's FHF_WRITE: output in the buffer */
++
++/* TEST BUILD: a program left by Exit(). Its files are closed, but only return and exit() write what is still in their buffers */
++static void __forget_unwritten(struct PosixCIntBase *PosixCBase)
++{
++    struct TaskProgram *program = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
++    int i;
++
++    if (!program || !program->tp_HasLeft)
++        return;
++    for (i = FD_SLOTS(PosixCBase); i--; )
++    {
++        fdesc *desc = FD_ARRAY(PosixCBase)[i] ? __getfdesc(i) : NULL;
++
++        if (desc && desc->fcb->opencount == 1 && !(desc->fcb->privflags & (_FCB_DONTCLOSE_FH | _FCB_ISDIR)))
++            ((struct FileHandle *)BADDR(desc->fcb->handle))->fh_Flags &= ~POSIXC_FHF_WRITE;
++    }
++}
++
+ void __exit_fd(struct PosixCIntBase *PosixCBase)
+ {
+     int i;
+@@ -872,6 +895,8 @@ void __exit_fd(struct PosixCIntBase *PosixCBase)
+     if (__fd_owner(PosixCBase) != PosixCBase)
+         return;
+ 
++    __forget_unwritten(PosixCBase);
++
+     i = FD_SLOTS(PosixCBase);
+     while (i)
+     {
+diff --git a/compiler/crt/posixc/posixc_startup.c b/compiler/crt/posixc/posixc_startup.c
+index fdba382e..f0297cc9 100644
+--- a/compiler/crt/posixc/posixc_startup.c
++++ b/compiler/crt/posixc/posixc_startup.c
+@@ -46,3 +46,12 @@ static void __posixc_shutdown(void)
+ }
+ 
+ ADD2EXIT(__posixc_shutdown, -50);
++
++/* TEST BUILD: the same if the program left by Exit(). posixc.library must not close, or go on using, the bases of a program that has gone */
++static int __posixc_left(void)
++{
++    __posixc_shutdown();
++    return 1;
++}
++
++ADD2SET(__posixc_left, LEFT, 0);
+diff --git a/compiler/crt/stdc/__stdio.c b/compiler/crt/stdc/__stdio.c
+index 725f6b27..f0389b5a 100644
+--- a/compiler/crt/stdc/__stdio.c
++++ b/compiler/crt/stdc/__stdio.c
+@@ -10,6 +10,8 @@
+ #include <proto/alib.h>
+ #include <proto/exec.h>
+ #include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ 
+ #include "__stdio.h"
+ #include "__stdcio_intbase.h"
+@@ -18,6 +20,8 @@
+ 
+ #include "debug.h"
+ 
++extern APTR TaskResBase;
++
+ /* For each opener stdin, stdout and stderr may be different */
+ static int __init_stdio(struct StdCIOIntBase *StdCIOBase)
+ {
+@@ -69,6 +73,7 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+     FILE *stream;
+     struct Process *me;
+     BPTR cis = BNULL, cos = BNULL;
++    struct TaskProgram *program = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
+ 
+     D(bug("[%s] %s: StdCIOBase = 0x%p, DOSBase = 0x%p\n", STDCNAME, __func__, StdCIOBase, DOSBase));
+ 
+@@ -113,6 +118,9 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+     {
+         D(bug("[%s] %s: stream @ 0x%p, fh = 0x%p\n", STDCNAME, __func__, stream, stream->fh));
+         stream->flags |= __STDCIO_STDIO_DONTFREE;
++        /* TEST BUILD: only return and exit() write what is still in the buffer (0x80000000: FHF_WRITE) */
++        if (program && program->tp_HasLeft && !(stream->flags & __STDCIO_STDIO_DONTCLOSE))
++            ((struct FileHandle *)BADDR(stream->fh))->fh_Flags &= ~0x80000000;
+         fclose(stream);
+     }
+ 
+diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+index 0c2dbe10..6fa5c4db 100644
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -41,6 +41,10 @@
+ 
+ #if defined(__AROS__)
+ #include <proto/task.h>
++#include <resources/task.h>
++#include <dos/dosextens.h>
++#include <dos/bptr.h>
++#include <aros/symbolsets.h>
+ #endif
+ 
+ 
+@@ -69,6 +73,9 @@ static LONG tlsslot;
+ // identifier above the table instead, counted up and kept in a second slot.
+ static LONG idslot;
+ static pthread_t foreignids;
++// TEST BUILD: how many are in the code of the program, or of the library, that we are linked with: ourselves and the threads
++LONG _pthread_users = 1;
++struct Library *_pthread_taskres;       // only if dos.library lowers it, see tp_Users
+ #endif
+ 
+ //
+@@ -2758,6 +2765,10 @@ int __pthread_Init_Func(void)
+ 
+     NEWLIST((struct List *)&inf->cleanup);
+ #ifdef __AROS__
++    _pthread_users = 1;
++    _pthread_taskres = OpenResource("task.resource");
++    if (!TASKRES_HASPROGRAMS(_pthread_taskres))
++        _pthread_taskres = NULL;
+     __stdc_set_taskexit(__pthread_TaskExit);
+ #endif
+     return TRUE;
+@@ -2795,6 +2806,11 @@ void __pthread_Exit_Func(void)
+         while (inf->task && !inf->finished)
+             Delay(1);
+     }
++#ifdef __AROS__
++    // "finished" is said while still in our code, which goes when we return
++    while (__atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) > 1)
++        Delay(1);
++#endif
+ 
+     // the main thread's slot stays usable for later exit code
+     ObtainSemaphore(&thread_sem);
+@@ -2833,6 +2849,103 @@ void __pthread_Exit_Func(void)
+ #if defined(__AROS__) || (defined(__AMIGA__) && !defined(__MORPHOS__))
+ ADD2INIT(__pthread_Init_Func, 0);
+ ADD2EXIT(__pthread_Exit_Func, 0);
++
++/* TEST BUILD: the program left by Exit(). Its threads were not asked to end, and nobody waits for them: Exit() never did.
++   They work on in the program's code and with its libraries, so both stay until the last of them has gone. We count who is
++   in the code; dos.library lowers the count, for that can not be said from inside (tp_Users) */
++extern void __startup_left(struct ExecBase *) __attribute__((weak));    /* not in a library */
++
++static BPTR leftcode;
++
++static BOOL IsOurs(BPTR code)
++{
++    for (; code; code = AROS_SEG_NEXT(code))
++        if ((UBYTE *)IsOurs >= (UBYTE *)AROS_SEG_BASE(code) && (UBYTE *)IsOurs < (UBYTE *)AROS_SEG_BASE(code) + AROS_SEG_SIZE(code))
++            return TRUE;
++    return FALSE;
++}
++
++static BOOL IsResident(BPTR code)
++{
++    struct Segment *seg;
++    BOOL found = FALSE;
++
++    Forbid();
++    for (seg = BADDR(((struct DosInfo *)BADDR(DOSBase->dl_Root->rn_Info))->di_ResList); seg && !found; seg = BADDR(seg->seg_Next))
++        found = seg->seg_Seg == code;
++    Permit();
++    return found;
++}
++
++/* Where the code to be unloaded is written down for this process: a Shell looks into cli_Module, as the Kickstart's does,
++   and dos.library into pr_SegList. If it is in neither, whoever called RunCommand() has it, and we can not keep it */
++static BPTR *CodePlace(BOOL empty)
++{
++    struct Process *me = (struct Process *)GET_THIS_TASK;
++    struct CommandLineInterface *cli = BADDR(me->pr_CLI);
++    BPTR *segs = BADDR(me->pr_SegList);
++
++    if (cli && (empty || (IsOurs(cli->cli_Module) && !IsResident(cli->cli_Module))))
++        return &cli->cli_Module;
++    if (segs && (empty || ((me->pr_Flags & PRF_FREESEGLIST) && IsOurs(segs[3]))))
++        return &segs[3];
++    return NULL;
++}
++
++static void Forget(void)
++{
++    struct Library *TaskResBase = tlstaskres;
++    pthread_t i;
++
++    for (i = 1; i < threads_used; i++)
++        FreeVec(threads[i]);
++    threads_used = 0;
++    if (tlsslot)
++        FreeTaskStorageSlot(tlsslot);
++    if (idslot)
++        FreeTaskStorageSlot(idslot);
++    tlsslot = idslot = 0;
++}
++
++/* Called by dos.library for the last one, in whatever task that was */
++void _pthread_last_one(struct ExecBase *sysbase)
++{
++    BPTR *place;
++
++    if (leftcode && (place = CodePlace(TRUE)))
++    {
++        *place = leftcode;
++        if (GET_THIS_TASK != mainthread.task)
++            ((struct Process *)GET_THIS_TASK)->pr_Flags |= PRF_FREESEGLIST;
++    }
++    __startup_left(sysbase);
++}
++
++static int __pthread_left(void)
++{
++    struct Library *TaskResBase = _pthread_taskres;
++    struct TaskProgram *program;
++    BPTR *place;
++
++    if (threads_used == 0)
++        return 1;
++    if (__atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) > 1)
++    {
++        /* The code first: from the moment on when we do not count any more, a thread may be the last */
++        if ((place = CodePlace(FALSE)))
++        {
++            leftcode = *place;
++            *place = BNULL;
++        }
++        program = CurrentTaskProgram();
++        program->tp_Last = _pthread_last_one;
++        program->tp_Users = &_pthread_users;
++        return 0;
++    }
++    Forget();
++    return 1;
++}
++ADD2SET(__pthread_left, LEFT, -100);
+ #else
+ static CONSTRUCTOR_P(__pthread_Init_Func, 100)
+ {
+diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
+index f2132c75..636bc32e 100644
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -30,6 +30,10 @@
+ 
+ #include "pthread_intern.h"
+ #include "debug.h"
++#if defined(__AROS__)
++#include <proto/task.h>
++#include <resources/task.h>
++#endif
+ 
+ #if defined(__AROS__)
+ #include <aros/config.h>
+@@ -212,6 +216,17 @@ static void StarterFunc(void)
+     // (including TLS destructors) has run
+     RunCRTThreadHooks(FALSE);
+ 
++#if defined(__AROS__)
++    // TEST BUILD: counted until dos.library has us back
++    {
++        struct Library *TaskResBase = _pthread_taskres;
++        struct TaskProgram *program = TaskResBase ? CurrentTaskProgram() : NULL;
++
++        if (program)
++            program->tp_Users = &_pthread_users, program->tp_Last = _pthread_last_one;
++    }
++#endif
++
+     // decide under thread_sem: pthread_detach() and pthread_join() may run
+     // concurrently. A joiner is woken even if we were detached meanwhile.
+     ObtainSemaphore(&thread_sem);
+@@ -364,6 +379,10 @@ static void StarterFunc(void)
+     memset(name + oldlen, ' ', sizeof(name) - oldlen - 1);
+     name[sizeof(name) - 1] = '\0';
+ 
++#if defined(__AROS__)
++    if (_pthread_taskres)
++        __atomic_add_fetch(&_pthread_users, 1, __ATOMIC_SEQ_CST);
++#endif
+     // start the child thread
+     inf->task = (struct Task *)CreateNewProcTags(NP_Entry, (IPTR)StarterFunc,
+ #ifdef __MORPHOS__
+@@ -389,6 +408,10 @@ static void StarterFunc(void)
+ 
+     if (!inf->task)
+     {
++#if defined(__AROS__)
++        if (_pthread_taskres)
++            __atomic_sub_fetch(&_pthread_users, 1, __ATOMIC_SEQ_CST);
++#endif
+         inf->parent = NULL;
+         _pthread_free_affinity(affinity);
+         return EAGAIN;
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index ac315f72..c00e00cb 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -131,6 +131,11 @@ extern struct SignalSemaphore thread_sem;
+ extern TLSKey tlskeys[PTHREAD_KEYS_MAX];
+ extern struct SignalSemaphore tls_sem;
+ extern volatile BOOL __pthread_exiting;
++#ifdef __AROS__
++extern LONG _pthread_users;
++extern void _pthread_last_one(struct ExecBase *);
++extern struct Library *_pthread_taskres;
++#endif
+ 
+ /* .c */
+ extern int SemaphoreIsInvalid(struct SignalSemaphore *sem);
+diff --git a/rom/dos/exit.c b/rom/dos/exit.c
+index 1bd6ff5f..92961f26 100644
+--- a/rom/dos/exit.c
++++ b/rom/dos/exit.c
+@@ -8,6 +8,10 @@
+ #include <setjmp.h>
+ 
+ #include "dos_intern.h"
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
+ 
+ /*
+  * On m68k exiting a program can be performed by setting SP
+@@ -101,6 +105,10 @@ struct StackState
+ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me)
+ {
+     struct StackState ss;
++    struct TaskProgram program;
++    BOOL known = TASKRES_HASPROGRAMS(TaskResBase);
++    struct CommandLineInterface *cli = BADDR(me->pr_CLI);
++    ULONG ret;
+ 
+     /* Set the first IPTR to something like on AmigaOS(tm) */
+     ss.stackSize  = (APTR)&ss - me->pr_Task.tc_SPLower;
+@@ -109,6 +117,12 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
+     ss.stackUpper = me->pr_Task.tc_SPUpper;
+     me->pr_ReturnAddr = &ss;
+ 
++    if (known)
++    {
++        program.tp_Module = cli ? (IPTR)cli->cli_Module : 0;
++        AddTaskProgram(&program);
++    }
++
+     if (setjmp(ss.state))
+     {
+         /*
+@@ -121,11 +135,40 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
+ 
+         Enable(); /* We Disable()d in Exit() */
+ 
+-        return ss.retval;
++        /* TEST BUILD: it did not come back to its startup code. That has said what is then to be done. Not if the
++           program took its code away from its caller: then it may go on, in another process */
++        if (known && program.tp_Left && (!program.tp_Module || (IPTR)cli->cli_Module == program.tp_Module))
++        {
++            SIPTR result2 = me->pr_Result2;
++            VOID (*left)(struct ExecBase *) = program.tp_Left;
++
++            program.tp_Left = NULL;
++            program.tp_HasLeft = TRUE;
++            left(SysBase);
++            me->pr_Result2 = result2;
++        }
++        ret = ss.retval;
+     }
+     else
+-        return AROS_UFC3(ULONG, entry,
++        ret = AROS_UFC3(ULONG, entry,
+                          AROS_UFCA(STRPTR, argptr, A0),
+                          AROS_UFCA(ULONG, argsize, D0),
+                          AROS_UFCA(struct ExecBase *, SysBase, A6));
++    if (known)
++    {
++        LONG *users = program.tp_Users;
++        VOID (*last)(struct ExecBase *) = program.tp_Last;
++
++        /* If we are not the last one, the code and its data can be gone from here on */
++        if (users && __atomic_sub_fetch(users, 1, __ATOMIC_SEQ_CST) == 0)
++        {
++            SIPTR result2 = me->pr_Result2;
++
++            program.tp_HasLeft = TRUE;
++            last(SysBase);
++            me->pr_Result2 = result2;
++        }
++        RemTaskProgram(&program);
++    }
++    return ret;
+ }
+diff --git a/rom/task/run.c b/rom/task/run.c
+index 5eedaf30..b808beec 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -21,13 +21,41 @@ AROS_LH1(VOID, EndTaskRun, AROS_LHA(IPTR, former, D0), struct TaskResBase *, Tas
+     RUN(me) = former;
+     AROS_LIBFUNC_EXIT
+ }
+-/* Of a task that RunCommand() has not been called in: one number for all its life */
+-AROS_LH0(IPTR, CurrentTaskRun, struct TaskResBase *, TaskResBase, 24, Task)
++static IPTR RunNow(struct TaskResBase *TaskResBase)
+ {
+-    AROS_LIBFUNC_INIT
+     struct Task *me = FindTask(NULL);
+     if (!GetETask(me)) return 0;
+     if (!RUN(me)) RUN(me) = NewRun(TaskResBase);
+     return RUN(me);
++}
++/* Of a task that RunCommand() has not been called in: one number for all its life */
++AROS_LH0(IPTR, CurrentTaskRun, struct TaskResBase *, TaskResBase, 24, Task)
++{
++    AROS_LIBFUNC_INIT
++    return RunNow(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, AddTaskProgram, AROS_LHA(struct TaskProgram *, program, A0), struct TaskResBase *, TaskResBase, 25, Task)
++{
++    AROS_LIBFUNC_INIT
++    program->tp_Task = FindTask(NULL); program->tp_Run = RunNow(TaskResBase); program->tp_Left = NULL; program->tp_Users = NULL; program->tp_HasLeft = FALSE;
++    task_ListLock(TaskResBase); AddHead((struct List *)&TaskResBase->trb_Programs, (struct Node *)program); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, RemTaskProgram, AROS_LHA(struct TaskProgram *, program, A0), struct TaskResBase *, TaskResBase, 26, Task)
++{
++    AROS_LIBFUNC_INIT
++    task_ListLock(TaskResBase); Remove((struct Node *)program); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++/* NULL while a library sets itself up in this task, and in a task that dos.library did not enter: only the program itself finds its own */
++AROS_LH0(struct TaskProgram *, CurrentTaskProgram, struct TaskResBase *, TaskResBase, 27, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR run = RunNow(TaskResBase); struct TaskProgram *program, *found = NULL;
++    task_ListLock(TaskResBase);
++    ForeachNode(&TaskResBase->trb_Programs, program) if (program->tp_Task == me && program->tp_Run == run) { found = program; break; }
++    task_ListUnlock(TaskResBase);
++    return found;
+     AROS_LIBFUNC_EXIT
+ }
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index 691ec760..2c425c48 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -9,6 +9,7 @@ options noautoinit, noautolib
+ ##begin cdef
+ #include <utility/tagitem.h>
+ #include <utility/hooks.h>
++struct TaskProgram;
+ ##end cdef
+ 
+ ##begin cdefprivate
+@@ -38,4 +39,7 @@ BOOL SetTaskAffinity(struct Task *task, APTR affinity) (A0, A1)
+ IPTR BeginTaskRun(IPTR run) (D0)
+ VOID EndTaskRun(IPTR former) (D0)
+ IPTR CurrentTaskRun() ()
++VOID AddTaskProgram(struct TaskProgram *program) (A0)
++VOID RemTaskProgram(struct TaskProgram *program) (A0)
++struct TaskProgram *CurrentTaskProgram() ()
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 4cb6737d..71e9faf0 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -87,4 +87,22 @@ struct TaskNotifyMsg
+ #define TASKRES_ISMODULE(run) ((run) && !((run) & 1))
+ #define TASKRES_HASRUNS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 24 * LIB_VECTSIZE)
+ 
++/* TEST BUILD: a program as dos.library enters it. The record is in dos.library's frame, so it needs no memory, and a
++   program that runs inside another has its own. The startup code says in tp_Left what is to be done if the program
++   leaves by Exit(), and takes it back when it comes to its own end. Then nobody has to guess what it had opened */
++struct TaskProgram
++{
++    struct MinNode      tp_Node;
++    struct Task         *tp_Task;
++    IPTR                tp_Run;                 /* CurrentTaskRun()                             */
++    IPTR                tp_Module;              /* cli_Module at the start: does the code stay? */
++    VOID                (*tp_Left)(struct ExecBase *);
++    BOOL                tp_HasLeft;             /* by Exit()                                    */
++    /* Code can not say itself that nobody runs in it any more: it is still there while it says so. dos.library, which
++       called it, lowers *tp_Users when it is out of it, and does what tp_Last says if that was the last one */
++    LONG                *tp_Users;
++    VOID                (*tp_Last)(struct ExecBase *);
++};
++#define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
++
+ #endif /* TASKRES_H */
+diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c
+index 8c2818a1..7e0d4b4c 100644
+--- a/rom/task/task_execfuncs.c
++++ b/rom/task/task_execfuncs.c
+@@ -165,6 +165,15 @@ AROS_LH1(void, RemTask,
+            run on another one: exec knows when it has stopped, and would have to call this itself */
+         Forbid();
+         notify_TaskGone(&TaskResBase->trb_Notify, findTask);
++        {
++            /* its programs were noted on its stack */
++            struct TaskProgram *program, *next;
++            task_ListLock(TaskResBase);
++            ForeachNodeSafe(&TaskResBase->trb_Programs, program, next)
++                if (program->tp_Task == findTask)
++                    Remove((struct Node *)program);
++            task_ListUnlock(TaskResBase);
++        }
+         AROS_CALL1(void, TaskResBase->trb_RemTask,
+                     AROS_LCA(struct Task *,     findTask,      A1),
+                     struct ExecBase *, SysBase);
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index 8cc3f3a4..499d819d 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -56,13 +56,14 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+     NEWLIST(&TaskResBase->trb_TaskList);
+     NEWLIST(&TaskResBase->trb_NewTasks);
+     notify_Init(&TaskResBase->trb_Notify);
++    NEWLIST(&TaskResBase->trb_Programs);
+     NEWLIST(&TaskResBase->trb_LockedLists);
+ #if defined(__AROSEXEC_SMP__)
+     EXEC_SPINLOCK_INIT(&TaskResBase->TaskListSpinLock);
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
+-    TaskResBase->trb_LibNode.lib_NegSize = 24 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
++    TaskResBase->trb_LibNode.lib_NegSize = 27 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index 99e96be1..32f23090 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -58,6 +58,7 @@ struct TaskResBase
+     struct List                 trb_LockedLists;
+     struct Library *            trb_UtilityBase;
+     IPTR                        trb_Run;                            /* the last number given                                        */
++    struct MinList              trb_Programs;                       /* struct TaskProgram, in frames of dos.library                 */
+     struct NotifyPlace          trb_Notify;                         /* hooks of AddTaskNotifyHook(), and who is calling them        */
+ };
+ 
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index b9362e88..67ada0c7 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -332,9 +332,9 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "{\n"
+                     "    return (LIBBASETYPEPTR)GetParentTaskStorageSlot(__pertaskslot);\n"
+                     "}\n"
+-                    "static inline void __GM_SetPerTaskBase(LIBBASETYPEPTR base)\n"
++                    "static inline BOOL __GM_SetPerTaskBase(LIBBASETYPEPTR base)\n"
+                     "{\n"
+-                    "    SetTaskStorageSlot(__pertaskslot, (IPTR)base);\n"
++                    "    return SetTaskStorageSlot(__pertaskslot, (IPTR)base);\n"
+                     "}\n"
+             );
+         }
+@@ -381,9 +381,9 @@ static void writedecl(FILE *out, struct config *cfg)
+             "{\n"
+             "    return (char *)GetTaskStorageSlot(__GM_BaseSlot);\n"
+             "}\n"
+-            "__attribute__((visibility(\"hidden\"))) void __aros_setoffsettable(void *base)\n"
++            "__attribute__((visibility(\"hidden\"))) BOOL __aros_setoffsettable(void *base)\n"
+             "{\n"
+-            "    SetTaskStorageSlot(__GM_BaseSlot, (IPTR)base);\n"
++            "    return SetTaskStorageSlot(__GM_BaseSlot, (IPTR)base);\n"
+             "}\n"
+             "%s__aros_getbase_%s(void)\n"
+             "{\n"
+@@ -1593,7 +1593,13 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "        CopyMem(LIBBASE, newlib, possize);\n"
+                     "        struct __GM_DupBase *dupbase = (struct __GM_DupBase *)newlib;\n"
+                     "        dupbase->oldbase = oldbase;\n"
+-                    "        __aros_setoffsettable((char *)newlib);\n"
++                    "        /* Without memory for a slot no function would find this base */\n"
++                    "        if (!__aros_setoffsettable((char *)newlib))\n"
++                    "        {\n"
++                    "            __freebase(newlib);\n"
++                    "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
++                    "            return NULL;\n"
++                    "        }\n"
+             );
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+@@ -1601,7 +1607,13 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        dupbase->run = CurrentTaskRun();\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->taskopencount = 1;\n"
+-                        "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
++                        "        if (!__GM_SetPerTaskBase((LIBBASETYPEPTR)newlib))\n"
++                        "        {\n"
++                        "            __aros_setoffsettable((char *)oldbase);\n"
++                        "            __freebase(newlib);\n"
++                        "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
++                        "            return NULL;\n"
++                        "        }\n"
+                 );
+             fprintf(out,
+                     "\n"
+@@ -1614,6 +1626,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                 fprintf(out,
+                     "            __GM_SetPerTaskBase(oldpertaskbase);\n");
+             fprintf(out,
++                    "            __aros_setoffsettable((char *)oldbase);     /* not the one that goes now */\n"
+                     "            __freebase(newlib);\n"
+                     "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+                     "            return NULL;\n"

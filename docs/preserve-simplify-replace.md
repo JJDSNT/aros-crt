@@ -39,6 +39,8 @@
 
 ## Next, in this order
 
+> **1 and 2 are done** (one CPU): [the end by statement](exit-by-statement.md), [who leaves last](who-leaves-last.md). Neither needed a common owner; 2 needed one word of `dos`. *The order of what follows is proposed anew in [which duty belongs to whom](responsibilities.md#6-alternatives-that-deserve-to-be-opened-again).*
+
 1. **The end of a program on the small build** (E in the C library), *by a statement of the startup code and not by return addresses ([why](what-binaries-cost-us.md#the-end-after-exit-f72-f84), recommended):* F72 must not be worse than in unchanged AROS. With it the *order*, and the cases `keep` (code that stays, a child that goes on).
 2. **A thread that outlives its program.** Does the C library manage by counting its own threads?
 3. **H1 with the policy in `stdc`,** as a test of what it costs, *beside the examination of its ground.*

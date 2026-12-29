@@ -1,0 +1,14 @@
+close at Exit(), do not ask for threads (part 2): 788 states
+    BAD  a thread runs in code that is gone: 209
+    BAD  a thread works with closed libraries: 209
+    end  code back, libraries back: 11
+libpthread says no, nothing else (first form): 815 states
+    BAD  a thread runs in code that is gone: 209
+    end  code back, LIBRARIES STAY: 9
+    end  code back, libraries back: 11
+libpthread counts, and lowers the count itself: 3833 states
+    BAD  a thread runs in code that is gone: 286
+    BAD  main part runs in code that is gone: 47
+    end  code back, libraries back: 29
+libpthread counts, dos.library lowers the count: 1121 states
+    end  code back, libraries back: 29

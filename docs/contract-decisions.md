@@ -2,6 +2,19 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-28: responsibilities and borders of AROS itself; freedom is no need
+
+By the owner, in several messages of the same day.
+
+- **What is asked now is wider than before.** We looked for an architecture that satisfies our invariants for the CRT. We also want to understand *how these guarantees can come from the natural evolution of AROS's own architecture*, with the duties of its components in the right place.
+- **Exec and dos are especially sensitive:** they carry interfaces and contracts of classic AmigaOS, which are kept. Their code is not unchangeable, but a change of duty there is judged more strictly.
+- **The initiative of 1996 and 1997 has a special weight,** as it was born within AROS: was its intention coherent, were its limits intrinsic, can it be evolved? Other systems complement this. *None is an oracle.*
+- **Neither a general resource management put upon AROS, nor a defence of parts 1 and 2 or of the small build.** The small build is an instrument, not presumed to be the final form. F72 is no front of its own.
+- **Freedom to change the binary interface is no need to change it.** Public interfaces are kept where that brings no artificial complexity. A clean refusal protects against incompatibility that was shown, and is no excuse to introduce one. Less code is no aim apart from the right architecture.
+- **The end of the main execution is not the end of the use of its resources.** Where a common infrastructure is needed, the guarantee is named that can not be had without it.
+
+Followed up in [which duty belongs to whom](responsibilities.md).
+
 ## 2026-12-28: binary compatibility is owed to 68k programs of classic AmigaOS only
 
 By the owner.

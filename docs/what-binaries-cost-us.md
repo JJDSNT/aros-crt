@@ -85,6 +85,7 @@ Old programs open `stdc` and `stdcio` themselves, and then exchange these bases 
 
 | | Proposal | State |
 | --- | --- | --- |
+| | *Since then: 1 [has run](exit-by-statement.md) and holds on one CPU; F84 does not arise in it.* | |
 | **1** | **The next experiment, the end of a program on the small build, uses the statement of the startup code,** and not the return addresses of part 2 | recommended. It was the next step anyway; only the means changes |
 | **2** | F84 waits for that result. If 1 holds, F84 disappears with its cause, and its long programme (documentation, ROMs, tests with tools) is not needed for *this* purpose | recommended |
 | **3** | taking over the bases of `posixc`, in place of `ownerbase` and the exchange | after 1, as a trial of its own |

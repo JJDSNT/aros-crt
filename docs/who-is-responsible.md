@@ -1,5 +1,7 @@
 # Who should be responsible for the life of an execution context?
 
+> **Revised in [which duty belongs to whom](responsibilities.md):** that the account is *one shared mechanism* is not shown by what has been run since.
+
 2026-12-28. Question of the owner: *which component of AROS should be responsible, apart from how it is spread today? Do we give the C runtime (CRT) duties that belong to exec or to shared infrastructure?* **A conceptual study: reading, and one model. No choice, no code in AROS, no proposal to upstream.** x86_64 is the reference, AArch64 and SMP are considered; m68k is a target of compatibility.
 
 Marks: **R** read in the code or its texts; **I** inference; *model*; *open*.

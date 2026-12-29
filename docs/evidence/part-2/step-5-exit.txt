@@ -1,0 +1,172 @@
+The end by Exit(), and threads that outlive their program. Hosted x86_64, one CPU, 2026-12-28. Names of systems: 0 unchanged 5e0716c030; P2-o part 2; EXl exit-statement.diff on the small build. One run for each case.
+Programs: exits = new startup code and libpthread; oldexits = as in the SDK; p2exits = with part 2's libpthread; after - counts bases and free memory
+
+=== unchanged, run by the Shell (after.c then opened its own bases before counting: only changes count)
+[w0] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 27 stdcio 5 posixc 2
+    free 256790592
+[w0] oldexits thread: rc 0
+[w0] after -: rc 0
+     ; bases stay: stdc 31 stdcio 7 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 256647584
+[w0] oldexits thread: rc 0
+[w0] after -: DID NOT END
+[w0] oldexits thread: DID NOT END
+[w0] after -: DID NOT END
+[w0] oldexits threadl: DID NOT END
+[w0] after -: DID NOT END
+    TRAP:
+        RSP=000000004357e050  RBP=000000004357e090  RIP=000000004324920b
+        RAX=0000000000000000  RBX=0000000000000000  RCX=000077bc9589e92c  RDX=000000004357df80
+    Task : 0x000000004316BEA0 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004324920B
+    RUN INCOMPLETE
+
+=== part 2, the same
+[w2] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 21 stdcio 5 posixc 3
+    free 255893248
+[w2] p2exits thread: rc 0
+[w2] after -: DID NOT END
+[w2] p2exits thread: DID NOT END
+[w2] after -: DID NOT END
+[w2] p2exits thread: DID NOT END
+[w2] after -: DID NOT END
+[w2] p2exits threadl: DID NOT END
+[w2] after -: DID NOT END
+    TRAP:
+        RSP=0000000049abc518  RBP=0000000049abc560  RIP=0000000041a57add
+        RAX=0000000041aa20a8  RBX=0000000000000000  RCX=0000000041aa20a8  RDX=0000000049abc450
+    Task : 0x00000000412A7770 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041A57ADD
+    RUN INCOMPLETE
+
+=== the statement and the count in libpthread, the same (build before the last change of genmodule)
+[wE] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255891024
+[wE] exits thread: rc 0
+[wE] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873968
+[wE] exits thread: rc 0
+[wE] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873888
+[wE] exits thread: rc 0
+[wE] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873808
+[wE] exits threadl: rc 0
+[wE] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255873744
+
+=== unchanged, code kept by the caller
+[k0] after oldexits end: rc 0
+    C:oldexits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[k0] after oldexits thread: rc 0
+    C:oldexits ; bases stay: stdc 4 stdcio 2 posixc 1
+    ok  the thread worked on: 100 turns, 0 bad
+
+=== part 2, code kept
+[k2] after p2exits end: rc 0
+    C:p2exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[k2] after p2exits threadl: rc 0
+    C:p2exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[k2] after p2exits thread: rc 0
+    C:p2exits NOT the thread did not come to its end; bases stay: stdc 1 stdcio 1 posixc 1
+    TRAP:
+        RSP=0000000049adeb88  RBP=0000000049adebd0  RIP=0000000041b1ac5d
+        RAX=0000000049abcb58  RBX=0000000000000000  RCX=0000000049abcb58  RDX=0000000049adeac0
+    Task : 0x00000000499DC1C0 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000041B1AC5D
+    Module p2exits Segment 1 .text (0x0000000041B160B0) Offset 0x0000000000004BAD
+    Function __free_StdCBase_wrapper (0x0000000041B1AC50) Offset 0x000000000000000D
+
+=== statement and count, code kept
+[kE] after exits end: rc 0
+    C:exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[kE] after exits threadl: rc 0
+    C:exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[kE] after exits thread: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+
+=== as processes: / with a CLI, = from Workbench
+[p1] after /exits end: rc 0
+    C:exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[p1] after /exits leave: rc 0
+    C:exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[p1] after /exits thread: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+[p1] after =exits: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+
+=== 80 programs with four threads each that end around Exit()
+[q1] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255890240
+[q1] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255886832
+[q1] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255883456
+
+=== race: programs with rc 0: 80 of 80
+
+=== memory that fails at each request of the start: exits end, exits leave
+vE: 152 cases, 0 with a base left;     done
+vL: 152 cases, 0 with a base left;     done
+=== the same, one request in a new process: EXl, then unchanged, then part 2
+-- vF
+    only 6: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 7: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 8: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 9: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 10: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 11: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 12: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 13: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+-- n0
+    only 4: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 5: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 6: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 7: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 8: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+[n0] Wait 1: DID NOT END
+[n0] Run starve =15 oldexits end: DID NOT END
+[n0] Wait 1: DID NOT END
+[n0] Run starve =16 oldexits end: DID NOT END
+[n0] Wait 1: DID NOT END
+    Module posixc.library Segment 1 .text (0x0000000042F0F820) Offset 0x0000000000006907
+-- n2
+    only 4: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 5: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 6: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 7: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 8: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 9: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 10: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    only 11: stays iffparse 0 stdc 0 stdcio 0 posixc 0
+    Module posixc.library Segment 1 .text (0x00000000415576A0) Offset 0x0000000000006CE7
+
+=== bytes for each of 16 programs run by the Shell
+EXl exits end: -1
+EXl exits leave: 50
+EXl exits threadl: 53
+EXl cimp : 36
+0 oldexits end: 1
+P2-o p2exits threadl: 995
+
+=== suite 2.7, EXl against the small build before: main 130 lines, complement 248 lines of the judge; no verdict differs, one number by 16 bytes

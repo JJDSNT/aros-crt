@@ -1,0 +1,583 @@
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 32af671e..c48288b5 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -31,20 +31,15 @@ struct signal_func_data;
+    base, its pthread workers', its vfork() child's): the malloc pool, and
+    the global locale setlocale() changes. Found through a task storage
+    slot and freed with the program's last base. */
++#include "life_core.h"
+ struct __stdc_memctx {
+-    struct MinNode      node;
++    struct Life         life;           /* first. Whose it is, who uses it, who holds it: life_core.c decides when it goes */
+     APTR                pool;
+     struct Task         *task;
+-    APTR                retaddr;
+-    ULONG               refcnt;
+-    /* TEST BUILD: blocks that are out, and one for whoever the memory belongs to. When a loaded library goes, what is out
+-       passes to the memory of who had loaded it (heir), and goes with that or with the last block */
+-    LONG                blocks;
+     /* a library's memory: no pool, for an empty one costs 12 KB with TLSF (found with M.2), but its blocks one by one from the system */
+     struct SignalSemaphore sem;
+     struct MinList      list;
+     IPTR                loader;
+-    struct __stdc_memctx *heir;
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+diff --git a/compiler/crt/stdc/life_core.c b/compiler/crt/stdc/life_core.c
+new file mode 100644
+index 00000000..1737ebcd
+--- /dev/null
++++ b/compiler/crt/stdc/life_core.c
+@@ -0,0 +1,99 @@
++/* See life_core.h. TEST BUILD */
++#include "life_core.h"
++/* Head and tail of an exec list overlap, and a node is taken for the head of a list. The compiler has to be told, AROS is not always built with -fno-strict-aliasing */
++typedef struct MinNode __attribute__((may_alias)) N;
++typedef N *__attribute__((may_alias)) NP;
++#define SUCC(n) (*(NP *)&((N *)(n))->mln_Succ)
++#define PRED(n) (*(NP *)&((N *)(n))->mln_Pred)
++#define HEAD(l) (*(NP *)&(l)->mlh_Head)
++#define EACH(list, n) for (n = (void *)HEAD(list); SUCC(n); n = (void *)SUCC(n))
++static void new_(struct MinList *l) { SUCC(l) = (N *)&l->mlh_Tail; PRED(l) = 0; *(NP *)&l->mlh_TailPred = (N *)l; }
++static void put(struct MinList *l, struct MinNode *n) { N *tail = (N *)&l->mlh_Tail, *last = PRED(tail); SUCC(n) = tail; PRED(n) = last; SUCC(last) = (N *)n; PRED(tail) = (N *)n; }
++static void out(struct MinNode *n) { N *s = SUCC(n), *p = PRED(n); SUCC(p) = s; PRED(s) = p; }
++static int empty(struct MinList *l) { return !SUCC(HEAD(l)); }
++
++void life_Begin(struct MinList *all, struct Life *life, IPTR id, BOOL module)
++{
++    life->li_Id = id; life->li_Module = module; life->li_Uses = 0; life->li_Blocks = 1; life->li_First.lh_Who = 0;
++    new_(&life->li_Holds); put(all, &life->li_Node);
++}
++
++struct Life *life_Find(struct MinList *all, IPTR id)
++{
++    struct Life *l;
++    if (id) EACH(all, l) if (l->li_Id == id) return l;
++    return 0;
++}
++
++static struct LifeHold *holds(struct Life *life, IPTR who)
++{
++    struct LifeHold *h;
++    EACH(&life->li_Holds, h) if (h->lh_Who == who) return h;
++    return 0;
++}
++
++BOOL life_Holds(struct MinList *all, struct Life *life, struct LifeHold *room, IPTR who)
++{
++    if (!who || who == life->li_Id || holds(life, who)) return FALSE;
++    if (room) room->lh_Spare = 1;
++    else if (life->li_First.lh_Who) return FALSE;
++    else { room = &life->li_First; room->lh_Spare = 0; }
++    room->lh_Who = who; put(&life->li_Holds, &room->lh_Node);
++    return TRUE;
++}
++
++static void drop(struct Life *life, struct LifeHold *h, struct LifeOver *over)
++{
++    out(&h->lh_Node);
++    if (h->lh_Spare) put(&over->lo_Holds, &h->lh_Node); else h->lh_Who = 0;
++}
++
++static void over_(struct Life *life, struct LifeOver *over)
++{
++    struct LifeHold *h;
++    out(&life->li_Node);
++    while (!empty(&life->li_Holds)) { h = (struct LifeHold *)HEAD(&life->li_Holds); drop(life, h, over); }
++    put(&over->lo_Lives, &life->li_Node);
++}
++
++/* Rule 3 */
++static void check(struct Life *life, struct LifeOver *over)
++{
++    if (!life->li_Id && !life->li_Uses && (empty(&life->li_Holds) || __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0)) over_(life, over);
++}
++
++void life_Use(struct Life *life) { life->li_Uses++; }
++
++void life_Unuse(struct MinList *all, struct Life *life, BOOL pass, struct LifeOver *over)
++{
++    IPTR id = life->li_Id;
++    if (--life->li_Uses) return;
++    if (life->li_Module) check(life, over);
++    else { over_(life, over); life_Ends(all, id, pass, over); }
++}
++
++void life_Ends(struct MinList *all, IPTR id, BOOL pass, struct LifeOver *over)
++{
++    struct Life *own = life_Find(all, id), *l, *next;
++    struct LifeHold *h, *other; IPTR heir;
++
++    if (!id) return;
++    for (l = (struct Life *)HEAD(all); (next = (struct Life *)SUCC(l)); l = next)
++    {
++        if (l == own || !(h = holds(l, id))) continue;
++        heir = pass && own ? own->li_First.lh_Who : 0;
++        if (heir && h == &l->li_First && (other = holds(l, heir))) { drop(l, other, over); }     /* the first place says who had loaded it */
++        if (heir && heir != l->li_Id && !holds(l, heir)) h->lh_Who = heir;
++        else { drop(l, h, over); check(l, over); }
++    }
++    if (own && own->li_Module) { own->li_Id = 0; __atomic_sub_fetch(&own->li_Blocks, 1, __ATOMIC_ACQ_REL); check(own, over); }
++}
++
++void life_Out(struct Life *life) { __atomic_add_fetch(&life->li_Blocks, 1, __ATOMIC_RELAXED); }
++BOOL life_Back(struct Life *life) { return __atomic_sub_fetch(&life->li_Blocks, 1, __ATOMIC_ACQ_REL) == 0; }
++
++void life_Last(struct MinList *all, struct Life *life, struct LifeOver *over)
++{
++    struct Life *l;
++    EACH(all, l) if (l == life) { check(life, over); return; }
++}
+diff --git a/compiler/crt/stdc/life_core.h b/compiler/crt/stdc/life_core.h
+new file mode 100644
+index 00000000..364df45c
+--- /dev/null
++++ b/compiler/crt/stdc/life_core.h
+@@ -0,0 +1,38 @@
++/* TEST BUILD. How long a C memory lives. Decides only: it asks for no memory, takes no lock, calls nobody, and knows neither
++ * programs nor libraries but by their numbers. stdc.library uses it, and so does tests/part-2/host/life_test.c, word for word.
++ *   1. A program's memory goes with the last base that uses it.
++ *   2. A module's memory stays while the module is loaded, whether a base uses it or not.
++ *   3. After that it stays as long as a base uses it, or as long as somebody holds it AND a block is out.
++ *   4. A holder is put down with life_Holds(). WHO is put down is not decided here: the one who had loaded the module, or everybody who opened it.
++ *      A holder counts until life_Ends() for him. If he is a module himself, and only if the caller says so (pass), the one in HIS record
++ *      takes his place: who had loaded him. That one has perhaps never opened the library: a question of the contract, so not decided here.
++ * The caller holds one lock around all calls but life_Out() and life_Back(). What is over is handed back in a list, to be given back without the lock. */
++#ifndef LIFE_CORE_H
++#define LIFE_CORE_H
++#include <exec/types.h>
++#include <exec/lists.h>
++
++struct Life;
++struct LifeHold { struct MinNode lh_Node; IPTR lh_Who; UBYTE lh_Spare; };       /* lh_Spare: from the caller, and goes back to him */
++struct Life
++{
++    struct MinNode      li_Node;
++    IPTR                li_Id;          /* the number of who owns it; 0: that one has ended                  */
++    struct MinList      li_Holds;
++    struct LifeHold     li_First;       /* room for one, so that the first can not fail                      */
++    LONG                li_Uses;        /* bases                                                             */
++    LONG                li_Blocks;      /* out, and one for the owner himself                                */
++    UBYTE               li_Module;
++};
++struct LifeOver { struct MinList lo_Lives, lo_Holds; };                         /* what the caller has to give back */
++
++void life_Begin(struct MinList *all, struct Life *life, IPTR id, BOOL module);
++struct Life *life_Find(struct MinList *all, IPTR id);
++BOOL life_Holds(struct MinList *all, struct Life *life, struct LifeHold *room, IPTR who);  /* room NULL: the one in the record. FALSE: room not used */
++void life_Use(struct Life *life);
++void life_Unuse(struct MinList *all, struct Life *life, BOOL pass, struct LifeOver *over);
++void life_Ends(struct MinList *all, IPTR id, BOOL pass, struct LifeOver *over);
++void life_Out(struct Life *life);                                               /* before a block is handed out                     */
++BOOL life_Back(struct Life *life);                                              /* after it came back. TRUE: call life_Last()       */
++void life_Last(struct MinList *all, struct Life *life, struct LifeOver *over);  /* life may be gone already                         */
++#endif
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index da5af955..df5f5bdf 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -98,11 +98,12 @@ static struct SignalSemaphore __stdc_memsem;
+ /* TEST BUILD: which run of a program this is, instead of its return address */
+ #define __stdc_retaddr(task) ((APTR)CurrentTaskRun())
+ 
+-/* Slots may name a context that has since been freed */
+-#ifdef CENSUS
+-#define RESIDUE(c) bug("[residue] module %p: %d blocks out, loader %s\n", msg->tnm_Run, (int)(c)->blocks - 1, (c)->loader ? "known" : "-")
++/* Who may have been given a library's block when it has gone? Open (G3). Without OPENERS: who had loaded it, and if that was a library
++   who had loaded that, as in the unchanged system. With OPENERS: everybody who opened it, and nobody else */
++#ifdef OPENERS
++#define PASS FALSE
+ #else
+-#define RESIDUE(c)
++#define PASS TRUE
+ #endif
+ 
+ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+@@ -118,40 +119,31 @@ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+     return FALSE;
+ }
+ 
+-/* TEST BUILD, rule Q, with nothing outside this file but a number and its end: a loaded library keeps one memory while its C library is closed.
+-   No block is counted and malloc() knows nothing of it */
+-static struct __stdc_memctx *__stdc_memctx_module(IPTR run)
+-{
+-    struct __stdc_memctx *it;
++static struct __stdc_memctx *__stdc_memctx_module(IPTR run) { return (struct __stdc_memctx *)life_Find(&__stdc_memctxs, run); }
+ 
+-    ForeachNode(&__stdc_memctxs, it)
+-        if((IPTR)it->retaddr == run)
+-            return it;
+-    return NULL;
++/* Around everything that life_core.c is asked. What is over is given back when the lock is free again */
++static void __stdc_life_begin(struct LifeOver *over)
++{
++    NEWLIST((struct List *)&over->lo_Lives);
++    NEWLIST((struct List *)&over->lo_Holds);
++    ObtainSemaphore(&__stdc_memsem);
+ }
+ 
+-static void __stdc_memctx_free(struct __stdc_memctx *ctx)
++static void __stdc_life_done(struct LifeOver *over)
+ {
+-    struct __stdc_memctx *it, *next;
+-
++    struct __stdc_memctx *ctx;
+     UBYTE *n;
+ 
+-    Remove((struct Node *)ctx);
+-again:
+-    ForeachNodeSafe(&__stdc_memctxs, it, next) {
+-        if(it->heir == ctx) {
+-            /* It kept something for this one. A library that goes empty passes it on; else its right has ended */
+-            if((it->heir = ctx->heir))
+-                continue;
+-            __stdc_memctx_free(it);
+-            goto again;
+-        }
++    ReleaseSemaphore(&__stdc_memsem);
++    while((ctx = (struct __stdc_memctx *)RemHead((struct List *)&over->lo_Lives))) {
++        if(ctx->pool)
++            DeletePool(ctx->pool);
++        else while((n = (UBYTE *)RemHead((struct List *)&ctx->list)))
++            FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
++        FreeMem(ctx, sizeof(*ctx));
+     }
+-    if(ctx->pool)
+-        DeletePool(ctx->pool);
+-    else while((n = (UBYTE *)RemHead((struct List *)&ctx->list)))
+-        FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
+-    FreeMem(ctx, sizeof(*ctx));
++    while((n = (UBYTE *)RemHead((struct List *)&over->lo_Holds)))
++        FreeMem(n, sizeof(struct LifeHold));
+ }
+ 
+ AROS_UFH3S(IPTR, __stdc_runends,
+@@ -161,27 +153,39 @@ AROS_UFH3S(IPTR, __stdc_runends,
+ {
+     AROS_USERFUNC_INIT
+ 
+-    struct __stdc_memctx *ctx, *heir;
++    struct __stdc_memctx *ctx;
++    struct LifeOver over;
+ 
+-    if(msg->tnm_Action == TNA_RUNENDS && TASKRES_ISMODULE(msg->tnm_Run)) {
+-        ObtainSemaphore(&__stdc_memsem);
++    if(!TASKRES_ISMODULE(msg->tnm_Run))
++        return 0;
++    if(msg->tnm_Action == TNA_RUNENDS) {
++        __stdc_life_begin(&over);
+         if((ctx = __stdc_memctx_module(msg->tnm_Run))) {
+-            ctx->retaddr = NULL;        /* a base that it forgot to close: goes with that */
+-            if(!ctx->refcnt) {
+-                RESIDUE(ctx);
+-                if(ctx->loader)
+-                    ForeachNode(&__stdc_memctxs, heir)
+-                        if((IPTR)heir->retaddr == ctx->loader && heir != ctx) {
+-                            ctx->heir = heir;
+-                            break;
+-                        }
+-                /* our own share. If blocks are out, the last one takes the memory with it */
+-                if(__atomic_sub_fetch(&ctx->blocks, 1, __ATOMIC_ACQ_REL) == 0 || !ctx->heir)
+-                    __stdc_memctx_free(ctx);
+-            }
++            /* it may have opened its C library only after it had loaded this one */
++            if(ctx->loader && life_Find(&__stdc_memctxs, ctx->loader))
++                life_Holds(&__stdc_memctxs, &ctx->life, NULL, ctx->loader);
++            life_Ends(&__stdc_memctxs, msg->tnm_Run, PASS, &over);
+         }
+-        ReleaseSemaphore(&__stdc_memsem);
++        __stdc_life_done(&over);
++    }
++#ifdef OPENERS
++    if(msg->tnm_Action == TNA_OPENED) {
++        struct TaskProgram *program = CurrentTaskProgram();
++        IPTR who = CurrentTaskRun();
++        struct LifeHold *room;
++
++        if(program && program->tp_Former && !TASKRES_ISMODULE(who))
++            who = program->tp_Former;           /* a thread */
++        /* TEST BUILD: asking for memory here is against H6 and H8. Where the room is to come from is another question */
++        room = AllocMem(sizeof(*room), MEMF_ANY);
++        __stdc_life_begin(&over);
++        if(room && (ctx = __stdc_memctx_module(msg->tnm_Run)) && life_Find(&__stdc_memctxs, who) && life_Holds(&__stdc_memctxs, &ctx->life, room, who))
++            room = NULL;
++        __stdc_life_done(&over);
++        if(room)
++            FreeMem(room, sizeof(*room));
+     }
++#endif
+     return 0;
+ 
+     AROS_USERFUNC_EXIT
+@@ -202,10 +206,10 @@ static struct __stdc_memctx *__stdc_memctx_new(struct Task *task, IPTR run, IPTR
+     InitSemaphore(&ctx->sem);
+     NEWLIST((struct List *)&ctx->list);
+     ctx->task = task;
+-    ctx->retaddr = (APTR)run;
+     ctx->loader = loader;
+-    ctx->blocks = 1;
+-    AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
++    life_Begin(&__stdc_memctxs, &ctx->life, run, module);
++    if(loader && life_Find(&__stdc_memctxs, loader))
++        life_Holds(&__stdc_memctxs, &ctx->life, NULL, loader);
+     return ctx;
+ }
+ 
+@@ -218,7 +222,7 @@ static void __stdc_memctx_late(struct StdCIntBase *StdCBase)
+         if(!(ctx = __stdc_memctx_module(StdCBase->late_run)))
+             ctx = __stdc_memctx_new(FindTask(NULL), StdCBase->late_run, StdCBase->late_loader, TRUE);
+         if(ctx) {
+-            ctx->refcnt++;
++            life_Use(&ctx->life);
+             __atomic_store_n(&StdCBase->memctx, ctx, __ATOMIC_RELEASE);
+         }
+     }
+@@ -231,7 +235,7 @@ static unsigned char *__stdc_module_alloc(struct __stdc_memctx *ctx, size_t size
+ 
+     if(!n)
+         return NULL;
+-    __atomic_add_fetch(&ctx->blocks, 1, __ATOMIC_RELAXED);
++    life_Out(&ctx->life);
+     ObtainSemaphore(&ctx->sem);
+     AddTail((struct List *)&ctx->list, (struct Node *)n);
+     ReleaseSemaphore(&ctx->sem);
+@@ -247,17 +251,18 @@ void __stdc_module_free(struct __stdc_memctx *ctx, unsigned char *mem, size_t si
+     Remove((struct Node *)n);
+     ReleaseSemaphore(&ctx->sem);
+     FreeMem(n, size + MALLOC_NODESIZE);
+-    if(__atomic_sub_fetch(&ctx->blocks, 1, __ATOMIC_ACQ_REL) == 0)
++    if(life_Back(&ctx->life))
+         __stdc_memctx_last(ctx);
+ }
+ 
+ /* free(): that was the last block of a memory that belongs to nobody any more */
+ void __stdc_memctx_last(struct __stdc_memctx *ctx)
+ {
+-    ObtainSemaphore(&__stdc_memsem);
+-    if(__stdc_memctx_live(ctx) && ctx->blocks == 0)
+-        __stdc_memctx_free(ctx);
+-    ReleaseSemaphore(&__stdc_memsem);
++    struct LifeOver over;
++
++    __stdc_life_begin(&over);
++    life_Last(&__stdc_memctxs, &ctx->life, &over);
++    __stdc_life_done(&over);
+ }
+ 
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+@@ -275,12 +280,12 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     ctx = NULL;
+     if(__stdc_runhook.h_Entry && TASKRES_ISMODULE(CurrentTaskRun())) {
+         ctx = __stdc_memctx_module(CurrentTaskRun());
+-        if(ctx && !ctx->refcnt)
++        if(ctx && !ctx->life.li_Uses)
+             ctx->lc_ready = 0;          /* the same memory, but a new C library: its locale is "C" */
+     } else if(__stdc_memslot > 0)
+         ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
+     if(!__stdc_memctx_live(ctx)
+-            || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
++            || (ctx->task == me && ctx->life.li_Id != (IPTR)__stdc_retaddr(me)))
+         ctx = NULL;
+ 
+     StdCBase->late_run = 0;
+@@ -297,7 +302,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+             SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+     }
+     if(ctx)
+-        ctx->refcnt++;
++        life_Use(&ctx->life);
+ 
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+@@ -313,6 +318,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+ void __exit_memstuff(struct StdCIntBase *StdCBase)
+ {
+     struct __stdc_memctx *ctx = StdCBase->memctx;
++    struct LifeOver over;
+ 
+     D(bug("[%s] %s: task(0x%p), StdCBase(0x%p), acb_mempool(0x%p)\n", STDCNAME, __func__,
+           FindTask(NULL), StdCBase, StdCBase->mempool
+@@ -321,15 +327,11 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+     if(!ctx)
+         return;
+ 
+-    ObtainSemaphore(&__stdc_memsem);
+-    if(--ctx->refcnt == 0) {
+-        if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+-            SetTaskStorageSlot(__stdc_memslot, 0);
+-        /* What a library took is its own as long as it is loaded. __stdc_runends() hears when it is not */
+-        if(!TASKRES_ISMODULE((IPTR)ctx->retaddr))
+-            __stdc_memctx_free(ctx);
+-    }
+-    ReleaseSemaphore(&__stdc_memsem);
++    __stdc_life_begin(&over);
++    if(ctx->life.li_Uses == 1 && __stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
++        SetTaskStorageSlot(__stdc_memslot, 0);
++    life_Unuse(&__stdc_memctxs, &ctx->life, PASS, &over);
++    __stdc_life_done(&over);
+ 
+     StdCBase->memctx = NULL;
+     StdCBase->mempool = NULL;
+@@ -423,7 +425,7 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+             struct TaskProgram *program = CurrentTaskProgram();
+ 
+             if(program)
+-                program->tp_Former = (IPTR)ctx->retaddr;
++                program->tp_Former = ctx->life.li_Id;
+         }
+     }
+     SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+diff --git a/compiler/crt/stdc/mmakefile.src b/compiler/crt/stdc/mmakefile.src
+index a3b2b3e8..1014868b 100644
+--- a/compiler/crt/stdc/mmakefile.src
++++ b/compiler/crt/stdc/mmakefile.src
+@@ -518,6 +518,7 @@ STDC := \
+     imaxabs \
+     imaxdiv \
+     ioerr2errno \
++    life_core \
+     localeconv \
+     localtime \
+     longjmp \
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index e990809e..712141c2 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -247,11 +247,49 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
+     return tag;
+ }
+ 
++/* TEST BUILD: which code a library in the list came from. A real form would keep it with what is there already */
++struct LDCode { struct MinNode node; APTR library; IPTR run; };
++static struct MinList LDCodes;
++
++static void LDCodeIs(APTR library, IPTR run, struct ExecBase *SysBase)
++{
++    struct LDCode *c = AllocVec(sizeof(*c), MEMF_ANY);
++
++    if (!c)
++        return;
++    c->library = library; c->run = run;
++    Forbid();
++    if (!LDCodes.mlh_Head)
++        NEWLIST((struct List *)&LDCodes);
++    AddHead((struct List *)&LDCodes, (struct Node *)c);
++    Permit();
++}
++
++static IPTR LDCodeOf(APTR library, IPTR gone, struct ExecBase *SysBase)
++{
++    struct LDCode *c, *found = NULL;
++    IPTR run = 0;
++
++    Forbid();
++    if (LDCodes.mlh_Head)
++        ForeachNode(&LDCodes, c)
++            if (gone ? c->run == gone : c->library == library) { found = c; run = c->run; break; }
++    if (found && gone)
++        Remove((struct Node *)found);
++    Permit();
++    if (found && gone)
++        FreeVec(found);
++    return run;
++}
++
+ /* TEST BUILD: a module goes. Who keeps something for it hears of it, while its code is still there */
+ static void LDUnload(BPTR seglist, struct Library *DOSBase, struct ExecBase *SysBase)
+ {
+     if (TASKRES_HASRUNS(TaskResBase))
++    {
++        LDCodeOf(NULL, TASKRES_MODULERUN(seglist), SysBase);
+         EndTaskRun(BeginTaskRun(TASKRES_MODULERUN(seglist)));
++    }
+     UnLoadSeg(seglist);
+ }
+ 
+@@ -332,6 +370,8 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                         RemTaskProgram(&setup);
+                         BeginTaskRun(former);
+                         PutBackTaskWords(&saved);
++                        if (node)
++                            LDCodeIs(node, TASKRES_MODULERUN(seglist), SysBase);
+                     }
+                 }
+                 D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
+@@ -670,6 +710,18 @@ AROS_LH2(struct Library *, OpenLibrary,
+     /* Call the EXEC's OpenLibrary function */
+     library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
+ 
++    /* TEST BUILD: somebody has opened it. Still under the lock of its name, so it can not be unloaded meanwhile */
++    if (library && TASKRES_HASTELL(TaskResBase))
++    {
++        IPTR run;
++
++        Forbid();
++        run = LDCodeOf(FindName(&SysBase->LibList, object->ldon_Node.ln_Name), 0, SysBase);
++        Permit();
++        if (run)
++            TellTaskRun(TNA_OPENED, run);
++    }
++
+     LDReleaseObject(object, SysBase);
+ 
+     return library;
+diff --git a/rom/task/run.c b/rom/task/run.c
+index e90bfe98..a72c13ce 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -81,3 +81,9 @@ AROS_LH1(VOID, PutBackTaskWords, AROS_LHA(struct TaskWords *, words, A0), struct
+     task_SlotsUnlock(me, TaskResBase);
+     AROS_LIBFUNC_EXIT
+ }
++AROS_LH2(VOID, TellTaskRun, AROS_LHA(ULONG, action, D0), AROS_LHA(IPTR, run, D1), struct TaskResBase *, TaskResBase, 30, Task)
++{
++    AROS_LIBFUNC_INIT
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, action, FindTask(NULL), NULL, NULL, run);
++    AROS_LIBFUNC_EXIT
++}
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index c826fd27..95e6782f 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -45,4 +45,5 @@ VOID RemTaskProgram(struct TaskProgram *program) (A0)
+ struct TaskProgram *CurrentTaskProgram() ()
+ VOID KeepTaskWords(struct TaskWords *words) (A0)
+ VOID PutBackTaskWords(struct TaskWords *words) (A0)
++VOID TellTaskRun(ULONG action, IPTR run) (D0,D1)
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 90929a10..74a1bb07 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -82,6 +82,9 @@ struct TaskNotifyMsg
+ /* TEST BUILD: a program that RunCommand() ran in this task ends; told in its own context, before its caller goes on.
+    TNA_REMOVED is the end of all runs of a task. Whoever does not know this kind ignores it */
+ #define TNA_RUNENDS                     (4)
++/* TEST BUILD: the running task has opened a library that was loaded from a file; tnm_Run is the number of its code. Told after every
++   opening that succeeded, by lddemon */
++#define TNA_OPENED                      (5)
+ /* the number of a loaded module: the same as long as its code is there. TNA_RUNENDS tells when it is not any more */
+ #define TASKRES_MODULERUN(seglist) ((IPTR)BADDR(seglist))
+ #define TASKRES_ISMODULE(run) ((run) && !((run) & 1))
+@@ -115,5 +118,6 @@ struct TaskWords
+     IPTR                tw_Word[TASKWORDS];
+ };
+ #define TASKRES_HASWORDS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 29 * LIB_VECTSIZE)
++#define TASKRES_HASTELL(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 30 * LIB_VECTSIZE)
+ 
+ #endif /* TASKRES_H */
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index 35b4760d..0d890690 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -63,7 +63,7 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
+-    TaskResBase->trb_LibNode.lib_NegSize = 29 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
++    TaskResBase->trb_LibNode.lib_NegSize = 30 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */

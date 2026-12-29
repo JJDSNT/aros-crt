@@ -2,6 +2,19 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: the third line is viable; now convergence
+
+By the owner.
+
+- **The viability of the third line counts as shown, within the present limits of the experiments. It is not thereby chosen.**
+- The next stage favours convergence: M.2's experience and shown solutions; the rigour of the ownership layer, above all that it can be checked through a common core; the division of duties and the borders reached by the present investigation.
+- **G3 stays open.** Whether it is needed is established apart from implementations and costs. The other invariants are kept; the limits of H5, H7, H9 and F99 stay on record.
+- Before a final comparison: equal experimental conditions, and what is intrinsic to an architecture told from decisions of its implementation.
+- None of the three has to be chosen whole. **A synthesis is possible if it keeps the guarantees, can be verified, and is a coherent evolution of AROS,** with special attention to duties, APIs and ABIs of the classic components.
+- The work stays experimental.
+
+Followed up in [convergence](convergence.md).
+
 ## 2026-12-29: three lines side by side; no guarantee dropped for the sake of one
 
 By the owner.

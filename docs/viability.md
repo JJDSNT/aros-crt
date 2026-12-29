@@ -61,6 +61,8 @@ So the approach does not *exclude* G3. **It would then have a relation, a room b
 
 ## 5. For the later comparison
 
+> **Taken up in [convergence](convergence.md),** which also corrects the line about M: its later experiment notes who *opened*, and keeps G3.
+
 *Agreed: same invariants, same criteria, a synthesis is admitted.* **Not carried out here.** What has to be equal first:
 
 | Criterion | M.2 | Ownership layer | Present |

@@ -1,0 +1,107 @@
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index b3377f16..934b371b 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -25,6 +25,9 @@ struct __stdc_memhead {
+     struct __stdc_memctx *ctx;
+ };
+ _Static_assert(sizeof(struct __stdc_memhead) <= MALLOC_HDRSIZE, "no room in front of a block");
++/* in front of the header of a library's block: its place in the list */
++#include <exec/nodes.h>
++#define MALLOC_NODESIZE ((sizeof(struct MinNode) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ #define MALLOC_HEAD(mem) ((struct __stdc_memhead *)((UBYTE *)(mem) - MALLOC_HDRSIZE))
+ 
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 3b9e6836..f830d22f 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -34,7 +34,9 @@ struct signal_func_data;
+ struct __stdc_memctx {
+     struct OwnerClient  client;         /* of the owner; counts the bases */
+     struct SignalSemaphore lock;        /* for the three below */
+-    APTR                pool;
++    APTR                pool;           /* a library has none: an empty one costs 12 KB with TLSF (found with M.2) */
++    struct MinList      list;           /* TEST BUILD: its blocks, one by one from the system */
++    BOOL                empty;          /* the memory has gone, only the record is left */
+     IPTR                blocks;         /* handed out and not freed */
+     ULONG               bases;          /* that use it now */
+     BOOL                idle;           /* TEST BUILD, rule Q: the library is loaded and has no base open, but
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index e873b89c..31ac7abd 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -71,7 +71,14 @@
+ 
+     ctx = StdCBase->memctx;
+     ObtainSemaphore(&ctx->lock);
+-    mem = AllocPooled(ctx->pool, size + MALLOC_HDRSIZE);
++    if(ctx->pool)
++        mem = AllocPooled(ctx->pool, size + MALLOC_HDRSIZE);
++    else if(size > SIZE_MAX - MALLOC_HDRSIZE - MALLOC_NODESIZE)
++        mem = NULL;
++    else if((mem = AllocMem(size + MALLOC_HDRSIZE + MALLOC_NODESIZE, MEMF_ANY))) {
++        AddTail((struct List *)&ctx->list, (struct Node *)mem);
++        mem += MALLOC_NODESIZE;
++    }
+     if(mem)
+         ctx->blocks++;
+     ReleaseSemaphore(&ctx->lock);
+@@ -106,20 +113,30 @@ static ULONG __stdc_memusers;                   /* task.resource may call us */
+ static void __stdc_memctx_check(struct __stdc_memctx *ctx)
+ {
+     APTR pool = NULL, handed = NULL;
++    struct MinNode *list = NULL, *n;
+     BOOL gone;
+ 
+     if(ctx->blocks == 0 || (ctx->unheld && MEMLIB(ctx)->handed.og_AllKnown)) {
+         pool = ctx->pool;
+         ctx->pool = NULL;
++        if(!ctx->empty && !IsMinListEmpty(&ctx->list)) {
++            list = (struct MinNode *)GetHead(&ctx->list);
++            GetTail(&ctx->list)->ln_Succ = NULL;
++        }
++        ctx->empty = TRUE;
+         if(!ctx->unheld) {
+             handed = MEMLIB(ctx)->handed.og_Handed;
+             HoldTaskOwner(handed);      /* it is there: its end needs our lock */
+         }
+     }
+-    gone = !ctx->pool && ctx->released;
++    gone = ctx->empty && ctx->released;
+     ReleaseSemaphore(&ctx->lock);
+     if(pool)
+         DeletePool(pool);
++    while((n = list)) {
++        list = n->mln_Succ;
++        FreeMem(n, *(size_t *)((UBYTE *)n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
++    }
+     if(handed)
+         EndTaskOwner(handed);           /* may free ctx */
+     if(gone)
+@@ -188,7 +205,14 @@ void __stdc_memfree(void *memory)
+     struct __stdc_memctx *ctx = head->ctx;
+ 
+     ObtainSemaphore(&ctx->lock);
+-    FreePooled(ctx->pool, head, head->size + MALLOC_HDRSIZE);
++    if(ctx->pool)
++        FreePooled(ctx->pool, head, head->size + MALLOC_HDRSIZE);
++    else {
++        UBYTE *n = (UBYTE *)head - MALLOC_NODESIZE;
++
++        Remove((struct Node *)n);
++        FreeMem(n, head->size + MALLOC_HDRSIZE + MALLOC_NODESIZE);
++    }
+     if(--ctx->blocks == 0 && ctx->closed)
+         __stdc_memctx_check(ctx);
+     else if(ctx->blocks == 0 && ctx->idle) {
+@@ -239,7 +263,8 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     ctx = owner ? (struct __stdc_memctx *)FindOwnerClient(owner, MEMKEY, NULL) : NULL;
+     if(!ctx && (ctx = AllocMem(context->tcx_Kind == TOK_MODULE ? sizeof(struct __stdc_memlib) : sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR))) {
+         ctx->outlives = context->tcx_Kind == TOK_MODULE;
+-        if((ctx->pool = CreatePool(MEMF_ANY, 65536L, 4096L))) {
++        NEWLIST((struct List *)&ctx->list);
++        if(ctx->outlives || (ctx->pool = CreatePool(MEMF_ANY, 65536L, 4096L))) {
+             InitSemaphore(&ctx->lock);
+             ctx->client.oc_Key = MEMKEY;
+             ctx->client.oc_Function = __stdc_memctx_owner;

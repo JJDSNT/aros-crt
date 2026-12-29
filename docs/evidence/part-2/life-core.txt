@@ -1,0 +1,20 @@
+ok  judge the loader: 1000000 steps, 1995945 times a memory of an unloaded library looked at, 19766 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge the loader, passed on: 1000000 steps, 2044171 times a memory of an unloaded library looked at, 19663 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge every opener: 1000000 steps, 2190631 times a memory of an unloaded library looked at, 19341 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge every opener, passed on: 1000000 steps, 2235321 times a memory of an unloaded library looked at, 18955 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge the loader, passed on: 50000 steps, 101625 times a memory of an unloaded library looked at, 960 ended with blocks out; too early 0, too late 0, never back 0
+ok  threads 4: 12004 memories, 12004 given back
+ok  threads 6: 12006 memories, 12006 given back
+fault 1, a library's memory goes with its last base:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [threads]
+fault 2, a use is not asked for:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 3, blocks out are not asked for:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [threads]
+fault 4, stays though nobody holds it:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 5, the end of a program is not told to those it holds:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 6, the owner's own share is not taken back:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 7, the memory is not looked at when a holder has gone:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 8, holds of a memory that goes are not given back:  [judge OPENERS] [judge OPENERS pass]
+fault 9, the number of an ended module still names it:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [threads]
+fault 10, always passed on:  [judge LOADER] [judge OPENERS]
+fault 11, the first one's place is not free again:  [judge LOADER pass] [judge OPENERS pass]
+fault 12, the same one put down twice:  [judge OPENERS] [judge OPENERS pass]
+fault 13, who had loaded it is forgotten if he had opened it as well:  [judge OPENERS pass]

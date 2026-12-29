@@ -4,7 +4,7 @@ An investigation into the C runtime (CRT) of [AROS](https://github.com/aros-deve
 
 **Purpose: to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution**, without taking away the system's character ([in full](docs/purpose.md)).
 
-> **State, 2026-12-29.** A first vertical slice of a new organization runs in test builds, and we found no obstacle in the design itself. **That speaks for the viability of the design. It does not qualify an implementation:** there is no code here for production, and none has been submitted upstream.
+> **State, 2026-12-29.** Four vertical slices of a new organization run in test builds, and we found no obstacle in the design itself. They can be built and judged by others: [`experiment-1`](https://github.com/JJDSNT/aros-crt/releases/tag/experiment-1), source only, an experimental pre-release. **That speaks for the viability of the design. It does not qualify an implementation:** there is no code here for production, and none has been submitted upstream.
 
 ## Why reorganize, and not only repair
 

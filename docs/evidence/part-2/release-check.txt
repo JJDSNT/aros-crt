@@ -610,3 +610,201 @@ Echo >RAM:rc code $RC: rc 0
           answered: Program 'musedos' aborted.
 [abort] muse 0 u: rc 0
       u library hex 12
+
+##### fifth: AROS built its own compiler (GCC 10.5.0), default configuration, clean environment, nothing of ours but the patches (tree 9e303d99f820); configured after 6 s, built after 3398 s
+## freetype
+[freetype] Wait 2: rc 0
+[freetype] Echo x
+Stack 1000000
+place opener freetype2.library
+place a1 >RAM:a1
+place a2 >RAM:a2
+place a3 >RAM:a3: rc 0
+    x
+[freetype] Type RAM:place: rc 0
+    opener at 43417D90
+    a1 at 43417D90
+    a2 at 43417D90
+    a3 at 43417D90
+[freetype] Type RAM:a1: rc 0
+    a1 printed
+[freetype] Type RAM:a2: rc 0
+    a2 printed
+[freetype] Type RAM:a3: rc 0
+    a3 printed
+## gl
+[gl] Wait 2: rc 0
+[gl] Echo x
+Stack 1000000
+place opener gl.library
+place a1 >RAM:a1
+place a2 >RAM:a2
+place a3 >RAM:a3: rc 0
+    x
+[gl] Type RAM:place: rc 0
+    opener at 49B4D1D0
+    a1 at 49B4D1D0
+    a2 at 49B4D1D0
+    a3 at 49B4D1D0
+[gl] Type RAM:a1: rc 0
+    a1 printed
+[gl] Type RAM:a2: rc 0
+    a2 printed
+[gl] Type RAM:a3: rc 0
+    a3 printed
+## library
+[library] Wait 2: rc 0
+[library] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+[library] bare p: rc 0
+       p: block whole, errno there 5, here 0, file: "from the process, completed by the program"
+[library] cuse serve t 15: rc 0
+       serve t: 0 bytes a round
+[library] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 50 ticks, code 7
+      c: ended after 12 ticks, code 7
+      m: ended after 12 ticks, code 7
+    *** 'ends' returned with unfreed signal 0x10000
+[library] ends A0: rc 0
+      A: ended after 12 ticks, code 7
+      0: ended after 12 ticks, code 7
+    *** 'ends' returned with unfreed signal 0x10000
+## exit
+[exit] Wait 2: rc 0
+[exit] Echo x
+abrt l E
+Echo >RAM:rc code $RC: rc 0
+    x
+[exit] Type RAM:rc: rc 0
+    code 3
+[exit] abrt s: rc 0
+          atexit() function of the program ran
+          set EXIT of the program ran
+[exit] Echo x
+abrt P E
+Echo >RAM:rc code $RC: rc 0
+    x
+[exit] Type RAM:rc: rc 0
+    code 3
+[exit] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[exit] muse 0 u: rc 0
+      u library hex 12
+[exit] Echo x
+musedos N E
+Echo >RAM:rc code $RC: rc 0
+    x
+[exit] Type RAM:rc: rc 0
+    code 3
+## _exit
+[_exit] Wait 2: rc 0
+[_exit] Echo x
+abrt l b
+Echo >RAM:rc code $RC: rc 0
+    x
+[_exit] Type RAM:rc: rc 0
+    code 4
+[_exit] abrt s: rc 0
+          set EXIT of the program ran
+[_exit] Echo x
+abrt P b
+Echo >RAM:rc code $RC: rc 0
+    x
+[_exit] Type RAM:rc: rc 0
+    code 4
+[_exit] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[_exit] muse 0 u: rc 0
+      u library hex 12
+## abort
+[abort] Wait 2: rc 0
+[abort] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[abort] Echo x
+abrt l h
+Echo >RAM:rc code $RC: rc 0
+    x
+[abort] Type RAM:rc: rc 0
+    code 20
+[abort] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[abort] Echo x
+abrt l
+Echo >RAM:rc code $RC: rc 0
+    x
+[abort] Type RAM:rc: rc 0
+    code 20
+[abort] abrt s: rc 0
+          set EXIT of the program ran
+[abort] Echo x
+musedos N a
+Echo >RAM:rc code $RC: rc 0
+    x
+[abort] Type RAM:rc: rc 0
+    code 20
+[abort] answer off: rc 0
+          answered: Program 'abrt' aborted.
+          answered: Program 'musedos' aborted.
+[abort] muse 0 u: rc 0
+      u library hex 12
+## the reporter's programs, orig-new-ft-1000000-1
+    b1 task=426BA630 retaddr=42BE4A20 Output=42029B10 CES=425813B0 PosixCBase=42A73800 StdCIOBase=42758410 _stdout=426CFE28 _stderr=426CFE88 stdout=426CFE28
+    op task=426BA630 retaddr=42BE4A20 Output=426BAA10 CES=425813B0 PosixCBase=42A73800 StdCIOBase=42758410 _stdout=426CFE28 _stderr=426CFE88 stdout=426CFE28
+    a1 task=426BA630 retaddr=42BE4A20 Output=4251D050 CES=425813B0 PosixCBase=42A73800 StdCIOBase=42758410 _stdout=426CFE28 _stderr=426CFE88 stdout=426CFE28
+    a2 task=426BA630 retaddr=42BE4A20 Output=4251D050 CES=425813B0 PosixCBase=42A73800 StdCIOBase=42758410 _stdout=426CFE28 _stderr=426CFE88 stdout=426CFE28
+    a3 task=426BA630 retaddr=42BE4A20 Output=4251D050 CES=425813B0 PosixCBase=42A73800 StdCIOBase=42758410 _stdout=426CFE28 _stderr=426CFE88 stdout=426CFE28
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## the reporter's programs, orig-new-gl-1000000-1
+    b1 task=42137B10 retaddr=49B4D3E0 Output=42137E30 CES=421374A0 PosixCBase=41AF4920 StdCIOBase=41AF5170 _stdout=41FB7138 _stderr=41FB7198 stdout=41FB7138
+    gl task=42137B10 retaddr=49B4D3E0 Output=41F8D080 CES=421374A0 PosixCBase=422754A0 StdCIOBase=4227D490 _stdout=41A6FE58 _stderr=41A6FEB8 stdout=41A6FE58
+    a1 task=42137B10 retaddr=49B4D3E0 Output=41F86B70 CES=421374A0 PosixCBase=421B67A0 StdCIOBase=41B6FF20 _stdout=41A6FCC8 _stderr=41A6FD28 stdout=41A6FCC8
+    a2 task=42137B10 retaddr=49B4D3E0 Output=41F86B70 CES=421374A0 PosixCBase=421B67A0 StdCIOBase=41B6FF20 _stdout=41A6FCC8 _stderr=41A6FD28 stdout=41A6FCC8
+    a3 task=42137B10 retaddr=49B4D3E0 Output=41F86B70 CES=421374A0 PosixCBase=421B67A0 StdCIOBase=41B6FF20 _stdout=41A6FCC8 _stderr=41A6FD28 stdout=41A6FCC8
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## the reporter's programs, orig-old-ft-1000000-1
+    b1 task=41EE5450 retaddr=49B4E780 Output=420655A0 CES=41EB7010 PosixCBase=41A22920 StdCIOBase=41A23170 _stdout=41F15158 _stderr=41F151B8 stdout=41F15158
+    op task=41EE5450 retaddr=49B4E780 Output=42065270 CES=41EB7010 PosixCBase=41A22920 StdCIOBase=41A23170 _stdout=41F15158 _stderr=41F151B8 stdout=41F15158
+    a1 task=41EE5450 retaddr=49B4E780 Output=420B1730 CES=41EB7010 PosixCBase=41A0EBF0 StdCIOBase=41A0F440 _stdout=41F15158 _stderr=41F151B8 stdout=41F15158
+    a2 task=41EE5450 retaddr=49B4E780 Output=420B1730 CES=41EB7010 PosixCBase=41A0EBF0 StdCIOBase=41A0F440 _stdout=41F15158 _stderr=41F151B8 stdout=41F15158
+    a3 task=41EE5450 retaddr=49B4E780 Output=420B1730 CES=41EB7010 PosixCBase=41A0EBF0 StdCIOBase=41A0F440 _stdout=41F15158 _stderr=41F151B8 stdout=41F15158
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## the reporter's programs, orig-old-gl-1000000-1
+    b1 task=42492B10 retaddr=429A6DC0 Output=42349B30 CES=424924A0 PosixCBase=41E4F920 StdCIOBase=41E50170 _stdout=42312138 _stderr=42312198 stdout=42312138
+    gl task=42492B10 retaddr=429A6DC0 Output=422E8080 CES=424924A0 PosixCBase=425D04A0 StdCIOBase=425D8120 _stdout=42512518 _stderr=42512578 stdout=42512518
+    a1 task=42492B10 retaddr=429A6DC0 Output=422E1B70 CES=424924A0 PosixCBase=42511780 StdCIOBase=41ECB6E0 _stdout=41ECE008 _stderr=41ECE068 stdout=41ECE008
+    a2 task=42492B10 retaddr=429A6DC0 Output=422E1B70 CES=424924A0 PosixCBase=42511780 StdCIOBase=41ECB6E0 _stdout=41ECE008 _stderr=41ECE068 stdout=41ECE008
+    a3 task=42492B10 retaddr=429A6DC0 Output=422E1B70 CES=424924A0 PosixCBase=42511780 StdCIOBase=41ECB6E0 _stdout=41ECE008 _stderr=41ECE068 stdout=41ECE008
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448

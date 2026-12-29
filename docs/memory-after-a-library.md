@@ -6,8 +6,8 @@
 
 1. **H1 is three guarantees.** While a library is **open** (G1); afterwards for the program that had **loaded** it (G2); afterwards for **everybody who ever opened** it (G3).
 2. **G1 and G2 are kept by `stdc` alone,** with 88 lines and one fact more that `lddemon` had already. No relation, no owner object, nothing at an opening. *That is what unchanged AROS gives, in all that was run.*
-3. **Nearly all infrastructure of part 2 for H1 served G3,** which neither AROS nor libnix gives, no text promises, and for which no user was found.
-4. **Not met yet: H5** (loading asks for a memory of its own) **and H9** (the price of a forgotten block). *Both by our form of the memory, not by the division of duties.*
+3. **Nearly all infrastructure of part 2 for H1 served G3.** Neither AROS nor libnix gives it, no text promises it, and no user was found. *That describes its cost and its evidence; it is no ground to drop it.*
+4. **Not met by this build: H5** (loading asks for a memory of its own) **and H9** (the price of a forgotten block). *Both by our form of the memory, not by the division of duties:* [met since](form-of-the-memory.md) with the form that M.2 had found.
 5. **Open for the owner: G3.** H1 is not changed by this page.
 
 ## 1. H1 holds three guarantees, not one
@@ -115,7 +115,19 @@ No legitimate user of G3 was found, no text promises it, and neither libnix nor 
 | **the library says that a block is given** | exact, only for those who say so; may even be freed by nobody else | a new interface; old sources unprotected. *The voluntary way, as in 1996* |
 | blocks that are out stay until they are freed, as with `AllocVec()` | also those who never opened it | what a library forgot stays for good: against H3 |
 
-*The last is excluded by H3.* **Our view: G3 is no part of what a CRT on this approach needs,** and should be a voluntary promise if it is wanted. **H1 stays as it is until the owner decides.**
+*The last is excluded by H3.*
+
+**Corrected the same day.** This page first ended with our view that G3 is no part of what a CRT on this approach needs. *That judged a guarantee by the approach that lacks it.* By the [owner](contract-decisions.md#2026-12-29-three-lines-side-by-side-no-guarantee-dropped-for-the-sake-of-one): whether G3 is needed is judged apart from what it costs in any implementation. **H1 stays as it is, G3 is open.** What bears on the need, and not on the cost:
+
+| For | Against |
+| --- | --- |
+| the fault is silent, and shows only when memory is short | no text promises it; classic practice (libnix) loses the block |
+| the second opener can not know that somebody else had loaded the library. **With G2 alone the same program is right or wrong by who came first** | that is so today; G2 itself is a side effect of #1809 |
+| `AllocVec()` blocks survive the library | *no user found; none looked for outside the tree* |
+
+*The second line is the strongest we know, and it cuts both ways:* it asks for G3, or for G2 to be no promise either.
+
+*Can this approach carry G3?* See [the evaluation](viability.md#4-could-this-approach-carry-g3).
 
 ## 5. The same border as in the recovery
 

@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: three lines side by side; no guarantee dropped for the sake of one
+
+By the owner.
+
+- **Three lines are kept explicitly: M.2, the layer of ownership (parts 1 and 2), and the present investigation.** None is discarded early, none is favoured.
+- H1 in G1, G2 and G3 is accepted as an advance in understanding. **No guarantee is taken away to favour an architecture.** Whether it is needed is judged apart from the cost and the difficulty in each implementation. *G3 stays open; the contract in force, H1 to H9, is unchanged.*
+- What M.2 has found is used, above all the forgotten memory at some 2 KB. Nothing known is searched for again.
+- The three are confronted later, under the same invariants and criteria. **A synthesis is admitted.** *The commitment is to the best architecture that we can show, not to an implementation.*
+
 ## 2026-12-29: viability first; faults of AROS on the way are no blockade
 
 By the owner. We examine exec, dos and the others **to learn whether our CRT can be built upon this approach,** and not to qualify or perfect them as a whole.

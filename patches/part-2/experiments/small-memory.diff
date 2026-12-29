@@ -1,0 +1,430 @@
+diff --git a/compiler/crt/stdc/__locale.c b/compiler/crt/stdc/__locale.c
+index 18c2db8e..507ce535 100644
+--- a/compiler/crt/stdc/__locale.c
++++ b/compiler/crt/stdc/__locale.c
+@@ -584,11 +584,11 @@ static void __locale_expunge(struct StdCIntBase *StdCBase)
+ static int __locale_openlib(struct StdCIntBase *StdCBase)
+ {
+     struct __stdc_memctx *ctx = StdCBase->memctx;
+-    struct __locale *global = ctx ? &ctx->lc_global : &__lc_root_global;
++    struct __locale *global = ctx ? &ctx->lc_global : StdCBase->late_run ? &StdCBase->lc_own : &__lc_root_global;
+     const struct __lc_named *cat[__LC_NCAT];
+ 
+     ObtainSemaphore(&__lc_sem);
+-    if(ctx ? !ctx->lc_ready : !__lc_root_global.__lc_cat[LC_CTYPE]) {
++    if(ctx ? !ctx->lc_ready : StdCBase->late_run || !__lc_root_global.__lc_cat[LC_CTYPE]) {
+         for(int c = 0; c < __LC_NCAT; c++)
+             cat[c] = &__lc_named_C;
+         __lc_set_categories(global, cat);
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index 73db6ab0..9828c502 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -15,7 +15,12 @@
+ 
+ /* Marks a block from aligned_alloc(), whose size slot cannot hold a size:
+    the pointer to the malloc() block it lies in sits in front of the mark. */
++#include <stddef.h>
++#include <exec/nodes.h>
++/* in front of the header of a library's block: its place in the list */
++#define MALLOC_NODESIZE ((sizeof(struct MinNode) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ struct __stdc_memctx;
++void __stdc_module_free(struct __stdc_memctx *ctx, unsigned char *mem, size_t size);
+ void __stdc_memctx_last(struct __stdc_memctx *ctx);
+ 
+ #define MEMALIGN_MAGIC ((size_t) 0x57E2CB09)
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index f096c222..32af671e 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -40,6 +40,9 @@ struct __stdc_memctx {
+     /* TEST BUILD: blocks that are out, and one for whoever the memory belongs to. When a loaded library goes, what is out
+        passes to the memory of who had loaded it (heir), and goes with that or with the last block */
+     LONG                blocks;
++    /* a library's memory: no pool, for an empty one costs 12 KB with TLSF (found with M.2), but its blocks one by one from the system */
++    struct SignalSemaphore sem;
++    struct MinList      list;
+     IPTR                loader;
+     struct __stdc_memctx *heir;
+     /* __locale.c: the program's global locale, set up by its first base */
+@@ -104,6 +107,9 @@ struct StdCIntBase {
+ 
+     /* malloc.c: pool shared per program */
+     struct __stdc_memctx        *memctx;
++    /* a library was opened, but there was no memory for its context: malloc() tries again. Nobody is refused an opening for it */
++    IPTR                        late_run, late_loader;
++    struct __locale             lc_own;
+ 
+     /* __stdc_startup.c: the task whose stack exit_jmpbuf belongs to, and
+        how exit() ends any other task (__stdc_set_taskexit()) */
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index 000964ac..7a863b08 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -62,9 +62,10 @@
+             size += MALLOC_HDRSIZE;
+             struct __stdc_memctx *ctx = ((APTR *)mem)[1];
+ 
+-            FreePooled (ctx->pool, mem, size);
+-            if (__atomic_sub_fetch(&ctx->blocks, 1, __ATOMIC_ACQ_REL) == 0)
+-                __stdc_memctx_last(ctx);
++            if (ctx->pool)
++                FreePooled (ctx->pool, mem, size);
++            else
++                __stdc_module_free(ctx, mem, size);
+         }
+     }
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 4628c9e2..da5af955 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -25,6 +25,8 @@
+ /*****************************************************************************
+ 
+     NAME */
++static void __stdc_memctx_late(struct StdCIntBase *StdCBase);
++static unsigned char *__stdc_module_alloc(struct __stdc_memctx *ctx, size_t size);
+ #include <stdlib.h>
+ 
+         void *malloc (
+@@ -68,11 +70,13 @@
+     }
+ 
+     /* Allocate the memory */
+-    mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
++    if(!StdCBase->memctx && StdCBase->late_run)
++        __stdc_memctx_late(StdCBase);
++    if(StdCBase->memctx)
++        mem = StdCBase->memctx->pool ? AllocPooled(StdCBase->memctx->pool, size + MALLOC_HDRSIZE) : __stdc_module_alloc(StdCBase->memctx, size + MALLOC_HDRSIZE);
+     if(mem) {
+         *((size_t *)mem) = size;
+         ((APTR *)mem)[1] = StdCBase->memctx;    /* TEST BUILD: whoever frees it finds the memory it came from. Room for it is there where the header is 16 bytes */
+-        __atomic_add_fetch(&StdCBase->memctx->blocks, 1, __ATOMIC_RELAXED);
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;
+@@ -95,11 +99,6 @@ static struct SignalSemaphore __stdc_memsem;
+ #define __stdc_retaddr(task) ((APTR)CurrentTaskRun())
+ 
+ /* Slots may name a context that has since been freed */
+-/* what a loaded library gets at a time. It decides what one forgotten block costs when the library has gone */
+-#ifndef MODULE_PIECE
+-#define MODULE_PIECE 65536L
+-#endif
+-
+ #ifdef CENSUS
+ #define RESIDUE(c) bug("[residue] module %p: %d blocks out, loader %s\n", msg->tnm_Run, (int)(c)->blocks - 1, (c)->loader ? "known" : "-")
+ #else
+@@ -135,6 +134,8 @@ static void __stdc_memctx_free(struct __stdc_memctx *ctx)
+ {
+     struct __stdc_memctx *it, *next;
+ 
++    UBYTE *n;
++
+     Remove((struct Node *)ctx);
+ again:
+     ForeachNodeSafe(&__stdc_memctxs, it, next) {
+@@ -146,7 +147,10 @@ again:
+             goto again;
+         }
+     }
+-    DeletePool(ctx->pool);
++    if(ctx->pool)
++        DeletePool(ctx->pool);
++    else while((n = (UBYTE *)RemHead((struct List *)&ctx->list)))
++        FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
+     FreeMem(ctx, sizeof(*ctx));
+ }
+ 
+@@ -185,6 +189,68 @@ AROS_UFH3S(IPTR, __stdc_runends,
+ 
+ static struct Hook __stdc_runhook;
+ 
++static struct __stdc_memctx *__stdc_memctx_new(struct Task *task, IPTR run, IPTR loader, BOOL module)
++{
++    struct __stdc_memctx *ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
++
++    if(!ctx)
++        return NULL;
++    if(!module && !(ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L))) {
++        FreeMem(ctx, sizeof(*ctx));
++        return NULL;
++    }
++    InitSemaphore(&ctx->sem);
++    NEWLIST((struct List *)&ctx->list);
++    ctx->task = task;
++    ctx->retaddr = (APTR)run;
++    ctx->loader = loader;
++    ctx->blocks = 1;
++    AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
++    return ctx;
++}
++
++static void __stdc_memctx_late(struct StdCIntBase *StdCBase)
++{
++    struct __stdc_memctx *ctx;
++
++    ObtainSemaphore(&__stdc_memsem);
++    if(!StdCBase->memctx) {
++        if(!(ctx = __stdc_memctx_module(StdCBase->late_run)))
++            ctx = __stdc_memctx_new(FindTask(NULL), StdCBase->late_run, StdCBase->late_loader, TRUE);
++        if(ctx) {
++            ctx->refcnt++;
++            __atomic_store_n(&StdCBase->memctx, ctx, __ATOMIC_RELEASE);
++        }
++    }
++    ReleaseSemaphore(&__stdc_memsem);
++}
++
++static unsigned char *__stdc_module_alloc(struct __stdc_memctx *ctx, size_t size)
++{
++    UBYTE *n = size > SIZE_MAX - MALLOC_NODESIZE ? NULL : AllocMem(size + MALLOC_NODESIZE, MEMF_ANY);
++
++    if(!n)
++        return NULL;
++    __atomic_add_fetch(&ctx->blocks, 1, __ATOMIC_RELAXED);
++    ObtainSemaphore(&ctx->sem);
++    AddTail((struct List *)&ctx->list, (struct Node *)n);
++    ReleaseSemaphore(&ctx->sem);
++    return n + MALLOC_NODESIZE;
++}
++
++/* From free(). The library may have gone; then the last block takes its memory with it */
++void __stdc_module_free(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
++{
++    UBYTE *n = mem - MALLOC_NODESIZE;
++
++    ObtainSemaphore(&ctx->sem);
++    Remove((struct Node *)n);
++    ReleaseSemaphore(&ctx->sem);
++    FreeMem(n, size + MALLOC_NODESIZE);
++    if(__atomic_sub_fetch(&ctx->blocks, 1, __ATOMIC_ACQ_REL) == 0)
++        __stdc_memctx_last(ctx);
++}
++
+ /* free(): that was the last block of a memory that belongs to nobody any more */
+ void __stdc_memctx_last(struct __stdc_memctx *ctx)
+ {
+@@ -217,27 +283,18 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+             || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
+         ctx = NULL;
+ 
++    StdCBase->late_run = 0;
+     if(!ctx) {
+-        ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
+-        if(ctx) {
+-            ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, TASKRES_ISMODULE(CurrentTaskRun()) ? MODULE_PIECE : 65536L, 4096L);
+-            if(ctx->pool) {
+-                ctx->task = me;
+-                ctx->blocks = 1;
+-                if(__stdc_runhook.h_Entry && TASKRES_ISMODULE(CurrentTaskRun()) && TASKRES_HASPROGRAMS(TaskResBase)) {
+-                    struct TaskProgram *setup = CurrentTaskProgram();
+-
+-                    ctx->loader = setup ? setup->tp_Former : 0;
+-                }
+-                ctx->retaddr = __stdc_retaddr(me);
+-                AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
+-                if(__stdc_memslot > 0)
+-                    SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+-            } else {
+-                FreeMem(ctx, sizeof(*ctx));
+-                ctx = NULL;
+-            }
+-        }
++        if(__stdc_runhook.h_Entry && TASKRES_ISMODULE(CurrentTaskRun())) {
++            struct TaskProgram *setup = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
++
++            StdCBase->late_run = CurrentTaskRun();
++            StdCBase->late_loader = setup ? setup->tp_Former : 0;
++            ctx = __stdc_memctx_new(me, StdCBase->late_run, StdCBase->late_loader, TRUE);
++        } else
++            ctx = __stdc_memctx_new(me, (IPTR)__stdc_retaddr(me), 0, FALSE);
++        if(ctx && __stdc_memslot > 0)
++            SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+     }
+     if(ctx)
+         ctx->refcnt++;
+@@ -249,7 +306,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+ 
+     D(bug("[%s] %s: StdCBase->mempool(0x%p)\n", STDCNAME, __func__, StdCBase->mempool));
+ 
+-    return ctx != NULL;
++    return ctx != NULL || StdCBase->late_run;
+ }
+ 
+ 
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index c9609ceb..e1446896 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -98,7 +98,7 @@
+     D(BOOL injected;)
+     APTR seccookie = NULL;
+     IPTR former = 0;
+-    APTR slots = NULL;
++    struct TaskWords slots;
+     struct Library *M68KEmuBase = NULL;
+ 
+     ASSERT_VALID_PROCESS(me);
+@@ -162,7 +162,7 @@
+     if (TASKRES_HASRUNS(TaskResBase))
+     {
+         former = BeginTaskRun(0);
+-        slots = SaveTaskStorage();  /* TEST BUILD: a program writes into the words of its caller; they come back after it, as until 2023 */
++        KeepTaskWords(&slots);  /* TEST BUILD: a program writes into the words of its caller; they come back after it, as until 2023 */
+     }
+ 
+     /* Multi-user: a setuid executable runs with the owner of its file */
+@@ -183,7 +183,7 @@
+     {
+         LONG result2 = IoErr();
+         EndTaskRun(former);
+-        RestoreTaskStorage(slots);
++        PutBackTaskWords(&slots);
+         SetIoErr(result2);
+     }
+     if (seccookie)
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 02100b27..e990809e 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -305,7 +305,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                     /* TEST BUILD: what it opens in its set-up is its own, not of the program that happened to load it */
+                     BOOL runs = TASKRES_HASRUNS(TaskResBase);
+                     IPTR former = 0;
+-                    APTR saved = NULL;
++                    struct TaskWords saved;
+                     struct TaskProgram setup;
+ 
+                     if (runs)
+@@ -317,7 +317,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                         /* a thread works for the program whose memory it has */
+                         if (program && program->tp_Former && !TASKRES_ISMODULE(former))
+                             loader = program->tp_Former;
+-                        saved = SaveTaskStorage();
++                        KeepTaskWords(&saved);
+                         BeginTaskRun(TASKRES_MODULERUN(seglist));
+                         /* TEST BUILD: and for whom */
+                         AddTaskProgram(&setup);
+@@ -331,7 +331,7 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                     {
+                         RemTaskProgram(&setup);
+                         BeginTaskRun(former);
+-                        RestoreTaskStorage(saved);
++                        PutBackTaskWords(&saved);
+                     }
+                 }
+                 D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
+@@ -803,13 +803,13 @@ AROS_LH1(void, RemLibrary,
+     /* TEST BUILD: what a library does when it goes is not done in the name of the program that happens to run */
+     BOOL runs = TASKRES_HASRUNS(TaskResBase);
+     IPTR former = 0;
+-    APTR saved = NULL;
++    struct TaskWords saved;
+ 
+     Forbid();
+     if (runs)
+     {
+         former = CurrentTaskRun();
+-        saved = SaveTaskStorage();
++        KeepTaskWords(&saved);
+         BeginTaskRun(0);
+     }
+     /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
+@@ -820,7 +820,7 @@ AROS_LH1(void, RemLibrary,
+     if (runs)
+     {
+         BeginTaskRun(former);
+-        RestoreTaskStorage(saved);
++        PutBackTaskWords(&saved);
+     }
+     if( seglist )
+     {
+diff --git a/rom/task/run.c b/rom/task/run.c
+index 9ed40209..e90bfe98 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -1,5 +1,6 @@
+ /* TEST BUILD: which program runs in a task. Only dos.library begins and ends one. No memory is needed, so nothing can fail for want of it */
+ #include <aros/libcall.h>
++#include <proto/task.h>
+ #include "task_intern.h"
+ #define RUN(t) (*(IPTR *)&GetIntETask(t)->iet_RT)
+ /* Odd: a program, or a task. Even: a loaded module, named by the address of its code (lddemon) */
+@@ -59,3 +60,24 @@ AROS_LH0(struct TaskProgram *, CurrentTaskProgram, struct TaskResBase *, TaskRes
+     return found;
+     AROS_LIBFUNC_EXIT
+ }
++#define WORDS(me) ((IPTR *)GetETask(me)->et_Reserved[ETASK_RSVD_SLOTID])
++AROS_LH1(VOID, KeepTaskWords, AROS_LHA(struct TaskWords *, words, A0), struct TaskResBase *, TaskResBase, 28, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR *now = GetETask(me) ? WORDS(me) : NULL;     /* only we replace it */
++    words->tw_Count = now ? now[__TS_FIRSTSLOT] : 0;
++    if (words->tw_Count > TASKWORDS) { words->tw_Count = -1; words->tw_Word[0] = (IPTR)SaveTaskStorage(); }
++    else if (now) CopyMem(now, words->tw_Word, words->tw_Count * sizeof(IPTR));
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, PutBackTaskWords, AROS_LHA(struct TaskWords *, words, A0), struct TaskResBase *, TaskResBase, 29, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR *now = GetETask(me) ? WORDS(me) : NULL; SIPTR i;
++    if (words->tw_Count < 0) { if (words->tw_Word[0]) RestoreTaskStorage((APTR)words->tw_Word[0]); return; }
++    if (!now) return;
++    task_SlotsLock(me, TRUE, TaskResBase);      /* a child may be reading */
++    for (i = __TS_FIRSTSLOT + 1; i < (SIPTR)now[__TS_FIRSTSLOT]; i++) now[i] = i < words->tw_Count ? words->tw_Word[i] : 0;
++    task_SlotsUnlock(me, TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index 2c425c48..c826fd27 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -10,6 +10,7 @@ options noautoinit, noautolib
+ #include <utility/tagitem.h>
+ #include <utility/hooks.h>
+ struct TaskProgram;
++struct TaskWords;
+ ##end cdef
+ 
+ ##begin cdefprivate
+@@ -42,4 +43,6 @@ IPTR CurrentTaskRun() ()
+ VOID AddTaskProgram(struct TaskProgram *program) (A0)
+ VOID RemTaskProgram(struct TaskProgram *program) (A0)
+ struct TaskProgram *CurrentTaskProgram() ()
++VOID KeepTaskWords(struct TaskWords *words) (A0)
++VOID PutBackTaskWords(struct TaskWords *words) (A0)
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 9e8f2e4c..90929a10 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -106,4 +106,14 @@ struct TaskProgram
+ };
+ #define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
+ 
++/* TEST BUILD: the words of a task (task storage slots), put aside while something else runs in it, in the frame of who does
++   that. No memory is asked for, so it can not fail; before, a failure lost the words of the caller */
++#define TASKWORDS 64
++struct TaskWords
++{
++    SIPTR               tw_Count;               /* -1: too many, tw_Word[0] is what SaveTaskStorage() gave */
++    IPTR                tw_Word[TASKWORDS];
++};
++#define TASKRES_HASWORDS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 29 * LIB_VECTSIZE)
++
+ #endif /* TASKRES_H */
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index 499d819d..35b4760d 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -63,7 +63,7 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
+-    TaskResBase->trb_LibNode.lib_NegSize = 27 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
++    TaskResBase->trb_LibNode.lib_NegSize = 29 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */

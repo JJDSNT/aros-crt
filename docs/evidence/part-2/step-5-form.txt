@@ -1,0 +1,370 @@
+== s1
+    ok  words run: 3 allocations failed in turn, the caller's words lost 0 times
+    ok  words unload: 0 allocations failed in turn, the caller's words lost 0 times
+    ok  words load: 13 allocations failed in turn, the caller's words lost 0 times
+== s2
+    run a program: 3 allocations, at most 65860 bytes at once; refuses at 1(65536) 2(296) 3(28)
+       refused 3 of 3
+     66(5712)
+       refused 4 of 73
+== s3
+    m: whole
+    t: whole
+    s: LOST
+    n: bytes for each round 46528
+    f: bytes for each round 41408
+== s4
+    again h
+       unloaded, A lives: first block whole, second whole
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again j
+       library loaded, A lives: first block whole, second whole
+    again l
+       library loaded, A lives: first block whole, second whole
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 20928 bytes missing
+    p:
+       the library stays, each program: 23616 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+== s5
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 128 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 10 rounds: 1520 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 100 rounds: 14512 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 1000 rounds: 144192 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, in its opener's name, 100 rounds: 78432 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    9281 turns, 7483 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    9281 turns, 7483 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    9217 turns, 7420 blocks freed meanwhile, 0 wrong; 0 bytes missing
+== s6
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+== c1
+      refused at 1 (296)
+      refused at 2 (34)
+      refused at 3 (272)
+      refused at 4 (296)
+      refused at 5 (29)
+      refused at 6 (5712)
+      at 7 (448): opened, whole
+      at 8 (296): opened, whole
+      at 9 (29): opened, whole
+      at 10 (296): opened, whole
+      at 11 (31): opened, whole
+      at 12 (296): opened, whole
+      at 13 (28): opened, whole
+      refused at 14 (20032)
+      refused at 15 (20032)
+    ok  scant: 15 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 373120 bytes
+== c2
+      refused at 1 (296)
+      refused at 2 (34)
+      refused at 3 (256)
+      refused at 4 (296)
+      refused at 5 (29)
+      refused at 6 (5584)
+      at 7 (296): opened, whole
+      at 8 (29): opened, whole
+      at 9 (296): opened, whole
+      at 10 (31): opened, whole
+      at 11 (296): opened, whole
+      at 12 (28): opened, whole
+      refused at 13 (69632)
+    ok  scant: 13 allocations failed in turn, 7 openings refused, 0 blocks wrong, second time through 348160 bytes
+== c3
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4288; its file is closed
+        ended heap: rounds 50, on record 51, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3566
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 145107
+== c4
+    ok  outer program after three inner ones that left: 0
+    ok  outer program after three inner ones that left: 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 256789536
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 256789488
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 256789424
+== c5
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    g:
+       A alive, each round: -23664 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    e:
+       A alive, each round: -23664 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3408 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+== c6
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again c
+       A ended, 78272 bytes less; library loaded, B there: block whole
+    again n
+       A ended, 20480 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again v
+       A ended, 20480 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+== d1
+      refused at 1 (296)
+      refused at 2 (34)
+      refused at 3 (272)
+      refused at 4 (296)
+      refused at 5 (29)
+      refused at 6 (5712)
+      at 7 (448): opened, whole
+      at 8 (296): opened, whole
+      at 9 (29): opened, whole
+      at 10 (296): opened, whole
+      at 11 (31): opened, whole
+      at 12 (296): opened, whole
+      at 13 (28): opened, whole
+      refused at 14 (20032)
+      refused at 15 (20032)
+      4: -16 bytes stay
+      7: 41408 bytes stay
+      8: 41408 bytes stay
+      9: 41408 bytes stay
+      10: 41408 bytes stay
+      11: 41408 bytes stay
+      12: 41408 bytes stay
+      13: 41408 bytes stay
+      14: 20928 bytes stay
+      15: 20928 bytes stay
+    ok  scant: 15 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 373104 bytes
+== d2
+      refused at 1 (296)
+      refused at 2 (34)
+      refused at 3 (256)
+      refused at 4 (296)
+      refused at 5 (29)
+      refused at 6 (5584)
+      at 7 (296): opened, whole
+      at 8 (29): opened, whole
+      at 9 (296): opened, whole
+      at 10 (31): opened, whole
+      at 11 (296): opened, whole
+      at 12 (28): opened, whole
+      refused at 13 (69632)
+      7: 69632 bytes stay
+      9: 69632 bytes stay
+      10: 69632 bytes stay
+      12: 69632 bytes stay
+    ok  scant: 13 allocations failed in turn, 7 openings refused, 0 blocks wrong, second time through 348160 bytes
+== d3
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4288; its file is closed
+        ended heap: rounds 50, on record 51, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3564
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 145072
+== d4
+    ok  outer program after three inner ones that left: 0
+    ok  outer program after three inner ones that left: 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255863792
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255863760
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255863712
+== d5
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+    g:
+       A alive, each round: -100960 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    e:
+       A alive, each round: -101088 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+    u:
+       all ended and unloaded: 0 bytes missing
+    x:
+       all ended and unloaded: 0 bytes missing
+    r:
+       all ended and unloaded: 3328 bytes missing
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+== d6
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again c
+       A ended, 78016 bytes less; library loaded, B there: block whole
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again v
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again w
+       A ended, 0 bytes less; library loaded, B there: block LOST
+== st
+      stays: 448
+      stays: 20032
+      stays: 20032
+    stay: 83 taken, 40512 bytes of them stay, 41408 bytes less in the system
+== v1LKl
+    p: 50 ticks
+    p: 50 ticks
+    p: 50 ticks
+== v1SMl
+    p: 60 ticks
+    p: 63 ticks
+    p: 62 ticks
+== v2LKl
+    p: 48 ticks
+    p: 50 ticks
+    p: 51 ticks
+== v2SMl
+    p: 61 ticks
+    p: 64 ticks
+    p: 66 ticks
+
+=== suite 2.7, small-memory (<) against loader-keeps (>), one run each; then T26, 8 times each
+== main
+22c22
+<     observed: 16 bytes of the first program stay (library's own: 870496; margin 256); missing after the unloading 0
+---
+>     observed: -16 bytes of the first program stay (library's own: 947424; margin 256); missing after the unloading 0
+130c130
+< T16 a: reported, bytes for each program: 125733
+---
+> T16 a: reported, bytes for each program: 124967
+== compl
+74c74
+<     1x 33472 bytes for each of 300
+---
+>     1x 33217 bytes for each of 300
+185,186c185,187
+< T26 d, directory: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+<     1x crashed or did not end
+---
+> T26 d, directory: as expected (1 of 1), reported, no verdict
+>     1x System:S
+>     record, not judged: standard output unchanged (1)
+232c233
+<     1x -0 bytes missing for each program, the block has 20000
+---
+>     1x 0 bytes missing for each program, the block has 20000
+235c236
+<     record, not judged: bytes for each program while the library stays: 27700 (1)
+---
+>     record, not judged: bytes for each program while the library stays: 35900 (1)
+237c238
+<     1x 0 bytes missing for each program, the block has 20000
+---
+>     1x -0 bytes missing for each program, the block has 20000
+
+T26 d alone: small-memory 2 of 8 crashed, loader-keeps 1 of 8
+[5e07+close1+SMl]
+[T26-d-1] qdriver C:t26-d.step: DID NOT END
+    Module emul-handler Segment 1 .text (0x0000000050149B40) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x000000005014C8E0) Offset 0x0000000000001345
+[5e07+close1+SMl]
+[T26-d-4] qdriver C:t26-d.step: DID NOT END
+    Module emul-handler Segment 1 .text (0x0000000050AEDB40) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x0000000050AF08E0) Offset 0x0000000000001345
+[5e07+close1+LKl]
+[T26-d-2] qdriver C:t26-d.step: DID NOT END
+    Module emul-handler Segment 1 .text (0x0000000041A8C8A0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x0000000041A8F640) Offset 0x0000000000001345

@@ -458,10 +458,20 @@ Refuted if: anything of h (loaded), i, j, l is lost, any case misses bytes, or s
        all ended and unloaded: 0 bytes missing
 
 ## restq, rqS (inconclusive: others have stdc open)
-[Bootstrap] RAM memory block allocated: 0x4033f000 - 0x5033f000 (268435456 bytes)
+set up: block whole
+closed: stdc is opened 23 times
+asked to go: stdc is there, block whole
+opened again: 1, block whole
+the library is gone
+asked again: stdc is there
 
 ## restq, rqQ (inconclusive: others have stdc open)
-[Bootstrap] RAM memory block allocated: 0x412f0000 - 0x512f0000 (268435456 bytes)
+set up: block whole
+closed: stdc is opened 16 times
+asked to go: stdc is there, block whole
+opened again: 1, block whole
+the library is gone
+asked again: stdc is there
 
 ## suite 2.7, lines that differ
 == main: 0 -> SQl

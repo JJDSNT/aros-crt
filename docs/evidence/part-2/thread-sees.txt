@@ -1,0 +1,249 @@
+What a thread shares with its program or library. Hosted x86_64, one CPU, 2026-12-29. All on the unchanged system but the last part
+tsees: linked as usual. tseesr: with the *_rel libraries and relbases.o. tseesp: the same, with tests/part-2/progbases.c in place of relbases.o
+H: the hook that gives each thread a posixc base taken out while the program runs
+first version of the test for 'usual' and the lines; tlibuse f: only w7 and w8 count, before that the test closed before it read
+
+=== usual
+[ts1] tsees: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[ts1] tsees m: rc 0
+        m: the first takes 298880, each of nine more 299834; missing after the end 8496
+
+=== usual, without the hook
+[u1] tsees Hboufsvcehlx: rc 0
+        H: hooks taken out: 1
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[u1] tsees Hm: rc 0
+        H: hooks taken out: 1
+        m: the first takes 265584, each of nine more 266524; missing after the end 8496
+
+=== relative
+[ts2] tseesr boufvceh: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is ANOTHER
+        u: umask of the program after it 022: APART
+        f: number 3 still open: shared
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+
+=== relative, a stream
+[tsx] tseesr s: DID NOT END
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+    TRAP:
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000513424B2
+    Module kernel Segment 1 .text (0x000000005133B000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+=== relative
+[tl] tseesr l: rc 0
+        l: the name is the same
+[tl] tseesr x: rc 0
+        x: atexit() gave 0
+
+=== relative
+[tm] tseesr m: rc 0
+        m: the first takes 299072, each of nine more 300001; missing after the end 340672
+
+=== relative, without the hook
+[u2] tseesr Hboufvcehlx: DID NOT END
+        H: hooks taken out: 1
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is ANOTHER
+        u: umask of the program after it 022: APART
+        f: number 3 still open: shared
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+[u2] tseesr Hm: DID NOT END
+    TRAP:
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x000000005049B4B2
+    Module kernel Segment 1 .text (0x0000000050494000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+=== relative, without the hook
+[u3] tseesr Hh: DID NOT END
+        H: hooks taken out: 1
+[u3] tseesr Hs: DID NOT END
+    TRAP:
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000512ED4B2
+    Module kernel Segment 1 .text (0x00000000512E6000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+=== relative, bases of the program
+[u4] tseesp boufsvcehlx: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[u4] tseesp m: rc 0
+        m: the first takes 298912, each of nine more 299836; missing after the end 8496
+
+=== relative, bases of the program, without the hook
+[u5] tseesp Hboufsvcehlx: rc 0
+        H: hooks taken out: 1
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[u5] tseesp Hm: rc 0
+        H: hooks taken out: 1
+        m: the first takes 265584, each of nine more 266519; missing after the end 8496
+
+=== a thread made by a library
+[w1] tlibuse oufseh: rc 0
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read 0, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+
+=== the same, without the hook
+[w2] tlibuse Houfseh: rc 0
+        H: without the hook
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read 0, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+
+=== the same, who had loaded the library has ended
+[w3] tlibuse D oueh: rc 0
+        o: stdout the same
+        u: 027: shared
+        e: apart
+        h: 5000 whole
+[w3] tlibuse D f: rc 0
+        f: number 3, read 0, closed 0
+[w3] tlibuse D s: rc 0
+        s: stream opened, closed by the library 0
+
+=== the same, without the hook
+[w4] tlibuse D Houeh: rc 0
+        H: without the hook
+        o: stdout the same
+        u: 027: shared
+        e: apart
+        h: 5000 whole
+[w4] tlibuse D Hf: rc 0
+        H: without the hook
+        f: number 3, read 0, closed 0
+[w4] tlibuse D Hs: rc 0
+        H: without the hook
+        s: stream opened, closed by the library 0
+
+=== a library's file
+[w7] tlibuse f: rc 0
+        f: number 3, read by the library right, closed 0
+[w7] tlibuse Hf: rc 0
+        H: without the hook
+        f: number 3, read by the library right, closed 0
+
+=== a library's file, who had loaded it has ended
+[w8] tlibuse D f: rc 0
+        f: number 3, read by the library right, closed 0
+[w8] tlibuse D Hf: rc 0
+        H: without the hook
+        f: number 3, read by the library right, closed 0
+
+=== usual, M.2-p
+[tM] tsees: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[tM] tsees m: rc 0
+        m: the first takes 287728, each of nine more 288656; missing after the end 8496
+
+=== usual, parts 1 and 2
+[tO] tsees: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[tO] tsees m: rc 0
+        m: the first takes 293824, each of nine more 294760; missing after the end 8496
+
+=== usual, synthesis
+[tS] tsees: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+        x: atexit() gave 0
+        x: the thread's atexit() function ran
+[tS] tsees m: rc 0
+        m: the first takes 299136, each of nine more 300103; missing after the end 8496

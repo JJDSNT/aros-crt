@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: access, identity and state; an end is not the end of everything
+
+By the owner. No contract in force is changed.
+
+- Keeping access, identity and state apart gives fitting form to the aim of the investigation. AROS has gone partly that way itself; the work is to make that evolution coherent, without a paradigm foreign to the system.
+- **Reservation:** the logical end of an identity is to be told from the life of resources that still have legitimate holders.
+- The trial with `posixc` and threads is agreed to **as an instrument to judge the organization, not as a front of repair**; confronted with the invariants, the classic contracts and the evidence of the three lines.
+- Not a smaller implementation is sought, but a coherence that makes the compensations unnecessary. The proposal stays open to refutation.
+
+**Result:** [revised wording, and the first run](coherent-crt.md#8-the-thread-of-a-program-run).
+
 ## 2026-12-29: coherence of the modules is meant, not a count
 
 By the owner. No contract changed.

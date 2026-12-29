@@ -33,7 +33,17 @@ The same line runs through its history: 2011 took the state out of the task; 201
 
 ## 3. The organization proposed
 
-**One sentence:** *a base gives access; a context holds state; a context belongs to one identity that is said, not guessed; and it ends when that identity ends.*
+> **Revised after the owner's [reservation](contract-decisions.md#2026-12-29-access-identity-and-state-an-end-is-not-the-end-of-everything).** The first form said that a context ends when its identity ends. *That joined two things that our work on life and ownership had kept apart.*
+
+**One sentence:** *a base gives access; a context holds state for one identity, which is said and not guessed; when the identity ends, its context is closed; what still has a legitimate holder lives on, until that holder is done.*
+
+| Three moments | Means | Who knows |
+| --- | --- | --- |
+| **the identity ends** | nobody works in this name any more; no new state for it | `dos`, `lddemon`, `libpthread` |
+| **the context is closed** | what belongs to the identity alone is ended in order: `atexit()`, streams written out, files closed | the C library concerned |
+| **a resource goes** | its last legitimate holder is done, or it is given back | the service that keeps this kind |
+
+They may come together, as for a program without threads; they need not. Blocks of a module that has gone (H1, G2, G3), files that a child has inherited, and the code of a program whose thread goes on are the known cases where they part. *Who counts as a holder is a question of the contract for each kind of resource, and is not answered by the end of an identity.*
 
 | Component | Holds, and answers for | Does not know |
 | --- | --- | --- |
@@ -44,7 +54,7 @@ The same line runs through its history: 2011 took the state out of the task; 201
 | **`libpthread`** | a thread works for *that* program; when it has left | `posixc`, bases, files |
 | **genmodule** | gives access: tables and bases, as declared | programs, heaps, return addresses |
 | **startup code** | says "this is a program with a C library", and gives back what it opened | how contexts are kept |
-| **`stdc`, `stdcio`, `posixc`** | each its own context: heap; streams, environment; files, `umask`, signals. **Life and policy of what it holds are its own** | each other's contents; who loaded whom |
+| **`stdc`, `stdcio`, `posixc`** | each its own context: heap; streams; files, `umask`, signals. **Life and policy of what it holds are its own** | each other's contents; who loaded whom |
 
 *Borders.* Names and news go one way, from below upwards. No component asks another for a guess. Of the C libraries, `posixc` rests on `stdcio` and `stdc`, never the other way round. **There is no common account of ownership:** what is common is only the name and the end.
 
@@ -53,7 +63,8 @@ The same line runs through its history: 2011 took the state out of the task; 201
 | Identity | State | Ends |
 | --- | --- | --- |
 | **thread** | `errno`, buffers of results, conversion states, own path buffer | with the thread |
-| **program, or a module for itself** | heap, streams, files, environment, `atexit()`, signals, `umask`, locale | with the program, or when the module goes |
+| **program, or a module for itself** | heap, streams, files, `atexit()`, signals, `umask`, locale | with the program, or when the module goes |
+| **process**, *kept by `dos`* | variables of `setenv()` (`pr_LocalVars`), current directory | with the process. *Found by [running](#8-the-thread-of-a-program-run): not the C library's to hold, and so apart for each thread today* |
 | **opening** | what a library declares per client; *for `stdc` also today's rule that who opens it by a call of his own gets a state of his own* | with the closing |
 
 The third line is a limit of the proposal: a separate opening is a legitimate behaviour today and stays (principle 12). So a base has a context of its own **or joins one**, and *joining is said* by who knows it: startup code, `libpthread`, `vfork()`, the C libraries among themselves.
@@ -75,7 +86,7 @@ Each of them exists only because identity is found through the base:
 | | |
 | --- | --- |
 | **G1** | the module's context is its own from its set-up on, whoever loaded it |
-| **H3, H7** | a context has one end, told once by who knows it |
+| **H3, H7** | an identity has one end, told once by who knows it. What its context leaves to holders comes back with the last of them |
 | **H2, F20** | a block knows its context, so `free()` does not ask who calls |
 | **H5, H6** | the first context of a program or module comes with an allocation that is made today as well. *Not shown for `posixc`* |
 | **G2, G3, H8** | **stay open, and have one place:** the rule in `stdc` for a heap whose module has gone. No other component sees the answer. *The organization does not decide it and does not need it decided* |
@@ -94,3 +105,43 @@ Each of them exists only because identity is found through the base:
 ## 7. How to go on
 
 One vertical piece through all components, not a new layer: **the thread of a program with `posixc`.** It touches identity (`libpthread` says for whom), access (the program's base) and state (files, `errno`), and has a clear expectation: the hooks and `fd_owner` lose their reason. Points 1 and 2 of section 6 are judged there first. If it holds, `vfork()` and `exec` follow; if not, we learn which role can not be separated.
+
+## 8. The thread of a program, run
+
+Hosted x86_64, one CPU, **unchanged AROS**; [output](evidence/part-2/thread-sees.txt), tests [`tsees`](../tests/part-2/tsees.c), [`tlibuse`](../tests/part-2/tlibuse.c). *An instrument to judge the organization, no repair.* Nothing in AROS was built for it: the hook was taken out of its public list while the program ran, and a program was linked with [another table of bases](../tests/part-2/progbases.c). Predictions were written before the runs; what was not predicted is marked.
+
+AROS has two ways for a thread to reach its bases, by how the program was linked:
+
+| A thread does it, the program looks after its end | **usual**: calls go through the program's base | **relative** (`relbases.o`): each task opens a base | **relative, with the program's bases** (trial) |
+| --- | --- | --- | --- |
+| `stdout`, `umask()` | shared | **apart** | shared |
+| number of a file; block of `malloc()` | shared | shared, *by `fd_owner` and by joining the pool* | shared |
+| stream opened by the thread, closed by the program | works | **trap** (*not predicted*) | works |
+| `atexit()` | runs | **accepted, and never runs** (*not predicted*) | runs |
+| `errno` | apart, as it must | apart | apart |
+| `setenv()` | *apart* (*not predicted*) | apart | apart |
+| `chdir()` | apart | apart | apart |
+| memory missing after ten threads | 8 KB | **333 KB** | 8 KB |
+| **the same without the hook** | **the same**, some 33 KB less for each living thread | **the heap is not shared any more: trap** | **the same**, 33 KB less |
+
+**A thread made by a library**, linked as usual: streams, `umask`, files and blocks are the library's, `errno` apart; the same with and without the hook, *also after the program that had loaded the library has ended.*
+
+### What it says about the organization
+
+1. **Where threads use the base of their program, AROS already is as section 3 wants it,** and `errno` shows that what belongs to the thread needs no base of its own.
+2. **Where each thread gets a base, compensations are needed and do not suffice.** `fd_owner` and the joining of the pool mend two kinds of state; streams, `atexit()` and `umask` are left. *One cause, not four faults.* The trap: `fclose()` gives the stream back to the pool of the base that calls (read); the same pattern as F20 and F22.
+3. **With access through the program's base the same calls are right, and the hook has no task left** in these cases. The simpler form follows from the place of the identity; it was not looked for.
+4. **It corrected the proposal once:** variables and directory are kept by `dos` for each process. That is a classic contract, not a slip of the C library. POSIX wants them shared; *a question of its own, not decided here.*
+5. **It says nothing for or against G2, G3 and H8,** as expected.
+
+### The three lines
+
+The usual program behaves alike in M, in parts 1 and 2 and in the synthesis: none has touched this. *All three carry the bases for each thread along.* From O comes the lesson about the end, now in section 3: a program's end is not the end of what a thread still uses. From M the block that knows its place, which is what `fclose()` lacks. From P that the fact is said by who knows it.
+
+### What it does not show
+
+- **Modules with relative bases** (`rellib posixc`) whose own threads call the C library. There the base is found through the task's slot. *The strongest case left against the proposal.*
+- A thread that outlives its program; `vfork()`; threads that open `posixc` by their own call, which get another base in every form.
+- Several CPUs; many threads in one base at the same time. *The usual program does that today already, but it was not strained here.*
+- Programs whose data is shared by several runs: the trial's single table is not for them. There the way has to go by the name of the run.
+- Why relative linking was brought in: its text says that a thread finds the program's pointer empty. *We did not see that with the usual linking.* There may be a case that we do not know.

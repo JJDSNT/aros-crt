@@ -214,3 +214,96 @@ T30-pass_u-3.res     RUN INCOMPLETE
 
 Written 2026-12-28, before any run of CN, after the three surprises of CV were traced. CN = CM, and: a block names its pool; errno's slot says for which run it was set; a library is
 unloaded under a number of its own. Expected: T30 right, T26 a errno right, T25 e and u errno right; the rest as CM. Different from part 1 only where an end is needed.
+
+## suite 2.7, RM, lines that differ from each of the others
+== main: 0 -> CMl
+  T01a: FAIL (1 of 1) -> pass (1 of 1)
+  T01c a: FAIL (1 of 1) -> pass (1 of 1)
+  T02: FAIL (1 of 1) -> pass (1 of 1)
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cn_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cs_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T08 a_one: pass (1 of 1) -> FAIL (1 of 1)
+  T08 d_one: pass (1 of 1) -> FAIL (1 of 1)
+0 62 lines, CMl 62; 9 differ
+== main: CVl -> CMl
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+  T08 a_one: pass (1 of 1) -> FAIL (1 of 1)
+CVl 62 lines, CMl 62; 2 differ
+== main: P1-p -> CMl
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+P1-p 62 lines, CMl 62; 2 differ
+== main: P2-o -> CMl
+P2-o 62 lines, CMl 62; 0 differ
+== compl: 0 -> CMl
+  T20 l_one, descriptor: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 c_one, descriptor: FAIL (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, data: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, directory: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, file: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, lock: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: DIFFERS (1 of 1), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T29 c_one, client's file: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 e_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 e_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 v_each, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; pass (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+0 115 lines, CMl 115; 19 differ
+== compl: CVl -> CMl
+  T20 l_one, descriptor: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 c_one, descriptor: FAIL (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T25 l, data: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, directory: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, file: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, lock: FAIL (1 of 1) -> pass (1 of 1)
+  T26 a, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: DIFFERS (1 of 1), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T29 c_one, client's file: FAIL (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_each, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; pass (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+CVl 115 lines, CMl 115; 12 differ
+== compl: P1-p -> CMl
+  T23 n, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T25 e, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T30 e_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 e_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 v_each, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; pass (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P1-p 115 lines, CMl 115; 13 differ
+== compl: P2-o -> CMl
+  T23 n, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T25 e, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T25 u, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T30 e_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 e_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_each, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 u_one, comes back: pass (1 of 1) -> INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end), 
+  T30 v_each, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; pass (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P2-o 115 lines, CMl 115; 10 differ
+== did not end on CMl
+[T20-r-1] qdriver C:t20-r.step: DID NOT END
+[T22-c-1] qdriver C:t22-c.step: DID NOT END
+[T22-wrong_c-1] qdriver C:t22-wrong_c.step: DID NOT END
+[T24-b-1] qdriver C:t24-b.step: DID NOT END
+[T30-pass_e-1] qdriver C:t30-pass_e.step: DID NOT END
+[T30-pass_u-1] qdriver C:t30-pass_u.step: DID NOT END
+[T30-pass_v-1] qdriver C:t30-pass_v.step: DID NOT END

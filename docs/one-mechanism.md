@@ -94,7 +94,18 @@ Builds on **unchanged** AROS, no account, no owner. *Predictions were written do
 | **predicted loss** | T08 *d* and T29 *c*: a library that wrote to its later clients' files, *which only worked because all had one base* (F76). *T29 is the same case; we had not named it* |
 | **not predicted** | T26 `errno`, T30 (four lines, one cause): below |
 
-*RM and RM+ are being run. Until their results stand here, nothing is said about them.*
+**RM, whole suite, 177 lines, one run each.** *Predicted: the verdicts of part 1, except where an end is needed.* **Main set: confirmed,** all 62 lines as part 2, and T03a, T03b right where part 1 alone is wrong. **Complementary set: not confirmed,** 10 of 115 lines are worse than part 2:
+
+| Worse than part 2 | Cause |
+| --- | --- |
+| T30, "comes back", 4 lines | the control crashes: the block without a pool, as in R (traced there) |
+| T30 *v*, 2 lines, "grown and freed" | the control does not end here either. *Taken to be the same cause, not traced for itself* |
+| **T30 *v_one*, "valid"** | a block that a library gave away is gone after its unloading. Unchanged AROS keeps it *in this test*. **This is H1, and names alone make it worse** |
+| T25 *e, u* and T23 *n*, `errno` | the third place that guesses. *Shown for T25; for T23 a hypothesis* |
+
+Against **unchanged** AROS, RM also loses T08 *a, d*, T20 *l*, T29 *c*: F76, *the same verdicts as part 1 and part 2*. T26 `errno`, broken by R, is right again; *why is not traced*.
+
+*RM+ is being run. Until its results stand here, nothing is said about it.*
 
 ### Three surprises, and they are the best part
 

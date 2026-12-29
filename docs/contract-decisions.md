@@ -18,6 +18,18 @@ By the owner, in two messages. No contract in force is changed.
 2. If one has to stay, it is investigated: **does it meet a legitimate and independent responsibility, or does it show that the organization is insufficient?**
 3. Until the first is shown, it counts against the proposal. The reservation must not weaken the power to refute our own hypothesis.
 
+## 2026-12-29: the rules of state, and the slice
+
+By the owner, on the [rules of state](rules-of-state.md).
+
+- **Accepted as architectural foundation:** the separation of three facts: for whom a task works, which module calls, what the object says.
+- **Approved:** (1) files after `Exit()`: usable until the program's last legitimate user has ended, then closed, *preserving T1 and the rights of legitimate users*; (2) a heap of its own for the child of `vfork()`, by the historical intention shown; (3) `free()` from any caller, back to the origin, overcoming the limit recognized in 2001.
+- **Stays a hypothesis:** that each kind of state asks for one of the three facts only. Some operations may need several.
+- **S5 corrected:** a pointer by itself proves no right, but a legitimate handing on may give one that the system can not observe. **H1 is not to be decided indirectly by that wording.**
+- **Authorized:** the experimental slice, from unchanged AROS, using what the three lines taught, under the criterion for compensating mechanisms. Its aim is to judge the coherence of the organization as a whole, *not to prove an implementation chosen beforehand.*
+
+*Not authorized by this:* integration into the common base; anything towards upstream.
+
 ## 2026-12-29: use what is decided on tasks and roles
 
 By the owner. The results are to be confronted with the [contract of the life of tasks](task-life-contract.md) and the [three roles](design-part-1.md#creator-responsible-beneficiary): what stays valid, what is new, what has to be revised. Not to restore the earlier implementation, but to give its guarantees a place in the organization now investigated. Neither rediscover, nor make oracles of earlier decisions. **No mechanism of its own for threads.** Result: [the three together](coherent-crt.md#12-the-three-together-and-what-we-knew-before).

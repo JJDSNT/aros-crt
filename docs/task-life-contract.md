@@ -32,7 +32,7 @@ Three things are kept apart throughout: **what is owed** (the contract), **what 
 | --- | --- | --- |
 | **T1** | **A program ends in bounded time.** Its threads end with it | QA-036; POSIX |
 | **T2** | No state is taken from under a task that lives and is a legitimate user | principle 4 |
-| **T3** | A task that lives on and is a **legitimate user** keeps the **memory** it uses (step 3 waits). *Whether the C library can see it is no condition of this, but a limit (L2).* Files that were not handed to it are closed; its calls on them fail cleanly | E1, E3; QA-014 |
+| **T3** | A task that lives on and is a **legitimate user** keeps the **memory** it uses (step 3 waits). *Whether the C library can see it is no condition of this, but a limit (L2).* Files that were not handed to it are closed; its calls on them fail cleanly. **Made precise for `Exit()` on 2026-12-29:** the files of the program stay usable for its threads and are closed after the last; without threads, at once ([rules of state](rules-of-state.md)) | E1, E3; QA-014 |
 | **T4** | `RemTask()` on a thread or a crash of it does not stop the run from ending, and nothing is freed twice | QA-037, F29 |
 
 **T1 and T2 can collide**, when a thread cannot be made to end. Then *T2 goes first, and T1 is not met*. That is a **limit, not a fulfilment**: see L1.

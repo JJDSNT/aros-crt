@@ -1,10 +1,12 @@
 # Rules of state: whose, found how, until when
 
-2026-12-29. **For deliberation by the owner, before a slice is built.** Follows from the [three attempts to refute](coherent-crt.md#12-the-three-together-and-what-we-knew-before). Nothing is built and no contract is changed. Marks: *in force* (decided before, with the place), **proposed**, *open*. H1 to H9, G2 and G3 are not touched.
+> **Accepted by the owner on 2026-12-29 as the basis of an experimental slice,** with two reservations, now in the text: that each kind of state asks for *one* fact is a **hypothesis**; and S5 must not decide H1 ([decision](contract-decisions.md#2026-12-29-the-rules-of-state-and-the-slice)).
+
+2026-12-29. Follows from the [three attempts to refute](coherent-crt.md#12-the-three-together-and-what-we-knew-before). Nothing is built and no contract is changed. Marks: *in force* (decided before, with the place), **proposed**, *open*. H1 to H9, G2 and G3 are not touched.
 
 ## In short
 
-1. **`errno` generalizes, but not as "everything by the name".** That was too wide. There are three facts, and each kind of state asks for one of them: *for whom* the task works, *which module* calls, and *what the object itself says*.
+1. **`errno` generalizes, but not as "everything by the name".** That was too wide. There are three facts, and a call may ask for one *or several* of them: *for whom* the task works, *which module* calls, and *what the object itself says*.
 2. **None of them is guessed from the pointer that happens to be in use.** This is the principle that `errno` showed.
 3. Three proposals: files after `Exit()` live until the program's last thread; the child of `vfork()` gets the heap that its text promises; `free()` works for whoever the interface lets free, *without prolonging any life*.
 
@@ -15,6 +17,8 @@
 | **for whom does this task work now?** (name) | `dos` for a program, `libpthread` for its threads, a library for a job, `vfork()` for the child | `errno` (with the task), numbers of files that a client gives, `umask()`, path mode, signals, streams 0 to 2 |
 | **which module calls?** (its opening of the C library) | genmodule and startup code: the base of the call | new blocks and streams, `atexit()`, locale, `strtok()`, random sequence |
 | **what does the object say?** | the object, since it was made | `free()`, `realloc()`, `fclose()`, everything with a `FILE *`; the number of a library's own file |
+
+**Hypothesis, not a rule:** that each kind of state needs one fact only. `vfork()` and `umask()` speak against it: opening a file asks *for whom* (whose table of numbers), and perhaps also *which module* (whose `umask()`, if a library opens it for itself). The table names the fact that leads, no more. *The slice notes for each operation which facts it really needed.*
 
 *Why not one way:* in one call of a library `errno` is the thread's, the number the client's, the table the library's. [Known since the review of responsibilities](responsibility-space.md#3-what-is-independent-of-what): attribution and beneficiary are independent. **So yesterday's sentence, "the base says which C library, the name says whose state", is corrected here:** the base says *who calls*, and that is a fact of its own.
 
@@ -41,11 +45,11 @@
 
 | | Rule | Status |
 | --- | --- | --- |
-| **S1** | The three facts are kept apart. No state is found by a fact that does not concern it | **proposed** |
+| **S1** | The three facts are kept apart. No state is found by a fact that does not concern it | accepted as basis |
 | **S2** | The name is *said*, by who knows it, for a time, and put back. Nothing said: a program's thread works for the program, a library's for the library | *in force* (W1 to W4) |
 | **S3** | A task without a name (a plain task with a borrowed base) works in the state of the opening through which it calls. *That is no guess:* it is the second fact, the only one there is | **proposed**; close to today |
 | **S4** | An end has three steps: logical end, withdrawal, release | *in force* (E1) |
-| **S5** | Who works in a name holds its state. Who only has a pointer does not | *in force* (T3, L2) |
+| **S5** | Who works in a name holds its state. **A pointer alone proves no right; neither does it prove that there is none:** a legitimate handing on can give a right that the system can not observe | first half *in force* (T3). *The first version said "who only has a pointer does not"; that would have decided H1 in passing. What follows from a right that nobody can see stays with H1, G2, G3* |
 | **S6** | Who changes the name decides what the new one begins with: table above, nowhere else | **proposed** |
 | **S7** | No component asks another for a guess, and no kind of state has its own way to find out who is working | **proposed**; the measure for the compensations |
 
@@ -82,6 +86,20 @@
 **Proposed: the documented promise.** Not because it is written, but because the reason holds: a child that ends without giving back leaves its blocks in the parent, once for each `vfork()`. And it needs nothing special: the child is an identity, so it has a heap. With 4.3 it may also free the parent's blocks, *which are then gone for the parent too, as the text says of all memory.*
 
 **What speaks against it:** since 2013 a block made by the child can be used by the parent after `_exit()`. POSIX leaves this undefined and our text excludes it, *but it has worked for thirteen years.* So before the slice is judged: a search in the ported programs for blocks of the child that the parent uses. *If one is found, it comes back here.*
+
+> **Found by reading, the same day: a few places, all rare. It comes back to the owner.** The children of the ports in the contrib tree that use `vfork()`; the original sources were read, not only our patches. *Nothing of this was run.*
+>
+> | Port | What its child leaves in the parent |
+> | --- | --- |
+> | **findutils** (`find -exec`, `xargs`) | If `exec()` fails, the child quotes the name of the program in its message. gnulib keeps the buffer for that in a [static table](https://github.com/coreutils/gnulib/blob/master/lib/quotearg.c): 256 bytes are there from the start, **a longer name gets a block, and the parent uses that block for its next message** |
+> | **tar** | With `--backup` and a compressor the child [makes the copy](https://cgit.git.savannah.gnu.org/cgit/tar.git/tree/src/system.c) and keeps two names in static variables. *Whether the parent of the same run ever uses them: not found, not excluded* |
+> | **Python 2.5.2**, an experimental port of 2008 | `os.fork()` is `vfork()`, and the child goes on in the interpreter. An arena that it asks for would stay in the tables of the parent. *Derived, not shown* |
+> | **git, gawk, flex** | nothing found: files, signals, `exec()`. git's patch says why it leaves out three calls: they "would stay replaced in the parent" |
+> | bison, m4, coreutils, Perl, regina, llvm | not read to the end. *In the port of Perl, `fork()` refuses, so it says nothing about AROS* |
+>
+> **What it says:** the variables of the program stay common to both, whatever we do with the heap. A block of the child that such a variable points to is then *gone*, where today it is whole. That is a difference in a case that worked (principle 12), in a rare error path.
+>
+> **What the slice does:** the heap of its own, as decided, as form **A**. Form **B**, the program's heap, stays as a switch, so that the difference is measured and not argued about.
 
 ### 4.3 Who may free a block
 
@@ -121,14 +139,16 @@ By the owner's [criterion](contract-decisions.md#2026-12-29-refute-first-then-bu
 3. **Many threads on one state** at the same time, and several CPUs: locks that each base has for itself today.
 4. **No memory** for a child's or program's state: the start may not fail for a new reason (H5).
 
-## 7. For the owner
+## 7. Decided, and what is open
 
-| | Question | Our proposal |
+By the owner on 2026-12-29 ([decision](contract-decisions.md#2026-12-29-the-rules-of-state-and-the-slice)):
+
+| | | |
 | --- | --- | --- |
-| **1** | three facts and S1 to S7 as the basis of the slice | yes |
-| **2** | T3 made precise for `Exit()` | files until the program's last thread, then closed |
-| **3** | heap of the `vfork()` child | the documented promise, *after* the search in ported programs |
-| **4** | `free()` | any caller, back to its origin; right by the interface; life not touched |
-| **5** | point 6.2, a library's own file in a client's call | *no proposal:* the slice has no library in it and does not need the answer |
+| **1** | the three facts and S1 to S7 are the basis of the slice | accepted; *one fact for each state stays a hypothesis* |
+| **2** | files after `Exit()` | accepted, T1 and the rights of legitimate users kept |
+| **3** | heap of its own for the `vfork()` child | accepted. *The search has found rare cases since (4.2): back to the owner, with the result of the slice* |
+| **4** | `free()` from any caller goes back to the origin | accepted; H1 is not decided by it |
+| **5** | a library's own file in a client's call | open. The slice has no library in it |
 
-**The slice, if accepted:** a program with threads and `vfork()`: heap, streams, numbers, `umask()`, from unchanged AROS, with the first five rows of section 5 taken out in the same step.
+**The slice:** a program with threads and `vfork()`: heap, streams, numbers, `umask()`, from unchanged AROS, with the first five rows of section 5 taken out in the same step.

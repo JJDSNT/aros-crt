@@ -1,0 +1,263 @@
+Threads made by a library with relative bases. Hosted x86_64, one CPU, unchanged AROS (5e0716c030), 2026-12-29.
+tlibuse FORM: a usual linking; s relative, one base; o relative, a base for each opener; t relative, a base for each task
+
+PREDICTIONS, written after the first runs of a, s, o, t and before those with the changed pthread_create():
+ seen: o and t trap in the thread, in setjmp() called by pthread_create()'s StarterFunc, before the thread's own function. So "T" (the thread's function says the base) never ran and shows nothing.
+ P1 If pthread_create() notes the maker's base and the new thread takes it before its first call, o and t give what s gives: all shared, errno apart.
+ P2 The same without the hook of posixc.
+ P3 Two openings at once (case 2): o keeps them apart, and each thread works in the base of the call that made it; s and t (same task) have one.
+ P4 The same after the program that had loaded the library has ended.
+ It refutes the proposal if a thread that has been told its base still needs fd_owner, the hook, or a base of its own.
+
+SECOND SET OF PREDICTIONS, after P1 to P4 were seen to hold, and after we found that the trap is F54 (docs/libpthread-in-libraries.md), where the owner decided for the
+library's OWN base and not the maker's, since the client may end first. So both are run. "maker": as above. "own": the base that the library got when it was loaded.
+ P5 own, o and t: stdout and umask are not those of the call that made the thread; the file number is not found or wrong; a block or stream given back in the client's call traps or is refused.
+ P6 case k (a client closes its opening while its thread still works, and the memory is used anew): maker traps, own goes on.
+ If both hold, neither base alone is right for all, and who the thread works for has to be told apart from how long the state lives.
+
+CORRECTION, before the third set. Case 2 read umask() with a call that also set it to 022, so it said "022" for the other opening in every form: what looked like P3 shows nothing.
+P5 did not hold where the loader is the client itself. Explanation to be tested: posixc gives one base to each TASK, so the library's own base and the client's lead to the same
+posixc base as long as the same task loaded and uses the library. Case p shows it: which posixc base the thread and the call use. Case 2 now reads without changing.
+ P7 own, loader = client: one posixc base for thread and call. own, loader ended (D): two; then P5 as written. maker: one in both.
+ P8 case 2, two openings by one task: one posixc base, so umask is shared between the openings, in every form.
+
+VOID: a third set, run after the build of the libraries had failed unnoticed (they were still those of the second set), and case 2 of all runs before. Not shown.
+RESULTS. P1, P2, P4, P6, P7, P8 hold. P3 is wrong: two openings by one task have one posixc base. P5 holds only where the loader was somebody else (P7).
+
+=== unchanged libpthread, a and s
+[y1] tlibuse a oufseh: rc 0
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+[y1] tlibuse s oufseh: rc 0
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+[y1] tlibuse s Houfseh: rc 0
+        H: without the hook
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+[y1] tlibuse s D oufseh: rc 0
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+[y1] tlibuse s D Houfseh: rc 0
+        H: without the hook
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+
+=== unchanged libpthread, o
+[y2] tlibuse o o: DID NOT END
+    TRAP:
+    Task : 0x0000000043B69140 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000043876D6D
+    Module tlibo.library Segment 1 .text (0x0000000043872820) Offset 0x000000000000454D
+    Function __setjmp_StdCBase_relwrapper (0x0000000043876D50) Offset 0x000000000000001D
+    RUN INCOMPLETE
+
+=== unchanged libpthread, o, without the hook
+[y3] tlibuse o Ho: DID NOT END
+        H: without the hook
+    TRAP:
+    Task : 0x00000000429A40F0 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042806AAD
+    Module tlibo.library Segment 1 .text (0x0000000042802560) Offset 0x000000000000454D
+    Function __setjmp_StdCBase_relwrapper (0x0000000042806A90) Offset 0x000000000000001D
+    RUN INCOMPLETE
+
+=== unchanged libpthread, t
+[y4] tlibuse t o: DID NOT END
+    TRAP:
+    Task : 0x000000004212AEA0 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000421FDBDD
+    Module tlibt.library Segment 1 .text (0x00000000421F94E0) Offset 0x00000000000046FD
+    Function __setjmp_StdCBase_relwrapper (0x00000000421FDBC0) Offset 0x000000000000001D
+    RUN INCOMPLETE
+
+=== maker, second set (its last line, case 2, is void)
+[m1] tlibuse s k: rc 0
+        k: one base; its memory not used anew
+           the thread went on and ended
+[m1] tlibuse t k: rc 0
+        k: one base; its memory not used anew
+           the thread went on and ended
+[m1] tlibuse o oufseh2: rc 0
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+        e: apart
+        h: 5000 whole
+        2: two bases; a thread for the second: umask there 027, in the first 022
+
+=== maker
+[mk1] tlibuse o pouf2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        2: two openings, one posixc base; a thread for the second: umask there 027, in the first 027
+[mk1] tlibuse t pouf2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        2: one opening, one posixc base; a thread for the second: umask there 027, in the first 027
+[mk1] tlibuse s D pouf2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        2: one opening, one posixc base; a thread for the second: umask there 027, in the first 027
+
+=== maker, the loader has ended
+[mk2] tlibuse o D pouef2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        e: apart
+        f: number 3, read by the library right, closed 0
+        2: two openings, one posixc base; a thread for the second: umask there 027, in the first 027
+[mk2] tlibuse t D pouef2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        e: apart
+        f: number 3, read by the library right, closed 0
+        2: one opening, one posixc base; a thread for the second: umask there 027, in the first 027
+
+=== maker, the loader has ended
+[mk3] tlibuse o D s: rc 0
+        s: stream opened, closed by the library 0
+[mk3] tlibuse o D h: rc 0
+        h: 5000 whole
+
+=== maker, without the hook
+[mk4] tlibuse o D Hpoufs: rc 0
+        H: without the hook
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        s: stream opened, closed by the library 0
+[mk4] tlibuse o D Hh: rc 0
+        H: without the hook
+        h: 5000 whole
+
+=== maker, client closes first
+[mk5] tlibuse o k: rc 0
+        k: two bases; its memory used anew
+           the thread DID NOT END
+    TRAP:
+    Task : 0x0000000041EE3A80 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042166769
+    Module tlibo.library Segment 1 .text (0x00000000421623E0) Offset 0x0000000000004389
+    Function __umask_PosixCBase_relwrapper (0x0000000042166740) Offset 0x0000000000000029
+
+=== maker, the same, loader ended
+[mk6] tlibuse o D k: rc 0
+        k: two bases; its memory used anew
+           the thread DID NOT END
+    TRAP:
+    Task : 0x0000000043051B20 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042DBFE49
+    Module tlibo.library Segment 1 .text (0x0000000042DBBAC0) Offset 0x0000000000004389
+    Function __umask_PosixCBase_relwrapper (0x0000000042DBFE20) Offset 0x0000000000000029
+
+=== own
+[ow1] tlibuse o pouf2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        2: two openings, one posixc base; a thread for the second: umask there 027, in the first 027
+[ow1] tlibuse t pouf2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        2: one opening, one posixc base; a thread for the second: umask there 027, in the first 027
+[ow1] tlibuse s D pouf2: rc 0
+        p: thread and call use one posixc base
+        o: stdout the same
+        u: 027: shared
+        f: number 3, read by the library right, closed 0
+        2: one opening, one posixc base; a thread for the second: umask there 027, in the first 027
+
+=== own, the loader has ended
+[ow2] tlibuse o D pouef2: rc 0
+        p: thread and call use TWO posixc bases
+        o: stdout ANOTHER
+        u: 022: APART
+        e: apart
+        f: number 3, read by the library WRONG, closed -1
+        2: two openings, one posixc base; a thread for the second: umask there 022, in the first 022
+[ow2] tlibuse t D pouef2: rc 0
+        p: thread and call use TWO posixc bases
+        o: stdout ANOTHER
+        u: 022: APART
+        e: apart
+        f: number 4, read by the library WRONG, closed -1
+        2: one opening, one posixc base; a thread for the second: umask there 022, in the first 022
+
+=== own, the loader has ended
+[ow3] tlibuse o D s: rc 0
+        s: stream opened, closed by the library -1
+[ow3] tlibuse o D h: DID NOT END
+        h: 5000 whole
+    TRAP:
+    Task : 0x0000000042AB9FD0 - tlibuse
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x0000000040C234B2
+    Module kernel Segment 1 .text (0x0000000040C1C000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+=== own, without the hook
+[ow4] tlibuse o D Hpoufs: rc 0
+        H: without the hook
+        p: thread and call use TWO posixc bases
+        o: stdout ANOTHER
+        u: 022: APART
+        f: number 3, read by the library WRONG, closed -1
+        s: stream opened, closed by the library -1
+[ow4] tlibuse o D Hh: DID NOT END
+        H: without the hook
+        h: 5000 whole
+    TRAP:
+    Task : 0x0000000043365FD0 - tlibuse
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000410404B2
+    Module kernel Segment 1 .text (0x0000000041039000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+=== own, client closes first
+[ow5] tlibuse o k: rc 0
+        k: two bases; its memory used anew
+           the thread went on and ended
+
+=== own, the same, loader ended
+[ow6] tlibuse o D k: rc 0
+        k: two bases; its memory used anew
+           the thread went on and ended

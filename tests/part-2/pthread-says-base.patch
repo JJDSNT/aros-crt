@@ -1,0 +1,39 @@
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -97,6 +97,12 @@
+         for (i = n - 1; i >= 0; i--) fns[i]();
+ }
+ 
++/* trial: the maker's base of the module goes on to the thread; with OWN the base that the library got when it was loaded */
++extern void *tlib_own __attribute__((weak));
++extern char *__aros_getoffsettable(void) __attribute__((weak));
++extern void __aros_setoffsettable(void *base) __attribute__((weak));
++static void *saidbase[PTHREAD_THREADS_MAX];
++
+ static void StarterFunc(void)
+ {
+     ThreadInfo *inf;
+@@ -122,6 +128,11 @@
+     ObtainSemaphore(&thread_sem);
+     ReleaseSemaphore(&thread_sem);
+ 
++    if (__aros_setoffsettable)
++        for (i = 0; i < PTHREAD_THREADS_MAX; i++)
++            if (threads[i] == inf)
++                __aros_setoffsettable(saidbase[i]);
++
+     // trim the name
+     //inf->task->tc_Node.ln_Name[inf->oldlen];
+ 
+@@ -347,6 +358,11 @@
+     inf = GetThreadInfo(threadnew);
+     memset(inf, 0, sizeof(ThreadInfo));
+     inf->start = start;
++#ifdef OWN
++    saidbase[threadnew] = &tlib_own ? tlib_own : NULL;
++#else
++    saidbase[threadnew] = __aros_getoffsettable ? __aros_getoffsettable() : NULL;
++#endif
+     inf->arg = arg;
+     inf->parent = GET_THIS_TASK;
+     if (attr)

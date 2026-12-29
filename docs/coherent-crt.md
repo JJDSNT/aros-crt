@@ -140,8 +140,35 @@ The usual program behaves alike in M, in parts 1 and 2 and in the synthesis: non
 
 ### What it does not show
 
-- **Modules with relative bases** (`rellib posixc`) whose own threads call the C library. There the base is found through the task's slot. *The strongest case left against the proposal.*
+- **Modules with relative bases** whose own threads call the C library: run since, [section 9](#9-first-attempt-to-refute-threads-of-a-module-with-relative-bases).
 - A thread that outlives its program; `vfork()`; threads that open `posixc` by their own call, which get another base in every form.
 - Several CPUs; many threads in one base at the same time. *The usual program does that today already, but it was not strained here.*
 - Programs whose data is shared by several runs: the trial's single table is not for them. There the way has to go by the name of the run.
 - Why relative linking was brought in: its text says that a thread finds the program's pointer empty. *We did not see that with the usual linking.* There may be a case that we do not know.
+
+## 9. First attempt to refute: threads of a module with relative bases
+
+Hosted x86_64, one CPU, unchanged AROS; [predictions, output, and what was void](evidence/part-2/module-threads.txt). One library, [`tlib`](../tests/part-2/tlib.sh), linked in four forms. Only the test libraries got a [changed `pthread_create()`](../tests/part-2/pthread-says-base.patch).
+
+**The start was known already.** With one base for the library all is right. With a base for each opener or each task, the thread crashes before its first own instruction: that is [F54](libpthread-in-libraries.md). A call *into* such a library brings the base along each time; a thread made *by* the library came in through no call, and nobody told it. For F54 the owner decided that a thread gets **the library's own base**, since the client may end first. We ran that rule and the other one, the base in whose call the thread was made:
+
+| Library with a base for each opener; its loader has ended | the maker's base | the library's own base |
+| --- | --- | --- |
+| streams, `umask()`, numbers of files | shared with the call | **apart**; the number is not valid in the call |
+| stream or block of the thread, given back in the call | works | **refused; trap** |
+| the client closes while the thread still works | **trap** | goes on |
+| without the hook of `posixc` | the same | the same |
+
+If the client has loaded the library itself, the own base gives the left column too, except that the thread goes on: `posixc` has one base for each *task*, and loader and client are then the same. **So with the own base it depends on who happened to load the library.**
+
+### What it says
+
+1. **The proposal is not refuted here, but was incomplete.** Two questions are answered by one pointer today: *for whom does the thread work*, and *how long does what it uses live*. Each rule answers one and fails at the other. *This is the owner's reservation, met in a run.*
+2. **Saying the identity is needed and not enough.** The thread has to count as a holder as well. That this gives both columns their right half is *a prediction, not shown*: it is for the slice.
+3. **Both intentions are legitimate.** A thread that serves the library itself, and one that does part of a client's call. AROS can not tell them apart; the module can. The decision for F54 stays in force, with the way for a module to name another base. *Which one is meant when nothing is said is a question for the rules of step 2.*
+4. **A library with a base for each task or opener works in the identity of its client,** as far as the C library goes. For `bz2`, whose calls take a `FILE *` of the client, that is a legitimate use to be kept. One C library context for each module would break it.
+5. **Compensations:** the hook could go in every case, with no difference. `fd_owner` was *not* taken out, so nothing is said about it here.
+
+### Not shown
+
+Several CPUs; real libraries (`z1`, `lzma`, `bz2` and `usergroup` have `norootrellibs`, so their own base has no C library at all, F58); a library that is unloaded while its thread runs.

@@ -2,6 +2,22 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: refute first, then build once; what a compensation that stays has to show
+
+By the owner, in two messages. No contract in force is changed.
+
+**Order agreed:** (1) try to refute the proposed organization, with nothing built in AROS: threads of a module with relative bases, a thread that outlives its program, `vfork()`; (2) write the rules for each kind of state, for deliberation; (3) build one complete slice on a new experimental branch **from unchanged AROS**, free of the contingent compromises of our earlier work and using all the knowledge of the three lines; (4) confront it with today's system and the three lines.
+
+- Difficulties of the present implementation are not to be taken for intrinsic limits of the architecture.
+- G2, G3 and the other questions of contract stay open. The convenience of an implementation does not decide which guarantees are legitimate.
+- What is sought is a coherent continuation of the evolution of AROS itself.
+
+**The criterion for compensating mechanisms.** The first message called their removal a consequence of duties rightly placed, not an artificial obligation. The second restores the rigour, and *this is the form in force:*
+
+1. The compensating mechanisms are taken out **in the same step** in which the new context comes in. This is what tells a reorganization that removes the causes from one more layer.
+2. If one has to stay, it is investigated: **does it meet a legitimate and independent responsibility, or does it show that the organization is insufficient?**
+3. Until the first is shown, it counts against the proposal. The reservation must not weaken the power to refute our own hypothesis.
+
 ## 2026-12-29: the architectural purpose of the initiative
 
 By the owner: *to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution.* [Full text](purpose.md). No contract changed.

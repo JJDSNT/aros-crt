@@ -120,7 +120,7 @@ Against **unchanged** AROS, RM also loses T08 *a, d*, T20 *l*, T29 *c*: F76, *th
 
 | 177 verdicts of RM++ against | Better | Worse |
 | --- | --- | --- |
-| unchanged AROS | 17 | T30 *v_one* (2 lines, H1); T08 *a, d*, T20 *l*, T29 *c* (F76, as in parts 1 and 2) |
+| unchanged AROS | 18 | T30 *v_one* (2 lines, H1); T08 *a, d*, T20 *l*, T29 *c* (F76, as in parts 1 and 2) |
 | part 1 | 4 | T30 *v_one*, 2 lines |
 | **part 2** | 0 | **T30 *v_one*, 2 lines** |
 

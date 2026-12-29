@@ -489,6 +489,22 @@ index 75fd8f11..2f8e479c 100644
      if(StdCBase->memctx)
          __stdc_mem_unuse(StdCBase->memctx);
      StdCBase->memctx = NULL;
+diff --git a/compiler/crt/stdc/mmakefile.src b/compiler/crt/stdc/mmakefile.src
+index aa67f705..ca9b820b 100644
+--- a/compiler/crt/stdc/mmakefile.src
++++ b/compiler/crt/stdc/mmakefile.src
+@@ -761,6 +761,11 @@ STDC_LINK_FILES := \
+     files="$(STDC_FILES)" linklibfiles="$(STDC_LINK_FILES)" \
+     linklibobjs=$(STDC_LINKOBJS)
+ 
++# TEST BUILD, slice 4: what a module gets as atexit() from the relative link library is not the stub that genmodule writes, which calls
++# stdc.library and is never answered, but __module_atexit.c. This rule replaces the one for that object. In libstdc.a it stays a stub
++$(GENDIR)/$(CURDIR)/stdc/linklib/stdc_atexit_relstub.o : $(SRCDIR)/$(CURDIR)/__module_atexit.c | $(GENDIR)/$(CURDIR)/stdc/linklib
++	%compile_q from=$(SRCDIR)/$(CURDIR)/__module_atexit.c opt="$(CFLAGS)"
++
+ #MM compiler-stdc : kernel-entropy-includes workbench-libs-charset-includes
+ 
+ STDCIO_LINKOBJS := $(addsuffix .o,$(addprefix $(GENDIR)/$(CURDIR)/stdcio/,$(notdir $(STDCIO_COMMON))))
 diff --git a/compiler/crt/stdc/raise.c b/compiler/crt/stdc/raise.c
 index a7d2a321..bb550dab 100644
 --- a/compiler/crt/stdc/raise.c

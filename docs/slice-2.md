@@ -167,7 +167,7 @@ The conclusion is limited to this mechanism. The GL library itself, with its dri
 
 **For the owner, none urgent for the investigation:**
 
-1. **A library with a base for each client that keeps a number for all** (T07 *each*): is it owed its file (QA-105), or does its declared form say otherwise? *We lean to the second, and have no source that says it.*
+1. **A library with a base for each client that keeps a number for all** (T07 *each*): is it owed its file (QA-105), or does its declared form say otherwise? *We leaned to the second, without a source. Withdrawn on the same day:* [the form does not say whose a file is](form-is-not-ownership.md).
 2. **`dup2()` onto a library's number is refused.** POSIX allows it; today it mixes the files without a word.
 3. **Programs linked before**, whose threads say nothing.
 4. **`abort()` in a library** (QA-063): the name now says which program is meant. *Whether a library may end it is a question of contract.*

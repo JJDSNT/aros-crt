@@ -40,12 +40,12 @@ Suite 2.7, the same programs, *linked with the SDK of unchanged AROS*; one run e
 | --- | --- |
 | **F20, F85, F125** a block that changes hands | who may keep it when nobody says so. **F125 is worse with us:** unchanged AROS keeps the block. F85 the same in one situation, accepted by the owner |
 | **F113 a** a borrowed output | that the lender's right has ended. Answered for `posixc` in slice 4; `stdcio.library` not looked at |
-| **F52** a process without a CLI | for whom a plain process works |
+| **F52, F125, F128** a process without a CLI | for whom a plain process works. **F128 is worse with us:** it no longer finds the open files of who made it (`pfiles keep`: 0 wrong on unchanged AROS, 5 on the experiment). *The same sharing can crash unchanged AROS (F52)* |
 | **F112, F107** children of `vfork()` | whose a child is, the thread's or the program's. *Run on both systems: the same fault* |
 | **F122, the last part** a library's own thread aborts | a rule, not a fact |
 | **F115, F121** `fd.library` | whether it is required, and when that is asked |
 | **F56** unloading waits under `Forbid()` | who may wait at the end. *Destructors at the unloading now wait there too: possibly more often with us, not measured* |
-| **T07, base for each task** | a library declares a state for each client *and* keeps a number for all. Fails on both, also linked again (7). **Known since [slice 2](slice-2.md), foreseen there (L5), and a question for the owner:** is it owed its file, or does its form say otherwise? No library of the tree is known to do it |
+| **T07, base for each task** | a library declares a state for each client *and* keeps a number for all. Fails on both, also linked again (7). Foreseen by [slice 2](slice-2.md) (L5). **Thought over since: a gap of ours.** The slices drop the fact that a library made the opening; [the form does not say whose a file is](form-is-not-ownership.md) |
 
 ## 4. Independent of the organization
 
@@ -61,7 +61,7 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 
 ## 5. Not placed yet
 
-- **Resolved by intention, no run found in this pass:** F07, F08, F12, F15 to F18, F21, F22, F27, F33, F50, F54, F55, F58, F73, F80, F82, F83. *Some have been run on earlier lines (part 1, part 2), which is not the same as on the slices.*
+- **Resolved by intention, no run found in this pass:** F07, F08, F12, F15 to F18, F21, F22, F27, F33, F54, F55, F58, F80. *Some have been run on earlier lines (part 1, part 2), which is not the same as on the slices.*
 - **Origin unknown:** F42 to F44, F53, F61, F65, F110, F116, F124.
 - **Questions rather than defects:** F13, F28 (a blocked thread; `Exit()` with one is a [limit](slice-4-libraries.md) of ours too), F36 to F39, F46. *F32, F40, F41, F89 were not gone through in this pass.*
 
@@ -94,5 +94,28 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 
 - **Held:** T20 all pass, T21 *r* loses nothing. T22, P1 *a*, T21 *k* still fail. Nothing that passed on unchanged AROS fails.
 - **Refuted: T07 with a base for each task still fails, in 6 of 6 kinds.** *My prediction went against what we had on record:* slice 2 had foreseen it, with the reason. It should have been looked up first (principle 9).
-- **Not predicted, and against us: T16.** The suite only reports the loss after `Exit()`, so it stands in no list of failures. We had seen the number change with slice 1 and written "only byte counts differ". *By reading, not checked:* the old startup code does not tell anybody that the program is over, so its bases stay; unchanged AROS lets later programs at the same place use them again.
-- The 53 bytes left would fit F82 (the copy of the command line). *Not checked.*
+- **Not predicted, and against us: T16.** The suite only reports the loss after `Exit()`, so it stands in no list of failures. We had seen the number change with slice 1 and written "only byte counts differ". *Why: section 8.*
+- The 53 bytes left fit F82 (the copy of the command line): 48 to 60 in the count of section 8, no base open.
+
+## 8. T16: two results of equal weight
+
+`left`, programs that leave by `Exit()`, bases counted; hosted x86_64, one run ([output](evidence/part-2/after-exit-bases.txt)):
+
+| | first program | 16 more programs | `posixc` bases open then |
+| --- | --- | --- | --- |
+| unchanged AROS | 124 944 bytes | 316 256 | **1, the same for all** |
+| experiment, linked before | 125 920 | 2 014 784 | **16, one for each** |
+| experiment, linked again | **48** | **912** | **0** |
+
+- **Merit of the organization:** who runs is known, the end is said, and what the startup code opened is given back. 99.6 % less.
+- **Why unchanged AROS loses less with old programs:** each later program goes on in the base of the first one that ended. *That is the fault of #2100 itself.* The first program costs the same on both. **The saving and the fault are one mechanism,** so it can not be kept while the fault goes.
+- **What is ours:** `dos` sees that the old program has left without coming back. It does nothing, because the startup code did not say how to close (`tp_Left` is empty). *A known fact without anybody who reacts to it.* That comes from the experiment, but it also shows a border: **the organization has no rule yet for a party that says nothing.**
+- **Not decided:** give the bases back all the same, refuse such programs, or say what is lost. The first has a danger known from part 2: somebody may still work in them.
+
+## 9. Placed since, by tests that were there
+
+| | Result |
+| --- | --- |
+| **F82, F83** | stay with us as on unchanged AROS: 48 to 60 bytes for a command line; about 340 for a program from Workbench |
+| **F73** | the stale cases are right on both here (`pfiles stale`); *the crash of the unchanged system did not come in this run, so it shows no gain* |
+| **F50** | **says nothing:** `Avail FLUSH` went well in 10 of 10 guests of the experiment, *and in 6 of 6 of the control* |

@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: two results of equal weight; no silent wrong behaviour; form is no ownership
+
+**By the owner:**
+
+- **T16 is recorded with both results alike:** linked again, the loss after `Exit()` falls by 99.6 %; linked before, it grows almost tenfold. *Merits of the organization and consequences of the experimental implementation are kept apart* ([cause](inherited-defects.md#8-t16-two-results-of-equal-weight)).
+- **An incompatibility must not produce silently wrong behaviour.** *This asks for no full binary compatibility:* what is not served may be refused, but it has to be said.
+- **The review of inherited defects** is to understand what each says about the order of duties. It is no campaign of corrections.
+- **T07 to be thought over:** we seemed to give the form of an opening a meaning of ownership. [Answer](form-is-not-ownership.md): so it was. The options of genmodule stay; M's mechanisms do not come back.
+
 ## 2026-12-29: release authorized on a condition; guidance after the four slices
 
 **By the owner,** [in full](guidance-after-the-slices.md): `experiment-1` may be published, source only, as a pre-release, once the way in which AROS builds its own compiler has been tried. The comment on #2100 needs its own word afterwards; no pull request upstream. *That the implementation has to be written anew is no longer taken as settled:* it follows from the judgement (A4). No contract is approved by this.

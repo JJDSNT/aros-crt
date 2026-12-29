@@ -1,0 +1,130 @@
+Bases left after Exit() (tests/part-2/left.c with cimp: cold linked with the SDK of unchanged AROS, cnew with that of experiment-1), and the runs of docs/inherited-defects.md 9 and docs/form
+
+##### left-s (experiment-1, clean build)
+[left-s] Wait 3: rc 0
+[left-s] left cold leave: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 125920 bytes, 125920 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 251840 bytes, 125920 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 503696 bytes, 125924 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1007376 bytes, 125922 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2014784 bytes, 125924 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cold
+[left-s] left cnew leave: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 48 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 96 bytes, 48 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 224 bytes, 56 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 480 bytes, 60 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 912 bytes, 57 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cnew
+[left-s] left cold end: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cold
+[left-s] left cnew end: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cnew
+
+##### left-un (unchanged AROS)
+[left-un] Wait 3: rc 0
+[left-un] left cold leave: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 124944 bytes, 124944 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 137696 bytes, 68848 for each; bases: stdc 6 stdcio 3 posixc 1
+       4 programs: 163200 bytes, 40800 for each; bases: stdc 10 stdcio 5 posixc 1
+       8 programs: 214208 bytes, 26776 for each; bases: stdc 18 stdcio 9 posixc 1
+       16 programs: 316256 bytes, 19766 for each; bases: stdc 34 stdcio 17 posixc 1
+    NOT zero: C:cold
+[left-un] left cold end: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:cold
+
+##### w-new (experiment-1, clean build)
+[w-new] Wait 3: rc 0
+[w-new] left -w cnew end: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 352 bytes, 352 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 688 bytes, 344 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 1360 bytes, 340 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 2720 bytes, 340 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5424 bytes, 339 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cnew
+[w-new] left -w cnew leave: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 352 bytes, 352 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 688 bytes, 344 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 1360 bytes, 340 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 2704 bytes, 338 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 5392 bytes, 337 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cnew
+[w-new] left -w cold end: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 181648 bytes, 181648 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 363312 bytes, 181656 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 726592 bytes, 181648 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1453184 bytes, 181648 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2906832 bytes, 181677 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cold
+[w-new] left -w cold leave: rc 10
+       one that ends as it should: 0 bytes
+       1 programs: 181728 bytes, 181728 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 363376 bytes, 181688 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 726752 bytes, 181688 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1453504 bytes, 181688 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2907008 bytes, 181688 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cold
+
+##### pf (experiment-1, clean build)
+[pf] Wait 3: rc 0
+[pf] pfiles keep: rc 10
+    NOT C1 a process uses its parent's open files: -1
+    NOT C2 also after it closed posixc and opened it again: -1
+    ok C3 a process with a CLI has its own: -1
+    NOT C6 the child of that process does so too: -1
+    NOT C7 the same, when that process has closed posixc again: -1
+    ok C8 when that process never opened it: its own: -1
+    NOT C9 the parent closed and opened posixc: the new files: -1
+    5 wrong
+[pf] pfiles stale: rc 0
+    ok C4 the parent closed posixc before: its own files: -1
+    ok C5 the parent closed it between two opens: -1
+    0 wrong
+
+##### pfu (unchanged AROS)
+[pfu] Wait 3: rc 0
+[pfu] pfiles keep: rc 0
+    ok C3 a process with a CLI has its own: -1
+    ok C6 the child of that process does so too: 1
+    ok C7 the same, when that process has closed posixc again: 1
+    ok C8 when that process never opened it: its own: -1
+    ok C9 the parent closed and opened posixc: the new files: 1
+    0 wrong
+
+##### pfu2 (unchanged AROS)
+[pfu2] Wait 3: rc 0
+[pfu2] pfiles stale: rc 0
+    ok C4 the parent closed posixc before: its own files: -1
+    ok C5 the parent closed it between two opens: -1
+    0 wrong
+
+##### T07 and T08, test libraries linked without norootrellibs (experiment-1)
+an: log.txt=A1| mine.txt=L|B1| 
+cn: log.txt=A1| mine.txt=L|B1| 
+t08: mine.txt=P1|L|P2| 
+
+##### Avail FLUSH twice: guests that did not end / crashed. experiment 10 guests: 0/0; unchanged 6 guests: 0/0

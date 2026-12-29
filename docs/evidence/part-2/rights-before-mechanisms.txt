@@ -1,0 +1,393 @@
+Rights before mechanisms (docs/rights-before-mechanisms.md). 2026-12-29. S7: slice 3 with realloc() as a word for transfer. S8: realloc() keeps the right, loans end. Registers and empty lines left out
+=== S7: keepx [a1]
+[a1] keepx gGtrc: rc 0
+      keepx g: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+=== S8: keepx [a2]
+[a2] keepx gGtrcsH: rc 0
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+=== unchanged: void, crash [a3]
+[a3] keepx gG: DID NOT END
+    TRAP:
+    Task : 0x00000000499DBD20 - keepx
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000501A14B2
+    Module kernel Segment 1 .text (0x000000005019A000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+=== S8: place and object, updatestdio, child [a6]
+[a6] Echo l
+muse 0 u: rc 0
+    l
+[a6] musedos A kKSKl: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 41630B60; my output 41630B60: THE SAME
+    A: through the copy of the first
+      S wrote 33 through the copy; the second output has:
+        A: to the second output
+        A: to the second output
+      K behind the library's number 63: handle 41630B60; my output 41630B60: THE SAME
+    A: log
+      l 7, errno of the library 0
+    B: log
+[a6] musedos B Kl: rc 0
+      K behind the library's number 63: handle 41290B80; my output 41630B60: another
+      l 7, errno of the library 0
+[a6] musedos A k >RAM:c: rc 0
+[a6] musedos B Kl >RAM:d: rc 0
+[a6] Type RAM:c: rc 10
+    TYPE: can't open RAM:c
+    object not found
+[a6] Type RAM:d: rc 10
+    TYPE: can't open RAM:d
+    object not found
+[a6] upstd: rc 0
+        through the copy of the first
+      written 34 and 21; the second output has:
+          through number 1
+[a6] tforkx AFTLSxn: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+=== S8 without fd.library [a7]
+[a7] Rename LIBS:fd.library LIBS:nofd.library: rc 0
+[a7] Echo l
+muse 0 u: rc 0
+    l
+[a7] muse A kf: rc 0
+      k the library keeps a copy of my output, number 3
+    A: client's file
+      f number 3 wrote 17, read back ''
+      f NOT CLOSED
+[a7] muse A2 f: rc 0
+      f number 3 wrote 18, read back 'A2: client's file'
+=== S8 with it [a8]
+[a8] Echo l
+muse 0 u: rc 0
+    l
+[a8] muse A kf: rc 0
+      k the library keeps a copy of my output, number 63
+      f number 3 wrote 17, read back 'A: client's file'
+[a8] muse A2 f: rc 0
+      f number 3 wrote 18, read back 'A2: client's file'
+=== S7 loan, > [b7-l]
+[b7-l] Echo l
+muse 0 u: rc 0
+    l
+[b7-l] Echo x
+muse A kl >RAM:c
+muse B Kl >RAM:d
+Echo y: rc 0
+    x
+[b7-l] Type RAM:c: rc 0
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+[b7-l] Type RAM:d: rc 0
+      K behind the library's number 63: handle 423F0000; my output 423F0000: THE SAME
+    B: log
+      l 7, errno of the library 0
+=== S7 loan, >> [b7-m]
+[b7-m] Echo l
+muse 0 u: rc 0
+    l
+[b7-m] Echo x
+Echo >RAM:a start
+muse A kl >>RAM:a
+muse B Kl >RAM:b
+Echo y: rc 0
+    x
+[b7-m] Type RAM:a: rc 0
+    start
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+[b7-m] Type RAM:b: rc 0
+      K behind the library's number 63: handle 430DF2F0; my output 430DF2F0: THE SAME
+    B: log
+      l 7, errno of the library 0
+=== S7 loan, console [b7-c]
+[b7-c] Echo l
+muse 0 u: rc 0
+    l
+[b7-c] Echo x
+muse A kl >CON:0/0/300/80/x
+muse B Kl >RAM:b
+Echo y: rc 0
+    x
+[b7-c] Type RAM:b: rc 0
+      K behind the library's number 63: handle 41AFCD90; my output 41AFCD90: THE SAME
+    B: log
+      l 7, errno of the library 0
+=== S7 script: void [b7-s]
+[b7-s] Echo l
+muse 0 u: rc 0
+    l
+[b7-s] Echo x
+Echo >RAM:s "muse A k*Nmuse B Kl >RAM:e*N"
+Execute RAM:s >RAM:f
+Echo y: rc 0
+    x
+[b7-s] Type RAM:e: rc 0
+      K behind the library's number 63: handle 41DFB6A0; my output 4202C650: another
+      l 7, errno of the library 0
+[b7-s] Type RAM:f: rc 0
+=== S8 loan, > [b8-l]
+[b8-l] Echo l
+muse 0 u: rc 0
+    l
+[b8-l] Echo x
+muse A kl >RAM:c
+muse B Kl >RAM:d
+Echo y: rc 0
+    x
+[b8-l] Type RAM:c: rc 0
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+[b8-l] Type RAM:d: rc 0
+      K behind the library's number 63: handle 0; my output 4315EB80: none
+      l -1, errno of the library 9
+=== S8 loan, >> [b8-m]
+[b8-m] Echo l
+muse 0 u: rc 0
+    l
+[b8-m] Echo x
+Echo >RAM:a start
+muse A kl >>RAM:a
+muse B Kl >RAM:b
+Echo y: rc 0
+    x
+[b8-m] Type RAM:a: rc 0
+    start
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+    B: log
+[b8-m] Type RAM:b: rc 0
+      K behind the library's number 63: handle 41605C30; my output 415C5200: another
+      l 7, errno of the library 0
+=== S8 loan, console [b8-c]
+[b8-c] Echo l
+muse 0 u: rc 0
+    l
+[b8-c] Echo x
+muse A kl >CON:0/0/300/80/x
+muse B Kl >RAM:b
+Echo y: rc 0
+    x
+[b8-c] Type RAM:b: rc 0
+      K behind the library's number 63: handle 42C4DD70; my output 43581660: another
+      l 7, errno of the library 0
+=== S8 script: void [b8-s]
+[b8-s] Echo l
+muse 0 u: rc 0
+    l
+[b8-s] Echo x
+Echo >RAM:s "muse A k*Nmuse B Kl >RAM:e*N"
+Execute RAM:s >RAM:f
+Echo y: rc 0
+    x
+[b8-s] Type RAM:e: rc 0
+      K behind the library's number 63: handle 424172A0; my output 41CF2C30: another
+      l 7, errno of the library 0
+[b8-s] Type RAM:f: rc 0
+=== S8 "holder 14": opened and asked for [c14]
+[c14] holder 14: rc 0
+    holder: 14
+[c14] keepx hsHgGtc: rc 0
+      keepx h: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[c14] keepx elo: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 67 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[c14] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 0/1 other 0/11; kept for nobody 0/24; missing 0
+[c14] play D 2 400 k: rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 0/4 byloader 0/0 other 0/13; kept for nobody 0/27; missing 0
+=== S8 as built (10) [c10]
+[c10] keepx hsHgGtc: rc 0
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[c10] keepx el: rc 0
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx l: Y unloaded: yes; X finds 68 of 5000 bytes whole
+[c10] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 1/1 other 11/11; kept for nobody 0/12; missing 0
+[c10] play D 2 400 k: rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 0/4 byloader 0/0 other 13/13; kept for nobody 0/14; missing 0
+=== S8 chain, scant, crace [c11]
+[c11] chain D nslbpqo 123456: rc 0
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (-16)  6 LOST (16)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (-16)  5 whole (16)  6 whole (0)
+[c11] scant: rc 0
+      at 7 (496): opened, whole
+      at 8 (296): opened, whole
+      at 9 (29): opened, whole
+      at 10 (296): opened, whole
+      at 11 (31): opened, whole
+      at 12 (296): opened, whole
+      at 13 (28): opened, whole
+      at 16 (48): opened, whole
+    0 times damaged memory; ok  scant: 16 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 0 bytes
+[c11] crace 40: rc 0
+      crace: 40 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 1; 123632 bytes stay
+=== native PC, SMP, with fd.library; SYS:c is a directory: void [t-z1]
+[t-z1] Echo l
+muse 0 u: rc 0
+    l
+[t-z1] Echo x
+muse A kl >SYS:c
+muse B Kl >SYS:d
+Echo y: rc 0
+    x
+[t-z1] Type SYS:c: rc 10
+    TYPE: can't open SYS:c
+    object is not of required type
+[t-z1] Type SYS:d: rc 0
+      K behind the library's number -1: handle 0; my output 1718820: none
+      l -1, errno of the library 9
+[t-z1] Echo x
+Echo >SYS:a start
+muse A kl >>SYS:a
+muse B Kl >SYS:b
+Echo y: rc 0
+    x
+[t-z1] Type SYS:a: rc 0
+    start
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+[t-z1] Type SYS:b: rc 0
+      K behind the library's number 63: handle 0; my output 1718820: none
+      l -1, errno of the library 9
+[t-z1] keepx gGtc: rc 0
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[t-z1] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[t-z1] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 62
+      K behind the library's number 62: handle 1717A00; my output 1717A00: THE SAME
+=== AArch64, SMP; the same [t-z2]
+[t-z2] Echo l
+muse 0 u: rc 0
+    l
+[t-z2] Echo x
+muse A kl >SYS:c
+muse B Kl >SYS:d
+Echo y: rc 0
+    x
+[t-z2] Type SYS:c: rc 10
+    TYPE: can't open SYS:c
+    object is not of required type
+[t-z2] Type SYS:d: rc 0
+      K behind the library's number -1: handle 0; my output 39EC10: none
+      l -1, errno of the library 9
+[t-z2] Echo x
+Echo >SYS:a start
+muse A kl >>SYS:a
+muse B Kl >SYS:b
+Echo y: rc 0
+    x
+[t-z2] Type SYS:a: rc 0
+    start
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+[t-z2] Type SYS:b: rc 0
+      K behind the library's number 63: handle 0; my output 39EC10: none
+      l -1, errno of the library 9
+[t-z2] keepx gGtc: rc 0
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 79 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[t-z2] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[t-z2] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 62
+      K behind the library's number 62: handle 3C9650; my output 3C9650: THE SAME
+=== m68k; the same [t-z3]
+[t-z3] Echo l
+muse 0 u: rc 0
+    l
+[t-z3] Echo x
+muse A kl >SYS:c
+muse B Kl >SYS:d
+Echo y: rc 0
+    x
+[t-z3] Type SYS:c: rc 10
+    TYPE: can't open SYS:c
+    object is not of required type
+[t-z3] Type SYS:d: rc 0
+      K behind the library's number -1: handle 0; my output 1E0C2B1: none
+      l -1, errno of the library 9
+[t-z3] Echo x
+Echo >SYS:a start
+muse A kl >>SYS:a
+muse B Kl >SYS:b
+Echo y: rc 0
+    x
+[t-z3] Type SYS:a: rc 0
+    start
+      k the library keeps a copy of my output, number 63
+    A: log
+      l 7, errno of the library 0
+    B: log
+[t-z3] Type SYS:b: rc 0
+      K behind the library's number 63: handle 1E0C33D; my output 1E0C2B1: another
+      l 7, errno of the library 0
+[t-z3] keepx gGtc: rc 0
+      keepx g: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx G: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx c: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[t-z3] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[t-z3] musedos A kK: rc 0
+      k the library keeps a copy of my output, number 62
+      K behind the library's number 62: handle 1E0C2B1; my output 1E0C2B1: THE SAME
+=== suite 2.7 on S8, one run, 552 s, against slice 2: no verdict differs
+main 47 pass, 8 fail; complement 87 pass, 17 fail, on both

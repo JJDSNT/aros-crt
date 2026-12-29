@@ -15,7 +15,7 @@ By subject. For an overview begin with the [README of the project](../README.md)
 ## The organization under evaluation
 
 - **[A coherent C library](coherent-crt.md)**: access, identity, state and the end of each. Begin here. [Rules of state](rules-of-state.md), basis of the experiment
-- **[Slice 1](slice.md)**: design, predictions, results on four platforms. **[Slice 2](slice-2.md)**: what libraries need, two facts in one call. **[Slice 3](slice-3.md)**: what passes from one holder to another, with [how a transfer is said](transfer-and-loans.md). **[The three together](three-slices.md)**
+- **[Slice 1](slice.md)**: design, predictions, results on four platforms. **[Slice 2](slice-2.md)**: what libraries need, two facts in one call. **[Slice 3](slice-3.md)**: what passes from one holder to another, with [how a transfer is said](transfer-and-loans.md). **[The three together](three-slices.md)**, and [rights before mechanisms](rights-before-mechanisms.md)
 - [The three lines compared, and a synthesis](convergence.md); [viability of the third line](viability.md); [form of the memory](form-of-the-memory.md); [a holder without memory](holder-without-memory.md)
 - [Compromises to overcome](compromises-to-overcome.md); [loading is no ownership](loading-is-no-ownership.md); [who owns a block that changes hands](handed-on-contracts.md)
 - History: [possible then, possible now](possible-then-possible-now.md), [1997](convergence-1997.md), [2013](precautions-of-2013.md). [Parallels in other systems](parallels-by-question.md)

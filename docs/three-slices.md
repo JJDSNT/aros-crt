@@ -2,6 +2,8 @@
 
 2026-12-29. By the owner's [decision](contract-decisions.md#2026-12-29-how-a-transfer-is-said-the-border-of-dos-the-three-slices-as-one-whole): before the fourth slice, *the coherence of the organization as a whole, not only the success of its parts.* The single results are in [slice 1](slice.md), [slice 2](slice-2.md), [slice 3](slice-3.md) and [transfer and loans](transfer-and-loans.md). **Viability, not qualification. Nothing here is a contract until the owner says so.**
 
+> **Continued and corrected in [rights before mechanisms](rights-before-mechanisms.md):** the words for a transfer (`realloc()` is none), G3, H1 and H8 in section 7, `fd.library` and the loan in section 5.
+
 ## 1. In short
 
 1. **One organization carried all three slices.** No slice needed the undoing of the one before. Each found that we had again joined two things that are separate, and *separating them was the correction every time*.
@@ -11,7 +13,7 @@
 
 ## 2. The organization, as it stands after three slices
 
-> *A base gives access. Who acts is said, not guessed. A place is found by who acts; an object stays what it was when it was acquired. What is made stays with the one for whom it was asked, until that one ends or somebody else says that it is his.*
+> *A base gives access. Who acts is said, not guessed. A place is found by who acts; an object stays what it was when it was acquired. What is made stays with the one for whom it was asked, until that one ends.* **"Asked for" is a sign of a right, not the right.**
 
 | Question | Answered by | Slice | Rule |
 | --- | --- | --- | --- |
@@ -20,7 +22,7 @@
 | **What is meant?** place | the client of the moment | 2, 3 | 0, 1, 2, the `umask()` of who opens |
 | object | the object itself | 2, 3 | a number, a block, a stream: it knows where it belongs |
 | **For whom was it asked?** | noted when it is made | 1, 3 | the default for how long it stays |
-| **Who answers for its end?** | the same one, until another party says otherwise | 3 | `realloc()`, `dup()`, keeping a library open, a kind of memory |
+| **Who answers for its end?** | the parties, by what was agreed. The system sees only signs | 3 | [rights](rights-before-mechanisms.md#3-the-rights-we-want-to-keep) |
 
 **One and the same for all kinds of resource are these questions, not the answers.** Memory, files and standard streams answer them differently, and need no exception for it:
 
@@ -47,7 +49,7 @@ The last column was wrong until today: we had made it the same all the way down.
 
 **The check on the border:** nothing that was found in slice 3 asks `dos` for something that is of the C library. For F113 we had looked for a message from `Close()`. The fact that was needed, *the program is over*, `dos` states already.
 
-## 4. The same mistake, six times
+## 4. The same mistake, seven times
 
 | Slice | What coincides mostly | What it is not | Found by |
 | --- | --- | --- | --- |
@@ -57,20 +59,21 @@ The last column was wrong until today: we had made it the same all the way down.
 | 3 | who opened, *and* who asked | who was given it | the owner, `keepx` |
 | 3 | the output of the moment | the object that was copied | the owner, `musedos` |
 | 3 | having an end of its own | having a memory of its own | `find` |
+| 3 | who calls `realloc()` | who the block belongs to | the owner |
 
 **A fact that is easy to get stands in for the one that is meant.** That is how the CRT of AROS came to its compensations, and it is how we made ours. *It is the best measure we have for the next step:* of every rule, ask what it really observes, and when that differs from what it is to express.
 
-It also says something against us. Most of the six were pointed to from outside our tests of the time: by another CPU, by the owner's question, by consumers, by a real program. **The next ones will be there as well.**
+It also says something against us. Most of the seven were pointed to from outside our tests of the time: by another CPU, by the owner's question, by consumers, by a real program. **The next ones will be there as well.**
 
 ## 5. Where it does not hold together yet
 
 | | What | Kind |
 | --- | --- | --- |
-| **1** | **Numbers of files** are unique between a library and its clients only through `fd.library`. On a system without it, one number can mean two files (F115). *The rule "the object says whose it is" does not hold for a bare number* | **of the design** |
-| **2** | **The loan** (F113 a): the CRT does not end a copy when the program that lent it is over | of the design, a way is known, [undecided](transfer-and-loans.md#6-f113-what-dos-knows-and-what-follows-from-it-for-the-crt) |
-| **3** | **`posixc` keeps a place for programs without a C library,** which `dos` knows better. F113 b grew exactly there | of the design; to be simplified |
+| **1** | **Numbers of files** are unique between a library and its clients only through `fd.library`. On a system without it, one number can mean two files (F115). *The rule "the object says whose it is" does not hold for a bare number* | **a requirement that was not stated:** `fd.library` [has to be there](rights-before-mechanisms.md#6-fdlibrary-a-legitimate-duty-and-a-fallback-that-is-none) |
+| **2** | **The loan** (F113 a): the CRT does not end a copy when the program that lent it is over | of the design; [an experiment works](rights-before-mechanisms.md#5-the-end-of-a-loan-is-not-the-end-of-the-resource-f113), undecided |
+| **3** | **`posixc` keeps a place for programs without a C library,** which `dos` knows better. F113 b grew exactly there | [examined](rights-before-mechanisms.md#7-state-doubled-between-posixc-and-dos): a cache, wrong only as long as it was believed |
 | **4** | `EXEC_PARENT`, `PRETEND_CHILD` are still there | open whether fact or compensation |
-| **5** | `stdcio.library`; `updatestdio()`; `realloc_nocopy()` | left out, small |
+| **5** | `stdcio.library` | left out, small |
 | **6** | `abort()` in a library, threads that say nothing, tasks without a program, cancelled threads | not touched: slice 4 |
 
 **Is there an intrinsic obstacle?** None found. *1 is the nearest to one:* a bare number carries no origin, as a bare pointer handed on leaves no trace. But the block has room in front of it to say it, and a number has a table.
@@ -93,11 +96,11 @@ It also says something against us. Most of the six were pointed to from outside 
 | **G1** a library that is open keeps what it gave | holds everywhere; it is also a way to *say* custody |
 | **G2** who had it loaded | follows from *asked for*, without a rule of its own |
 | **G3** everybody who opened | its intention is met by *asked for* where the client asked, and by a word of the receiver elsewhere. **Not met: a stock whose library says nothing** |
-| **H1, H8** | "for whom it was asked, or who has said that it is his" in place of "who opened" would express the intention with less. *It would be a change of an approved contract* |
-| **child of `vfork()`** | memory of the program; state of its own |
+| **H1, H8** | ~~"for whom it was asked" in place of "who opened"~~ *Withdrawn:* it loses blocks that somebody has a right to. H1 is a cautious assumption, and stands |
+| **child of `vfork()`** | memory of the program; state of its own. *A direction well grounded (owner)* |
 
 ## 8. Before slice 4
 
-1. **To be decided by the owner** (none blocks slice 4): the wording of G3, H1, H8; the memory of the child; the loan at the end of a run; the four questions of slice 2.
-2. **To be done first, small:** numbers without `fd.library` (5.1), and asking `dos` in place of keeping its places (5.3). *Both are of the design, and slice 4 would build on them.*
-3. **What slice 4 asks:** how things begin and end when nobody says so: cancelled and blocked threads, tasks without a program, `abort()`, C++ in libraries. *It will test the one assumption that all three slices share:* **that whoever knows, says.**
+1. **To be decided by the owner** (none blocks slice 4): on which side the system may err when it does not see a right (G3, H1, H8); the loan at the end of a run; `fd.library` as a requirement; the four questions of slice 2.
+2. **Done:** `fd.library` and the state doubled with DOS, [examined](rights-before-mechanisms.md).
+3. **What slice 4 asks:** how things begin and end when nobody says so: cancelled and blocked threads, tasks without a program, `abort()`, C++ in libraries. *It will test the one assumption that all three slices share:* **that whoever knows, says.** *The first case is known:* that `main()` has returned while a thread goes on is a fact of `dos` which the CRT is not told, and the loan ends there.

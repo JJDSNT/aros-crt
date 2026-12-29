@@ -1,19 +1,90 @@
 diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
-index b7748c72..c3eacb1b 100644
+index b7748c72..5dc31582 100644
 --- a/compiler/crt/posixc/__fdesc.c
 +++ b/compiler/crt/posixc/__fdesc.c
-@@ -933,8 +933,8 @@ static int __init_nilfiles(struct PosixCIntBase *PosixCBase)
+@@ -317,7 +317,7 @@ void __fcb_drop(fcb *f)
+                 }
+             }
+         }
+-        else if (f->flags & (O_WRONLY | O_RDWR))
++        else if (f->handle && (f->flags & (O_WRONLY | O_RDWR)))
+         {
+             /* The handle belongs to someone else and stays open: what was
+                written through it must not stay behind in its buffer, to
+@@ -900,6 +900,7 @@ int __init_stdfiles(struct PosixCIntBase *PosixCBase)
+     __dos64_probe(outfcb);
+     __dos64_probe(errfcb);
+ 
++    infcb->lent = outfcb->lent = errfcb->lent = CurrentTaskRun();
+     FD_ARRAY(PosixCBase)[STDIN_FILENO]  = indesc;
+     FD_ARRAY(PosixCBase)[STDOUT_FILENO] = outdesc;
+     FD_ARRAY(PosixCBase)[STDERR_FILENO] = errdesc;
+@@ -933,8 +934,62 @@ static int __init_nilfiles(struct PosixCIntBase *PosixCBase)
      return f->opencount == 3;
  }
  
 -/* A dos program changes its output by SelectOutput(), so it is asked each time. Whoever kept a copy of such a descriptor
 -   (dup()) holds the fcb: its handle then is the one of the last call */
++/* 0, 1 and 2 are places. If somebody else has the object that lies in this one, the place gets another object */
++static BOOL own_object(fdesc *d)
++{
++    fcb *f;
++
++    if (d->fcb->opencount < 2)
++        return TRUE;
++    if (!(f = AllocVec(sizeof(fcb), MEMF_ANY | MEMF_CLEAR)))
++        return FALSE;
++    InitSemaphore(&f->io_lock);
++    f->opencount = 1;
++    f->privflags = _FCB_DONTCLOSE_FH;
++    f->flags = d->fcb->flags;
++    f->lent = d->fcb->lent;
++    __fcb_drop(d->fcb);
++    d->fcb = f;
++    return TRUE;
++}
++
++/* The program is over for which this handle was lent, and somebody still has a number for it. The loan is over; whether
++   the resource is, we do not know and do not ask. Who wants to go on needs a reference of his own. DOS gives one, or not */
++void __fcb_loan_ends(fcb *f)
++{
++    struct Process *me = (struct Process *)FindTask(NULL);
++    BPTR lock, own = BNULL;
++
++    __fcb_lock(f);
++    if (f->handle && (f->privflags & _FCB_DONTCLOSE_FH) && !(f->privflags & _FCB_LOANOVER))
++    {
++        if (f->flags & (O_WRONLY | O_RDWR))
++            Flush(f->handle);
++        if ((lock = DupLockFromFH(f->handle)) && !(own = OpenFromLock(lock)))
++            UnLock(lock);
++        if (!own && IsInteractive(f->handle))
++        {
++            APTR former = me->pr_ConsoleTask;
++
++            me->pr_ConsoleTask = ((struct FileHandle *)BADDR(f->handle))->fh_Type;
++            own = Open("*", MODE_OLDFILE);
++            me->pr_ConsoleTask = former;
++        }
++        if (own && !IsInteractive(own) && (f->flags & (O_WRONLY | O_RDWR)))
++            Seek(own, 0, OFFSET_END);
++        f->handle = own;
++        f->privflags &= ~(_FCB_DONTCLOSE_FH | _FCB_FLUSHONREAD);
++        if (own)
++            __dos64_probe(f);
++        else
++            f->privflags |= _FCB_LOANOVER | _FCB_DONTCLOSE_FH;
++    }
++    f->lent = 0;
++    __fcb_unlock(f);
++}
++
 +/* A dos program changes its output by SelectOutput(), so it is asked each time. 0, 1 and 2 are places here; what lies in them
 +   is an object. Whoever kept a copy (dup()) has that object, and it stays what it was: the place gets another one */
  BOOL __dos_stdfiles(struct __posixc_state *state)
  {
      struct Process *me = (struct Process *)FindTask(NULL);
-@@ -964,9 +964,26 @@ BOOL __dos_stdfiles(struct __posixc_state *state)
+@@ -964,9 +1019,16 @@ BOOL __dos_stdfiles(struct __posixc_state *state)
      if (state->fd_ready)
          for (i = 0; i < 3; i++)
              if ((d = state->fd_array[i]))       /* the library may have closed it */
@@ -21,20 +92,10 @@ index b7748c72..c3eacb1b 100644
 +            {
 +                BPTR now = i == 0 ? Input() : i == 1 || !me->pr_CES ? Output() : me->pr_CES;
 +
-+                if (d->fcb->handle && d->fcb->handle != now && d->fcb->opencount > 1)
-+                {
-+                    fcb *f = AllocVec(sizeof(fcb), MEMF_ANY | MEMF_CLEAR);
-+
-+                    if (!f)
-+                        break;
-+                    InitSemaphore(&f->io_lock);
-+                    f->opencount = 1;
-+                    f->privflags = _FCB_DONTCLOSE_FH;
-+                    f->flags = d->fcb->flags;
-+                    __fcb_drop(d->fcb);
-+                    d->fcb = f;
-+                }
++                if (d->fcb->handle && d->fcb->handle != now && !own_object(d))
++                    break;
 +                d->fcb->handle = now;
++                d->fcb->lent = CurrentTaskRun();
 +            }
      ReleaseSemaphore(&state->fd_sem);
 -    return state->fd_ready;
@@ -42,15 +103,164 @@ index b7748c72..c3eacb1b 100644
  }
  
  void __free_dos_stdfiles(struct __posixc_state *state)
+@@ -1106,6 +1168,9 @@ void __updatestdio(void)
+     fflush(((struct PosixCBase *)PosixCBase)->_stdout);
+     fflush(((struct PosixCBase *)PosixCBase)->_stderr);
+ 
++    if (!own_object(FD_ARRAY(PosixCBase)[STDIN_FILENO]) || !own_object(FD_ARRAY(PosixCBase)[STDOUT_FILENO]) || !own_object(FD_ARRAY(PosixCBase)[STDERR_FILENO]))
++        return;
++
+     fcb = FD_ARRAY(PosixCBase)[STDIN_FILENO]->fcb;
+     fcb->handle = Input();
+ 
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index 81d3766f..187ef14f 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -47,6 +47,8 @@ typedef struct _fcb
+        a file that is open for writing here. DOS stamps a written file when
+        it is closed, which would replace the date that was set. */
+     struct DateStamp *closedate;
++    /* The handle was lent to this program, by whoever started it, for its run. 0: it is ours, or not known */
++    IPTR lent;
+ 
+ } fcb;
+ 
+@@ -90,6 +92,8 @@ static inline unsigned int __fcb_release(fcb *f)
+ #define _FCB_DONTCLOSE_FH ((unsigned int)1<<1)
+ #define _FCB_FLUSHONREAD  ((unsigned int)1<<2)
+ #define _FCB_CONSOLERAW   ((unsigned int)1<<3)
++/* The loan of the handle is over, and DOS gave no reference of our own: whoever still has a number for it gets EBADF */
++#define _FCB_LOANOVER     ((unsigned int)1<<4)
+ #define _FCB_FH64         ((unsigned int)1<<14)
+ #define _FCB_FS64         ((unsigned int)1<<15)
+ 
+@@ -127,6 +131,7 @@ void __setfdesc(register int fd, fdesc *fdesc);
+ fdesc *__takefdesc(int fd);
+ fcb *__retainfd(int fd);
+ void __fcb_drop(fcb *f);
++void __fcb_loan_ends(fcb *f);
+ int __getfdslot(int wanted_fd);
+ /* wanted_fd for __getfdslot()/__open(): the lowest free fd, picked and
+    reserved under the table lock so two Tasks cannot get the same one */
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index 75f89bb1..c1c04826 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -99,6 +99,39 @@ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
+     return yes;
+ }
+ 
++/* What the program still has itself is closed by the caller. Others may have a copy: a library, a child */
++void __posixc_loans_end(IPTR id)
++{
++    struct __posixc_state *s;
++    fcb *f;
++    int i;
++
++    if (!id || TASKRES_ISMODULE(id))
++        return;
++    do {
++        f = NULL;
++        ObtainSemaphoreShared(&statesem);
++        ForeachNode(&states, s)
++        {
++            if (s->id == id)
++                continue;
++            ObtainSemaphore(&s->fd_sem);
++            for (i = 0; !f && i < s->fd_slots; i++)
++                if (s->fd_array[i] && s->fd_array[i]->fcb && s->fd_array[i]->fcb->lent == id)
++                    __fcb_retain(f = s->fd_array[i]->fcb);
++            ReleaseSemaphore(&s->fd_sem);
++            if (f)
++                break;
++        }
++        ReleaseSemaphore(&statesem);
++        if (f)
++        {
++            __fcb_loan_ends(f);         /* DOS is asked without a lock on the states */
++            __fcb_drop(f);
++        }
++    } while (f);
++}
++
+ /* A program that never opened this library is over */
+ AROS_UFH3S(IPTR, __posixc_runends,
+     AROS_UFHA(struct Hook *, hook, A0),
+@@ -120,6 +153,7 @@ AROS_UFH3S(IPTR, __posixc_runends,
+     }
+     if (s)
+     {
++        __posixc_loans_end(s->id);
+         __free_dos_stdfiles(s);
+         DeletePool(s->internalpool);
+         FreeMem(s, sizeof(*s));
+@@ -184,6 +218,8 @@ void __posixc_unusestate(struct __posixc_state *s)
+     if (left)
+         return;
+ 
++    if (!s->vfork)
++        __posixc_loans_end(s->id);
+     former = CurrentTaskRun();
+     if (former != s->id)
+         BeginTaskRun(s->id);
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index a82a5604..21d5bf30 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -55,6 +55,8 @@ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but);
+ /* In __fdesc.c: 0, 1, 2 of a program that has no C library, as dos.library has them now */
+ BOOL __dos_stdfiles(struct __posixc_state *state);
++/* The program of this name is over: so is every loan that was made to it */
++void __posixc_loans_end(IPTR id);
+ void __free_dos_stdfiles(struct __posixc_state *state);
+ 
+ /* NULL, unless the calling task runs as the child of vfork() */
+diff --git a/compiler/crt/posixc/read.c b/compiler/crt/posixc/read.c
+index 37e8cb69..77227a86 100644
+--- a/compiler/crt/posixc/read.c
++++ b/compiler/crt/posixc/read.c
+@@ -78,6 +78,12 @@
+         return -1;
+     }
+ 
++    if (fdesc->fcb->privflags & _FCB_LOANOVER)
++    {
++        errno = EBADF;
++        return -1;
++    }
++
+     cnt = __dos64_read (fdesc->fcb, buf, count);
+ 
+     if (cnt == -1)
+diff --git a/compiler/crt/posixc/write.c b/compiler/crt/posixc/write.c
+index 90d8d82b..fd2e554e 100644
+--- a/compiler/crt/posixc/write.c
++++ b/compiler/crt/posixc/write.c
+@@ -70,6 +70,12 @@
+         return -1;
+     }
+ 
++    if (fdesc->fcb->privflags & _FCB_LOANOVER)
++    {
++        errno = EBADF;
++        return -1;
++    }
++
+     cnt = __dos64_write (fdesc->fcb, (void *)buf, count);
+ 
+     if (cnt == -1)
 diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
-index 646319f5..da502e86 100644
+index 646319f5..8532680b 100644
 --- a/compiler/crt/stdc/__memalign.h
 +++ b/compiler/crt/stdc/__memalign.h
-@@ -23,5 +23,6 @@
+@@ -23,5 +23,7 @@
  struct __stdc_memctx;
  #define MALLOC_FROM(mem) (((struct __stdc_memctx **)((unsigned char *)(mem) - MALLOC_HDRSIZE))[1])
  void *__stdc_malloc_from(struct __stdc_memctx *from, size_t size);
-+void __stdc_asked_anew(struct __stdc_memctx *from, unsigned char *mem);
++/* another object in place of old, with the same right: who asked for it, and for whom it stays, is not changed by who enlarges it */
++void *__stdc_malloc_as(struct __stdc_memctx *from, size_t size, void *old);
  void __stdc_free_to(struct __stdc_memctx *from, unsigned char *mem, size_t size);
  #endif
 diff --git a/compiler/crt/stdc/__stdc_child.c b/compiler/crt/stdc/__stdc_child.c
@@ -78,7 +288,7 @@ index b962c1aa..28349a52 100644
  #define OWN(base) (__stdc_ownof(base))
  void __callexitfuncs_of(struct StdCIntBase *StdCBase);
 diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
-index 3c20c298..8989dd76 100644
+index 3c20c298..75fd8f11 100644
 --- a/compiler/crt/stdc/malloc.c
 +++ b/compiler/crt/stdc/malloc.c
 @@ -80,8 +80,30 @@ static struct MinList __stdc_memctxs;
@@ -148,27 +358,26 @@ index 3c20c298..8989dd76 100644
          ObtainSemaphore(&ctx->sem);
          AddTail((struct List *)&ctx->list, (struct Node *)mem);
          ReleaseSemaphore(&ctx->sem);
-@@ -136,6 +173,19 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+@@ -136,6 +173,18 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
      return mem;
  }
  
-+/* realloc() gives a new object, also where it stays in place: from now on it is asked for in the name of who calls. mem is the header */
-+void __stdc_asked_anew(struct __stdc_memctx *ctx, unsigned char *mem)
++void *__stdc_malloc_as(struct __stdc_memctx *ctx, size_t size, void *old)
 +{
-+    IPTR who;
++    unsigned char *mem = __stdc_malloc_from(ctx, size);
 +
-+    if(ctx->pool || !ctx->life.li_Each)
-+        return;
-+    who = CurrentTaskRun();
-+    ObtainSemaphore(&ctx->sem);
-+    ((struct LifeBlock *)(mem - MALLOC_NODESIZE))->lb_Who = who == ctx->life.li_Id ? 0 : who;
-+    ReleaseSemaphore(&ctx->sem);
++    if(mem && !ctx->pool && ctx->life.li_Each) {
++        ObtainSemaphore(&ctx->sem);
++        ((struct LifeBlock *)(mem - MALLOC_HDRSIZE - MALLOC_NODESIZE))->lb_Who = ((struct LifeBlock *)((unsigned char *)old - MALLOC_HDRSIZE - MALLOC_NODESIZE))->lb_Who;
++        ReleaseSemaphore(&ctx->sem);
++    }
++    return mem;
 +}
 +
  /* From free(), size with the header. The library may have gone; then the last block takes its memory with it */
  void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
  {
-@@ -172,12 +222,24 @@ AROS_UFH3S(IPTR, __stdc_runends,
+@@ -172,12 +221,24 @@ AROS_UFH3S(IPTR, __stdc_runends,
          __stdc_life_begin(&over);
          if((ctx = MEM(life_Find(&__stdc_memctxs, msg->tnm_Run)))) {
              /* it may have opened its C library only after it had loaded this one */
@@ -195,7 +404,7 @@ index 3c20c298..8989dd76 100644
      return 0;
  
      AROS_USERFUNC_EXIT
-@@ -186,10 +248,11 @@ AROS_UFH3S(IPTR, __stdc_runends,
+@@ -186,10 +247,11 @@ AROS_UFH3S(IPTR, __stdc_runends,
  static struct Hook __stdc_runhook;
  
  /* With the lock. The memory in this name, new if there is none, and one more that uses it */
@@ -209,7 +418,7 @@ index 3c20c298..8989dd76 100644
  
      if(!ctx) {
          if(!(ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR)))
-@@ -202,7 +265,8 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
+@@ -202,7 +264,8 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
          NEWLIST((struct List *)&ctx->list);
          ctx->loader = loader;
          life_Begin(&__stdc_memctxs, &ctx->life, id, module);
@@ -219,7 +428,7 @@ index 3c20c298..8989dd76 100644
              life_Holds(&__stdc_memctxs, &ctx->life, NULL, loader);
      } else if(module && !ctx->life.li_Uses)
          ctx->lc_ready = 0;              /* the same memory, but a new C library: its locale is "C" */
-@@ -210,13 +274,16 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
+@@ -210,13 +273,16 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
      return ctx;
  }
  
@@ -237,7 +446,7 @@ index 3c20c298..8989dd76 100644
      ReleaseSemaphore(&__stdc_memsem);
      return same;
  }
-@@ -226,7 +293,17 @@ void __stdc_mem_unuse(struct __stdc_memctx *ctx)
+@@ -226,7 +292,17 @@ void __stdc_mem_unuse(struct __stdc_memctx *ctx)
      struct LifeOver over;
  
      __stdc_life_begin(&over);
@@ -256,7 +465,7 @@ index 3c20c298..8989dd76 100644
      __stdc_life_done(&over);
  }
  
-@@ -234,7 +311,7 @@ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase)
+@@ -234,7 +310,7 @@ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase)
  {
      ObtainSemaphore(&__stdc_memsem);
      if(!StdCBase->memctx)
@@ -265,7 +474,7 @@ index 3c20c298..8989dd76 100644
      ReleaseSemaphore(&__stdc_memsem);
      return StdCBase->memctx;
  }
-@@ -251,7 +328,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+@@ -251,7 +327,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
          StdCBase->late_loader = setup ? setup->tp_Former : 0;
      }
      ObtainSemaphore(&__stdc_memsem);
@@ -275,15 +484,62 @@ index 3c20c298..8989dd76 100644
  
      return StdCBase->memctx != NULL || StdCBase->late_run;
 diff --git a/compiler/crt/stdc/realloc.c b/compiler/crt/stdc/realloc.c
-index 874bda89..114457c6 100644
+index 874bda89..210dc6c9 100644
 --- a/compiler/crt/stdc/realloc.c
 +++ b/compiler/crt/stdc/realloc.c
-@@ -105,6 +105,8 @@ copy:
-             free (oldmem);
-         }
-     }
-+    if (newmem == oldmem)
-+        __stdc_asked_anew (from, mem);
+@@ -53,6 +53,7 @@
+     UBYTE * mem, * newmem;
+     size_t oldsize;
+     struct __stdc_memctx *from;
++    void *right = oldmem;
  
-     return newmem;
- } /* realloc */
+     if (!oldmem)
+         return malloc (size);
+@@ -78,6 +79,7 @@
+ 
+         oldsize = *((size_t *)(orig - MALLOC_HDRSIZE)) - ((UBYTE *)oldmem - orig);
+         from = MALLOC_FROM(orig);
++        right = orig;
+         goto copy;
+     }
+ 
+@@ -95,7 +97,7 @@
+     else
+     {
+ copy:
+-        newmem = __stdc_malloc_from (from, size);
++        newmem = __stdc_malloc_as (from, size, right);
+ 
+         if (newmem)
+         {
+diff --git a/compiler/crt/stdc/realloc_nocopy.c b/compiler/crt/stdc/realloc_nocopy.c
+index 5337e913..c6b915a2 100644
+--- a/compiler/crt/stdc/realloc_nocopy.c
++++ b/compiler/crt/stdc/realloc_nocopy.c
+@@ -55,6 +55,7 @@
+     UBYTE * mem, * newmem;
+     size_t oldsize;
+     struct __stdc_memctx *from;
++    void *right = oldmem;
+ 
+     if (!oldmem)
+         return malloc (size);
+@@ -67,7 +68,8 @@
+        size; there is nothing to keep, so always replace it. */
+     if (oldsize == MEMALIGN_MAGIC)
+     {
+-        from = MALLOC_FROM(((UBYTE **)(mem - AROS_ALIGN(sizeof(void *))))[0]);
++        right = ((UBYTE **)(mem - AROS_ALIGN(sizeof(void *))))[0];
++        from = MALLOC_FROM(right);
+         goto alloc;
+     }
+ 
+@@ -85,7 +87,7 @@
+     else
+     {
+ alloc:
+-        newmem = __stdc_malloc_from (from, size);
++        newmem = __stdc_malloc_as (from, size, right);
+ 
+         if (newmem)
+             free (oldmem);

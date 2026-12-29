@@ -58,6 +58,8 @@ By reading. Classic AmigaOS and C have several ways to say who answers for a thi
 
 ## 4. How a transfer is said
 
+> **Corrected the same day** ([rights before mechanisms](rights-before-mechanisms.md#2-what-the-operations-mean-and-what-they-do-not)): `realloc()` replaces an object and says nothing about whose it is. As a word for transfer it made a program lose its own block, and is withdrawn. Keeping a library open and a reference of one's own are not transfers either. *Read the table below as ways to be safe.*
+
 **No new interface is needed for the cases we know.** In each, the party that knows has a word already:
 
 | Transfer | Who speaks | By what | Price |
@@ -145,7 +147,7 @@ With that, F, T and `realloc()` are whole without any rule about custody, and no
 | always `EBADF` | *lost* | *lost* | no |
 | **takes a reference of its own where DOS grants one, else `EBADF`** | works | *lost* | no |
 
-The third uses only what DOS offers since 2.0, puts nothing into DOS, and is no rule about one case: *whoever wants to outlive a loan takes a reference of its own, and who can not has none.* It is still **not chosen and not built**. Against it: a line that a library writes into the output of a living script with `>` would end, which works today, and depends on the file system. *That is a behaviour to be weighed under principle 12, by the owner.* Until then the present state stays: the copy is good as long as the lender keeps the handle open, and the CRT can not see when that ends.
+The third uses only what DOS offers since 2.0, puts nothing into DOS, and is no rule about one case: *whoever wants to outlive a loan takes a reference of its own, and who can not has none.* It is still **not chosen**; *built since as [an experiment](rights-before-mechanisms.md#5-the-end-of-a-loan-is-not-the-end-of-the-resource-f113)*. Against it: a line that a library writes into the output of a living script with `>` would end, which works today, and depends on the file system. *That is a behaviour to be weighed under principle 12, by the owner.* Until then the present state stays: the copy is good as long as the lender keeps the handle open, and the CRT can not see when that ends.
 
 **`updatestdio()`** has the pattern of F113 b in upstream, run (W1): it writes the new handle into the object that a copy shares. *Not touched.* The same correction would do: another object for the place.
 

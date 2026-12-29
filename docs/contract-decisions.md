@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: rights before mechanisms; the memory of the vfork() child; F113 may be tried
+
+By the owner, on the three slices together, whose evaluation is found favourable.
+
+- **Child of `vfork()`:** memory shared with its parent program is *a direction well grounded* by the evidence.
+- **`realloc()` replaces an object. That does not by itself transfer ownership to who calls it.** Keeping a library open, getting a reference of one's own and transferring custody are potentially distinct relations too. *The meaning given to existing operations is to be examined more precisely.*
+- **The former approximation by who opened is not to be replaced by another one that is just as circumstantial.** G3, H1 and H8 are to express the rights that we want to keep, not the mechanisms at hand for them.
+- **F113 may be tried as an experiment,** keeping classic DOS, and telling *the end of a loan* from *the actual destruction of the resource*.
+- **To be examined:** the duties of `fd.library`, and the state doubled between `posixc` and DOS: legitimate duties, or new compensations?
+- **The memory missing on AArch64 stays on record;** this step is no full qualification.
+- To be consolidated before slice 4.
+
 ## 2026-12-29: how a transfer is said; the border of DOS; the three slices as one whole
 
 By the owner.

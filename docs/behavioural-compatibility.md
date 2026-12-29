@@ -4,7 +4,7 @@
 
 > No change may remove, restrict or alter a legitimate behaviour of classic AmigaOS, or a valid extension of AROS, as a consequence of correcting a defect.
 
-- Semantics and behaviour count, not only the binary interface.
+- Semantics and behaviour count, not only the binary interface. *Binary compatibility itself is owed to 68k programs of classic AmigaOS only ([decision](contract-decisions.md#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only)); behaviour, on every target.*
 - Behaviour that is written nowhere counts, if it is shown by experiment.
 - Valid extensions of AROS, and what is its own, are kept.
 - Historic defects may be corrected, if no legitimate behaviour suffers.

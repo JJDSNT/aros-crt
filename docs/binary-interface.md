@@ -104,6 +104,8 @@ By the classes fixed beforehand. "If changed" names what would follow, not a rec
 
 ### 4.3 Needs of compatibility
 
+> **Since 2026-12-28 these are facts to be known, no limits to our design:** native binaries may have to be linked again. What remains is that a mixture must be refused, and not corrupt silently ([decision](contract-decisions.md#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only), [what follows](what-binaries-cost-us.md)). *The same holds for "every existing program" in 4.2.*
+
 | Need | Contained in | If changed |
 | --- | --- | --- |
 | the register in which the base arrives, different on each processor | every calling module | new and old modules could not be mixed. A new way *beside* the old one is possible: upstream added one for functions that return structures on m68k, and existing calls kept working |

@@ -112,6 +112,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Hypothesis or approach | Why it was dropped |
 | --- | --- |
 | *M6 as first measured* (35, 30, 2.5 KB for each library) | The record mixed a block left on purpose with a tenth of the library's cost. [Measured again](../docs/memory-within-limits.md#m6-the-limit-was-set-with-a-wrong-measurement) |
+| Native binaries of AROS have to work without being linked again | Never asked for; [excluded by the owner](../docs/contract-decisions.md#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only). [Alternatives that are open again](../docs/what-binaries-cost-us.md) |
 | #2587 already corrects the retention | R0 is the same before and after it, also with relinked programs |
 | The faults come from the hosted overlay file layer | The same with output to `RAM:` and with controls ([R0](../docs/r0-results.md)) |
 | pthread patch 0001, a generation number per key | Correct, but doubles every value table (528 to 1056 bytes lost per foreign task while records leaked). Replaced by clearing values when a key is created |

@@ -236,6 +236,8 @@ At the end of a run that was *left* (`Exit()`), and not ended (`return`, `exit()
 | `dos`, end of a run | if it was *left*: finds the place in the program's code through which the base of the start was opened, and closes what was opened from that place, in the same order as the startup code |
 | `posixc`, `stdcio` | files that are closed after *left* do not write what is still in their buffer |
 
+> *2026-12-28:* the reason against the first of these two ways [no longer holds](what-binaries-cost-us.md#the-end-after-exit-f72-f84).
+
 **Two ways that were rejected.** *The startup code registers its openings itself:* clean, but only for programs that are linked again; old ones would keep the loss, which step 1 made larger. *The C library decides alone:* it can not tell the opening of a constructor from that of the startup code.
 
 **When in doubt nothing is closed:** the place is not in the program's code; the program took its code out of `cli_Module`; no program was started with the C library.
@@ -553,3 +555,5 @@ The target of 24.8 ms for m68k is *not met*, as before. The five per cent beside
 **Step 4,** the holders, which has to end F79. Then the order as agreed; F81 with step 6, F82, F83 and F84 after it.
 
 **For step 6, short bases, the owner's condition holds:** old and new modules have to work together. It gets a table of its own: old and new program, old and new library, old and new C library, each with each.
+
+> *2026-12-28:* read since as "together, or refused cleanly" ([decision](contract-decisions.md#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only)).

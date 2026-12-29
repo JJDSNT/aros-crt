@@ -6,7 +6,8 @@
 
 ## Constraints
 
-- Existing public library vector offsets, calling conventions and public structures remain compatible unless a deliberate, reviewed ABI change is required.
+- **Binary compatibility is owed to 68k programs of classic AmigaOS only,** and no supported configuration may corrupt silently ([decision, 2026-12-28](contract-decisions.md#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only)). Native binaries of AROS may have to be linked again.
+- Vector offsets, calling conventions and public structures are changed only deliberately: grounded in our invariants, proposed beforehand, reviewed. *This is a rule for how we change, no promise to old native binaries.*
 - Preserve classic native DOS/Shell semantics, nested RunCommand, Workbench launch, Run, vfork/exec, descriptor inheritance and task/resource cleanup.
 - Architectures: hosted x86_64 first; native pc-x86_64, i386, m68k (big-endian), ARM/AArch64 as available. Test ABIv1; document ABIv11 separately where feasible. Do not infer target correctness from host-only checks.
 - Endianness and pointer width agnosticism: no serialized host pointers, fixed pointer-width assumptions, x86-specific ordering assumptions or unaligned accesses. Test UP and SMP; synchronization must not rely solely on Forbid.

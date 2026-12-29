@@ -2,6 +2,24 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-28: binary compatibility is owed to 68k programs of classic AmigaOS only
+
+By the owner.
+
+- **The commitment to binary compatibility is limited to 68k programs of classic AmigaOS.** The protection of [D5](#passage-to-stage-4-owner-2026-12-26) stays: no configuration that is called supported may corrupt silently.
+- **On modern architectures** interfaces, the code that genmodule writes and the internal mechanisms of AROS may be changed, *if it is grounded in our invariants and agreed by argument with the community.*
+- No unnecessary changes. But no complexity is kept for restrictions that are not part of our contract.
+
+*Not touched:* compatibility of **behaviour** ([principle 12](behavioural-compatibility.md)) on every target; every contact with upstream needs authorization; a change of a contract is proposed before it is made.
+
+**How we read it, open to correction:**
+
+1. Native AROS programs for m68k, linked with `stdc.library` or `posixc.library`, are not programs of classic AmigaOS. They are in the same position as those of other targets.
+2. The [attention to old and new modules working together](#2026-12-27-step-0-of-part-2-accepted-b-decided-c-still-open), asked for with short bases, becomes: *together, or refused cleanly.*
+3. "Old programs" in the conditions of step 4 of part 2 is read as programs whose *source* is unchanged, and classic 68k programs.
+
+[What the demand that was never made has cost](what-binaries-cost-us.md).
+
 ## 2026-12-25: E1, E2, E7
 
 Origin: [integrated assessment](confrontation-assessment.md#4-what-reasoning-can-decide-now). Adopted **with precisions that change my suggestions**.

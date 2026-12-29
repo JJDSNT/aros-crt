@@ -39,7 +39,7 @@
 
 ## Next, in this order
 
-1. **The end of a program on the small build** (E in the C library): F72 must not be worse than in unchanged AROS. With it the *order*, and the cases `keep` (code that stays, a child that goes on).
+1. **The end of a program on the small build** (E in the C library), *by a statement of the startup code and not by return addresses ([why](what-binaries-cost-us.md#the-end-after-exit-f72-f84), recommended):* F72 must not be worse than in unchanged AROS. With it the *order*, and the cases `keep` (code that stays, a child that goes on).
 2. **A thread that outlives its program.** Does the C library manage by counting its own threads?
 3. **H1 with the policy in `stdc`,** as a test of what it costs, *beside the examination of its ground.*
 4. **Several CPUs:** exec takes the records away between "stopped" and "freed", as RTEMS does. Then m68k and AArch64.

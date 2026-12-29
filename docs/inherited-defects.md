@@ -70,3 +70,12 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 - **Not shown:** anything on several CPUs, and how often a fault happens. One run each.
 
 **Next, small and chosen for the question:** T07 with a base for each task, linked again; the first group of section 5 on the slices, where a test exists; the cost of F86 and F90 counted by openings.
+
+## 7. The suite linked again: prediction
+
+*Written before the run, 2026-12-29.* All programs and libraries of suite 2.7 linked with the SDK of `experiment-1`, on the clean build.
+
+- **T20 *r*, *r0*, `l_one`, T21 *r* pass:** they fail for the old link only.
+- **T07 with a base for each task passes,** isolation at least. *If it still fails, that is a gap of the organization, and not of the link.*
+- **T22, P1 *a* and T21 *k* still fail:** independent.
+- **Nothing that passes now fails.**

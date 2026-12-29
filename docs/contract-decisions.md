@@ -2,6 +2,10 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: the architectural purpose of the initiative
+
+By the owner: *to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution.* [Full text](purpose.md). No contract changed.
+
 ## 2026-12-29: access, identity and state; an end is not the end of everything
 
 By the owner. No contract in force is changed.

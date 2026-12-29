@@ -2,6 +2,8 @@
 
 ## Resume here
 
+**Read first: the [purpose](../docs/purpose.md) of the initiative, set by the owner on 2026-12-29.**
+
 *State of 2026-12-27, third session.*
 
 1. **[Part 1](../docs/design-part-1.md) is approved and being implemented**, [decision](../docs/contract-decisions.md#2026-12-27-part-1-approved-implementation-begins). Step 1, `task.resource`, is [done on x86_64 with one processor](../docs/design-part-1.md#step-1-results).

@@ -2,6 +2,8 @@
 
 Research and qualification for the C runtime (CRT) of [AROS](https://github.com/aros-development-team/AROS): who owns the state of a C program or library, how long it lives, and what happens when one of them ends.
 
+**Purpose: to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution** ([in full](docs/purpose.md)).
+
 > **State, 2026-12-27.** The faults are reproduced, an architecture is chosen, and its prototypes work on one target. **There is no definitive implementation, and nothing here is ready for production.** The definitive code is not begun; the next step is its design. No code has been submitted upstream.
 
 ## The problem

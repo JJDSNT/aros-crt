@@ -1,6 +1,6 @@
 # Working agreement
 
-This project aims to improve upstream AROS, not replace its CRT. Begin with docs/root-cause-analysis.md, docs/upstream-audit.md and docs/roadmap.md; treat AI_context/current_state.md as the checkpoint and AI_context/register.md as the overview of what is qualified, experimental, inconclusive, suspended or refuted.
+This project aims to improve upstream AROS, not replace its CRT. Its architectural purpose, set by the owner, is [to turn the fragmented evolution of the CRT into a coherent one](docs/purpose.md); every proposal is judged in that perspective. Begin with docs/root-cause-analysis.md, docs/upstream-audit.md and docs/roadmap.md; treat AI_context/current_state.md as the checkpoint and AI_context/register.md as the overview of what is qualified, experimental, inconclusive, suspended or refuted.
 
 - Distinguish observations, source-derived hypotheses, proposed designs and qualified results. No completion claim without evidence.
 - Pin upstream revision, SDK, toolchain, image, target, CPU count and all applied patches for each experiment. Prefer a matched SDK/image from aros-sdk.

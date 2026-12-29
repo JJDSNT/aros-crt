@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: the purpose: overcome compromises and lower the complexity
+
+By the owner. No contract changed.
+
+- The archaeology seeks the architectural intentions and the obstacles that kept them from being fully realized, not old solutions to repeat.
+- The means of 2026 are to be used to remove historical obstacles, overcome limits of circumstance and **reduce the complexity accumulated in AROS**.
+- Difficulties of the past are no permanent restrictions. **Nor are limits set in advance by conjecture about what the community can understand, bring in or maintain; that is judged on concrete solutions.**
+- To be shown: a simpler, more coherent and more robust architecture that keeps the guarantees and the character of the system.
+- History, present implementations and our own lines are instruments, no oracles.
+
+**First application:** [compromises to overcome](compromises-to-overcome.md).
+
 ## 2026-12-29: intention, need, technical possibility, practicability
 
 By the owner. No contract changed.
@@ -10,7 +22,7 @@ By the owner. No contract changed.
 - The finds of history are no new oracles. The intention of the pioneers does not decide what we build, nor their limits what we leave.
 - Sought are the problems behind those initiatives, and answers under the circumstances of today, by guarantees that can be verified.
 
-**Assessment:** [four questions, not one](possible-then-possible-now.md#6-four-questions-not-one). *Proposed, open:* practicability as a criterion in the comparison of the lines.
+**Assessment:** [four questions, not one](possible-then-possible-now.md#6-four-questions-not-one). *Practicability as a criterion was proposed by us and not taken up; see above.*
 
 ## 2026-12-29: intention and the means of an age are two things
 

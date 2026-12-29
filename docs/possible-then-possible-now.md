@@ -50,7 +50,7 @@ The change of 2001 puts in front of each block *the pool it came from*, so that 
 
 **Our advantage is mainly in demonstrating, not in inventing.** Two cautions follow:
 
-- *Being able to build and check more is no reason to build more.* Who maintains AROS has to understand it without our tools. A solution that only an agent can keep in order would be a new limit.
+- *Being able to build and check more is no reason to build more.* What is built has to make the system simpler.
 - Our means have limits as well: one CPU so far, emulation, and errors of our own. Today alone two conclusions fell by a second reading, one by a run.
 
 ## 5. What stays necessary, whatever the means
@@ -89,5 +89,5 @@ They did not seek one design, and no line of descent joins them. **What converge
 
 1. **Need decides.** G1 and F20 have failures that can be reproduced. For G2 and G3 no real library was found that needs them. *That, and not the history, is what they lack.*
 2. **History gives test cases.** Each reason for stopping is a question to us: 1997, does it work for a program that never asked; 2001, does the holder outlast the end; 2013, does the module need to know about it.
-3. **Practicability is a criterion of the solution.** To be judged for each line beside its guarantees: can it come in small steps, each right by itself; how much must a maintainer understand; can the tests be run without us. *Five years between done and merged is the warning.*
+3. *Withdrawn the same day:* practicability as a criterion of the comparison. By the [owner](contract-decisions.md#2026-12-29-the-purpose-overcome-compromises-and-lower-the-complexity), no limits are set in advance by conjecture about what the community can understand, bring in or keep; that is judged on concrete solutions. **In its place: does the system really get [simpler](compromises-to-overcome.md)?**
 4. **AI changes the cost of searching, building and checking. It does not change** who has to agree, who maintains, or what only hardware can show.

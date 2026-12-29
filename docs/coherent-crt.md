@@ -205,6 +205,8 @@ Hosted x86_64, one CPU; [predictions and output](evidence/part-2/ends-and-vfork.
 
 **This refutes one sentence of ours:** that a base points to its context. *One base serves two identities at the same moment.* Files are right only because `fd_pretend_task` names the task; what is found through the base alone is wrong for the other thread.
 
+> *Made precise the same day:* the base also says **which module calls**, and that is a fact of its own. [Rules of state](rules-of-state.md).
+
 **So: the base says which C library, the name for whom the task works now says whose state.** With that the child is no special case: its task works for the child, then for the parent again. No state was found that can neither be copied, nor stay, nor be the thread's. *Whether the child's heap follows the text or today's behaviour is a question of contract.*
 
 ## 12. The three together, and what we knew before

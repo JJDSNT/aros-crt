@@ -1,0 +1,72 @@
+Whose heap does the child of vfork() use? Hosted x86_64, one CPU, 2026-12-29. Test: tests/part-2/tforkm.c
+PREDICTIONS, from reading 5e0716c030 (the child's stdc base is put into the program's posixc base; the program's own calls go through its own pointer to stdc):
+ n  the same calls without vfork(): right (control)
+ m  malloc() and free() by the child itself: right, both in the PROGRAM's heap
+ g  free(getcwd(NULL, 0)) in the child: crash. posixc takes the block from the child's heap, free() gives it to the program's
+ l  getline() in the child on a buffer that the program made with malloc(): crash, the other way round
+ d  opendir() in the parent, closedir() in the child: crash, the same as l
+
+RESULTS: n and m hold. g, l and d are WRONG: nothing crashes. posixc reaches malloc() through a base of stdc of its own (rellib), not through the public field
+PosixCBase->StdCBase that vfork() exchanges. So the exchange has no effect on the heap here: child and parent use the program's.
+
+=== unchanged n m
+[j1] tforkm n: rc 0
+        n: without vfork(): 0
+[j1] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+=== unchanged g
+[jg] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+=== unchanged l
+[jl] tforkm l: rc 0
+        l: begins
+        l: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+=== unchanged d
+[jd] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+=== M.2-p
+[jM] tforkm n: rc 0
+        n: without vfork(): 0
+[jM] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[jM] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+=== parts 1 and 2
+[jO] tforkm n: rc 0
+        n: without vfork(): 0
+[jO] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[jO] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+=== synthesis
+[jS] tforkm n: rc 0
+        n: without vfork(): 0
+[jS] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[jS] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on

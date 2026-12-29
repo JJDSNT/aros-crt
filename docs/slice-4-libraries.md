@@ -186,6 +186,8 @@ Which CPUs were used was not recorded: these runs say nothing about several CPUs
 
 **A clean build found a fault of ours (2026-12-29).** The source of a module's `atexit()` was in the patch, but no rule of the build compiled it; our own scripts put it into the link library by hand. *So the results above were of a system that nobody else could have built.* In a build from the patches alone, exit functions of a library did not run; everything else of the [short check](../tests/part-2/release-check.sh) that ran did as expected. The rule is in `slice-4.diff` now.
 
+**And a second one: `gl.library` crashed when it was opened.** Our start code registers a C++ module's unwind frames, which asks for memory. Mesa brings its own `malloc()`, which works only after the module's INIT functions have run, and we called it before them. Now the frames are registered after INIT, and taken back before EXIT. With that, and Mesa linked again, the check does as expected throughout. *We had not seen it because every earlier run with GL used the Mesa binary of unchanged AROS.* [Output](evidence/part-2/release-check.txt).
+
 ## 10. Limits
 
 - Destructors at the unloading wait under `Forbid()` (F56).

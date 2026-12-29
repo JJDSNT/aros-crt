@@ -50,6 +50,7 @@ The driver of [R1](r1-results.md), FreeType, one run each:
 - **GL in use.** No context could be made in our guest, on any system. So nothing about drawing, or about Mesa's threads.
 - **The crashes** after an opener with redirected output: they did not come in our single run, in either system. The stale handle that is behind them is gone; *that they are gone is inference.*
 - Mesa's own replacements for parts of the C library are still in place.
+- **The Mesa in the runs above is the binary of unchanged AROS,** on both systems. Built with the four slices it first crashed when opened, by a [fault of ours](slice-4-libraries.md) that is repaired. After that, the three later programs of the [release check](evidence/part-2/release-check.txt) printed at the opener's place: one run, with our own small program.
 - Several CPUs, real hardware, and the reporter's nightly.
 - Unchanged AROS on the emulated Pi, as said above.
 

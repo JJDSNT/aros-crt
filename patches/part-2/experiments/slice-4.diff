@@ -17,10 +17,10 @@ index 16d3ead3..60594a99 100644
 +    __cxa_finalize(&__dso_handle);
 +}
 diff --git a/compiler/autoinit/functions.c b/compiler/autoinit/functions.c
-index 88fd4bb4..89404d1a 100644
+index 88fd4bb4..39994f81 100644
 --- a/compiler/autoinit/functions.c
 +++ b/compiler/autoinit/functions.c
-@@ -39,17 +39,45 @@ int _set_call_funcs(const void * const set[], int direction, int test_fail, stru
+@@ -39,19 +39,49 @@ int _set_call_funcs(const void * const set[], int direction, int test_fail, stru
      return 1;
  }
  
@@ -30,15 +30,15 @@ index 88fd4bb4..89404d1a 100644
 +extern void __deregister_frame(void *) __attribute__((weak));
 +extern char __eh_frame_start[] __attribute__((weak));
 +
-+static void libends(const struct __aros_libinit_sets *s, void *libbase, int frames, struct ExecBase *SysBase)
++static void libends(const struct __aros_libinit_sets *s, void *libbase, int opened, int frames, struct ExecBase *SysBase)
 +{
-+    if (frames && __aros_module_ends)           /* not if its libraries never opened */
++    if (opened && __aros_module_ends)           /* not if its libraries never opened */
 +        __aros_module_ends();
 +    _set_call_funcs(s->fini_array, -1, 0, SysBase);
 +    _set_call_funcs(s->dtors, 1, 0, SysBase);
-+    _set_call_funcs(s->exit, -1, 0, SysBase);
 +    if (frames && __deregister_frame && __eh_frame_start)
 +        __deregister_frame(__eh_frame_start);
++    _set_call_funcs(s->exit, -1, 0, SysBase);
 +    if (s->classesexpunge)
 +        set_call_libfuncs(s->classesexpunge, -1, 0, libbase);
 +    if (s->rellibs)
@@ -53,30 +53,34 @@ index 88fd4bb4..89404d1a 100644
  int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct ExecBase *SysBase)
  {
 -    int ok = 1, initcalled = 0;
-+    int ok = 1, initcalled = 0, frames = 0;
++    int ok = 1, initcalled = 0, opened = 0, frames = 0;
  
      if (s->libs && !_set_open_libraries_list(s->libs, SysBase))
          ok = 0;
      if (ok && s->rellibs && !_set_open_rellibraries_list(libbase, s->rellibs, SysBase))
          ok = 0;
-+    if (ok && __register_frame && __eh_frame_start)
-+    {
-+        __register_frame(__eh_frame_start);     /* asks for memory: after the libraries */
-+        frames = 1;
-+    }
++    opened = ok;
      if (ok && !_set_call_funcs(s->init, 1, 1, SysBase))
          ok = 0;
++    if (ok && __register_frame && __eh_frame_start)
++    {
++        /* It asks for memory. A module can have a malloc() of its own (Mesa), and that is ready after its INIT, not before */
++        __register_frame(__eh_frame_start);
++        frames = 1;
++    }
      if (ok && s->classesinit && !set_call_libfuncs(s->classesinit, 1, 1, libbase))
-@@ -68,7 +96,7 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
+         ok = 0;
+ 
+@@ -68,7 +98,7 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
      {
          if (initcalled)
              set_call_libfuncs(s->expungelib, -1, 0, libbase);
 -        _set_libexpunge(s, libbase, SysBase);
-+        libends(s, libbase, frames, SysBase);
++        libends(s, libbase, opened, frames, SysBase);
          return 0;
      }
  
-@@ -77,15 +105,7 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
+@@ -77,15 +107,7 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
  
  void _set_libexpunge(const struct __aros_libinit_sets *s, void *libbase, struct ExecBase *SysBase)
  {
@@ -89,7 +93,7 @@ index 88fd4bb4..89404d1a 100644
 -        _set_close_rellibraries_list(libbase, s->rellibs, SysBase);
 -    if (s->libs)
 -        _set_close_libraries_list(s->libs, SysBase);
-+    libends(s, libbase, 1, SysBase);
++    libends(s, libbase, 1, 1, SysBase);
  }
  
  /* The InitLib, OpenLib, CloseLib and ExpungeLib bodies genmodule used to

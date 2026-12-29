@@ -100,8 +100,9 @@ The [roadmap](docs/roadmap.md) separates viability from qualification. The [form
 | | **Slice 3**: from one holder to another | [run](docs/slice-3.md), with [how a transfer is said](docs/transfer-and-loans.md): until when, and for whom, a resource is kept. [What the three say together](docs/three-slices.md); [rights before mechanisms](docs/rights-before-mechanisms.md) |
 | | **Slice 4**: how things end | run: [the end of a program](docs/slice-4.md), of its threads and of what was lent to it; [the end of a library](docs/slice-4-libraries.md), with C++ and `abort()` |
 | | **The problem that started it** | [#2100 on the four slices](docs/issue-2100-revisited.md): the reported loss of output is gone in our runs. *Drawing with GL and real hardware not shown* |
-| | **Inherited defects** | *next:* [what was set aside as upstream's](docs/roadmap.md#before-the-judgement-the-inherited-defects-again), seen with what is known now |
-| | **Judgement** | the organization against its purpose, the contracts, the earlier lines and today's AROS: go on, change, or go back |
+| | **Inherited defects** | done: [what was set aside as upstream's](docs/inherited-defects.md), seen with what is known now |
+| | **Judgement** | *[decided](docs/contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction):* the organization goes on as the direction; the implementation is not thereby approved. [Basis](docs/judgement.md) |
+| **Evolution** | **Closing it** | *next, [planned](docs/closing-the-evolution.md):* keep every fact that the guarantees need, those of the earlier lines among them |
 | **Consolidation** | contract and design, then implementation | in small steps, each taking out the compensation it replaces. *Nothing experimental is taken over unexamined; what is kept, revised or written anew follows from the judgement* |
 | **Qualification** | x86_64, then m68k and AArch64; several CPUs; real software | whole suite, missing memory, long use, limits of cost, no regression of its own |
 | **Upstream** | small, explained changes | each with the owner's explicit authorization |

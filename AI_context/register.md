@@ -1,8 +1,8 @@
 # Register of work and its maturity
 
-Updated 2026-12-27. One line per item, in exactly one class. An item changes class only with evidence or a decision of the project owner; the reason stays recorded. Details are in the linked documents.
+Updated 2026-12-29. One line per item, in exactly one class. An item changes class only with evidence or a decision of the project owner; the reason stays recorded. Details are in the linked documents.
 
-**No solution for the original defect exists yet**; its direction is decided: [line M](../docs/contract-decisions.md#2026-12-27-m-confirmed-as-the-direction). No pull request has been made upstream, and one comment, [on #2100](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976).
+**No solution for the original defect exists yet**; its direction is decided: [the new organization](../docs/contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction), shown by the four slices. No pull request has been made upstream; comments [on #2100](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976), the last [with the release](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8202778950).
 
 **Defects and possible corrections not dealt with now:** [list of findings](findings.md), reviewed before acceptance.
 
@@ -12,7 +12,8 @@ Results and decisions that later work may build on. **No implementation is in th
 
 | Item | What is established | Where |
 | --- | --- | --- |
-| **Line M as the direction** | Confirmed by the owner, 2026-12-27, on x86_64 evidence with one processor; the comparison of architectures is closed unless there is new evidence. *A direction, no implementation* | [decision](../docs/contract-decisions.md#2026-12-27-m-confirmed-as-the-direction), [conditions of the implementation](../docs/evaluation-before-4c.md) |
+| **The new organization as the direction** | Decided by the owner, 2026-12-29 (A4). *A direction; the implementation of the slices is not approved, and H1 to H9 stay in force* | [decision](../docs/contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction), [basis](../docs/judgement.md), [next](../docs/closing-the-evolution.md) |
+| **Line M: reference for its guarantees** | *Direction until 2026-12-29, replaced by the line above.* Confirmed by the owner, 2026-12-27, on x86_64 evidence with one processor; the comparison of architectures is closed unless there is new evidence. *A direction, no implementation* | [decision](../docs/contract-decisions.md#2026-12-27-m-confirmed-as-the-direction), [conditions of the implementation](../docs/evaluation-before-4c.md) |
 | **Contract of the life of tasks** | In force, 2026-12-26; QA-107 mandatory and not met | [contract](../docs/task-life-contract.md) |
 | Retention of the CRT base (R0) | A later command receives an ended program's base; a parent loses its base; a late close changes another program's base; memory stays until the expunge. Closed by the owner, 2026-12-22 | [R0 results](../docs/r0-results.md) |
 | What restoring the slots around `RunCommand()` does (R1) | Ends contamination, loss of the caller's state and memory growth; does not touch late close or library ownership; costs four side effects. Experimental result, **not** an accepted solution | [R1 results](../docs/r1-results.md) |

@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: A4, the new organization is the direction
+
+**By the owner,** on the [basis for the judgement](judgement.md):
+
+- **The new organization goes on as the architectural direction.** *This is no final approval of the implementation of the four slices.* It takes the place of [line M](#2026-12-27-m-confirmed-as-the-direction) as the recorded direction.
+- **No sufficient ground was seen to go back to M.** What M achieved stays the reference for the evolution.
+- **Guarantees not yet tested are not to be counted as lost;** gaps that were found are not by themselves intrinsic limits.
+- **The information that a guarantee needs is one thing, the mechanism that got and kept it another.** To regain a guarantee of M does not mean to regain its mechanism. T07 is the example: the implementation did not keep a fact that our own principles call necessary.
+- **H1 stays in force** until there is an express decision to the contrary. A dated note in the release was authorized; the published code is not changed.
+- **The purpose of the synthesis stands:** to take in, coherently, the knowledge and the guarantees of the earlier approaches, keeping legitimate duties and overcoming compensations of circumstance.
+- **Next stage** to be prepared with evolution, consolidation and qualification kept apart: [plan of A5](closing-the-evolution.md). *Its steps are not authorized by this.*
+
 ## 2026-12-29: binary compatibility with compiled programs comes last
 
 **By the owner:** at this stage we want to understand and judge the coherence of the organization. *Binary compatibility with programs already compiled is the last priority.* It must not shape decisions of architecture too early, nor lead to new compensating mechanisms. Incompatibilities are recorded and understood; **their resolution belongs to a later stage.**

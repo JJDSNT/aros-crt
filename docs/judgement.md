@@ -4,6 +4,8 @@
 
 **How to read it.** *Shown* means: in a run on the slices, hosted x86_64, one CPU, mostly one run and our own test libraries. *Rule only* means: the organization has a place for it, but no run on the slices shows it. A result of another line is not counted for the slices. Judged by programs linked again; [binary compatibility comes last](contract-decisions.md#2026-12-29-binary-compatibility-with-compiled-programs-comes-last).
 
+> **Decided since, 2026-12-29:** the owner [takes the organization as the direction](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction), without approving the implementation. The text below is the basis as it was laid before the owner, with one correction, marked. What follows: [closing the evolution](closing-the-evolution.md).
+
 ## 1. In short
 
 1. **The purpose is met in its core, not at its edges.** Access, identity, state and life are told apart, and the inherited defects around *who runs, and when does it end* go away together.
@@ -71,7 +73,7 @@ M's guarantees are those that its [evaluation](evaluation-4b.md#list-1-guarantee
 
 - **Yes, where it was shown** (1, 4, 6, 7). M's own bases for each module, its range of numbers and its exchange of bases around a run are not needed for these.
 - **For 2 and 3 there is a reason to expect it, and no run.** M succeeded because the opening knew that *a library* made it. That is a fact, and can be kept without M's bases. [Prediction and what would refute it](form-is-not-ownership.md#6-if-it-is-tried).
-- **For 5 the mechanism does matter.** To keep a block for somebody who neither asked nor said anything, somebody has to note *who opened*, as M did. The guarantee and that cost come together. *A receiver who says it, by a copy or by keeping the library open, needs neither.*
+- **For 5 a fact is needed that our default does not use:** *who opened*. ~~The mechanism does matter~~ *(corrected after the owner's word: the fact can not be saved, but M's way of noting it is only one of several).* `lddemon` says it already. What it costs to keep it without asking for memory at the opening is open. *A receiver who says it, by a copy or by keeping the library open, needs neither.*
 - **For 8 to 10 nothing can be said.** The rule is there; that a rule is there was also true of T07.
 
 **What the slices have and M had not:** the output of a library reaches the client of the moment, where M gave it closed streams; two losses of M against unchanged AROS (a library that opens its C library again) were not in the line that the slices build on, *not run again on the slices*; `atexit()`, destructors and exceptions in a library; `abort()` ends one program and not the system; threads share the program's state in both ways of linking.

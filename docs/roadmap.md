@@ -30,8 +30,9 @@ The former roadmap was drawn when a line had to be chosen and built: three lines
 | **A1** First slice | identity, state and custody in one organization, x86_64, one CPU | predictions met or explained; no compensation for a single case | **done**, [sections 1 to 7](slice.md) |
 | **A2** First slice elsewhere | m68k, AArch64, several CPUs (*exploratory*) | each failure is classed; none of class I; those of class D placed anew and shown | **done; its viability is judged sufficiently shown, within its limits** (owner), [section 8](slice.md#8-other-targets-is-there-an-obstacle-in-the-organization) |
 | **A3** Further slices, [2 to 4](#a3-the-next-slices) | what the first one leaves out, each confronted with the organization | each question has an answer *inside* the organization, or shows its border | **slice 2 done as a matter of viability**, [consolidated](slice-2.md#9-consolidation); **[slice 3](slice-3.md) run**, its viability is the owner's to judge; [the three together](three-slices.md), then [rights before mechanisms](rights-before-mechanisms.md); the owner is satisfied with the three and has opened **slice 4, run:** [programs, threads, loans](slice-4.md), [libraries](slice-4-libraries.md) |
-| **A3b** [Inherited defects again](#before-the-judgement-the-inherited-defects-again) | what was set aside as upstream's, seen with what is known now | each defect of the inventory has one of four answers and the fifth question answered, with its evidence | [first pass](inherited-defects.md) |
-| **A4** Judgement | the organization as a whole against purpose, contracts and the three lines | **the owner decides:** direction, change, or back. Nothing before that replaces line M as the recorded direction | [basis prepared](judgement.md), no decision |
+| **A3b** [Inherited defects again](#before-the-judgement-the-inherited-defects-again) | what was set aside as upstream's, seen with what is known now | each defect of the inventory has one of four answers and the fifth question answered, with its evidence | **done** as far as the evidence goes, [page](inherited-defects.md) |
+| **A4** Judgement | the organization as a whole against purpose, contracts and the three lines | **the owner decides:** direction, change, or back. Nothing before that replaces line M as the recorded direction | **decided: the new organization is the direction** ([owner](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction)), without approval of the implementation; [basis](judgement.md) |
+| **A5** Closing the evolution | every fact that the guarantees need is kept, those of M among them; *not their mechanisms* | each guarantee of [the list](closing-the-evolution.md#3-the-guarantees-by-their-facts) is shown, shown to need another fact, or a question to the owner | **[planned](closing-the-evolution.md), not begun** |
 | **B1** Contract and design | final contracts, interfaces, names; what upstream is asked to change | design agreed with the owner, with its sheet of differences in behaviour | |
 | **B2** Implementation | in small steps, *kept, revised or written anew as the judgement shows* (owner, 2026-12-29); each step removes the compensation that it replaces | tests grounded and red before, green after | |
 | **C1** Qualification | x86_64 with one CPU first, then m68k, AArch64 | the criteria of [4D](stage-4-proposal.md#4d-accepted-when), the whole suite, missing memory, long use, limits M4 to M6 | |
@@ -39,7 +40,7 @@ The former roadmap was drawn when a line had to be chosen and built: three lines
 | **C3** Real software | Inference, Mesa, FreeType, C++ | pending matters closed; costs accepted | |
 | **D** Upstream | small, explained changes | **the owner's explicit authorization for each** | |
 
-*A3, A4 and B1 may show that a stage before has to be opened again. That is a result, not a delay.*
+*A is evolution, B consolidation, C qualification: [three activities with questions of their own](closing-the-evolution.md#1-three-activities-kept-apart).* *A3 to A5 and B1 may show that a stage before has to be opened again. That is a result, not a delay.*
 
 ## A3: the next slices
 
@@ -107,7 +108,7 @@ What can not be placed stays "not known". Nothing is corrected at large and noth
 | --- | --- |
 | Stages 0 to 3 | closed, unchanged. *Open rule of stage 3*, simultaneous cases with several CPUs before a direction: A2 as an observation, C2 as a condition |
 | **4A** slots, keys, `libpthread` | independent repairs; base stays `5e07+close1` |
-| **4B** | closed; M stays the recorded direction until A4 |
+| **4B** | closed; M was the recorded direction until A4, and stays the reference for its guarantees |
 | **4C-1** identity | qualified as patches of part 1; the slice takes another form. *A4 decides which goes into B1* |
 | **4C-2** memory; step 5 (F91, F93, F95 to F99) | custody: A1; exactness and missing memory: slice 3, C1. **Mandatory before any integration, as decided** |
 | **4C-3** files, directory, processes (F52, F56, F76, S9 to S11) | slices 2 and 4, then B2 |

@@ -399,3 +399,236 @@ after:  run 216 slots 1=42901d20 4=e3 10=42650090 11=42650090 13=42869630
 
 Written 2026-12-28, before any run of CP. CP = CN, and: RunCommand() puts the words of the task aside and gives them back; posixc 0.57 as in the reference system (CV, CM, CN had 0.56).
 Expected: T23 n errno right; T30 v_one stays wrong, both lines (H1); everything else as CN. errwho right.
+
+## suite 2.7, RM++, lines that differ
+== main: 0 -> CPl
+  T01a: FAIL (1 of 1) -> pass (1 of 1)
+  T01c a: FAIL (1 of 1) -> pass (1 of 1)
+  T02: FAIL (1 of 1) -> pass (1 of 1)
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cn_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cs_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T08 a_one: pass (1 of 1) -> FAIL (1 of 1)
+  T08 d_one: pass (1 of 1) -> FAIL (1 of 1)
+0 62 lines, CPl 62; 9 differ
+== main: CNl -> CPl
+CNl 62 lines, CPl 62; 0 differ
+== main: P1-p -> CPl
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+P1-p 62 lines, CPl 62; 2 differ
+== main: P2-o -> CPl
+P2-o 62 lines, CPl 62; 0 differ
+== compl: 0 -> CPl
+  T20 l_one, descriptor: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 c_one, descriptor: FAIL (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 n, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, data: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, directory: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, file: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, lock: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: DIFFERS (1 of 1), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T29 c_one, client's file: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+0 115 lines, CPl 115; 17 differ
+== compl: CNl -> CPl
+  T23 n, errno: FAIL (1 of 1) -> pass (1 of 1)
+CNl 115 lines, CPl 115; 1 differ
+== compl: P1-p -> CPl
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P1-p 115 lines, CPl 115; 5 differ
+== compl: P2-o -> CPl
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P2-o 115 lines, CPl 115; 2 differ
+
+## RM++: errwho, hookload c and k
+[ew-CPl] errwho 1: rc 0
+    1 begins: place 000000004371e198 value 0
+    2 begins: place 00000000439b8668 value 0
+    2 ends:   place 00000000439b8668 value 72
+    1 again: place 000000004371e198 value 71, in the old place 71: right
+[hlPc] hookload c: rc 0
+    a program forgets the library; the end of the program closes it, from its own hook ...
+    ... and came back; the library is still there, count 0
+    asked again: gone; tasks can still be made
+[hlPk] hookload k: rc 0
+    a task was removed inside a hook; the hook is taken out ...
+    ... it is
+    60 times; 4 tasks were made meanwhile
+T30 v_one, repeat 1: taken 0000000000000001 gone 0000000000000001 others 0000000000000030 whole 0000000000000000 grown 0000000000000000 freed 0000000000000000 main ends
+T30 v_one, repeat 2: taken 0000000000000001 gone 0000000000000001 others 0000000000000030 whole 0000000000000000 grown 0000000000000000 freed 0000000000000000 main ends
+T30 v_one, repeat 3: taken 0000000000000001 gone 0000000000000001 others 0000000000000030 whole 0000000000000000 grown 0000000000000000 freed 0000000000000000 main ends
+
+## again, 0
+[ag-0] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-0] again s: rc 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-0] again f: rc 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-0] again g: rc 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-0] again h: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again done
+[ag-0] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-0] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[ag-0] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-0] again c: rc 0
+    again c
+       A ended, 0 bytes less; library loaded, B there: block whole
+    again done
+[ag-0] again n: rc 0
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+[ag-0] again u: rc 0
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[ag-0] again x: rc 0
+    again x
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+## again, CPl
+[ag-CPl] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-CPl] again s: rc 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-CPl] again f: rc 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-CPl] again g: rc 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-CPl] again h: rc 0
+    again h
+       both at the same address: the first is GONE
+       unloaded, A lives: first block LOST, second LOST
+    again done
+[ag-CPl] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[ag-CPl] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[ag-CPl] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+       but both are at the same address: the first is GONE and the second lies there
+    again done
+[ag-CPl] again c: rc 0
+    again c
+       A ended, 0 bytes less; library loaded, B there: block whole
+    again done
+[ag-CPl] again n: rc 0
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+[ag-CPl] again u: rc 0
+    again u
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[ag-CPl] again x: rc 0
+    again x
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+## again, P2-o
+[ag-P2-o] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-P2-o] again s: rc 0
+    again s
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again done
+[ag-P2-o] again f: rc 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-P2-o] again g: rc 0
+    again g
+       each round: 78480 78480 78480 78480 78480 78480 78480 78480 78480 78480
+    again done
+[ag-P2-o] again h: rc 0
+    again h
+       unloaded, A lives: first block whole, second whole
+    again done
+[ag-P2-o] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-P2-o] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-P2-o] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-P2-o] again c: rc 0
+    again c
+       A ended, 78304 bytes less; library loaded, B there: block whole
+    again done
+[ag-P2-o] again n: rc 0
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+[ag-P2-o] again u: rc 0
+    again u
+       A ended, 78304 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[ag-P2-o] again x: rc 0
+    again x
+       A ended, 78560 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+       all ended and unloaded: 78480 bytes missing
+    again done

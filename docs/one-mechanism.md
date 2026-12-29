@@ -7,7 +7,7 @@
 1. **For names and ends, yes: they become one, and it is the existing one.** The hooks of `task.resource` can be called without a lock held, with no change to `struct Hook`, no memory asked for, and every promise that their users rely on kept. [Sections 1 and 2](#1-calling-outside-the-lock-what-has-to-stay-valid)
 2. **It also mends two hangs of today's hooks** (F103), run on unchanged AROS and gone here.
 3. **One small operation gives several names:** *put a number into the task's field, and give back the one before.* Dos does it for a program, `lddemon` for the set-up of a library. [Section 3](#3-one-operation-for-several-names)
-4. **With it genmodule and `malloc()` stop guessing,** and faults of the kind of #2100 go **without any account.** Not for nothing: right names alone break a use that works today, unless a block knows where it came from. [Section 4](#4-which-failures-go-with-names-alone)
+4. **With it genmodule and `malloc()` stop guessing,** and faults of the kind of #2100 go **without any account.** Not for nothing: right names alone break a use that works today, unless a block knows where it came from. **In the suite, only H1 is left between this and part 2; outside it, a library can lose memory that it keeps today.** [Section 4](#4-which-failures-go-with-names-alone)
 5. **What is left for our own layer is less than we thought:** the order at an end, a run that is still held by its threads, and all that concerns memory that outlives something. [Section 5](#5-what-our-own-layer-still-adds)
 6. **On several CPUs nothing is shown,** and one step has to be exec's.
 
@@ -114,7 +114,31 @@ Against **unchanged** AROS, RM also loses T08 *a, d*, T20 *l*, T29 *c*: F76, *th
 
 **T23 traced** with [`errwho`](../tests/part-2/errwho.c): after an inner program the outer one's `errno` still holds its 71, *in the old place*, but the task's word that points there is the inner program's. **A program writes into the words of its caller, and nobody puts them back:** the code for it in `NewStackSwap()` is switched off in `task_init.c`. *Our own [design of part 1](design-part-1.md) said so already, and we had not used it here* (principle 9). So a name for each run is not enough either: **what a task keeps for a run has to be put aside with the name.**
 
-**A flaw in these three builds:** they have `posixc` 0.56 of `5e0716c030`, the reference system has 0.57 (one repair in how a descriptor's number is reserved). *No verdict above is known to depend on it, and that is not shown.* A fourth build puts the words aside and has 0.57. *It is being run.*
+**A flaw in these three builds:** they have `posixc` 0.56 of `5e0716c030`, the reference system has 0.57 (one repair in how a descriptor's number is reserved). The fourth build has 0.57, and no other verdict changed with it.
+
+**RM++, the words put aside as well** (`RunCommand()` saves and restores them, as until 2023). *Predicted: T23 right, T30 v_one wrong, all else as RM+.* **Confirmed in all 177 lines.** T23 and `errwho` right, T30 *v_one* wrong in 4 of 4 runs. `hookload` *c* and *k* right again on this build.
+
+| 177 verdicts of RM++ against | Better | Worse |
+| --- | --- | --- |
+| unchanged AROS | 17 | T30 *v_one* (2 lines, H1); T08 *a, d*, T20 *l*, T29 *c* (F76, as in parts 1 and 2) |
+| part 1 | 4 | T30 *v_one*, 2 lines |
+| **part 2** | 0 | **T30 *v_one*, 2 lines** |
+
+*(T26 d, only reported and not judged, is left out. T23 c, wrong before, is inconclusive now, as in parts 1 and 2; it counts for neither.)* **The suite sees one difference between some 260 lines and the 3172 of parts 1 and 2: H1.**
+
+### What the suite does not see
+
+*A suite that passes is not enough* (principle 7). [`again`](../tests/part-2/again.c), a library that closes its C library and stays, one run each:
+
+| | Unchanged | **RM++** | Part 2, without rule Q |
+| --- | --- | --- | --- |
+| *h, i, j*: is the first block still there? | **whole** | **GONE** | whole |
+| *l*: the same, loaded by a program without `stdc` | GONE | GONE | whole |
+| *u*: given away in a call, then unloaded | LOST | LOST | LOST |
+| *x*: the same, the library names itself | LOST | LOST | whole |
+| *s, g*: bytes missing for each round | 0 | 0 | **78 480** (F98) |
+
+**RM++ takes memory away from a library where unchanged AROS leaves it** (*h, i, j*). It stays there today only because the library shares the memory of the program that loads it; so says our reading, *and it is a behaviour that worked* (principle 12). **As it is, names alone are therefore no candidate.** *Threads, order at an end, and several CPUs are not covered by any of this.*
 
 ### Three surprises, and they are the best part
 
@@ -126,9 +150,9 @@ Against **unchanged** AROS, RM also loses T08 *a, d*, T20 *l*, T29 *c*: F76, *th
 | `errno` of a running program is set to 0 while a library is unloaded (T26) | the library's C library closes now, *and its last calls write to the `errno` of whoever runs* | M holds for the **end** of a library as for its beginning. `lddemon` can do both |
 | `errno` of the last program is still seen by the next (T25), *predicted right, stayed wrong* | **a third place that guesses:** `stdc` finds `errno` by a word of the task, which a program inherits from its caller | the same question again. *Emptying all words is no way: `posixc` finds by them what a program inherits rightly, its caller's descriptors* |
 
-**So the "small change" is as small as the number of places that guess.** *We found four: the base, the pool, `errno`, and the block.* We had known two when we began. **A fifth can not be excluded.**
+**So the "small change" is as small as the number of places that guess.** *We found four: the base, the pool, `errno`, and the block; and a fifth thing of another kind, the words that nobody puts back.* We had known two when we began. **More can not be excluded.**
 
-**What names alone do not give** (**run**, [`again`](../tests/part-2/again.c)): a library that closes its C library during its set-up and opens it again loses its first block, *also in a case where unchanged AROS keeps it by accident* (*i, j*). A block that a library gave away goes when it is unloaded (*u, x*), as in unchanged AROS. *These are rule Q and H1.*
+**So what names alone do not give is about memory that outlives something:** the closing of a C library (rules M and Q) and the unloading of a library (H1).
 
 ## 5. What our own layer still adds
 

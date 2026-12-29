@@ -117,7 +117,7 @@ They carry the interfaces and contracts of classic AmigaOS. That does not make t
 5. **A program that takes over `posixc`'s bases** in place of exchanging them. The exchange was the one extra duty that the statement had to undo.
 6. **What to do when nobody can say anything any more** (`RemTask()`, crash): the account of part 1, the voluntary record of [section 3](#the-initiative-of-1996-to-1998-three-questions), or as today. *A question of contract, before one of mechanism.*
 
-**Order proposed, by what decides most about borders:** 1 (done, tests only), then 6 with the record of 1997 (begun: [on record, and given back](record-and-recovery.md)), then 2 and 3. *Before each: which duty, whose, what a classic program could see, what would refute it.*
+**Order proposed, by what decides most about borders:** 1 (done, tests only), then 6 with the record of 1997 (done with test programs: [a removed program](record-and-recovery.md#6-tried-a-program-that-was-removed)), then 2 and 3. *Before each: which duty, whose, what a classic program could see, what would refute it.*
 
 ## 7. What this page can not say
 

@@ -3,6 +3,7 @@
  *   closed           closes a library that the startup code had opened, takes its base away, leaves
  *   nest             runs itself with "leave" inside, by RunCommand(), then works on and looks at what it had; ends.  nestl: the same, leaves itself
  *   thread, threadl  a thread works on for 2 s after our end by Exit(), and says in T:thread.txt how it went. threadl: it has ended before
+ *   threadc          as thread, and the program had changed its directory with chdir()
  *   race             four threads that end just before, during or after our end
  *   (from Workbench, without arguments: thread)
  * -DCTOR: leaves from a constructor.  -DATEXIT: from an exit function.  -DMISSING: a library is declared that is not there, and may be missing.  -DNEEDED: must not */
@@ -64,7 +65,7 @@ int main(int argc, char **argv)
 #endif
     if (!strcmp(how, "closed")) { CloseLibrary(IFFParseBase); IFFParseBase = NULL; }
     if (!strncmp(how, "nest", 4)) return nest(how[4]);
-    if (!strncmp(how, "thread", 6)) { pthread_t t; pthread_create(&t, NULL, works, how[6] ? "x" : NULL); if (how[6]) { pthread_join(t, NULL); } else Delay(5); }
+    if (!strncmp(how, "thread", 6)) { pthread_t t; if (how[6] == 'c') chdir("SYS:C"); pthread_create(&t, NULL, works, how[6] == 'l' ? "x" : NULL); if (how[6] == 'l') { pthread_join(t, NULL); } else Delay(5); }
     if (!strcmp(how, "race")) { struct DateStamp d; int i; pthread_t t; DateStamp(&d); for (i = 0; i < 4; i++) pthread_create(&t, NULL, brief, (void *)(IPTR)((d.ds_Tick * 7 + i * 5) % 13)); if (d.ds_Tick % 3) Delay(d.ds_Tick % 3); }
     Exit(0); return 0;
 }

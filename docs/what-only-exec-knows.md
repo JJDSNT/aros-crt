@@ -82,6 +82,8 @@
 
 The kernel code is common to all ports with several CPUs. *Run on the PC only.* The [change](../patches/part-2/experiments/remtask-window.diff) is a tool to show the cause and not a proposed correction.
 
+*By the owner, 2026-12-29: a contingent fault. It does not refute what exec can guarantee; it is a condition of the later qualification on several CPUs, and no part of the present question.*
+
 ## 6. No change is proposed
 
 **Here only for later:** exec would call one function, if there is one, in `RemTask()` after the wait and before memory goes; and its service task the same when it reads `TS_INVALID`. *What a classic program could see: nothing.*

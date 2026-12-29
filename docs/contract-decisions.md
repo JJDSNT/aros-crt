@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: viability first; faults of AROS on the way are no blockade
+
+By the owner. We examine exec, dos and the others **to learn whether our CRT can be built upon this approach,** and not to qualify or perfect them as a whole.
+
+- **A contingent fault of an implementation does not refute what a component can guarantee.** F105 is the example: exec *can* say that a task has stopped. It stays on record as a condition of the later qualification with several CPUs, and neither blocks nor diverts this investigation.
+- **First:** recovery of what was put on record voluntarily, how long resources last, whose duty is what, with the classic contracts kept.
+- Not every deficiency of AROS has to be solved before we can say whether to build on this.
+
+*This does not relax the qualification:* a patch with an unexplained failure is still not qualified.
+
 ## 2026-12-28: responsibilities and borders of AROS itself; freedom is no need
 
 By the owner, in several messages of the same day.

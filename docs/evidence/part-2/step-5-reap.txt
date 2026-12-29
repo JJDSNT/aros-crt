@@ -1,0 +1,177 @@
+reap: a program is removed by RemTask(), and a process that stands in for it does what its startup code had put on record. Small build, branch exit-statement, hosted x86_64, one CPU, 2026-12-29. No change in AROS. Each block is a guest of its own unless it shows several commands
+-- v1
+[v1] reap -wait 10: rc 0
+        ended wait: rounds 10, on record 11, no process 0; bases stay: stdc 40 stdcio 20 posixc 10; bytes a round 235736; its file is still open
+[v1] reap wait 10: rc 0
+        ended wait: rounds 10, on record 11, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3884; its file is still open
+[v1] reap -nest 5: rc 0
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 40 stdcio 20 posixc 10; bytes a round 502876
+[v1] reap nest 5: rc 0
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 146080
+[v1] reap -self 5: rc 0
+        ended self: rounds 5, on record 6, no process 0; bases stay: stdc 20 stdcio 10 posixc 5; bytes a round 238624
+-- v2
+[v2] reap -thread: rc 0
+        ended thread: rounds 1, on record 2, no process 0; bases stay: stdc 4 stdcio 2 posixc 1; bytes a round 240320; ok  the thread worked on: 100 turns, 0 bad
+[v2] reap thread: rc 0
+        ended thread: rounds 1, on record 2, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 7584; ok  the thread worked on: 100 turns, 0 bad
+[v2] reap thread 2: rc 0
+        ended thread: rounds 2, on record 3, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5528; ok  the thread worked on: 100 turns, 0 bad
+-- v4
+[v4] reap +wait 10: rc 0
+        ended wait: rounds 10, on record 11, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3878; its file is closed
+[v4] reap +nest 5: rc 0
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 146064
+-- w1
+[w1] reap -wait 5: rc 0
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 20 stdcio 10 posixc 5; bytes a round 236153; its file is still open
+-- w2
+[w2] reap wait 5: rc 0
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4288; its file is closed
+-- w3
+[w3] reap !wait 3: rc 0
+    NOT hangs wait: rounds 0, on record 1, no process 0; its file is still open
+    Task : 0x000000004321AD20 - stands in
+    Error: 0x80000002 - Hardware bus fault/address error
+-- w4
+[w4] reap -give 5: rc 0
+        ended give: rounds 5, on record 6, no process 0; bases stay: stdc 20 stdcio 10 posixc 5; bytes a round 236169; given memory changed 0
+-- w5
+[w5] reap give 5: rc 0
+        ended give: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4275; given memory changed 6
+-- w6
+[w6] reap +wait 5: rc 0
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4288; its file is closed
+-- h1
+[h1] reap heap 300: rc 0
+        ended heap: rounds 300, on record 301, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3511
+-- h3
+[h3] reap -heap 100: rc 0
+        ended heap: rounds 100, on record 101, no process 0; bases stay: stdc 400 stdcio 200 posixc 100; bytes a round 267679
+-- h4
+[h4] reap -files 100: rc 0
+        ended files: rounds 100, on record 101, no process 0; bases stay: stdc 400 stdcio 200 posixc 100; bytes a round 130114
+-- h5
+[h5] reap heap 299: rc 0
+        ended heap: rounds 299, on record 300, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 3514
+-- h2
+[h2] reap files 300: DID NOT END
+    Task : 0x00000000421F8EA0 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x000000004040A310) Offset 0x00000000000001AE
+    RUN INCOMPLETE
+-- h6
+[h6] reap files 299: DID NOT END
+    Task : 0x0000000043956750 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000040A2F310) Offset 0x00000000000001AE
+    RUN INCOMPLETE
+-- f1
+[f1] reap files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 7032
+    Task : 0x000000004328E590 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000041185310) Offset 0x00000000000001AE
+-- f2
+[f2] reap files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5676
+    Task : 0x0000000041E71400 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000050E63310) Offset 0x00000000000001AE
+-- f3
+[f3] reap files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5810
+    Task : 0x00000000435675A0 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000040296310) Offset 0x00000000000001AE
+-- f4
+[f4] reap files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5546
+    Task : 0x000000004187A400 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x000000005086C310) Offset 0x00000000000001AE
+-- f5
+[f5] reap files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5758
+    Task : 0x00000000429C48C0 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000050E1E310) Offset 0x00000000000001AE
+-- f6
+[f6] reap files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 5451
+    Task : 0x0000000042B53EA0 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000051B46310) Offset 0x00000000000001AE
+-- g1
+[g1] reap -files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 240 stdcio 120 posixc 60; bytes a round 130239
+-- g2
+[g2] reap -files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 240 stdcio 120 posixc 60; bytes a round 130692
+    Task : 0x00000000412EC400 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x00000000502DE310) Offset 0x00000000000001AE
+-- g3
+[g3] reap -files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 240 stdcio 120 posixc 60; bytes a round 130509
+    Task : 0x000000004398C590 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000041305310) Offset 0x00000000000001AE
+-- g4
+[g4] reap -files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 240 stdcio 120 posixc 60; bytes a round 130562
+    Task : 0x00000000418BCCE0 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x0000000050155310) Offset 0x00000000000001AE
+-- g5
+[g5] reap -files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 240 stdcio 120 posixc 60; bytes a round 130153
+    Task : 0x000000004245D400 - removed
+    Error: 0x07000004 - unexpected DOS packet received
+    Function dopacket (0x00000000406F9310) Offset 0x00000000000001AE
+-- g6
+[g6] reap -files 60: rc 0
+        ended files: rounds 60, on record 61, no process 0; bases stay: stdc 240 stdcio 120 posixc 60; bytes a round 130279
+-- d2
+[d2] reap dir 5: rc 0
+        ended dir: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4361; its file is closed
+
+=== chdir(), Exit(), and a thread that is the last: d0 unchanged AROS, others the small build
+-- d0
+[d0] CD: rc 0
+    System:
+[d0] oldexits threadc: rc 0
+[d0] CD: rc 0
+    System:C
+[d0] CD: rc 0
+    System:C
+[d0] CD RAM:: rc 0
+[d0] CD: rc 0
+    RAM Disk:
+-- d1
+[d1] CD: rc 0
+    System:
+[d1] exits threadc: rc 0
+[d1] CD: rc 0
+    System:C
+[d1] CD: rc 0
+    System:C
+[d1] CD RAM:: rc 0
+[d1] CD: rc 0
+    RAM Disk:
+-- d3
+[d3] after /exits threadc: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+-- d4
+[d4] exits threadc: rc 0
+[d4] CD RAM:: rc 0
+[d4] CD: rc 0
+    RAM Disk:
+[d4] List SYS:C/exits: rc 0
+    Directory "SYS:C" on Tuesday 12/29/26:
+    exits                      87856 ---rwed Today       00:25:09
+    1 file - 172 blocks used
+[d4] CD SYS:: rc 0
+[d4] CD: rc 0
+    System:

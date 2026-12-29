@@ -32,7 +32,7 @@
 
 **The legitimate context of a client is preserved:** a thread that works for a client, with its agreement, sets that client's base with `__aros_setoffsettable()`, as SDL does today. The correction acts before the thread's code, so what that code sets wins.
 
-**Seen later (2026-12-29):** the library's own base outlives the client, but its C library state is not that of the call that made the thread, unless the client happens to be the loader. [Both rules run side by side](coherent-crt.md#9-first-attempt-to-refute-threads-of-a-module-with-relative-bases). *The decision stays in force; what is meant when nothing is said comes up again with the rules.*
+**Seen later (2026-12-29):** the library's own base outlives the client, but its C library state is not that of the call that made the thread, unless the client happens to be the loader. [Both rules run side by side](coherent-crt.md#9-first-attempt-to-refute-threads-of-a-module-with-relative-bases). *The decision stays in force, and what is meant when nothing is said is [decided](design-part-1.md#creator-responsible-beneficiary): the library.*
 
 **Rejected:** *`__aros_getoffsettable()` returns the library's base when the task has none*: smaller, and covers every kind of task, but hides the call of somebody who really has no base, in every library. *Search thread 0 last*: a new thread is recognised, a new client is not (G2, G3). *Clear thread 0 when its task ends*: needs a hook in the task's end, for something nobody needs.
 

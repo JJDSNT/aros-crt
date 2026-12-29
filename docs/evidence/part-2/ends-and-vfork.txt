@@ -1,0 +1,258 @@
+Second and third attempt to refute the coherent C library. Hosted x86_64, one CPU, 2026-12-29. Tests: tests/part-2/tlast.c, tests/part-2/tfork.c
+Known before: docs/who-leaves-last.md (code and libraries after Exit()); QA on vfork()/exec(); crt-contracts.md (umask of the child stays in the parent)
+
+PREDICTIONS, from reading 5e0716c030, before any run.
+ A thread of the program that can not be cancelled goes on 2 s after main() has left; it then uses a stream, a file number, malloc(), umask():
+ E1 r, e (return, exit()): the program waits for the thread. atexit() functions run BEFORE the thread is done, while it works on; stream, number and heap still serve it.
+ E2 c (thread can be cancelled): it is stopped after the atexit() functions; its cleanup handler can still use the stream.
+ E3 p (pthread_exit() in main()): crash, for the jump buffer of thread 0 is never set. POSIX: the program goes on until its last thread, then ends as by exit(0).
+ E4 x (exit() in the thread): main() is told to break, the program ends by its own exit code, atexit() once, in the program's task.
+ E5 X (Exit(), code kept by "after"): unchanged and M: the thread's work is right. Part 2 (O): crash, as in who-leaves-last.md. Synthesis: not known.
+ It refutes the proposal if the thread's right work needs the context CLOSED and OPEN at once, or if the moment of closing is known to nobody.
+
+ The child of vfork() does it, _exit()s, and the parent looks:
+ V1 numbers of files, chdir(): apart. umask(), signal(), setenv(), atexit(): stay in the parent. Block and stream made by the child: live on in the parent, against vfork()'s own text (a heap for the child, removed at _exit()).
+ V2 case w, another thread of the program works while the child lives: it sees the child's umask() and the child's getpid(), but its own table of files.
+ V3 one base serves two identities at once, by a field that names the task (fd_pretend_task). So "a base points to its context" can not be the whole way to the context:
+    the name for whom the task works now has to take part. It refutes the proposal if some state can neither be copied to the child, nor stay the program's, nor be the thread's.
+
+RESULTS. E1, E2 hold; E4: the thread alone ends, the program goes on (main() waits in Delay() and never looks at the break). E3: does not end, no crash seen. E5 holds; synthesis: right, nothing left.
+V1 wrong for the stream: its number is not known in the parent, so writing and closing fail; the rest holds. V2 and V3 hold.
+Void and not shown: 'tlast p' and a control started by Run; both logs were empty. 'after' says 'the thread did not come to its end' because it looks for a file that tlast does not write.
+In part 2's log of x the line of main() is missing: two tasks wrote the log at once (fault of the test). e was run on the unchanged system only.
+
+=== unchanged, tlast r e c x
+[e1] tlast r: rc 0
+[e1] tlast L: rc 0
+        main() leaves by 114
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[e1] tlast e: rc 0
+[e1] tlast L: rc 0
+        main() leaves by 101
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[e1] tlast c: rc 0
+[e1] tlast L: rc 0
+        main() leaves by 99
+        atexit() runs in the program's task; thread done: 0
+        the cancelled thread cleans up; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[e1] tlast x: rc 0
+[e1] tlast L: rc 0
+        main() leaves by 120
+        the thread calls exit() 0
+        main() was NOT ended by the thread's exit() 0
+        atexit() runs in the program's task; thread done: 0
+
+=== unchanged, tlast p
+[i3] after /tlast p: DID NOT END
+[i3] tlast L: DID NOT END
+    RUN INCOMPLETE
+
+=== unchanged, tlast X
+[h0] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 4 stdcio 2 posixc 1
+[h0] tlast L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+
+=== M.2-p, X
+[hM] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 4 stdcio 2 posixc 1
+[hM] tlast L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+
+=== parts 1 and 2, X
+[hO] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 1 stdcio 1 posixc 1
+[hO] tlast L: rc 0
+        main() leaves by 88
+    TRAP:
+    Task : 0x0000000042BCE030 - pthread thread #1              
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000433132ED
+    Module tlast Segment 1 .text (0x000000004330ED10) Offset 0x00000000000045DD
+    Function __sprintf_StdCBase_wrapper (0x00000000433132E0) Offset 0x000000000000000D
+
+=== synthesis, X
+[hS] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[hS] tlast L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+
+=== unchanged, tfork
+[f1] tfork ufFcvgem: rc 0
+        u: umask of the parent 077: THE CHILD'S
+        f: number 4 in the parent: not known, apart
+        F: the parent's file: still open, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() THE CHILD'S
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 5000 of 5000 whole in the parent
+[f1] tfork a: rc 0
+        a: put down
+        a: the child's atexit() function ran at the parent's end
+
+=== unchanged, tfork s
+[f2] tfork s: rc 0
+        s: the child's stream: write -1, fclose -1
+
+=== unchanged, tfork w
+[f3] tfork w: rc 0
+        w: the thread, while the child lives (umask 077): umask 077 THE CHILD'S; getpid() THE CHILD'S; the program's file, which the child closed: open; the child's file: not known
+
+=== unchanged, tfork l
+[f4] tfork l: rc 0
+        l: a library reads the child's file 4: right
+
+=== M.2-p
+[gM] tlast r: rc 0
+[gM] tlast L: rc 0
+        main() leaves by 114
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[gM] tlast c: rc 0
+[gM] tlast L: rc 0
+        main() leaves by 99
+        atexit() runs in the program's task; thread done: 0
+        the cancelled thread cleans up; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[gM] tlast x: rc 0
+[gM] tlast L: rc 0
+        main() leaves by 120
+        the thread calls exit() 0
+        main() was NOT ended by the thread's exit() 0
+        atexit() runs in the program's task; thread done: 0
+[gM] tfork ufFcvgem: rc 0
+        u: umask of the parent 077: THE CHILD'S
+        f: number 4 in the parent: not known, apart
+        F: the parent's file: still open, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() THE CHILD'S
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 5000 of 5000 whole in the parent
+[gM] tfork a: rc 0
+        a: put down
+        a: the child's atexit() function ran at the parent's end
+[gM] tfork s: rc 0
+        s: the child's stream: write -1, fclose -1
+[gM] tfork w: rc 0
+        w: the thread, while the child lives (umask 077): umask 077 THE CHILD'S; getpid() THE CHILD'S; the program's file, which the child closed: open; the child's file: not known
+
+=== parts 1 and 2
+[gO] tlast r: rc 0
+[gO] tlast L: rc 0
+        main() leaves by 114
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[gO] tlast c: rc 0
+[gO] tlast L: rc 0
+        main() leaves by 99
+        atexit() runs in the program's task; thread done: 0
+        the cancelled thread cleans up; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[gO] tlast x: rc 0
+[gO] tlast L: rc 0
+        the thread calls exit() 0
+        main() was NOT ended by the thread's exit() 0
+        atexit() runs in the program's task; thread done: 0
+[gO] tfork ufFcvgem: rc 0
+        u: umask of the parent 077: THE CHILD'S
+        f: number 4 in the parent: not known, apart
+        F: the parent's file: still open, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() THE CHILD'S
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 5000 of 5000 whole in the parent
+[gO] tfork a: rc 0
+        a: put down
+        a: the child's atexit() function ran at the parent's end
+[gO] tfork s: rc 0
+        s: the child's stream: write -1, fclose -1
+[gO] tfork w: rc 0
+        w: the thread, while the child lives (umask 077): umask 077 THE CHILD'S; getpid() THE CHILD'S; the program's file, which the child closed: open; the child's file: not known
+
+=== synthesis
+[gS] tlast r: rc 0
+[gS] tlast L: rc 0
+        main() leaves by 114
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[gS] tlast c: rc 0
+[gS] tlast L: rc 0
+        main() leaves by 99
+        atexit() runs in the program's task; thread done: 0
+        the cancelled thread cleans up; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[gS] tlast x: rc 0
+[gS] tlast L: rc 0
+        main() leaves by 120
+        the thread calls exit() 0
+        main() was NOT ended by the thread's exit() 0
+        atexit() runs in the program's task; thread done: 0
+[gS] tfork ufFcvgem: rc 0
+        u: umask of the parent 077: THE CHILD'S
+        f: number 4 in the parent: not known, apart
+        F: the parent's file: still open, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() THE CHILD'S
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 5000 of 5000 whole in the parent
+[gS] tfork a: rc 0
+        a: put down
+        a: the child's atexit() function ran at the parent's end
+[gS] tfork s: rc 0
+        s: the child's stream: write -1, fclose -1
+[gS] tfork w: rc 0
+        w: the thread, while the child lives (umask 077): umask 077 THE CHILD'S; getpid() THE CHILD'S; the program's file, which the child closed: open; the child's file: not known

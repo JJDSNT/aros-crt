@@ -18,6 +18,10 @@ By the owner, in two messages. No contract in force is changed.
 2. If one has to stay, it is investigated: **does it meet a legitimate and independent responsibility, or does it show that the organization is insufficient?**
 3. Until the first is shown, it counts against the proposal. The reservation must not weaken the power to refute our own hypothesis.
 
+## 2026-12-29: use what is decided on tasks and roles
+
+By the owner. The results are to be confronted with the [contract of the life of tasks](task-life-contract.md) and the [three roles](design-part-1.md#creator-responsible-beneficiary): what stays valid, what is new, what has to be revised. Not to restore the earlier implementation, but to give its guarantees a place in the organization now investigated. Neither rediscover, nor make oracles of earlier decisions. **No mechanism of its own for threads.** Result: [the three together](coherent-crt.md#12-the-three-together-and-what-we-knew-before).
+
 ## 2026-12-29: the architectural purpose of the initiative
 
 By the owner: *to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution.* [Full text](purpose.md). No contract changed.

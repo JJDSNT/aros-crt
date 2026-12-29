@@ -43,6 +43,8 @@ The same line runs through its history: 2011 took the state out of the task; 201
 | **the context is closed** | what belongs to the identity alone is ended in order: `atexit()`, streams written out, files closed | the C library concerned |
 | **a resource goes** | its last legitimate holder is done, or it is given back | the service that keeps this kind |
 
+*This table is a poorer form of rule [E1](task-life-contract.md#the-end-of-a-run), which is in force:* **logical end, withdrawal, release.** It lacks the withdrawal (nobody without a right finds the state any more, before another program begins in the task), and its first line is wrong where a thread goes on after `main()`. *E1 counts.*
+
 They may come together, as for a program without threads; they need not. Blocks of a module that has gone (H1, G2, G3), files that a child has inherited, and the code of a program whose thread goes on are the known cases where they part. *Who counts as a holder is a question of the contract for each kind of resource, and is not answered by the end of an identity.*
 
 | Component | Holds, and answers for | Does not know |
@@ -141,7 +143,7 @@ The usual program behaves alike in M, in parts 1 and 2 and in the synthesis: non
 ### What it does not show
 
 - **Modules with relative bases** whose own threads call the C library: run since, [section 9](#9-first-attempt-to-refute-threads-of-a-module-with-relative-bases).
-- A thread that outlives its program; `vfork()`; threads that open `posixc` by their own call, which get another base in every form.
+- A thread that outlives its program and `vfork()`: run since, sections 10 and 11. Threads that open `posixc` by their own call, which get another base in every form.
 - Several CPUs; many threads in one base at the same time. *The usual program does that today already, but it was not strained here.*
 - Programs whose data is shared by several runs: the trial's single table is not for them. There the way has to go by the name of the run.
 - Why relative linking was brought in: its text says that a thread finds the program's pointer empty. *We did not see that with the usual linking.* There may be a case that we do not know.
@@ -165,10 +167,79 @@ If the client has loaded the library itself, the own base gives the left column 
 
 1. **The proposal is not refuted here, but was incomplete.** Two questions are answered by one pointer today: *for whom does the thread work*, and *how long does what it uses live*. Each rule answers one and fails at the other. *This is the owner's reservation, met in a run.*
 2. **Saying the identity is needed and not enough.** The thread has to count as a holder as well. That this gives both columns their right half is *a prediction, not shown*: it is for the slice.
-3. **Both intentions are legitimate.** A thread that serves the library itself, and one that does part of a client's call. AROS can not tell them apart; the module can. The decision for F54 stays in force, with the way for a module to name another base. *Which one is meant when nothing is said is a question for the rules of step 2.*
+3. ~~Which of the two is meant when nothing is said is a question for the rules.~~ *Wrong, corrected the same day after a remark of the owner:* **it was decided and shown already.** A library's thread works for the library until something else is said, and for whom is asked for each *piece of work*, not once for a thread ([contract](task-life-contract.md#whose-is-a-task), W1 to W4; [three roles](design-part-1.md#creator-responsible-beneficiary)). *So "the maker's base for the whole life of the thread", our trial, is no candidate:* wrong for a pool of workers. See [section 12](#12-the-three-together-and-what-we-knew-before).
 4. **A library with a base for each task or opener works in the identity of its client,** as far as the C library goes. For `bz2`, whose calls take a `FILE *` of the client, that is a legitimate use to be kept. One C library context for each module would break it.
 5. **Compensations:** the hook could go in every case, with no difference. `fd_owner` was *not* taken out, so nothing is said about it here.
 
 ### Not shown
 
 Several CPUs; real libraries (`z1`, `lzma`, `bz2` and `usergroup` have `norootrellibs`, so their own base has no C library at all, F58); a library that is unloaded while its thread runs.
+
+## 10. Second attempt: a thread that goes on after its program
+
+Hosted x86_64, one CPU; [predictions and output](evidence/part-2/ends-and-vfork.txt), [`tlast`](../tests/part-2/tlast.c). For the code and the libraries this was answered in [who leaves last](who-leaves-last.md). Here the *state* is asked for.
+
+| `main()` leaves by | Unchanged AROS |
+| --- | --- |
+| `return`, `exit()` | the exit functions run at once; the thread works on for 2 s, with stream, number of a file, `malloc()` and the program's block all right; the program waits for it |
+| `return`, thread can be cancelled | the same order; its cleanup function can still write |
+| `Exit()`, code kept | right, but 4, 2 and 1 bases stay for good. M: the same. Parts 1 and 2: **crash.** Synthesis: **right, and nothing stays** |
+| `pthread_exit()` | **does not end** (F106). POSIX: the program lives until its last thread. AROS's own text promises the function to created threads only |
+| the *thread* calls `exit()` | only the thread ends; the program is asked to break. *Known, by design of the source* |
+
+**Not refuted.** End and release fall apart by themselves in the most ordinary case: the exit functions are over while a thread still writes. What has to be told is the *logical end*; the last user then releases.
+
+**A tension with our own contract, for the owner.** [T3](task-life-contract.md#tasks-at-the-end-of-a-run) says that a surviving task keeps its *memory*, but that files not handed to it are closed. After `Exit()` unchanged AROS keeps them open and usable, and so does the synthesis. T3 is of 26 December, the rule that legitimate behaviour is kept (principle 12) of the 27th. *We do not decide which gives way.*
+
+## 11. Third attempt: `vfork()`
+
+[`tfork`](../tests/part-2/tfork.c). The child works on its parent's task until `_exit()`.
+
+| State that the child changes | In the parent, unchanged AROS and all three lines |
+| --- | --- |
+| numbers of files, directory | apart |
+| `umask()`, `signal()`, `setenv()`, `atexit()` | **stay in the parent** (POSIX leaves it open; `umask()` [known](crt-contracts.md)) |
+| a block of `malloc()` | whole in the parent. *`vfork()`'s own text says that the child has a heap of its own, removed at `_exit()`* |
+| a stream | object there, its number gone: writing and closing fail |
+| **another thread of the program, meanwhile** | right table of files; but **the child's `umask()` and the child's `getpid()`** (F107) |
+
+**This refutes one sentence of ours:** that a base points to its context. *One base serves two identities at the same moment.* Files are right only because `fd_pretend_task` names the task; what is found through the base alone is wrong for the other thread.
+
+**So: the base says which C library, the name for whom the task works now says whose state.** With that the child is no special case: its task works for the child, then for the parent again. No state was found that can neither be copied, nor stay, nor be the thread's. *Whether the child's heap follows the text or today's behaviour is a question of contract.*
+
+## 12. The three together, and what we knew before
+
+Asked by the owner: do we use what we had? *Partly not.* Roles and ends were [decided](task-life-contract.md) and [run](design-part-1.md#creator-responsible-beneficiary) on 26 and 27 December, on x86_64, m68k and AArch64 with four CPUs.
+
+| | |
+| --- | --- |
+| **Stays valid** | creator, responsible, beneficiary and context are four questions; the creator decides none. Said by the library for each job (`BeginTaskContext()`), ended with it; nothing said: the library. Three steps of an end. A client that is worked for is held |
+| **New** | **1.** What it costs that state hangs on the base. "The library's own base" is *not* its own state: `posixc` has one for each task, so it is that of whoever loaded the library (rule W5 broken, seen in a run). **2.** The surviving thread seen for each kind of state. **3.** `vfork()` is a beneficiary for a time, by the same operation |
+| **To be revised** | *ours of today:* the three moments, the base that points to the context, the open question of section 9. *Ours of part 1:* its limit "**changing the context does not change the base in use**". It was taken for a matter of rules; it is one of *where state lies*. *Perhaps T3,* see section 10 |
+
+**`errno` shows the way already.** Since step 5 of part 1 it is found through the name and not through the base: a context on top has its own, and afterwards the old one is back, on the same three targets ([results](design-part-1.md#step-5-results)). *The slice would do for heap, streams, files and `umask` what was done for `errno`.* That this works for them is not shown.
+
+### Who is responsible for what
+
+| Question | Answered by | Seen where it is missing |
+| --- | --- | --- |
+| **which C library?** (access) | genmodule, startup code: the base | F54: a thread without a base |
+| **for whom now?** (identity) | whoever knows: `dos` for a program, `libpthread` for its threads, the library for a job, `vfork()` for the child. Carried by `task.resource` | sections 9 and 11: guessed from the base |
+| **what is it?** (state) | the C library concerned, for each name | `umask()` and streams, wherever a base stands for a name |
+| **until when?** (life) | logical end: who knows it; release: who keeps the resource, after its last legitimate user | parts 1 and 2 after `Exit()` |
+
+**The same fault in all three:** *one pointer to a base answers all four questions.* No mechanism for threads is needed beside this, nor one for `vfork()`.
+
+### The compensating mechanisms, by the owner's [criterion](contract-decisions.md#2026-12-29-refute-first-then-build-once-what-a-compensation-that-stays-has-to-show)
+
+| | Behind it | Expected in the slice |
+| --- | --- | --- |
+| hook of `posixc` for threads | none of its own seen: taken out in every case but one, no difference. *The exception:* programs linked with `relbases.o`, where the heap depends on it | goes, together with `relbases.o`'s base for each task |
+| `fd_owner` | leads from a wrong base to the right table | goes. *Not taken out yet* |
+| `fd_pretend_owner`, `fd_pretend_task` | **a legitimate duty:** the name of the task, for one kind of state | the duty stays, for all kinds; the special form goes |
+
+*If one of them has to stay, that counts against the proposal until its own duty is shown.*
+
+### Still able to refute it
+
+The way to state by name on every call: its price, above all on m68k, and what happens without memory. Many threads and several CPUs. Calls with no name at all: a plain task with a borrowed base. Separate openings, which keep a state of their own today. *All of this section is one CPU, x86_64, but for what is quoted from part 1.*

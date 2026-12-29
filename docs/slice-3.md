@@ -131,7 +131,7 @@ Branch `slice-3`, [`slice-3.diff`](../patches/part-2/experiments/slice-3.diff): 
 | the same, taken in A's call | 0 of 6 | 4 | 5 | 5 | 5 |
 | **`play`**, 3 histories: lost of who had loaded it (G2) | 4 of 4 | 0 | **0** | 0 | 0 |
 | lost of who was given it, somebody else had loaded it (G3) | 15 of 15 | 15 | **0** | 0 | 0 |
-| kept though only a third one lives, who had opened it but was not given it | 0 of 29 | 0 of 32 | **0 of 39** | *all 39* | *all 39* |
+| kept though only a third one lives, who had opened it but was not given it | 0 of 28 | 0 of 32 | **0 of 39** | *all 39* | *all 39* |
 | kept for nobody; missing in the end | 0; 0 | 0; 0 | 0; 0 | 0; 0 | 0; 0 |
 | **child**: 200 children forget 30000 bytes each | 0 KB stay | **5996 KB** | 0 KB | 0 KB | 0 KB |
 | block of the child used by the parent (F, T) | lost | **whole** | lost | lost | lost |
@@ -160,7 +160,7 @@ Branch `slice-3`, [`slice-3.diff`](../patches/part-2/experiments/slice-3.diff): 
 
 *That no user is known is left out of account here.*
 
-**Intention.** A program has been given a block and told: it is yours, release it with `free()`. It has done nothing wrong, and the block must not vanish by something that it can neither see nor influence. **We find this legitimate,** on three grounds: the interface gives the block away (QA-044); a block from `AllocVec()` given in the same way survives on every AmigaOS; and *when* a library is unloaded depends on how short memory is, so the fault would be silent and rare.
+**Intention.** A program has been given a block and told: it is yours, release it with `free()`. It has done nothing wrong, and the block must not vanish by something that it can neither see nor influence. **We find this legitimate,** on three grounds: the interface gives the block away (QA-044); a block from `AllocVec()` given in the same way does survive the library ([shown](ground-of-h1.md#2-what-speaks-for-it-and-what-against)); and *when* a library is unloaded depends on how short memory is, so the fault would be silent and rare.
 
 **Against it** stands: no text promises it; libnix loses such a block; from 2013 until October 2026 AROS did too; and a program can protect itself by not closing the library. *These speak about what was, and about a way out. None says that the intention is wrong.*
 

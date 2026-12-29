@@ -170,3 +170,113 @@ EXl cimp : 36
 P2-o p2exits threadl: 995
 
 === suite 2.7, EXl against the small build before: main 130 lines, complement 248 lines of the judge; no verdict differs, one number by 16 bytes
+
+=== uses of RunCommand(). ru: unchanged; rf: first form (libpthread takes cli_Module); rs: second (dos keeps the code it loaded). a: caller unloads at once; b: execl(); c: resident, removed meanwhile; d: Shell; e: processes
+-- rua
+[rua] after !oldexits end: rc 0
+    C:oldexits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[rua] after !oldexits thread: rc 0
+    C:oldexits NOT the thread did not come to its end; bases stay: stdc 6 stdcio 3 posixc 2
+[rua] after !oldexits thread: DID NOT END
+    Task : 0x000000004262BEF0 - pthread thread #1              
+    Task : 0x0000000041F3AB30 - pthread thread #1              
+    RUN INCOMPLETE
+-- rfa
+[rfa] after !exits1 end: rc 0
+    C:exits1 NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[rfa] after !exits1 thread: rc 0
+    C:exits1 NOT the thread did not come to its end; bases stay: stdc 6 stdcio 3 posixc 2
+[rfa] after !exits1 thread: DID NOT END
+    Task : 0x0000000042CA9910 - pthread thread #1              
+    Task : 0x0000000043429020 - pthread thread #1              
+    RUN INCOMPLETE
+-- rsa
+[rsa] after !exits end: rc 0
+    C:exits NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[rsa] after !exits thread: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+[rsa] after !exits thread: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+-- rub
+[rub] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 27 stdcio 5 posixc 2
+    free 256789600
+[rub] execs C:oldexits thread: rc 0
+[rub] after -: DID NOT END
+[rub] execs C:oldexits thread: DID NOT END
+[rub] after -: DID NOT END
+    Task : 0x0000000041927EA0 - pthread thread #1              
+    RUN INCOMPLETE
+-- rfb
+[rfb] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255890432
+[rfb] execs C:exits1 thread: rc 0
+[rfb] after -: DID NOT END
+[rfb] execs C:exits1 thread: DID NOT END
+[rfb] after -: DID NOT END
+    Task : 0x0000000041E26E20 - pthread thread #1              
+    RUN INCOMPLETE
+-- rsb
+[rsb] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255890160
+[rsb] execs C:exits thread: rc 0
+[rsb] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873136
+[rsb] execs C:exits thread: rc 0
+[rsb] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873088
+-- ruc
+[ruc] Resident oldexits C:oldexits PURE: rc 0
+[ruc] oldexits thread: rc 0
+[ruc] Resident oldexits REMOVE: rc 0
+[ruc] after -: DID NOT END
+[ruc] oldexits end: DID NOT END
+    Task : 0x0000000042BDFC40 - pthread thread #1              
+    RUN INCOMPLETE
+-- rfc
+[rfc] Resident exits1 C:exits1 PURE: rc 0
+[rfc] exits1 thread: rc 0
+[rfc] Resident exits1 REMOVE: rc 0
+[rfc] after -: DID NOT END
+[rfc] exits1 end: DID NOT END
+    Task : 0x0000000042AE9380 - pthread thread #1              
+    RUN INCOMPLETE
+-- rsc
+[rsc] Resident exits C:exits PURE: rc 0
+[rsc] exits thread: rc 0
+[rsc] Resident exits REMOVE: rc 0
+[rsc] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255872944
+[rsc] exits end: rc 0
+-- rsd
+[rsd] after -: rc 0
+     NOT the thread did not come to its end; bases stay: stdc 30 stdcio 6 posixc 3
+    free 255890080
+[rsd] exits thread: rc 0
+[rsd] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873088
+[rsd] exits thread: rc 0
+[rsd] after -: rc 0
+     ; bases stay: stdc 30 stdcio 6 posixc 3
+    ok  the thread worked on: 100 turns, 0 bad
+    free 255873056
+[rsd] exits end: rc 0
+-- rse
+[rse] after /exits thread: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad
+[rse] after =exits: rc 0
+    C:exits ; bases stay: stdc 0 stdcio 0 posixc 0
+    ok  the thread worked on: 100 turns, 0 bad

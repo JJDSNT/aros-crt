@@ -64,7 +64,46 @@ A program leaves by `Exit()`; a thread goes on. It still uses three things, and 
 
 ## Limits
 
-- **A caller of `RunCommand()` that keeps the code** and unloads it when the call comes back can not be told. Then the code goes under the thread, *as today.* A resident command keeps its code as long as nobody removes it: its count of users is lowered too early.
+- ~~A caller of `RunCommand()` that unloads the code itself can not be told.~~ *True of this first form only: [second form](#the-code-without-the-shells-conventions).*
 - Only threads of `libpthread`. A thread that is removed, crashes, or calls `Exit()` itself is never counted down: all stays. *Nothing goes too early.*
 - An ordinary end now waits until `dos` has the threads back. A library with threads that is unloaded can so wait a little longer; *not tried under `Forbid()`.*
 - **One CPU.** The model assumes that all CPUs see one order of steps; the code uses atomic operations for that. *Not run.*
+
+## The code, without the Shell's conventions
+
+*Asked by the owner after the first results: do not presume that the conventions of the Shell cover all uses of `RunCommand()`.* They do not, **by reading:**
+
+| Who runs a program with `RunCommand()` | Who unloads it, and when | Does it look into `cli_Module`? |
+| --- | --- | --- |
+| the Shell | itself, at once | yes |
+| the Shell, a resident command | whoever removes the command later | it lowers the count of uses if `cli_Module` is not empty |
+| `execl()` and its kind in `posixc` | `posixc`, at once | **no;** there `cli_Module` is another program's |
+| `dos` at the start of the system; any program of others | itself | **no** |
+| a process (`NP_Seglist`), Workbench | `dos`, at the end of the process | no: `pr_SegList` |
+
+*And the first form had `libpthread` write into the data of the Shell and of `dos`: a duty of others.*
+
+**Second form.** `dos` has a private record of each seglist that it loaded, and looks it up in `UnLoadSeg()`. *Read; it is there today.* So the owner of loaded code can note *"still in use"* in it: when a program has left and others go on in its code, `dos` holds the code, before the call comes back. `UnLoadSeg()` of code that is held says yes, and it goes with the last one. `libpthread` only counts. No memory, no new interface.
+
+*What a caller can see:* `UnLoadSeg()` succeeds and the memory comes back later. Today it comes back at once, under the thread. *Only programs whose `libpthread` counts are concerned.*
+
+Predictions, before the runs; "first" is the form with `cli_Module`:
+
+| | Case | Unchanged | First | Second |
+| --- | --- | --- | --- | --- |
+| **R1** | the caller unloads as soon as `RunCommand()` has come back | crash | crash | right |
+| **R2** | `execl()` | crash | crash | right |
+| **R3** | a resident command that is removed while the thread runs | crash | crash | right |
+| **R4** | Shell, process, Workbench | crash, crash, crash | right | right |
+| **R5** | after the last one | - | - | code and bases back, no growth but as before |
+
+**Run: all as predicted** ([output](evidence/part-2/step-5-exit.txt), last part). R4 of the unchanged system was run in the Shell only. In the second form 152 cases of missing memory are right too, and 32 bytes stay for each program (F82) in place of some 80: *the rest had come from the first form.*
+
+**So the duration of code belongs to `dos`,** which loads it and frees it. It needs to be told of a use, and then no caller of `RunCommand()` has to know anything. *What `cli_Module` seemed to give was the special case of one caller.*
+
+**Still open:**
+
+- Code that `dos` did not load (built into the ROM, unpacked by the program itself, `InternalLoadSeg()` with functions of others) has no record and can not be held. *Self-unpacking programs of the 68k do not carry this startup code.*
+- **The stack** that `RunCommand()` gave the program is freed when it comes back, and what the thread was given from there goes with it. *POSIX says the same of `main()` after `pthread_exit()`; for `Exit()` we found no contract.*
+- `UnLoadSeg()` holds a semaphore for a moment, as today; at `Exit()` one is now asked for too, where threads go on. **H7 speaks of ends that may come under `Forbid()`; `Exit()` is none, but the end of a last thread is close to it.** To be looked at with several CPUs.
+- A library that is unloaded while a task runs in it is `lddemon`'s question, not this one.

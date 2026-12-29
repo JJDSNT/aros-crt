@@ -21,9 +21,9 @@ Nothing here is an oracle: not AROS as it is, not our parts 1 and 2, not 1997, n
 | **in a later call** (C, F99) | *only the library's code* | nobody can | **run:** naming cures it | a rule that is right for silent source |
 | **what the startup code had opened** (E) | the startup code | *our part 2*, by return addresses again (F84) | **run**, [exit by statement](exit-by-statement.md) | a start that fails half-way and leaves something else than an ordinary end |
 | **the program's libraries are in use by a thread** | `libpthread` | nobody | **run**, [who leaves last](who-leaves-last.md) | threads made by `CreateNewProc()`: *seen by neither architecture* |
-| **the program's code is in use** | whoever unloads it, *if told* | nobody | **run** | a caller of `RunCommand()` who keeps the code itself: can not be told |
+| **the program's code is in use** | `dos`, which loaded it and has a record of it, *if told* | nobody | **run:** [every use of `RunCommand()`](who-leaves-last.md#the-code-without-the-shells-conventions) | code that `dos` did not load |
 | **nobody runs in this code any more** | only who called it | `libpthread` says "finished" while still inside | *model*; **run** | a way to say it from inside |
-| **a task has stopped on every CPU** | `exec` | `task.resource`, in front of `RemTask()` | **read only** | AROS SMP |
+| **a task has stopped on every CPU** | `exec` | `task.resource`, in front of `RemTask()` | **run on several CPUs,** [narrower than we thought](what-only-exec-knows.md) | - |
 | **a base can be found by who opened it** | genmodule's code, in a word of the task | nobody: the failure to write that word is ignored | **run**, F104 | - |
 | **what a heap, a stream, `errno` is, and how it goes** | CRT | - | - | - |
 | **a block outlives its library for who opened that library** (H1) | the opening: `lddemon`. *The need: nobody has said so* | part 2, holders | **run**; ground undecided | classic and present contracts; F85, c2 |
@@ -60,7 +60,7 @@ They carry the interfaces and contracts of classic AmigaOS. That does not make t
 | **dos** closes a program's libraries by itself (step 3 of part 2) | **no:** it needs return addresses, and the startup code knows better | what `Exit()` leaves is documented; it chose cautiously | **not dos's duty** |
 | **exec** keeps an account of memory or openings for each task | **no**, not the third | *much:* on classic systems memory and openings of a task stay when it ends, and may have been given to others on purpose | **against the character of the system** |
 
-**What was used and existed already:** `cli_Module` emptied by a program that keeps its code; `pr_SegList`, unloaded by `dos` after the last instruction of a process. *The surviving thread needed no new convention for its code. That is a hint of evolution and not of a foreign body.*
+**What existed already:** `dos` keeps a record of every seglist that it loaded, and looks it up when it unloads. *The surviving thread needed one more note in it, no new interface. That is a hint of evolution and not of a foreign body.* Our first form used `cli_Module` and `pr_SegList`; it served the Shell and processes only, and wrote into data of others.
 
 ### The initiative of 1996 to 1998: three questions
 
@@ -84,7 +84,7 @@ They carry the interfaces and contracts of classic AmigaOS. That does not make t
 
 **Can it be evolved with what is known today?** *In part it has been, without our having set out to:* the word in the task, set aside and brought back, is what R, M and C use; the small build has a number in it in place of an account. **What we left out is the one thing it was made for:** to give back what a program had on record *when that program can not do it itself.* Part 1 can; the small build and AROS can not.
 
-> **H, to be tried:** *a voluntary record of a run, in the place of 1997, with what the startup code and the C library have opened themselves, gone through by a component that stays.* It would not see what a program opens by its own calls, so the classic contract stands. **What may refute it:** what is on record is reached through code or memory that has gone; H5, if a note needs room; a use that goes on in a thread. *If it needs an account of ownership after all, that is an argument for part 1.*
+> **H, [weighed since](record-and-recovery.md):** *a voluntary record of a run, in the place of 1997, with what the startup code and the C library have opened themselves, gone through by a component that stays.* It would not see what a program opens by its own calls, so the classic contract stands. **What may refute it:** what is on record is reached through code or memory that has gone; H5, if a note needs room; a use that goes on in a thread. *If it needs an account of ownership after all, that is an argument for part 1.*
 
 ## 4. What stays necessary of the earlier work
 
@@ -110,14 +110,14 @@ They carry the interfaces and contracts of classic AmigaOS. That does not make t
 
 ## 6. Alternatives that deserve to be opened again
 
-1. **Exec tells that a task has stopped, on every CPU, before its stack goes.** *It does not depend on which implementation is chosen,* and F95, F100, the hooks and the records on stacks all wait for it. First step: tests on AROS SMP, no change.
+1. **Exec tells that a task has stopped, on every CPU, before its memory goes.** [Tested since, unchanged AROS](what-only-exec-knows.md): exec keeps to it itself, but for F105. Only two things need its word: records in the memory of a task that is removed by others, and the end of a task that ends by itself.
 2. **`dos` tells that it has left a program's code.** One word in this test; the general form is a small counter of users, as in run-down protection. *Who else needs it:* the five components that ask "has my worker left my code for good?" ([identity and ends](identity-and-ends.md#4-the-components-one-by-one)). **H:** the same guarantee, not the same place: they are not called by `CallEntry()` of a program.
 3. **H1 with the fact from `lddemon` and the policy in `stdc`,** *beside* the examination whether H1 is a need.
 4. **A place for a task's words that can not be missing.** Today the first use may have to ask for memory, *also in the middle of a call through a base,* where no answer is possible (F104). Exec could give it at the birth of the task. *A contingent limit in the sense of principle 16.*
 5. **A program that takes over `posixc`'s bases** in place of exchanging them. The exchange was the one extra duty that the statement had to undo.
 6. **What to do when nobody can say anything any more** (`RemTask()`, crash): the account of part 1, the voluntary record of [section 3](#the-initiative-of-1996-to-1998-three-questions), or as today. *A question of contract, before one of mechanism.*
 
-**Order proposed, by what decides most about borders:** 1 (tests only), then 6 with the record of 1997 on the build machine, then 2 and 3. *Before each: which duty, whose, what a classic program could see, what would refute it.*
+**Order proposed, by what decides most about borders:** 1 (done, tests only), then 6 with the record of 1997 (begun: [on record, and given back](record-and-recovery.md)), then 2 and 3. *Before each: which duty, whose, what a classic program could see, what would refute it.*
 
 ## 7. What this page can not say
 

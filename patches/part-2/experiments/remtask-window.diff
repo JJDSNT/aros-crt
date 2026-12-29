@@ -1,0 +1,27 @@
+--- a/rom/kernel/kernel_intr.c
++++ b/rom/kernel/kernel_intr.c
+@@ -153,7 +153,24 @@
+             /* Run task scheduling sequence */
+             if (core_Schedule())
+             {
++#if defined(__AROSEXEC_SMP__) && defined(FLAG_SCHEDEVICT_SET)
++                /* TEST BUILD: the time between the look at the task and the switch made longer, for the task of the test only */
++                struct Task *last = GET_THIS_TASK;
++                volatile ULONG k;
++
++                if (last && last->tc_Node.ln_Name && last->tc_Node.ln_Name[0] == 'v' && last->tc_Node.ln_Name[1] == 'i' && last->tc_Node.ln_Name[2] == 'c')
++                    for (k = 0; k < 1000000; k++);
++#endif
+                 cpu_Switch(regs);
++#if defined(__AROSEXEC_SMP__) && defined(FLAG_SCHEDEVICT_SET)
++                /* TEST BUILD: removed in that time: say so, as core_EvictTask() does */
++                if (last && (last->tc_State == TS_TOMBSTONED) && (last->tc_Flags & TF_ETASK) && IntETask(last->tc_UnionETask.tc_ETask)->iet_Evict)
++                {
++                    TDNESTCOUNT_SET(-1);
++                    FLAG_SCHEDEVICT_SET;
++                    __atomic_store_n(&last->tc_State, TS_INVALID, __ATOMIC_RELEASE);
++                }
++#endif
+                 cpu_Dispatch(regs);
+             }
+         }

@@ -1,5 +1,6 @@
 /* Original project material, MIT licence. usage: after NAME ARG    Runs C:NAME, keeps its code, and looks after it for 5 s: what goes on in its code must be right although the program has left.
  *   Memory that becomes free is overwritten meanwhile. Then T:thread.txt, if the thread came to its end, and how many bases are open more than before *   after =NAME ARG, after /NAME ARG: as a process of its own whose code dos.library unloads; = as from Workbench, / with a CLI
+ *   after !NAME ARG: unloads the code as soon as RunCommand() has come back, as any caller may
  *   after -: runs nothing. For a program that the Shell ran just before, whose code the Shell gives back: how many bases are open, how much memory is free
  */
 #include "probe.h"
@@ -22,9 +23,9 @@ static LONG run(char *args, ULONG length)
     if (args[0] == '-') { for (i = 0; i < 140; i++) { churn(); Delay(2); } }
     for (i = 0; args[i] > ' '; i++) name[2 + i] = args[i]; name[2 + i] = 0; while (args[i] == ' ') i++; a = args + i; for (n = 0; a[n]; n++);
     if (args[0] == '-') { for (i = 0; i < 3; i++) was[i] = 0; name[0] = 0; seg = 0; goto look; }
-    int kind = args[0]; if (kind == '=' || kind == '/') for (i = 2; (name[i] = name[i + 1]); i++);
+    int kind = args[0]; if (kind == '=' || kind == '/' || kind == '!') for (i = 2; (name[i] = name[i + 1]); i++);
     DeleteFile("T:thread.txt"); if (!(seg = LoadSeg(name))) return 20; for (i = 0; i < 3; i++) keep[i] = OpenLibrary(lib[i], 0); for (i = 0; i < 3; i++) was[i] = open_(lib[i]);
-    if (kind == '=' || kind == '/') process(seg, a, kind == '='); else RunCommand(seg, 65536, a, n); for (i = 0; i < 125; i++) { churn(); Delay(2); }
+    if (kind == '=' || kind == '/') process(seg, a, kind == '='); else RunCommand(seg, 65536, a, n); if (kind == '!') UnLoadSeg(seg); for (i = 0; i < 125; i++) { churn(); Delay(2); }
 look:
     if ((f = Open("T:thread.txt", MODE_OLDFILE))) { got = Read(f, b, 79); Close(f); } b[got > 0 ? got : 0] = 0;
     say(S("%s%s; bases stay: stdc %id stdcio %id posixc %id\n"), S(name), S(got > 0 ? " " : " NOT the thread did not come to its end"), (IPTR)(open_(lib[0]) - was[0]), (IPTR)(open_(lib[1]) - was[1]), (IPTR)(open_(lib[2]) - was[2])); if (got > 0) say(S("%s"), S(b));

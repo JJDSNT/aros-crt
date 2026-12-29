@@ -1,0 +1,34 @@
+1121 histories of up to 6 events that have an end
+AROS and classic: nobody
+    stays for good: on record, after exit: 179
+    stays for good: on record, after removed: 179
+    stays for good: on record, after return: 139
+    stays, not on record (classic contract): 497
+1998 as it was: at the program's own end only
+    stays for good: on record, after exit: 179
+    stays for good: on record, after removed: 179
+    stays, not on record (classic contract): 497
+    taken from whom it was given to: 68
++ after Exit()
+    stays for good: on record, after removed: 179
+    stays, not on record (classic contract): 497
+    taken from whom it was given to: 151
+    taken while a thread uses it: 40
++ after Exit(), when the last thread has gone
+    stays for good: on record, after removed: 179
+    stays, not on record (classic contract): 497
+    taken from whom it was given to: 151
++ forced, at once
+    stays, not on record (classic contract): 497
+    taken from whom it was given to: 234
+    taken while a thread uses it: 80
++ forced, after the last thread
+    stays, not on record (classic contract): 497
+    taken from whom it was given to: 234
++ and "given" is said
+    stays, not on record (classic contract): 497
+the same, but before it has stopped
+    stays, not on record (classic contract): 497
+    taken while the program still runs: 403
+everything of the task, no record needed
+    taken from whom it was given to: 234

@@ -8,7 +8,7 @@ By subject. For an overview begin with the [README of the project](../README.md)
 - [Roadmap](roadmap.md); [its assessment](roadmap-assessment.md); [the old one, 2026-12-21](roadmap-2026-12-21.md)
 - [Register by maturity](../AI_context/register.md), [findings](../AI_context/findings.md), [open points](open-points.md), [pending matters](pending-matters.md)
 - [Scope](scope.md), [compatibility](compatibility.md)
-- **[Which duty belongs to whom](responsibilities.md)**: the whole architecture after the experiments, begin here. With it [who leaves last](who-leaves-last.md), threads that outlive their program, and [the end by `Exit()`, told by the startup code](exit-by-statement.md)
+- **[Which duty belongs to whom](responsibilities.md)**: the whole architecture after the experiments, begin here. With it [who leaves last](who-leaves-last.md), threads that outlive their program; [what only exec knows](what-only-exec-knows.md), run on several CPUs; [on record, and given back](record-and-recovery.md), 1996 as a way of its own; and [the end by `Exit()`, told by the startup code](exit-by-statement.md)
 - **[What a demand for old binaries has cost us](what-binaries-cost-us.md)**: alternatives that are open again
 
 ## The problem and its causes

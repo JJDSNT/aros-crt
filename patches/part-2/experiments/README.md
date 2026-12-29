@@ -8,6 +8,7 @@
 | `run-notice.diff` | **unchanged** `5e0716c030` | alternative E: a number for each run and `TNA_RUNENDS` in the existing hooks, a trial client in `bsdsocket` | [the same page](../../../docs/identity-in-aros.md#3-what-taskresource-has-already) |
 | `small-q.diff` | **unchanged** `5e0716c030`; contains `one-mechanism.diff` | rule Q kept by `stdc` alone, one memory for each module's number | [page](../../../docs/rule-q-in-the-crt.md) |
 | `exit-statement.diff` | `small-q.diff` | the startup code says what is to be closed after `Exit()`; `libpthread` counts who is in the code, `dos` lowers the count; F104 in genmodule | [page](../../../docs/exit-by-statement.md), [threads](../../../docs/who-leaves-last.md) |
+| `remtask-window.diff` | **unchanged** `5e0716c030`, pc-x86_64-smp | shows the cause of F105: a time made longer, and the missing word; without its second part it hangs. *No correction* | [page](../../../docs/what-only-exec-knows.md#5-f105-remtask-can-wait-for-ever) |
 | `one-mechanism.diff` | **unchanged** `5e0716c030`; contains `run-notice.diff` without its client in `bsdsocket` | the hooks called outside the lock; genmodule, `malloc()` and `lddemon` use the number of the run | [page](../../../docs/one-mechanism.md) |
 | `rule-q.diff` | part 2; since taken over as [`0007`](../0007-a-loaded-library-keeps-one-memory.patch) | one memory for each loading of a library; it gets it back when it opens the C library again | [page](../../../docs/closing-the-crt.md#rule-q-run) |
 

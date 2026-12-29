@@ -175,7 +175,7 @@ index 725f6b27..f0389b5a 100644
      }
  
 diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
-index 0c2dbe10..6fa5c4db 100644
+index 0c2dbe10..7396b5ed 100644
 --- a/compiler/pthread/pthread.c
 +++ b/compiler/pthread/pthread.c
 @@ -41,6 +41,10 @@
@@ -222,52 +222,15 @@ index 0c2dbe10..6fa5c4db 100644
  
      // the main thread's slot stays usable for later exit code
      ObtainSemaphore(&thread_sem);
-@@ -2833,6 +2849,103 @@ void __pthread_Exit_Func(void)
+@@ -2833,6 +2849,51 @@ void __pthread_Exit_Func(void)
  #if defined(__AROS__) || (defined(__AMIGA__) && !defined(__MORPHOS__))
  ADD2INIT(__pthread_Init_Func, 0);
  ADD2EXIT(__pthread_Exit_Func, 0);
 +
 +/* TEST BUILD: the program left by Exit(). Its threads were not asked to end, and nobody waits for them: Exit() never did.
 +   They work on in the program's code and with its libraries, so both stay until the last of them has gone. We count who is
-+   in the code; dos.library lowers the count, for that can not be said from inside (tp_Users) */
++   in the code; dos.library lowers the count, for that can not be said from inside (tp_Users), and keeps the code */
 +extern void __startup_left(struct ExecBase *) __attribute__((weak));    /* not in a library */
-+
-+static BPTR leftcode;
-+
-+static BOOL IsOurs(BPTR code)
-+{
-+    for (; code; code = AROS_SEG_NEXT(code))
-+        if ((UBYTE *)IsOurs >= (UBYTE *)AROS_SEG_BASE(code) && (UBYTE *)IsOurs < (UBYTE *)AROS_SEG_BASE(code) + AROS_SEG_SIZE(code))
-+            return TRUE;
-+    return FALSE;
-+}
-+
-+static BOOL IsResident(BPTR code)
-+{
-+    struct Segment *seg;
-+    BOOL found = FALSE;
-+
-+    Forbid();
-+    for (seg = BADDR(((struct DosInfo *)BADDR(DOSBase->dl_Root->rn_Info))->di_ResList); seg && !found; seg = BADDR(seg->seg_Next))
-+        found = seg->seg_Seg == code;
-+    Permit();
-+    return found;
-+}
-+
-+/* Where the code to be unloaded is written down for this process: a Shell looks into cli_Module, as the Kickstart's does,
-+   and dos.library into pr_SegList. If it is in neither, whoever called RunCommand() has it, and we can not keep it */
-+static BPTR *CodePlace(BOOL empty)
-+{
-+    struct Process *me = (struct Process *)GET_THIS_TASK;
-+    struct CommandLineInterface *cli = BADDR(me->pr_CLI);
-+    BPTR *segs = BADDR(me->pr_SegList);
-+
-+    if (cli && (empty || (IsOurs(cli->cli_Module) && !IsResident(cli->cli_Module))))
-+        return &cli->cli_Module;
-+    if (segs && (empty || ((me->pr_Flags & PRF_FREESEGLIST) && IsOurs(segs[3]))))
-+        return &segs[3];
-+    return NULL;
-+}
 +
 +static void Forget(void)
 +{
@@ -287,14 +250,6 @@ index 0c2dbe10..6fa5c4db 100644
 +/* Called by dos.library for the last one, in whatever task that was */
 +void _pthread_last_one(struct ExecBase *sysbase)
 +{
-+    BPTR *place;
-+
-+    if (leftcode && (place = CodePlace(TRUE)))
-+    {
-+        *place = leftcode;
-+        if (GET_THIS_TASK != mainthread.task)
-+            ((struct Process *)GET_THIS_TASK)->pr_Flags |= PRF_FREESEGLIST;
-+    }
 +    __startup_left(sysbase);
 +}
 +
@@ -302,18 +257,11 @@ index 0c2dbe10..6fa5c4db 100644
 +{
 +    struct Library *TaskResBase = _pthread_taskres;
 +    struct TaskProgram *program;
-+    BPTR *place;
 +
 +    if (threads_used == 0)
 +        return 1;
 +    if (__atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) > 1)
 +    {
-+        /* The code first: from the moment on when we do not count any more, a thread may be the last */
-+        if ((place = CodePlace(FALSE)))
-+        {
-+            leftcode = *place;
-+            *place = BNULL;
-+        }
 +        program = CurrentTaskProgram();
 +        program->tp_Last = _pthread_last_one;
 +        program->tp_Users = &_pthread_users;
@@ -397,8 +345,23 @@ index ac315f72..c00e00cb 100644
  
  /* .c */
  extern int SemaphoreIsInvalid(struct SignalSemaphore *sem);
+diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
+index 35f226c8..62a105e5 100644
+--- a/rom/dos/dos_intern.h
++++ b/rom/dos/dos_intern.h
+@@ -276,6 +276,10 @@ struct markerarray
+ #define  __is_task(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_TASK)
+ #define  __is_process(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_PROCESS)
+ 
++/* unloadseg.c */
++BOOL code_Hold(APTR place, struct DosLibrary *DOSBase);
++void code_Drop(APTR place, struct DosLibrary *DOSBase);
++
+ struct seginfo
+ {
+     struct MinNode node;
 diff --git a/rom/dos/exit.c b/rom/dos/exit.c
-index 1bd6ff5f..92961f26 100644
+index 1bd6ff5f..ba8ed3eb 100644
 --- a/rom/dos/exit.c
 +++ b/rom/dos/exit.c
 @@ -8,6 +8,10 @@
@@ -436,7 +399,7 @@ index 1bd6ff5f..92961f26 100644
      if (setjmp(ss.state))
      {
          /*
-@@ -121,11 +135,40 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
+@@ -121,11 +135,54 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
  
          Enable(); /* We Disable()d in Exit() */
  
@@ -451,6 +414,14 @@ index 1bd6ff5f..92961f26 100644
 +            program.tp_Left = NULL;
 +            program.tp_HasLeft = TRUE;
 +            left(SysBase);
++            if (program.tp_Users)
++            {
++                /* Whoever ran it may unload it as soon as we return. dos.library loaded it, and keeps it for those who go on */
++                struct DosLibrary *DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
++
++                code_Hold(program.tp_Last, DOSBase);
++                CloseLibrary((struct Library *)DOSBase);
++            }
 +            me->pr_Result2 = result2;
 +        }
 +        ret = ss.retval;
@@ -473,12 +444,103 @@ index 1bd6ff5f..92961f26 100644
 +
 +            program.tp_HasLeft = TRUE;
 +            last(SysBase);
++            {
++                struct DosLibrary *DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
++
++                code_Drop(last, DOSBase);
++                CloseLibrary((struct Library *)DOSBase);
++            }
 +            me->pr_Result2 = result2;
 +        }
 +        RemTaskProgram(&program);
 +    }
 +    return ret;
  }
+diff --git a/rom/dos/unloadseg.c b/rom/dos/unloadseg.c
+index 69dadff2..6fdbc00c 100644
+--- a/rom/dos/unloadseg.c
++++ b/rom/dos/unloadseg.c
+@@ -8,6 +8,7 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/kernel.h>
++#include <proto/dos.h>
+ 
+ #include <dos/dos.h>
+ #include <exec/types.h>
+@@ -48,6 +49,50 @@ static AROS_UFH3(void, FreeFunc,
+     AROS_USERFUNC_EXIT
+ }
+ 
++/*
++ * TEST BUILD: code that is in use although whoever ran it has got it back: a program has left by Exit() and threads of it
++ * go on. dos.library keeps a record of each seglist that it loaded; how many use it stands in ln_Pri there, and whether it was to
++ * be unloaded meanwhile in ln_Type. Then the last one unloads it. Whoever calls UnLoadSeg() need not know of it.
++ */
++#define SEGTYPE_UNLOADED 0x80
++
++static struct Node *code_Find(APTR place, struct DosLibrary *DOSBase)
++{
++    struct Node *segnode;
++    BPTR code;
++
++    ForeachNode(&IDosBase(DOSBase)->segdata, segnode)
++        for (code = (BPTR)segnode->ln_Name; code; code = AROS_SEG_NEXT(code))
++            if ((UBYTE *)place >= (UBYTE *)AROS_SEG_BASE(code) && (UBYTE *)place < (UBYTE *)AROS_SEG_BASE(code) + AROS_SEG_SIZE(code))
++                return segnode;
++    return NULL;
++}
++
++/* place: any address in the code. FALSE if we have not loaded it: then it can not be kept */
++BOOL code_Hold(APTR place, struct DosLibrary *DOSBase)
++{
++    struct Node *segnode;
++
++    ObtainSemaphore(&IDosBase(DOSBase)->segsem);
++    if ((segnode = code_Find(place, DOSBase)))
++        segnode->ln_Pri++;
++    ReleaseSemaphore(&IDosBase(DOSBase)->segsem);
++    return segnode != NULL;
++}
++
++void code_Drop(APTR place, struct DosLibrary *DOSBase)
++{
++    struct Node *segnode;
++    BPTR unload = BNULL;
++
++    ObtainSemaphore(&IDosBase(DOSBase)->segsem);
++    if ((segnode = code_Find(place, DOSBase)) && segnode->ln_Pri > 0 && --segnode->ln_Pri == 0 && (segnode->ln_Type & SEGTYPE_UNLOADED))
++        unload = (BPTR)segnode->ln_Name;
++    ReleaseSemaphore(&IDosBase(DOSBase)->segsem);
++    if (unload)
++        UnLoadSeg(unload);
++}
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -89,6 +134,21 @@ static AROS_UFH3(void, FreeFunc,
+ 
+     if (seglist)
+     {
++        struct Node *used;
++        BOOL later = FALSE;
++
++        ObtainSemaphore(&IDosBase(DOSBase)->segsem);
++        ForeachNode(&IDosBase(DOSBase)->segdata, used)
++            if (used->ln_Name == (char *)seglist)
++            {
++                if ((later = used->ln_Pri > 0))
++                    used->ln_Type |= SEGTYPE_UNLOADED;
++                break;
++            }
++        ReleaseSemaphore(&IDosBase(DOSBase)->segsem);
++        if (later)
++            return DOSTRUE;
++
+         success = InternalUnLoadSeg(seglist, (VOID_FUNC)FreeFunc);
+         if (success)
+         {
 diff --git a/rom/task/run.c b/rom/task/run.c
 index 5eedaf30..b808beec 100644
 --- a/rom/task/run.c

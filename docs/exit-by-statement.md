@@ -62,7 +62,7 @@
 | **E9** | **the first form was not enough,** though its test passed: the Shell unloads the code all the same, and nothing ever came back. [Who leaves last](who-leaves-last.md) |
 | **E10** | closed; a thread that has ended leaves about 50 bytes for each program, in part 2 about 1000 |
 | **E13** | 0 bytes: F84 does not arise |
-| **E14** | whole suite: every verdict as on the small build before. *So it sees nothing of all this* |
+| **E14** | whole suite: every verdict as on the small build before, also with the second form of [who leaves last](who-leaves-last.md#the-code-without-the-shells-conventions). *So it sees nothing of all this* |
 
 **F104, the crash at the start.** When a library that has a base for each task is opened, the base's address is written into a word of the task. That can need memory. The code written by genmodule did not look whether it had succeeded; and if the opening failed later, the word went on naming a base that was freed. *Unchanged AROS crashes in the same place in a process that is new, at its 9th request, part 2 at the 12th.* In a Shell it goes well there, as the room exists already. **We had first taken it for a regression of the small build, and our first repair, of one of the two words, changed nothing.**
 

@@ -1,0 +1,78 @@
+stops: when a task ends. Unchanged AROS 5e0716c030, 2026-12-28, four CPUs in QEMU 8.2.2 (TCG). First version of the program, first run, on the PC: 'NOT mode 0 round 2: no end' (RemTask() from another CPU not back after 3 s); not seen again
+== native PC
+    4 CPUs
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 637813, longest 3847450; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 49181607, longest 66397523; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 299050, longest 622023; state when told 2
+== AArch64
+    4 CPUs
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 17975, longest 45398; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 1421283, longest 1580132; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 13978, longest 42499; state when told 2
+== PC again, 1a
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 593241, longest 1646668; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 54397609, longest 62252496; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 362126, longest 837092; state when told 2
+== PC again, 1b
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 551863, longest 1498547; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 55977406, longest 70088863; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 332829, longest 712984; state when told 2
+== PC again, 2a
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 551639, longest 1229979; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 57152849, longest 77403198; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 308904, longest 568648; state when told 2
+== PC again, 2b
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 593173, longest 1260849; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 57115547, longest 67851747; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 402113, longest 890789; state when told 2
+== PC again, 3a
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 515176, longest 1296401; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 56519438, longest 68724667; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 261706, longest 593724; state when told 2
+== PC again, 3b
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 695456, longest 1423337; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 57242108, longest 73154243; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 396484, longest 670432; state when told 2
+== PC again, 4a
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 514522, longest 2103157; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 58162806, longest 67358384; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 304350, longest 743879; state when told 2
+== PC again, 4b
+    other: 30 of 30 rounds valid; after the news it still ran in its own code: 30; after RemTask() came back: 0; from the news to that: mean 520324, longest 1547644; state when told 2
+    same : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 58958580, longest 80046741; state when told 3
+    self : 30 of 30 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 339838, longest 987932; state when told 2
+
+== the hang: 'stops ROUNDS' as it was then, two more guests, 100 rounds
+[pc-h1] stops 100: DID NOT END
+    NOT mode 0 round 46: no end. Meant for 2 3, seen on 2 3; victim state 7, counts no more; actor state 2; hook 1; Forbid 0
+[pc-h1] stops 100: DID NOT END
+    other: 100 of 100 rounds valid; after the news it still ran in its own code: 100; after RemTask() came back: 0; from the news to that: mean 6111672, longest 39818090; state when told 2
+    same : 100 of 100 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 78309289, longest 119277866; state when told 3
+    self : 100 of 100 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 1093683, longest 10720091; state when told 2
+    other: 100 of 100 rounds valid; after the news it still ran in its own code: 100; after RemTask() came back: 0; from the news to that: mean 1215891, longest 16019487; state when told 2
+    same : 100 of 100 rounds valid; after the news it still ran in its own code: 0; after RemTask() came back: 0; from the news to that: mean 94928458, longest 131275739; state when told 3
+    self : 100 of 100 rounds valid; after the news it still ran in its own code: 0; after TS_INVALID: 0; from the news to that: mean 1266924, longest 8666619; state when told 2
+
+== 900 rounds each with (c) and without (o) other busy tasks, RemTask() straight after the hook: no hang
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+    other: 150 of 150 rounds valid; after the news it still ran in its own code: 150; after RemTask() came back: 0; from
+
+== RemTask() at any moment of the turns. kw: time between the look and the switch made longer in the kernel; km: the same, and TS_INVALID published; kn: the kernel of that build unchanged; k0: unchanged AROS
+kw3: [pc-ww3] stops 200 c: DID NOT END     NOT mode 0 round 2: no end. Meant for 3 1, seen on 3 1; victim state 7, counts no more; actor state 2; hook 1; Forbid 0 
+kw4: [pc-ww4] stops 200 c: DID NOT END     NOT mode 0 round 4: no end. Meant for 2 3, seen on 2 3; victim state 7, counts no more; actor state 2; hook 1; Forbid 0 
+kw6: [pc-ww6] stops 200 c: DID NOT END     NOT mode 0 round 0: no end. Meant for 1 2, seen on 1 2; victim state 7, counts no more; actor state 2; hook 1; Forbid 0 
+km3:     other: 200 of 200 rounds valid; after the news it still ran in its own code: 180; after RemTask() came back: 0; from the news to that: mean 73702004, longest 141803664; state when told 3 
+km4:     other: 200 of 200 rounds valid; after the news it still ran in its own code: 174; after RemTask() came back: 0; from the news to that: mean 70461369, longest 139762206; state when told 3 
+km6:     other: 200 of 200 rounds valid; after the news it still ran in its own code: 174; after RemTask() came back: 0; from the news to that: mean 68889673, longest 142687290; state when told 3 
+kn5:     other: 200 of 200 rounds valid; after the news it still ran in its own code: 189; after RemTask() came back: 0; from the news to that: mean 62859736, longest 133708081; state when told 2 
+k05:     other: 200 of 200 rounds valid; after the news it still ran in its own code: 194; after RemTask() came back: 0; from the news to that: mean 68572013, longest 134036730; state when told 2 

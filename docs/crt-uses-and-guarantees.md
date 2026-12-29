@@ -4,7 +4,7 @@
 
 Date: 2026-12-25. Two surveys asked for by the project owner after the [second-order review](foundation-review.md), which had found that our investigation knew the failures of the present model better than its legitimate uses.
 
-**By reading only.** Source at upstream `5e0716c030`; symbol tables of the reference guest `d02e9b6ff6` ([data and script](evidence/crt-use-survey/README.md)); sources of the ported libraries as AROS fetches them. Nothing was run, no mechanism is chosen, the [roadmap](roadmap.md) is unchanged.
+**By reading only.** Source at upstream `5e0716c030`; symbol tables of the reference guest `d02e9b6ff6` ([data and script](evidence/crt-use-survey/README.md)); sources of the ported libraries as AROS fetches them. Nothing was run, no mechanism is chosen, the [roadmap](roadmap-2026-12-26.md) is unchanged.
 
 Marks: **D-src** read in the source or in a symbol table, **D-exp** shown by an earlier experiment of ours, **I** interpretation or prediction, **Q** open.
 

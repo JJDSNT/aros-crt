@@ -91,12 +91,12 @@ The one case is `vfork()` in a thread: on m68k and on the PC the thread may stop
 
 ## Roadmap
 
-*A [new version](docs/roadmap-proposal.md) is proposed and waits for the owner's decision; the [present one](docs/roadmap.md) is in force until then.* The new one separates what had been one sequence, viability and qualification:
+The [roadmap](docs/roadmap.md) separates viability from qualification. The [former one](docs/roadmap-2026-12-26.md) is kept as a record.
 
 | | Stage | Goal |
 | --- | --- | --- |
-| **Viability** | **Slice 1**: identity, state, custody | *run; judgement due* |
-| | **Slice 2**: two facts in one call | a library that works for itself and for its client at once. The hardest test of the separation |
+| **Viability** | **Slice 1**: identity, state, custody | *done: viable within its limits* |
+| | **Slice 2**: two facts in one call | *[under way](docs/slice-2.md)*: a library that works for itself and for its client at once, with FreeType and Mesa as real cases. The hardest test of the separation |
 | | **Slice 3**: from one holder to another | until when, and for whom, a resource is kept |
 | | **Slice 4**: beginnings and ends | cancelled and blocked threads, C++ in libraries, tasks without a program |
 | | **Judgement** | the organization against its purpose, the contracts, the earlier lines and today's AROS: go on, change, or go back |
@@ -104,7 +104,7 @@ The one case is `vfork()` in a thread: on m68k and on the PC the thread may stop
 | **Qualification** | x86_64, then m68k and AArch64; several CPUs; real software | whole suite, missing memory, long use, limits of cost, no regression of its own |
 | **Upstream** | small, explained changes | each with the owner's explicit authorization |
 
-Faults found on the way that do not depend on the architecture are [qualified as repairs of their own](docs/roadmap.md#independent-repairs) ([patches](patches/README.md)).
+Faults found on the way that do not depend on the architecture are [qualified as repairs of their own](docs/roadmap-2026-12-26.md#independent-repairs) ([patches](patches/README.md)).
 
 ## How we work
 

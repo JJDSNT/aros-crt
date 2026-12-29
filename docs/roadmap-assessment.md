@@ -1,6 +1,6 @@
 # Is the roadmap still right?
 
-Date: 2026-12-25. Asked for by the project owner after the R1 campaign. **An assessment.** The [roadmap](roadmap.md) is not changed by it: whether to keep, reorganise or redefine the gates is a joint decision. The gates date from 2026-12-21, before any experiment of ours.
+Date: 2026-12-25. Asked for by the project owner after the R1 campaign. **An assessment.** The [roadmap](roadmap-2026-12-26.md) is not changed by it: whether to keep, reorganise or redefine the gates is a joint decision. The gates date from 2026-12-21, before any experiment of ours.
 
 ## The premises, then and now
 
@@ -47,7 +47,7 @@ Kept: evidence before and after, controls, no surprise in the public ABI. Missin
 
 Our suggestion was to reorganise after the discussion on #2100, because its answers can still move the border between (a) and (b).
 
-**Decision of the project owner, 2026-12-25:** the formal revision waits for the iterations on #2100; the conditions are in the [roadmap](roadmap.md). Which of the three ways is taken stays open. Until then the original gates are kept, marked as under review, with this text as a commentary.
+**Decision of the project owner, 2026-12-25:** the formal revision waits for the iterations on #2100; the conditions are in the [roadmap](roadmap-2026-12-26.md). Which of the three ways is taken stays open. Until then the original gates are kept, marked as under review, with this text as a commentary.
 
 ## What we already knew and did not use
 

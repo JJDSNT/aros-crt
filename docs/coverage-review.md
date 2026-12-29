@@ -1,6 +1,6 @@
 # Is the qualification enough to compare alternatives?
 
-2026-12-26. Asked for by the owner: a review of the whole catalogue by architectural responsibility, not only of the tests planned at first. Data: [coverage, generated](qualification/coverage.md), one entry for each of the 106 scenarios. **It runs nothing, changes no expectation and chooses nothing.** The [roadmap](roadmap.md) builds on it. **Accepted by the owner on 2026-12-26**, with [precisions](contract-decisions.md#2026-12-26-after-the-coverage-review).
+2026-12-26. Asked for by the owner: a review of the whole catalogue by architectural responsibility, not only of the tests planned at first. Data: [coverage, generated](qualification/coverage.md), one entry for each of the 106 scenarios. **It runs nothing, changes no expectation and chooses nothing.** The [roadmap](roadmap-2026-12-26.md) builds on it. **Accepted by the owner on 2026-12-26**, with [precisions](contract-decisions.md#2026-12-26-after-the-coverage-review).
 
 ## Answer
 

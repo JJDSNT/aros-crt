@@ -2,7 +2,7 @@
 
 Asked for by the owner on 2026-12-26: nothing that we found may get lost while the architecture is being worked on. One line for each defect, insufficiency, suspicion and possible correction **that is not settled now**. The [register](register.md) says how mature our *work* is; this list says what happens to each *finding*. Details stay in the linked places.
 
-**It widens no scope and authorizes no work.** It is read again as a whole [before acceptance](../docs/roadmap.md#review-of-findings).
+**It widens no scope and authorizes no work.** It is read again as a whole [before acceptance](../docs/roadmap-2026-12-26.md#review-of-findings).
 
 - **Evidence.** *shown*: seen in a run, cause known. *seen*: seen, cause not known. *read*: from the source, not run.
 - **Expected**: our guess what the architecture does to it. *A guess is no result.* **A** resolved by the architecture in every line; **L** depends on the line or on how it is built; **I** independent, needs its own correction; **?** unknown.

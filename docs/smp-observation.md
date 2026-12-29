@@ -1,8 +1,8 @@
 # A first look at several processors
 
-> **Exploratory only** (owner, 2026-12-26, before any run). AROS's hosted SMP is not mature enough to be a platform for the qualification of the C library's architecture. *Nothing seen here qualifies or refutes R, M or a repair*, and it fulfils no condition of the [roadmap](roadmap.md). SMP is qualified on a **native implementation that is mature enough, with programs shown to run on several processors at once, preferably on real hardware**. Whether one is mature enough is argued and recorded before it is used.
+> **Exploratory only** (owner, 2026-12-26, before any run). AROS's hosted SMP is not mature enough to be a platform for the qualification of the C library's architecture. *Nothing seen here qualifies or refutes R, M or a repair*, and it fulfils no condition of the [roadmap](roadmap-2026-12-26.md). SMP is qualified on a **native implementation that is mature enough, with programs shown to run on several processors at once, preferably on real hardware**. Whether one is mature enough is argued and recorded before it is used.
 
-2026-12-26. Protocol, **written before the runs**. The [roadmap](roadmap.md#rules-during-experiments-stage-3) asks for one run of the simultaneous cases with several processors before a direction is chosen. **This look does not fulfil that**; the requirement stays open until there is a suitable platform, or the owner accepts by name that a direction is chosen without it.
+2026-12-26. Protocol, **written before the runs**. The [roadmap](roadmap-2026-12-26.md#rules-during-experiments-stage-3) asks for one run of the simultaneous cases with several processors before a direction is chosen. **This look does not fulfil that**; the requirement stays open until there is a suitable platform, or the owner accepts by name that a direction is chosen without it.
 
 **System.** The hosted SMP port of the project owner (not upstream), on `5e0716c030`; the C libraries, `dos`, `lddemon` and the test programs built *for* SMP, since semaphores have another layout there. The base `5e07+close1` beside M.2-b. The rest of the guest is the port's own.
 

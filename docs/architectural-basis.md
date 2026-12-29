@@ -8,7 +8,7 @@ Date: 2026-12-25. Written at the project owner's request after the [survey of us
 >
 > **Most recent, and valid where they differ:** the [adversarial review](adversarial-review.md) rewords that cause and three conditions, adds a sixth (initial contents), takes *need* out of the list of responsibilities, and separates *findable* from *existing*. The [principles](ownership-principles.md) treat runs and unusual contexts. Section 4.2 below shows the older wording.
 
-**By analysis only.** Source at upstream `5e0716c030`; upstream's later commits up to 2026-12-25 change nothing used here. No experiment was run, no solution is preferred, the [roadmap](roadmap.md) is unchanged.
+**By analysis only.** Source at upstream `5e0716c030`; upstream's later commits up to 2026-12-25 change nothing used here. No experiment was run, no solution is preferred, the [roadmap](roadmap-2026-12-26.md) is unchanged.
 
 Marks: **D-exp** shown by an earlier experiment, **D-src** read in the source or a symbol table, **I** interpretation, **Q** open.
 

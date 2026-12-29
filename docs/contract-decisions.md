@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: slice 1 is viable, the new roadmap is in force, slice 2 begins
+
+By the owner.
+
+- **The architectural viability of slice 1 counts as sufficiently shown, within the limits stated.** Not a qualification.
+- **The [new roadmap](roadmap.md) is in force.** The former one is kept as a record and a source of evidence.
+- **Slice 2 begins.** It is to widen the organization and confront it with *what libraries really need*, using earlier investigations, the archaeology and fitting parallels; above all the real cases of Mesa and FreeType, and the new report on #2100.
+- Access, identity, state and custody stay apart. **But the experimental decisions of slice 1 are no premises beyond question.**
+- Matters of qualification stay on record, and do not hold up the investigation where nothing points to an intrinsic obstacle.
+
 ## 2026-12-29: viability is judged now, qualification later; classic behaviour is accommodated; the entrance to the project
 
 By the owner, in four messages. No contract in force is changed; nothing leaves the experiment.
@@ -10,7 +20,7 @@ By the owner, in four messages. No contract in force is changed; nothing leaves 
 - **Viability of the design is not qualification of an implementation.** Asked now: is there an intrinsic obstacle, or a duty wrongly placed? Faults of circumstance, faults AROS already has and known limits of SMP are recorded and classed, and do not necessarily block. The second activity has a time of its own. *Our addition, agreed:* the same local remedy in several modules counts against the design. Earlier evidence is used, not repeated.
 - **`lddemon`:** what stays of the compensating mechanism (K4) has to be understood by the duty it really meets. Its set-up of libraries in its own context on m68k (AROS commit `6fc7c724`, 2014) is a deliberate match with AmigaOS and is preserved: *the context in which something runs is not the identity in whose name it is done.* The proposal accommodates classic behaviour, and does not change it for the needs of the CRT. [Carried out](slice.md#85-class-d-who-loads).
 - **Old native binaries** that would work silently with the wrong state stay on record, by the [earlier decision](#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only), without a general duty of binary compatibility.
-- **Roadmap:** a new version is [proposed](roadmap-proposal.md); the former one is preserved as a record, with invariants, evidence and pending matters carried on. *Its acceptance is open.*
+- **Roadmap:** a new version was proposed, *accepted since*; the former one is preserved as a record, with invariants, evidence and pending matters carried on.
 - **README:** the entrance for those who have not followed the investigation: why the CRT is reorganized and how that relates to the history of AROS. Earlier results are kept as its heritage, and not shown as decisions in force where they have been overtaken.
 
 ## 2026-12-29: refute first, then build once; what a compensation that stays has to show
@@ -338,7 +348,7 @@ Then follow a formal revision of the roadmap and a proposal for architectural ex
 - **QA-044 becomes mandatory where the interface of the library states the exchange** (class *conditional*). The contract of allocation and release of that interface is respected; *not* every memory may be released by every allocator. This says nothing about bases, pools or internal ownership. *Order of events, for honesty: the result of T13 was known before this decision. Its ground is that of QA-043, fixed earlier.* The interface of our library L states: `QAlloc()` "gives memory that the caller frees", `QFree()` "frees the caller's memory". So **T13 *b one* fails**, on both systems.
 - **QA-100 is a guarantee not met today.** A missing function is kept apart from an insufficient architecture. An independent front may repair it.
 - **`close()`:** a local, independent correction may be prepared and qualified. The diagnostic library is not automatically the solution; the possible second gap has to be examined. The original configuration stays the reference. A corrected base gets its own name, passes the regression suite, and is then used by all lines alike.
-- **The [new roadmap](roadmap.md) is in force.** The discussion on #2100 no longer blocks internal work. No action towards upstream is authorized.
+- **The [new roadmap](roadmap-2026-12-26.md) is in force.** The discussion on #2100 no longer blocks internal work. No action towards upstream is authorized.
 - Common failures of two lines do not by themselves show that an expectation is wrong; they may show a deficiency they share.
 - At the end: evaluation of the sufficiency of the suite, the sheets, and a recommendation which lines are worth an experiment. **No architecture is chosen.**
 

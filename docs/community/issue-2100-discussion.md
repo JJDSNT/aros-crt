@@ -1,6 +1,6 @@
 # Discussion on upstream #2100: what we learn from it
 
-Started 2026-12-25. Summaries of public comments, checked against the source; the originals are authoritative. The [roadmap](../roadmap.md) was replaced on 2026-12-26.
+Started 2026-12-25. Summaries of public comments, checked against the source; the originals are authoritative. The [roadmap](../roadmap-2026-12-26.md) was replaced on 2026-12-26.
 
 ## Decisions of the project owner, 2026-12-25
 
@@ -57,3 +57,7 @@ Upstream master moved to `6b205e2b6b`. Of the files that matter here only posixc
 > Three lifetimes seem to be involved, as jonx also put it: the task, one run of a program, and a resident library. Slots know only the first. So the question I would start with is: should one run of a program, as started by `RunCommand()`, be a lifetime that the system itself knows, so that a slot value can be tied to it? Or should slots stay tied to the task, with each user responsible for the rest?
 >
 > If it helps, I can write down what each current slot user relies on today, and where these assumptions conflict, as a short text to discuss here before anyone changes code.
+
+## 2026-12-29: a program that opens a GL library redirects those after it
+
+[Comment](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8183423784) by tomaszstaniak, on an official nightly: after a GL program has run in a Shell, the redirected output of every later program goes to the console, though `Output()` is right; with the GL program in a process of its own it does not happen. *It is no new cause, but the plainest form of the known one so far.* Reproduced here with `freetype2.library` and `egl.library`, without a driver, and explained: [slice 2, 7.1](../slice-2.md#71-l1-the-new-report-reproduced-and-explained). **Nothing was answered there.**

@@ -1,6 +1,6 @@
 # Architectural qualification of the CRT: design of the suite
 
-Date: 2026-12-25, at the project owner's request. **Design only: nothing was implemented or run, no mechanism is preferred, the [roadmap](roadmap.md) is unchanged.** Marks **D-exp**, **D-src**, **I**, **Q** as in the [basis](architectural-basis.md).
+Date: 2026-12-25, at the project owner's request. **Design only: nothing was implemented or run, no mechanism is preferred, the [roadmap](roadmap-2026-12-26.md) is unchanged.** Marks **D-exp**, **D-src**, **I**, **Q** as in the [basis](architectural-basis.md).
 
 | Part | Content |
 | --- | --- |

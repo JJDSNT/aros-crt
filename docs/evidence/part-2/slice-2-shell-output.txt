@@ -1,0 +1,114 @@
+# docs/slice-2.md, L1. Hosted x86_64, one CPU, 2026-12-29. freetype2.library and egl.library: stock files of the pair d02e9b6ff6, the same on both. EGL with SYS/GL=none.
+# The opener runs without a redirection, all others with one. 'ANOTHER': the C library writes elsewhere than dos.library's Output(); the line 'printf:' is then missing in the file.
+# unchanged: 5e07+close1+k; slice 1: 5e07+close1+SL
+811c20c0d6eeef73f5fc20eb289c6bf8d2b76cafd76f84afa75424c0bea13daa posixc.library
+9fcb4e5258a3f3b710c6829821401e9a2090c2e05233012d004bdbf65bae1c1d posixc.library
+1afd6bd602446bfee0f683ac2db1f4ce0fee5dd0731bd1399a504466d197e452 freetype2.library
+b9007b82bab437eb9b4cb95a7308e2ba35f5651c9ee560361658311f6091c572 egl.library
+
+== unchanged, control: opener opens nothing
+[u4] Wait 3: rc 0
+[u4] shellout before: rc 0
+        dos: posixc opened 3 times, output of dos 4345D080, of the C library 4345D080: the same
+        printf: before
+[u4] Echo plain
+shellout -o: rc 0
+    plain
+[u4] shellout after-1: rc 0
+        dos: posixc opened 3 times, output of dos 435FA5D0, of the C library 435FA5D0: the same
+        printf: after-1
+[u4] shellout after-2: rc 0
+        dos: posixc opened 3 times, output of dos 435FA5D0, of the C library 435FA5D0: the same
+        printf: after-2
+[u4] shellout after-3: rc 0
+        dos: posixc opened 3 times, output of dos 435FA5D0, of the C library 435FA5D0: the same
+        printf: after-3
+
+== unchanged, freetype2
+[u1] Wait 3: rc 0
+[u1] shellout before: rc 0
+        dos: posixc opened 3 times, output of dos 4284F390, of the C library 4284F390: the same
+        printf: before
+[u1] Echo plain
+shellout -o freetype2.library: rc 0
+    plain
+[u1] shellout after-1: rc 0
+        dos: posixc opened 3 times, output of dos 42E0DF30, of the C library 42C507D0: ANOTHER
+[u1] shellout after-2: rc 0
+        dos: posixc opened 3 times, output of dos 42E0DF30, of the C library 42C507D0: ANOTHER
+[u1] shellout after-3: rc 0
+        dos: posixc opened 3 times, output of dos 42E0DF30, of the C library 42C507D0: ANOTHER
+
+== unchanged, egl
+[u2] Wait 3: rc 0
+[u2] SetEnv SYS/GL none: rc 0
+[u2] Wait 5: rc 0
+[u2] shellout before: rc 0
+        dos: posixc opened 3 times, output of dos 426615A0, of the C library 426615A0: the same
+        printf: before
+[u2] Echo plain
+shellout -o egl.library: rc 0
+    plain
+[u2] shellout after-1: rc 0
+        dos: posixc opened 3 times, output of dos 42660F60, of the C library 424CF0B0: ANOTHER
+[u2] shellout after-2: rc 0
+        dos: posixc opened 3 times, output of dos 42660F60, of the C library 424CF0B0: ANOTHER
+[u2] shellout after-3: rc 0
+        dos: posixc opened 3 times, output of dos 42660F60, of the C library 424CF0B0: ANOTHER
+
+== unchanged, freetype2, opener by Run in a process of its own
+[u3] Wait 3: rc 0
+[u3] shellout before: rc 0
+        dos: posixc opened 3 times, output of dos 41BCD820, of the C library 41BCD820: the same
+        printf: before
+[u3] Echo plain
+Run >NIL: <NIL: shellout -o freetype2.library: rc 0
+    plain
+[u3] Wait 4: rc 0
+[u3] shellout after-1: rc 0
+        dos: posixc opened 4 times, output of dos 41BCD820, of the C library 41BCD820: the same
+        printf: after-1
+[u3] shellout after-2: rc 0
+        dos: posixc opened 4 times, output of dos 41BCD820, of the C library 41BCD820: the same
+        printf: after-2
+[u3] shellout after-3: rc 0
+        dos: posixc opened 4 times, output of dos 41BCD820, of the C library 41BCD820: the same
+        printf: after-3
+
+== slice 1, freetype2
+[s1] Wait 3: rc 0
+[s1] shellout before: rc 0
+        dos: posixc opened 4 times, output of dos 41A1C3D0, of the C library 41A1C3D0: the same
+        printf: before
+[s1] Echo plain
+shellout -o freetype2.library: rc 0
+    plain
+[s1] shellout after-1: rc 0
+        dos: posixc opened 5 times, output of dos 41BCC9D0, of the C library 41BCC9D0: the same
+        printf: after-1
+[s1] shellout after-2: rc 0
+        dos: posixc opened 5 times, output of dos 41BCC9D0, of the C library 41BCC9D0: the same
+        printf: after-2
+[s1] shellout after-3: rc 0
+        dos: posixc opened 5 times, output of dos 41BCC9D0, of the C library 41BCC9D0: the same
+        printf: after-3
+
+== slice 1, egl
+[s2] Wait 3: rc 0
+[s2] SetEnv SYS/GL none: rc 0
+[s2] Wait 5: rc 0
+[s2] shellout before: rc 0
+        dos: posixc opened 4 times, output of dos 4314F720, of the C library 4314F720: the same
+        printf: before
+[s2] Echo plain
+shellout -o egl.library: rc 0
+    plain
+[s2] shellout after-1: rc 0
+        dos: posixc opened 5 times, output of dos 434CE3B0, of the C library 434CE3B0: the same
+        printf: after-1
+[s2] shellout after-2: rc 0
+        dos: posixc opened 5 times, output of dos 434CE3B0, of the C library 434CE3B0: the same
+        printf: after-2
+[s2] shellout after-3: rc 0
+        dos: posixc opened 5 times, output of dos 434CE3B0, of the C library 434CE3B0: the same
+        printf: after-3

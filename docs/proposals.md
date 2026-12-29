@@ -1,6 +1,6 @@
 # Three proposals on paper
 
-2026-12-26. Stage 2 of the [roadmap](roadmap.md): one sheet for each line, with the [six entries](roadmap.md#the-sheet-of-a-proposal-stage-2). **No architecture is chosen. Nothing here is implemented or authorized.** Predictions were written before the results of T21 to T27 were looked at; those of T20 *o* and *r* upstream had been seen in part.
+2026-12-26. Stage 2 of the [roadmap](roadmap-2026-12-26.md): one sheet for each line, with the [six entries](roadmap-2026-12-26.md#the-sheet-of-a-proposal-stage-2). **No architecture is chosen. Nothing here is implemented or authorized.** Predictions were written before the results of T21 to T27 were looked at; those of T20 *o* and *r* upstream had been seen in part.
 
 Based on the [compositions](compositions.md) with their [changes](compositions-modified.md). Where a sheet goes beyond them, it says **new**. What is new has been read by nobody else and is a hypothesis.
 

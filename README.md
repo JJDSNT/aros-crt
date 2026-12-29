@@ -102,7 +102,7 @@ The [roadmap](docs/roadmap.md) separates viability from qualification. The [form
 | | **The problem that started it** | [#2100 on the four slices](docs/issue-2100-revisited.md): the reported loss of output is gone in our runs. *Drawing with GL and real hardware not shown* |
 | | **Inherited defects** | *next:* [what was set aside as upstream's](docs/roadmap.md#before-the-judgement-the-inherited-defects-again), seen with what is known now |
 | | **Judgement** | the organization against its purpose, the contracts, the earlier lines and today's AROS: go on, change, or go back |
-| **Consolidation** | contract and design, then implementation | written anew in small steps, each taking out the compensation it replaces. *No experimental code is promoted* |
+| **Consolidation** | contract and design, then implementation | in small steps, each taking out the compensation it replaces. *Nothing experimental is taken over unexamined; what is kept, revised or written anew follows from the judgement* |
 | **Qualification** | x86_64, then m68k and AArch64; several CPUs; real software | whole suite, missing memory, long use, limits of cost, no regression of its own |
 | **Upstream** | small, explained changes | each with the owner's explicit authorization |
 

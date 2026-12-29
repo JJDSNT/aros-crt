@@ -25,6 +25,10 @@ Permanent, set by the project owner on 2026-12-25.
 - Keeping a candidate here does not accept it as the solution. Small candidates are patch files in `patches/`, with their state in its README. Larger or unfinished implementations go on a branch named `candidate/<subject>` or `experiment/<subject>`, listed in the register, and reach `main` only when their maturity allows it.
 - Suspending a front is a decision about priority, not abandonment: record what is known, what is missing and how to resume.
 
+## Guidance now in force
+
+[After the four slices](docs/guidance-after-the-slices.md), set by the owner on 2026-12-29: the first release, evidence as observed, what is said upstream, the review of inherited defects, the method. Read it before any of these.
+
 ## Principle of investigation and development
 
 Permanent, set by the project owner on 2026-12-25. Neither upstream nor our own code is an oracle of correctness: both meet the same technical and experimental rigour. The aim is not to preserve existing behaviour, defend earlier decisions or make tests pass, but to understand the problem well enough to propose the architecturally right solution. Understanding comes before speed of delivery.

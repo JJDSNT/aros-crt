@@ -16,7 +16,7 @@ The former roadmap was drawn when a line had to be chosen and built: three lines
 | | **Viability** | **Qualification** |
 | --- | --- | --- |
 | Question | is there an intrinsic obstacle, or a duty at the wrong place? | is *this code* fit to be integrated? |
-| Object | an organization, shown on test builds | patches, written anew |
+| Object | an organization, shown on test builds | patches; *what of the test build is kept, revised or written anew follows from A4* |
 | Stops it | classes I and D of the [slice](slice.md#81-what-is-asked-and-what-is-not) | any regression of its own, any failure without a known origin |
 | Tests | few, chosen for the question; earlier evidence is used | the whole suite, all targets, repetition, missing memory, real programs |
 | May pass with | recorded faults of the test build, of AROS, of SMP | nothing open without the owner's decision by name |
@@ -30,10 +30,10 @@ The former roadmap was drawn when a line had to be chosen and built: three lines
 | **A1** First slice | identity, state and custody in one organization, x86_64, one CPU | predictions met or explained; no compensation for a single case | **done**, [sections 1 to 7](slice.md) |
 | **A2** First slice elsewhere | m68k, AArch64, several CPUs (*exploratory*) | each failure is classed; none of class I; those of class D placed anew and shown | **done; its viability is judged sufficiently shown, within its limits** (owner), [section 8](slice.md#8-other-targets-is-there-an-obstacle-in-the-organization) |
 | **A3** Further slices, [2 to 4](#a3-the-next-slices) | what the first one leaves out, each confronted with the organization | each question has an answer *inside* the organization, or shows its border | **slice 2 done as a matter of viability**, [consolidated](slice-2.md#9-consolidation); **[slice 3](slice-3.md) run**, its viability is the owner's to judge; [the three together](three-slices.md), then [rights before mechanisms](rights-before-mechanisms.md); the owner is satisfied with the three and has opened **slice 4, run:** [programs, threads, loans](slice-4.md), [libraries](slice-4-libraries.md) |
-| **A3b** [Inherited defects again](#before-the-judgement-the-inherited-defects-again) | what was set aside as upstream's, seen with what is known now | each defect of the inventory has one of four answers, with its evidence | next |
+| **A3b** [Inherited defects again](#before-the-judgement-the-inherited-defects-again) | what was set aside as upstream's, seen with what is known now | each defect of the inventory has one of four answers and the fifth question answered, with its evidence | next |
 | **A4** Judgement | the organization as a whole against purpose, contracts and the three lines | **the owner decides:** direction, change, or back. Nothing before that replaces line M as the recorded direction | |
 | **B1** Contract and design | final contracts, interfaces, names; what upstream is asked to change | design agreed with the owner, with its sheet of differences in behaviour | |
-| **B2** Implementation | written anew, in small steps; each step removes the compensation that it replaces | tests grounded and red before, green after | |
+| **B2** Implementation | in small steps, *kept, revised or written anew as the judgement shows* (owner, 2026-12-29); each step removes the compensation that it replaces | tests grounded and red before, green after | |
 | **C1** Qualification | x86_64 with one CPU first, then m68k, AArch64 | the criteria of [4D](stage-4-proposal.md#4d-accepted-when), the whole suite, missing memory, long use, limits M4 to M6 | |
 | **C2** Several CPUs | a mature native platform, if possible hardware | F60, F86, F88, F100, F105 have an outcome; class P for what emulation can not show | |
 | **C3** Real software | Inference, Mesa, FreeType, C++ | pending matters closed; costs accepted | |
@@ -74,6 +74,8 @@ Each is one vertical piece through all components concerned, like the first: gro
 2. the new organization resolves it by itself: *shown by a run, not by argument;*
 3. it shows a gap at a border of duties, *also in our organization;*
 4. it is independent of our proposal.
+
+**And for each, a fifth question** *(owner, 2026-12-29):* does our implementation change how often it happens, or what follows from it? *That upstream has the defect does not show that we do not make it worse.* What is already known is read first; decisions are not opened again without new grounds.
 
 What can not be placed stays "not known". Nothing is corrected at large and nothing qualified. *Used for the judgement (A4), also against us:* many answers of kind 3, or few of kind 2, speak against the organization.
 

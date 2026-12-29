@@ -2,6 +2,10 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: release authorized on a condition; guidance after the four slices
+
+**By the owner,** [in full](guidance-after-the-slices.md): `experiment-1` may be published, source only, as a pre-release, once the way in which AROS builds its own compiler has been tried. The comment on #2100 needs its own word afterwards; no pull request upstream. *That the implementation has to be written anew is no longer taken as settled:* it follows from the judgement (A4). No contract is approved by this.
+
 ## 2026-12-29: the first experimental release shows a direction, not only what is settled
 
 **By the owner:** an architectural preview need not be limited to policies that are finally agreed. `exit()` and `abort()` in a library both stay in it, with [behaviour, ground, differences, results and open questions](ending-a-program.md) written down. *Including them approves neither contract.* The implementation is not qualified, and the release says so. *(An earlier decision of the same day, to leave `exit()` out, is replaced.)*

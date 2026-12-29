@@ -1,0 +1,477 @@
+docs/ending-a-program.md. ea tb: experiment; eu tu tc-2 tc-3: unchanged AROS. File names: CALL (E exit(3), b _exit(4)) and WHO (p program, P its thread, l library, L library in its thread)
+
+##### ea-E-L
+[ea-E-L] Wait 3: rc 0
+[ea-E-L] Echo l: rc 0
+    l
+[ea-E-L] Echo x
+abrt L E
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-E-L] Type RAM:rc: rc 0
+    code 3
+[ea-E-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[ea-E-L] muse 0 u: rc 0
+      u library hex 12
+
+##### ea-E-l
+[ea-E-l] Wait 3: rc 0
+[ea-E-l] Echo l: rc 0
+    l
+[ea-E-l] Echo x
+abrt l E
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-E-l] Type RAM:rc: rc 0
+    code 3
+[ea-E-l] abrt s: rc 0
+          atexit() function of the program ran
+          set EXIT of the program ran
+[ea-E-l] muse 0 u: rc 0
+      u library hex 12
+
+##### ea-E-p
+[ea-E-p] Wait 3: rc 0
+[ea-E-p] Echo l: rc 0
+    l
+[ea-E-p] Echo x
+abrt p E
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-E-p] Type RAM:rc: rc 0
+    code 3
+[ea-E-p] abrt s: rc 0
+          atexit() function of the program ran
+          set EXIT of the program ran
+[ea-E-p] Echo x
+abrt P E
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-E-p] Type RAM:rc: rc 0
+    code 3
+[ea-E-p] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[ea-E-p] muse 0 u: rc 0
+      u library hex 12
+
+##### ea-b-L
+[ea-b-L] Wait 3: rc 0
+[ea-b-L] Echo l: rc 0
+    l
+[ea-b-L] Echo x
+abrt L b
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-b-L] Type RAM:rc: rc 0
+    code 4
+[ea-b-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[ea-b-L] muse 0 u: rc 0
+      u library hex 12
+
+##### ea-b-l
+[ea-b-l] Wait 3: rc 0
+[ea-b-l] Echo l: rc 0
+    l
+[ea-b-l] Echo x
+abrt l b
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-b-l] Type RAM:rc: rc 0
+    code 4
+[ea-b-l] abrt s: rc 0
+          set EXIT of the program ran
+[ea-b-l] muse 0 u: rc 0
+      u library hex 12
+
+##### ea-b-p
+[ea-b-p] Wait 3: rc 0
+[ea-b-p] Echo l: rc 0
+    l
+[ea-b-p] Echo x
+abrt p b
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-b-p] Type RAM:rc: rc 0
+    code 4
+[ea-b-p] abrt s: rc 0
+          set EXIT of the program ran
+[ea-b-p] Echo x
+abrt P b
+Echo >RAM:rc code $RC: rc 0
+    x
+[ea-b-p] Type RAM:rc: rc 0
+    code 4
+[ea-b-p] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[ea-b-p] muse 0 u: rc 0
+      u library hex 12
+
+##### eu-E-L
+[eu-E-L] Wait 3: rc 0
+[eu-E-L] Echo l: rc 0
+    l
+[eu-E-L] Echo x
+abrt L E
+Echo >RAM:rc code $RC: DID NOT END
+    x
+[eu-E-L] Type RAM:rc: DID NOT END
+[eu-E-L] abrt s: DID NOT END
+[eu-E-L] muse 0 u: DID NOT END
+    TRAP:
+    Task : 0x0000000041966EA0 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x00000000412E8B72
+    Module stdc.library Segment 1 .text (0x00000000412E2160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x00000000412E89E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### eu-E-l
+[eu-E-l] Wait 3: rc 0
+[eu-E-l] Echo l: rc 0
+    l
+[eu-E-l] Echo x
+abrt l E
+Echo >RAM:rc code $RC: DID NOT END
+    x
+[eu-E-l] Type RAM:rc: DID NOT END
+[eu-E-l] abrt s: DID NOT END
+[eu-E-l] muse 0 u: DID NOT END
+    TRAP:
+    Task : 0x0000000042370350 - abrt
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000041EA2B72
+    Module stdc.library Segment 1 .text (0x0000000041E9C160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000041EA29E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### eu-E-p
+[eu-E-p] Wait 3: rc 0
+[eu-E-p] Echo l: rc 0
+    l
+[eu-E-p] Echo x
+abrt p E
+Echo >RAM:rc code $RC: rc 0
+    x
+[eu-E-p] Type RAM:rc: rc 0
+    code 3
+[eu-E-p] abrt s: rc 0
+          atexit() function of the program ran
+          set EXIT of the program ran
+[eu-E-p] Echo x
+abrt P E
+Echo >RAM:rc code $RC: rc 0
+    x
+[eu-E-p] Type RAM:rc: rc 0
+    code 0
+[eu-E-p] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[eu-E-p] muse 0 u: rc 0
+      u library hex 12
+
+##### eu-b-L
+[eu-b-L] Wait 3: rc 0
+[eu-b-L] Echo l: rc 0
+    l
+[eu-b-L] Echo x
+abrt L b
+Echo >RAM:rc code $RC: rc 0
+    x
+[eu-b-L] Type RAM:rc: rc 0
+    code 0
+[eu-b-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[eu-b-L] muse 0 u: rc 0
+      u library hex 12
+
+##### eu-b-l
+[eu-b-l] Wait 3: rc 0
+[eu-b-l] Echo l: rc 0
+    l
+[eu-b-l] Echo x
+abrt l b
+Echo >RAM:rc code $RC: rc 0
+    x
+[eu-b-l] Type RAM:rc: rc 0
+    code 4
+[eu-b-l] abrt s: rc 0
+          set EXIT of the program ran
+[eu-b-l] muse 0 u: rc 0
+      u library hex 12
+
+##### eu-b-p
+[eu-b-p] Wait 3: rc 0
+[eu-b-p] Echo l: rc 0
+    l
+[eu-b-p] Echo x
+abrt p b
+Echo >RAM:rc code $RC: rc 0
+    x
+[eu-b-p] Type RAM:rc: rc 0
+    code 4
+[eu-b-p] abrt s: rc 0
+          set EXIT of the program ran
+[eu-b-p] Echo x
+abrt P b
+Echo >RAM:rc code $RC: rc 0
+    x
+[eu-b-p] Type RAM:rc: rc 0
+    code 0
+[eu-b-p] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[eu-b-p] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-L
+[tb-L] Wait 3: rc 0
+[tb-L] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-L] Echo x
+abrt L h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-L] Type RAM:rc: rc 0
+    code 20
+[tb-L] abrt s: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-L] Echo x
+abrt L
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-L] Type RAM:rc: rc 0
+    code 20
+[tb-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-L] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+[tb-L] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-P
+[tb-P] Wait 3: rc 0
+[tb-P] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-P] Echo x
+abrt P h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-P] Type RAM:rc: rc 0
+    code 20
+[tb-P] abrt s: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-P] Echo x
+abrt P
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-P] Type RAM:rc: rc 0
+    code 20
+[tb-P] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-P] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+[tb-P] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-l
+[tb-l] Wait 3: rc 0
+[tb-l] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-l] Echo x
+abrt l h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-l] Type RAM:rc: rc 0
+    code 20
+[tb-l] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[tb-l] Echo x
+abrt l
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-l] Type RAM:rc: rc 0
+    code 20
+[tb-l] abrt s: rc 0
+          set EXIT of the program ran
+[tb-l] answer off: rc 0
+          answered: Program 'abrt' aborted.
+[tb-l] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-p
+[tb-p] Wait 3: rc 0
+[tb-p] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-p] Echo x
+abrt p h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-p] Type RAM:rc: rc 0
+    code 20
+[tb-p] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[tb-p] Echo x
+abrt p
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-p] Type RAM:rc: rc 0
+    code 20
+[tb-p] abrt s: rc 0
+          set EXIT of the program ran
+[tb-p] answer off: rc 0
+          answered: Program 'abrt' aborted.
+[tb-p] muse 0 u: rc 0
+      u library hex 12
+
+##### tu-L
+[tu-L] Wait 3: rc 0
+[tu-L] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-L] Echo x
+abrt L h
+Echo >RAM:rc code $RC: DID NOT END
+    x
+[tu-L] Type RAM:rc: DID NOT END
+[tu-L] abrt s: DID NOT END
+[tu-L] Echo x
+abrt L
+Echo >RAM:rc code $RC: DID NOT END
+[tu-L] Type RAM:rc: DID NOT END
+[tu-L] abrt s: DID NOT END
+[tu-L] answer off: DID NOT END
+[tu-L] muse 0 u: DID NOT END
+    TRAP:
+    Task : 0x0000000043431C90 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042D77B72
+    Module stdc.library Segment 1 .text (0x0000000042D71160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000042D779E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### tu-P
+[tu-P] Wait 3: rc 0
+[tu-P] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-P] Echo x
+abrt P h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-P] Type RAM:rc: rc 0
+    code 0
+[tu-P] abrt s: rc 0
+[tu-P] Echo x
+abrt P
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-P] Type RAM:rc: rc 0
+    code 0
+[tu-P] abrt s: rc 0
+[tu-P] answer off: rc 0
+[tu-P] muse 0 u: rc 0
+      u library hex 12
+
+##### tu-l
+[tu-l] Wait 3: rc 0
+[tu-l] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-l] Echo x
+abrt l h
+Echo >RAM:rc code $RC: DID NOT END
+    x
+[tu-l] Type RAM:rc: DID NOT END
+[tu-l] abrt s: DID NOT END
+[tu-l] Echo x
+abrt l
+Echo >RAM:rc code $RC: DID NOT END
+[tu-l] Type RAM:rc: DID NOT END
+[tu-l] abrt s: DID NOT END
+[tu-l] answer off: DID NOT END
+[tu-l] muse 0 u: DID NOT END
+    TRAP:
+    Task : 0x0000000042037060 - abrt
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000041B69B72
+    Module stdc.library Segment 1 .text (0x0000000041B63160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000041B699E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### tu-p
+[tu-p] Wait 3: rc 0
+[tu-p] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-p] Echo x
+abrt p h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-p] Type RAM:rc: rc 0
+    code 20
+[tu-p] abrt s: rc 0
+[tu-p] Echo x
+abrt p
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-p] Type RAM:rc: rc 0
+    code 20
+[tu-p] abrt s: rc 0
+[tu-p] answer off: rc 0
+[tu-p] muse 0 u: rc 0
+      u library hex 12
+
+##### tc-2
+[tc-2] Wait 3: rc 0
+[tc-2] Echo l: rc 0
+    l
+[tc-2] abrt p h: rc 20
+[tc-2] Type T:abrt.log: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[tc-2] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+
+##### tc-3
+[tc-3] Wait 3: rc 0
+[tc-3] Echo l: rc 0
+    l
+[tc-3] abrt P h: rc 0
+[tc-3] Type T:abrt.log: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran

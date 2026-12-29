@@ -105,7 +105,7 @@ Upstream takes everything from **the base through which the call was made**: who
 **No, the one does not imply the other** (question of the owner). *For whom* a call works answers **which** execution is meant. **Whether** it may be ended, only the contract of the call that is made can say. `malloc()`, `errno`, `open()` use the same name and end nobody.
 
 - **`abort()`** carries that authority in its own words, and gives the reason: the caller states that going on is not safe. *The name only turns "program" into a certain program.*
-- **`exit()`** is weaker ground. It is a *decision* that the work is done, and a library that takes it for its client goes beyond its task. *Our build ends the program there too, because both share one function. That is wider than what was asked, and not proposed:* unchanged AROS stops there, and it wants a decision of its own.
+- **`exit()`** is weaker ground. It is a *decision* that the work is done, and a library that takes it for its client goes beyond its task. *Our build ends the program there too, because both share one function. That is wider than what was asked:* unchanged AROS stops there. **Since decided by the owner:** it stays in the first experimental release as a direction, not as an approved contract. [The policy, with `_exit()`, its results and open questions](ending-a-program.md).
 - **Other signals** have the same question. Not touched.
 
 **For the owner:** may a library end its client by `abort()`? The other reading, "must not be used", stays possible; then it is to be refused in a way that does not stop the system.

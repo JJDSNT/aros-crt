@@ -5,6 +5,7 @@
  *   h the handle behind the descriptor n, to *t; gives how often two were in here at once
  *   g text, packed by z1.library, to a copy of the descriptor n   x system(text)   a abort(), 77 if it returns   n the number of its log    d dup2(n, 1)   t stderr from a thread of its own
  *   j the same, but the library has a handler for SIGABRT, which ends the thread
+ *   E exit(3)   b _exit(4)
  *   Z a thread of the library calls abort()
  *   A atexit(): the function says in T:mlib.end that it ran   W a thread of the library that waits on a condition for ever; its cleanup function says there that it ran */
 #include <errno.h>
@@ -52,6 +53,8 @@ int Do(int what, int n, const char *t)
 #endif
     case 'x': return system(t);
     case 'a': abort(); return 77;
+    case 'E': exit(3); return 77;
+    case 'b': _exit(4); return 77;
     case 'A': return atexit(bye);
     case 'j': signal(SIGABRT, ownend); return pthread_create(&th, NULL, fails, NULL);
     case 'Z': return pthread_create(&th, NULL, fails, NULL);

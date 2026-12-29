@@ -1,6 +1,6 @@
 # Stage A5: closing the architectural evolution
 
-2026-12-29, prepared on the owner's [decision on A4](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction). **A plan. Nothing of it is built or begun.**
+2026-12-29, prepared on the owner's [decision on A4](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction). **Steps 1 and 2 are authorized and [begun](a5-first-steps.md); 3 and 4 are a plan.**
 
 ## 1. Three activities, kept apart
 

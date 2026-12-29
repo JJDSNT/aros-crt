@@ -1,0 +1,829 @@
+diff --git a/compiler/crt/stdc/__stdc_threaderrno.c b/compiler/crt/stdc/__stdc_threaderrno.c
+index 9f11bf94..c9237d64 100644
+--- a/compiler/crt/stdc/__stdc_threaderrno.c
++++ b/compiler/crt/stdc/__stdc_threaderrno.c
+@@ -29,6 +29,9 @@ extern APTR TaskResBase;
+ 
+ /* Per thread: the thread's errno (an int *). 0 when allocating one failed. */
+ static LONG __stdc_errnoslot;
++/* TEST BUILD: for which run of a program that slot was set. A program finds the slots of who called it */
++static LONG __stdc_errnorun;
++#define ERRNO_IS_OURS() (__stdc_errnorun <= 0 || GetTaskStorageSlot(__stdc_errnorun) == CurrentTaskRun())
+ 
+ /*****i**********************************************************************
+     NAME
+@@ -68,8 +71,10 @@ int *__stdc_threaderrnoptr(void)
+         return &StdCBase->StdCBase._errno;
+ 
+     err = (int *)GetTaskStorageSlot(__stdc_errnoslot);
+-    if (err)
++    if (err && ERRNO_IS_OURS())
+         return err;
++    if (err)
++        return &StdCBase->StdCBase._errno;
+ 
+     /* No base of its own: an errno that exec frees with the thread */
+     tmpl.ml_NumEntries = 1;
+@@ -83,6 +88,7 @@ int *__stdc_threaderrnoptr(void)
+     AddHead(&me->tc_MemEntry, &ml->ml_Node);
+     Permit();
+     SetTaskStorageSlot(__stdc_errnoslot, (IPTR)err);
++    if (__stdc_errnorun > 0) SetTaskStorageSlot(__stdc_errnorun, CurrentTaskRun());
+ 
+     return err;
+ }
+@@ -90,6 +96,7 @@ int *__stdc_threaderrnoptr(void)
+ static int __init_errnoslot(struct StdCIntBase *StdCBase)
+ {
+     __stdc_errnoslot = AllocTaskStorageSlot();
++    __stdc_errnorun = AllocTaskStorageSlot();
+     D(bug("[stdc] errno task storage slot %ld\n", (long)__stdc_errnoslot));
+ 
+     return 1;
+@@ -100,6 +107,9 @@ static int __exit_errnoslot(struct StdCIntBase *StdCBase)
+     if (__stdc_errnoslot > 0)
+         FreeTaskStorageSlot(__stdc_errnoslot);
+     __stdc_errnoslot = 0;
++    if (__stdc_errnorun > 0)
++        FreeTaskStorageSlot(__stdc_errnorun);
++    __stdc_errnorun = 0;
+ 
+     return 1;
+ }
+@@ -108,8 +118,11 @@ static int __exit_errnoslot(struct StdCIntBase *StdCBase)
+ static int __open_threaderrno(struct StdCIntBase *StdCBase)
+ {
+     StdCBase->opener_task = FindTask(NULL);
+-    if (__stdc_errnoslot > 0 && !GetTaskStorageSlot(__stdc_errnoslot))
++    if (__stdc_errnoslot > 0 && (!GetTaskStorageSlot(__stdc_errnoslot) || !ERRNO_IS_OURS()))
++    {
+         SetTaskStorageSlot(__stdc_errnoslot, (IPTR)&StdCBase->StdCBase._errno);
++        if (__stdc_errnorun > 0) SetTaskStorageSlot(__stdc_errnorun, CurrentTaskRun());
++    }
+ 
+     return 1;
+ }
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index a16013ca..c7626cb9 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -60,7 +60,7 @@
+         }
+         else {
+             size += MALLOC_HDRSIZE;
+-            FreePooled (StdCBase->mempool, mem, size);
++            FreePooled (((APTR *)mem)[1], mem, size);
+         }
+     }
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index a9d37495..0aca8ddf 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -14,6 +14,8 @@
+ #include <exec/memory.h>
+ #include <proto/exec.h>
+ #include <proto/task.h>
++#include <resources/task.h>
++#include <utility/hooks.h>
+ #include <aros/symbolsets.h>
+ #include <aros/libcall.h>
+ #include <aros/debug.h>
+@@ -69,6 +71,7 @@
+     mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
+     if(mem) {
+         *((size_t *)mem) = size;
++        ((APTR *)mem)[1] = StdCBase->mempool;   /* TEST BUILD: whoever frees it finds the pool it came from. Room for it is there where the header is 16 bytes */
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;
+@@ -87,12 +90,8 @@ static LONG __stdc_memslot;
+ static struct MinList __stdc_memctxs;
+ static struct SignalSemaphore __stdc_memsem;
+ 
+-static APTR __stdc_retaddr(struct Task *task)
+-{
+-    if(task->tc_Node.ln_Type != NT_PROCESS)
+-        return NULL;
+-    return ((struct Process *)task)->pr_ReturnAddr;
+-}
++/* TEST BUILD: which run of a program this is, instead of its return address */
++#define __stdc_retaddr(task) ((APTR)CurrentTaskRun())
+ 
+ /* Slots may name a context that has since been freed */
+ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+@@ -108,6 +107,50 @@ static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+     return FALSE;
+ }
+ 
++/* TEST BUILD, rule Q, with nothing outside this file but a number and its end: a loaded library keeps one memory while its C library is closed.
++   No block is counted and malloc() knows nothing of it */
++static struct __stdc_memctx *__stdc_memctx_module(IPTR run)
++{
++    struct __stdc_memctx *it;
++
++    ForeachNode(&__stdc_memctxs, it)
++        if((IPTR)it->retaddr == run)
++            return it;
++    return NULL;
++}
++
++static void __stdc_memctx_free(struct __stdc_memctx *ctx)
++{
++    Remove((struct Node *)ctx);
++    DeletePool(ctx->pool);
++    FreeMem(ctx, sizeof(*ctx));
++}
++
++AROS_UFH3S(IPTR, __stdc_runends,
++    AROS_UFHA(struct Hook *, hook, A0),
++    AROS_UFHA(struct Task *, task, A2),
++    AROS_UFHA(struct TaskNotifyMsg *, msg, A1))
++{
++    AROS_USERFUNC_INIT
++
++    struct __stdc_memctx *ctx;
++
++    if(msg->tnm_Action == TNA_RUNENDS && TASKRES_ISMODULE(msg->tnm_Run)) {
++        ObtainSemaphore(&__stdc_memsem);
++        if((ctx = __stdc_memctx_module(msg->tnm_Run))) {
++            ctx->retaddr = NULL;        /* a base that it forgot to close: goes with that */
++            if(!ctx->refcnt)
++                __stdc_memctx_free(ctx);
++        }
++        ReleaseSemaphore(&__stdc_memsem);
++    }
++    return 0;
++
++    AROS_USERFUNC_EXIT
++}
++
++static struct Hook __stdc_runhook;
++
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
+     struct Task *me = FindTask(NULL);
+@@ -121,7 +164,11 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+ 
+     /* A program started by RunCommand() sees its caller's slot */
+     ctx = NULL;
+-    if(__stdc_memslot > 0)
++    if(__stdc_runhook.h_Entry && TASKRES_ISMODULE(CurrentTaskRun())) {
++        ctx = __stdc_memctx_module(CurrentTaskRun());
++        if(ctx && !ctx->refcnt)
++            ctx->lc_ready = 0;          /* the same memory, but a new C library: its locale is "C" */
++    } else if(__stdc_memslot > 0)
+         ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
+     if(!__stdc_memctx_live(ctx)
+             || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
+@@ -170,11 +217,11 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+ 
+     ObtainSemaphore(&__stdc_memsem);
+     if(--ctx->refcnt == 0) {
+-        Remove((struct Node *)ctx);
+         if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+             SetTaskStorageSlot(__stdc_memslot, 0);
+-        DeletePool(ctx->pool);
+-        FreeMem(ctx, sizeof(*ctx));
++        /* What a library took is its own as long as it is loaded. __stdc_runends() hears when it is not */
++        if(!TASKRES_ISMODULE((IPTR)ctx->retaddr))
++            __stdc_memctx_free(ctx);
+     }
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+@@ -189,6 +236,10 @@ static int __init_memslot(struct StdCIntBase *StdCBase)
+     InitSemaphore(&__stdc_memsem);
+     /* Without a slot (0) every base keeps a pool of its own */
+     __stdc_memslot = AllocTaskStorageSlot();
++    if(TASKRES_HASRUNS(TaskResBase)) {
++        __stdc_runhook.h_Entry = (HOOKFUNC)__stdc_runends;
++        AddTaskNotifyHook(&__stdc_runhook);
++    }
+ 
+     return 1;
+ }
+@@ -196,6 +247,14 @@ static int __init_memslot(struct StdCIntBase *StdCBase)
+ 
+ static int __exit_memslot(struct StdCIntBase *StdCBase)
+ {
++    /* A loaded library has memory here: stdc stays */
++    if(!IsMinListEmpty(&__stdc_memctxs))
++        return 0;
++    if(__stdc_runhook.h_Entry) {
++        /* Not FALSE: the hook closes nothing, so stdc can not go from inside it */
++        RemTaskNotifyHook(&__stdc_runhook);
++        __stdc_runhook.h_Entry = NULL;
++    }
+     if(__stdc_memslot > 0)
+         FreeTaskStorageSlot(__stdc_memslot);
+     __stdc_memslot = 0;
+@@ -263,4 +322,4 @@ static int __exit_memslot(struct StdCIntBase *StdCBase)
+ ADD2OPENLIB(__init_memstuff, 0);
+ ADD2CLOSELIB(__exit_memstuff, 0);
+ ADD2INITLIB(__init_memslot, 0);
+-ADD2EXPUNGELIB(__exit_memslot, 0);
++ADD2EXPUNGELIB(__exit_memslot, 100);   /* before the others, which can not be undone */
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index f66b31ca..c9609ceb 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -16,6 +16,10 @@
+ #include <dos/stdio.h>
+ 
+ #include "dos_intern.h"
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
+ 
+ /*****************************************************************************
+ 
+@@ -93,6 +97,8 @@
+ #endif
+     D(BOOL injected;)
+     APTR seccookie = NULL;
++    IPTR former = 0;
++    APTR slots = NULL;
+     struct Library *M68KEmuBase = NULL;
+ 
+     ASSERT_VALID_PROCESS(me);
+@@ -153,6 +159,12 @@
+     args.Args[2] = (IPTR)AROS_SEG_DATA(segList);
+     args.Args[3] = (IPTR)me;
+ 
++    if (TASKRES_HASRUNS(TaskResBase))
++    {
++        former = BeginTaskRun(0);
++        slots = SaveTaskStorage();  /* TEST BUILD: a program writes into the words of its caller; they come back after it, as until 2023 */
++    }
++
+     /* Multi-user: a setuid executable runs with the owner of its file */
+     if (SECURITY_ACTIVE)
+         seccookie = secSetUIDBegin(segList);
+@@ -167,6 +179,13 @@
+ #endif
+     ret = NewStackSwap(&sss, CallEntry, &args);
+ 
++    if (TASKRES_HASRUNS(TaskResBase))
++    {
++        LONG result2 = IoErr();
++        EndTaskRun(former);
++        RestoreTaskStorage(slots);
++        SetIoErr(result2);
++    }
+     if (seccookie)
+         secSetUIDEnd(seccookie);
+ 
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 2eaa468b..f1a153f3 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -22,6 +22,11 @@
+ #include <dos/dostags.h>
+ #include <proto/exec.h>
+ #include <proto/execlock.h>
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
++#undef __NOLIBBASE__
+ #include <proto/dos.h>
+ 
+ #include <proto/lddemon.h>
+@@ -242,6 +247,14 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
+     return tag;
+ }
+ 
++/* TEST BUILD: a module goes. Who keeps something for it hears of it, while its code is still there */
++static void LDUnload(BPTR seglist, struct Library *DOSBase, struct ExecBase *SysBase)
++{
++    if (TASKRES_HASRUNS(TaskResBase))
++        EndTaskRun(BeginTaskRun(TASKRES_MODULERUN(seglist)));
++    UnLoadSeg(seglist);
++}
++
+ /*
+   Library *LDInit(seglist, DOSBase)
+     Initialise the library.
+@@ -288,10 +301,28 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                  * Evidently InitResident()'s return code was not
+                  * reliable for some early AOS libraries.
+                  */
+-                Forbid();
+-                InitResident(res, seglist);
+-                node = FindName(list, res->rt_Name);
+-                Permit();
++                {
++                    /* TEST BUILD: what it opens in its set-up is its own, not of the program that happened to load it */
++                    BOOL runs = TASKRES_HASRUNS(TaskResBase);
++                    IPTR former = 0;
++                    APTR saved = NULL;
++
++                    if (runs)
++                    {
++                        former = CurrentTaskRun();
++                        saved = SaveTaskStorage();
++                        BeginTaskRun(TASKRES_MODULERUN(seglist));
++                    }
++                    Forbid();
++                    InitResident(res, seglist);
++                    node = FindName(list, res->rt_Name);
++                    Permit();
++                    if (runs)
++                    {
++                        BeginTaskRun(former);
++                        RestoreTaskStorage(saved);
++                    }
++                }
+                 D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
+ 
+                 return (struct Library*)node;
+@@ -319,7 +350,7 @@ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resnam
+         return NULL;
+     tmplib = LDInit(seglist, list, resname, SysBase);
+     if (!tmplib)
+-        UnLoadSeg(seglist);
++        LDUnload(seglist, DOSBase, SysBase);
+     return tmplib;
+ }
+ 
+@@ -696,7 +727,7 @@ AROS_LH1(void, CloseLibrary,
+             ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+ 
+             /* Safe to call from a Task */
+-            UnLoadSeg(seglist);
++            LDUnload(seglist, DOSBase, SysBase);
+         }
+         Permit();
+ #if defined(__AROSEXEC_SMP__)
+@@ -735,7 +766,7 @@ AROS_LH1(void, CloseDevice,
+         if( seglist )
+         {
+             ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+-            UnLoadSeg(seglist);
++            LDUnload(seglist, DOSBase, SysBase);
+         }
+     }
+     Permit();
+@@ -758,16 +789,32 @@ AROS_LH1(void, RemLibrary,
+ 
+     D(bug("[LDDemon] %s()\n", __func__));
+ 
++    /* TEST BUILD: what a library does when it goes is not done in the name of the program that happens to run */
++    BOOL runs = TASKRES_HASRUNS(TaskResBase);
++    IPTR former = 0;
++    APTR saved = NULL;
++
+     Forbid();
++    if (runs)
++    {
++        former = CurrentTaskRun();
++        saved = SaveTaskStorage();
++        BeginTaskRun(0);
++    }
+     /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
+     seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
+                 AROS_LCA(struct Library *, library, D0),
+                 struct Library *, library
+     );
++    if (runs)
++    {
++        BeginTaskRun(former);
++        RestoreTaskStorage(saved);
++    }
+     if( seglist )
+     {
+         ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+-        UnLoadSeg(seglist);
++        LDUnload(seglist, DOSBase, SysBase);
+     }
+     Permit();
+ 
+diff --git a/rom/task/AddTaskNotifyHook.c b/rom/task/AddTaskNotifyHook.c
+index 56ee2f5a..0492602c 100644
+--- a/rom/task/AddTaskNotifyHook.c
++++ b/rom/task/AddTaskNotifyHook.c
+@@ -49,9 +49,7 @@
+     if (!hook)
+         return FALSE;
+ 
+-    ObtainSemaphore(&TaskResBase->trb_NotifySem);
+-    AddTail((struct List *)&TaskResBase->trb_NotifyHooks, (struct Node *)&hook->h_MinNode);
+-    ReleaseSemaphore(&TaskResBase->trb_NotifySem);
++    notify_Add(&TaskResBase->trb_Notify, &hook->h_MinNode);
+ 
+     D(bug("[TaskRes] %s: hook @ 0x%p registered\n", __func__, hook));
+ 
+diff --git a/rom/task/RemTaskNotifyHook.c b/rom/task/RemTaskNotifyHook.c
+index a540c8b2..73243c17 100644
+--- a/rom/task/RemTaskNotifyHook.c
++++ b/rom/task/RemTaskNotifyHook.c
+@@ -16,7 +16,7 @@
+     NAME */
+ #include <proto/task.h>
+ 
+-        AROS_LH1(VOID, RemTaskNotifyHook,
++        AROS_LH1(BOOL, RemTaskNotifyHook,
+ 
+ /*  SYNOPSIS */
+         AROS_LHA(struct Hook *, hook, A0),
+@@ -31,7 +31,9 @@
+         hook - the hook to remove.
+ 
+     RESULT
+-        None. Once this function returns the hook is no longer called.
++        TRUE: no task is in the hook any more, and it is no longer called.
++        FALSE: the same, but for the calling task itself, which is in the hook
++        right now. The code has to stay until the hook has returned.
+ 
+     SEE ALSO
+         AddTaskNotifyHook()
+@@ -41,11 +43,9 @@
+     AROS_LIBFUNC_INIT
+ 
+     if (!hook)
+-        return;
++        return TRUE;
+ 
+-    ObtainSemaphore(&TaskResBase->trb_NotifySem);
+-    Remove((struct Node *)&hook->h_MinNode);
+-    ReleaseSemaphore(&TaskResBase->trb_NotifySem);
++    return notify_Remove(&TaskResBase->trb_Notify, &hook->h_MinNode);
+ 
+     D(bug("[TaskRes] %s: hook @ 0x%p removed\n", __func__, hook));
+ 
+diff --git a/rom/task/mmakefile.src b/rom/task/mmakefile.src
+index 5fb53aff..c7b88aa8 100644
+--- a/rom/task/mmakefile.src
++++ b/rom/task/mmakefile.src
+@@ -60,6 +60,7 @@ TASKRES_FILES :=             \
+         task_init            \
+         task_execfuncs       \
+         task_support         \
++        run notify_core      \
+         $(TASKRES_FUNCS)
+ 
+ ifneq ($(ROM_OPTIMIZATION_CFLAGS),)
+diff --git a/rom/task/notify_core.c b/rom/task/notify_core.c
+new file mode 100644
+index 00000000..f4a59098
+--- /dev/null
++++ b/rom/task/notify_core.c
+@@ -0,0 +1,69 @@
++/* see notify_core.h. NP_Lock() is short: nobody's function is called while it is held */
++#include "notify_place.h"
++#include "notify_core.h"
++#define NODE(n) ((n)->mln_Succ != NULL && (n)->mln_Pred != NULL)
++static void new_(struct MinList *l) { l->mlh_Head = (struct MinNode *)&l->mlh_Tail; l->mlh_Tail = NULL; l->mlh_TailPred = (struct MinNode *)&l->mlh_Head; }
++static void add_(struct MinList *l, struct MinNode *n) { n->mln_Succ = (struct MinNode *)&l->mlh_Tail; n->mln_Pred = l->mlh_TailPred; l->mlh_TailPred->mln_Succ = n; l->mlh_TailPred = n; }
++static void cut_(struct MinNode *n) { n->mln_Pred->mln_Succ = n->mln_Succ; n->mln_Succ->mln_Pred = n->mln_Pred; }
++/* the one after n for this call; NULL: none */
++static struct MinNode *after(struct NotifyCall *c, struct MinNode *n) { if (n == c->nc_Stop) return NULL; n = c->nc_Back ? n->mln_Pred : n->mln_Succ; return NODE(n) ? n : NULL; }
++static void wake(struct NotifyPlace *np, struct MinNode *hook) { struct MinNode *n; for (n = np->np_Waits.mlh_Head; n->mln_Succ; n = n->mln_Succ) if (((struct NotifyWait *)n)->nw_Hook == hook) NP_Wake(((struct NotifyWait *)n)->nw_Task); }
++
++void notify_Init(struct NotifyPlace *np) { new_(&np->np_Hooks); new_(&np->np_Calls); new_(&np->np_Waits); }
++void notify_Add(struct NotifyPlace *np, struct MinNode *hook) { NP_Lock(np); add_(&np->np_Hooks, hook); NP_Unlock(np); }
++
++void notify_Tell(struct NotifyPlace *np, struct Task *about, APTR msg, BOOL back)
++{
++    struct NotifyCall c;
++    NP_Lock(np);
++    c.nc_Now = NULL; c.nc_Task = NP_Me(); c.nc_Back = back;
++    c.nc_Next = back ? np->np_Hooks.mlh_TailPred : np->np_Hooks.mlh_Head; if (!NODE(c.nc_Next)) c.nc_Next = NULL;
++    c.nc_Stop = back ? np->np_Hooks.mlh_Head : np->np_Hooks.mlh_TailPred;
++    add_(&np->np_Calls, &c.nc_Node);
++    while ((c.nc_Now = c.nc_Next))
++    {
++        c.nc_Next = after(&c, c.nc_Now);
++        NP_Unlock(np);
++        NP_Call(c.nc_Now, about, msg);          /* from here on nc_Now is only compared: the record may be gone */
++        NP_Lock(np);
++        { struct MinNode *was = c.nc_Now; c.nc_Now = NULL; wake(np, was); }
++    }
++    cut_(&c.nc_Node);
++    NP_Unlock(np);
++}
++
++BOOL notify_Remove(struct NotifyPlace *np, struct MinNode *hook)
++{
++    struct MinNode *n; struct NotifyWait w; BOOL mine, others;
++    NP_Lock(np);
++    for (n = np->np_Calls.mlh_Head; n->mln_Succ; n = n->mln_Succ)
++    {
++        struct NotifyCall *c = (struct NotifyCall *)n;
++        if (c->nc_Next == hook) c->nc_Next = after(c, hook);
++        if (c->nc_Stop == hook) c->nc_Stop = c->nc_Back ? hook->mln_Succ : hook->mln_Pred;
++    }
++    cut_(hook);
++    w.nw_Hook = hook; w.nw_Task = NP_Me(); add_(&np->np_Waits, &w.nw_Node);
++    for (;;)
++    {
++        mine = others = FALSE;
++        for (n = np->np_Calls.mlh_Head; n->mln_Succ; n = n->mln_Succ)
++            if (((struct NotifyCall *)n)->nc_Now == hook) { if (((struct NotifyCall *)n)->nc_Task == w.nw_Task) mine = TRUE; else others = TRUE; }
++        if (!others) break;
++        NP_Clear(); NP_Unlock(np); NP_Wait(); NP_Lock(np);
++    }
++    cut_(&w.nw_Node); NP_Clear();
++    NP_Unlock(np);
++    return !mine;
++}
++
++void notify_TaskGone(struct NotifyPlace *np, struct Task *task)
++{
++    struct MinNode *n, *next;
++    NP_Lock(np);
++    for (n = np->np_Calls.mlh_Head; (next = n->mln_Succ); n = next)
++        if (((struct NotifyCall *)n)->nc_Task == task) { struct MinNode *was = ((struct NotifyCall *)n)->nc_Now; cut_(n); if (was) wake(np, was); }
++    for (n = np->np_Waits.mlh_Head; (next = n->mln_Succ); n = next)
++        if (((struct NotifyWait *)n)->nw_Task == task) cut_(n);
++    NP_Unlock(np);
++}
+diff --git a/rom/task/notify_core.h b/rom/task/notify_core.h
+new file mode 100644
+index 00000000..8b07476f
+--- /dev/null
++++ b/rom/task/notify_core.h
+@@ -0,0 +1,18 @@
++/* TEST BUILD. The notification hooks of task.resource, called without a lock held. No memory is asked for: a call in progress is a record on the
++ * stack of who tells, a wait one on the stack of who waits. struct Hook is as it was; a hook's owner sees nothing of this.
++ *   1. RemTaskNotifyHook() comes back when no other task is in the hook, nor will be: its record and its code may go.
++ *   2. Called from the hook itself it comes back at once, and says so (FALSE): the code has to stay until the hook has returned.
++ *   3. A hook that was there when the telling began, and is not taken out, is called once. One that came later is not called for that telling.
++ *   4. Who is stopped for good while he tells or waits leaves nothing behind (notify_TaskGone()).
++ * Two hooks that take out each other from two tasks wait for each other: 1 can not be had otherwise. */
++#ifndef NOTIFY_CORE_H
++#define NOTIFY_CORE_H
++struct NotifyCall { struct MinNode nc_Node; struct MinNode *nc_Now, *nc_Next, *nc_Stop; struct Task *nc_Task; BOOL nc_Back; };
++struct NotifyWait { struct MinNode nw_Node; struct MinNode *nw_Hook; struct Task *nw_Task; };
++struct NotifyPlace { struct MinList np_Hooks, np_Calls, np_Waits; };
++void notify_Init(struct NotifyPlace *);
++void notify_Add(struct NotifyPlace *, struct MinNode *hook);
++BOOL notify_Remove(struct NotifyPlace *, struct MinNode *hook);
++void notify_Tell(struct NotifyPlace *, struct Task *about, APTR msg, BOOL back);        /* back: the last that came first */
++void notify_TaskGone(struct NotifyPlace *, struct Task *);                              /* it does not run any more, and its stack is still there */
++#endif
+diff --git a/rom/task/notify_place.h b/rom/task/notify_place.h
+new file mode 100644
+index 00000000..156955d5
+--- /dev/null
++++ b/rom/task/notify_place.h
+@@ -0,0 +1,13 @@
++/* TEST BUILD. What notify_core.c needs from AROS. On several CPUs: NOT TESTED */
++#include <exec/tasks.h>
++#include <utility/hooks.h>
++#include <proto/exec.h>
++#include "task_intern.h"
++#define TaskResBase ((struct TaskResBase *)SysBase->lb_TaskResBase)
++#define NP_Lock(p) task_ListLock(TaskResBase)
++#define NP_Unlock(p) task_ListUnlock(TaskResBase)
++#define NP_Me() FindTask(NULL)
++#define NP_Clear() SetSignal(0, SIGF_SINGLE)
++#define NP_Wake(t) Signal(t, SIGF_SINGLE)
++#define NP_Wait() Wait(SIGF_SINGLE)
++#define NP_Call(h, t, m) CALLHOOKPKT((struct Hook *)(h), t, m)
+diff --git a/rom/task/run.c b/rom/task/run.c
+new file mode 100644
+index 00000000..5eedaf30
+--- /dev/null
++++ b/rom/task/run.c
+@@ -0,0 +1,33 @@
++/* TEST BUILD: which program runs in a task. Only dos.library begins and ends one. No memory is needed, so nothing can fail for want of it */
++#include <aros/libcall.h>
++#include "task_intern.h"
++#define RUN(t) (*(IPTR *)&GetIntETask(t)->iet_RT)
++/* Odd: a program, or a task. Even: a loaded module, named by the address of its code (lddemon) */
++static IPTR NewRun(struct TaskResBase *TaskResBase) { IPTR n; Forbid(); n = (TaskResBase->trb_Run += 2) | 1; Permit(); return n; }
++/* run: 0 for a new one; else that one goes on: a library's own, or what was there before. Returns what was there before. Tells nobody */
++AROS_LH1(IPTR, BeginTaskRun, AROS_LHA(IPTR, run, D0), struct TaskResBase *, TaskResBase, 22, Task)
++{
++    AROS_LIBFUNC_INIT
++    IPTR former = RUN(FindTask(NULL));
++    RUN(FindTask(NULL)) = run ? run : NewRun(TaskResBase);
++    return former;
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, EndTaskRun, AROS_LHA(IPTR, former, D0), struct TaskResBase *, TaskResBase, 23, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, TNA_RUNENDS, me, NULL, NULL, RUN(me));
++    RUN(me) = former;
++    AROS_LIBFUNC_EXIT
++}
++/* Of a task that RunCommand() has not been called in: one number for all its life */
++AROS_LH0(IPTR, CurrentTaskRun, struct TaskResBase *, TaskResBase, 24, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL);
++    if (!GetETask(me)) return 0;
++    if (!RUN(me)) RUN(me) = NewRun(TaskResBase);
++    return RUN(me);
++    AROS_LIBFUNC_EXIT
++}
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index a04ceff3..691ec760 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -33,6 +33,9 @@ BOOL SetTaskStorageSlot(LONG id, IPTR value) (D0, D1)
+ IPTR GetTaskStorageSlot(LONG id) (D0)
+ IPTR GetParentTaskStorageSlot(LONG id) (D0)
+ BOOL AddTaskNotifyHook(struct Hook *hook) (A0)
+-VOID RemTaskNotifyHook(struct Hook *hook) (A0)
++BOOL RemTaskNotifyHook(struct Hook *hook) (A0)
+ BOOL SetTaskAffinity(struct Task *task, APTR affinity) (A0, A1)
++IPTR BeginTaskRun(IPTR run) (D0)
++VOID EndTaskRun(IPTR former) (D0)
++IPTR CurrentTaskRun() ()
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index ead27246..4cb6737d 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -73,10 +73,18 @@ struct TaskNotifyMsg
+     struct Task         *tnm_Task;              /* The task being added/removed                 */
+     struct Task         *tnm_Parent;            /* Creator (TNA_ADDED/TNA_FAILED) or NULL       */
+     struct TagItem      *tnm_Tags;              /* NewAddTask() taglist (TNA_ADDED) or NULL     */
++    IPTR                tnm_Run;                /* TNA_RUNENDS: which, as CurrentTaskRun() told */
+ };
+ 
+ #define TNA_ADDED                       (1)
+ #define TNA_REMOVED                     (2)
+ #define TNA_FAILED                      (3)
++/* TEST BUILD: a program that RunCommand() ran in this task ends; told in its own context, before its caller goes on.
++   TNA_REMOVED is the end of all runs of a task. Whoever does not know this kind ignores it */
++#define TNA_RUNENDS                     (4)
++/* the number of a loaded module: the same as long as its code is there. TNA_RUNENDS tells when it is not any more */
++#define TASKRES_MODULERUN(seglist) ((IPTR)BADDR(seglist))
++#define TASKRES_ISMODULE(run) ((run) && !((run) & 1))
++#define TASKRES_HASRUNS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 24 * LIB_VECTSIZE)
+ 
+ #endif /* TASKRES_H */
+diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c
+index 322e4b3f..8c2818a1 100644
+--- a/rom/task/task_execfuncs.c
++++ b/rom/task/task_execfuncs.c
+@@ -75,8 +75,8 @@ AROS_LH4(APTR, NewAddTask,
+         nat_Tags[1].ti_Data = (IPTR)tagList;
+     }
+ 
+-    if (!IsMinListEmpty(&TaskResBase->trb_NotifyHooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_ADDED, task, FindTask(NULL), tagList);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
++        taskres_NotifyTasks(TaskResBase, TNA_ADDED, task, FindTask(NULL), tagList, 0);
+ 
+     D(bug("[TaskRes] %s: Calling original Exec->NewAddTask()\n", __func__));
+ 
+@@ -87,8 +87,8 @@ AROS_LH4(APTR, NewAddTask,
+                 AROS_LCA(struct TagItem *,  nat_Tags,   A4),
+                 struct ExecBase *, SysBase);
+ 
+-    if (!result && !IsMinListEmpty(&TaskResBase->trb_NotifyHooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_FAILED, task, FindTask(NULL), tagList);
++    if (!result && !IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
++        taskres_NotifyTasks(TaskResBase, TNA_FAILED, task, FindTask(NULL), tagList, 0);
+ 
+     return result;
+ 
+@@ -117,8 +117,8 @@ AROS_LH1(void, RemTask,
+             bug("[TaskRes] %s: Real task @ 0x%p\n", __func__, findTask);
+     )
+ 
+-    if (!IsMinListEmpty(&TaskResBase->trb_NotifyHooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_REMOVED, findTask, NULL, NULL);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
++        taskres_NotifyTasks(TaskResBase, TNA_REMOVED, findTask, NULL, NULL, 0);
+ 
+     task_ListLock(TaskResBase);
+     ForeachNodeSafe(&TaskResBase->trb_NewTasks, taskEntry, tmpEntry)
+@@ -161,9 +161,14 @@ AROS_LH1(void, RemTask,
+ 
+     if (TaskResBase->trb_RemTask)
+     {
++        /* From now on it does not run, and its stack is there until exec frees it. On several CPUs it may still
++           run on another one: exec knows when it has stopped, and would have to call this itself */
++        Forbid();
++        notify_TaskGone(&TaskResBase->trb_Notify, findTask);
+         AROS_CALL1(void, TaskResBase->trb_RemTask,
+                     AROS_LCA(struct Task *,     findTask,      A1),
+                     struct ExecBase *, SysBase);
++        Permit();
+     }
+ 
+     return;
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index a3a45bf6..8cc3f3a4 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -55,14 +55,14 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+ 
+     NEWLIST(&TaskResBase->trb_TaskList);
+     NEWLIST(&TaskResBase->trb_NewTasks);
+-    NEWLIST(&TaskResBase->trb_NotifyHooks);
+-    InitSemaphore(&TaskResBase->trb_NotifySem);
++    notify_Init(&TaskResBase->trb_Notify);
+     NEWLIST(&TaskResBase->trb_LockedLists);
+ #if defined(__AROSEXEC_SMP__)
+     EXEC_SPINLOCK_INIT(&TaskResBase->TaskListSpinLock);
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
++    TaskResBase->trb_LibNode.lib_NegSize = 24 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index d56bff64..99e96be1 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -25,6 +25,8 @@
+ #include <exec_intern.h>
+ #include <etask.h>
+ 
++#include "notify_core.h"
++
+ #define TASKRES_ENABLE
+ 
+ #if defined(__AROSEXEC_SMP__)
+@@ -55,8 +57,8 @@ struct TaskResBase
+     struct List                 trb_NewTasks;
+     struct List                 trb_LockedLists;
+     struct Library *            trb_UtilityBase;
+-    struct SignalSemaphore      trb_NotifySem;                      /* Protects trb_NotifyHooks                                     */
+-    struct MinList              trb_NotifyHooks;                    /* struct Hook nodes registered with AddTaskNotifyHook()        */
++    IPTR                        trb_Run;                            /* the last number given                                        */
++    struct NotifyPlace          trb_Notify;                         /* hooks of AddTaskNotifyHook(), and who is calling them        */
+ };
+ 
+ struct TaskListEntry
+@@ -160,6 +162,6 @@ struct TaskListHookEntry *GetHookTypeEntry(struct List *htList, ULONG thType, BO
+ struct TaskListEntry *GetTaskEntry(struct Task *thisTask, struct TaskResBase *TaskResBase);
+ void task_FreeEntry(struct TaskListEntry *taskEntry);
+ 
+-void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags);
++void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run);
+ 
+ #endif /* TASKRES_INTERN_H */
+diff --git a/rom/task/task_support.c b/rom/task/task_support.c
+index 9b9829bf..ffc5151b 100644
+--- a/rom/task/task_support.c
++++ b/rom/task/task_support.c
+@@ -122,20 +122,16 @@ VOID TaskHooksDispose(struct TaskListHookEntry *task)
+  * Deliver a task lifecycle notification to every registered hook.
+  * Called from the NewAddTask()/RemTask() wrappers, never under Forbid().
+  */
+-void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags)
++void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run)
+ {
+     struct TaskNotifyMsg msg;
+-    struct Hook *hook;
+ 
+     msg.tnm_Action = action;
+     msg.tnm_Task = task;
+     msg.tnm_Parent = parent;
+     msg.tnm_Tags = tags;
++    msg.tnm_Run = run;
+ 
+-    ObtainSemaphoreShared(&TaskResBase->trb_NotifySem);
+-    ForeachNode(&TaskResBase->trb_NotifyHooks, hook)
+-    {
+-        CALLHOOKPKT(hook, task, &msg);
+-    }
+-    ReleaseSemaphore(&TaskResBase->trb_NotifySem);
++    /* the end of a run: who came last is told first, as he may use what the others give */
++    notify_Tell(&TaskResBase->trb_Notify, task, &msg, action == TNA_RUNENDS);
+ }
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 01e0ff45..b9362e88 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -303,7 +303,7 @@ static void writedecl(FILE *out, struct config *cfg)
+             fprintf(out,
+                     "    ULONG taskopencount;\n"
+                     "    struct Task *task;\n"
+-                    "    APTR retaddr;\n"
++                    "    IPTR run;       /* TEST BUILD: CurrentTaskRun() */\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+             );
+         }
+@@ -1559,9 +1559,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        if (dupbase->task != thistask\n"
+                         "            || ((struct Library *)newlib)->lib_Node.ln_Name != ((struct Library *)LIBBASE)->lib_Node.ln_Name)\n"
+                         "            newlib = NULL;\n"
+-                        "        else if (thistask->tc_Node.ln_Type == NT_PROCESS\n"
+-                        "                 && dupbase->retaddr != ((struct Process *)thistask)->pr_ReturnAddr\n"
+-                        "        )\n"
++                        "        else if (dupbase->run != CurrentTaskRun())\n"
+                         "            newlib = NULL;\n"
+                         "        else\n"
+                         "            dupbase->taskopencount++;\n"
+@@ -1600,8 +1598,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                         "        dupbase->task = thistask;\n"
+-                        "        if (thistask->tc_Node.ln_Type == NT_PROCESS)\n"
+-                        "             dupbase->retaddr = ((struct Process *)thistask)->pr_ReturnAddr;\n"
++                        "        dupbase->run = CurrentTaskRun();\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->taskopencount = 1;\n"
+                         "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"

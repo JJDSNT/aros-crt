@@ -1,0 +1,508 @@
+# Rule Q kept by stdc.library alone, on the small build. Hosted x86_64, one CPU, 2026-12-28
+
+Written 2026-12-28, before any run of SQ. SQ = CP (names alone, 4th build) and rule Q kept by stdc.library alone: a module's number is the address of its code, lddemon tells when it goes,
+stdc keeps one memory for each number. No owner, no account, no block counted.
+again:  h whole until unloaded, then LOST for whoever holds it (H1; unchanged: whole). i, l, j whole. s, g, k, f: 0 bytes missing. c, n whole. u LOST. x: whole while loaded, LOST after unloading (H1).
+suite:  the 177 verdicts of CP. T30 v_one stays wrong, 2 lines (H1).
+growth: no growth with the number of rounds; about one memory for each loaded library that closed its C library.
+Refuted if: anything of h (loaded), i, j, l is lost, any case misses bytes, or stdc can be unloaded while a library has memory in it.
+
+## again, small Q
+[ag-SQl] again k: rc 0
+    again k
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-SQl] again s: rc 0
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-SQl] again f: rc 0
+    again f
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-SQl] again g: rc 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again done
+[ag-SQl] again h: rc 0
+    again h
+       unloaded, A lives: first block LOST, second LOST
+    again done
+[ag-SQl] again i: rc 0
+    again i
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-SQl] again l: rc 0
+    again l
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-SQl] again j: rc 0
+    again j
+       library loaded, A lives: first block whole, second whole
+    again done
+[ag-SQl] again c: rc 0
+    again c
+       A ended, 78000 bytes less; library loaded, B there: block whole
+    again done
+[ag-SQl] again n: rc 0
+    again n
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again done
+[ag-SQl] again u: rc 0
+    again u
+       A ended, 78000 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+[ag-SQl] again x: rc 0
+    again x
+       A ended, 0 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    again done
+
+## qgrow and qrace, small Q
+[sqS] qgrow 300: rc 0
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 10 rounds: 128 bytes more; the set-up's block whole, the others whole; after unloading 128 bytes missing
+    forgets, 100 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 1000 rounds: 139264 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, in its opener's name, 100 rounds: 78000 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+[sqS] qrace 24: rc 0
+    22465 turns, 17983 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    22529 turns, 18046 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    22337 turns, 17916 blocks freed meanwhile, 0 wrong; 0 bytes missing
+
+## the same, part 2 with Q
+[sqQ] qgrow 300: rc 0
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78896 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78784 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78784 bytes missing
+    forgets, 10 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78768 bytes missing
+    forgets, 100 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 78768 bytes missing
+    forgets, 1000 rounds: 139264 bytes more; the set-up's block whole, the others whole; after unloading 218064 bytes missing
+    forgets, in its opener's name, 100 rounds: 78304 bytes more; the set-up's block whole, the others whole; after unloading 78768 bytes missing
+[sqQ] qrace 24: rc 0
+    22401 turns, 17979 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    22465 turns, 17983 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    22273 turns, 17853 blocks freed meanwhile, 0 wrong; 0 bytes missing
+
+## growth, small Q
+[sgS] growth o: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+[sgS] growth l: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+[sgS] growth b: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+[sgS] growth x: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+
+## growth, part 2 with Q
+[sgQ] growth o: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 1575584 bytes more in 20 rounds, 78779 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 1575584 bytes more in 20 rounds, 78779 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+[sgQ] growth l: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 1575472 bytes more in 20 rounds, 78773 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 1575472 bytes more in 20 rounds, 78773 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+[sgQ] growth b: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 1575536 bytes more in 20 rounds, 78776 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 1575536 bytes more in 20 rounds, 78776 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+[sgQ] growth x: rc 0
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 1575536 bytes more in 20 rounds, 78776 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 1575536 bytes more in 20 rounds, 78776 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+
+## left, keep, mrace, small Q
+[lk-SQl] left cimp x: rc 10
+       one that ends as it should: -160 bytes
+       1 programs: 124720 bytes, 124720 for each; bases: stdc 4 stdcio 2 posixc 1
+       2 programs: 249712 bytes, 124856 for each; bases: stdc 8 stdcio 4 posixc 2
+       4 programs: 542320 bytes, 135580 for each; bases: stdc 16 stdcio 8 posixc 4
+       8 programs: 1042384 bytes, 130298 for each; bases: stdc 32 stdcio 16 posixc 8
+       16 programs: 2055728 bytes, 128483 for each; bases: stdc 64 stdcio 32 posixc 16
+    NOT zero: C:cimp
+[lk-SQl] left cexp x: rc 10
+       one that ends as it should: 6096 bytes
+       1 programs: 132224 bytes, 132224 for each; bases: stdc 5 stdcio 2 posixc 1
+       2 programs: 261824 bytes, 130912 for each; bases: stdc 10 stdcio 4 posixc 2
+       4 programs: 516080 bytes, 129020 for each; bases: stdc 20 stdcio 8 posixc 4
+       8 programs: 7469360 bytes, 933670 for each; bases: stdc 45 stdcio 18 posixc 8
+       16 programs: 2695872 bytes, 168492 for each; bases: stdc 85 stdcio 34 posixc 16
+    NOT zero: C:cexp
+[lk-SQl] keep resident: rc 0
+    stays
+[lk-SQl] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[lk-SQl] keep heir: rc 0
+    handed over
+[lk-SQl] mrace 2000: rc 0
+    ok  race: 0 damaged, 0 refused; 0 ticks
+
+## the same, part 2 with Q
+[lk-P2-q] left cimp x: rc 10
+       one that ends as it should: -160 bytes
+       1 programs: -176 bytes, -176 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: -80 bytes, 9223372036854775768 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 43024 bytes, 10756 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 43184 bytes, 5398 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 57328 bytes, 3583 for each; bases: stdc 0 stdcio 0 posixc 0
+    NOT zero: C:cimp
+[lk-P2-q] left cexp x: rc 10
+       one that ends as it should: 7760 bytes
+       1 programs: 113488 bytes, 113488 for each; bases: stdc 2 stdcio 1 posixc 1
+       2 programs: 218128 bytes, 109064 for each; bases: stdc 4 stdcio 2 posixc 2
+       4 programs: 445120 bytes, 111280 for each; bases: stdc 8 stdcio 4 posixc 4
+       8 programs: 7320960 bytes, 915120 for each; bases: stdc 19 stdcio 10 posixc 8
+       16 programs: 2407968 bytes, 150498 for each; bases: stdc 35 stdcio 18 posixc 16
+    NOT zero: C:cexp
+[lk-P2-q] keep resident: rc 0
+    stays
+[lk-P2-q] keep use: rc 0
+    ok  the code that stayed goes on with its base and its memory
+[lk-P2-q] keep heir: rc 0
+    handed over
+[lk-P2-q] mrace 2000: rc 0
+    ok  race: 0 damaged, 0 refused; 0 ticks
+
+## hand, unchanged
+[ha-0] hand u: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand x: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand r: rc 0
+    r:
+       all ended and unloaded: 3392 bytes missing
+[ha-0] hand h: rc 0
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand o: rc 0
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand c: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand k: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand m: rc 0
+    m:
+       A ended, library loaded and keeps it: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-0] hand n: rc 0
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[ha-0] hand g: rc 0
+    g:
+       A alive, each round: -101072 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ha-0] hand e: rc 0
+    e:
+       A alive, each round: -101056 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ha-0] hand p: rc 0
+    p:
+       the library stays, each program: 101072 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[ha-0] hand l: DID NOT END
+    TRAP:
+        RSP=00000000428d0190  RBP=00000000428d0280  RIP=00000000510384b2
+        RAX=0000000000000021  RBX=00000000428d01f8  RCX=000074035c11c484  RDX=000074035c204563
+    Task : 0x00000000421135D0 - hand
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000510384B2
+    Module kernel Segment 1 .text (0x0000000051031000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+## hand, small Q
+[ha-SQl] hand u: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand x: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand r: rc 0
+    r:
+       all ended and unloaded: 3392 bytes missing
+[ha-SQl] hand h: rc 0
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand o: rc 0
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand c: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand k: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand m: rc 0
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-SQl] hand n: rc 0
+    n:
+       giveone unloaded, givetwo there: block LOST
+       givetwo unloaded: 0 bytes missing
+[ha-SQl] hand g: rc 0
+    g:
+       A alive, each round: -100896 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ha-SQl] hand e: rc 0
+    e:
+       A alive, each round: -101040 0 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ha-SQl] hand p: rc 0
+    p:
+       the library stays, each program: 101024 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[ha-SQl] hand l: DID NOT END
+    TRAP:
+        RSP=00000000427cfa08  RBP=00000000427cfa30  RIP=0000000050e9996a
+        RAX=0000000050e99960  RBX=0000000000000000  RCX=0000000041e90900  RDX=0000000000000010
+    Task : 0x0000000041F70760 - hand
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000050E9996A
+    Module kernel Segment 1 .text (0x0000000050E8E000) Offset 0x000000000000B96A
+    Function Exec_119_FreePooled (0x0000000050E99960) Offset 0x000000000000000A
+    RUN INCOMPLETE
+
+## hand, part 2 with Q
+[ha-P2-q] hand u: rc 0
+    u:
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand x: rc 0
+    x:
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand r: rc 0
+    r:
+       all ended and unloaded: 3344 bytes missing
+[ha-P2-q] hand h: rc 0
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand o: rc 0
+    o:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand c: rc 0
+    c:
+       A ended, library loaded: block whole
+       library loaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand k: rc 0
+    k:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand m: rc 0
+    m:
+       A ended, library loaded and keeps it: block LOST
+       all ended and unloaded: 0 bytes missing
+[ha-P2-q] hand n: rc 0
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+[ha-P2-q] hand g: rc 0
+    g:
+       A alive, each round: -23744 79136 78768 78768 78784 78784 78784 78768 78768 78768
+       after A's end: 0 bytes missing
+[ha-P2-q] hand e: rc 0
+    e:
+       A alive, each round: -102512 352 0 0 0 0 0 0 0 0
+       after A's end: 0 bytes missing
+[ha-P2-q] hand p: rc 0
+    p:
+       the library stays, each program: 102304 0 0 0 0 0 0 0 0 0
+       unloaded: 0 bytes missing
+[ha-P2-q] hand l: rc 0
+    l:
+       A ended, library loaded: block whole
+       freed by B, who goes on: 72176 bytes missing
+       library unloaded, B there: block whole
+       all ended and unloaded: 0 bytes missing
+
+## restq, rqS (inconclusive: others have stdc open)
+[Bootstrap] RAM memory block allocated: 0x4033f000 - 0x5033f000 (268435456 bytes)
+
+## restq, rqQ (inconclusive: others have stdc open)
+[Bootstrap] RAM memory block allocated: 0x412f0000 - 0x512f0000 (268435456 bytes)
+
+## suite 2.7, lines that differ
+== main: 0 -> SQl
+  T01a: FAIL (1 of 1) -> pass (1 of 1)
+  T01c a: FAIL (1 of 1) -> pass (1 of 1)
+  T02: FAIL (1 of 1) -> pass (1 of 1)
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cn_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cs_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T08 a_one: pass (1 of 1) -> FAIL (1 of 1)
+  T08 d_one: pass (1 of 1) -> FAIL (1 of 1)
+0 62 lines, SQl 62; 9 differ
+== main: CPl -> SQl
+CPl 62 lines, SQl 62; 0 differ
+== main: P2-o -> SQl
+P2-o 62 lines, SQl 62; 0 differ
+== compl: 0 -> SQl
+  T20 l_one, descriptor: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 c_one, descriptor: FAIL (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 n, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, data: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, directory: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, file: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, lock: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: DIFFERS (1 of 1), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T29 c_one, client's file: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+0 115 lines, SQl 115; 17 differ
+== compl: CPl -> SQl
+CPl 115 lines, SQl 115; 0 differ
+== compl: P2-o -> SQl
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P2-o 115 lines, SQl 115; 2 differ
+finished 543 s
+

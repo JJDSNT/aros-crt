@@ -152,6 +152,8 @@ Against **unchanged** AROS, RM also loses T08 *a, d*, T20 *l*, T29 *c*: F76, *th
 
 **So the "small change" is as small as the number of places that guess.** *We found four: the base, the pool, `errno`, and the block; and a fifth thing of another kind, the words that nobody puts back.* We had known two when we began. **More can not be excluded.**
 
+*Later the same day: [rule Q kept by `stdc` alone](rule-q-in-the-crt.md) gives the first of the two back, without a layer of ours.*
+
 **So what names alone do not give is about memory that outlives something:** the closing of a C library (rules M and Q) and the unloading of a library (H1).
 
 ## 5. What our own layer still adds

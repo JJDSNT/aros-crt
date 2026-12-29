@@ -566,6 +566,18 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 3. The [wording of H4](ground-of-h1.md#4-h4-after-m2-and-m3), which contradicts M2 and M3 as it stands.
 4. Whether the *names* (which run, which library, which thread) may be studied as a front of their own, [apart from the account](facts-and-levels.md#4-what-follows-for-our-own-hypotheses).
 
+## 2026-12-28: rule Q on the small build; need and infrastructure are two questions
+
+**Decided by the owner:**
+
+- Rule Q is tried on the reduced implementation; **the prototype before it is kept as an experimental reference** (branch `names-alone-4`).
+- **That a resource has to be preserved does not imply a shared infrastructure for it.** Accounting and the policy of ownership may stay the CRT's own.
+- Other systems are instruments to confront our hypotheses, *never oracles*; also with the initiative of 1996-97 and the evolution of what exists.
+- **Equal verdicts of the suite are no architectural equivalence.** The invariants, our own tests, the investigation of H1, and the demands on SMP, threads and the order at an end stay.
+- No commitment to an implementation; a commitment to the guarantees.
+
+**Results:** [rule Q in the CRT](rule-q-in-the-crt.md), [other systems](other-systems.md). **For deliberation:** [what to preserve, simplify, replace](preserve-simplify-replace.md).
+
 ## 2026-12-28: rule Q on the experimental branch; first the convergence
 
 **Decided by the owner:**

@@ -1,5 +1,5 @@
 /* Original project material, MIT licence. Slice 3: says who holds what a maker (a loaded library, a child of vfork()) has left behind. For the test build of branch slice-3 only.
- * usage: holder VALUE   sum of 1 who had it made, 2 in whose name it was asked for, 4 who opened it, 16 not for a child of vfork(). 0 nobody. Once in a session, before the libraries to be tested are loaded; stays */
+ * usage: holder VALUE   sum of 1 who had it made, 2 in whose name it was asked for, 4 who opened it, 8 the child works in the memory of its program, 16 not for a child of vfork(). 0 nobody. Once in a session, before the libraries to be tested are loaded; stays */
 #include <stdio.h>
 #include <stdlib.h>
 #include <proto/exec.h>

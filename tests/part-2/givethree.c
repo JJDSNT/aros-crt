@@ -23,6 +23,8 @@ int AgainNamed(void)
 #endif
 #ifdef TASKRES_HASRUNS
 #define SETUP_NAME number = CurrentTaskRun();
+#elif !defined(TASKRES_HASOWNERS)
+#define SETUP_NAME ;
 #else
 #define SETUP_NAME struct TaskContext *c = TASKRES_HASOWNERS(TaskResBase) ? CurrentTaskContext(TRUE) : NULL; if (c && c->tcx_Kind == TOK_MODULE) self = c->tcx_Owner; 
 #endif
@@ -31,6 +33,10 @@ ADD2INITLIB(Init, 0);
 void *Block(int which) { return block[which]; }
 void *More(int size) { return fresh(size); }
 void Give_Back(void *m) { free(m); }     /* for growth.c: a library that gives back what it took */
+/* for keepx.c: a stock. Taken in one client's call, given to another; asked: with realloc() at the giving */
+static unsigned char *stock;
+void Fill(int size) { stock = fresh(size); }
+void *Take(int asked) { unsigned char *m = stock; stock = NULL; return asked && m ? realloc(m, 5000) : m; }
 /* for restq.c: 1 closes the C library and leaves it closed, 0 opens it again in the library's own name */
 int Rest(int on)
 {

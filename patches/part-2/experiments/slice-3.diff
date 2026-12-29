@@ -42,6 +42,17 @@ index b7748c72..c3eacb1b 100644
  }
  
  void __free_dos_stdfiles(struct __posixc_state *state)
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index 646319f5..da502e86 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -23,5 +23,6 @@
+ struct __stdc_memctx;
+ #define MALLOC_FROM(mem) (((struct __stdc_memctx **)((unsigned char *)(mem) - MALLOC_HDRSIZE))[1])
+ void *__stdc_malloc_from(struct __stdc_memctx *from, size_t size);
++void __stdc_asked_anew(struct __stdc_memctx *from, unsigned char *mem);
+ void __stdc_free_to(struct __stdc_memctx *from, unsigned char *mem, size_t size);
+ #endif
 diff --git a/compiler/crt/stdc/__stdc_child.c b/compiler/crt/stdc/__stdc_child.c
 index 7e228421..5baa3d46 100644
 --- a/compiler/crt/stdc/__stdc_child.c
@@ -67,10 +78,10 @@ index b962c1aa..28349a52 100644
  #define OWN(base) (__stdc_ownof(base))
  void __callexitfuncs_of(struct StdCIntBase *StdCBase);
 diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
-index 3c20c298..faff9df2 100644
+index 3c20c298..8989dd76 100644
 --- a/compiler/crt/stdc/malloc.c
 +++ b/compiler/crt/stdc/malloc.c
-@@ -80,8 +80,28 @@ static struct MinList __stdc_memctxs;
+@@ -80,8 +80,30 @@ static struct MinList __stdc_memctxs;
  static struct SignalSemaphore __stdc_memsem;
  #define MEM(life) ((struct __stdc_memctx *)(life))
  
@@ -78,10 +89,12 @@ index 3c20c298..faff9df2 100644
 -#define MALLOC_NODESIZE ((sizeof(struct MinNode) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
 +/* TEST BUILD, slice 3: who holds what a maker (a library, a child of vfork()) has left behind? One value for both, set by tests/part-2/holder.c.
 +   0 nobody   1 who had it made (loaded it, or called vfork())   2 in whose name each block was asked for   4 who opened it.
-+   16: the child is left out and nobody holds what is its (slices 1 and 2: 17, as without a value) */
++   16: the child is left out and nobody holds what is its (17: slices 1 and 2). Without a value: 10.
++   8: for memory a child of vfork() is no maker. Until exec() it runs the code of its program, in the memory of its program, and asks in its name */
 +#define HOLD_MAKER 1
 +#define HOLD_ASKED 2
 +#define HOLD_OPENER 4
++#define HOLD_SAMECHILD 8
 +#define HOLD_NOCHILD 16
 +static int __stdc_hold(void)
 +{
@@ -90,7 +103,7 @@ index 3c20c298..faff9df2 100644
 +
 +    Forbid();
 +    s = FindSemaphore("crt.slice.holder");
-+    v = s ? s->ss_Link.ln_Pri : HOLD_MAKER | HOLD_NOCHILD;
++    v = s ? s->ss_Link.ln_Pri : HOLD_ASKED | HOLD_SAMECHILD;
 +    Permit();
 +    return v;
 +}
@@ -101,7 +114,7 @@ index 3c20c298..faff9df2 100644
  
  /* Around everything that life_core.c is asked. What is over is given back when the lock is free again */
  static void __stdc_life_begin(struct LifeOver *over)
-@@ -94,10 +114,22 @@ static void __stdc_life_begin(struct LifeOver *over)
+@@ -94,10 +116,22 @@ static void __stdc_life_begin(struct LifeOver *over)
  
  static void __stdc_life_done(struct LifeOver *over)
  {
@@ -125,7 +138,7 @@ index 3c20c298..faff9df2 100644
      while((ctx = MEM(RemHead((struct List *)&over->lo_Lives)))) {
          if(ctx->pool)
              DeletePool(ctx->pool);
-@@ -124,6 +156,9 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+@@ -124,6 +158,9 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
      }
      if(node) {
          life_Out(&ctx->life);
@@ -135,7 +148,27 @@ index 3c20c298..faff9df2 100644
          ObtainSemaphore(&ctx->sem);
          AddTail((struct List *)&ctx->list, (struct Node *)mem);
          ReleaseSemaphore(&ctx->sem);
-@@ -172,12 +207,24 @@ AROS_UFH3S(IPTR, __stdc_runends,
+@@ -136,6 +173,19 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+     return mem;
+ }
+ 
++/* realloc() gives a new object, also where it stays in place: from now on it is asked for in the name of who calls. mem is the header */
++void __stdc_asked_anew(struct __stdc_memctx *ctx, unsigned char *mem)
++{
++    IPTR who;
++
++    if(ctx->pool || !ctx->life.li_Each)
++        return;
++    who = CurrentTaskRun();
++    ObtainSemaphore(&ctx->sem);
++    ((struct LifeBlock *)(mem - MALLOC_NODESIZE))->lb_Who = who == ctx->life.li_Id ? 0 : who;
++    ReleaseSemaphore(&ctx->sem);
++}
++
+ /* From free(), size with the header. The library may have gone; then the last block takes its memory with it */
+ void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
+ {
+@@ -172,12 +222,24 @@ AROS_UFH3S(IPTR, __stdc_runends,
          __stdc_life_begin(&over);
          if((ctx = MEM(life_Find(&__stdc_memctxs, msg->tnm_Run)))) {
              /* it may have opened its C library only after it had loaded this one */
@@ -162,7 +195,7 @@ index 3c20c298..faff9df2 100644
      return 0;
  
      AROS_USERFUNC_EXIT
-@@ -186,10 +233,11 @@ AROS_UFH3S(IPTR, __stdc_runends,
+@@ -186,10 +248,11 @@ AROS_UFH3S(IPTR, __stdc_runends,
  static struct Hook __stdc_runhook;
  
  /* With the lock. The memory in this name, new if there is none, and one more that uses it */
@@ -176,7 +209,7 @@ index 3c20c298..faff9df2 100644
  
      if(!ctx) {
          if(!(ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR)))
-@@ -202,7 +250,8 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
+@@ -202,7 +265,8 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
          NEWLIST((struct List *)&ctx->list);
          ctx->loader = loader;
          life_Begin(&__stdc_memctxs, &ctx->life, id, module);
@@ -186,7 +219,7 @@ index 3c20c298..faff9df2 100644
              life_Holds(&__stdc_memctxs, &ctx->life, NULL, loader);
      } else if(module && !ctx->life.li_Uses)
          ctx->lc_ready = 0;              /* the same memory, but a new C library: its locale is "C" */
-@@ -210,13 +259,14 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
+@@ -210,13 +274,16 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader)
      return ctx;
  }
  
@@ -194,6 +227,8 @@ index 3c20c298..faff9df2 100644
  struct __stdc_memctx *__stdc_mem_use(IPTR id, struct __stdc_memctx *same)
  {
      ObtainSemaphore(&__stdc_memsem);
++    if(!same && (__stdc_hold() & HOLD_SAMECHILD))
++        same = MEM(life_Find(&__stdc_memctxs, CurrentTaskRun()));
      if(same)
          life_Use(&same->life);
      else
@@ -202,7 +237,7 @@ index 3c20c298..faff9df2 100644
      ReleaseSemaphore(&__stdc_memsem);
      return same;
  }
-@@ -226,7 +276,17 @@ void __stdc_mem_unuse(struct __stdc_memctx *ctx)
+@@ -226,7 +293,17 @@ void __stdc_mem_unuse(struct __stdc_memctx *ctx)
      struct LifeOver over;
  
      __stdc_life_begin(&over);
@@ -221,7 +256,7 @@ index 3c20c298..faff9df2 100644
      __stdc_life_done(&over);
  }
  
-@@ -234,7 +294,7 @@ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase)
+@@ -234,7 +311,7 @@ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase)
  {
      ObtainSemaphore(&__stdc_memsem);
      if(!StdCBase->memctx)
@@ -230,7 +265,7 @@ index 3c20c298..faff9df2 100644
      ReleaseSemaphore(&__stdc_memsem);
      return StdCBase->memctx;
  }
-@@ -251,7 +311,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+@@ -251,7 +328,7 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
          StdCBase->late_loader = setup ? setup->tp_Former : 0;
      }
      ObtainSemaphore(&__stdc_memsem);
@@ -239,3 +274,16 @@ index 3c20c298..faff9df2 100644
      ReleaseSemaphore(&__stdc_memsem);
  
      return StdCBase->memctx != NULL || StdCBase->late_run;
+diff --git a/compiler/crt/stdc/realloc.c b/compiler/crt/stdc/realloc.c
+index 874bda89..114457c6 100644
+--- a/compiler/crt/stdc/realloc.c
++++ b/compiler/crt/stdc/realloc.c
+@@ -105,6 +105,8 @@ copy:
+             free (oldmem);
+         }
+     }
++    if (newmem == oldmem)
++        __stdc_asked_anew (from, mem);
+ 
+     return newmem;
+ } /* realloc */

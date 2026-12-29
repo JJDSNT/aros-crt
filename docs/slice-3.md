@@ -305,9 +305,13 @@ Three relations, and a fourth that they are measured by:
 | **Historical adaptation** | since the split of September 2013 the child uses its parent's heap; ports use `vfork()` because there is no `fork()` | no word that the promise was taken back; git leaves three calls out *because they would stay in the parent* | evidence of a need, a child with a state of its own. **Neither a right to the parent's heap nor proof against one** |
 | **Legitimate transfer** | the child makes a thing *for* its parent, and both know | in memory: none found that is meant so. `quotearg.c` (F) comes nearest: *its author wrote for a copy and expects nothing back.* Files and pipes: always by number, by both | would need to be *said*. By number it is, for files |
 
+> **Overtaken the same day:** the real `find` crashes with a memory of the child's own, also under "asked for". The first row of this table is no longer our reading: for memory the child is its program ([run](transfer-and-loans.md#5-the-child-of-vfork-our-rule-is-refuted-by-a-real-program)).
+
 **So F is an accident of shared memory and no transfer (reading of `quotearg.c`),** but an accident that must not crash: after F the parent has a pointer to memory that is gone. *That is worse than what `fork()` would have given, where the parent keeps its old block.* The duty of principle 12 stays, and the choice is the owner's.
 
 ## 13. State, and what is next
+
+> **Done since:** [how a transfer is said, and how a loan ends](transfer-and-loans.md), with the matrix; then [the three slices together](three-slices.md).
 
 **Suite 2.7** with "asked for" as the built-in value, one run: *no verdict differs from slice 2* (134 pass, 25 fail, the same ones). *It does not tell these rules apart well, so that shows no regression and no more.*
 

@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: how a transfer is said; the border of DOS; the three slices as one whole
+
+By the owner.
+
+- **The distinction of asking, handing over and transferring custody** seems fundamental for the consolidation of H1.
+- **To be investigated: how a legitimate transfer could be expressed,** without presuming that a new interface is needed, and set against the archaeology and the parallels.
+- **F113: studying the border of DOS is authorized,** above all the mechanisms that exist for the validity and the end of handles. *A new notification is not presumed to be the solution.*
+- **DOS answers for the facts that are its own; the CRT answers for what follows from them for its resources.** Classic contracts stay, and DOS gets no duties that are specific to the CRT.
+- **The planned experiments and the reduced matrix are to be completed,** and then what the three slices say together is to be consolidated, before the fourth: *the coherence of the organization as a whole, not only the success of its parts.*
+
 ## 2026-12-29: to ask in somebody's name, to hand over and to transfer custody are three relations
 
 By the owner, on the first series of slice 3.

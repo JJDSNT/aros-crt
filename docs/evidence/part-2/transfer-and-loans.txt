@@ -1,0 +1,556 @@
+How a transfer is said, and how a loan ends (docs/transfer-and-loans.md). 2026-12-29. Lines of the programs; registers and empty lines left out. Long names shortened to nnn...
+S6: slice 3, asked for, the child with a memory of its own. S7: the same, the child in the memory of its program. "holder N": another value for that guest. S2: slice 2. k: unchanged AROS
+=== hosted: keepx, tforkx (S6) [v1-k1]
+[v1-k1] keepx hotsreH: rc 0
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+[v1-k1] tforkx AFT: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+           the parent's atexit() function: at the end of the program
+=== hosted: keepx, unchanged; the crash at "e" is chainx.library, linked for the slices: void [v1-u]
+[v1-u] keepx hotsreH: DID NOT END
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+    TRAP:
+    Task : 0x0000000042F3EEA0 - keepx
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+=== hosted: fhown, upstd, tafter (S6); the trap after "tafter n" is the test's own fault [v2]
+[v2] fhown: rc 0
+    RAM:  MODE_NEWFILE  : lock no (202); nothing
+    RAM:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after
+    RAM:  MODE_OLDFILE  : lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after second after
+    SYS:  MODE_NEWFILE  : lock yes (0); own handle yes, at 6; written 6 7 6, after the first was closed 6; file: first second third after
+    SYS:  MODE_READWRITE: lock yes (0); own handle yes, at 6; written 6 7 6, after the first was closed 6; file: first second third after
+    NIL:                : lock yes (0); own handle yes, at 1; written 6 7 6, after the first was closed 6
+    CON:                : lock yes (0); own handle yes, at -1; written 6 7 6, after the first was closed 6
+    fhown: ended
+[v2] upstd: rc 0
+      written 34 and 21; the second output has:
+          through the copy of the first
+          through number 1
+[v2] tafter p: rc 0
+[v2] Type RAM:tafter: rc 0
+      thread after main(): block given, library unloaded: yes, 5000 of 5000 bytes whole
+[v2] tafter n: rc 0
+[v2] Type RAM:tafter: rc 0
+      thread after main(): block given, library unloaded: yes, 5000 of 5000 bytes whole
+    TRAP:
+    Task : 0x00000000417F45C0 - New Process
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x000000004189A6DD
+=== hosted: upstd, tafter, unchanged [v2-u]
+[v2-u] upstd: rc 0
+      written 34 and 21; the second output has:
+          through the copy of the first
+          through number 1
+[v2-u] tafter p: rc 0
+[v2-u] Type RAM:tafter: rc 0
+      thread after main(): block given, library unloaded: yes, 20 of 5000 bytes whole
+=== hosted: find, same name twice, S6 value 2 [v92-2]
+[v92-2] holder 2: rc 0
+    holder: 2
+[v92-2] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/b y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[v92-2] CD RAM:
+gfind fd nosuchpath -type f -exec nnn... {} ";" *>RAM:e2: rc 1
+[v92-2] Type RAM:e2: rc 0
+    : 'nnn...': No such file or directory
+    : 'nnn...': No such file or directory
+    : 'nosuchpath': No such file or directory
+[v92-2] CD RAM:
+gfind fd nosuchpath -type f -exec nnn... {} ";" *>RAM:e3: rc 1
+[v92-2] Type RAM:e3: rc 0
+    : 'nnn...': No such file or directory
+    : 'nnn...': No such file or directory
+    : 'nosuchpath': No such file or directory
+[v92-2] Echo end: rc 0
+    end
+=== the same, value 17 (slices 1 and 2) [v92-17]
+[v92-17] holder 17: rc 0
+    holder: 17
+[v92-17] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/b y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[v92-17] CD RAM:
+gfind fd nosuchpath -type f -exec nnn... {} ";" *>RAM:e2: DID NOT END
+[v92-17] Type RAM:e2: DID NOT END
+[v92-17] CD RAM:
+gfind fd nosuchpath -type f -exec nnn... {} ";" *>RAM:e3: DID NOT END
+[v92-17] Type RAM:e3: DID NOT END
+[v92-17] Echo end: DID NOT END
+    TRAP:
+    Task : 0x00000000425C3790 - vfork()
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000042316C33
+    Module stdcio.library Segment 1 .text (0x0000000042315200) Offset 0x0000000000001A33
+    RUN INCOMPLETE
+=== the same, value 1 [v92-1]
+[v92-1] holder 1: rc 0
+    holder: 1
+[v92-1] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/b y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[v92-1] CD RAM:
+gfind fd nosuchpath -type f -exec nnn... {} ";" *>RAM:e2: rc 1
+[v92-1] Type RAM:e2: rc 0
+    : 'nnn...': No such file or directory
+    : 'nnn...': No such file or directory
+    : 'nosuchpath': No such file or directory
+[v92-1] CD RAM:
+gfind fd nosuchpath -type f -exec nnn... {} ";" *>RAM:e3: rc 1
+[v92-1] Type RAM:e3: rc 0
+    : 'nnn...': No such file or directory
+    : 'nnn...': No such file or directory
+    : 'nosuchpath': No such file or directory
+[v92-1] Echo end: rc 0
+    end
+=== hosted: find, growing names, unchanged [va-u]
+[va-u] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb y
+Echo >RAM:fd/c y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[va-u] Type RAM:e1: rc 0
+[va-u] CD RAM:
+gfind fd nosuchpath -type f -exec nnn...{} ";" *>RAM:e2: rc 1
+[va-u] Type RAM:e2: rc 0
+    : 'nnn...fd/a'
+    : 'nnn...fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    : 'nnn...fd/c'
+    : 'nosuchpath': No such file or directory
+[va-u] Echo end: rc 0
+    end
+=== the same, S6 value 1 [va-1]
+[va-1] holder 1: rc 0
+    holder: 1
+[va-1] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb y
+Echo >RAM:fd/c y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[va-1] Type RAM:e1: rc 0
+[va-1] CD RAM:
+gfind fd nosuchpath -type f -exec nnn...{} ";" *>RAM:e2: rc 1
+[va-1] Type RAM:e2: rc 0
+    : 'nnn...fd/a'
+    : 'nnn...fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    : 'nnn...fd/c'
+    : 'nosuchpath': No such file or directory
+[va-1] Echo end: rc 0
+    end
+=== the same, S6 value 2 [va-2]
+[va-2] holder 2: rc 0
+    holder: 2
+[va-2] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb y
+Echo >RAM:fd/c y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[va-2] Type RAM:e1: rc 0
+[va-2] CD RAM:
+gfind fd nosuchpath -type f -exec nnn...{} ";" *>RAM:e2: DID NOT END
+[va-2] Type RAM:e2: DID NOT END
+[va-2] Echo end: DID NOT END
+    TRAP:
+    Task : 0x00000000417DBAA0 - gfind
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000501CA279
+    Module kernel Segment 1 .text (0x00000000501B7000) Offset 0x0000000000013279
+    Function InternalFreePooled (0x00000000501CA220) Offset 0x0000000000000059
+    RUN INCOMPLETE
+=== the same, S7 (value 10) [va-10]
+[va-10] holder 10: rc 0
+    holder: 10
+[va-10] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb y
+Echo >RAM:fd/c y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[va-10] Type RAM:e1: rc 0
+[va-10] CD RAM:
+gfind fd nosuchpath -type f -exec nnn...{} ";" *>RAM:e2: rc 1
+[va-10] Type RAM:e2: rc 0
+    : 'nnn...fd/a'
+    : 'nnn...fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb'
+    : 'nnn...fd/c'
+    : 'nosuchpath': No such file or directory
+[va-10] Echo end: rc 0
+    end
+=== hosted S7: tforkx [w1]
+[w1] tforkx AFTNSL: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+           the parent's atexit() function: at the end of the program
+[w1] tforkx xEnfc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+[w1] tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+=== hosted S7: chain, keepx, tafter [w2]
+[w2] chain D nslbpqo 123456: rc 0
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (-16)  5 whole (16)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (-16)  6 LOST (16)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+[w2] keepx hotsreH: rc 0
+      keepx h: Y unloaded: yes; D, who opened Y, finds 522 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx e: Y unloaded: yes; X finds 5000 of 5000 bytes whole
+      keepx H: Y unloaded: yes; D, who opened Y, finds 5000 of 5000 bytes whole
+[w2] tafter p: rc 0
+[w2] Type RAM:tafter: rc 0
+      thread after main(): block given, library unloaded: yes, 5000 of 5000 bytes whole
+=== hosted S7: play [w3]
+[w3] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 0/1 byloader 1/1 other 11/11; kept for nobody 0/12; missing 0
+[w3] play D 2 400 k: rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 0/4 byloader 0/0 other 13/13; kept for nobody 0/14; missing 0; holes that looked whole
+[w3] play D 3 400 k: rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 0/10 byloader 0/0 other 15/15; kept for nobody 0/24; missing 0
+=== hosted S7: scant [w4]
+[w4] scant: rc 0
+      at 7 (496): opened, whole
+      at 8 (296): opened, whole
+      at 9 (29): opened, whole
+      at 10 (296): opened, whole
+      at 11 (31): opened, whole
+      at 12 (296): opened, whole
+      at 13 (28): opened, whole
+      at 16 (48): opened, whole
+    0 times damaged memory; ok  scant: 16 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 0 bytes
+=== hosted S7: crace [cr1]
+[cr1] crace 60: rc 0
+      crace: 60 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 1; 184864 bytes stay
+=== hosted S2: crace [cr2]
+[cr2] crace 60: rc 0
+      crace: 60 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 1; 185680 bytes stay
+=== hosted, unchanged: crace, programs that touch no library [cr5]
+[cr5] crace -60: rc 0
+      crace: 60 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 1; 185152 bytes stay
+=== hosted S7: the same [cr6]
+[cr6] crace -60: rc 0
+      crace: 60 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 1; 185936 bytes stay
+=== native PC, SMP, slice 3 [t-x1]
+[t-x1] keepx hotsreH: rc 20
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 28 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 28 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx e: no library
+[t-x1] tforkx AFTN: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+           the parent's atexit() function: at the end of the program
+[t-x1] tforkx xEn: DID NOT END
+[t-x1] fhown: DID NOT END
+[t-x1] upstd: DID NOT END
+[t-x1] Echo l
+muse 0 u: DID NOT END
+[t-x1] musedos A kKSKl: DID NOT END
+[t-x1] musedos B Kl: DID NOT END
+[t-x1] muse A sptufU: DID NOT END
+[t-x1] tafter p: DID NOT END
+[t-x1] Type RAM:tafter: DID NOT END
+[t-x1] scant: DID NOT END
+    RUN INCOMPLETE
+=== native PC, SMP: crace [t-x3]
+[t-x3] Echo x: rc 0
+    x
+[t-x3] spread crace 60: rc 0
+      crace: 60 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 61 rounds, CPUs used f; 0 bytes stay
+[t-x3] spread crace 60: rc 0
+      crace: 60 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 61 rounds, CPUs used f; 0 bytes stay
+=== native PC, unchanged: tforkx x [t-x4]
+[t-x4] tforkx x: DID NOT END
+[t-x4] tforkx n: DID NOT END
+    RUN INCOMPLETE
+=== native PC, slice 2: tforkx x [t-x5]
+[t-x5] tforkx x: DID NOT END
+[t-x5] tforkx n: DID NOT END
+    RUN INCOMPLETE
+=== native PC, slice 3: stopped while starting [t-x6]
+[t-x6] Echo l
+muse 0 u: DID NOT END
+[t-x6] muse A sptuU: DID NOT END
+[t-x6] musedos A kKl: DID NOT END
+[t-x6] musedos B Kl: DID NOT END
+[t-x6] tafter p: DID NOT END
+[t-x6] Type RAM:tafter: DID NOT END
+[t-x6] fhown: DID NOT END
+[t-x6] upstd: DID NOT END
+    TRAP:
+    Task : 0x000000000155D840 - ATA0P0
+    RUN INCOMPLETE
+=== native PC, slice 3 [t-x9]
+[t-x9] Echo l
+muse 0 u: rc 0
+    l
+[t-x9] muse A sptuU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      U client octal 77, library hex 12
+[t-x9] musedos A kKl: rc 0
+      k the library keeps a copy of my output, number 3
+      K behind the library's number 3: handle 17187F0; my output 17187F0: THE SAME
+    A: log
+      l 7, errno of the library 0
+[t-x9] musedos B Kl: rc 0
+      K behind the library's number 3: handle 17187F0; my output 17187F0: THE SAME
+    B: log
+      l 7, errno of the library 0
+[t-x9] tafter p: rc 0
+[t-x9] Type RAM:tafter: rc 10
+    TYPE: can't open RAM:tafter
+    object not found
+[t-x9] fhown: rc 0
+    RAM:  MODE_NEWFILE  : not opened, 218
+    RAM:  MODE_READWRITE: not opened, 218
+    RAM:  MODE_OLDFILE  : not opened, 218
+    SYS:  MODE_NEWFILE  : lock no (202); nothing
+    SYS:  MODE_READWRITE: lock yes (0); own handle no (209); nothing
+    NIL:                : lock yes (0); own handle yes, at 1; written 6 7 6, after the first was closed 6
+    CON:                : lock yes (0); own handle yes, at -1; written 6 7 6, after the first was closed 6
+    fhown: ended
+[t-x9] upstd: rc 0
+      written -1 and -1; the second output has:
+=== AArch64, SMP, slice 3 [t-x2]
+[t-x2] keepx hotsreH: rc 20
+      keepx h: Y unloaded: yes; D, who opened Y, finds 117 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 1597 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 1597 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx e: no library
+[t-x2] tforkx AFTN: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+           the parent's atexit() function: at the end of the program
+[t-x2] tforkx xEn: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[t-x2] fhown: rc 0
+    RAM:  MODE_NEWFILE  : lock no (202); nothing
+    RAM:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after
+    RAM:  MODE_OLDFILE  : lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after second after
+    SYS:  MODE_NEWFILE  : lock no (202); nothing
+    SYS:  MODE_READWRITE: lock yes (0); own handle no (209); nothing
+    NIL:                : lock yes (0); own handle yes, at 1; written 6 7 6, after the first was closed 6
+    CON:                : lock yes (0); own handle yes, at -1; written 6 7 6, after the first was closed 6
+    fhown: ended
+[t-x2] upstd: rc 0
+      written 34 and 21; the second output has:
+          through the copy of the first
+          through number 1
+=== AArch64, SMP, slice 3 [t-x7]
+[t-x7] Echo l
+muse 0 u: rc 0
+    l
+[t-x7] musedos A kKSKl: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 3C9630; my output 3C9630: THE SAME
+    A: through the copy of the first
+      S wrote 33 through the copy; the second output has:
+        A: to the second output
+        A: to the second output
+      K behind the library's number 63: handle 3C9630; my output 3C9630: THE SAME
+    A: log
+      l 7, errno of the library 0
+[t-x7] musedos B Kl: rc 0
+      K behind the library's number 63: handle 3C9630; my output 3C9630: THE SAME
+    B: log
+      l 7, errno of the library 0
+[t-x7] muse A sptufU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      f number 3 wrote 17, read back 'A: client's file'
+      U client octal 77, library hex 12
+[t-x7] tafter p: rc 0
+[t-x7] Type RAM:tafter: rc 0
+      thread after main(): block given, library unloaded: yes, 5000 of 5000 bytes whole
+[t-x7] scant: rc 0
+      at 7 (384): opened, whole
+      at 8 (184): opened, whole
+      at 9 (29): opened, whole
+      at 10 (184): opened, whole
+      at 11 (31): opened, whole
+      at 12 (184): opened, whole
+      at 13 (28): opened, whole
+      at 16 (48): opened, whole
+    0 times damaged memory; ok  scant: 16 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 0 bytes
+[t-x7] fhown: rc 0
+    RAM:  MODE_NEWFILE  : lock no (202); nothing
+    RAM:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after
+    RAM:  MODE_OLDFILE  : lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after second after
+    SYS:  MODE_NEWFILE  : lock no (202); nothing
+    SYS:  MODE_READWRITE: lock yes (0); own handle no (209); nothing
+    NIL:                : lock yes (0); own handle yes, at 1; written 6 7 6, after the first was closed 6
+    CON:                : lock yes (0); own handle yes, at -1; written 6 7 6, after the first was closed 6
+    fhown: ended
+[t-x7] upstd: rc 0
+      written 34 and 21; the second output has:
+          through the copy of the first
+          through number 1
+=== AArch64: crace [t-x8]
+[t-x8] spread crace 40: rc 0
+      crace: 40 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 7 rounds, CPUs used f; 1247424 bytes stay
+[t-x8] spread crace 40: rc 0
+      crace: 40 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 8 rounds, CPUs used f; 0 bytes stay
+=== AArch64: crace; the two runs with -40 are void, an old binary [t-x10]
+[t-x10] spread crace -40: rc 0
+      crace: -1 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 0; -990343360 bytes stay
+[t-x10] spread crace -40: rc 0
+      crace: -1 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 0 rounds, CPUs used 0; -989790768 bytes stay
+[t-x10] spread crace 40: rc 0
+      crace: 40 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 4 rounds, CPUs used f; 0 bytes stay
+=== AArch64: crace [t-x11]
+[t-x11] spread crace 40: rc 0
+      crace: 40 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 11 rounds, CPUs used f; 0 bytes stay
+[t-x11] spread crace 80: rc 0
+      crace: 80 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 22 rounds, CPUs used f; 0 bytes stay
+[t-x11] spread crace 40: rc 0
+      crace: 40 rounds, 0 blocks not whole, library still there 0 times, rounds that did not end 0; more than one CPU at the barrier in 11 rounds, CPUs used f; 0 bytes stay
+=== m68k, slice 3 [t-y1]
+[t-y1] keepx hotsr: rc 0
+      keepx h: Y unloaded: yes; D, who opened Y, finds 20 of 5000 bytes whole
+      keepx o: C has ended, D holds Y open: 5000 of 5000 bytes whole
+      keepx o: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx t: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+      keepx s: C has ended, Y unloaded: yes; D finds 20 of 5000 bytes whole
+      keepx r: C has ended, Y unloaded: yes; D finds 5000 of 5000 bytes whole
+[t-y1] tforkx AFTN: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+           the parent's atexit() function: at the end of the program
+[t-y1] tforkx xn: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[t-y1] fhown: rc 0
+    RAM:  MODE_NEWFILE  : lock no (202); nothing
+    RAM:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after
+    RAM:  MODE_OLDFILE  : lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after second after
+    SYS:  MODE_NEWFILE  : lock no (202); nothing
+    SYS:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after
+    NIL:                : lock yes (0); own handle yes, at 1; written 6 7 6, after the first was closed 6
+    CON:                : lock yes (0); own handle yes, at -1; written 6 7 6, after the first was closed 6
+    fhown: ended
+[t-y1] upstd: rc 0
+      written 34 and 21; the second output has:
+          through the copy of the first
+          through number 1
+[t-y1] tafter p: rc 0
+[t-y1] Type RAM:tafter: rc 0
+      thread after main(): block given, library unloaded: yes, 5000 of 5000 bytes whole
+=== m68k, slice 3; play was called wrongly: void [t-y2]
+[t-y2] Echo l
+muse 0 u: rc 0
+    l
+[t-y2] musedos A kKSKl: rc 0
+      k the library keeps a copy of my output, number 63
+      K behind the library's number 63: handle 1E0C2D9; my output 1E0C2D9: THE SAME
+    A: through the copy of the first
+      S wrote 33 through the copy; the second output has:
+        A: to the second output
+        A: to the second output
+      K behind the library's number 63: handle 1E0C2D9; my output 1E0C2D9: THE SAME
+    A: log
+      l 7, errno of the library 0
+[t-y2] musedos B Kl: rc 0
+      K behind the library's number 63: handle 1E0C2D9; my output 1E0C2D9: THE SAME
+    B: log
+      l 7, errno of the library 0
+[t-y2] muse A sptufU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      f number 3 wrote 17, read back 'A: client's file'
+      U client octal 77, library hex 12
+[t-y2] play D 1 200 k: rc 20
+    Play: wrong number of arguments
+[t-y2] scant: rc 0
+    0 times damaged memory; ok  scant: 2 allocations failed in turn, 2 openings refused, 0 blocks wrong, second time through 0 bytes
+=== AmigaOS 3.1: fhown
+exec 40.10
+RAM:  MODE_NEWFILE  : lock no (202); nothing
+RAM:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after 
+RAM:  MODE_OLDFILE  : lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after second after 
+SYS:  MODE_NEWFILE  : lock no (202); nothing
+SYS:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after 
+NIL:                : lock no (0); nothing
+CON:                : lock no (209); again yes (0); written 6 7 6, after the first was closed 6
+fhown: ended
+=== AmigaOS 2.0: fhown
+exec 37.132
+RAM:  MODE_NEWFILE  : lock no (202); nothing
+RAM:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after 
+RAM:  MODE_OLDFILE  : lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after second after 
+SYS:  MODE_NEWFILE  : lock no (202); nothing
+SYS:  MODE_READWRITE: lock yes (0); own handle yes, at 0; written 6 7 6, after the first was closed 6; file: first third  after 
+NIL:                : lock no (0); nothing
+CON:                : lock no (209); again yes (0); written 6 7 6, after the first was closed 6
+fhown: ended
+=== suite 2.7 on S7, one run, 565 s, against slice 2: no verdict differs
+main 47 pass, 8 fail; complement 87 pass, 17 fail, on both

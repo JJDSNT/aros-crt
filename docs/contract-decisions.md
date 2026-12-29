@@ -18,6 +18,10 @@ By the owner, in two messages. No contract in force is changed.
 2. If one has to stay, it is investigated: **does it meet a legitimate and independent responsibility, or does it show that the organization is insufficient?**
 3. Until the first is shown, it counts against the proposal. The reservation must not weaken the power to refute our own hypothesis.
 
+## 2026-12-29: the heap of the vfork() child is open again until the evidence is together
+
+By the owner, after ports were read that depend on today's behaviour. That programs depend on a behaviour does not make it the right contract. To be told apart: a legitimate need; an adaptation to historical limits of AROS; and **a legitimate transfer of property from child to parent, which deserves special attention.** Both forms of the heap are tried and judged by architectural coherence and by the guarantees they offer, without making an oracle of what exists. *No final decision before the evidence is consolidated;* point (2) below is suspended until then. [The slice](slice.md#4-the-heap-of-the-vfork-child-two-forms-not-decided).
+
 ## 2026-12-29: the rules of state, and the slice
 
 By the owner, on the [rules of state](rules-of-state.md).

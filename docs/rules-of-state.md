@@ -101,7 +101,7 @@
 >
 > **What it does not say** (pointed out by the owner the same day): *that sharing is right.* These programs were written for `fork()`, where the child has a **copy** of the memory. The ports put `vfork()` in its place, because AROS has no `fork()`. So the block that stays in the parent is not something the program counts on, but a side effect of that way around, and git's three left out calls are another trace of it. By [principle 10](workaround-patterns.md) this is evidence of a need that AROS does not meet, a child with a state of its own, and *no* ground for form B. *That the porters saw it as a stopgap is likely, and said only in git's patch and in flex's, which was rebuilt for it.* What stays is the duty of principle 12: say what would differ.
 >
-> **What the slice does:** the heap of its own, as decided, as form **A**. Form **B**, the program's heap, stays as a switch, so that the difference is measured and not argued about.
+> **What the slice does:** both forms, **A** (its own heap) and **B** (the program's), by a switch. [Neither is chosen](slice.md#4-the-heap-of-the-vfork-child-two-forms-not-decided).
 
 ### 4.3 Who may free a block
 
@@ -149,7 +149,7 @@ By the owner on 2026-12-29 ([decision](contract-decisions.md#2026-12-29-the-rule
 | --- | --- | --- |
 | **1** | the three facts and S1 to S7 are the basis of the slice | accepted; *one fact for each state stays a hypothesis* |
 | **2** | files after `Exit()` | accepted, T1 and the rights of legitimate users kept |
-| **3** | heap of its own for the `vfork()` child | accepted. *The search has found rare cases since (4.2): back to the owner, with the result of the slice* |
+| **3** | heap of its own for the `vfork()` child | **open again** after the search in the ports (4.2): need, adaptation and transfer are to be told apart, both forms tried ([decision](contract-decisions.md#2026-12-29-the-heap-of-the-vfork-child-is-open-again-until-the-evidence-is-together), [slice](slice.md)) |
 | **4** | `free()` from any caller goes back to the origin | accepted; H1 is not decided by it |
 | **5** | a library's own file in a client's call | open. The slice has no library in it |
 

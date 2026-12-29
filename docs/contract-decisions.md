@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: slice 2 is viable; slice 3: one principle perhaps, not one contract
+
+By the owner.
+
+- **The architectural viability of slice 2 counts as sufficiently shown.** Slice 3 goes ahead.
+- **Memory that outlives a library, and memory that outlives a child of `vfork()`:** a common architectural principle is worth investigating, *without presuming that both have the same contracts.*
+- **To be used above all:** what is known on H1, M.2, the layer of ownership, and the initiatives of 1996-97 and 2001-02.
+- **That no program is known to depend on G3 must not by itself decide its rejection.** Its intention, legitimacy and coherence are to be understood, apart from the circumstantial limits of earlier implementations.
+- **The aim is not to fit the contracts to the implementation,** but to find a coherent organization that can carry them, keeping the nature of AROS.
+
+*Settles neither G3 nor H8 nor the heap of the child.*
+
 ## 2026-12-29: slice 2 on other targets, consolidated; slice 3 prepared; four questions stay open
 
 By the owner.

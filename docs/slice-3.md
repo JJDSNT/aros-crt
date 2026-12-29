@@ -72,6 +72,23 @@ One switch for the holder, in `life_core`, *the same value for library and child
 | **B6** | **O** asks for room at each opening (H6, F91); the others do not. Missing memory (`scant`): **O** alone has a new way to lose a block silently |
 | **B7** | **N** is the smallest: `life_core` is hardly needed. *If nothing legitimate is lost by it, that counts against all the rest of custody* |
 
+### 5.1 Added before the first run, after the owner's word
+
+[The owner](contract-decisions.md#2026-12-29-slice-2-is-viable-slice-3-one-principle-perhaps-not-one-contract): one principle is worth looking for, *without presuming one contract*; that no user of G3 is known does not decide against it. So H-1 is split:
+
+- **H-1a, the mechanism:** a maker, what it has made, and who holds that afterwards. One organization serves the library and the child.
+- **H-1b, the contract:** both are owed the *same* holder. **We now expect this to be wrong,** for a reason of nature and not of cost (**derived**): *the two ends promise different things.*
+
+| | End of a child | Unloading of a library |
+| --- | --- | --- |
+| **What it promises** | it is the end of a *program*. In C, `malloc()` memory lives until the program ends; `_exit()` is a legitimate way to give everything back. **To leave blocks is correct use** | on AmigaOS a library gives back what it took, in its own expunge; nobody does it for it. **To leave a private block is a fault of the library** |
+| **What is left over, then** | mostly things nobody wants | in a correct library, only what it has *given away* |
+| **Who decides on the end** | the child itself | memory running short, unseen by everybody |
+
+*So the same leftover means "forget me" in the one and "somebody has me" in the other.*
+
+**Refuted if** correct libraries leave private blocks as a rule, or if real children of `vfork()` hand on as a rule. **B8:** in the runs no single value is right for both, and *any* pair of values is served by the same code, with the holder told by whoever makes the maker.
+
 ## 6. What refutes
 
 - **H-1**, if one value is right for libraries and wrong for the child *by a ground that has to do with their nature*, not with the cost. *Candidate:* the parent's code and variables are the child's too, a library's are not its client's.

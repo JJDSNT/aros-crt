@@ -1,0 +1,857 @@
+The slice (branch slice, 819d1693 and one declaration more) against the unchanged system and the other lines. Hosted x86_64, one CPU, 2026-12-29. One run each unless said
+Tests: tests/part-2/{tsees,tfork,tforkm,tforkx,tlast,play}.c; heapform.c switches the heap of the vfork() child: a its own (default), b the program's
+A name ending in r: linked with the *_rel libraries. Task and address lines of traps left out in part
+Known errors of the test, first versions: a path in Unix form made exec() fail; the blocks of N were optimised away. Those runs are not here
+synthesis, case t below: fails; the program there was linked for another system, but that is not the reason, see the end: it happens on the unchanged system too
+
+=== slice, threads
+[slA] tsees boufsvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[slA] tseesr boufsvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[slA] tseesr m 10: rc 0
+        m: the first takes 265600, each of nine more 266517; missing after the end 8496
+[slA] tsees Hboufsveh: rc 0
+        no hooks
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+
+=== unchanged, threads, _rel form
+[s0u] tseesr bouf: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is ANOTHER
+        u: umask of the program after it 022: APART
+        f: number 3 still open: shared
+[s0u] tseesr m 10: rc 0
+        m: the first takes 299072, each of nine more 299991; missing after the end 340656
+
+=== slice, vfork()
+[slB] tfork uFfcvgems: rc 0
+        u: umask of the parent 022: apart
+        F: the parent's file: still open, apart
+        f: number 4 in the parent: not known, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() apart
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 104 of 5000 whole in the parent
+        s: the child's stream: write -1, fclose -1
+[slB] tfork a: rc 0
+        a: put down
+[slB] tfork w: rc 0
+        w: the thread, while the child lives (umask 077): umask 022 the program's; getpid() OTHER; the program's file, which the child closed: open; the child's file: not known
+[slB] tforkr uFfcvgems: rc 0
+        u: umask of the parent 022: apart
+        F: the parent's file: still open, apart
+        f: number 4 in the parent: not known, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() apart
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 104 of 5000 whole in the parent
+        s: the child's stream: write -1, fclose -1
+[slB] tforkr w: rc 0
+        w: the thread, while the child lives (umask 077): umask 022 the program's; getpid() OTHER; the program's file, which the child closed: open; the child's file: not known
+
+=== slice, exec(); heap b in the last
+[slD] tforkx x: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+           the parent's atexit() function: at the end of the program
+[slD] tforkx f: rc 0
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+           the parent's atexit() function: at the end of the program
+[slD] heapform b: rc 0
+[slD] tforkx xf: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+           the parent's atexit() function: at the end of the program
+
+=== unchanged, exec()
+[s0D] tforkx x: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+           the parent's atexit() function: at the end of the program
+[s0D] tforkx f: rc 0
+        f: exec() fails, then _exit(9): exit code 0 (9 is right); exec() gave -1, errno 0
+           the parent's atexit() function: at the end of the program
+
+=== slice, second exec() after a failed one
+[slX] tforkx X: DID NOT END
+    RUN INCOMPLETE
+
+=== unchanged, the same
+[s0X] tforkx X: DID NOT END
+    RUN INCOMPLETE
+
+=== unchanged, child of the child; child closes a stream of the parent
+[s0n] tforkx n: rc 0
+        n: exit code 66 (6 is right); umask of the parent 000 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[s0n] tforkx c: DID NOT END
+    TRAP:
+    Task : 0x0000000041F1EFD0 - tforkx
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000050916B57
+    Module kernel Segment 1 .text (0x0000000050909000) Offset 0x000000000000DB57
+    Function Exec_42_Remove (0x0000000050916B50) Offset 0x0000000000000007
+    RUN INCOMPLETE
+
+=== M.2-p
+[mM] tforkx xEtNAT: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 0 times (1)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+        A adaptation: the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+
+=== M.2-p
+[mM2] tforkx n: rc 0
+        n: exit code 66 (6 is right); umask of the parent 000 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[mM2] tforkx c: DID NOT END
+    TRAP:
+    Task : 0x0000000042ED9100 - tforkx
+    Error: 0x0100000F - Memory header not located
+    PC   : 0x000000004065796A
+    Module kernel Segment 1 .text (0x000000004064C000) Offset 0x000000000000B96A
+    Function Exec_35_FreeMem (0x00000000406578F0) Offset 0x000000000000007A
+    RUN INCOMPLETE
+
+=== parts 1 and 2
+[mO] tforkx xEtNAT: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 0 times (1)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+        A adaptation: the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+
+=== parts 1 and 2
+[mO2] tforkx n: rc 0
+        n: exit code 66 (6 is right); umask of the parent 000 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[mO2] tforkx c: DID NOT END
+    TRAP:
+    Task : 0x0000000042E4B8A0 - tforkx
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000516ECB37
+    Module kernel Segment 1 .text (0x00000000516DF000) Offset 0x000000000000DB37
+    Function Exec_42_Remove (0x00000000516ECB30) Offset 0x0000000000000007
+    RUN INCOMPLETE
+
+=== synthesis
+[mS] tforkx xEtNAT: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 0 times (1)
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+        N need: 200 children forgot 30000 bytes each: 6799 KB of them still there
+        A adaptation: the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x00000000410F0630 - pthread thread #1              
+    Error: 0x07000004 - unexpected DOS packet received
+    PC   : 0x0000000050108AFE
+    Module dos.library Segment 1 .text (0x0000000050103D20) Offset 0x0000000000004DDE
+    Function dopacket (0x0000000050108950) Offset 0x00000000000001AE
+
+=== synthesis
+[mS2] tforkx n: rc 0
+        n: exit code 66 (6 is right); umask of the parent 000 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[mS2] tforkx c: DID NOT END
+    TRAP:
+    Task : 0x0000000041D56050 - tforkx
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000040424B37
+    Module kernel Segment 1 .text (0x0000000040417000) Offset 0x000000000000DB37
+    Function Exec_42_Remove (0x0000000040424B30) Offset 0x0000000000000007
+    RUN INCOMPLETE
+
+=== slice, Exit() with a thread left
+[slE] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[slE] tlast L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[slE] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[slE] tlast L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+
+=== slice, the same, _rel form
+[slF] after tlastr X: rc 0
+    C:tlastr NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[slF] tlastr L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[slF] tlastr r: rc 0
+[slF] tlastr L: rc 0
+        main() leaves by 114
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+
+=== unchanged, histories, programs do not free a library's block
+[pk-0] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 0/1 other 11/11; kept for nobody 0/12; missing 0; holes that looked whole
+[pk-0] play D 2 400 k: rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+[pk-0] play D 3 400 k: rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 1/10 byloader 0/0 other 6/14; kept for nobody 0/32; missing 0
+[pk-0] play D 5 400 k: rc 0
+    seed 5: 38 programs, 22 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 2/2 byloader 0/0 other 6/6; kept for nobody 0/2; missing 0
+
+=== slice, the same histories
+[pk-SL] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 1/1 other 11/11; kept for nobody 0/11; missing 0
+[pk-SL] play D 2 400 k: rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+[pk-SL] play D 3 400 k: rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 4/4 opener 10/10 byloader 0/0 other 7/7; kept for nobody 0/18; missing 0
+[pk-SL] play D 5 400 k: rc 0
+    seed 5: 38 programs, 22 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 2/2 byloader 0/0 other 6/6; kept for nobody 0/2; missing 0
+
+=== slice, histories, programs free
+[ps-SL] play D 1 400 : rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/19 loader 0/0 opener 1/1 byloader 1/1 other 8/8; kept for nobody 0/8; missing 0
+[ps-SL] play D 2 400 : rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/19 loader 0/0 opener 3/3 byloader 0/0 other 5/5; kept for nobody 0/11; missing 0
+[ps-SL] play D 3 400 : rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/31 loader 4/4 opener 5/5 byloader 0/0 other 5/5; kept for nobody 0/14; missing 0
+[ps-SL] play D 4 400 : rc 0
+    seed 4: 31 programs, 8 loadings, 18 blocks, 0 refused; lost of open 0/18 rest 0/15 loader 1/1 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/12; missing 0
+[ps-SL] play D 5 400 : rc 0
+    seed 5: 38 programs, 22 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 1/1 byloader 0/0 other 6/6; kept for nobody 0/2; missing 0
+[ps-SL] play D 6 400 : rc 0
+    seed 6: 32 programs, 13 loadings, 15 blocks, 0 refused; lost of open 0/15 rest 0/12 loader 0/0 opener 2/2 byloader 0/0 other 7/7; kept for nobody 0/2; missing 0
+
+=== slice, with threads
+[pt-SL] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 1/1 opener 7/7 byloader 0/0 other 4/4; kept for nobody 0/8; missing 0
+[pt-SL] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[pt-SL] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 1/1 other 5/5; kept for nobody 0/6; missing 0
+[pt-SL] play D 4 400 t: rc 0
+    seed 4, threads: 31 programs, 9 loadings, 30 blocks, 0 refused; lost of open 0/30 rest 0/22 loader 0/0 opener 0/0 byloader 2/2 other 6/6; kept for nobody 0/14; missing 0
+
+=== slice, threads and Exit()
+[px-SL] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 3/3 opener 4/4 byloader 1/1 other 3/3; kept for nobody 0/8; missing 704
+[px-SL] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624
+[px-SL] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+
+=== synthesis, threads and Exit()
+[pv-SYl] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 720
+[pv-SYl] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 608; holes that looked whole
+[pv-SYl] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+
+=== unchanged, programs free a library's block with their own free(): known to trap
+[pu-0] play D 1 400 : DID NOT END
+[pu-0] play D 2 400 : DID NOT END
+[pu-0] play D 3 400 : DID NOT END
+    TRAP:
+    Task : 0x0000000042D14970 - play
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x00000000406864B2
+    Module kernel Segment 1 .text (0x000000004067F000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+=== slice, heap a
+[hA] tforkx NAT: rc 0
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+        A adaptation: the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+           the parent's atexit() function: at the end of the program
+[hA] tforkx xEntc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+
+=== slice, heap b
+[hB] heapform b: rc 0
+[hB] tforkx NAT: rc 0
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+        A adaptation: the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+[hB] tforkx xEntc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x000000004242B630 - pthread thread #1              
+    Error: 0x07000004 - unexpected DOS packet received
+    PC   : 0x00000000410EFAFE
+    Module dos.library Segment 1 .text (0x00000000410EAD20) Offset 0x0000000000004DDE
+    Function dopacket (0x00000000410EF950) Offset 0x00000000000001AE
+
+=== unchanged
+[hU] tforkx xEtNAT: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 0 times (1)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+        A adaptation: the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+           the parent's atexit() function: at the end of the program
+
+=== slice, mixed calls, heap a then b
+[hG] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tforkm l: rc 0
+        l: begins
+        l: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tfork m: rc 0
+        m: of the child's block 104 of 5000 whole in the parent
+[hG] heapform b: rc 0
+[hG] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tforkm l: rc 0
+        l: begins
+        l: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[hG] tfork m: rc 0
+        m: of the child's block 5000 of 5000 whole in the parent
+
+=== unchanged: vfork() in a thread, after an exec()
+[uA] tforkx xtxtxtxtxtxt: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x00000000428DCC40 - pthread thread #1              
+    Error: 0x07000004 - unexpected DOS packet received
+    PC   : 0x0000000040A3337E
+    Module dos.library Segment 1 .text (0x0000000040A2E5A0) Offset 0x0000000000004DDE
+    Function dopacket (0x0000000040A331D0) Offset 0x00000000000001AE
+
+=== synthesis, the same, program linked for it
+[sA2] tforkx xtxtxtxtxtxt: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x0000000043235C40 - pthread thread #1              
+    Error: 0x07000004 - unexpected DOS packet received
+    PC   : 0x000000004149FAFE
+    Module dos.library Segment 1 .text (0x000000004149AD20) Offset 0x0000000000004DDE
+    Function dopacket (0x000000004149F950) Offset 0x00000000000001AE
+
+=== cost, unchanged
+[c01] crtcost: rc 0
+    main    malloc+free 32: 180  umask: 7  fcntl: 142  getpid: 10  errno: 12
+    thread  malloc+free 32: 183  umask: 10  fcntl: 142  getpid: 10  errno: 12
+
+=== again
+[c02] crtcost: rc 0
+    main    malloc+free 32: 187  umask: 7  fcntl: 142  getpid: 10  errno: 13
+    thread  malloc+free 32: 192  umask: 8  fcntl: 147  getpid: 10  errno: 12
+
+=== cost, slice
+[cL1] crtcost: rc 0
+    main    malloc+free 32: 189  umask: 20  fcntl: 165  getpid: 17  errno: 20
+    thread  malloc+free 32: 190  umask: 20  fcntl: 165  getpid: 17  errno: 22
+
+=== again
+[cL2] crtcost: rc 0
+    main    malloc+free 32: 186  umask: 20  fcntl: 162  getpid: 15  errno: 20
+    thread  malloc+free 32: 187  umask: 20  fcntl: 160  getpid: 17  errno: 20
+
+=== cost, synthesis
+[cS1] crtcost: rc 0
+    main    malloc+free 32: 190  umask: 8  fcntl: 148  getpid: 10  errno: 17
+    thread  malloc+free 32: 185  umask: 8  fcntl: 143  getpid: 10  errno: 18
+
+=== again
+[cS2] crtcost: rc 0
+    main    malloc+free 32: 182  umask: 7  fcntl: 145  getpid: 10  errno: 20
+    thread  malloc+free 32: 185  umask: 7  fcntl: 142  getpid: 10  errno: 20
+
+=== synthesis, histories, programs do not free
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 0/1 other 11/11; kept for nobody 0/12; missing 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 10/10 byloader 0/0 other 11/11; kept for nobody 0/18; missing 0
+    seed 5: 38 programs, 22 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 2/2 byloader 0/0 other 6/6; kept for nobody 0/2; missing 0
+
+vfork() in a thread after exec() (xt six times), trap in: unchanged 1 of 18, slice 0 of 18, synthesis 1 of 12
+
+=== suite 2.7, main, one run, slice
+== 5e07+close1+SL
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 32 bytes of the first program stay (library's own: 947568; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: FAIL (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 5 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: FAIL (1 of 1)
+    client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: FAIL (1 of 1)
+    client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: FAIL (1 of 1)
+    client's file 'P1\nP2\n', A's output 'L\n'
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: FAIL (1 of 1)
+    client's file 'P1\nP2\n', A's output '' B step lib-say FAILED
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 125061
+
+=== suite 2.7, compl, one run, slice
+== 5e07+close1+SL
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T20 o, descriptor: pass (1 of 1)
+    1x thread main
+T20 o, stream: pass (1 of 1)
+    1x thread main
+T20 o, stream at exit: pass (1 of 1)
+    1x thread main
+T20 o, mask: pass (1 of 1)
+    1x 600
+T20 o, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 o, random: pass (1 of 1)
+    1x 1
+T20 o, handler: pass (1 of 1)
+    1x 1
+T20 o, exit function: pass (1 of 1)
+    1x ['after']
+T20 r0, descriptor: pass (1 of 1)
+    1x thread main
+T20 r0, stream: pass (1 of 1)
+    1x thread main
+T20 r0, stream at exit: FAIL (1 of 1)
+    1x 
+T20 r0, mask: pass (1 of 1)
+    1x 600
+T20 r0, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 r0, random: pass (1 of 1)
+    1x 1
+T20 r0, handler: pass (1 of 1)
+    1x 1
+T20 r0, exit function: pass (1 of 1)
+    1x ['after']
+T20 r, descriptor: FAIL (1 of 1)
+    1x thread
+T20 r, stream: FAIL (1 of 1)
+    1x 
+T20 r, stream at exit: FAIL (1 of 1)
+    1x 
+T20 r, mask: FAIL (1 of 1)
+    1x 644
+T20 r, locale: FAIL (1 of 1)
+    1x C
+T20 r, random: FAIL (1 of 1)
+    1x 0
+T20 r, handler: FAIL (1 of 1)
+    1x 0
+T20 r, exit function: FAIL (1 of 1)
+    1x []
+T20 l_one, descriptor: INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of 1)
+    1x P1 P2
+T20 l_each, descriptor: pass (1 of 1)
+    1x P1 L P2
+T21 p, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+T21 p, destructor: pass (1 of 1)
+    1x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 q, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 f, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 k, memory: FAIL (1 of 1)
+    1x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 t, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 r, memory: FAIL (1 of 1)
+    1x 112343 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (1)
+T20 QA-041, run 1: the forms DIFFER in: descriptor, stream, stream at exit, mask, locale, random, handler, exit function
+T22 a, other task: FAIL (1 of 1)
+    1x 546
+T22 a, main: FAIL (1 of 1)
+    1x 273
+    record, not judged: the new key has the number of the old one: yes (1)
+T22 b, other task: FAIL (1 of 1)
+    1x 1911
+T22 c, task: FAIL (1 of 1)
+    1x crash
+T23 p, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 p, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (1 of 1)
+    1x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 n, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 n, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (1 of 1)
+    1x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 c_one, descriptor: INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of 1)
+    1x ('a1', 'b1')
+T23 c_one, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_one, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_each, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T24 a, returns: pass (1 of 1)
+    1x 1
+T24 a, works on: pass (1 of 1)
+    1x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: pass (1 of 1)
+    1x (1, 0, 1, ['after'])
+T24 a, other: pass (1 of 1)
+    1x (0, 18, 'C', 55, 63)
+T24 b, next command: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+    1x crashed or did not end
+T25 e, mask: pass (1 of 1)
+    1x 18
+T25 e, errno: pass (1 of 1)
+    1x 0
+T25 e, locale: pass (1 of 1)
+    1x C
+T25 e, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (1)
+T25 u, mask: pass (1 of 1)
+    1x 18
+T25 u, errno: pass (1 of 1)
+    1x 0
+T25 u, locale: pass (1 of 1)
+    1x C
+T25 u, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (1)
+T25 s, mask: pass (1 of 1)
+    1x 18
+T25 s, errno: pass (1 of 1)
+    1x 0
+T25 s, locale: pass (1 of 1)
+    1x C
+T25 s, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: System: (1)
+T25 l, directory: pass (1 of 1)
+    1x System:
+T25 l, lock: pass (1 of 1)
+    1x 1
+T25 l, data: pass (1 of 1)
+    1x 1
+T25 l, file: pass (1 of 1)
+    1x 1
+T26 a, mask: pass (1 of 1)
+    1x 22
+T26 a, locale: pass (1 of 1)
+    1x C.UTF-8
+T26 a, errno: pass (1 of 1)
+    1x 77
+T26 a, allocation: pass (1 of 1)
+    1x 1
+T26 a, stream: pass (1 of 1)
+    1x before after
+T26 a, ends: pass (1 of 1)
+    1x ['after']
+T26 d, directory: as expected (1 of 1), reported, no verdict
+    1x System:S
+    record, not judged: standard output unchanged (1)
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_one, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T28 join, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 join, the thread's block: pass (1 of 1)
+    1x 1
+T28 join, new block: pass (1 of 1)
+    1x 1
+T28 join, realloc(): pass (1 of 1)
+    1x 1
+T28 detach, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 detach, the thread's block: pass (1 of 1)
+    1x 1
+T28 detach, new block: pass (1 of 1)
+    1x 1
+T28 detach, realloc(): pass (1 of 1)
+    1x 1
+T30 v_one, valid: FAIL (1 of 1)
+    1x 0
+T30 v_one, grown and freed: FAIL (1 of 1)
+    1x (0, 0)
+T30 v_each, valid: pass (1 of 1)
+    1x 1
+T30 v_each, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 u_one, comes back: pass (1 of 1)
+    1x -0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 35900 (1)
+T30 e_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2500 (1)
+T29 c_one, client's file: INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of 1)
+    1x B1
+
+T29 c_each, client's file: pass (1 of 1)
+    1x C
+B1
+
+P1 a, mask: FAIL (1 of 1)
+    1x returns 0xffffffff, errno 78

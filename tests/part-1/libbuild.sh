@@ -16,6 +16,6 @@ back() { local r=$?; trap - EXIT; cp -p $W/genmodule.before $g; src; cp -r -p $W
 	for l in $libs; do cmp -s $W/libs.before/$l.library $b/AROS/Libs/$l.library || echo "$l is not as before: $(cmp -l $W/libs.before/$l.library $b/AROS/Libs/$l.library | wc -l) bytes"; done; exit $r; }
 [ -e $W/genmodule.before ] || cp -p $g $W/genmodule.before; mkdir -p $W/libs.before; for l in $libs; do [ -e $W/libs.before/$l.library ] || cp -p $b/AROS/Libs/$l.library $W/libs.before/; done
 trap back EXIT; : > $L; src; git -C $T diff 5e0716c030 HEAD -- compiler/pthread compiler/crt tools/genmodule rom/task > $W/lb.patch
-git -C $W/src apply $W/lb.patch; git -C $W/src apply $C/patches/posixc-close-race.patch
+git -C $W/src apply $W/lb.patch; [ -n "${OWNRACE:-}" ] || git -C $W/src apply $C/patches/posixc-close-race.patch   # OWNRACE=1: the branch brings its own form of it
 gcc -O1 -w -I$W/src/tools/genmodule -o $g $W/src/tools/genmodule/*.c; cp -r $W/inc-${INCS:-P1-h}/. $I; cd $W/src; touch $conf; cd $W/build; mk
 d=$W/systems/5e07+close1+$2; rm -rf "${d:?}"; cp -r $W/systems/5e07+close1+$1 $d; for l in $libs; do cp $b/AROS/Libs/$l.library $d/Libs/; printf '%s: ' $l; strings $d/Libs/$l.library | grep -c "task.resource" || true; done; echo "5e07+close1+$2" > $d/C/system.txt; echo "$2: built"

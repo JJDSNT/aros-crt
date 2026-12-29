@@ -1,0 +1,4537 @@
+diff --git a/compiler/autoinit/initexitsets.c b/compiler/autoinit/initexitsets.c
+index 6e65ae1d..9b8e3860 100644
+--- a/compiler/autoinit/initexitsets.c
++++ b/compiler/autoinit/initexitsets.c
+@@ -6,6 +6,10 @@
+ #include <aros/startup.h>
+ #include <aros/symbolsets.h>
+ #include <setjmp.h>
++#include <exec/execbase.h>
++#include <exec/libraries.h>
++#include <resources/task.h>
++#include <proto/task.h>
+ 
+ #define DEBUG 0
+ #include <aros/debug.h>
+@@ -42,17 +46,45 @@ THIS_PROGRAM_HANDLES_SYMBOLSET(INIT_ARRAY)
+ THIS_PROGRAM_HANDLES_SYMBOLSET(FINI_ARRAY)
+ THIS_PROGRAM_HANDLES_SYMBOLSET(INIT)
+ THIS_PROGRAM_HANDLES_SYMBOLSET(EXIT)
++THIS_PROGRAM_HANDLES_SYMBOLSET(LEFT)
+ DEFINESET(CTORS);
+ DEFINESET(DTORS);
+ DEFINESET(INIT_ARRAY);
+ DEFINESET(FINI_ARRAY);
+ DEFINESET(INIT);
+ DEFINESET(EXIT);
++DEFINESET(LEFT);
++
++/*
++ * The program left by Exit(). dos.library calls this on the program's stack, as the last thing done with its code.
++ * Nothing of the program itself is run: no destructors, no exit functions, nothing of the set EXIT. Only the libraries
++ * that the startup code has opened are closed, by the list that it opened them from: what is not open, or not any
++ * more, has no base there. The functions of the set LEFT come first. They put right what the startup code of a library
++ * had changed, or say with 0 that somebody still works with the libraries. Then everything stays as it is, and who said
++ * so calls this again later.
++ */
++void __startup_left(struct ExecBase *SysBase)
++{
++    if (set_call_funcs(SETNAME(LEFT), 1, 1))
++        set_close_libraries();
++}
++
++extern APTR _TaskResBase;
++
++static void __startup_say(VOID (*left)(struct ExecBase *))
++{
++    APTR TaskResBase = _TaskResBase;
++    struct TaskProgram *program = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
++
++    if (program)
++        program->tp_Left = left;
++}
+ 
+ static void __startup_initexit(struct ExecBase *SysBase)
+ {
+     D(bug("Entering __startup_initexit\n"));
+ 
++    __startup_say(__startup_left);      /* before the first one, so that it holds for those that follow */
+     if (set_open_libraries())
+     {
+         __register_frame(&__eh_frame_start);
+@@ -74,6 +106,7 @@ static void __startup_initexit(struct ExecBase *SysBase)
+ 
+         __deregister_frame(&__eh_frame_start);
+     }
++    __startup_say(NULL);
+     set_close_libraries();
+     
+     D(bug("Leaving __startup_initexit\n"));
+diff --git a/compiler/crt/posixc/__exec.c b/compiler/crt/posixc/__exec.c
+index fc1ad1da..50b38387 100644
+--- a/compiler/crt/posixc/__exec.c
++++ b/compiler/crt/posixc/__exec.c
+@@ -56,7 +56,7 @@ void __exec_do(APTR id)
+     /* id is unused */
+     (void)id;
+ 
+-    if (PosixCBase->flags & PRETEND_CHILD)
++    if (__posixc_ischild(PosixCBase))
+     {
+         /* forking parent executing child code prior to child taking over */
+         __exec_do_pretend_child(PosixCBase);
+@@ -104,7 +104,7 @@ APTR __exec_prepare(const char *filename, int searchpath, char *const argv[], ch
+     if (!filename2)
+         goto error;
+ 
+-    if (PosixCBase->flags & PRETEND_CHILD)
++    if (__posixc_ischild(PosixCBase))
+     {
+         /* forking parent executing child code prior to child taking over */
+         return __exec_prepare_pretend_child(filename2, argv, envp, PosixCBase);
+@@ -239,7 +239,7 @@ static char * assign_filename(const char *filename, int searchpath, char **envir
+ static APTR __exec_prepare_pretend_child(char *filename2, char *const argv[], char *const envp[],
+         struct PosixCIntBase *PosixCBase)
+ {
+-    struct vfork_data *udata = PosixCBase->vfork_data;
++    struct vfork_data *udata = __posixc_ischild(PosixCBase);
+ 
+     udata->exec_filename = filename2;
+     udata->exec_argv = argv;
+@@ -477,11 +477,10 @@ error:
+ 
+ static void __exec_do_pretend_child(struct PosixCIntBase *PosixCBase)
+ {
+-    /* When exec is called under vfork condition, the PRETEND_CHILD flag is set
+-       and we need to signal child that exec is called.
++    /* When exec is called by the child of vfork(), we need to signal child that exec is called.
+     */
+ 
+-    struct vfork_data *udata = PosixCBase->vfork_data;
++    struct vfork_data *udata = __posixc_ischild(PosixCBase);
+ 
+     D(bug("[__exec_do_pretend_child] PRETEND_CHILD\n"));
+ 
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 0f58d401..0b1fbd3c 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -10,6 +10,8 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ #include <exec/memory.h>
+ #include <exec/semaphores.h>
+ #include <dos/dos.h>
+@@ -52,31 +54,17 @@ static void __set_errno(struct PosixCIntBase *PosixCBase, int enval)
+     }
+ }
+ 
+-/* A pthread worker Task receives its own posixc.library base but the POSIX
+-   descriptor table belongs to the Process that created it.  __fd_owner()
+-   resolves the base that actually holds the descriptor array/slots/pool;
+-   it is the base itself for an ordinary Process or CLI child.  All descriptor
+-   table accesses go through FD_ARRAY()/FD_SLOTS()/FD_POOL() so a worker sees
+-   its creator's table. */
+-static struct PosixCIntBase *__fd_owner(struct PosixCIntBase *PosixCBase)
+-{
+-    /* The Task that pretends to be its vfork() child uses the child's table */
+-    if (PosixCBase->fd_pretend_task && PosixCBase->fd_pretend_task == FindTask(NULL))
+-        return PosixCBase->fd_pretend_owner;
+-
+-    return PosixCBase->fd_owner ? PosixCBase->fd_owner : PosixCBase;
+-}
+-
+-#define FD_SLOTS(base) (__fd_owner(base)->fd_slots)
+-#define FD_ARRAY(base) (__fd_owner(base)->fd_array)
+-#define FD_POOL(base)  (__fd_owner(base)->internalpool)
++/* The numbers of files belong to the one for whom the task works */
++#define FD_SLOTS(base) (STATE(base)->fd_slots)
++#define FD_ARRAY(base) (STATE(base)->fd_array)
++#define FD_POOL(base)  (STATE(base)->internalpool)
+ 
+ /* Serialise access to the shared descriptor table against a concurrent
+    grow (see __getfdslot). The lock lives in the owning base and is a
+    SignalSemaphore, so nested locking within one Task (e.g. __open ->
+    __getfdslot -> close -> __setfdesc) is safe. */
+-#define FD_LOCK(base)   ObtainSemaphore(&__fd_owner(base)->fd_sem)
+-#define FD_UNLOCK(base) ReleaseSemaphore(&__fd_owner(base)->fd_sem)
++#define FD_LOCK(base)   ObtainSemaphore(&STATE(base)->fd_sem)
++#define FD_UNLOCK(base) ReleaseSemaphore(&STATE(base)->fd_sem)
+ 
+ /* Held in a slot of the table from __getfdslot() until __setfdesc(): the
+    number is taken but has no descriptor yet. Numbers that are not reserved
+@@ -227,6 +215,119 @@ void __setfdesc(register int fd, fdesc *desc)
+     }
+ }
+ 
++/* Take a descriptor out of the table and give the number back, in one step.
++   Two Tasks that close the same number cannot both get it. The caller owns
++   the result. NULL if the number is no posixc descriptor. */
++fdesc *__takefdesc(int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    fdesc *desc;
++
++    FD_LOCK(PosixCBase);
++    desc = __getfdesc(fd);
++    if (desc)
++        __setfdesc(fd, NULL);
++    FD_UNLOCK(PosixCBase);
++
++    return desc;
++}
++
++/* Look a descriptor up and count one more user of what it refers to, in one
++   step, so that a close() of the number cannot come in between. The caller
++   gives the reference to a descriptor or to __fcb_drop(). */
++fcb *__retainfd(int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    fdesc *desc;
++    fcb *f = NULL;
++
++    FD_LOCK(PosixCBase);
++    desc = __getfdesc(fd);
++    if (desc)
++    {
++        f = desc->fcb;
++        __fcb_retain(f);
++    }
++    FD_UNLOCK(PosixCBase);
++
++    return f;
++}
++
++/* Give up one reference; the last one closes the handle. */
++void __fcb_drop(fcb *f)
++{
++    /* Only the last descriptor on the fcb waits for I/O that is still
++       running on the handle (io_lock) before it closes it: another
++       descriptor of the same file, held by a child or left by dup(), goes
++       without waiting for a read that a Task is blocked in. When the count
++       reaches zero no other Task holds a reference, so releasing the lock
++       immediately before FreeVec() is safe. */
++    if (__fcb_release(f) == 0)
++    {
++        __fcb_lock(f);
++        /* Due to a *stupid* behaviour of the dos.library we cannot handle closing failures cleanly :-(
++        if (
++            !(f->privflags & _FCB_DONTCLOSE_FH) &&
++            !Close(fdesc->fh)
++        )
++        {
++            fdesc->opencount++;
++            errno = __stdc_ioerr2errno(IoErr());
++
++            return -1;
++        }
++        */
++        /* FIXME: Damn dos.library! We cannot report the error code correctly! This oughta change someday... */
++        /* Since the dos.library destroys the file handle anyway, even if the closing fails, we cannot
++           report the error code correctly, so just close the file and get out of here */
++
++        if (!(f->privflags & _FCB_DONTCLOSE_FH))
++        {
++            // don't close directories because we don't Open() them.
++            if (f->privflags & _FCB_ISDIR)
++            {
++                UnLock(f->handle);
++            }
++            else
++            {
++                char *datename = NULL;
++
++                /* The date that utimes() set while the file was open */
++                if (f->closedate != NULL
++                    && (datename = AllocVec(1024, MEMF_ANY)) != NULL
++                    && !NameFromFH(f->handle, datename, 1024))
++                {
++                    FreeVec(datename);
++                    datename = NULL;
++                }
++
++                Close(f->handle);
++
++                if (datename != NULL)
++                {
++                    SetFileDate(datename, f->closedate);
++                    FreeVec(datename);
++                }
++            }
++        }
++        else if (f->flags & (O_WRONLY | O_RDWR))
++        {
++            /* The handle belongs to someone else and stays open: what was
++               written through it must not stay behind in its buffer, to
++               come out after what its owner writes next. */
++            Flush(f->handle);
++        }
++
++
++        __fcb_unlock(f);
++        __flock_release(f);
++        FreeVec(f->closedate);
++        FreeVec(f);
++    }
++}
++
+ int __getfirstfd(register int startfd)
+ {
+     struct PosixCIntBase *PosixCBase =
+@@ -560,9 +661,9 @@ int __open(int wanted_fd, const char *pathname, int flags, int mode)
+                    umask - not the execute bit a new AmigaDOS file has. A
+                    mode without owner write is left alone: the file is
+                    opened for writing right below. */
+-                if ((mode & ~PosixCBase->umask) & S_IWUSR)
++                if ((mode & ~STATE(PosixCBase)->umask) & S_IWUSR)
+                     SetProtection((char *)pathname,
+-                                  prot_u2a(mode & ~PosixCBase->umask & 07777));
++                                  prot_u2a(mode & ~STATE(PosixCBase)->umask & 07777));
+             }
+             /* File is closed as O_CREAT does not define access
+              * mode. This is handled by R/W modes.
+@@ -799,58 +900,32 @@ static int __copy_fdarray(fdesc **__src_fd_array, int fd_slots)
+     return 1;
+ }
+ 
++/* The numbers of from, for the one in whose name the caller works now */
++int __copy_fds(struct PosixCIntBase *PosixCBase, struct __posixc_state *from)
++{
++    int res;
++
++    ObtainSemaphore(&from->fd_sem);
++    res = __copy_fdarray(from->fd_array, from->fd_slots);
++    ReleaseSemaphore(&from->fd_sem);
++    STATE(PosixCBase)->fd_ready = TRUE;
++    return res;
++}
++
+ int __init_fd(struct PosixCIntBase *PosixCBase)
+ {
+     struct PosixCIntBase *pPosixCBase =
+         (struct PosixCIntBase *)__GM_GetBaseParent(PosixCBase);
+-    struct Task *task = FindTask(NULL);
+-
+-    D(bug("Found parent PosixCBase %p with flags 0x%x\n",
+-          pPosixCBase, pPosixCBase ? pPosixCBase->flags : 0
+-    ));
+ 
+-    /* Initialise this base's own table lock up front, before any descriptor
+-       call can reach FD_LOCK: the owner path's __init_stdfiles() below takes
+-       it via __getfdslot(), and a borrower's later fdopen() (from
+-       __init_stdio, a lower OpenLib priority that runs afterwards) takes it
+-       via __getfdesc().  A borrower normally locks the owner's lock through
+-       __fd_owner(), leaving its own unused - but every base keeping its own
+-       initialised means a lookup that resolves to self (a borrower whose
+-       owner is not yet resolved) never obtains an uninitialised semaphore.
+-       This was the "ObtainSemaphore called on a not initialized semaphore"
+-       seen for pthread workers under load. */
+-    InitSemaphore(&PosixCBase->fd_sem);
+-
+-    if (pPosixCBase &&
+-        !(pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)) &&
+-        (task->tc_Node.ln_Type == NT_TASK ||
+-         (task->tc_Node.ln_Type == NT_PROCESS &&
+-          ((struct Process *)task)->pr_CLI == BNULL)))
+-    {
+-        /*
+-         * pthread workers are implemented by CreateNewProcTags(NP_Entry) and
+-         * therefore appear as CLI-less Exec Processes (some alternate thread
+-         * implementations use plain Tasks).  They receive a distinct per-task
+-         * posixc.library base, but the POSIX file descriptors belong to the
+-         * creator Process.  Route descriptor lookups and allocation through
+-         * the creator's owning base while retaining this task's own errno,
+-         * stdio, signal mask and other per-base state.
+-         *
+-         * A CLI child (a vfork launcher runs with NP_Cli=TRUE) takes the
+-         * independent table path below.
+-         */
+-        PosixCBase->fd_owner = __fd_owner(pPosixCBase);
++    /* One more opening for somebody who has his numbers already */
++    if (PosixCBase->state->fd_ready)
+         return TRUE;
+-    }
+-
+-    PosixCBase->fd_owner = PosixCBase;
+ 
+-    if (pPosixCBase && (pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)))
++    if (pPosixCBase && (pPosixCBase->flags & EXEC_PARENT))
+     {
+-        /* VFORK_PARENT use case - child manipulates file descriptors prior to calling exec* */
+-        int res = __copy_fdarray(pPosixCBase->fd_array, pPosixCBase->fd_slots);
++        int res = __copy_fds(PosixCBase, pPosixCBase->state);
+ 
+-        if (res && (pPosixCBase->flags & EXEC_PARENT) &&
++        if (res &&
+             FD_SLOTS(PosixCBase) > STDIN_FILENO &&
+             FD_ARRAY(PosixCBase)[STDIN_FILENO] != NULL)
+             /* RunCommand injected parameters into Input(). An intentionally
+@@ -859,24 +934,29 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+ 
+         return res;
+     }
+-    else
+-        return __init_stdfiles(PosixCBase);
++
++    PosixCBase->state->fd_ready = TRUE;
++    return __init_stdfiles(PosixCBase);
+ }
+ 
+-void __exit_fd(struct PosixCIntBase *PosixCBase)
++extern APTR TaskResBase;
++
++#define POSIXC_FHF_WRITE 0x80000000     /* dos.library's FHF_WRITE: output in the buffer */
++
++/* A program left by Exit(). Its files are closed, but only return and exit() write what is still in their buffers */
++void __forget_unwritten(struct __posixc_state *state)
+ {
++    struct TaskProgram *program = CurrentTaskProgram();
+     int i;
+ 
+-    /* A pthread worker shares its creator Process' descriptor table; the
+-       creator owns and closes it, so a worker must not tear it down. */
+-    if (__fd_owner(PosixCBase) != PosixCBase)
++    if (!program || !program->tp_HasLeft)
+         return;
+-
+-    i = FD_SLOTS(PosixCBase);
+-    while (i)
++    for (i = state->fd_slots; i--; )
+     {
+-        if (FD_ARRAY(PosixCBase)[--i])
+-            close(i);
++        fdesc *desc = state->fd_array[i];
++
++        if (desc && desc != FD_RESERVED && desc->fcb->opencount == 1 && !(desc->fcb->privflags & (_FCB_DONTCLOSE_FH | _FCB_ISDIR)))
++            ((struct FileHandle *)BADDR(desc->fcb->handle))->fh_Flags &= ~POSIXC_FHF_WRITE;
+     }
+ }
+ 
+@@ -927,4 +1007,3 @@ void __updatestdio(void)
+ }
+ 
+ ADD2OPENLIB(__init_fd, 2);
+-ADD2CLOSELIB(__exit_fd, 2);
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index a23f7b13..81d3766f 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -124,6 +124,9 @@ void __setfdarray(APTR array, int slots);
+ void __setfdarraybase(struct PosixCIntBase *PosixCBase2);
+ fdesc *__getfdesc(register int fd);
+ void __setfdesc(register int fd, fdesc *fdesc);
++fdesc *__takefdesc(int fd);
++fcb *__retainfd(int fd);
++void __fcb_drop(fcb *f);
+ int __getfdslot(int wanted_fd);
+ /* wanted_fd for __getfdslot()/__open(): the lowest free fd, picked and
+    reserved under the table lock so two Tasks cannot get the same one */
+diff --git a/compiler/crt/posixc/__optionallibs.c b/compiler/crt/posixc/__optionallibs.c
+index 396c3cfa..462b2962 100644
+--- a/compiler/crt/posixc/__optionallibs.c
++++ b/compiler/crt/posixc/__optionallibs.c
+@@ -62,8 +62,8 @@ static void __usergroup_release(int status, void *arg)
+ 
+     (void)status;
+ 
+-    if (!IsListEmpty((struct List *)&StdCBase->atexit_list)) {
+-        ADDTAIL((struct List *)&StdCBase->atexit_list, (struct Node *)self);
++    if (!IsListEmpty((struct List *)&StdCBase->own.atexit_list)) {
++        ADDTAIL((struct List *)&StdCBase->own.atexit_list, (struct Node *)self);
+         return;
+     }
+ 
+@@ -85,7 +85,7 @@ static int __usergroup_queue_release(struct StdCIntBase *StdCBase)
+     aen->node.ln_Type = AEN_ON;
+     aen->func.on.fn = __usergroup_release;
+     aen->func.on.arg = aen;
+-    ADDHEAD((struct List *)&StdCBase->atexit_list, (struct Node *)aen);
++    ADDHEAD((struct List *)&StdCBase->own.atexit_list, (struct Node *)aen);
+ 
+     return 1;
+ }
+diff --git a/compiler/crt/posixc/__posixc_init.c b/compiler/crt/posixc/__posixc_init.c
+index 9a5e71f7..71266f4a 100644
+--- a/compiler/crt/posixc/__posixc_init.c
++++ b/compiler/crt/posixc/__posixc_init.c
+@@ -25,14 +25,11 @@ static int __posixc_open(struct PosixCIntBase *PosixCBase)
+ {
+     D(bug("[posixc] %s(0x%p)\n", __func__, PosixCBase));
+ 
+-    /* Tasks sharing this base (pthreads) allocate descriptors from it */
+-    PosixCBase->internalpool = CreatePool(MEMF_PUBLIC|MEMF_CLEAR|MEMF_SEM_PROTECTED, 256, 256);
+-
+     PosixCBase->upath_task = FindTask(NULL);
+     NEWLIST((struct List *)&PosixCBase->upath_others);
+     InitSemaphore(&PosixCBase->upath_sem);
+ 
+-    return PosixCBase->internalpool != NULL;
++    return 1;
+ }
+ 
+ static void __posixc_close(struct PosixCIntBase *PosixCBase)
+@@ -40,7 +37,6 @@ static void __posixc_close(struct PosixCIntBase *PosixCBase)
+     D(bug("[posixc] %s(0x%p)\n", __func__, PosixCBase));
+     FreeVec(PosixCBase->upathbuf);
+     __upath_free_others(PosixCBase);
+-    DeletePool(PosixCBase->internalpool);
+ }
+ 
+ ADD2OPENLIB(__posixc_open, -50);
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 2ed05b49..4d101f2b 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -31,6 +31,8 @@ struct _fdesc;
+ struct vfork_data;
+ struct __flock_registry;
+ 
++#include "__state.h"
++
+ struct PosixCIntBase {
+     struct PosixCBase PosixCBase;
+ 
+@@ -41,7 +43,7 @@ struct PosixCIntBase {
+     struct Library           *PosixCDOS64Base;      /* dos64.library, for 64-bit file I/O */
+ 
+     /* common */
+-    APTR internalpool;
++    struct __posixc_state *state;   /* of the one for whom this was opened; see STATE() */
+     int32_t flags;
+ 
+     struct Device *timerBase;
+@@ -57,9 +59,6 @@ struct PosixCIntBase {
+     /* getpass.c */
+     char passbuffer[PASS_MAX];
+ 
+-    /* sigprocmask.c */
+-    sigset_t   sigmask;
+-
+     /* __exec.c */
+     BPTR exec_seglist;
+     char *exec_args;
+@@ -69,51 +68,14 @@ struct PosixCIntBase {
+     BPTR exec_oldin, exec_oldout, exec_olderr;
+     struct StdCBase *exec_oldstdcbase;
+ 
+-    /* __fdesc.c */
+-    /* A pthread worker Task gets its own posixc.library base but shares the
+-       POSIX descriptor table of the Process that created it.  fd_owner points
+-       at the base that actually owns the fd_array/fd_slots/internalpool used
+-       for descriptor lookups; it is self for an ordinary Process/CLI child.
+-       Resolved through __fd_owner() / FD_ARRAY() / FD_SLOTS() / FD_POOL(). */
+-    struct PosixCIntBase *fd_owner;
+-    /* While a Task that called vfork() runs as the child (see __vfork.c),
+-       that Task alone uses the child's descriptor table, fd_pretend_owner.
+-       The other Tasks of the program share this base and keep using
+-       fd_owner: a thread that reads meanwhile must not find its descriptor
+-       missing from the child's table. */
+-    struct Task *fd_pretend_task;
+-    struct PosixCIntBase *fd_pretend_owner;
+-    int fd_slots;
+-    struct _fdesc **fd_array;
+-    /* Serialises fd_array/fd_slots access. The descriptor table is shared
+-       between the owner Process and its pthread workers (fd_owner), which
+-       run as independent Tasks; without this, one Task growing the table
+-       (realloc+free in __getfdslot) races a concurrent lookup in another
+-       and dereferences freed/half-swapped memory. Initialised and held in
+-       the owner base only; borrowers reach it through __fd_owner(). */
+-    struct SignalSemaphore fd_sem;
+-
+     /* __upath.c */
+     char *upathbuf;  /* Buffer that holds intermediate converted paths */
+     int doupath;   /* BOOL - does the conversion need to be done?  */
+     int parent_does_upath; /* BOOL - parent does upath conversion */
+ 
+-    /* __vfork.c */
+-    struct vfork_data *vfork_data;
+-
+-    /* chdir.c/fchdir.c */
+-    int cd_changed;
+-    BPTR cd_lock;
+-
+     /* flock.c: registry shared by all bases of this library */
+     struct __flock_registry *flock_registry;
+ 
+-    /* umask */
+-    mode_t umask;
+-
+-    /* __stdio.c */
+-    struct MinList stdio_files;
+-
+     /* setuid.c/getuid.c */
+     uid_t uid; /* Real user id of process */
+     uid_t euid; /* Effective user id of process */
+@@ -129,7 +91,7 @@ struct PosixCIntBase {
+     struct MinList upath_others;
+     struct SignalSemaphore upath_sem;
+ 
+-    /* __threadhook.c: stdc/stdcio bases opened by posixc itself */
++    /* __publish.c: stdc/stdcio bases opened by posixc itself */
+     struct StdCBase *own_stdcbase;
+     struct StdCIOBase *own_stdciobase;
+ 
+@@ -146,20 +108,11 @@ struct PosixCIntBase {
+ 
+ /* flags; values of flags are power of two so they can be ORed together */
+ 
+-/* When a program is started with the exec functions and from vfork,
++/* When a program is started with the exec functions,
+    this is indicated in the flags of the library.
+    This way the child can use the parent posixc.library during its
+    initialization phase */
+ #define EXEC_PARENT 0x00000001
+-#define VFORK_PARENT 0x00000002
+-
+-/* This flag is set by vfork() to correctly report child process ID during
+-   execution of child code, even though that it's actually executed by parent
+-   process until execve() is called. */
+-#define PRETEND_CHILD 0x00000004
+-
+-/* __threadhook.c: picks the malloc pool of the stdc bases this task opens */
+-void __posixc_inherit_mempool(struct StdCBase *StdCBase, int inherit);
+ 
+ /* __upath.c: frees the path buffers of other Tasks (upath_others) */
+ void __upath_free_others(struct PosixCIntBase *PosixCBase);
+diff --git a/compiler/crt/posixc/__posixc_locale.c b/compiler/crt/posixc/__posixc_locale.c
+index 91119c2c..62a0add4 100644
+--- a/compiler/crt/posixc/__posixc_locale.c
++++ b/compiler/crt/posixc/__posixc_locale.c
+@@ -279,12 +279,11 @@ static int __posixc_locale_init(struct PosixCIntBase *PosixCBase)
+ 
+ /* A base opened in a task whose slot holds another program's locale (a
+    program run in the caller's process): the new program starts on its own
+-   global locale. A vfork() child carries on with its parent's. Runs after
++   global locale. Runs after
+    __posixc_publish_stdbases() (90) has set up the stdc base. */
+ static int __posixc_locale_open(struct PosixCIntBase *PosixCBase)
+ {
+     struct StdCBase *StdCBase = __aros_getbase_StdCBase();
+-    struct PosixCIntBase *parent = (struct PosixCIntBase *)__GM_GetBaseParent(PosixCBase);
+     struct Task *me = FindTask(NULL);
+     struct __posixc_tloc *t;
+     LONG slot = StdCBase ? StdCBase->__locale_slot : 0;
+@@ -293,15 +292,6 @@ static int __posixc_locale_open(struct PosixCIntBase *PosixCBase)
+     if(slot <= 0)
+         return 1;
+ 
+-    if(parent && (parent->flags & VFORK_PARENT)) {
+-        Forbid();
+-        cur = (locale_t)GetParentTaskStorageSlot(slot);
+-        Permit();
+-        if(cur)
+-            __posixc_set_tloc(PosixCBase, StdCBase, cur);
+-        return 1;
+-    }
+-
+     if(!(cur = (locale_t)GetTaskStorageSlot(slot)))
+         return 1;
+     ObtainSemaphore(&__posixc_lsem);
+diff --git a/compiler/crt/posixc/__posixc_nixmain.c b/compiler/crt/posixc/__posixc_nixmain.c
+index d66d5012..f893663e 100644
+--- a/compiler/crt/posixc/__posixc_nixmain.c
++++ b/compiler/crt/posixc/__posixc_nixmain.c
+@@ -140,7 +140,7 @@ int __posixc_nixmain(int (*main)(int argc, char *argv[]), int argc, char *argv[]
+        or EXEC_PARENT flags */
+     pPosixCBase = __GM_GetBaseParent(PosixCBase);
+     D(bug("__posixc_nixmain: pPosixCBase = %x, Task=%x\n", pPosixCBase, FindTask(NULL)));
+-    if (!pPosixCBase || !(pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)))
++    if (!pPosixCBase || !(pPosixCBase->flags & EXEC_PARENT))
+     {
+         D(bug("__posixc_nixmain: Cloning LocalVars"));
+         if (!clone_vars(&old_vars))
+@@ -177,7 +177,7 @@ int __posixc_nixmain(int (*main)(int argc, char *argv[]), int argc, char *argv[]
+     __stdc_set_exitjmp(dummyjmp, exitjmp);
+ 
+     D(bug("__posixc_nixmain: pPosixCBase = %x, Task=%x\n", pPosixCBase, FindTask(NULL)));
+-    if (!pPosixCBase || !(pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)))
++    if (!pPosixCBase || !(pPosixCBase->flags & EXEC_PARENT))
+         restore_vars(&old_vars);
+ 
+ err_vars:
+diff --git a/compiler/crt/posixc/__publish.c b/compiler/crt/posixc/__publish.c
+new file mode 100644
+index 00000000..99cb2206
+--- /dev/null
++++ b/compiler/crt/posixc/__publish.c
+@@ -0,0 +1,62 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++*/
++#include "__posixc_intbase.h"
++#include <proto/exec.h>
++#include <aros/symbolsets.h>
++
++/*
++ * Publish posixc's own per-task stdc/stdcio rellib bases in the public base
++ * fields.  __posixc_startup() (which normally does this) is only linked into
++ * the absolute autoinit, so a rel-linked program never runs it and posixc's
++ * public StdCBase/StdCIOBase stay NULL.  posixc uses StdCBase both directly
++ * (its rel wrappers) and through the public field (the errno macro), and
++ * __posixc_nixmain() registers the program exit jmp_buf through it - so the
++ * public field must name the very same per-task stdc base posixc uses
++ * internally, otherwise a rel-linked program's exit()/errno resolve a
++ * different base (bus fault "exit without proper initialization").
++ *
++ * This runs as an OpenLib hook, after set_open_rellibraries() has populated
++ * posixc's rellib bases, so __aros_getbase_StdCBase()/StdCIOBase() here return
++ * posixc's own per-task bases.  A rel-linked program's relbases.o then adopts
++ * these via PosixCBase->StdCBase rather than opening its own.  The absolute
++ * path is unchanged: __posixc_startup() still overwrites the fields with the
++ * program globals afterwards, and we only fill them when NULL.
++ */
++static int __posixc_publish_stdbases(struct PosixCIntBase *PosixCBase)
++{
++    /* posixc reaches stdc/stdcio through the public StdCBase/StdCIOBase fields
++       (its rel wrappers read them, and so does the errno macro).  Normally
++       __posixc_startup() wires them to the program's bases, but that only runs
++       in the absolute autoinit; a rel-linked program never runs it, leaving
++       them NULL and faulting on the first stdc/stdcio call.  Open our own
++       per-task bases and publish them; a rel-linked program's relbases.o then
++       adopts these so posixc and the program share one stdc/stdcio base.  In
++       the absolute case __posixc_startup() overwrites the fields afterwards, so
++       behaviour there is unchanged. */
++    if (PosixCBase->PosixCBase.StdCBase == NULL)
++        PosixCBase->PosixCBase.StdCBase = PosixCBase->own_stdcbase =
++            (struct StdCBase *)OpenLibrary((CONST_STRPTR)"stdc.library", 0);
++    if (PosixCBase->PosixCBase.StdCIOBase == NULL)
++        PosixCBase->PosixCBase.StdCIOBase = PosixCBase->own_stdciobase =
++            (struct StdCIOBase *)OpenLibrary((CONST_STRPTR)"stdcio.library", 0);
++
++    return TRUE;
++}
++
++/* Close what __posixc_publish_stdbases() opened, even if the fields were
++   overwritten since. Runs last as the other close hooks still use them. */
++static void __posixc_close_stdbases(struct PosixCIntBase *PosixCBase)
++{
++    if (PosixCBase->own_stdciobase)
++        CloseLibrary((struct Library *)PosixCBase->own_stdciobase);
++    if (PosixCBase->own_stdcbase)
++        CloseLibrary((struct Library *)PosixCBase->own_stdcbase);
++    PosixCBase->own_stdciobase = NULL;
++    PosixCBase->own_stdcbase = NULL;
++}
++
++/* High priority so the public bases are set before other OpenLib hooks
++   (e.g. __init_fd/__init_stdio) that touch errno/stdio. */
++ADD2OPENLIB(__posixc_publish_stdbases, 90);
++ADD2CLOSELIB(__posixc_close_stdbases, -110);
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+new file mode 100644
+index 00000000..fbaf6395
+--- /dev/null
++++ b/compiler/crt/posixc/__state.c
+@@ -0,0 +1,145 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    TEST BUILD, slice: the state of a program, see __state.h
++*/
++#include LC_LIBDEFS_FILE         /* __GM_GetBaseParent() */
++#include "__posixc_intbase.h"
++#include "__vfork.h"
++#include <aros/symbolsets.h>
++#include <exec/memory.h>
++#include <proto/exec.h>
++#include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
++#include <sys/stat.h>
++#include <unistd.h>
++
++extern APTR TaskResBase;
++
++static struct MinList states;
++static struct SignalSemaphore statesem;
++
++static struct __posixc_state *find(IPTR id)
++{
++    struct __posixc_state *s;
++
++    ForeachNode(&states, s)
++        if (s->id == id)
++            return s;
++    return NULL;
++}
++
++struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase)
++{
++    struct __posixc_state *own = PosixCBase->state, *s;
++    IPTR id = CurrentTaskRun();
++
++    if (id == own->id || TASKRES_ISMODULE(own->id))
++        return own;
++    ObtainSemaphoreShared(&statesem);
++    s = find(id);
++    ReleaseSemaphore(&statesem);
++    return s ? s : own;
++}
++
++struct vfork_data *__posixc_ischild(struct PosixCIntBase *PosixCBase)
++{
++    struct vfork_data *v = STATE(PosixCBase)->vfork;
++
++    return v && v->parent == FindTask(NULL) ? v : NULL;
++}
++
++/* from: who hands on umask() and signal mask, or NULL */
++struct __posixc_state *__posixc_newstate(IPTR id, struct __posixc_state *from)
++{
++    struct __posixc_state *s = AllocMem(sizeof(*s), MEMF_PUBLIC | MEMF_CLEAR);
++
++    if (!s)
++        return NULL;
++    if (!(s->internalpool = CreatePool(MEMF_PUBLIC | MEMF_CLEAR | MEMF_SEM_PROTECTED, 256, 256)))
++    {
++        FreeMem(s, sizeof(*s));
++        return NULL;
++    }
++    s->id = id;
++    s->uses = 1;
++    InitSemaphore(&s->fd_sem);
++    NEWLIST((struct List *)&s->stdio_files);
++    s->umask = from ? from->umask : S_IWGRP | S_IWOTH;
++    if (from)
++        s->sigmask = from->sigmask;
++    ObtainSemaphore(&statesem);
++    AddTail((struct List *)&states, (struct Node *)s);
++    ReleaseSemaphore(&statesem);
++    return s;
++}
++
++/* The last one: the logical end of what this name had. Its files are closed in its name, and then it is no more */
++void __posixc_unusestate(struct __posixc_state *s)
++{
++    LONG left;
++    IPTR former;
++    int i;
++
++    ObtainSemaphore(&statesem);
++    left = --s->uses;
++    ReleaseSemaphore(&statesem);
++    if (left)
++        return;
++
++    former = CurrentTaskRun();
++    if (former != s->id)
++        BeginTaskRun(s->id);
++    __forget_unwritten(s);
++    for (i = s->fd_slots; i--; )
++        if (s->fd_array[i])
++            close(i);
++    if (former != s->id)
++        BeginTaskRun(former);
++
++    /* After Exit() somebody else may do this: it is not his directory */
++    if (s->cd_changed && s->cd_task == FindTask(NULL))
++        UnLock(CurrentDir(s->cd_lock));
++
++    ObtainSemaphore(&statesem);
++    Remove((struct Node *)s);
++    ReleaseSemaphore(&statesem);
++    DeletePool(s->internalpool);
++    FreeMem(s, sizeof(*s));
++}
++
++static int __open_state(struct PosixCIntBase *PosixCBase)
++{
++    struct PosixCIntBase *parent = (struct PosixCIntBase *)__GM_GetBaseParent(PosixCBase);
++    IPTR id = CurrentTaskRun();
++
++    ObtainSemaphore(&statesem);
++    if ((PosixCBase->state = find(id)))
++        PosixCBase->state->uses++;
++    ReleaseSemaphore(&statesem);
++
++    if (!PosixCBase->state)
++        PosixCBase->state = __posixc_newstate(id, parent && (parent->flags & EXEC_PARENT) ? parent->state : NULL);
++    return PosixCBase->state != NULL;
++}
++
++/* Before the other close functions: close() needs what they take away */
++static void __close_state(struct PosixCIntBase *PosixCBase)
++{
++    struct __posixc_state *s = PosixCBase->state;
++
++    if (s)
++        __posixc_unusestate(s);
++}
++
++static int __init_states(struct PosixCIntBase *PosixCBase)
++{
++    NEWLIST((struct List *)&states);
++    InitSemaphore(&statesem);
++    return 1;
++}
++
++ADD2INITLIB(__init_states, -5);
++ADD2OPENLIB(__open_state, -120);
++ADD2CLOSELIB(__close_state, 2);
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+new file mode 100644
+index 00000000..c8f356c4
+--- /dev/null
++++ b/compiler/crt/posixc/__state.h
+@@ -0,0 +1,54 @@
++#ifndef __STATE_H
++#define __STATE_H
++/* TEST BUILD, slice. What belongs to a program, not to an opening of the library: its numbers of files, umask(), signal
++ * mask, directory, streams. It is found by the name for whom the calling task works (task.resource). dos.library names a
++ * program, libpthread its threads, vfork() the child, lddemon a loaded library.
++ *
++ * Two cases are not decided by the name. An opening that a loaded library made for itself keeps the library's state, as
++ * before, also while the library works for a client. And a task without a name of its own state works in that of the
++ * opening through which it calls: that is all that is known of it. */
++#include <exec/types.h>
++#include <exec/lists.h>
++#include <exec/semaphores.h>
++#include <dos/bptr.h>
++#include <sys/types.h>
++#include <signal.h>
++
++struct _fdesc;
++struct vfork_data;
++struct PosixCIntBase;
++
++struct __posixc_state
++{
++    struct MinNode          node;
++    IPTR                    id;             /* CurrentTaskRun() */
++    LONG                    uses;           /* openings; one for the parent while it runs as the child */
++    struct __posixc_state   *of;            /* child of vfork(): the parent's state */
++    struct vfork_data       *vfork;         /* the same: until exec() or _exit() */
++
++    APTR                    internalpool;
++    int                     fd_slots;
++    struct _fdesc           **fd_array;
++    struct SignalSemaphore  fd_sem;         /* for fd_slots, fd_array */
++    BOOL                    fd_ready;
++
++    mode_t                  umask;
++    sigset_t                sigmask;
++    int                     cd_changed;     /* chdir(), fchdir() */
++    BPTR                    cd_lock;
++    struct Task             *cd_task;       /* a directory is a process's: only this one puts it back */
++    struct MinList          stdio_files;
++};
++
++/* The state for the calling task, see above */
++struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase);
++#define STATE(base) (__posixc_stateof((struct PosixCIntBase *)(base)))
++
++/* NULL, unless the calling task runs as the child of vfork() */
++struct vfork_data *__posixc_ischild(struct PosixCIntBase *PosixCBase);
++
++struct __posixc_state *__posixc_newstate(IPTR id, struct __posixc_state *from);
++void __posixc_unusestate(struct __posixc_state *state);
++void __forget_unwritten(struct __posixc_state *state);
++int __copy_fds(struct PosixCIntBase *PosixCBase, struct __posixc_state *from);
++#endif
+diff --git a/compiler/crt/posixc/__stdio.c b/compiler/crt/posixc/__stdio.c
+index 1eae88c0..09e7eec5 100644
+--- a/compiler/crt/posixc/__stdio.c
++++ b/compiler/crt/posixc/__stdio.c
+@@ -116,11 +116,15 @@ FILE *__stdio_file(int fd, int oflags)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    FILENODE *fn = AllocPooled(PosixCBase->internalpool, sizeof(FILENODE));
++    struct __posixc_state *state = STATE(PosixCBase);
++    FILENODE *fn = AllocPooled(state->internalpool, sizeof(FILENODE));
+ 
+     if (!fn)
+         return NULL;
+-    AddTail((struct List *)&PosixCBase->stdio_files, (struct Node *)fn);
++    fn->state = state;
++    ObtainSemaphore(&state->fd_sem);
++    AddTail((struct List *)&state->stdio_files, (struct Node *)fn);
++    ReleaseSemaphore(&state->fd_sem);
+     fn->File.flags = __oflags2sflags(oflags);
+     fn->File.fd = fd;
+     return FILENODE2FILE(fn);
+@@ -141,7 +145,6 @@ static FILE *__stdio_standard(int fd, int default_flags)
+ int __init_stdio(struct PosixCIntBase *PosixCIntBase)
+ {
+     struct PosixCBase *PosixCBase = (struct PosixCBase *)PosixCIntBase;
+-    NEWLIST(&PosixCIntBase->stdio_files);
+ 
+     if
+     (
+diff --git a/compiler/crt/posixc/__stdio.h b/compiler/crt/posixc/__stdio.h
+index 7191ef97..1bf3f65d 100644
+--- a/compiler/crt/posixc/__stdio.h
++++ b/compiler/crt/posixc/__stdio.h
+@@ -25,6 +25,7 @@
+ typedef struct
+ {
+     struct MinNode Node;
++    struct __posixc_state *state;   /* who opened it: the stream says so itself */
+     FILE File;
+ } FILENODE;
+ 
+diff --git a/compiler/crt/posixc/__threadhook.c b/compiler/crt/posixc/__threadhook.c
+deleted file mode 100644
+index 907ecab1..00000000
+--- a/compiler/crt/posixc/__threadhook.c
++++ /dev/null
+@@ -1,265 +0,0 @@
+-/*
+-    Copyright (C) 2026, The AROS Development Team. All rights reserved.
+-
+-    Desc: Give pthread worker Tasks a per-task C runtime base.
+-
+-    posixc.library uses the "pertaskbase" option: its rel-linked call wrappers
+-    read the calling Task's own library base out of per-task storage
+-    (GetTaskStorageSlot) and jump through it directly, WITHOUT the slow
+-    __GM_GetBase() path that would create one on demand.  The main Task's slot
+-    is populated by the program's C startup; a pthread worker never runs that
+-    startup, so its slot stays NULL and the first CRT call (e.g. read()) jumps
+-    through a NULL base and bus-faults.
+-
+-    pthread.library is C-runtime agnostic and can't know which CRT a program
+-    uses, so we invert the dependency with a loosely-coupled registry found by
+-    name in the public semaphore list: posixc registers a per-thread
+-    enter/leave hook here, and pthread's StarterFunc runs the registered hooks
+-    in each new worker.  The enter hook simply opens posixc.library for the
+-    worker: the pertaskbase OpenLib inherits the creator's base through
+-    GetParentTaskStorageSlot (the worker's et_Parent is its creator), gives the
+-    worker its own distinct base (own errno/stdio), cascades to posixc's
+-    rel-libraries (stdc/stdcio), and runs __init_fd() - which detects the
+-    CLI-less worker Task and routes its descriptors to the creator Process.
+-
+-    The registry contract below is duplicated in compiler/pthread/pthread_create.c
+-    and must be kept in sync.
+-*/
+-
+-#include <aros/debug.h>
+-
+-#include LC_LIBDEFS_FILE
+-
+-#include <proto/exec.h>
+-#include <proto/task.h>   /* task-storage slots; TaskResBase is the module global genmodule opens */
+-#include <proto/stdc.h>
+-#include <proto/stdcio.h>
+-#include <defines/stdc_LVO.h>
+-#include <exec/semaphores.h>
+-#include <exec/lists.h>
+-#include <aros/symbolsets.h>
+-
+-#include "__posixc_intbase.h"
+-
+-#define CRT_THREADHOOKS_SEMNAME "crt.thread-hooks.v1"
+-
+-struct CRTThreadHook
+-{
+-    struct MinNode  th_Node;
+-    void          (*th_Enter)(void);
+-    void          (*th_Leave)(void);
+-};
+-
+-struct CRTThreadHooks
+-{
+-    struct SignalSemaphore th_Sem;   /* ss_Link.ln_Name = CRT_THREADHOOKS_SEMNAME */
+-    struct MinList         th_Hooks;
+-};
+-
+-static struct CRTThreadHook __posixc_threadhook;
+-
+-/* The base a worker opened in its enter hook, remembered per task.
+- *
+- * It cannot be recovered at leave time from __aros_getbase_PosixCBase(): that
+- * reads the library's offset-table slot, and every rel-linked call the worker
+- * makes into posixc (a printf, say) goes through a stub that resets that slot
+- * to the PROGRAM's PosixCBase - the creator's dup.  Closing whatever the slot
+- * names at thread exit therefore closed the creator's base: its taskopencount
+- * fell to 0, __exit_fd() closed the creator's descriptors 0/1/2 (the Shell's
+- * script input and the program's stdout) and __freebase() freed it - the
+- * process "returned" to the Shell early with its remaining output lost, and
+- * the next worker's __init_stdio() faulted on the dead base (measured with
+- * pthread workers under lavapipe, 2026-09-16).  A private task-storage slot
+- * keeps the opened base out of reach of the offset-table traffic. */
+-extern APTR TaskResBase;
+-/* Holds POSIXC_THREAD_OPENING while posixc_thread_enter() opens the base, so
+-   __posixc_publish_stdbases() knows the opener is a worker. */
+-static LONG __posixc_threadbase_slot;
+-#define POSIXC_THREAD_OPENING ((IPTR)1)
+-
+-static void posixc_thread_enter(void)
+-{
+-    /* Runs in a freshly-created pthread worker: give it its own per-task
+-       posixc base (inherited from the creator, descriptors routed there). */
+-    struct Library *base;
+-
+-    if (__posixc_threadbase_slot > 0)
+-        SetTaskStorageSlot(__posixc_threadbase_slot, POSIXC_THREAD_OPENING);
+-    base = OpenLibrary((STRPTR)"posixc.library", 0);
+-    if (__posixc_threadbase_slot > 0)
+-        SetTaskStorageSlot(__posixc_threadbase_slot, (IPTR)base);
+-}
+-
+-static void posixc_thread_leave(void)
+-{
+-    /* Runs in the worker at thread exit: release exactly the base opened
+-       above (never the offset-table's current base, see the note above). */
+-    struct Library *base = NULL;
+-    if (__posixc_threadbase_slot > 0)
+-    {
+-        base = (struct Library *)GetTaskStorageSlot(__posixc_threadbase_slot);
+-        SetTaskStorageSlot(__posixc_threadbase_slot, 0);
+-    }
+-    if (base)
+-        CloseLibrary(base);
+-}
+-
+-static struct CRTThreadHooks *__get_threadhooks(BOOL create)
+-{
+-    struct CRTThreadHooks *reg, *newreg;
+-
+-    Forbid();
+-    reg = (struct CRTThreadHooks *)FindSemaphore((STRPTR)CRT_THREADHOOKS_SEMNAME);
+-    Permit();
+-    if (reg || !create)
+-        return reg;
+-
+-    /* Not present yet - allocate outside Forbid, then add if we still win. */
+-    newreg = AllocMem(sizeof(*newreg), MEMF_PUBLIC | MEMF_CLEAR);
+-    if (!newreg)
+-        return NULL;
+-    InitSemaphore(&newreg->th_Sem);
+-    newreg->th_Sem.ss_Link.ln_Name = (char *)CRT_THREADHOOKS_SEMNAME;
+-    NEWLIST(&newreg->th_Hooks);
+-
+-    Forbid();
+-    reg = (struct CRTThreadHooks *)FindSemaphore((STRPTR)CRT_THREADHOOKS_SEMNAME);
+-    if (!reg)
+-    {
+-        AddSemaphore(&newreg->th_Sem);
+-        reg = newreg;
+-        newreg = NULL;
+-    }
+-    Permit();
+-
+-    if (newreg)
+-        FreeMem(newreg, sizeof(*newreg));
+-    return reg;
+-}
+-
+-static int __posixc_threadhook_init(struct PosixCIntBase *PosixCBase)
+-{
+-    struct CRTThreadHooks *reg = __get_threadhooks(TRUE);
+-
+-    if (!reg)
+-        return TRUE;  /* Non-fatal: workers simply won't get a CRT base. */
+-
+-    ObtainSemaphore(&reg->th_Sem);
+-    /* posixc.library is a single system-wide library; register exactly once
+-       even if this init runs again. */
+-    if (__posixc_threadbase_slot <= 0)
+-        __posixc_threadbase_slot = AllocTaskStorageSlot();
+-
+-    if (!__posixc_threadhook.th_Node.mln_Succ)
+-    {
+-        __posixc_threadhook.th_Enter = posixc_thread_enter;
+-        __posixc_threadhook.th_Leave = posixc_thread_leave;
+-        AddTail((struct List *)&reg->th_Hooks,
+-                (struct Node *)&__posixc_threadhook.th_Node);
+-    }
+-    ReleaseSemaphore(&reg->th_Sem);
+-
+-    return TRUE;
+-}
+-
+-static void __posixc_threadhook_expunge(struct PosixCIntBase *PosixCBase)
+-{
+-    struct CRTThreadHooks *reg = __get_threadhooks(FALSE);
+-
+-    if (!reg)
+-        return;
+-
+-    ObtainSemaphore(&reg->th_Sem);
+-    if (__posixc_threadhook.th_Node.mln_Succ)
+-    {
+-        Remove((struct Node *)&__posixc_threadhook.th_Node);
+-        __posixc_threadhook.th_Node.mln_Succ = NULL;
+-    }
+-    if (__posixc_threadbase_slot > 0)
+-    {
+-        FreeTaskStorageSlot(__posixc_threadbase_slot);
+-        __posixc_threadbase_slot = 0;
+-    }
+-    ReleaseSemaphore(&reg->th_Sem);
+-}
+-
+-ADD2INITLIB(__posixc_threadhook_init, 0);
+-ADD2EXPUNGELIB(__posixc_threadhook_expunge, 0);
+-
+-/*
+- * Publish posixc's own per-task stdc/stdcio rellib bases in the public base
+- * fields.  __posixc_startup() (which normally does this) is only linked into
+- * the absolute autoinit, so a rel-linked program never runs it and posixc's
+- * public StdCBase/StdCIOBase stay NULL.  posixc uses StdCBase both directly
+- * (its rel wrappers) and through the public field (the errno macro), and
+- * __posixc_nixmain() registers the program exit jmp_buf through it - so the
+- * public field must name the very same per-task stdc base posixc uses
+- * internally, otherwise a rel-linked program's exit()/errno resolve a
+- * different base (bus fault "exit without proper initialization").
+- *
+- * This runs as an OpenLib hook, after set_open_rellibraries() has populated
+- * posixc's rellib bases, so __aros_getbase_StdCBase()/StdCIOBase() here return
+- * posixc's own per-task bases.  A rel-linked program's relbases.o then adopts
+- * these via PosixCBase->StdCBase rather than opening its own.  The absolute
+- * path is unchanged: __posixc_startup() still overwrites the fields with the
+- * program globals afterwards, and we only fill them when NULL.
+- */
+-static int __posixc_publish_stdbases(struct PosixCIntBase *PosixCBase)
+-{
+-    /* posixc reaches stdc/stdcio through the public StdCBase/StdCIOBase fields
+-       (its rel wrappers read them, and so does the errno macro).  Normally
+-       __posixc_startup() wires them to the program's bases, but that only runs
+-       in the absolute autoinit; a rel-linked program never runs it, leaving
+-       them NULL and faulting on the first stdc/stdcio call.  Open our own
+-       per-task bases and publish them; a rel-linked program's relbases.o then
+-       adopts these so posixc and the program share one stdc/stdcio base.  In
+-       the absolute case __posixc_startup() overwrites the fields afterwards, so
+-       behaviour there is unchanged. */
+-    struct PosixCIntBase *pPosixCBase =
+-        (struct PosixCIntBase *)__GM_GetBaseParent(PosixCBase);
+-    BOOL worker = __posixc_threadbase_slot > 0
+-        && GetTaskStorageSlot(__posixc_threadbase_slot) == POSIXC_THREAD_OPENING;
+-
+-    /* A pthread worker and the vfork() child belong to their creator's
+-       program, so their stdc bases take its malloc pool. */
+-    if (pPosixCBase && (worker || (pPosixCBase->flags & VFORK_PARENT)))
+-        __posixc_inherit_mempool(pPosixCBase->PosixCBase.StdCBase, 1);
+-
+-    if (PosixCBase->PosixCBase.StdCBase == NULL)
+-        PosixCBase->PosixCBase.StdCBase = PosixCBase->own_stdcbase =
+-            (struct StdCBase *)OpenLibrary((CONST_STRPTR)"stdc.library", 0);
+-    if (PosixCBase->PosixCBase.StdCIOBase == NULL)
+-        PosixCBase->PosixCBase.StdCIOBase = PosixCBase->own_stdciobase =
+-            (struct StdCIOBase *)OpenLibrary((CONST_STRPTR)"stdcio.library", 0);
+-
+-    return TRUE;
+-}
+-
+-/* Calls stdc's __stdc_inherit_mempool() through the given base, which need
+-   not be ours. The function came with stdc.library 0.50. */
+-void __posixc_inherit_mempool(struct StdCBase *StdCBase, int inherit)
+-{
+-    struct Library *base = (struct Library *)StdCBase;
+-
+-    if (base && (base->lib_Version > 0 || base->lib_Revision >= 50))
+-        AROS_LVO_CALL1NR(void,
+-            AROS_LCA(int, inherit, D0),
+-            struct StdCBase *, StdCBase, LVO__stdc_inherit_mempool, StdC);
+-}
+-
+-/* Close what __posixc_publish_stdbases() opened, even if the fields were
+-   overwritten since. Runs last as the other close hooks still use them. */
+-static void __posixc_close_stdbases(struct PosixCIntBase *PosixCBase)
+-{
+-    if (PosixCBase->own_stdciobase)
+-        CloseLibrary((struct Library *)PosixCBase->own_stdciobase);
+-    if (PosixCBase->own_stdcbase)
+-        CloseLibrary((struct Library *)PosixCBase->own_stdcbase);
+-    PosixCBase->own_stdciobase = NULL;
+-    PosixCBase->own_stdcbase = NULL;
+-}
+-
+-/* High priority so the public bases are set before other OpenLib hooks
+-   (e.g. __init_fd/__init_stdio) that touch errno/stdio. */
+-ADD2OPENLIB(__posixc_publish_stdbases, 90);
+-ADD2CLOSELIB(__posixc_close_stdbases, -110);
+diff --git a/compiler/crt/posixc/__usergrp.c b/compiler/crt/posixc/__usergrp.c
+index 1b4668d8..73351521 100644
+--- a/compiler/crt/posixc/__usergrp.c
++++ b/compiler/crt/posixc/__usergrp.c
+@@ -36,7 +36,7 @@ int __init_usergrp(struct PosixCIntBase *PosixCIntBase)
+ 
+     /* Match umask inheritance: a new program CRT must retain all four IDs
+      * across vfork/exec instead of resetting them to the default user. */
+-    if (parent && (parent->flags & (VFORK_PARENT | EXEC_PARENT)))
++    if (parent && (parent->flags & EXEC_PARENT))
+     {
+         PosixCIntBase->uid  = parent->uid;
+         PosixCIntBase->euid = parent->euid;
+diff --git a/compiler/crt/posixc/__vfork.c b/compiler/crt/posixc/__vfork.c
+index 8650dc80..9752d23c 100644
+--- a/compiler/crt/posixc/__vfork.c
++++ b/compiler/crt/posixc/__vfork.c
+@@ -7,6 +7,8 @@
+ #include <proto/exec.h>
+ #include <proto/dos.h>
+ #include <proto/stdc.h>
++#include <proto/task.h>
++#include <aros/libcall.h>
+ #include <exec/exec.h>
+ #include <exec/tasks.h>
+ #include <dos/dos.h>
+@@ -127,6 +129,13 @@ static void parent_leavepretendchild(struct vfork_data *udata);
+ static void parent_createchild(struct vfork_data *udata);
+ 
+ static __attribute__((noinline)) void __vfork_exit_controlled_stack(struct vfork_data *udata);
++static BOOL child_begin(struct vfork_data *udata, struct PosixCIntBase *PosixCBase);
++static void child_over(struct vfork_data *udata);
++static void stdc_child(struct vfork_data *udata, int op);
++extern APTR TaskResBase;
++#ifndef LVO__stdc_vforkchild
++#define LVO__stdc_vforkchild 22   /* TEST BUILD: the public headers are not generated again */
++#endif
+ 
+ LONG launcher()
+ {
+@@ -135,6 +144,10 @@ LONG launcher()
+     struct Task *this = FindTask(NULL);
+     struct vfork_data *udata = this->tc_UserData;
+     BYTE child_signal;
++
++    /* From here on this process works for the child, as the parent's task does until exec() or _exit() */
++    CurrentTaskRun();
++    BeginTaskRun(udata->name);
+     struct PosixCIntBase *PosixCBase = NULL;
+     jmp_buf exec_exitjmp; /* jmp_buf for when calling __exec_do */
+     int exec_error; /* errno for when calling __exec_do */
+@@ -171,9 +184,13 @@ LONG launcher()
+             PosixCBase = NULL;
+         }
+         else
+-            /* Our bases share the parent's pool (see __posixc_publish_stdbases);
+-               a program exec'd here must get a pool of its own. */
+-            __posixc_inherit_mempool(PosixCBase->PosixCBase.StdCBase, 0);
++        {
++            /* A program exec'd here takes them over */
++            PosixCBase->uid  = udata->parent_posixcbase->uid;
++            PosixCBase->euid = udata->parent_posixcbase->euid;
++            PosixCBase->gid  = udata->parent_posixcbase->gid;
++            PosixCBase->egid = udata->parent_posixcbase->egid;
++        }
+     }
+     if (!PosixCBase)
+     {
+@@ -330,9 +347,6 @@ pid_t __vfork(jmp_buf env)
+     D(hexdump(env, 0, sizeof(jmp_buf) + sizeof(void *) * 4));
+ 
+     udata->parent = this;
+-    udata->prev = PosixCBase->vfork_data;
+-
+-    D(bug("__vfork: Parent: Saved old parent's vfork_data: %p\n", udata->prev));
+     udata->parent_posixcbase = PosixCBase;
+ 
+     parent_createchild(udata);
+@@ -340,13 +354,6 @@ pid_t __vfork(jmp_buf env)
+     D(bug("__vfork: Parent: Setting jmp_buf at %p\n", udata->parent_newexitjmp));
+     if (setjmp(udata->parent_newexitjmp) == 0)
+     {
+-        udata->parent_olderrorptr = __stdc_set_errorptr(&udata->child_error);
+-        /* A pthread opens stdc without program startup. It has a valid
+-           jmp_buf storage area, but no program-result pointer to inherit. */
+-        udata->child_error = udata->parent_olderrorptr
+-            ? *udata->parent_olderrorptr : 0;
+-        __stdc_set_exitjmp(udata->parent_newexitjmp, udata->parent_oldexitjmp);
+-
+         parent_enterpretendchild(udata);
+ 
+         D(bug("__vfork: ParentPretendingChild(%p) jumping to jmp_buf %p\n",
+@@ -369,9 +376,11 @@ pid_t __vfork(jmp_buf env)
+          * we jump to here from a function lower in the call chain
+          */
+         PosixCBase = (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-        udata = PosixCBase->vfork_data;
++        udata = __posixc_ischild(PosixCBase);
+ 
+-        D(bug("__vfork: ParentPretendingChild: vfork_data = %x\n", udata));
++        /* It called exit() */
++        if (!udata->quick)
++            stdc_child(udata, 2);
+ 
+         if (!udata->child_executed)
+         {
+@@ -420,20 +429,13 @@ pid_t __vfork(jmp_buf env)
+  */
+ static __attribute__((noinline)) void __vfork_exit_controlled_stack(struct vfork_data *udata)
+ {
+-    jmp_buf dummy;
+     jmp_buf env;
+ 
+     D(bug("__vfork: ParentPretendingChild: freeing parent signal\n"));
+     FreeSignal(udata->parent_signal);
+ 
+-    errno = udata->child_errno;
+-
+-    /* leavepretendchild will restore old StdCBase and thus also
+-       old startup jmp_buf.
+-       This is also the reason this function has to be called before
+-       signaling child that we are after _exit().
+-    */
+     parent_leavepretendchild(udata);
++    errno = udata->child_errno;
+ 
+     /* The child may end as soon as it is signalled below */
+     pid_t child_id = GetETaskID(udata->child);
+@@ -444,11 +446,6 @@ static __attribute__((noinline)) void __vfork_exit_controlled_stack(struct vfork
+     SETPARENTSTATE(PARENT_STATE_STOPPED_PRETENDING);
+     Signal(udata->child, 1 << udata->child_signal);
+ 
+-    D(bug("__vfork: Parent: restoring startup buffer\n"));
+-    /* Restore parent errorptr and startup buffer */
+-    __stdc_set_errorptr(udata->parent_olderrorptr);
+-    __stdc_set_exitjmp(udata->parent_oldexitjmp, dummy);
+-
+     /* Save some data from udata before udata is being freed */
+     _VFORK_COPYENV(env,udata->vfork_jmp);
+ 
+@@ -511,7 +508,14 @@ static void parent_createchild(struct vfork_data *udata)
+         vfork_longjmp(vfork_jmp, -1);
+     }
+ 
+-    PosixCBase->flags |= VFORK_PARENT;
++    /* What the child has is there before the child is */
++    if (!child_begin(udata, PosixCBase))
++    {
++        FreeSignal(udata->parent_signal);
++        FreeMem(udata, sizeof(struct vfork_data));
++        errno = ENOMEM;
++        vfork_longjmp(vfork_jmp, -1);
++    }
+ 
+     D(bug("__vfork: Parent: Creating child\n"));
+     udata->child = (struct Task*) CreateNewProc(tags);
+@@ -519,6 +523,8 @@ static void parent_createchild(struct vfork_data *udata)
+     if (udata->child == NULL)
+     {
+         D(bug("__vfork: Child could not be created\n"));
++        child_over(udata);
++        FreeSignal(udata->parent_signal);
+         /* Something went wrong, return -1 */
+         FreeMem(udata, sizeof(struct vfork_data));
+         errno = ENOMEM; /* Most likely */
+@@ -535,11 +541,62 @@ static void parent_createchild(struct vfork_data *udata)
+     {
+         /* An error occured during child setup */
+         D(bug("__vfork: Child returned an error (%d)\n", udata->child_errno));
++        child_over(udata);
+         errno = udata->child_errno;
+         vfork_longjmp(vfork_jmp, -1);
+     }
+ 
+-    PosixCBase->flags &= ~VFORK_PARENT;
++}
++
++/* Two openings of stdc.library work for the program here: its own, and the one that we call through */
++static void stdc_child(struct vfork_data *udata, int op)
++{
++    int i;
++
++    for (i = 0; i < (op == 1 ? 2 : 1); i++)
++        if (udata->stdc[i])
++            udata->stdc_child = AROS_LVO_CALL3(APTR,
++                AROS_LCA(int, op, D0), AROS_LCA(APTR, udata->stdc_child, A0), AROS_LCA(IPTR, udata->name, D1),
++                struct StdCBase *, udata->stdc[i], LVO__stdc_vforkchild, StdC);
++}
++
++/* The new name, and what it begins with: numbers of files, umask(), signals; no exit functions */
++static BOOL child_begin(struct vfork_data *udata, struct PosixCIntBase *PosixCBase)
++{
++    struct __posixc_state *mine = STATE(PosixCBase);
++    BOOL right;
++
++    udata->parent_name = CurrentTaskRun();
++    BeginTaskRun(0);
++    udata->name = CurrentTaskRun();
++    if ((udata->state = __posixc_newstate(udata->name, mine)))
++    {
++        udata->state->of = mine;
++        right = __copy_fds(PosixCBase, mine);
++    }
++    else
++        right = FALSE;
++    BeginTaskRun(udata->parent_name);
++
++    if (right)
++    {
++        udata->stdc[0] = PosixCBase->PosixCBase.StdCBase;
++        udata->stdc[1] = __aros_getbase_StdCBase();
++        stdc_child(udata, 0);
++        if (udata->stdc_child)
++            stdc_child(udata, 1);
++        else
++            right = FALSE;
++    }
++    if (!right && udata->state)
++        __posixc_unusestate(udata->state);
++    return right;
++}
++
++static void child_over(struct vfork_data *udata)
++{
++    stdc_child(udata, 3);
++    __posixc_unusestate(udata->state);
+ }
+ 
+ static void parent_enterpretendchild(struct vfork_data *udata)
+@@ -548,44 +605,14 @@ static void parent_enterpretendchild(struct vfork_data *udata)
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     D(bug("parent_enterpretendchild(%x): entered\n", udata));
+ 
+-    PosixCBase->vfork_data = udata;
++    /* This task works for the child now. All else follows from the name; the other tasks of the program see nothing of it */
++    udata->state->vfork = udata;
++    BeginTaskRun(udata->name);
+ 
+-    /* Remember and switch StdCBase */
+-    udata->parent_stdcbase = PosixCBase->PosixCBase.StdCBase;
+-    PosixCBase->PosixCBase.StdCBase = udata->child_posixcbase->PosixCBase.StdCBase;
+-    /* _[eE]xit() can also be called with the switched StdCBase so we also
+-       register the exit jmp_buf in this StdCBase. We don't need to remember
+-       old as child will overwrite these if it should call __exec_do().
+-    */
++    /* exit() of the child ends the child */
+     __stdc_program_startup(udata->parent_newexitjmp, &udata->child_error);
+ 
+-#if (0)
+-    /* Remember and switch env var list */
+-    udata->parent_env_list = __posixc_get_envlistptr();
+-    __posixc_set_envlistptr(udata->child_posixcbase->PosixCBase.StdCIOBase->env_list);
+-#endif
+-
+-    /* Use the child's descriptor table for the pretend-child window, in this
+-       Task only, rather than mutating this base's own fd_array/fd_slots/
+-       internalpool in place or redirecting its owner.
+-       pthread workers created by this Process (e.g. git's sideband-demux
+-       thread) call into posixc through this same base and share our
+-       descriptor table.  If they saw the child's table during the window,
+-       a descriptor the child code has closed already (the child closes the
+-       ends of pipes that are not its own) would be gone for them too: their
+-       read() fails with EBADF.  The redirection is therefore bound to this
+-       Task (see __fd_owner()); every other Task keeps resolving to the real
+-       table. */
+-    udata->parent_fd_owner = PosixCBase->fd_pretend_owner;
+-    udata->parent_fd_task = PosixCBase->fd_pretend_task;
+-    PosixCBase->fd_pretend_owner = udata->child_posixcbase;
+-    PosixCBase->fd_pretend_task = udata->parent;
+-    
+-    /* Remember and switch chdir fields */
+-    udata->parent_cd_changed = PosixCBase->cd_changed;
+-    PosixCBase->cd_changed = udata->child_posixcbase->cd_changed;
+-    udata->parent_cd_lock = PosixCBase->cd_lock;
+-    PosixCBase->cd_lock = udata->child_posixcbase->cd_lock;
++    /* The current directory is kept by dos.library, for a process */
+     udata->parent_curdir = CurrentDir(((struct Process *)udata->child)->pr_CurrentDir);
+ 
+     /* Remember and switch upathbuf */
+@@ -595,22 +622,15 @@ static void parent_enterpretendchild(struct vfork_data *udata)
+     PosixCBase->upathbuf = NULL;
+     PosixCBase->upath_size = 0;
+ 
+-    /* Pretend to be running as the child created by vfork */
+-    udata->parent_flags = PosixCBase->flags;
+-    PosixCBase->flags |= PRETEND_CHILD;
+-
+     D(bug("parent_enterpretendchild: leaving\n"));
+ }
+ 
+ static void child_takeover(struct vfork_data *udata)
+ {
+-    struct PosixCIntBase *PosixCBase =
+-        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     D(bug("child_takeover(%x): entered\n", udata));
+ 
+-    /* Set current dir to parent's current dir */
+-    PosixCBase->cd_changed = udata->parent_posixcbase->cd_changed;
+-    PosixCBase->cd_lock = udata->parent_posixcbase->cd_lock;
++    /* Set current dir to parent's current dir. What chdir() has to put back is in the state that both share */
++    udata->state->cd_task = FindTask(NULL);
+     CurrentDir(((struct Process *)udata->parent)->pr_CurrentDir);
+ 
+     D(bug("child_takeover(): leaving\n"));
+@@ -622,31 +642,26 @@ static void parent_leavepretendchild(struct vfork_data *udata)
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     D(bug("parent_leavepretendchild(%x): entered\n", udata));
+ 
+-    /* Restore parent's StdCBase */
+-    PosixCBase->PosixCBase.StdCBase = udata->parent_stdcbase;
+-
+-#if (0)
+-    /* Restore parent's env var list */
+-    __posixc_set_envlistptr(udata->parent_env_list);
+-#endif
+-
+-    /* Stop using the child's descriptor table (see parent_enterpretendchild) */
+-    PosixCBase->fd_pretend_task = udata->parent_fd_task;
+-    PosixCBase->fd_pretend_owner = udata->parent_fd_owner;
++    /* Switch to currentdir from before vfork() call. If the child changed it and nobody took it over, it goes */
++    {
++        BPTR childs = CurrentDir(udata->parent_curdir);
+ 
+-    /* Switch to currentdir from before vfork() call */
+-    PosixCBase->cd_changed = udata->parent_cd_changed;
+-    PosixCBase->cd_lock = udata->parent_cd_lock;
+-    CurrentDir(udata->parent_curdir);
++        if (udata->state->cd_changed && !udata->child_executed)
++        {
++            UnLock(childs);
++            udata->state->cd_changed = FALSE;
++        }
++    }
+ 
+     /* Restore parent's upathbuf */
+     FreeVec(PosixCBase->upathbuf);
+     PosixCBase->upathbuf = udata->parent_upathbuf;
+     PosixCBase->upath_size = udata->parent_upath_size;
+ 
+-    /* Switch to previous vfork_data */
+-    PosixCBase->vfork_data = udata->prev;
+-    PosixCBase->flags = udata->parent_flags;
++    udata->state->vfork = NULL;
++    udata->state->of = NULL;        /* a program started by exec() can outlive us */
++    BeginTaskRun(udata->parent_name);
++    child_over(udata);
+ 
+     D(bug("parent_leavepretendchild: leaving\n"));
+ }
+diff --git a/compiler/crt/posixc/__vfork.h b/compiler/crt/posixc/__vfork.h
+index ab03a133..fa5b20ec 100644
+--- a/compiler/crt/posixc/__vfork.h
++++ b/compiler/crt/posixc/__vfork.h
+@@ -19,27 +19,19 @@ struct PosixCIntBase;
+ 
+ struct vfork_data
+ {
+-    struct vfork_data *prev;
++    IPTR name, parent_name;                 /* CurrentTaskRun() of the child, of the parent */
++    struct __posixc_state *state;           /* of the child */
++    APTR stdc_child;                        /* what it has in stdc.library */
++    struct StdCBase *stdc[2];               /* the openings that stands for */
++    int quick;                              /* it ended by _exit() or exec(): no exit functions */
+     jmp_buf vfork_jmp;                      /* jmp to place where vfork was called */
+ 
+     struct Task *parent;
+-    int *parent_olderrorptr;
+-    jmp_buf parent_oldexitjmp;
+     jmp_buf parent_newexitjmp;
+     BYTE parent_signal;
+     BYTE parent_state;
+     struct PosixCIntBase *parent_posixcbase;
+-    struct StdCBase *parent_stdcbase;
+-    int parent_cd_changed;
+-    BPTR parent_cd_lock;
+     BPTR parent_curdir;
+-    struct __env_item *parent_env_list;
+-    APTR parent_internalpool;
+-    int parent_numslots;
+-    fdesc **parent_fd_array;
+-    struct PosixCIntBase *parent_fd_owner;
+-    struct Task *parent_fd_task;
+-    int parent_flags;
+     char *parent_upathbuf;
+     size_t parent_upath_size;
+ 
+diff --git a/compiler/crt/posixc/_exit.c b/compiler/crt/posixc/_exit.c
+index f9686a81..15cedb31 100644
+--- a/compiler/crt/posixc/_exit.c
++++ b/compiler/crt/posixc/_exit.c
+@@ -48,13 +48,14 @@
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct vfork_data *udata = __posixc_ischild(PosixCBase);
+ 
+-    if (PosixCBase->flags & PRETEND_CHILD)
++    if (udata)
+     {
+-        struct vfork_data *udata = PosixCBase->vfork_data;
+ 
+         D(bug("_exit(%d): PRETEND_CHILD, longjmp to vfork exit\n", code));
+ 
++        udata->quick = 1;       /* no exit functions */
+         udata->child_error = code;
+         longjmp(udata->parent_newexitjmp, 1);
+         /* not reached */
+diff --git a/compiler/crt/posixc/chdir.c b/compiler/crt/posixc/chdir.c
+index cf8e6720..23a56b94 100644
+--- a/compiler/crt/posixc/chdir.c
++++ b/compiler/crt/posixc/chdir.c
+@@ -9,6 +9,7 @@
+ #include <exec/types.h>
+ #include <dos/dos.h>
+ #include <proto/dos.h>
++#include <proto/exec.h>
+ #include <aros/symbolsets.h>
+ #include <errno.h>
+ #include "__upath.h"
+@@ -73,14 +74,15 @@
+ 
+     oldlock = CurrentDir( newlock );
+     
+-    if( PosixCBase->cd_changed )
++    if( STATE(PosixCBase)->cd_changed )
+     {
+         UnLock( oldlock );
+     }
+     else
+     {
+-        PosixCBase->cd_changed = TRUE;
+-        PosixCBase->cd_lock    = oldlock;
++        STATE(PosixCBase)->cd_changed = TRUE;
++        STATE(PosixCBase)->cd_task    = FindTask(NULL);
++        STATE(PosixCBase)->cd_lock    = oldlock;
+     }
+     
+     return 0;
+@@ -90,23 +92,3 @@ error:
+     
+     return -1;
+ }
+-
+-int __init_chdir(struct PosixCIntBase *PosixCBase)
+-{
+-    PosixCBase->cd_changed = FALSE;
+-
+-    return 1;
+-}
+-
+-void __exit_chdir(struct PosixCIntBase *PosixCBase)
+-{
+-    if( PosixCBase->cd_changed )
+-    {
+-        BPTR lock = CurrentDir( PosixCBase->cd_lock );
+-
+-        UnLock( lock );
+-    }
+-}
+-
+-ADD2OPENLIB(__init_chdir, -100);
+-ADD2CLOSELIB(__exit_chdir, -100);
+diff --git a/compiler/crt/posixc/close.c b/compiler/crt/posixc/close.c
+index e3bb2579..1f7462b4 100644
+--- a/compiler/crt/posixc/close.c
++++ b/compiler/crt/posixc/close.c
+@@ -51,7 +51,9 @@
+ {
+     fdesc *fdesc;
+ 
+-    if (!(fdesc = __getfdesc(fd)))
++    /* The number leaves the table before anything else is given up: from here
++       on no other Task can find this descriptor under it. */
++    if (!(fdesc = __takefdesc(fd)))
+     {
+         /* Not a local posixc file descriptor: dispatch to the owning
+            subsystem's close hook (e.g. a bsdsocket socket).  The owner
+@@ -73,77 +75,7 @@
+         return -1;
+     }
+ 
+-    /* Only the last descriptor on the fcb waits for I/O that is still
+-       running on the handle (io_lock) before it closes it: another
+-       descriptor of the same file, held by a child or left by dup(), goes
+-       without waiting for a read that a Task is blocked in. When the count
+-       reaches zero no other Task holds a reference, so releasing the lock
+-       immediately before FreeVec() is safe. */
+-    if (__fcb_release(fdesc->fcb) == 0)
+-    {
+-        __fcb_lock(fdesc->fcb);
+-        /* Due to a *stupid* behaviour of the dos.library we cannot handle closing failures cleanly :-(
+-        if (
+-            !(fdesc->fcb->privflags & _FCB_DONTCLOSE_FH) &&
+-            !Close(fdesc->fh)
+-        )
+-        {
+-            fdesc->opencount++;
+-            errno = __stdc_ioerr2errno(IoErr());
+-
+-            return -1;
+-        }
+-        */
+-        /* FIXME: Damn dos.library! We cannot report the error code correctly! This oughta change someday... */
+-        /* Since the dos.library destroys the file handle anyway, even if the closing fails, we cannot
+-           report the error code correctly, so just close the file and get out of here */
+-
+-        if (!(fdesc->fcb->privflags & _FCB_DONTCLOSE_FH))
+-        {
+-            // don't close directories because we don't Open() them.
+-            if (fdesc->fcb->privflags & _FCB_ISDIR)
+-            {
+-                UnLock(fdesc->fcb->handle);
+-            }
+-            else
+-            {
+-                char *datename = NULL;
+-
+-                /* The date that utimes() set while the file was open */
+-                if (fdesc->fcb->closedate != NULL
+-                    && (datename = AllocVec(1024, MEMF_ANY)) != NULL
+-                    && !NameFromFH(fdesc->fcb->handle, datename, 1024))
+-                {
+-                    FreeVec(datename);
+-                    datename = NULL;
+-                }
+-
+-                Close(fdesc->fcb->handle);
+-
+-                if (datename != NULL)
+-                {
+-                    SetFileDate(datename, fdesc->fcb->closedate);
+-                    FreeVec(datename);
+-                }
+-            }
+-        }
+-        else if (fdesc->fcb->flags & (O_WRONLY | O_RDWR))
+-        {
+-            /* The handle belongs to someone else and stays open: what was
+-               written through it must not stay behind in its buffer, to
+-               come out after what its owner writes next. */
+-            Flush(fdesc->fcb->handle);
+-        }
+-
+-
+-        __fcb_unlock(fdesc->fcb);
+-        __flock_release(fdesc->fcb);
+-        FreeVec(fdesc->fcb->closedate);
+-        FreeVec(fdesc->fcb);
+-    }
+-
+-    /* __setfdesc() looks at the descriptor it takes out of the table */
+-    __setfdesc(fd, NULL);
++    __fcb_drop(fdesc->fcb);
+     __free_fdesc(fdesc);
+ 
+     return 0;
+diff --git a/compiler/crt/posixc/closedir.c b/compiler/crt/posixc/closedir.c
+index 1b54ffe4..09dd077d 100644
+--- a/compiler/crt/posixc/closedir.c
++++ b/compiler/crt/posixc/closedir.c
+@@ -55,22 +55,14 @@
+         return -1;
+     }
+ 
+-    desc = __getfdesc(dir->fd);
++    desc = __takefdesc(dir->fd);
+     if (!desc)
+     {
+         errno = EBADF;
+         return -1;
+     }
+ 
+-    if (__fcb_release(desc->fcb) == 0)
+-    {
+-        __fcb_lock(desc->fcb);
+-        UnLock(desc->fcb->handle);
+-        __fcb_unlock(desc->fcb);
+-        __flock_release(desc->fcb);
+-        FreeVec(desc->fcb);
+-    }
+-    __setfdesc(dir->fd, NULL);
++    __fcb_drop(desc->fcb);
+     __free_fdesc(desc);
+ 
+     FreeDosObject(DOS_FIB, dir->priv);
+diff --git a/compiler/crt/posixc/dup2.c b/compiler/crt/posixc/dup2.c
+index 2e4a38c4..e1e6cb27 100644
+--- a/compiler/crt/posixc/dup2.c
++++ b/compiler/crt/posixc/dup2.c
+@@ -136,7 +136,15 @@ static int duplicate_fd(int oldfd, int newfd, int first_free)
+ 
+     /* Initialise new FD */
+     newfdesc->fdflags = 0;
+-    newfdesc->fcb = oldfdesc->fcb;
++    /* Looked up again: oldfd may have been closed by another Task since. From
++       here on the new descriptor holds a reference of its own. */
++    newfdesc->fcb = __retainfd(oldfd);
++    if (!newfdesc->fcb)
++    {
++        __free_fdesc(newfdesc);
++        errno = EBADF;
++        return -1;
++    }
+ 
+     /* Put new FD into its slot (and deallocate any FD previously there) */
+     int gotfd = first_free ? __getfreefdslot(newfd) : __getfdslot(newfd);
+@@ -144,13 +152,11 @@ static int duplicate_fd(int oldfd, int newfd, int first_free)
+     {
+         /* Reservation failed: release the descriptor we just allocated so it
+            is not leaked. errno was set by __getfdslot(). */
++        __fcb_drop(newfdesc->fcb);
+         __free_fdesc(newfdesc);
+         return -1;
+     }
+ 
+-    /* Bumping the shared fcb's reference count must be atomic against a
+-       concurrent close() of another descriptor onto the same fcb. */
+-    __fcb_retain(newfdesc->fcb);
+     __setfdesc(gotfd, newfdesc);
+ 
+     return gotfd;
+diff --git a/compiler/crt/posixc/fchdir.c b/compiler/crt/posixc/fchdir.c
+index 5d4fc9b5..b504bc3d 100644
+--- a/compiler/crt/posixc/fchdir.c
++++ b/compiler/crt/posixc/fchdir.c
+@@ -78,14 +78,15 @@
+     }
+     oldlock = CurrentDir( newlock );
+ 
+-    if( PosixCBase->cd_changed )
++    if( STATE(PosixCBase)->cd_changed )
+     {
+         UnLock( oldlock );
+     }
+     else
+     {
+-        PosixCBase->cd_changed = TRUE;
+-        PosixCBase->cd_lock    = oldlock;
++        STATE(PosixCBase)->cd_changed = TRUE;
++        STATE(PosixCBase)->cd_task    = FindTask(NULL);
++        STATE(PosixCBase)->cd_lock    = oldlock;
+     }
+     return 0;
+ 
+diff --git a/compiler/crt/posixc/fclose.c b/compiler/crt/posixc/fclose.c
+index b9237f2a..463494e7 100644
+--- a/compiler/crt/posixc/fclose.c
++++ b/compiler/crt/posixc/fclose.c
+@@ -54,9 +54,15 @@
+         return EOF;
+ 
+     fn = FILE2FILENODE (stream);
++    /* The child of vfork() closes its own number. The stream is its parent's, who still has it */
++    if (fn->state == STATE(PosixCBase)->of)
++        return 0;
++
++    ObtainSemaphore(&fn->state->fd_sem);
+     Remove ((struct Node *)fn);
++    ReleaseSemaphore(&fn->state->fd_sem);
+ 
+-    FreePooled(PosixCBase->internalpool, fn, sizeof(FILENODE));
++    FreePooled(fn->state->internalpool, fn, sizeof(FILENODE));
+ 
+     return 0;
+ } /* fclose */
+diff --git a/compiler/crt/posixc/fflush.c b/compiler/crt/posixc/fflush.c
+index ff78d143..6a89be91 100644
+--- a/compiler/crt/posixc/fflush.c
++++ b/compiler/crt/posixc/fflush.c
+@@ -56,8 +56,12 @@
+     if (!stream)
+     {
+         FILENODE *fn;
++        struct __posixc_state *state;
+ 
+-        ForeachNode (&PosixCBase->stdio_files, fn)
++        /* of the child of vfork(): the parent's as well, on its own numbers */
++        for (state = STATE(PosixCBase); state; state = state->of)
++
++        ForeachNode (&state->stdio_files, fn)
+         {
+             if (fn->File.flags & __POSIXC_STDIO_WRITE)
+             {
+diff --git a/compiler/crt/posixc/getpid.c b/compiler/crt/posixc/getpid.c
+index 2886c5e7..ebc69909 100644
+--- a/compiler/crt/posixc/getpid.c
++++ b/compiler/crt/posixc/getpid.c
+@@ -41,11 +41,11 @@
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct vfork_data *udata = __posixc_ischild(PosixCBase);
+     struct ETask *et;
+ 
+-    if(PosixCBase->flags & PRETEND_CHILD)
++    if (udata)
+     {
+-        struct vfork_data *udata = PosixCBase->vfork_data;
+         et = GetETask(udata->child);
+     }
+     else
+diff --git a/compiler/crt/posixc/getppid.c b/compiler/crt/posixc/getppid.c
+index d0f8aeae..b9c402d4 100644
+--- a/compiler/crt/posixc/getppid.c
++++ b/compiler/crt/posixc/getppid.c
+@@ -43,13 +43,13 @@
+ {
+   struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct vfork_data *udata = __posixc_ischild(PosixCBase);
+   struct Task *ParentTask;
+   struct ETask *eThisTask;
+   struct ETask *et;
+ 
+-  if(PosixCBase->flags & PRETEND_CHILD)
++  if (udata)
+   {
+-    struct vfork_data *udata = PosixCBase->vfork_data;
+     eThisTask = GetETask(udata->child);
+   }
+   else
+diff --git a/compiler/crt/posixc/mmakefile.src b/compiler/crt/posixc/mmakefile.src
+index d6d155ff..45c4278d 100644
+--- a/compiler/crt/posixc/mmakefile.src
++++ b/compiler/crt/posixc/mmakefile.src
+@@ -22,7 +22,8 @@ POSIXC := \
+     __get_default_file \
+     __rand48 \
+     __stat \
+-    __threadhook \
++    __publish \
++    __state \
+     __usergrp \
+     __upath \
+     __vfork \
+diff --git a/compiler/crt/posixc/posixc_startup.c b/compiler/crt/posixc/posixc_startup.c
+index fdba382e..f0297cc9 100644
+--- a/compiler/crt/posixc/posixc_startup.c
++++ b/compiler/crt/posixc/posixc_startup.c
+@@ -46,3 +46,12 @@ static void __posixc_shutdown(void)
+ }
+ 
+ ADD2EXIT(__posixc_shutdown, -50);
++
++/* TEST BUILD: the same if the program left by Exit(). posixc.library must not close, or go on using, the bases of a program that has gone */
++static int __posixc_left(void)
++{
++    __posixc_shutdown();
++    return 1;
++}
++
++ADD2SET(__posixc_left, LEFT, 0);
+diff --git a/compiler/crt/posixc/sigprocmask.c b/compiler/crt/posixc/sigprocmask.c
+index 9a0aa020..3aa58c6b 100644
+--- a/compiler/crt/posixc/sigprocmask.c
++++ b/compiler/crt/posixc/sigprocmask.c
+@@ -62,7 +62,7 @@
+ 
+     /* Return old mask if requested */
+     if (oldset)
+-        memcpy(oldset, &PosixCBase->sigmask, sizeof(sigset_t));
++        memcpy(oldset, &STATE(PosixCBase)->sigmask, sizeof(sigset_t));
+ 
+     if (set)
+     {
+@@ -71,18 +71,18 @@
+         case SIG_BLOCK:
+             /* OR in the new set */
+             for (i = 0; i < _SIG_WORDS; i++)
+-                PosixCBase->sigmask.__val[i] |= set->__val[i];
++                STATE(PosixCBase)->sigmask.__val[i] |= set->__val[i];
+             break;
+ 
+         case SIG_UNBLOCK:
+             /* AND out the new set */
+             for (i = 0; i < _SIG_WORDS; i++)
+-                PosixCBase->sigmask.__val[i] &= ~set->__val[i];
++                STATE(PosixCBase)->sigmask.__val[i] &= ~set->__val[i];
+             break;
+ 
+         case SIG_SETMASK:
+             /* Replace entirely */
+-            memcpy(&PosixCBase->sigmask, set, sizeof(sigset_t));
++            memcpy(&STATE(PosixCBase)->sigmask, set, sizeof(sigset_t));
+             break;
+ 
+         default:
+diff --git a/compiler/crt/posixc/sigsuspend.c b/compiler/crt/posixc/sigsuspend.c
+index 7ceba3ac..d5767679 100644
+--- a/compiler/crt/posixc/sigsuspend.c
++++ b/compiler/crt/posixc/sigsuspend.c
+@@ -69,8 +69,8 @@
+     }
+ 
+     /* Atomically install the temporary signal mask. */
+-    memcpy(&oldmask, &PosixCBase->sigmask, sizeof(sigset_t));
+-    memcpy(&PosixCBase->sigmask, mask, sizeof(sigset_t));
++    memcpy(&oldmask, &STATE(PosixCBase)->sigmask, sizeof(sigset_t));
++    memcpy(&STATE(PosixCBase)->sigmask, mask, sizeof(sigset_t));
+ 
+     /* Suspend until the task is broken with CTRL-C. Deliver SIGINT (under the
+        temporary mask) when it is not blocked, then return. A CTRL-C always
+@@ -81,14 +81,14 @@
+ 
+         if (sigs & SIGBREAKF_CTRL_C)
+         {
+-            if (!sigismember(&PosixCBase->sigmask, SIGINT))
++            if (!sigismember(&STATE(PosixCBase)->sigmask, SIGINT))
+                 raise(SIGINT);
+             break;
+         }
+     }
+ 
+     /* Restore the previous mask before returning. */
+-    memcpy(&PosixCBase->sigmask, &oldmask, sizeof(sigset_t));
++    memcpy(&STATE(PosixCBase)->sigmask, &oldmask, sizeof(sigset_t));
+ 
+     /* sigsuspend always returns -1 with EINTR */
+     errno = EINTR;
+diff --git a/compiler/crt/posixc/umask.c b/compiler/crt/posixc/umask.c
+index 2a1ce550..532a3fb5 100644
+--- a/compiler/crt/posixc/umask.c
++++ b/compiler/crt/posixc/umask.c
+@@ -38,30 +38,9 @@
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    mode_t oumask = PosixCBase->umask;
++    mode_t oumask = STATE(PosixCBase)->umask;
+ 
+-    PosixCBase->umask = numask;
++    STATE(PosixCBase)->umask = numask;
+ 
+     return oumask;
+ }
+-
+-static int __umask_init(struct PosixCIntBase *PosixCBase)
+-{
+-    struct PosixCIntBase *pPosixCBase;
+-
+-    pPosixCBase = __GM_GetBaseParent(PosixCBase);
+-
+-    /* TODO: Implement umask() properly
+-       Currently information is not used in any of the related functions
+-    */
+-
+-     /* Child of exec*()/vfork() functions inherit umask of parent */
+-    if (pPosixCBase && (pPosixCBase->flags & (VFORK_PARENT | EXEC_PARENT)))
+-        PosixCBase->umask = pPosixCBase->umask;
+-    else
+-        PosixCBase->umask = S_IWGRP|S_IWOTH;
+-
+-    return 1;
+-}
+-
+-ADD2OPENLIB(__umask_init, 0);
+diff --git a/compiler/crt/stdc/__cxa_finalize.c b/compiler/crt/stdc/__cxa_finalize.c
+index 5297ec43..7e9f4319 100644
+--- a/compiler/crt/stdc/__cxa_finalize.c
++++ b/compiler/crt/stdc/__cxa_finalize.c
+@@ -3,6 +3,7 @@
+ */
+ 
+ #include "__stdc_intbase.h"
++#include "__stdc_child.h"
+ 
+ #include <aros/symbolsets.h>
+ #include <exec/lists.h>
+@@ -58,8 +59,8 @@
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+     struct AtExitNode *aen, *next;
+ 
+-    for (aen = (struct AtExitNode *)((struct List *) &StdCBase->atexit_list)->lh_Head;
+-         aen && (struct Node *)aen != (struct Node *)&StdCBase->atexit_list;
++    for (aen = (struct AtExitNode *)((struct List *) &OWN(StdCBase)->atexit_list)->lh_Head;
++         aen && (struct Node *)aen != (struct Node *)&OWN(StdCBase)->atexit_list;
+          aen = next)
+     {
+         next = (struct AtExitNode *)aen->node.ln_Succ;
+diff --git a/compiler/crt/stdc/__exitfunc.c b/compiler/crt/stdc/__exitfunc.c
+index 1d204bfb..0460ed8a 100644
+--- a/compiler/crt/stdc/__exitfunc.c
++++ b/compiler/crt/stdc/__exitfunc.c
+@@ -3,6 +3,7 @@
+ */
+ 
+ #include "__stdc_intbase.h"
++#include "__stdc_child.h"
+ 
+ #include <aros/symbolsets.h>
+ #include <exec/lists.h>
+@@ -13,27 +14,30 @@ int __addexitfunc(struct AtExitNode *aen)
+     struct StdCIntBase *StdCBase =
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+     
+-    ADDHEAD((struct List *)&StdCBase->atexit_list, (struct Node *)aen);
++    ADDHEAD((struct List *)&OWN(StdCBase)->atexit_list, (struct Node *)aen);
+ 
+     return 0;
+ }
+ 
+ int __init_atexit(struct StdCIntBase *StdCBase)
+ {
+-    NEWLIST((struct List *)&StdCBase->atexit_list);
+-    NEWLIST((struct List *)&StdCBase->quick_exit_list);
++    NEWLIST((struct List *)&StdCBase->own.atexit_list);
++    NEWLIST((struct List *)&StdCBase->own.quick_exit_list);
+ 
+     return 1;
+ }
+ 
+ void __callexitfuncs(void)
+ {
+-    struct StdCIntBase *StdCBase =
+-        (struct StdCIntBase *)__aros_getbase_StdCBase();
++    __callexitfuncs_of((struct StdCIntBase *)__aros_getbase_StdCBase());
++}
++
++void __callexitfuncs_of(struct StdCIntBase *StdCBase)
++{
+     struct AtExitNode *aen;
+ 
+     while (
+-        (aen = (struct AtExitNode *) REMHEAD((struct List *) &StdCBase->atexit_list))
++        (aen = (struct AtExitNode *) REMHEAD((struct List *) &OWN(StdCBase)->atexit_list))
+     )
+     {
+         switch (aen->node.ln_Type)
+@@ -44,14 +48,14 @@ void __callexitfuncs(void)
+ 
+         case AEN_ON:
+             {
+-                int *errorptr = __stdc_get_errorptr();
++                int *errorptr = OWN(StdCBase)->startup_errorptr;
+                 aen->func.on.fn(errorptr != NULL ? *errorptr : 0, aen->func.on.arg);
+             }
+             break;
+ 
+         case AEN_CXA:
+             {
+-                int *errorptr = __stdc_get_errorptr();
++                int *errorptr = OWN(StdCBase)->startup_errorptr;
+                 aen->func.cxa.fn(aen->func.cxa.arg, errorptr != NULL ? *errorptr : 0);
+             }
+             break;
+@@ -65,7 +69,7 @@ int __add_quick_exit_func(struct AtExitNode *aen)
+     struct StdCIntBase *StdCBase =
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+ 
+-    ADDHEAD((struct List *)&StdCBase->quick_exit_list, (struct Node *)aen);
++    ADDHEAD((struct List *)&OWN(StdCBase)->quick_exit_list, (struct Node *)aen);
+ 
+     return 0;
+ }
+@@ -79,7 +83,7 @@ void __call_quick_exit_funcs(void)
+     /* at_quick_exit() registers only plain void(void) handlers; call them in
+        reverse order of registration. */
+     while (
+-        (aen = (struct AtExitNode *) REMHEAD((struct List *) &StdCBase->quick_exit_list))
++        (aen = (struct AtExitNode *) REMHEAD((struct List *) &OWN(StdCBase)->quick_exit_list))
+     )
+     {
+         if (aen->node.ln_Type == AEN_VOID)
+diff --git a/compiler/crt/stdc/__signal.c b/compiler/crt/stdc/__signal.c
+index dce37ad9..e39304b6 100644
+--- a/compiler/crt/stdc/__signal.c
++++ b/compiler/crt/stdc/__signal.c
+@@ -19,6 +19,7 @@
+ #include <assert.h>
+ 
+ #include "__stdc_intbase.h"
++#include "__stdc_child.h"
+ #include "__signal.h"
+ #include "__optionallibs.h"
+ 
+@@ -78,11 +79,11 @@ struct signal_func_data *__stdc_sig_getfuncdata(int signum)
+         return NULL;
+     }
+ 
+-    if (StdCBase->sigfunc_array == NULL)
++    if (OWN(StdCBase)->sigfunc_array == NULL)
+     {
+-        StdCBase->sigfunc_array = malloc(_SIGMAX*sizeof(struct signal_func_data));
++        OWN(StdCBase)->sigfunc_array = malloc(_SIGMAX*sizeof(struct signal_func_data));
+ 
+-        if (!StdCBase->sigfunc_array)
++        if (!OWN(StdCBase)->sigfunc_array)
+         {
+             errno = ENOMEM;
+             return NULL;
+@@ -90,16 +91,16 @@ struct signal_func_data *__stdc_sig_getfuncdata(int signum)
+ 
+         for (i = 0; i < _SIGMAX; i++)
+         {
+-            StdCBase->sigfunc_array[i].sigfunc = SIG_DFL;
+-            StdCBase->sigfunc_array[i].sigaction_func = NULL;
+-            memset(&StdCBase->sigfunc_array[i].sa_mask, 0,
++            OWN(StdCBase)->sigfunc_array[i].sigfunc = SIG_DFL;
++            OWN(StdCBase)->sigfunc_array[i].sigaction_func = NULL;
++            memset(&OWN(StdCBase)->sigfunc_array[i].sa_mask, 0,
+                    sizeof(sigset_t));
+-            StdCBase->sigfunc_array[i].sa_flags = 0;
+-            StdCBase->sigfunc_array[i].flags = 0;
++            OWN(StdCBase)->sigfunc_array[i].sa_flags = 0;
++            OWN(StdCBase)->sigfunc_array[i].flags = 0;
+         }
+     }
+ 
+-    return &StdCBase->sigfunc_array[signum-1];
++    return &OWN(StdCBase)->sigfunc_array[signum-1];
+ }
+ 
+ /* Handler for SIG_DFL */
+diff --git a/compiler/crt/stdc/__stdc_child.c b/compiler/crt/stdc/__stdc_child.c
+new file mode 100644
+index 00000000..a2833644
+--- /dev/null
++++ b/compiler/crt/stdc/__stdc_child.c
+@@ -0,0 +1,160 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    TEST BUILD, slice: what the child of vfork() has for itself, see __stdc_child.h
++*/
++#include "__stdc_intbase.h"
++#include "__stdc_child.h"
++#include "__signal.h"
++
++#include <aros/libcall.h>
++#include <aros/symbolsets.h>
++#include <exec/memory.h>
++#include <proto/exec.h>
++#include <proto/task.h>
++#include <aros/posixc/signal.h>
++#include <string.h>
++
++extern APTR TaskResBase;
++
++volatile LONG __stdc_children;
++static struct MinList children;
++static struct SignalSemaphore childsem;
++
++struct __stdc_child *__stdc_findchild(struct StdCIntBase *StdCBase)
++{
++    IPTR id = CurrentTaskRun();
++    struct __stdc_child *c, *found = NULL;
++    int i;
++
++    ObtainSemaphoreShared(&childsem);
++    ForeachNode(&children, c)
++        if (c->cc_Id == id)
++        {
++            for (i = 0; i < CHILDBASES; i++)
++                if (c->cc_Base[i] == StdCBase)
++                    found = c;
++            break;
++        }
++    ReleaseSemaphore(&childsem);
++    return found;
++}
++
++/* errno belongs to a task in a run, whatever opening it is asked through */
++int *__stdc_childerrno(struct Task *me)
++{
++    IPTR id = CurrentTaskRun();
++    struct __stdc_child *c;
++    int *found = NULL;
++
++    ObtainSemaphoreShared(&childsem);
++    ForeachNode(&children, c)
++        if (c->cc_Id == id && c->cc_Task == me)
++        {
++            found = &c->cc_Errno;
++            break;
++        }
++    ReleaseSemaphore(&childsem);
++    return found;
++}
++
++/*****i***************************************************************************
++
++    NAME */
++        AROS_LH3(APTR, __stdc_vforkchild,
++
++/*  SYNOPSIS */
++        AROS_LHA(int, op, D0),
++        AROS_LHA(APTR, child, A0),
++        AROS_LHA(IPTR, id, D1),
++
++/*  LOCATION */
++        struct StdCIntBase *, StdCBase, 22, StdC)
++
++/*  FUNCTION
++        Private to the C runtime, for vfork(). Through the opening concerned:
++        0  a child named id begins, with copies of what it inherits. NULL: no memory
++        1  child also stands for this opening
++        2  child ends normally: its exit functions run, in its name
++        3  child is over, and what is its own is given back
++******************************************************************************/
++{
++    AROS_LIBFUNC_INIT
++
++    struct __stdc_child *c = child;
++    int i;
++
++    switch (op)
++    {
++    case 0:
++        if (!(c = AllocVec(sizeof(*c) + _SIGMAX * sizeof(struct signal_func_data), MEMF_PUBLIC | MEMF_CLEAR)))
++            return NULL;
++        /* Form A: a heap of its own. Form B, for comparison: the program's. The switch is for the experiment only */
++        Forbid();
++        c->cc_OwnPool = FindSemaphore("crt.slice.heap-b") == NULL;
++        Permit();
++        c->cc_Pool = c->cc_OwnPool ? CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L) : __stdc_poolof(StdCBase);
++        if (!c->cc_Pool)
++        {
++            FreeVec(c);
++            return NULL;
++        }
++        c->cc_Id = id;
++        c->cc_Task = FindTask(NULL);
++        c->cc_Errno = *__stdc_threaderrnoptr_of(StdCBase);
++        c->cc_Base[0] = StdCBase;
++        NEWLIST((struct List *)&c->cc_Own.atexit_list);
++        NEWLIST((struct List *)&c->cc_Own.quick_exit_list);
++        c->cc_Own.sigfunc_array = (struct signal_func_data *)(c + 1);
++        if (OWN(StdCBase)->sigfunc_array)
++            CopyMem(OWN(StdCBase)->sigfunc_array, c + 1, _SIGMAX * sizeof(struct signal_func_data));
++        else
++            for (i = 0; i < _SIGMAX; i++)
++                c->cc_Own.sigfunc_array[i].sigfunc = SIG_DFL;
++        ObtainSemaphore(&childsem);
++        AddTail((struct List *)&children, (struct Node *)c);
++        __stdc_children++;
++        ReleaseSemaphore(&childsem);
++        break;
++
++    case 1:
++        for (i = 0; i < CHILDBASES; i++)
++        {
++            if (c->cc_Base[i] == StdCBase)
++                break;
++            if (!c->cc_Base[i])
++            {
++                c->cc_Base[i] = StdCBase;
++                break;
++            }
++        }
++        break;
++
++    case 2:
++        if (!(c->cc_Own.flags & ABNORMAL_EXIT))
++            __callexitfuncs_of(StdCBase);
++        break;
++
++    case 3:
++        ObtainSemaphore(&childsem);
++        Remove((struct Node *)c);
++        __stdc_children--;
++        ReleaseSemaphore(&childsem);
++        if (c->cc_OwnPool)
++            DeletePool(c->cc_Pool);
++        FreeVec(c);
++        c = NULL;
++        break;
++    }
++    return c;
++
++    AROS_LIBFUNC_EXIT
++}
++
++static int __init_children(struct StdCIntBase *StdCBase)
++{
++    NEWLIST((struct List *)&children);
++    InitSemaphore(&childsem);
++    return 1;
++}
++ADD2INITLIB(__init_children, -5);
+diff --git a/compiler/crt/stdc/__stdc_child.h b/compiler/crt/stdc/__stdc_child.h
+new file mode 100644
+index 00000000..943ddeb5
+--- /dev/null
++++ b/compiler/crt/stdc/__stdc_child.h
+@@ -0,0 +1,50 @@
++#ifndef __STDC_CHILD_H
++#define __STDC_CHILD_H
++/* TEST BUILD, slice. What the child of vfork() has instead of its program.
++ *
++ * Two facts find it: for whom the task works (cc_Id, the name that vfork() gave) and which module calls (cc_Base, the
++ * openings of that very program). A library that is called meanwhile comes through an opening of its own, and keeps its
++ * own state. While there is no such child in the system, nobody asks for a name: one word is read. */
++#include <exec/lists.h>
++#include <signal.h>
++
++#define CHILDBASES 3
++
++struct __stdc_child
++{
++    struct MinNode      cc_Node;
++    IPTR                cc_Id;
++    struct Task         *cc_Task;               /* whose errno cc_Errno is */
++    struct StdCIntBase  *cc_Base[CHILDBASES];
++    APTR                cc_Pool;
++    BOOL                cc_OwnPool;
++    int                 cc_Errno;
++    struct __stdc_own   cc_Own;
++};
++
++extern volatile LONG __stdc_children;
++struct __stdc_child *__stdc_findchild(struct StdCIntBase *StdCBase);
++int *__stdc_childerrno(struct Task *me);
++
++static inline struct __stdc_child *__stdc_childof(struct StdCIntBase *StdCBase)
++{
++    return __stdc_children ? __stdc_findchild(StdCBase) : NULL;
++}
++
++/* The state of the module that calls */
++static inline struct __stdc_own *__stdc_ownof(struct StdCIntBase *StdCBase)
++{
++    struct __stdc_child *c = __stdc_childof(StdCBase);
++    return c ? &c->cc_Own : &StdCBase->own;
++}
++
++/* Where its new blocks come from */
++static inline APTR __stdc_poolof(struct StdCIntBase *StdCBase)
++{
++    struct __stdc_child *c = __stdc_childof(StdCBase);
++    return c ? c->cc_Pool : StdCBase->mempool;
++}
++
++#define OWN(base) (__stdc_ownof(base))
++void __callexitfuncs_of(struct StdCIntBase *StdCBase);
++#endif
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index fd4c3c54..cfc747ad 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -27,15 +27,29 @@
+ /* Some structs that are defined privately */
+ struct signal_func_data;
+ 
++/* TEST BUILD, slice: what each opening has for itself, and the child of vfork() instead of it (__stdc_child.h) */
++struct __stdc_own
++{
++    /* __stdc_startup.c */
++    int                         *startup_errorptr;
++    jmp_buf                     exit_jmpbuf;
++    /* the task whose stack exit_jmpbuf belongs to; __stdc_set_taskexit() says how exit() ends any other task */
++    struct Task                 *startup_task;
++    int                         flags;
++    struct MinList              atexit_list;
++    struct MinList              quick_exit_list;
++    /* signal.c & co. */
++    struct signal_func_data     *sigfunc_array;
++};
++
+ /* malloc.c: what all the bases of one program share (the program's own
+    base, its pthread workers', its vfork() child's): the malloc pool, and
+-   the global locale setlocale() changes. Found through a task storage
+-   slot and freed with the program's last base. */
++   the global locale setlocale() changes. Found by the name for whom the
++   opening task works, and freed with the last base. */
+ struct __stdc_memctx {
+     struct MinNode      node;
+     APTR                pool;
+-    struct Task         *task;
+-    APTR                retaddr;
++    IPTR                id;             /* CurrentTaskRun() */
+     ULONG               refcnt;
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+@@ -55,7 +69,7 @@ struct StdCIntBase {
+     struct Library              *StdCEntropyBase;       // entropy.resource, for arc4random()
+ 
+     /* common */
+-    int                         flags;
++    struct __stdc_own           own;
+ 
+     /* stdlib.h */
+     APTR                        mempool;
+@@ -69,19 +83,6 @@ struct StdCIntBase {
+     struct tm                   tmbuffer;
+     struct DateStamp            starttime;
+ 
+-    /* __stdc_startup.c */
+-    int                         *startup_errorptr;
+-    jmp_buf                     exit_jmpbuf;
+-
+-    /* atexit.c */
+-    struct MinList              atexit_list;
+-
+-    /* at_quick_exit.c / quick_exit.c */
+-    struct MinList              quick_exit_list;
+-
+-    /* signal.c & co. */
+-    struct signal_func_data     *sigfunc_array;
+-
+     /* strerror.c */
+     char                        *fault_buf;
+ 
+@@ -100,9 +101,7 @@ struct StdCIntBase {
+     /* malloc.c: pool shared per program */
+     struct __stdc_memctx        *memctx;
+ 
+-    /* __stdc_startup.c: the task whose stack exit_jmpbuf belongs to, and
+-       how exit() ends any other task (__stdc_set_taskexit()) */
+-    struct Task                 *startup_task;
++    /* __stdc_startup.c: how exit() ends a task other than the program's */
+     void (*taskexit)(int);
+ 
+     /* __stdc_threaderrno.c: the task that opened this base (NULL for the
+@@ -128,4 +127,7 @@ struct StdCIntBase {
+ /* Make a distinction between exit() and abort() */
+ #define ABNORMAL_EXIT 0x00000001
+ 
++/* __stdc_threaderrno.c: errno of this task, asked through a given base */
++int *__stdc_threaderrnoptr_of(struct StdCIntBase *StdCBase);
++
+ #endif //__STDC_INTBASE_H
+diff --git a/compiler/crt/stdc/__stdc_startup.c b/compiler/crt/stdc/__stdc_startup.c
+index 1dc4de7b..ad9ee31f 100644
+--- a/compiler/crt/stdc/__stdc_startup.c
++++ b/compiler/crt/stdc/__stdc_startup.c
+@@ -12,6 +12,7 @@
+ #include <aros/debug.h>
+ 
+ #include "__stdc_intbase.h"
++#include "__stdc_child.h"
+ #include "__exitfunc.h"
+ #include "debug.h"
+ 
+@@ -59,9 +60,9 @@
+ 
+     D(bug("[%s] %s: StdCBase 0x%p\n", STDCNAME, __func__, StdCBase));
+ 
+-    StdCBase->startup_errorptr = errorptr;
+-    *StdCBase->exit_jmpbuf = *exitjmp;
+-    StdCBase->startup_task = FindTask(NULL);
++    OWN(StdCBase)->startup_errorptr = errorptr;
++    *OWN(StdCBase)->exit_jmpbuf = *exitjmp;
++    OWN(StdCBase)->startup_task = FindTask(NULL);
+ }
+ 
+ /*****************************************************************************
+@@ -108,9 +109,9 @@
+ 
+     struct ETask *etask = GetETask(FindTask(NULL));
+     if (etask)
+-        etask->et_Result1 = *StdCBase->startup_errorptr;
++        etask->et_Result1 = *OWN(StdCBase)->startup_errorptr;
+ 
+-    if (!(StdCBase->flags & ABNORMAL_EXIT))
++    if (!(OWN(StdCBase)->flags & ABNORMAL_EXIT))
+         __callexitfuncs();
+ }
+ 
+@@ -146,9 +147,9 @@
+ {
+     struct StdCIntBase *StdCBase =
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    int *old = StdCBase->startup_errorptr;
++    int *old = OWN(StdCBase)->startup_errorptr;
+ 
+-    StdCBase->startup_errorptr = errorptr;
++    OWN(StdCBase)->startup_errorptr = errorptr;
+ 
+     return old;
+ }
+@@ -185,7 +186,7 @@
+ {
+     struct StdCIntBase *StdCBase =
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    return StdCBase->startup_errorptr;
++    return OWN(StdCBase)->startup_errorptr;
+ }
+ 
+ /*****************************************************************************
+@@ -222,9 +223,9 @@
+     struct StdCIntBase *StdCBase =
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+    
+-    *previousjmp = *StdCBase->exit_jmpbuf;
+-    *StdCBase->exit_jmpbuf = *exitjmp;
+-    StdCBase->startup_task = FindTask(NULL);
++    *previousjmp = *OWN(StdCBase)->exit_jmpbuf;
++    *OWN(StdCBase)->exit_jmpbuf = *exitjmp;
++    OWN(StdCBase)->startup_task = FindTask(NULL);
+ }
+ 
+ /*****************************************************************************
+@@ -269,7 +270,7 @@
+ 
+     /* No __stdc_program_startup() called; Alert()
+     */
+-    if (StdCBase->startup_errorptr == NULL)
++    if (OWN(StdCBase)->startup_errorptr == NULL)
+     {
+         kprintf("[%s] %s: Trying to exit without proper initialization\n", STDCNAME, __func__);
+         Alert(AT_DeadEnd | AG_BadParm);
+@@ -281,15 +282,15 @@
+        that task is still using. Ask the program's task to stop and park
+        this one: a threading library ends it through the function it gave
+        __stdc_set_taskexit(), otherwise it is parked for good. */
+-    if (StdCBase->startup_task && FindTask(NULL) != StdCBase->startup_task)
++    if (OWN(StdCBase)->startup_task && FindTask(NULL) != OWN(StdCBase)->startup_task)
+     {
+         struct Task *me = FindTask(NULL);
+ 
+         kprintf("[%s] %s(%d) called by task '%s', not the program's task '%s': signalling that to break\n",
+             STDCNAME, normal ? "exit" : "abort", retcode,
+             me->tc_Node.ln_Name ? me->tc_Node.ln_Name : "",
+-            StdCBase->startup_task->tc_Node.ln_Name ? StdCBase->startup_task->tc_Node.ln_Name : "");
+-        Signal(StdCBase->startup_task, SIGBREAKF_CTRL_C);
++            OWN(StdCBase)->startup_task->tc_Node.ln_Name ? OWN(StdCBase)->startup_task->tc_Node.ln_Name : "");
++        Signal(OWN(StdCBase)->startup_task, SIGBREAKF_CTRL_C);
+         if (StdCBase->taskexit)
+             StdCBase->taskexit(retcode);
+         for (;;)
+@@ -297,11 +298,11 @@
+     }
+ 
+     if (!normal)
+-        StdCBase->flags |= ABNORMAL_EXIT;
++        OWN(StdCBase)->flags |= ABNORMAL_EXIT;
+ 
+-    *StdCBase->startup_errorptr = retcode;
++    *OWN(StdCBase)->startup_errorptr = retcode;
+ 
+-    longjmp(StdCBase->exit_jmpbuf, 1);
++    longjmp(OWN(StdCBase)->exit_jmpbuf, 1);
+ 
+     assert(0); /* Not reached */
+ }
+diff --git a/compiler/crt/stdc/__stdc_threaderrno.c b/compiler/crt/stdc/__stdc_threaderrno.c
+index 9f11bf94..a4969445 100644
+--- a/compiler/crt/stdc/__stdc_threaderrno.c
++++ b/compiler/crt/stdc/__stdc_threaderrno.c
+@@ -22,6 +22,7 @@
+ #include <aros/symbolsets.h>
+ 
+ #include "__stdc_intbase.h"
++#include "__stdc_child.h"
+ 
+ #include <aros/debug.h>
+ 
+@@ -29,6 +30,9 @@ extern APTR TaskResBase;
+ 
+ /* Per thread: the thread's errno (an int *). 0 when allocating one failed. */
+ static LONG __stdc_errnoslot;
++/* TEST BUILD: for which run of a program that slot was set. A program finds the slots of who called it */
++static LONG __stdc_errnorun;
++#define ERRNO_IS_OURS() (__stdc_errnorun <= 0 || GetTaskStorageSlot(__stdc_errnorun) == CurrentTaskRun())
+ 
+ /*****i**********************************************************************
+     NAME
+@@ -57,19 +61,28 @@ static LONG __stdc_errnoslot;
+ *****************************************************************************/
+ int *__stdc_threaderrnoptr(void)
+ {
+-    struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
++    return __stdc_threaderrnoptr_of((struct StdCIntBase *)__aros_getbase_StdCBase());
++}
++
++int *__stdc_threaderrnoptr_of(struct StdCIntBase *StdCBase)
++{
+     struct Task *me = FindTask(NULL);
+     struct MemList tmpl, *ml;
+     int *err;
+ 
++    if (__stdc_children && (err = __stdc_childerrno(me)))
++        return err;
++
+     /* A base nobody opened (the root base, library init) or no slot: the
+        base's own errno */
+     if (!StdCBase->opener_task || __stdc_errnoslot <= 0)
+         return &StdCBase->StdCBase._errno;
+ 
+     err = (int *)GetTaskStorageSlot(__stdc_errnoslot);
+-    if (err)
++    if (err && ERRNO_IS_OURS())
+         return err;
++    if (err)
++        return &StdCBase->StdCBase._errno;
+ 
+     /* No base of its own: an errno that exec frees with the thread */
+     tmpl.ml_NumEntries = 1;
+@@ -83,6 +96,7 @@ int *__stdc_threaderrnoptr(void)
+     AddHead(&me->tc_MemEntry, &ml->ml_Node);
+     Permit();
+     SetTaskStorageSlot(__stdc_errnoslot, (IPTR)err);
++    if (__stdc_errnorun > 0) SetTaskStorageSlot(__stdc_errnorun, CurrentTaskRun());
+ 
+     return err;
+ }
+@@ -90,6 +104,7 @@ int *__stdc_threaderrnoptr(void)
+ static int __init_errnoslot(struct StdCIntBase *StdCBase)
+ {
+     __stdc_errnoslot = AllocTaskStorageSlot();
++    __stdc_errnorun = AllocTaskStorageSlot();
+     D(bug("[stdc] errno task storage slot %ld\n", (long)__stdc_errnoslot));
+ 
+     return 1;
+@@ -100,6 +115,9 @@ static int __exit_errnoslot(struct StdCIntBase *StdCBase)
+     if (__stdc_errnoslot > 0)
+         FreeTaskStorageSlot(__stdc_errnoslot);
+     __stdc_errnoslot = 0;
++    if (__stdc_errnorun > 0)
++        FreeTaskStorageSlot(__stdc_errnorun);
++    __stdc_errnorun = 0;
+ 
+     return 1;
+ }
+@@ -108,8 +126,11 @@ static int __exit_errnoslot(struct StdCIntBase *StdCBase)
+ static int __open_threaderrno(struct StdCIntBase *StdCBase)
+ {
+     StdCBase->opener_task = FindTask(NULL);
+-    if (__stdc_errnoslot > 0 && !GetTaskStorageSlot(__stdc_errnoslot))
++    if (__stdc_errnoslot > 0 && (!GetTaskStorageSlot(__stdc_errnoslot) || !ERRNO_IS_OURS()))
++    {
+         SetTaskStorageSlot(__stdc_errnoslot, (IPTR)&StdCBase->StdCBase._errno);
++        if (__stdc_errnorun > 0) SetTaskStorageSlot(__stdc_errnorun, CurrentTaskRun());
++    }
+ 
+     return 1;
+ }
+diff --git a/compiler/crt/stdc/__stdio.c b/compiler/crt/stdc/__stdio.c
+index 725f6b27..f0389b5a 100644
+--- a/compiler/crt/stdc/__stdio.c
++++ b/compiler/crt/stdc/__stdio.c
+@@ -10,6 +10,8 @@
+ #include <proto/alib.h>
+ #include <proto/exec.h>
+ #include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
+ 
+ #include "__stdio.h"
+ #include "__stdcio_intbase.h"
+@@ -18,6 +20,8 @@
+ 
+ #include "debug.h"
+ 
++extern APTR TaskResBase;
++
+ /* For each opener stdin, stdout and stderr may be different */
+ static int __init_stdio(struct StdCIOIntBase *StdCIOBase)
+ {
+@@ -69,6 +73,7 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+     FILE *stream;
+     struct Process *me;
+     BPTR cis = BNULL, cos = BNULL;
++    struct TaskProgram *program = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
+ 
+     D(bug("[%s] %s: StdCIOBase = 0x%p, DOSBase = 0x%p\n", STDCNAME, __func__, StdCIOBase, DOSBase));
+ 
+@@ -113,6 +118,9 @@ static int __close_stdio(struct StdCIOIntBase *StdCIOBase)
+     {
+         D(bug("[%s] %s: stream @ 0x%p, fh = 0x%p\n", STDCNAME, __func__, stream, stream->fh));
+         stream->flags |= __STDCIO_STDIO_DONTFREE;
++        /* TEST BUILD: only return and exit() write what is still in the buffer (0x80000000: FHF_WRITE) */
++        if (program && program->tp_HasLeft && !(stream->flags & __STDCIO_STDIO_DONTCLOSE))
++            ((struct FileHandle *)BADDR(stream->fh))->fh_Flags &= ~0x80000000;
+         fclose(stream);
+     }
+ 
+diff --git a/compiler/crt/stdc/free.c b/compiler/crt/stdc/free.c
+index a16013ca..9fba2bb1 100644
+--- a/compiler/crt/stdc/free.c
++++ b/compiler/crt/stdc/free.c
+@@ -46,8 +46,6 @@
+ {
+     if (memory)
+     {
+-        struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-
+         unsigned char *mem;
+         size_t         size;
+ 
+@@ -60,7 +58,7 @@
+         }
+         else {
+             size += MALLOC_HDRSIZE;
+-            FreePooled (StdCBase->mempool, mem, size);
++            FreePooled (((APTR *)mem)[1], mem, size);   /* where it came from */
+         }
+     }
+ 
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index a9d37495..8920bd90 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -6,6 +6,7 @@
+ 
+ #include "__stdc_intbase.h"
+ #include "__memalign.h"
++#include "__stdc_child.h"
+ 
+ #include <errno.h>
+ #include <stdint.h>
+@@ -57,6 +58,7 @@
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+     UBYTE *mem = NULL;
++    APTR pool = __stdc_poolof(StdCBase);
+ 
+     /* Guard against (size + header) wrapping size_t, which would otherwise
+        under-allocate the block and let the caller overrun it. */
+@@ -66,9 +68,10 @@
+     }
+ 
+     /* Allocate the memory */
+-    mem = AllocPooled(StdCBase->mempool, size + MALLOC_HDRSIZE);
++    mem = AllocPooled(pool, size + MALLOC_HDRSIZE);
+     if(mem) {
+         *((size_t *)mem) = size;
++        ((APTR *)mem)[1] = pool;        /* the block says where it goes back to, whoever frees it */
+         mem += MALLOC_HDRSIZE;
+     } else
+         errno = ENOMEM;
+@@ -78,65 +81,31 @@
+ } /* malloc */
+ 
+ 
+-/* Besides the program's own base, stdcio opens a stdc base of its own, and
+-   so does posixc for pthread workers and the vfork() child. All bases of one
+-   program share one pool, so memory may cross between them. The pool is
+-   found through a task storage slot and dies with its last base. */
++/* All bases that are opened in one name share one context: its pool and
++   its global locale. The name is that of a program, of a loaded library, or
++   of a task that nobody has named. It dies with its last base. */
+ extern APTR TaskResBase;
+-static LONG __stdc_memslot;
+ static struct MinList __stdc_memctxs;
+ static struct SignalSemaphore __stdc_memsem;
+ 
+-static APTR __stdc_retaddr(struct Task *task)
+-{
+-    if(task->tc_Node.ln_Type != NT_PROCESS)
+-        return NULL;
+-    return ((struct Process *)task)->pr_ReturnAddr;
+-}
+-
+-/* Slots may name a context that has since been freed */
+-static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
+-{
+-    struct __stdc_memctx *it;
+-
+-    if(ctx) {
+-        ForeachNode(&__stdc_memctxs, it) {
+-            if(it == ctx)
+-                return TRUE;
+-        }
+-    }
+-    return FALSE;
+-}
+-
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
+-    struct Task *me = FindTask(NULL);
+-    struct __stdc_memctx *ctx;
+-
+-    D(bug("[%s] %s: task(0x%p), StdCBase(0x%p)\n", STDCNAME, __func__,
+-          me, StdCBase
+-         ));
++    IPTR id = CurrentTaskRun();
++    struct __stdc_memctx *ctx = NULL, *it;
+ 
+     ObtainSemaphore(&__stdc_memsem);
+-
+-    /* A program started by RunCommand() sees its caller's slot */
+-    ctx = NULL;
+-    if(__stdc_memslot > 0)
+-        ctx = (struct __stdc_memctx *)GetTaskStorageSlot(__stdc_memslot);
+-    if(!__stdc_memctx_live(ctx)
+-            || (ctx->task == me && ctx->retaddr != __stdc_retaddr(me)))
+-        ctx = NULL;
+-
++    ForeachNode(&__stdc_memctxs, it)
++        if (it->id == id) {
++            ctx = it;
++            break;
++        }
+     if(!ctx) {
+         ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR);
+         if(ctx) {
+             ctx->pool = CreatePool(MEMF_ANY | MEMF_SEM_PROTECTED, 65536L, 4096L);
+             if(ctx->pool) {
+-                ctx->task = me;
+-                ctx->retaddr = __stdc_retaddr(me);
++                ctx->id = id;
+                 AddTail((struct List *)&__stdc_memctxs, (struct Node *)ctx);
+-                if(__stdc_memslot > 0)
+-                    SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+             } else {
+                 FreeMem(ctx, sizeof(*ctx));
+                 ctx = NULL;
+@@ -145,14 +114,11 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+     }
+     if(ctx)
+         ctx->refcnt++;
+-
+     ReleaseSemaphore(&__stdc_memsem);
+ 
+     StdCBase->memctx = ctx;
+     StdCBase->mempool = ctx ? ctx->pool : NULL;
+ 
+-    D(bug("[%s] %s: StdCBase->mempool(0x%p)\n", STDCNAME, __func__, StdCBase->mempool));
+-
+     return ctx != NULL;
+ }
+ 
+@@ -171,8 +137,6 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+     ObtainSemaphore(&__stdc_memsem);
+     if(--ctx->refcnt == 0) {
+         Remove((struct Node *)ctx);
+-        if(__stdc_memslot > 0 && GetTaskStorageSlot(__stdc_memslot) == (IPTR)ctx)
+-            SetTaskStorageSlot(__stdc_memslot, 0);
+         DeletePool(ctx->pool);
+         FreeMem(ctx, sizeof(*ctx));
+     }
+@@ -183,84 +147,15 @@ void __exit_memstuff(struct StdCIntBase *StdCBase)
+ }
+ 
+ 
+-static int __init_memslot(struct StdCIntBase *StdCBase)
++static int __init_memctxs(struct StdCIntBase *StdCBase)
+ {
+     NEWLIST((struct List *)&__stdc_memctxs);
+     InitSemaphore(&__stdc_memsem);
+-    /* Without a slot (0) every base keeps a pool of its own */
+-    __stdc_memslot = AllocTaskStorageSlot();
+-
+-    return 1;
+-}
+-
+-
+-static int __exit_memslot(struct StdCIntBase *StdCBase)
+-{
+-    if(__stdc_memslot > 0)
+-        FreeTaskStorageSlot(__stdc_memslot);
+-    __stdc_memslot = 0;
+ 
+     return 1;
+ }
+ 
+-/*****************************************************************************
+-
+-    NAME */
+-        AROS_LH1(void, __stdc_inherit_mempool,
+-
+-/*  SYNOPSIS */
+-        AROS_LHA(int, inherit, D0),
+-
+-/*  LOCATION */
+-        struct StdCIntBase *, StdCBase, 22, StdC)
+-
+-/*  FUNCTION
+-        Decide which pool the stdc.library bases this task opens from now
+-        on will use.
+-
+-    INPUTS
+-        inherit - non-zero to share the pool of the task that created this
+-                  one, zero to have the next base create a pool of its own.
+-
+-    RESULT
+-        -
+-
+-    NOTES
+-        This function is private to the C runtime. posixc.library calls it
+-        for pthread workers and for the vfork() child, which belong to the
+-        program of their creator. Any stdc.library base may be used for the
+-        call. Available from stdc.library 0.50.
+-
+-    EXAMPLE
+-
+-    BUGS
+-
+-    SEE ALSO
+-
+-    INTERNALS
+-
+-******************************************************************************/
+-{
+-    AROS_LIBFUNC_INIT
+-
+-    struct __stdc_memctx *ctx = NULL;
+-
+-    if(__stdc_memslot <= 0)
+-        return;
+-
+-    ObtainSemaphore(&__stdc_memsem);
+-    if(inherit) {
+-        ctx = (struct __stdc_memctx *)GetParentTaskStorageSlot(__stdc_memslot);
+-        if(!__stdc_memctx_live(ctx))
+-            ctx = NULL;
+-    }
+-    SetTaskStorageSlot(__stdc_memslot, (IPTR)ctx);
+-    ReleaseSemaphore(&__stdc_memsem);
+-
+-    AROS_LIBFUNC_EXIT
+-} /* __stdc_inherit_mempool */
+ 
+ ADD2OPENLIB(__init_memstuff, 0);
+ ADD2CLOSELIB(__exit_memstuff, 0);
+-ADD2INITLIB(__init_memslot, 0);
+-ADD2EXPUNGELIB(__exit_memslot, 0);
++ADD2INITLIB(__init_memctxs, 0);
+diff --git a/compiler/crt/stdc/mmakefile.src b/compiler/crt/stdc/mmakefile.src
+index a3b2b3e8..964e8bc8 100644
+--- a/compiler/crt/stdc/mmakefile.src
++++ b/compiler/crt/stdc/mmakefile.src
+@@ -489,6 +489,7 @@ STDC := \
+     __stdc_time \
+     __stdc_startup \
+     __stdc_threaderrno \
++    __stdc_child \
+     __stdc_fpuprivate \
+     __decimalpoint \
+     __vcformat \
+diff --git a/compiler/crt/stdc/stdc.conf b/compiler/crt/stdc/stdc.conf
+index 4ead72f8..22a32bdf 100644
+--- a/compiler/crt/stdc/stdc.conf
++++ b/compiler/crt/stdc/stdc.conf
+@@ -79,7 +79,7 @@ int __stdc_initlocale(locale_t loc, int category_mask, const char * locale, loca
+ size_t __stdc_strftime_l(char * s, size_t maxsize, const char * format, const struct tm * timeptr, locale_t loc)
+ # Private to the C runtime. Register call, so posixc can call it through
+ # a base other than its own.
+-void __stdc_inherit_mempool(int inherit) (D0)
++APTR __stdc_vforkchild(int op, APTR child, IPTR id) (D0, A0, D1)
+ # How exit()/abort() end a task other than the program's (a pthread);
+ # private, for threading libraries.
+ void __stdc_set_taskexit(void (*taskexit)(int returncode))
+diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
+index 0c2dbe10..881c739a 100644
+--- a/compiler/pthread/pthread.c
++++ b/compiler/pthread/pthread.c
+@@ -41,6 +41,10 @@
+ 
+ #if defined(__AROS__)
+ #include <proto/task.h>
++#include <resources/task.h>
++#include <dos/dosextens.h>
++#include <dos/bptr.h>
++#include <aros/symbolsets.h>
+ #endif
+ 
+ 
+@@ -69,6 +73,10 @@ static LONG tlsslot;
+ // identifier above the table instead, counted up and kept in a second slot.
+ static LONG idslot;
+ static pthread_t foreignids;
++// TEST BUILD: how many are in the code of the program, or of the library, that we are linked with: ourselves and the threads
++LONG _pthread_users = 1;
++IPTR _pthread_run;                      // in whose name we were set up: a library's, or a program's
++struct Library *_pthread_taskres;       // only if dos.library lowers it, see tp_Users
+ #endif
+ 
+ //
+@@ -2758,6 +2766,15 @@ int __pthread_Init_Func(void)
+ 
+     NEWLIST((struct List *)&inf->cleanup);
+ #ifdef __AROS__
++    _pthread_users = 1;
++    _pthread_taskres = OpenResource("task.resource");
++    if (!TASKRES_HASPROGRAMS(_pthread_taskres))
++        _pthread_taskres = NULL;
++    else
++    {
++        struct Library *TaskResBase = _pthread_taskres;
++        _pthread_run = CurrentTaskRun();
++    }
+     __stdc_set_taskexit(__pthread_TaskExit);
+ #endif
+     return TRUE;
+@@ -2795,6 +2812,11 @@ void __pthread_Exit_Func(void)
+         while (inf->task && !inf->finished)
+             Delay(1);
+     }
++#ifdef __AROS__
++    // "finished" is said while still in our code, which goes when we return
++    while (__atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) > 1)
++        Delay(1);
++#endif
+ 
+     // the main thread's slot stays usable for later exit code
+     ObtainSemaphore(&thread_sem);
+@@ -2833,6 +2855,51 @@ void __pthread_Exit_Func(void)
+ #if defined(__AROS__) || (defined(__AMIGA__) && !defined(__MORPHOS__))
+ ADD2INIT(__pthread_Init_Func, 0);
+ ADD2EXIT(__pthread_Exit_Func, 0);
++
++/* TEST BUILD: the program left by Exit(). Its threads were not asked to end, and nobody waits for them: Exit() never did.
++   They work on in the program's code and with its libraries, so both stay until the last of them has gone. We count who is
++   in the code; dos.library lowers the count, for that can not be said from inside (tp_Users), and keeps the code */
++extern void __startup_left(struct ExecBase *) __attribute__((weak));    /* not in a library */
++
++static void Forget(void)
++{
++    struct Library *TaskResBase = tlstaskres;
++    pthread_t i;
++
++    for (i = 1; i < threads_used; i++)
++        FreeVec(threads[i]);
++    threads_used = 0;
++    if (tlsslot)
++        FreeTaskStorageSlot(tlsslot);
++    if (idslot)
++        FreeTaskStorageSlot(idslot);
++    tlsslot = idslot = 0;
++}
++
++/* Called by dos.library for the last one, in whatever task that was */
++void _pthread_last_one(struct ExecBase *sysbase)
++{
++    __startup_left(sysbase);
++}
++
++static int __pthread_left(void)
++{
++    struct Library *TaskResBase = _pthread_taskres;
++    struct TaskProgram *program;
++
++    if (threads_used == 0)
++        return 1;
++    if (__atomic_load_n(&_pthread_users, __ATOMIC_SEQ_CST) > 1)
++    {
++        program = CurrentTaskProgram();
++        program->tp_Last = _pthread_last_one;
++        program->tp_Users = &_pthread_users;
++        return 0;
++    }
++    Forget();
++    return 1;
++}
++ADD2SET(__pthread_left, LEFT, -100);
+ #else
+ static CONSTRUCTOR_P(__pthread_Init_Func, 100)
+ {
+diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
+index f2132c75..91db6f84 100644
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -30,6 +30,10 @@
+ 
+ #include "pthread_intern.h"
+ #include "debug.h"
++#if defined(__AROS__)
++#include <proto/task.h>
++#include <resources/task.h>
++#endif
+ 
+ #if defined(__AROS__)
+ #include <aros/config.h>
+@@ -37,66 +41,6 @@
+ #define _pthread_free_affinity(mask)
+ #endif
+ 
+-/*
+- * Loosely-coupled C-runtime per-thread hook registry.  Kept in sync with the
+- * identical declarations in compiler/crt/posixc/__threadhook.c and found by
+- * name in the public semaphore list.
+- *
+- * A C runtime that uses per-task library bases (e.g. posixc.library, which is
+- * "pertaskbase") reads the calling Task's own base out of per-task storage and
+- * jumps through it directly.  A worker we create never runs the program's C
+- * startup, so its slot is NULL and the first CRT call would bus-fault.  The
+- * CRT registers enter/leave hooks here; we run them in every worker so it
+- * acquires a valid CRT base of its own.  pthread stays C-runtime agnostic - it
+- * neither knows nor names any CRT.
+- */
+-#define CRT_THREADHOOKS_SEMNAME "crt.thread-hooks.v1"
+-#define CRT_MAX_THREADHOOKS     8
+-
+-struct CRTThreadHook
+-{
+-    struct MinNode  th_Node;
+-    void          (*th_Enter)(void);
+-    void          (*th_Leave)(void);
+-};
+-
+-struct CRTThreadHooks
+-{
+-    struct SignalSemaphore th_Sem;
+-    struct MinList         th_Hooks;
+-};
+-
+-static void RunCRTThreadHooks(BOOL enter)
+-{
+-    struct CRTThreadHooks *reg;
+-    struct CRTThreadHook *h;
+-    void (*fns[CRT_MAX_THREADHOOKS])(void);
+-    int n = 0, i;
+-
+-    reg = (struct CRTThreadHooks *)FindSemaphore((STRPTR)CRT_THREADHOOKS_SEMNAME);
+-    if (!reg)
+-        return;
+-
+-    /* Snapshot the hook pointers under the lock, then call them unlocked: an
+-       enter hook opens a library and must not run under our semaphore. */
+-    ObtainSemaphoreShared(&reg->th_Sem);
+-    for (h = (struct CRTThreadHook *)reg->th_Hooks.mlh_Head;
+-         h->th_Node.mln_Succ != NULL && n < CRT_MAX_THREADHOOKS;
+-         h = (struct CRTThreadHook *)h->th_Node.mln_Succ)
+-    {
+-        void (*fn)(void) = enter ? h->th_Enter : h->th_Leave;
+-        if (fn)
+-            fns[n++] = fn;
+-    }
+-    ReleaseSemaphore(&reg->th_Sem);
+-
+-    /* Leave hooks run in the reverse order of the enter hooks. */
+-    if (enter)
+-        for (i = 0; i < n; i++) fns[i]();
+-    else
+-        for (i = n - 1; i >= 0; i--) fns[i]();
+-}
+-
+ static void StarterFunc(void)
+ {
+     ThreadInfo *inf;
+@@ -139,9 +83,18 @@ static void StarterFunc(void)
+     SetExcept(SIGBREAKF_CTRL_C, SIGBREAKF_CTRL_C);
+ #endif
+ 
+-    // give this worker its own C runtime base(s) before running any user or
+-    // CRT code; run once, before the pthread_exit jump point
+-    RunCRTThreadHooks(TRUE);
++#if defined(__AROS__)
++    // TEST BUILD, slice: say for whom we work. Everything that we share with the program, or the library, follows from that
++    if (_pthread_taskres)
++    {
++        struct Library *TaskResBase = _pthread_taskres;
++        struct TaskProgram *program = CurrentTaskProgram();
++
++        BeginTaskRun(inf->run);
++        if (program)
++            program->tp_Run = inf->run;
++    }
++#endif
+ 
+     // set a jump point for pthread_exit
+     if (!setjmp(inf->jmp))
+@@ -208,9 +161,16 @@ static void StarterFunc(void)
+     }
+     ReleaseSemaphore(&tls_sem);
+ 
+-    // release the C runtime base(s) acquired above, after all user code
+-    // (including TLS destructors) has run
+-    RunCRTThreadHooks(FALSE);
++#if defined(__AROS__)
++    // TEST BUILD: counted until dos.library has us back
++    {
++        struct Library *TaskResBase = _pthread_taskres;
++        struct TaskProgram *program = TaskResBase ? CurrentTaskProgram() : NULL;
++
++        if (program)
++            program->tp_Users = &_pthread_users, program->tp_Last = _pthread_last_one;
++    }
++#endif
+ 
+     // decide under thread_sem: pthread_detach() and pthread_join() may run
+     // concurrently. A joiner is woken even if we were detached meanwhile.
+@@ -364,6 +324,16 @@ static void StarterFunc(void)
+     memset(name + oldlen, ' ', sizeof(name) - oldlen - 1);
+     name[sizeof(name) - 1] = '\0';
+ 
++#if defined(__AROS__)
++    if (_pthread_taskres)
++    {
++        struct Library *TaskResBase = _pthread_taskres;
++
++        __atomic_add_fetch(&_pthread_users, 1, __ATOMIC_SEQ_CST);
++        // the thread of a library works for the library, also if a client's call makes it; that of a program for whom its maker works
++        inf->run = TASKRES_ISMODULE(_pthread_run) ? _pthread_run : CurrentTaskRun();
++    }
++#endif
+     // start the child thread
+     inf->task = (struct Task *)CreateNewProcTags(NP_Entry, (IPTR)StarterFunc,
+ #ifdef __MORPHOS__
+@@ -389,6 +359,10 @@ static void StarterFunc(void)
+ 
+     if (!inf->task)
+     {
++#if defined(__AROS__)
++        if (_pthread_taskres)
++            __atomic_sub_fetch(&_pthread_users, 1, __ATOMIC_SEQ_CST);
++#endif
+         inf->parent = NULL;
+         _pthread_free_affinity(affinity);
+         return EAGAIN;
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index ac315f72..36983bcc 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -123,6 +123,9 @@ typedef struct
+     int detached;
+     // the mutex of the condition wait that is acting on a cancellation
+     pthread_mutex_t *condmutex;
++#ifdef __AROS__
++    IPTR run;       // for whom it works: CurrentTaskRun()
++#endif
+ } ThreadInfo;
+ 
+ extern ThreadInfo *threads[PTHREAD_THREADS_MAX];
+@@ -131,6 +134,12 @@ extern struct SignalSemaphore thread_sem;
+ extern TLSKey tlskeys[PTHREAD_KEYS_MAX];
+ extern struct SignalSemaphore tls_sem;
+ extern volatile BOOL __pthread_exiting;
++#ifdef __AROS__
++extern LONG _pthread_users;
++extern IPTR _pthread_run;
++extern void _pthread_last_one(struct ExecBase *);
++extern struct Library *_pthread_taskres;
++#endif
+ 
+ /* .c */
+ extern int SemaphoreIsInvalid(struct SignalSemaphore *sem);
+diff --git a/compiler/startup/relbases.c b/compiler/startup/relbases.c
+index f99664a5..5b621623 100644
+--- a/compiler/startup/relbases.c
++++ b/compiler/startup/relbases.c
+@@ -1,29 +1,17 @@
+ /*
+     Copyright (C) 2026, The AROS Development Team. All rights reserved.
+ 
+-    Desc: Per-task relative-base offset table for programs that link the
+-          per-task (relbase) C runtime linklibs.
+-
+-    posixc.library (and its rel-libraries stdc/stdcio) is a "pertaskbase"
+-    library: every Task must reach it through its own per-task base.  The
+-    default absolute linklib exposes a single, process-wide base pointer that
+-    the C startup sets from the main Task.  That is fine for single-threaded
+-    programs, but a pthread worker never runs the C startup, so it reads that
+-    pointer as NULL and bus-faults on its first C runtime call.
+-
+-    Linking a program against the relbase linklibs (posixc_rel, stdc_rel,
+-    stdcio_rel) instead routes every call through the *_relwrapper stubs, which
+-    fetch the base from __aros_getoffsettable() + __aros_rellib_offset_<Base>.
+-    This file supplies both the offsets and __aros_getoffsettable(), returning a
+-    small per-Task table of base pointers that is populated lazily on each
+-    Task's first call.  Because a worker's posixc base is created (through
+-    OpenLibrary below) with the pertaskbase parent fallback, it inherits the
+-    creator Process' state and routes its descriptors there, while keeping its
+-    own errno/stdio - i.e. it is thread-safe.
++    Desc: Relative-base offset table for programs that link the relbase
++          C runtime linklibs (posixc_rel, stdc_rel, stdcio_rel).
++
++    The *_relwrapper stubs fetch the base from __aros_getoffsettable() +
++    __aros_rellib_offset_<Base>. TEST BUILD, slice: a base gives access, and
++    the program has one, for all its threads. What belongs to a thread or to
++    the child of vfork() is found by the C library itself, by the name that
++    was said for the task.
+ */
+ 
+ #include <proto/exec.h>
+-#include <proto/task.h>
+ #include <proto/posixc.h>
+ #include <aros/symbolsets.h>
+ #include <aros/startup.h>
+@@ -46,69 +34,37 @@ const IPTR __aros_rellib_offset_PosixCBase = offsetof(struct __rel_bases, PosixC
+ const IPTR __aros_rellib_offset_StdCBase   = offsetof(struct __rel_bases, StdCBase);
+ const IPTR __aros_rellib_offset_StdCIOBase = offsetof(struct __rel_bases, StdCIOBase);
+ 
+-/* Base for the per-task storage calls below (task.resource); the *_relwrapper
+-   stubs and __GM_* helpers reach it through this global. */
+-APTR TaskResBase;
++static struct __rel_bases table;
+ 
+-static LONG __rel_slot;
+-
+-static LONG __rel_ensure_slot(void)
++static int __rel_init(void)
+ {
+-    if (!__rel_slot)
+-    {
+-        Forbid();
+-        if (!TaskResBase)
+-            TaskResBase = OpenResource((CONST_STRPTR)"task.resource");
+-        if (!__rel_slot && TaskResBase)
+-            __rel_slot = AllocTaskStorageSlot();
+-        Permit();
+-    }
+-    return __rel_slot;
++    table.PosixCBase = (struct PosixCBase *)OpenLibrary((CONST_STRPTR)"posixc.library", 0);
++    if (!table.PosixCBase)
++        return FALSE;
++    /* posixc's own stdc/stdcio bases, so that it and the program share one */
++    table.StdCBase   = table.PosixCBase->StdCBase;
++    table.StdCIOBase = table.PosixCBase->StdCIOBase;
++    return TRUE;
+ }
+ 
+-char *__aros_getoffsettable(void)
++static int __rel_exit(void)
+ {
+-    struct __rel_bases *t;
+-
+-    if (!__rel_ensure_slot())
+-        return NULL;
++    struct Library *base = (struct Library *)table.PosixCBase;
+ 
+-    t = (struct __rel_bases *)GetTaskStorageSlot(__rel_slot);
+-    if (t == NULL)
+-    {
+-        t = AllocMem(sizeof(*t), MEMF_PUBLIC | MEMF_CLEAR);
+-        if (t == NULL)
+-            return NULL;
+-
+-        /* Publish before populating: OpenLibrary() never re-enters this table
+-           (it is a pure exec call) and per-task storage is private to this
+-           Task, so no other context can observe the half-filled table. */
+-        SetTaskStorageSlot(__rel_slot, (IPTR)t);
+-
+-        t->PosixCBase = (struct PosixCBase *)OpenLibrary((CONST_STRPTR)"posixc.library", 0);
+-        if (t->PosixCBase)
+-        {
+-            /* Adopt posixc's OWN per-task stdc/stdcio bases (published in the
+-               public fields by posixc's OpenLib hook).  Do NOT open our own -
+-               stdc/stdcio create a fresh base on every OpenLibrary() and would
+-               diverge from the base posixc uses internally, breaking shared
+-               errno and the program exit jmp_buf. */
+-            t->StdCBase   = t->PosixCBase->StdCBase;
+-            t->StdCIOBase = t->PosixCBase->StdCIOBase;
+-        }
+-    }
+-
+-    return (char *)t;
++    table.PosixCBase = NULL;
++    if (base)
++        CloseLibrary(base);
++    return TRUE;
+ }
+ 
+-/* Reserve the per-task slot as early as possible, before any worker exists. */
+-static int __rel_init(void)
++char *__aros_getoffsettable(void)
+ {
+-    __rel_ensure_slot();
+-    return TRUE;
++    return (char *)&table;
+ }
+ 
+ ADD2INIT(__rel_init, -60);
++ADD2EXIT(__rel_exit, -60);
++ADD2SET(__rel_exit, LEFT, 100);         /* the program left by Exit(), and no thread of it is there any more */
+ 
+ /*
+  * stdc's program startup entry (stdc_startup.c) lives in the absolute stdc
+diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
+index 35f226c8..62a105e5 100644
+--- a/rom/dos/dos_intern.h
++++ b/rom/dos/dos_intern.h
+@@ -276,6 +276,10 @@ struct markerarray
+ #define  __is_task(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_TASK)
+ #define  __is_process(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_PROCESS)
+ 
++/* unloadseg.c */
++BOOL code_Hold(APTR place, struct DosLibrary *DOSBase);
++void code_Drop(APTR place, struct DosLibrary *DOSBase);
++
+ struct seginfo
+ {
+     struct MinNode node;
+diff --git a/rom/dos/exit.c b/rom/dos/exit.c
+index 1bd6ff5f..ba8ed3eb 100644
+--- a/rom/dos/exit.c
++++ b/rom/dos/exit.c
+@@ -8,6 +8,10 @@
+ #include <setjmp.h>
+ 
+ #include "dos_intern.h"
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
+ 
+ /*
+  * On m68k exiting a program can be performed by setting SP
+@@ -101,6 +105,10 @@ struct StackState
+ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me)
+ {
+     struct StackState ss;
++    struct TaskProgram program;
++    BOOL known = TASKRES_HASPROGRAMS(TaskResBase);
++    struct CommandLineInterface *cli = BADDR(me->pr_CLI);
++    ULONG ret;
+ 
+     /* Set the first IPTR to something like on AmigaOS(tm) */
+     ss.stackSize  = (APTR)&ss - me->pr_Task.tc_SPLower;
+@@ -109,6 +117,12 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
+     ss.stackUpper = me->pr_Task.tc_SPUpper;
+     me->pr_ReturnAddr = &ss;
+ 
++    if (known)
++    {
++        program.tp_Module = cli ? (IPTR)cli->cli_Module : 0;
++        AddTaskProgram(&program);
++    }
++
+     if (setjmp(ss.state))
+     {
+         /*
+@@ -121,11 +135,54 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
+ 
+         Enable(); /* We Disable()d in Exit() */
+ 
+-        return ss.retval;
++        /* TEST BUILD: it did not come back to its startup code. That has said what is then to be done. Not if the
++           program took its code away from its caller: then it may go on, in another process */
++        if (known && program.tp_Left && (!program.tp_Module || (IPTR)cli->cli_Module == program.tp_Module))
++        {
++            SIPTR result2 = me->pr_Result2;
++            VOID (*left)(struct ExecBase *) = program.tp_Left;
++
++            program.tp_Left = NULL;
++            program.tp_HasLeft = TRUE;
++            left(SysBase);
++            if (program.tp_Users)
++            {
++                /* Whoever ran it may unload it as soon as we return. dos.library loaded it, and keeps it for those who go on */
++                struct DosLibrary *DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
++
++                code_Hold(program.tp_Last, DOSBase);
++                CloseLibrary((struct Library *)DOSBase);
++            }
++            me->pr_Result2 = result2;
++        }
++        ret = ss.retval;
+     }
+     else
+-        return AROS_UFC3(ULONG, entry,
++        ret = AROS_UFC3(ULONG, entry,
+                          AROS_UFCA(STRPTR, argptr, A0),
+                          AROS_UFCA(ULONG, argsize, D0),
+                          AROS_UFCA(struct ExecBase *, SysBase, A6));
++    if (known)
++    {
++        LONG *users = program.tp_Users;
++        VOID (*last)(struct ExecBase *) = program.tp_Last;
++
++        /* If we are not the last one, the code and its data can be gone from here on */
++        if (users && __atomic_sub_fetch(users, 1, __ATOMIC_SEQ_CST) == 0)
++        {
++            SIPTR result2 = me->pr_Result2;
++
++            program.tp_HasLeft = TRUE;
++            last(SysBase);
++            {
++                struct DosLibrary *DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
++
++                code_Drop(last, DOSBase);
++                CloseLibrary((struct Library *)DOSBase);
++            }
++            me->pr_Result2 = result2;
++        }
++        RemTaskProgram(&program);
++    }
++    return ret;
+ }
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index f66b31ca..e1446896 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -16,6 +16,10 @@
+ #include <dos/stdio.h>
+ 
+ #include "dos_intern.h"
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
+ 
+ /*****************************************************************************
+ 
+@@ -93,6 +97,8 @@
+ #endif
+     D(BOOL injected;)
+     APTR seccookie = NULL;
++    IPTR former = 0;
++    struct TaskWords slots;
+     struct Library *M68KEmuBase = NULL;
+ 
+     ASSERT_VALID_PROCESS(me);
+@@ -153,6 +159,12 @@
+     args.Args[2] = (IPTR)AROS_SEG_DATA(segList);
+     args.Args[3] = (IPTR)me;
+ 
++    if (TASKRES_HASRUNS(TaskResBase))
++    {
++        former = BeginTaskRun(0);
++        KeepTaskWords(&slots);  /* TEST BUILD: a program writes into the words of its caller; they come back after it, as until 2023 */
++    }
++
+     /* Multi-user: a setuid executable runs with the owner of its file */
+     if (SECURITY_ACTIVE)
+         seccookie = secSetUIDBegin(segList);
+@@ -167,6 +179,13 @@
+ #endif
+     ret = NewStackSwap(&sss, CallEntry, &args);
+ 
++    if (TASKRES_HASRUNS(TaskResBase))
++    {
++        LONG result2 = IoErr();
++        EndTaskRun(former);
++        PutBackTaskWords(&slots);
++        SetIoErr(result2);
++    }
+     if (seccookie)
+         secSetUIDEnd(seccookie);
+ 
+diff --git a/rom/dos/unloadseg.c b/rom/dos/unloadseg.c
+index 69dadff2..6fdbc00c 100644
+--- a/rom/dos/unloadseg.c
++++ b/rom/dos/unloadseg.c
+@@ -8,6 +8,7 @@
+ 
+ #include <proto/exec.h>
+ #include <proto/kernel.h>
++#include <proto/dos.h>
+ 
+ #include <dos/dos.h>
+ #include <exec/types.h>
+@@ -48,6 +49,50 @@ static AROS_UFH3(void, FreeFunc,
+     AROS_USERFUNC_EXIT
+ }
+ 
++/*
++ * TEST BUILD: code that is in use although whoever ran it has got it back: a program has left by Exit() and threads of it
++ * go on. dos.library keeps a record of each seglist that it loaded; how many use it stands in ln_Pri there, and whether it was to
++ * be unloaded meanwhile in ln_Type. Then the last one unloads it. Whoever calls UnLoadSeg() need not know of it.
++ */
++#define SEGTYPE_UNLOADED 0x80
++
++static struct Node *code_Find(APTR place, struct DosLibrary *DOSBase)
++{
++    struct Node *segnode;
++    BPTR code;
++
++    ForeachNode(&IDosBase(DOSBase)->segdata, segnode)
++        for (code = (BPTR)segnode->ln_Name; code; code = AROS_SEG_NEXT(code))
++            if ((UBYTE *)place >= (UBYTE *)AROS_SEG_BASE(code) && (UBYTE *)place < (UBYTE *)AROS_SEG_BASE(code) + AROS_SEG_SIZE(code))
++                return segnode;
++    return NULL;
++}
++
++/* place: any address in the code. FALSE if we have not loaded it: then it can not be kept */
++BOOL code_Hold(APTR place, struct DosLibrary *DOSBase)
++{
++    struct Node *segnode;
++
++    ObtainSemaphore(&IDosBase(DOSBase)->segsem);
++    if ((segnode = code_Find(place, DOSBase)))
++        segnode->ln_Pri++;
++    ReleaseSemaphore(&IDosBase(DOSBase)->segsem);
++    return segnode != NULL;
++}
++
++void code_Drop(APTR place, struct DosLibrary *DOSBase)
++{
++    struct Node *segnode;
++    BPTR unload = BNULL;
++
++    ObtainSemaphore(&IDosBase(DOSBase)->segsem);
++    if ((segnode = code_Find(place, DOSBase)) && segnode->ln_Pri > 0 && --segnode->ln_Pri == 0 && (segnode->ln_Type & SEGTYPE_UNLOADED))
++        unload = (BPTR)segnode->ln_Name;
++    ReleaseSemaphore(&IDosBase(DOSBase)->segsem);
++    if (unload)
++        UnLoadSeg(unload);
++}
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -89,6 +134,21 @@ static AROS_UFH3(void, FreeFunc,
+ 
+     if (seglist)
+     {
++        struct Node *used;
++        BOOL later = FALSE;
++
++        ObtainSemaphore(&IDosBase(DOSBase)->segsem);
++        ForeachNode(&IDosBase(DOSBase)->segdata, used)
++            if (used->ln_Name == (char *)seglist)
++            {
++                if ((later = used->ln_Pri > 0))
++                    used->ln_Type |= SEGTYPE_UNLOADED;
++                break;
++            }
++        ReleaseSemaphore(&IDosBase(DOSBase)->segsem);
++        if (later)
++            return DOSTRUE;
++
+         success = InternalUnLoadSeg(seglist, (VOID_FUNC)FreeFunc);
+         if (success)
+         {
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 2eaa468b..712141c2 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -22,6 +22,11 @@
+ #include <dos/dostags.h>
+ #include <proto/exec.h>
+ #include <proto/execlock.h>
++#include <resources/task.h>
++#define TaskResBase (SysBase->lb_TaskResBase)
++#define __NOLIBBASE__
++#include <proto/task.h>
++#undef __NOLIBBASE__
+ #include <proto/dos.h>
+ 
+ #include <proto/lddemon.h>
+@@ -242,6 +247,52 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
+     return tag;
+ }
+ 
++/* TEST BUILD: which code a library in the list came from. A real form would keep it with what is there already */
++struct LDCode { struct MinNode node; APTR library; IPTR run; };
++static struct MinList LDCodes;
++
++static void LDCodeIs(APTR library, IPTR run, struct ExecBase *SysBase)
++{
++    struct LDCode *c = AllocVec(sizeof(*c), MEMF_ANY);
++
++    if (!c)
++        return;
++    c->library = library; c->run = run;
++    Forbid();
++    if (!LDCodes.mlh_Head)
++        NEWLIST((struct List *)&LDCodes);
++    AddHead((struct List *)&LDCodes, (struct Node *)c);
++    Permit();
++}
++
++static IPTR LDCodeOf(APTR library, IPTR gone, struct ExecBase *SysBase)
++{
++    struct LDCode *c, *found = NULL;
++    IPTR run = 0;
++
++    Forbid();
++    if (LDCodes.mlh_Head)
++        ForeachNode(&LDCodes, c)
++            if (gone ? c->run == gone : c->library == library) { found = c; run = c->run; break; }
++    if (found && gone)
++        Remove((struct Node *)found);
++    Permit();
++    if (found && gone)
++        FreeVec(found);
++    return run;
++}
++
++/* TEST BUILD: a module goes. Who keeps something for it hears of it, while its code is still there */
++static void LDUnload(BPTR seglist, struct Library *DOSBase, struct ExecBase *SysBase)
++{
++    if (TASKRES_HASRUNS(TaskResBase))
++    {
++        LDCodeOf(NULL, TASKRES_MODULERUN(seglist), SysBase);
++        EndTaskRun(BeginTaskRun(TASKRES_MODULERUN(seglist)));
++    }
++    UnLoadSeg(seglist);
++}
++
+ /*
+   Library *LDInit(seglist, DOSBase)
+     Initialise the library.
+@@ -288,10 +339,41 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+                  * Evidently InitResident()'s return code was not
+                  * reliable for some early AOS libraries.
+                  */
+-                Forbid();
+-                InitResident(res, seglist);
+-                node = FindName(list, res->rt_Name);
+-                Permit();
++                {
++                    /* TEST BUILD: what it opens in its set-up is its own, not of the program that happened to load it */
++                    BOOL runs = TASKRES_HASRUNS(TaskResBase);
++                    IPTR former = 0;
++                    struct TaskWords saved;
++                    struct TaskProgram setup;
++
++                    if (runs)
++                    {
++                        struct TaskProgram *program = CurrentTaskProgram();
++                        IPTR loader;
++
++                        loader = former = CurrentTaskRun();
++                        /* a thread works for the program whose memory it has */
++                        if (program && program->tp_Former && !TASKRES_ISMODULE(former))
++                            loader = program->tp_Former;
++                        KeepTaskWords(&saved);
++                        BeginTaskRun(TASKRES_MODULERUN(seglist));
++                        /* TEST BUILD: and for whom */
++                        AddTaskProgram(&setup);
++                        setup.tp_Former = loader;
++                    }
++                    Forbid();
++                    InitResident(res, seglist);
++                    node = FindName(list, res->rt_Name);
++                    Permit();
++                    if (runs)
++                    {
++                        RemTaskProgram(&setup);
++                        BeginTaskRun(former);
++                        PutBackTaskWords(&saved);
++                        if (node)
++                            LDCodeIs(node, TASKRES_MODULERUN(seglist), SysBase);
++                    }
++                }
+                 D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
+ 
+                 return (struct Library*)node;
+@@ -319,7 +401,7 @@ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resnam
+         return NULL;
+     tmplib = LDInit(seglist, list, resname, SysBase);
+     if (!tmplib)
+-        UnLoadSeg(seglist);
++        LDUnload(seglist, DOSBase, SysBase);
+     return tmplib;
+ }
+ 
+@@ -628,6 +710,18 @@ AROS_LH2(struct Library *, OpenLibrary,
+     /* Call the EXEC's OpenLibrary function */
+     library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
+ 
++    /* TEST BUILD: somebody has opened it. Still under the lock of its name, so it can not be unloaded meanwhile */
++    if (library && TASKRES_HASTELL(TaskResBase))
++    {
++        IPTR run;
++
++        Forbid();
++        run = LDCodeOf(FindName(&SysBase->LibList, object->ldon_Node.ln_Name), 0, SysBase);
++        Permit();
++        if (run)
++            TellTaskRun(TNA_OPENED, run);
++    }
++
+     LDReleaseObject(object, SysBase);
+ 
+     return library;
+@@ -696,7 +790,7 @@ AROS_LH1(void, CloseLibrary,
+             ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+ 
+             /* Safe to call from a Task */
+-            UnLoadSeg(seglist);
++            LDUnload(seglist, DOSBase, SysBase);
+         }
+         Permit();
+ #if defined(__AROSEXEC_SMP__)
+@@ -735,7 +829,7 @@ AROS_LH1(void, CloseDevice,
+         if( seglist )
+         {
+             ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+-            UnLoadSeg(seglist);
++            LDUnload(seglist, DOSBase, SysBase);
+         }
+     }
+     Permit();
+@@ -758,16 +852,32 @@ AROS_LH1(void, RemLibrary,
+ 
+     D(bug("[LDDemon] %s()\n", __func__));
+ 
++    /* TEST BUILD: what a library does when it goes is not done in the name of the program that happens to run */
++    BOOL runs = TASKRES_HASRUNS(TaskResBase);
++    IPTR former = 0;
++    struct TaskWords saved;
++
+     Forbid();
++    if (runs)
++    {
++        former = CurrentTaskRun();
++        KeepTaskWords(&saved);
++        BeginTaskRun(0);
++    }
+     /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
+     seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
+                 AROS_LCA(struct Library *, library, D0),
+                 struct Library *, library
+     );
++    if (runs)
++    {
++        BeginTaskRun(former);
++        PutBackTaskWords(&saved);
++    }
+     if( seglist )
+     {
+         ldBase->dl_LDReturn = MEM_TRY_AGAIN;
+-        UnLoadSeg(seglist);
++        LDUnload(seglist, DOSBase, SysBase);
+     }
+     Permit();
+ 
+diff --git a/rom/task/AddTaskNotifyHook.c b/rom/task/AddTaskNotifyHook.c
+index 56ee2f5a..0492602c 100644
+--- a/rom/task/AddTaskNotifyHook.c
++++ b/rom/task/AddTaskNotifyHook.c
+@@ -49,9 +49,7 @@
+     if (!hook)
+         return FALSE;
+ 
+-    ObtainSemaphore(&TaskResBase->trb_NotifySem);
+-    AddTail((struct List *)&TaskResBase->trb_NotifyHooks, (struct Node *)&hook->h_MinNode);
+-    ReleaseSemaphore(&TaskResBase->trb_NotifySem);
++    notify_Add(&TaskResBase->trb_Notify, &hook->h_MinNode);
+ 
+     D(bug("[TaskRes] %s: hook @ 0x%p registered\n", __func__, hook));
+ 
+diff --git a/rom/task/RemTaskNotifyHook.c b/rom/task/RemTaskNotifyHook.c
+index a540c8b2..73243c17 100644
+--- a/rom/task/RemTaskNotifyHook.c
++++ b/rom/task/RemTaskNotifyHook.c
+@@ -16,7 +16,7 @@
+     NAME */
+ #include <proto/task.h>
+ 
+-        AROS_LH1(VOID, RemTaskNotifyHook,
++        AROS_LH1(BOOL, RemTaskNotifyHook,
+ 
+ /*  SYNOPSIS */
+         AROS_LHA(struct Hook *, hook, A0),
+@@ -31,7 +31,9 @@
+         hook - the hook to remove.
+ 
+     RESULT
+-        None. Once this function returns the hook is no longer called.
++        TRUE: no task is in the hook any more, and it is no longer called.
++        FALSE: the same, but for the calling task itself, which is in the hook
++        right now. The code has to stay until the hook has returned.
+ 
+     SEE ALSO
+         AddTaskNotifyHook()
+@@ -41,11 +43,9 @@
+     AROS_LIBFUNC_INIT
+ 
+     if (!hook)
+-        return;
++        return TRUE;
+ 
+-    ObtainSemaphore(&TaskResBase->trb_NotifySem);
+-    Remove((struct Node *)&hook->h_MinNode);
+-    ReleaseSemaphore(&TaskResBase->trb_NotifySem);
++    return notify_Remove(&TaskResBase->trb_Notify, &hook->h_MinNode);
+ 
+     D(bug("[TaskRes] %s: hook @ 0x%p removed\n", __func__, hook));
+ 
+diff --git a/rom/task/mmakefile.src b/rom/task/mmakefile.src
+index 5fb53aff..c7b88aa8 100644
+--- a/rom/task/mmakefile.src
++++ b/rom/task/mmakefile.src
+@@ -60,6 +60,7 @@ TASKRES_FILES :=             \
+         task_init            \
+         task_execfuncs       \
+         task_support         \
++        run notify_core      \
+         $(TASKRES_FUNCS)
+ 
+ ifneq ($(ROM_OPTIMIZATION_CFLAGS),)
+diff --git a/rom/task/notify_core.c b/rom/task/notify_core.c
+new file mode 100644
+index 00000000..f4a59098
+--- /dev/null
++++ b/rom/task/notify_core.c
+@@ -0,0 +1,69 @@
++/* see notify_core.h. NP_Lock() is short: nobody's function is called while it is held */
++#include "notify_place.h"
++#include "notify_core.h"
++#define NODE(n) ((n)->mln_Succ != NULL && (n)->mln_Pred != NULL)
++static void new_(struct MinList *l) { l->mlh_Head = (struct MinNode *)&l->mlh_Tail; l->mlh_Tail = NULL; l->mlh_TailPred = (struct MinNode *)&l->mlh_Head; }
++static void add_(struct MinList *l, struct MinNode *n) { n->mln_Succ = (struct MinNode *)&l->mlh_Tail; n->mln_Pred = l->mlh_TailPred; l->mlh_TailPred->mln_Succ = n; l->mlh_TailPred = n; }
++static void cut_(struct MinNode *n) { n->mln_Pred->mln_Succ = n->mln_Succ; n->mln_Succ->mln_Pred = n->mln_Pred; }
++/* the one after n for this call; NULL: none */
++static struct MinNode *after(struct NotifyCall *c, struct MinNode *n) { if (n == c->nc_Stop) return NULL; n = c->nc_Back ? n->mln_Pred : n->mln_Succ; return NODE(n) ? n : NULL; }
++static void wake(struct NotifyPlace *np, struct MinNode *hook) { struct MinNode *n; for (n = np->np_Waits.mlh_Head; n->mln_Succ; n = n->mln_Succ) if (((struct NotifyWait *)n)->nw_Hook == hook) NP_Wake(((struct NotifyWait *)n)->nw_Task); }
++
++void notify_Init(struct NotifyPlace *np) { new_(&np->np_Hooks); new_(&np->np_Calls); new_(&np->np_Waits); }
++void notify_Add(struct NotifyPlace *np, struct MinNode *hook) { NP_Lock(np); add_(&np->np_Hooks, hook); NP_Unlock(np); }
++
++void notify_Tell(struct NotifyPlace *np, struct Task *about, APTR msg, BOOL back)
++{
++    struct NotifyCall c;
++    NP_Lock(np);
++    c.nc_Now = NULL; c.nc_Task = NP_Me(); c.nc_Back = back;
++    c.nc_Next = back ? np->np_Hooks.mlh_TailPred : np->np_Hooks.mlh_Head; if (!NODE(c.nc_Next)) c.nc_Next = NULL;
++    c.nc_Stop = back ? np->np_Hooks.mlh_Head : np->np_Hooks.mlh_TailPred;
++    add_(&np->np_Calls, &c.nc_Node);
++    while ((c.nc_Now = c.nc_Next))
++    {
++        c.nc_Next = after(&c, c.nc_Now);
++        NP_Unlock(np);
++        NP_Call(c.nc_Now, about, msg);          /* from here on nc_Now is only compared: the record may be gone */
++        NP_Lock(np);
++        { struct MinNode *was = c.nc_Now; c.nc_Now = NULL; wake(np, was); }
++    }
++    cut_(&c.nc_Node);
++    NP_Unlock(np);
++}
++
++BOOL notify_Remove(struct NotifyPlace *np, struct MinNode *hook)
++{
++    struct MinNode *n; struct NotifyWait w; BOOL mine, others;
++    NP_Lock(np);
++    for (n = np->np_Calls.mlh_Head; n->mln_Succ; n = n->mln_Succ)
++    {
++        struct NotifyCall *c = (struct NotifyCall *)n;
++        if (c->nc_Next == hook) c->nc_Next = after(c, hook);
++        if (c->nc_Stop == hook) c->nc_Stop = c->nc_Back ? hook->mln_Succ : hook->mln_Pred;
++    }
++    cut_(hook);
++    w.nw_Hook = hook; w.nw_Task = NP_Me(); add_(&np->np_Waits, &w.nw_Node);
++    for (;;)
++    {
++        mine = others = FALSE;
++        for (n = np->np_Calls.mlh_Head; n->mln_Succ; n = n->mln_Succ)
++            if (((struct NotifyCall *)n)->nc_Now == hook) { if (((struct NotifyCall *)n)->nc_Task == w.nw_Task) mine = TRUE; else others = TRUE; }
++        if (!others) break;
++        NP_Clear(); NP_Unlock(np); NP_Wait(); NP_Lock(np);
++    }
++    cut_(&w.nw_Node); NP_Clear();
++    NP_Unlock(np);
++    return !mine;
++}
++
++void notify_TaskGone(struct NotifyPlace *np, struct Task *task)
++{
++    struct MinNode *n, *next;
++    NP_Lock(np);
++    for (n = np->np_Calls.mlh_Head; (next = n->mln_Succ); n = next)
++        if (((struct NotifyCall *)n)->nc_Task == task) { struct MinNode *was = ((struct NotifyCall *)n)->nc_Now; cut_(n); if (was) wake(np, was); }
++    for (n = np->np_Waits.mlh_Head; (next = n->mln_Succ); n = next)
++        if (((struct NotifyWait *)n)->nw_Task == task) cut_(n);
++    NP_Unlock(np);
++}
+diff --git a/rom/task/notify_core.h b/rom/task/notify_core.h
+new file mode 100644
+index 00000000..8b07476f
+--- /dev/null
++++ b/rom/task/notify_core.h
+@@ -0,0 +1,18 @@
++/* TEST BUILD. The notification hooks of task.resource, called without a lock held. No memory is asked for: a call in progress is a record on the
++ * stack of who tells, a wait one on the stack of who waits. struct Hook is as it was; a hook's owner sees nothing of this.
++ *   1. RemTaskNotifyHook() comes back when no other task is in the hook, nor will be: its record and its code may go.
++ *   2. Called from the hook itself it comes back at once, and says so (FALSE): the code has to stay until the hook has returned.
++ *   3. A hook that was there when the telling began, and is not taken out, is called once. One that came later is not called for that telling.
++ *   4. Who is stopped for good while he tells or waits leaves nothing behind (notify_TaskGone()).
++ * Two hooks that take out each other from two tasks wait for each other: 1 can not be had otherwise. */
++#ifndef NOTIFY_CORE_H
++#define NOTIFY_CORE_H
++struct NotifyCall { struct MinNode nc_Node; struct MinNode *nc_Now, *nc_Next, *nc_Stop; struct Task *nc_Task; BOOL nc_Back; };
++struct NotifyWait { struct MinNode nw_Node; struct MinNode *nw_Hook; struct Task *nw_Task; };
++struct NotifyPlace { struct MinList np_Hooks, np_Calls, np_Waits; };
++void notify_Init(struct NotifyPlace *);
++void notify_Add(struct NotifyPlace *, struct MinNode *hook);
++BOOL notify_Remove(struct NotifyPlace *, struct MinNode *hook);
++void notify_Tell(struct NotifyPlace *, struct Task *about, APTR msg, BOOL back);        /* back: the last that came first */
++void notify_TaskGone(struct NotifyPlace *, struct Task *);                              /* it does not run any more, and its stack is still there */
++#endif
+diff --git a/rom/task/notify_place.h b/rom/task/notify_place.h
+new file mode 100644
+index 00000000..156955d5
+--- /dev/null
++++ b/rom/task/notify_place.h
+@@ -0,0 +1,13 @@
++/* TEST BUILD. What notify_core.c needs from AROS. On several CPUs: NOT TESTED */
++#include <exec/tasks.h>
++#include <utility/hooks.h>
++#include <proto/exec.h>
++#include "task_intern.h"
++#define TaskResBase ((struct TaskResBase *)SysBase->lb_TaskResBase)
++#define NP_Lock(p) task_ListLock(TaskResBase)
++#define NP_Unlock(p) task_ListUnlock(TaskResBase)
++#define NP_Me() FindTask(NULL)
++#define NP_Clear() SetSignal(0, SIGF_SINGLE)
++#define NP_Wake(t) Signal(t, SIGF_SINGLE)
++#define NP_Wait() Wait(SIGF_SINGLE)
++#define NP_Call(h, t, m) CALLHOOKPKT((struct Hook *)(h), t, m)
+diff --git a/rom/task/run.c b/rom/task/run.c
+new file mode 100644
+index 00000000..a72c13ce
+--- /dev/null
++++ b/rom/task/run.c
+@@ -0,0 +1,89 @@
++/* TEST BUILD: which program runs in a task. Only dos.library begins and ends one. No memory is needed, so nothing can fail for want of it */
++#include <aros/libcall.h>
++#include <proto/task.h>
++#include "task_intern.h"
++#define RUN(t) (*(IPTR *)&GetIntETask(t)->iet_RT)
++/* Odd: a program, or a task. Even: a loaded module, named by the address of its code (lddemon) */
++static IPTR NewRun(struct TaskResBase *TaskResBase) { IPTR n; Forbid(); n = (TaskResBase->trb_Run += 2) | 1; Permit(); return n; }
++/* run: 0 for a new one; else that one goes on: a library's own, or what was there before. Returns what was there before. Tells nobody */
++AROS_LH1(IPTR, BeginTaskRun, AROS_LHA(IPTR, run, D0), struct TaskResBase *, TaskResBase, 22, Task)
++{
++    AROS_LIBFUNC_INIT
++    IPTR former = RUN(FindTask(NULL));
++    RUN(FindTask(NULL)) = run ? run : NewRun(TaskResBase);
++    return former;
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, EndTaskRun, AROS_LHA(IPTR, former, D0), struct TaskResBase *, TaskResBase, 23, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, TNA_RUNENDS, me, NULL, NULL, RUN(me));
++    RUN(me) = former;
++    AROS_LIBFUNC_EXIT
++}
++static IPTR RunNow(struct TaskResBase *TaskResBase)
++{
++    struct Task *me = FindTask(NULL);
++    if (!GetETask(me)) return 0;
++    if (!RUN(me)) RUN(me) = NewRun(TaskResBase);
++    return RUN(me);
++}
++/* Of a task that RunCommand() has not been called in: one number for all its life */
++AROS_LH0(IPTR, CurrentTaskRun, struct TaskResBase *, TaskResBase, 24, Task)
++{
++    AROS_LIBFUNC_INIT
++    return RunNow(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, AddTaskProgram, AROS_LHA(struct TaskProgram *, program, A0), struct TaskResBase *, TaskResBase, 25, Task)
++{
++    AROS_LIBFUNC_INIT
++    program->tp_Task = FindTask(NULL); program->tp_Run = RunNow(TaskResBase); program->tp_Left = NULL; program->tp_Users = NULL; program->tp_HasLeft = FALSE; program->tp_Former = 0;
++    task_ListLock(TaskResBase); AddHead((struct List *)&TaskResBase->trb_Programs, (struct Node *)program); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, RemTaskProgram, AROS_LHA(struct TaskProgram *, program, A0), struct TaskResBase *, TaskResBase, 26, Task)
++{
++    AROS_LIBFUNC_INIT
++    task_ListLock(TaskResBase); Remove((struct Node *)program); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++/* NULL while a library sets itself up in this task, and in a task that dos.library did not enter: only the program itself finds its own */
++AROS_LH0(struct TaskProgram *, CurrentTaskProgram, struct TaskResBase *, TaskResBase, 27, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR run = RunNow(TaskResBase); struct TaskProgram *program, *found = NULL;
++    task_ListLock(TaskResBase);
++    ForeachNode(&TaskResBase->trb_Programs, program) if (program->tp_Task == me && program->tp_Run == run) { found = program; break; }
++    task_ListUnlock(TaskResBase);
++    return found;
++    AROS_LIBFUNC_EXIT
++}
++#define WORDS(me) ((IPTR *)GetETask(me)->et_Reserved[ETASK_RSVD_SLOTID])
++AROS_LH1(VOID, KeepTaskWords, AROS_LHA(struct TaskWords *, words, A0), struct TaskResBase *, TaskResBase, 28, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR *now = GetETask(me) ? WORDS(me) : NULL;     /* only we replace it */
++    words->tw_Count = now ? now[__TS_FIRSTSLOT] : 0;
++    if (words->tw_Count > TASKWORDS) { words->tw_Count = -1; words->tw_Word[0] = (IPTR)SaveTaskStorage(); }
++    else if (now) CopyMem(now, words->tw_Word, words->tw_Count * sizeof(IPTR));
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, PutBackTaskWords, AROS_LHA(struct TaskWords *, words, A0), struct TaskResBase *, TaskResBase, 29, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR *now = GetETask(me) ? WORDS(me) : NULL; SIPTR i;
++    if (words->tw_Count < 0) { if (words->tw_Word[0]) RestoreTaskStorage((APTR)words->tw_Word[0]); return; }
++    if (!now) return;
++    task_SlotsLock(me, TRUE, TaskResBase);      /* a child may be reading */
++    for (i = __TS_FIRSTSLOT + 1; i < (SIPTR)now[__TS_FIRSTSLOT]; i++) now[i] = i < words->tw_Count ? words->tw_Word[i] : 0;
++    task_SlotsUnlock(me, TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH2(VOID, TellTaskRun, AROS_LHA(ULONG, action, D0), AROS_LHA(IPTR, run, D1), struct TaskResBase *, TaskResBase, 30, Task)
++{
++    AROS_LIBFUNC_INIT
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, action, FindTask(NULL), NULL, NULL, run);
++    AROS_LIBFUNC_EXIT
++}
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index a04ceff3..95e6782f 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -9,6 +9,8 @@ options noautoinit, noautolib
+ ##begin cdef
+ #include <utility/tagitem.h>
+ #include <utility/hooks.h>
++struct TaskProgram;
++struct TaskWords;
+ ##end cdef
+ 
+ ##begin cdefprivate
+@@ -33,6 +35,15 @@ BOOL SetTaskStorageSlot(LONG id, IPTR value) (D0, D1)
+ IPTR GetTaskStorageSlot(LONG id) (D0)
+ IPTR GetParentTaskStorageSlot(LONG id) (D0)
+ BOOL AddTaskNotifyHook(struct Hook *hook) (A0)
+-VOID RemTaskNotifyHook(struct Hook *hook) (A0)
++BOOL RemTaskNotifyHook(struct Hook *hook) (A0)
+ BOOL SetTaskAffinity(struct Task *task, APTR affinity) (A0, A1)
++IPTR BeginTaskRun(IPTR run) (D0)
++VOID EndTaskRun(IPTR former) (D0)
++IPTR CurrentTaskRun() ()
++VOID AddTaskProgram(struct TaskProgram *program) (A0)
++VOID RemTaskProgram(struct TaskProgram *program) (A0)
++struct TaskProgram *CurrentTaskProgram() ()
++VOID KeepTaskWords(struct TaskWords *words) (A0)
++VOID PutBackTaskWords(struct TaskWords *words) (A0)
++VOID TellTaskRun(ULONG action, IPTR run) (D0,D1)
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index ead27246..74a1bb07 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -73,10 +73,51 @@ struct TaskNotifyMsg
+     struct Task         *tnm_Task;              /* The task being added/removed                 */
+     struct Task         *tnm_Parent;            /* Creator (TNA_ADDED/TNA_FAILED) or NULL       */
+     struct TagItem      *tnm_Tags;              /* NewAddTask() taglist (TNA_ADDED) or NULL     */
++    IPTR                tnm_Run;                /* TNA_RUNENDS: which, as CurrentTaskRun() told */
+ };
+ 
+ #define TNA_ADDED                       (1)
+ #define TNA_REMOVED                     (2)
+ #define TNA_FAILED                      (3)
++/* TEST BUILD: a program that RunCommand() ran in this task ends; told in its own context, before its caller goes on.
++   TNA_REMOVED is the end of all runs of a task. Whoever does not know this kind ignores it */
++#define TNA_RUNENDS                     (4)
++/* TEST BUILD: the running task has opened a library that was loaded from a file; tnm_Run is the number of its code. Told after every
++   opening that succeeded, by lddemon */
++#define TNA_OPENED                      (5)
++/* the number of a loaded module: the same as long as its code is there. TNA_RUNENDS tells when it is not any more */
++#define TASKRES_MODULERUN(seglist) ((IPTR)BADDR(seglist))
++#define TASKRES_ISMODULE(run) ((run) && !((run) & 1))
++#define TASKRES_HASRUNS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 24 * LIB_VECTSIZE)
++
++/* TEST BUILD: a program as dos.library enters it. The record is in dos.library's frame, so it needs no memory, and a
++   program that runs inside another has its own. The startup code says in tp_Left what is to be done if the program
++   leaves by Exit(), and takes it back when it comes to its own end. Then nobody has to guess what it had opened */
++struct TaskProgram
++{
++    struct MinNode      tp_Node;
++    struct Task         *tp_Task;
++    IPTR                tp_Run;                 /* CurrentTaskRun()                             */
++    IPTR                tp_Module;              /* cli_Module at the start: does the code stay? */
++    VOID                (*tp_Left)(struct ExecBase *);
++    BOOL                tp_HasLeft;             /* by Exit()                                    */
++    /* Code can not say itself that nobody runs in it any more: it is still there while it says so. dos.library, which
++       called it, lowers *tp_Users when it is out of it, and does what tp_Last says if that was the last one */
++    LONG                *tp_Users;
++    VOID                (*tp_Last)(struct ExecBase *);
++    IPTR                tp_Former;              /* set-up of a module: for whom it is loaded. The record is in lddemon's frame */
++};
++#define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
++
++/* TEST BUILD: the words of a task (task storage slots), put aside while something else runs in it, in the frame of who does
++   that. No memory is asked for, so it can not fail; before, a failure lost the words of the caller */
++#define TASKWORDS 64
++struct TaskWords
++{
++    SIPTR               tw_Count;               /* -1: too many, tw_Word[0] is what SaveTaskStorage() gave */
++    IPTR                tw_Word[TASKWORDS];
++};
++#define TASKRES_HASWORDS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 29 * LIB_VECTSIZE)
++#define TASKRES_HASTELL(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 30 * LIB_VECTSIZE)
+ 
+ #endif /* TASKRES_H */
+diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c
+index 322e4b3f..7e0d4b4c 100644
+--- a/rom/task/task_execfuncs.c
++++ b/rom/task/task_execfuncs.c
+@@ -75,8 +75,8 @@ AROS_LH4(APTR, NewAddTask,
+         nat_Tags[1].ti_Data = (IPTR)tagList;
+     }
+ 
+-    if (!IsMinListEmpty(&TaskResBase->trb_NotifyHooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_ADDED, task, FindTask(NULL), tagList);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
++        taskres_NotifyTasks(TaskResBase, TNA_ADDED, task, FindTask(NULL), tagList, 0);
+ 
+     D(bug("[TaskRes] %s: Calling original Exec->NewAddTask()\n", __func__));
+ 
+@@ -87,8 +87,8 @@ AROS_LH4(APTR, NewAddTask,
+                 AROS_LCA(struct TagItem *,  nat_Tags,   A4),
+                 struct ExecBase *, SysBase);
+ 
+-    if (!result && !IsMinListEmpty(&TaskResBase->trb_NotifyHooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_FAILED, task, FindTask(NULL), tagList);
++    if (!result && !IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
++        taskres_NotifyTasks(TaskResBase, TNA_FAILED, task, FindTask(NULL), tagList, 0);
+ 
+     return result;
+ 
+@@ -117,8 +117,8 @@ AROS_LH1(void, RemTask,
+             bug("[TaskRes] %s: Real task @ 0x%p\n", __func__, findTask);
+     )
+ 
+-    if (!IsMinListEmpty(&TaskResBase->trb_NotifyHooks))
+-        taskres_NotifyTasks(TaskResBase, TNA_REMOVED, findTask, NULL, NULL);
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks))
++        taskres_NotifyTasks(TaskResBase, TNA_REMOVED, findTask, NULL, NULL, 0);
+ 
+     task_ListLock(TaskResBase);
+     ForeachNodeSafe(&TaskResBase->trb_NewTasks, taskEntry, tmpEntry)
+@@ -161,9 +161,23 @@ AROS_LH1(void, RemTask,
+ 
+     if (TaskResBase->trb_RemTask)
+     {
++        /* From now on it does not run, and its stack is there until exec frees it. On several CPUs it may still
++           run on another one: exec knows when it has stopped, and would have to call this itself */
++        Forbid();
++        notify_TaskGone(&TaskResBase->trb_Notify, findTask);
++        {
++            /* its programs were noted on its stack */
++            struct TaskProgram *program, *next;
++            task_ListLock(TaskResBase);
++            ForeachNodeSafe(&TaskResBase->trb_Programs, program, next)
++                if (program->tp_Task == findTask)
++                    Remove((struct Node *)program);
++            task_ListUnlock(TaskResBase);
++        }
+         AROS_CALL1(void, TaskResBase->trb_RemTask,
+                     AROS_LCA(struct Task *,     findTask,      A1),
+                     struct ExecBase *, SysBase);
++        Permit();
+     }
+ 
+     return;
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index a3a45bf6..0d890690 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -55,14 +55,15 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+ 
+     NEWLIST(&TaskResBase->trb_TaskList);
+     NEWLIST(&TaskResBase->trb_NewTasks);
+-    NEWLIST(&TaskResBase->trb_NotifyHooks);
+-    InitSemaphore(&TaskResBase->trb_NotifySem);
++    notify_Init(&TaskResBase->trb_Notify);
++    NEWLIST(&TaskResBase->trb_Programs);
+     NEWLIST(&TaskResBase->trb_LockedLists);
+ #if defined(__AROSEXEC_SMP__)
+     EXEC_SPINLOCK_INIT(&TaskResBase->TaskListSpinLock);
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
++    TaskResBase->trb_LibNode.lib_NegSize = 30 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index d56bff64..32f23090 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -25,6 +25,8 @@
+ #include <exec_intern.h>
+ #include <etask.h>
+ 
++#include "notify_core.h"
++
+ #define TASKRES_ENABLE
+ 
+ #if defined(__AROSEXEC_SMP__)
+@@ -55,8 +57,9 @@ struct TaskResBase
+     struct List                 trb_NewTasks;
+     struct List                 trb_LockedLists;
+     struct Library *            trb_UtilityBase;
+-    struct SignalSemaphore      trb_NotifySem;                      /* Protects trb_NotifyHooks                                     */
+-    struct MinList              trb_NotifyHooks;                    /* struct Hook nodes registered with AddTaskNotifyHook()        */
++    IPTR                        trb_Run;                            /* the last number given                                        */
++    struct MinList              trb_Programs;                       /* struct TaskProgram, in frames of dos.library                 */
++    struct NotifyPlace          trb_Notify;                         /* hooks of AddTaskNotifyHook(), and who is calling them        */
+ };
+ 
+ struct TaskListEntry
+@@ -160,6 +163,6 @@ struct TaskListHookEntry *GetHookTypeEntry(struct List *htList, ULONG thType, BO
+ struct TaskListEntry *GetTaskEntry(struct Task *thisTask, struct TaskResBase *TaskResBase);
+ void task_FreeEntry(struct TaskListEntry *taskEntry);
+ 
+-void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags);
++void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run);
+ 
+ #endif /* TASKRES_INTERN_H */
+diff --git a/rom/task/task_support.c b/rom/task/task_support.c
+index 9b9829bf..ffc5151b 100644
+--- a/rom/task/task_support.c
++++ b/rom/task/task_support.c
+@@ -122,20 +122,16 @@ VOID TaskHooksDispose(struct TaskListHookEntry *task)
+  * Deliver a task lifecycle notification to every registered hook.
+  * Called from the NewAddTask()/RemTask() wrappers, never under Forbid().
+  */
+-void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags)
++void taskres_NotifyTasks(struct TaskResBase *TaskResBase, ULONG action, struct Task *task, struct Task *parent, struct TagItem *tags, IPTR run)
+ {
+     struct TaskNotifyMsg msg;
+-    struct Hook *hook;
+ 
+     msg.tnm_Action = action;
+     msg.tnm_Task = task;
+     msg.tnm_Parent = parent;
+     msg.tnm_Tags = tags;
++    msg.tnm_Run = run;
+ 
+-    ObtainSemaphoreShared(&TaskResBase->trb_NotifySem);
+-    ForeachNode(&TaskResBase->trb_NotifyHooks, hook)
+-    {
+-        CALLHOOKPKT(hook, task, &msg);
+-    }
+-    ReleaseSemaphore(&TaskResBase->trb_NotifySem);
++    /* the end of a run: who came last is told first, as he may use what the others give */
++    notify_Tell(&TaskResBase->trb_Notify, task, &msg, action == TNA_RUNENDS);
+ }
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 01e0ff45..67ada0c7 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -303,7 +303,7 @@ static void writedecl(FILE *out, struct config *cfg)
+             fprintf(out,
+                     "    ULONG taskopencount;\n"
+                     "    struct Task *task;\n"
+-                    "    APTR retaddr;\n"
++                    "    IPTR run;       /* TEST BUILD: CurrentTaskRun() */\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+             );
+         }
+@@ -332,9 +332,9 @@ static void writedecl(FILE *out, struct config *cfg)
+                     "{\n"
+                     "    return (LIBBASETYPEPTR)GetParentTaskStorageSlot(__pertaskslot);\n"
+                     "}\n"
+-                    "static inline void __GM_SetPerTaskBase(LIBBASETYPEPTR base)\n"
++                    "static inline BOOL __GM_SetPerTaskBase(LIBBASETYPEPTR base)\n"
+                     "{\n"
+-                    "    SetTaskStorageSlot(__pertaskslot, (IPTR)base);\n"
++                    "    return SetTaskStorageSlot(__pertaskslot, (IPTR)base);\n"
+                     "}\n"
+             );
+         }
+@@ -381,9 +381,9 @@ static void writedecl(FILE *out, struct config *cfg)
+             "{\n"
+             "    return (char *)GetTaskStorageSlot(__GM_BaseSlot);\n"
+             "}\n"
+-            "__attribute__((visibility(\"hidden\"))) void __aros_setoffsettable(void *base)\n"
++            "__attribute__((visibility(\"hidden\"))) BOOL __aros_setoffsettable(void *base)\n"
+             "{\n"
+-            "    SetTaskStorageSlot(__GM_BaseSlot, (IPTR)base);\n"
++            "    return SetTaskStorageSlot(__GM_BaseSlot, (IPTR)base);\n"
+             "}\n"
+             "%s__aros_getbase_%s(void)\n"
+             "{\n"
+@@ -1559,9 +1559,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        if (dupbase->task != thistask\n"
+                         "            || ((struct Library *)newlib)->lib_Node.ln_Name != ((struct Library *)LIBBASE)->lib_Node.ln_Name)\n"
+                         "            newlib = NULL;\n"
+-                        "        else if (thistask->tc_Node.ln_Type == NT_PROCESS\n"
+-                        "                 && dupbase->retaddr != ((struct Process *)thistask)->pr_ReturnAddr\n"
+-                        "        )\n"
++                        "        else if (dupbase->run != CurrentTaskRun())\n"
+                         "            newlib = NULL;\n"
+                         "        else\n"
+                         "            dupbase->taskopencount++;\n"
+@@ -1595,16 +1593,27 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "        CopyMem(LIBBASE, newlib, possize);\n"
+                     "        struct __GM_DupBase *dupbase = (struct __GM_DupBase *)newlib;\n"
+                     "        dupbase->oldbase = oldbase;\n"
+-                    "        __aros_setoffsettable((char *)newlib);\n"
++                    "        /* Without memory for a slot no function would find this base */\n"
++                    "        if (!__aros_setoffsettable((char *)newlib))\n"
++                    "        {\n"
++                    "            __freebase(newlib);\n"
++                    "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
++                    "            return NULL;\n"
++                    "        }\n"
+             );
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                         "        dupbase->task = thistask;\n"
+-                        "        if (thistask->tc_Node.ln_Type == NT_PROCESS)\n"
+-                        "             dupbase->retaddr = ((struct Process *)thistask)->pr_ReturnAddr;\n"
++                        "        dupbase->run = CurrentTaskRun();\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->taskopencount = 1;\n"
+-                        "        __GM_SetPerTaskBase((LIBBASETYPEPTR)newlib);\n"
++                        "        if (!__GM_SetPerTaskBase((LIBBASETYPEPTR)newlib))\n"
++                        "        {\n"
++                        "            __aros_setoffsettable((char *)oldbase);\n"
++                        "            __freebase(newlib);\n"
++                        "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
++                        "            return NULL;\n"
++                        "        }\n"
+                 );
+             fprintf(out,
+                     "\n"
+@@ -1617,6 +1626,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                 fprintf(out,
+                     "            __GM_SetPerTaskBase(oldpertaskbase);\n");
+             fprintf(out,
++                    "            __aros_setoffsettable((char *)oldbase);     /* not the one that goes now */\n"
+                     "            __freebase(newlib);\n"
+                     "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+                     "            return NULL;\n"

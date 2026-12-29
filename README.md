@@ -99,6 +99,7 @@ The [roadmap](docs/roadmap.md) separates viability from qualification. The [form
 | | **Slice 2**: two facts in one call | *[done](docs/slice-2.md)*: a library works for itself and for its client in one call. The separation held once each thing was asked for by itself; no obstacle on the other targets |
 | | **Slice 3**: from one holder to another | [run](docs/slice-3.md), with [how a transfer is said](docs/transfer-and-loans.md): until when, and for whom, a resource is kept. [What the three say together](docs/three-slices.md); [rights before mechanisms](docs/rights-before-mechanisms.md) |
 | | **Slice 4**: how things end | run: [the end of a program](docs/slice-4.md), of its threads and of what was lent to it; [the end of a library](docs/slice-4-libraries.md), with C++ and `abort()` |
+| | **The problem that started it** | [#2100 on the four slices](docs/issue-2100-revisited.md): the reported loss of output is gone in our runs. *Drawing with GL and real hardware not shown* |
 | | **Inherited defects** | *next:* [what was set aside as upstream's](docs/roadmap.md#before-the-judgement-the-inherited-defects-again), seen with what is known now |
 | | **Judgement** | the organization against its purpose, the contracts, the earlier lines and today's AROS: go on, change, or go back |
 | **Consolidation** | contract and design, then implementation | written anew in small steps, each taking out the compensation it replaces. *No experimental code is promoted* |

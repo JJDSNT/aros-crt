@@ -180,6 +180,10 @@ Which CPUs were used was not recorded: these runs say nothing about several CPUs
 
 **m68k, not explained:** an address error in the process that `ends` starts, *in unchanged AROS and in the slice,* one guest each, not in others. Not of this series' making; its cause is not known (F124).
 
+**Suite 2.7 on the final form:** 134 pass, 25 fail, every verdict as with the first series. *The 25 are not explained by that.*
+
+**The problem of #2100** on this form: [a page of its own](issue-2100-revisited.md).
+
 ## 10. Limits
 
 - Destructors at the unloading wait under `Forbid()` (F56).

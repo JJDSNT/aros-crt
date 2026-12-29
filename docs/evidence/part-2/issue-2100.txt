@@ -1,0 +1,2349 @@
+docs/issue-2100-revisited.md, 2026-12-29. Reduced to printable lines. pa pu: unchanged (5e07+close1), pr: unchanged 5e07; pn1-3: slices, programs linked again; po1-3: slices, programs linked with the unchanged SDK; ra-k, ra-S10: R1 driver, unchanged and slices; t-oa64-s5 t-ob64-s5: emulated Raspberry Pi 3, slices. oa ob oc: first runs, condition not met, not counted
+
+##### oa-s1
+[oa-s1] Echo x
+glink
+stdprobe p1 >RAM:p1.log
+stdprobe p2 >RAM:p2.log
+stdprobe p3 >RAM:p3.log: rc 0
+    x
+[oa-s1] Type RAM:p1.log: rc 0
+    p1 task=4320FFD0 retaddr=43803DF0 Output=431D7AB0 CES=431AAC90 PosixCBase=437C1BE0 StdCIOBase=42D2DC10 _stdout=42CAA050 _stderr=42CAA0B0 stdout=42CAA050
+    p1: printf line
+[oa-s1] Type RAM:p2.log: rc 0
+    p2 task=4320FFD0 retaddr=43803DF0 Output=431D7AB0 CES=431AAC90 PosixCBase=437C1BE0 StdCIOBase=42D2DC10 _stdout=42CAA050 _stderr=42CAA0B0 stdout=42CAA050
+    p2: printf line
+[oa-s1] Type RAM:p3.log: rc 0
+    p3 task=4320FFD0 retaddr=43803DF0 Output=431D7AB0 CES=431AAC90 PosixCBase=437C1BE0 StdCIOBase=42D2DC10 _stdout=42CAA050 _stderr=42CAA0B0 stdout=42CAA050
+    p3: printf line
+
+##### oa-s2
+[oa-s2] Echo x
+stdprobe before RAM:prov.log >RAM:before.log
+glstdprobe first RAM:prov.log
+Wait 5
+stdprobe after1 RAM:prov.log >RAM:after1.log
+stdprobe after2 RAM:prov.log >RAM:after2.log: rc 0
+    x
+[oa-s2] Type RAM:before.log: rc 0
+    before: printf line
+[oa-s2] Type RAM:after1.log: rc 0
+    after1: printf line
+[oa-s2] Type RAM:after2.log: rc 0
+    after2: printf line
+[oa-s2] Type RAM:prov.log: rc 0
+    before task=428B2FD0 retaddr=42B1B3C0 Output=429FC820 CES=4284DC90 PosixCBase=423D1470 StdCIOBase=42A93D80 _stdout=42853260 _stderr=428532C0 stdout=42853260
+    first task=428B2FD0 retaddr=42B1B3C0 Output=428B36A0 CES=4284DC90 PosixCBase=42E4A060 StdCIOBase=42356390 _stdout=42853260 _stderr=428532C0 stdout=42853260
+    after1 task=428B2FD0 retaddr=42EA3EB0 Output=42A5CD10 CES=4284DC90 PosixCBase=424496B0 StdCIOBase=42AF6880 _stdout=4244B0D0 _stderr=4244B130 stdout=4244B0D0
+    after2 task=428B2FD0 retaddr=42EA3EB0 Output=42A5CD10 CES=4284DC90 PosixCBase=424496B0 StdCIOBase=42AF6880 _stdout=4244B0D0 _stderr=4244B130 stdout=4244B0D0
+
+##### oa-s3
+[oa-s3] Echo x
+glink >RAM:g.log
+stdprobe p1 >RAM:p1.log
+stdprobe p2 >RAM:p2.log
+big >RAM:p3.log
+big >RAM:p4.log
+big >RAM:p5.log: rc 0
+    x
+[oa-s3] Type RAM:g.log: rc 0
+    glink: 00000000416a1070
+[oa-s3] Type RAM:p1.log: rc 0
+    p1 task=41C6A1B0 retaddr=49ACC690 Output=41AA9D20 CES=41C6AE00 PosixCBase=498FCD20 StdCIOBase=415A5F20 _stdout=416A1120 _stderr=416A1180 stdout=416A1120
+    p1: printf line
+[oa-s3] Type RAM:p2.log: rc 0
+    p2 task=41C6A1B0 retaddr=49ACC690 Output=41AA9D20 CES=41C6AE00 PosixCBase=498FCD20 StdCIOBase=415A5F20 _stdout=416A1120 _stderr=416A1180 stdout=416A1120
+    p2: printf line
+[oa-s3] Type RAM:p3.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[oa-s3] Type RAM:p4.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[oa-s3] Type RAM:p5.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### oa-s4
+[oa-s4] Echo x
+MakeDir RAM:f
+pcfd >RAM:f/1
+pcfd >RAM:f/2
+ol freetype2.library >RAM:f/3
+pcfd >RAM:f/4
+pcfd >RAM:f/5
+big >RAM:f/6
+pcfd >RAM:f/7
+pcfd >RAM:f/8
+big >RAM:f/9: rc 0
+    x
+[oa-s4] Type RAM:f/1: rc 0
+    pc: posixc base 0000000042ba7470, fd 1 0000000043080930, Output() 0000000043080930: same
+[oa-s4] Type RAM:f/2: rc 0
+    pc: posixc base 0000000042ba7470, fd 1 0000000043080930, Output() 0000000043080930: same
+[oa-s4] Type RAM:f/3: rc 0
+    ol: freetype2.library opened and closed
+[oa-s4] Type RAM:f/4: rc 0
+    pc: posixc base 0000000042ba7470, fd 1 0000000043080930, Output() 0000000043080930: same
+[oa-s4] Type RAM:f/5: rc 0
+    pc: posixc base 0000000042ba7470, fd 1 0000000043080930, Output() 0000000043080930: same
+[oa-s4] Type RAM:f/6: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[oa-s4] Type RAM:f/7: rc 0
+    pc: posixc base 0000000042ba7470, fd 1 0000000043080930, Output() 0000000043080930: same
+[oa-s4] Type RAM:f/8: rc 0
+    pc: posixc base 0000000042ba7470, fd 1 0000000043080930, Output() 0000000043080930: same
+[oa-s4] Type RAM:f/9: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### oa-s5
+[oa-s5] Echo x
+stdprobe b1 >RAM:b1
+stdprobe b2 >RAM:b2
+glstdprobe gl
+stdprobe a1 >RAM:a1
+stdprobe a2 >RAM:a2
+stdprobe a3 >RAM:a3
+stdprobe a4 >RAM:a4: rc 0
+    x
+[oa-s5] Type RAM:b1: rc 0
+    b1 task=41F0EFD0 retaddr=421773C0 Output=42058820 CES=41EA9C90 PosixCBase=41A2D470 StdCIOBase=420F7030 _stdout=41EAF260 _stderr=41EAF2C0 stdout=41EAF260
+    b1: printf line
+[oa-s5] Type RAM:b2: rc 0
+    b2 task=41F0EFD0 retaddr=421773C0 Output=42058820 CES=41EA9C90 PosixCBase=41A2D470 StdCIOBase=420F7030 _stdout=41EAF260 _stderr=41EAF2C0 stdout=41EAF260
+    b2: printf line
+[oa-s5] Type RAM:a1: rc 0
+    a1 task=41F0EFD0 retaddr=49ACC340 Output=4229E2A0 CES=41EA9C90 PosixCBase=41AA56B0 StdCIOBase=42152880 _stdout=41AA70D0 _stderr=41AA7130 stdout=41AA70D0
+    a1: printf line
+[oa-s5] Type RAM:a2: rc 0
+    a2 task=41F0EFD0 retaddr=49ACC340 Output=4229E2A0 CES=41EA9C90 PosixCBase=41AA56B0 StdCIOBase=42152880 _stdout=41AA70D0 _stderr=41AA7130 stdout=41AA70D0
+    a2: printf line
+[oa-s5] Type RAM:a3: rc 0
+    a3 task=41F0EFD0 retaddr=49ACC340 Output=4229E2A0 CES=41EA9C90 PosixCBase=41AA56B0 StdCIOBase=42152880 _stdout=41AA70D0 _stderr=41AA7130 stdout=41AA70D0
+    a3: printf line
+[oa-s5] Type RAM:a4: rc 0
+    a4 task=41F0EFD0 retaddr=49ACC340 Output=4229E2A0 CES=41EA9C90 PosixCBase=498FC470 StdCIOBase=42137720 _stdout=41AA7130 _stderr=41AA7190 stdout=41AA7130
+    a4: printf line
+
+##### oa-s6
+[oa-s6] Echo x
+stdprobe b1 >RAM:b1
+Run >NIL: <NIL: glstdprobe gl
+Wait 6
+stdprobe a1 >RAM:a1
+stdprobe a2 >RAM:a2: rc 0
+    x
+[oa-s6] Type RAM:b1: rc 0
+    b1 task=42FF6C50 retaddr=43115620 Output=42EA7E90 CES=42E4EF00 PosixCBase=429CB470 StdCIOBase=4308DD30 _stdout=42EACC60 _stderr=42EACCC0 stdout=42EACC60
+    b1: printf line
+[oa-s6] Type RAM:a1: rc 0
+    a1 task=42FF6C50 retaddr=43469EC0 Output=42EA7E90 CES=42E4EF00 PosixCBase=434141A0 StdCIOBase=43416110 _stdout=429C9EE0 _stderr=429C9F40 stdout=429C9EE0
+    a1: printf line
+[oa-s6] Type RAM:a2: rc 0
+    a2 task=42FF6C50 retaddr=43469EC0 Output=42EA7E90 CES=42E4EF00 PosixCBase=434141A0 StdCIOBase=43416110 _stdout=429C9EE0 _stderr=429C9F40 stdout=429C9EE0
+    a2: printf line
+
+##### ob-s1
+[ob-s1] Echo x
+glink
+stdprobe p1 >RAM:p1.log
+stdprobe p2 >RAM:p2.log
+stdprobe p3 >RAM:p3.log: rc 0
+    x
+[ob-s1] Type RAM:p1.log: rc 0
+    p1 task=42D543C0 retaddr=42E5D300 Output=4266E930 CES=42BFF0B0 PosixCBase=43199010 StdCIOBase=430F5D80 _stdout=426902C8 _stderr=42690328 stdout=426902C8
+    p1: printf line
+[ob-s1] Type RAM:p2.log: rc 0
+    p2 task=42D543C0 retaddr=42E5D300 Output=4266E930 CES=42BFF0B0 PosixCBase=43199010 StdCIOBase=430F5D80 _stdout=426902C8 _stderr=42690328 stdout=426902C8
+    p2: printf line
+[ob-s1] Type RAM:p3.log: rc 0
+    p3 task=42D543C0 retaddr=42E5D300 Output=4266E930 CES=42BFF0B0 PosixCBase=43199010 StdCIOBase=430F5D80 _stdout=426902C8 _stderr=42690328 stdout=426902C8
+    p3: printf line
+
+##### ob-s2
+[ob-s2] Echo x
+stdprobe before RAM:prov.log >RAM:before.log
+glstdprobe first RAM:prov.log
+Wait 5
+stdprobe after1 RAM:prov.log >RAM:after1.log
+stdprobe after2 RAM:prov.log >RAM:after2.log: rc 0
+    x
+[ob-s2] Type RAM:before.log: rc 0
+    before: printf line
+[ob-s2] Type RAM:after1.log: rc 0
+    after1: printf line
+[ob-s2] Type RAM:after2.log: rc 0
+    after2: printf line
+[ob-s2] Type RAM:prov.log: rc 0
+    before task=42D2E300 retaddr=42E5C080 Output=42BCC7E0 CES=42BA50E0 PosixCBase=42713820 StdCIOBase=42714070 _stdout=42D2D618 _stderr=42D2D678 stdout=42D2D618
+    first task=42D2E300 retaddr=42E5C080 Output=42C04590 CES=42BA50E0 PosixCBase=43194AB0 StdCIOBase=431AD600 _stdout=43159F18 _stderr=43159F78 stdout=43159F18
+    after1 task=42D2E300 retaddr=42E5C080 Output=42D9E670 CES=42BA50E0 PosixCBase=42DD3FB0 StdCIOBase=4278F2D0 _stdout=43159F18 _stderr=43159F78 stdout=43159F18
+    after2 task=42D2E300 retaddr=42E5C080 Output=42D9E670 CES=42BA50E0 PosixCBase=42DD3FB0 StdCIOBase=4278F2D0 _stdout=43159F18 _stderr=43159F78 stdout=43159F18
+
+##### ob-s3
+[ob-s3] Echo x
+glink >RAM:g.log
+stdprobe p1 >RAM:p1.log
+stdprobe p2 >RAM:p2.log
+big >RAM:p3.log
+big >RAM:p4.log
+big >RAM:p5.log: rc 0
+    x
+[ob-s3] Type RAM:g.log: rc 0
+    glink: 0000000042e73fe0
+[ob-s3] Type RAM:p1.log: rc 0
+    p1 task=42D55430 retaddr=42E5E080 Output=42D54E40 CES=42BA3B80 PosixCBase=42E7BCA0 StdCIOBase=426B37D0 _stdout=4311C5C8 _stderr=4311C628 stdout=4311C5C8
+    p1: printf line
+[ob-s3] Type RAM:p2.log: rc 0
+    p2 task=42D55430 retaddr=42E5E080 Output=42D54E40 CES=42BA3B80 PosixCBase=42E7BCA0 StdCIOBase=426B37D0 _stdout=42BD4C78 _stderr=42BD4CD8 stdout=42BD4C78
+    p2: printf line
+[ob-s3] Type RAM:p3.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[ob-s3] Type RAM:p4.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[ob-s3] Type RAM:p5.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### ob-s4
+[ob-s4] Echo x
+MakeDir RAM:f
+pcfd >RAM:f/1
+pcfd >RAM:f/2
+ol freetype2.library >RAM:f/3
+pcfd >RAM:f/4
+pcfd >RAM:f/5
+big >RAM:f/6
+pcfd >RAM:f/7
+pcfd >RAM:f/8
+big >RAM:f/9: rc 0
+    x
+[ob-s4] Type RAM:f/1: rc 0
+    pc: posixc base 0000000042ee6820, fd 1 00000000433ab1f0, Output() 00000000433ab1f0: same
+[ob-s4] Type RAM:f/2: rc 0
+    pc: posixc base 0000000042ee6820, fd 1 00000000433ab1f0, Output() 00000000433ab1f0: same
+[ob-s4] Type RAM:f/3: rc 0
+    ol: freetype2.library opened and closed
+[ob-s4] Type RAM:f/4: rc 0
+    pc: posixc base 00000000435a5eb0, fd 1 00000000433ab1f0, Output() 00000000433ab1f0: same
+[ob-s4] Type RAM:f/5: rc 0
+    pc: posixc base 00000000435a5eb0, fd 1 00000000433ab1f0, Output() 00000000433ab1f0: same
+[ob-s4] Type RAM:f/6: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[ob-s4] Type RAM:f/7: rc 0
+    pc: posixc base 00000000435a5eb0, fd 1 00000000433ab1f0, Output() 00000000433ab1f0: same
+[ob-s4] Type RAM:f/8: rc 0
+    pc: posixc base 00000000435a5eb0, fd 1 00000000433ab1f0, Output() 00000000433ab1f0: same
+[ob-s4] Type RAM:f/9: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### ob-s5
+[ob-s5] Echo x
+stdprobe b1 >RAM:b1
+stdprobe b2 >RAM:b2
+glstdprobe gl
+stdprobe a1 >RAM:a1
+stdprobe a2 >RAM:a2
+stdprobe a3 >RAM:a3
+stdprobe a4 >RAM:a4: rc 0
+    x
+[ob-s5] Type RAM:b1: rc 0
+    b1 task=428A9FB0 retaddr=429B4080 Output=423F9CE0 CES=421C6150 PosixCBase=42B6D5B0 StdCIOBase=42B71180 _stdout=4272ACD8 _stderr=4272AD38 stdout=4272ACD8
+    b1: printf line
+[ob-s5] Type RAM:b2: rc 0
+    b2 task=428A9FB0 retaddr=429B4080 Output=423F9CE0 CES=421C6150 PosixCBase=42B6D5B0 StdCIOBase=42B71180 _stdout=4272ACD8 _stderr=4272AD38 stdout=4272ACD8
+    b2: printf line
+[ob-s5] Type RAM:a1: rc 0
+    a1 task=428A9FB0 retaddr=429B4080 Output=422F2FF0 CES=421C6150 PosixCBase=422E83E0 StdCIOBase=4226A710 _stdout=422EA008 _stderr=422EA068 stdout=422EA008
+    a1: printf line
+[ob-s5] Type RAM:a2: rc 0
+    a2 task=428A9FB0 retaddr=429B4080 Output=422F2FF0 CES=421C6150 PosixCBase=422E83E0 StdCIOBase=4226A710 _stdout=422EA008 _stderr=422EA068 stdout=422EA008
+    a2: printf line
+[ob-s5] Type RAM:a3: rc 0
+    a3 task=428A9FB0 retaddr=429B4080 Output=422F2FF0 CES=421C6150 PosixCBase=422E83E0 StdCIOBase=4226A710 _stdout=422EA008 _stderr=422EA068 stdout=422EA008
+    a3: printf line
+[ob-s5] Type RAM:a4: rc 0
+    a4 task=428A9FB0 retaddr=429B4080 Output=422F2FF0 CES=421C6150 PosixCBase=42CF35E0 StdCIOBase=42D084E0 _stdout=422E9E68 _stderr=422E9EC8 stdout=422E9E68
+    a4: printf line
+
+##### ob-s6
+[ob-s6] Echo x
+stdprobe b1 >RAM:b1
+Run >NIL: <NIL: glstdprobe gl
+Wait 6
+stdprobe a1 >RAM:a1
+stdprobe a2 >RAM:a2: rc 0
+    x
+[ob-s6] Type RAM:b1: rc 0
+    b1 task=41C8E0D0 retaddr=41DBC080 Output=41621D40 CES=41B05C00 PosixCBase=41D31D10 StdCIOBase=41647210 _stdout=41B06708 _stderr=41B06768 stdout=41B06708
+    b1: printf line
+[ob-s6] Type RAM:a1: rc 0
+    a1 task=41C8E0D0 retaddr=49A98B20 Output=41B023A0 CES=41B05C00 PosixCBase=41D31D10 StdCIOBase=41646300 _stdout=49A00C18 _stderr=49A00C78 stdout=49A00C18
+    a1: printf line
+[ob-s6] Type RAM:a2: rc 0
+    a2 task=41C8E0D0 retaddr=49A98B20 Output=41B023A0 CES=41B05C00 PosixCBase=41D31D10 StdCIOBase=499ED1F0 _stdout=41B06708 _stderr=41B06768 stdout=41B06708
+    a2: printf line
+
+##### oc-s1
+[oc-s1] Echo x
+glink
+stdprobe p1 >RAM:p1.log
+stdprobe p2 >RAM:p2.log
+stdprobe p3 >RAM:p3.log: rc 0
+    x
+[oc-s1] Type RAM:p1.log: rc 0
+    p1 task=42C19040 retaddr=42ED0FF0 Output=42C79260 CES=42C79400 PosixCBase=428053E0 StdCIOBase=427884F0 _stdout=431CCF18 _stderr=431CCF78 stdout=431CCF18
+    p1: printf line
+[oc-s1] Type RAM:p2.log: rc 0
+    p2 task=42C19040 retaddr=42ED0FF0 Output=42C79260 CES=42C79400 PosixCBase=428053E0 StdCIOBase=427884F0 _stdout=431CCF18 _stderr=431CCF78 stdout=431CCF18
+    p2: printf line
+[oc-s1] Type RAM:p3.log: rc 0
+    p3 task=42C19040 retaddr=42ED0FF0 Output=42C79260 CES=42C79400 PosixCBase=428053E0 StdCIOBase=427884F0 _stdout=431CCF18 _stderr=431CCF78 stdout=431CCF18
+    p3: printf line
+
+##### oc-s2
+[oc-s2] Echo x
+stdprobe before RAM:prov.log >RAM:before.log
+glstdprobe first RAM:prov.log
+Wait 5
+stdprobe after1 RAM:prov.log >RAM:after1.log
+stdprobe after2 RAM:prov.log >RAM:after2.log: rc 0
+    x
+[oc-s2] Type RAM:before.log: rc 0
+    before: printf line
+[oc-s2] Type RAM:after1.log: rc 0
+    after1: printf line
+[oc-s2] Type RAM:after2.log: rc 0
+    after2: printf line
+[oc-s2] Type RAM:prov.log: rc 0
+    before task=431F2DA0 retaddr=43444080 Output=431EC040 CES=431EC9C0 PosixCBase=42CFB820 StdCIOBase=42CFC070 _stdout=431EAE28 _stderr=431EAE88 stdout=431EAE28
+    first task=431F2DA0 retaddr=43444080 Output=43188960 CES=431EC9C0 PosixCBase=4377C570 StdCIOBase=43795200 _stdout=43741E68 _stderr=43741EC8 stdout=43741E68
+    after1 task=431F2DA0 retaddr=43444080 Output=431EC8D0 CES=431EC9C0 PosixCBase=433BB7F0 StdCIOBase=42D774E0 _stdout=43741E68 _stderr=43741EC8 stdout=43741E68
+    after2 task=431F2DA0 retaddr=43444080 Output=431EC8D0 CES=431EC9C0 PosixCBase=433BB7F0 StdCIOBase=42D774E0 _stdout=43741E68 _stderr=43741EC8 stdout=43741E68
+
+##### oc-s3
+[oc-s3] Echo x
+glink >RAM:g.log
+stdprobe p1 >RAM:p1.log
+stdprobe p2 >RAM:p2.log
+big >RAM:p3.log
+big >RAM:p4.log
+big >RAM:p5.log: rc 0
+    x
+[oc-s3] Type RAM:g.log: rc 0
+    glink: 0000000042ccaf90
+[oc-s3] Type RAM:p1.log: rc 0
+    p1 task=428AEC90 retaddr=42D453A0 Output=42B77860 CES=4273EC60 PosixCBase=42946790 StdCIOBase=42CCAF10 _stdout=422022C8 _stderr=42202328 stdout=422022C8
+    p1: printf line
+[oc-s3] Type RAM:p2.log: rc 0
+    p2 task=428AEC90 retaddr=42D453A0 Output=42B77860 CES=4273EC60 PosixCBase=42946790 StdCIOBase=42CCAF10 _stdout=422022C8 _stderr=42202328 stdout=422022C8
+    p2: printf line
+[oc-s3] Type RAM:p3.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[oc-s3] Type RAM:p4.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[oc-s3] Type RAM:p5.log: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### oc-s4
+[oc-s4] Echo x
+MakeDir RAM:f
+pcfd >RAM:f/1
+pcfd >RAM:f/2
+ol freetype2.library >RAM:f/3
+pcfd >RAM:f/4
+pcfd >RAM:f/5
+big >RAM:f/6
+pcfd >RAM:f/7
+pcfd >RAM:f/8
+big >RAM:f/9: rc 0
+    x
+[oc-s4] Type RAM:f/1: rc 0
+    pc: posixc base 0000000041f30820, fd 1 0000000041e8b070, Output() 0000000041e8b070: same
+[oc-s4] Type RAM:f/2: rc 0
+    pc: posixc base 0000000041f30820, fd 1 0000000041e8b070, Output() 0000000041e8b070: same
+[oc-s4] Type RAM:f/3: rc 0
+    ol: freetype2.library opened and closed
+[oc-s4] Type RAM:f/4: rc 0
+    pc: posixc base 00000000425ef920, fd 1 0000000041e8b070, Output() 0000000041e8b070: same
+[oc-s4] Type RAM:f/5: rc 0
+    pc: posixc base 00000000425ef920, fd 1 0000000041e8b070, Output() 0000000041e8b070: same
+[oc-s4] Type RAM:f/6: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[oc-s4] Type RAM:f/7: rc 0
+    pc: posixc base 00000000425ef920, fd 1 0000000041e8b070, Output() 0000000041e8b070: same
+[oc-s4] Type RAM:f/8: rc 0
+    pc: posixc base 00000000425ef920, fd 1 0000000041e8b070, Output() 0000000041e8b070: same
+[oc-s4] Type RAM:f/9: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### oc-s5
+[oc-s5] Echo x
+stdprobe b1 >RAM:b1
+stdprobe b2 >RAM:b2
+glstdprobe gl
+stdprobe a1 >RAM:a1
+stdprobe a2 >RAM:a2
+stdprobe a3 >RAM:a3
+stdprobe a4 >RAM:a4: rc 0
+    x
+[oc-s5] Type RAM:b1: rc 0
+    b1 task=42186460 retaddr=4228F080 Output=41F88D60 CES=421853F0 PosixCBase=41B46820 StdCIOBase=422071E0 _stdout=42005E08 _stderr=42005E68 stdout=42005E08
+    b1: printf line
+[oc-s5] Type RAM:b2: rc 0
+    b2 task=42186460 retaddr=4228F080 Output=41F88D60 CES=421853F0 PosixCBase=41B46820 StdCIOBase=422071E0 _stdout=42005E08 _stderr=42005E68 stdout=42005E08
+    b2: printf line
+[oc-s5] Type RAM:a1: rc 0
+    a1 task=42186460 retaddr=4228F080 Output=41FD6510 CES=421853F0 PosixCBase=422067A0 StdCIOBase=41BC22D0 _stdout=41B32D28 _stderr=41B32D88 stdout=41B32D28
+    a1: printf line
+[oc-s5] Type RAM:a2: rc 0
+    a2 task=42186460 retaddr=4228F080 Output=41FD6510 CES=421853F0 PosixCBase=422067A0 StdCIOBase=41BC22D0 _stdout=41B32D28 _stderr=41B32D88 stdout=41B32D28
+    a2: printf line
+[oc-s5] Type RAM:a3: rc 0
+    a3 task=42186460 retaddr=4228F080 Output=41FD6510 CES=421853F0 PosixCBase=422067A0 StdCIOBase=41BC22D0 _stdout=41B32D28 _stderr=41B32D88 stdout=41B32D28
+    a3: printf line
+[oc-s5] Type RAM:a4: rc 0
+    a4 task=42186460 retaddr=4228F080 Output=41FD6510 CES=421853F0 PosixCBase=422067A0 StdCIOBase=49A96E60 _stdout=41B32D28 _stderr=41B32D88 stdout=41B32D28
+    a4: printf line
+
+##### oc-s6
+[oc-s6] Echo x
+stdprobe b1 >RAM:b1
+Run >NIL: <NIL: glstdprobe gl
+Wait 6
+stdprobe a1 >RAM:a1
+stdprobe a2 >RAM:a2: rc 0
+    x
+[oc-s6] Type RAM:b1: rc 0
+    b1 task=41F91210 retaddr=420BF0E0 Output=418D1010 CES=418D1090 PosixCBase=41976820 StdCIOBase=420019D0 _stdout=41FB5818 _stderr=41FB5878 stdout=41FB5818
+    b1: printf line
+[oc-s6] Type RAM:a1: rc 0
+    a1 task=41F91210 retaddr=49A981A0 Output=41FB6720 CES=418D1090 PosixCBase=49A3FD00 StdCIOBase=49A41C70 _stdout=41975298 _stderr=419752F8 stdout=41975298
+    a1: printf line
+[oc-s6] Type RAM:a2: rc 0
+    a2 task=41F91210 retaddr=49A981A0 Output=41FB6720 CES=418D1090 PosixCBase=49A3FD00 StdCIOBase=49A41C70 _stdout=41975298 _stderr=419752F8 stdout=41975298
+    a2: printf line
+
+##### pa-ft-100000
+[pa-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pa-ft-100000] Type RAM:prov: rc 0
+    b1 task=421301F0 retaddr=423B0AF0 Output=422B98F0 CES=422B9790 PosixCBase=41C8E470 StdCIOBase=49A02DB0 _stdout=422A90E0 _stderr=422A9140 stdout=422A90E0
+    op task=421301F0 retaddr=423B0AF0 Output=4212F3E0 CES=422B9790 PosixCBase=41C8E470 StdCIOBase=49A02DB0 _stdout=422A90E0 _stderr=422A9140 stdout=422A90E0
+    a1 task=421301F0 retaddr=423B0AF0 Output=422AA520 CES=422B9790 PosixCBase=41C8E470 StdCIOBase=49A02DB0 _stdout=422A90E0 _stderr=422A9140 stdout=422A90E0
+    a2 task=421301F0 retaddr=423B0AF0 Output=422AA520 CES=422B9790 PosixCBase=41C8E470 StdCIOBase=49A02DB0 _stdout=422A90E0 _stderr=422A9140 stdout=422A90E0
+    a3 task=421301F0 retaddr=423B0AF0 Output=422AA520 CES=422B9790 PosixCBase=41C8E470 StdCIOBase=49A02DB0 _stdout=422A90E0 _stderr=422A9140 stdout=422A90E0
+[pa-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pa-ft-100000] Type RAM:a1: rc 0
+[pa-ft-100000] Type RAM:a2: rc 0
+[pa-ft-100000] Type RAM:a3: rc 0
+[pa-ft-100000] Type RAM:a4: rc 0
+
+##### pa-ft-1000000
+[pa-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pa-ft-1000000] Type RAM:prov: rc 0
+    b1 task=431DAFD0 retaddr=4384BE40 Output=43177080 CES=43175C90 PosixCBase=42CF9470 StdCIOBase=433BBD80 _stdout=4317B260 _stderr=4317B2C0 stdout=4317B260
+    op task=431DAFD0 retaddr=4384BE40 Output=431DB6A0 CES=43175C90 PosixCBase=42CF9470 StdCIOBase=433BBD80 _stdout=4317B260 _stderr=4317B2C0 stdout=4317B260
+    a1 task=431DAFD0 retaddr=4384BE40 Output=431A2AB0 CES=43175C90 PosixCBase=42CF9470 StdCIOBase=433887B0 _stdout=4317B260 _stderr=4317B2C0 stdout=4317B260
+    a2 task=431DAFD0 retaddr=4384BE40 Output=431A2AB0 CES=43175C90 PosixCBase=42CF9470 StdCIOBase=433887B0 _stdout=4317B260 _stderr=4317B2C0 stdout=4317B260
+    a3 task=431DAFD0 retaddr=4384BE40 Output=431A2AB0 CES=43175C90 PosixCBase=42CF9470 StdCIOBase=433887B0 _stdout=4317B260 _stderr=4317B2C0 stdout=4317B260
+[pa-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pa-ft-1000000] Type RAM:a1: rc 0
+[pa-ft-1000000] Type RAM:a2: rc 0
+[pa-ft-1000000] Type RAM:a3: rc 0
+[pa-ft-1000000] Type RAM:a4: rc 0
+
+##### pa-ft-40000
+[pa-ft-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pa-ft-40000] Type RAM:prov: rc 0
+    b1 task=419446F0 retaddr=414AF690 Output=41AEE1A0 CES=41B03790 PosixCBase=414C2470 StdCIOBase=499DB810 _stdout=41ADD0E0 _stderr=41ADD140 stdout=41ADD0E0
+    op task=419446F0 retaddr=414AF690 Output=41AEE220 CES=41B03790 PosixCBase=414C2470 StdCIOBase=499DB810 _stdout=41ADD0E0 _stderr=41ADD140 stdout=41ADD0E0
+    a1 task=419446F0 retaddr=41446B30 Output=41AEE0C0 CES=41B03790 PosixCBase=415412F0 StdCIOBase=49A41E80 _stdout=41B81E40 _stderr=41B81EA0 stdout=41B81E40
+    a2 task=419446F0 retaddr=41446B30 Output=41AEE0C0 CES=41B03790 PosixCBase=415412F0 StdCIOBase=49A41E80 _stdout=41B81E40 _stderr=41B81EA0 stdout=41B81E40
+    a3 task=419446F0 retaddr=41446B30 Output=41AEE0C0 CES=41B03790 PosixCBase=415412F0 StdCIOBase=49A41E80 _stdout=41B81E40 _stderr=41B81EA0 stdout=41B81E40
+[pa-ft-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pa-ft-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pa-ft-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pa-ft-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pa-ft-40000] Type RAM:a4: rc 0
+
+##### pa-gl-100000
+[pa-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pa-gl-100000] Type RAM:prov: rc 0
+    b1 task=41E331B0 retaddr=41F15AF0 Output=4187C480 CES=41E33E00 PosixCBase=417F3470 StdCIOBase=49A00A40 _stdout=41C762F0 _stderr=41C76350 stdout=41C762F0
+    gl task=41E331B0 retaddr=41F15AF0 Output=4187C0C0 CES=41E33E00 PosixCBase=41F48430 StdCIOBase=41EB5020 _stdout=41C762F0 _stderr=41C76350 stdout=41C762F0
+    a1 task=41E331B0 retaddr=41F15AF0 Output=41C72D20 CES=41E33E00 PosixCBase=41F48430 StdCIOBase=41EB2D00 _stdout=41C762F0 _stderr=41C76350 stdout=41C762F0
+    a2 task=41E331B0 retaddr=41F15AF0 Output=41C72D20 CES=41E33E00 PosixCBase=41F48430 StdCIOBase=41EB2D00 _stdout=41C762F0 _stderr=41C76350 stdout=41C762F0
+    a3 task=41E331B0 retaddr=41F15AF0 Output=41C72D20 CES=41E33E00 PosixCBase=41F48430 StdCIOBase=41EB2D00 _stdout=41C762F0 _stderr=41C76350 stdout=41C762F0
+[pa-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pa-gl-100000] Type RAM:a1: rc 0
+[pa-gl-100000] Type RAM:a2: rc 0
+[pa-gl-100000] Type RAM:a3: rc 0
+[pa-gl-100000] Type RAM:a4: rc 0
+
+##### pa-gl-1000000
+[pa-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pa-gl-1000000] Type RAM:prov: rc 0
+    b1 task=4219B0E0 retaddr=49B4B1C0 Output=4219BEC0 CES=41FDBEA0 PosixCBase=41B5B470 StdCIOBase=499A95D0 _stdout=41FDEB00 _stderr=41FDEB60 stdout=41FDEB00
+    gl task=4219B0E0 retaddr=49B4B1C0 Output=41FDAE20 CES=41FDBEA0 PosixCBase=422D1300 StdCIOBase=41AD6F20 _stdout=4221C8D0 _stderr=4221C930 stdout=4221C8D0
+    a1 task=4219B0E0 retaddr=49B4B1C0 Output=4203D3D0 CES=41FDBEA0 PosixCBase=422D1300 StdCIOBase=422DB600 _stdout=4221C8D0 _stderr=4221C930 stdout=4221C8D0
+    a2 task=4219B0E0 retaddr=49B4B1C0 Output=4203D3D0 CES=41FDBEA0 PosixCBase=422D1300 StdCIOBase=422DB600 _stdout=4221C8D0 _stderr=4221C930 stdout=4221C8D0
+    a3 task=4219B0E0 retaddr=49B4B1C0 Output=4203D3D0 CES=41FDBEA0 PosixCBase=422D1300 StdCIOBase=422DB600 _stdout=4221C8D0 _stderr=4221C930 stdout=4221C8D0
+[pa-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pa-gl-1000000] Type RAM:a1: rc 0
+[pa-gl-1000000] Type RAM:a2: rc 0
+[pa-gl-1000000] Type RAM:a3: rc 0
+[pa-gl-1000000] Type RAM:a4: rc 0
+
+##### pa-gl-40000
+[pa-gl-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pa-gl-40000] Type RAM:prov: rc 0
+    b1 task=41848540 retaddr=411F4690 Output=416B6480 CES=416E9050 PosixCBase=41207470 StdCIOBase=418C9D60 _stdout=41847900 _stderr=41847960 stdout=41847900
+    gl task=41848540 retaddr=411F4690 Output=416E8D50 CES=416E9050 PosixCBase=4198FE30 StdCIOBase=41990D30 _stdout=49A409A0 _stderr=49A40A00 stdout=49A409A0
+    a1 task=41848540 retaddr=41938710 Output=411DB0C0 CES=416E9050 PosixCBase=418C9320 StdCIOBase=41990D30 _stdout=4192AF70 _stderr=4192AFD0 stdout=4192AF70
+    a2 task=41848540 retaddr=41938710 Output=411DB0C0 CES=416E9050 PosixCBase=418C9320 StdCIOBase=41990D30 _stdout=4192AF70 _stderr=4192AFD0 stdout=4192AF70
+    a3 task=41848540 retaddr=41938710 Output=411DB0C0 CES=416E9050 PosixCBase=418C9320 StdCIOBase=41990D30 _stdout=4192AF70 _stderr=4192AFD0 stdout=4192AF70
+[pa-gl-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pa-gl-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pa-gl-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pa-gl-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pa-gl-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn1-ft-100000
+[pn1-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn1-ft-100000] Type RAM:prov: rc 0
+    b1 task=42156340 retaddr=4225D740 Output=41AEAD40 CES=42156E70 PosixCBase=41B3C820 StdCIOBase=41B10210 _stdout=41FFBD68 _stderr=41FFBDC8 stdout=41FFBD68
+    op task=42156340 retaddr=4225D740 Output=4202CB40 CES=42156E70 PosixCBase=41B3C820 StdCIOBase=41B10210 _stdout=41FFBD68 _stderr=41FFBDC8 stdout=41FFBD68
+    a1 task=42156340 retaddr=4225D740 Output=421C4CF0 CES=42156E70 PosixCBase=41B3C820 StdCIOBase=41B3D070 _stdout=41FFBD68 _stderr=41FFBDC8 stdout=41FFBD68
+    a2 task=42156340 retaddr=4225D740 Output=421C4CF0 CES=42156E70 PosixCBase=41B3C820 StdCIOBase=41B3D070 _stdout=41FFBD68 _stderr=41FFBDC8 stdout=41FFBD68
+    a3 task=42156340 retaddr=4225D740 Output=421C4CF0 CES=42156E70 PosixCBase=41B3C820 StdCIOBase=41B3D070 _stdout=41FFBD68 _stderr=41FFBDC8 stdout=41FFBD68
+[pn1-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pn1-ft-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pn1-ft-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pn1-ft-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pn1-ft-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn1-ft-1000000
+[pn1-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn1-ft-1000000] Type RAM:prov: rc 0
+    b1 task=42CD9440 retaddr=432114F0 Output=4266DD40 CES=42B520C0 PosixCBase=426BF820 StdCIOBase=42D4BE90 _stdout=42C77798 _stderr=42C777F8 stdout=42C77798
+    op task=42CD9440 retaddr=432114F0 Output=42C79330 CES=42B520C0 PosixCBase=426BF820 StdCIOBase=42D4BE90 _stdout=42C77798 _stderr=42C777F8 stdout=42C77798
+    a1 task=42CD9440 retaddr=432114F0 Output=42CD93A0 CES=42B520C0 PosixCBase=42D7FE30 StdCIOBase=42D48D80 _stdout=42C77798 _stderr=42C777F8 stdout=42C77798
+    a2 task=42CD9440 retaddr=432114F0 Output=42CD93A0 CES=42B520C0 PosixCBase=42D7FE30 StdCIOBase=42D48D80 _stdout=42C77798 _stderr=42C777F8 stdout=42C77798
+    a3 task=42CD9440 retaddr=432114F0 Output=42CD93A0 CES=42B520C0 PosixCBase=42D7FE30 StdCIOBase=42D48D80 _stdout=42C77798 _stderr=42C777F8 stdout=42C77798
+[pn1-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pn1-ft-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[pn1-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pn1-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pn1-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn1-ft-40000
+[pn1-ft-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn1-ft-40000] Type RAM:prov: rc 0
+    b1 task=4283B400 retaddr=42399910 Output=4283B2B0 CES=42896010 PosixCBase=423AC820 StdCIOBase=42D5C3D0 _stdout=4286BC78 _stderr=4286BCD8 stdout=4286BC78
+    op task=4283B400 retaddr=42399910 Output=4289CA30 CES=42896010 PosixCBase=423AC820 StdCIOBase=42D5C3D0 _stdout=4286BC78 _stderr=4286BCD8 stdout=4286BC78
+    a1 task=4283B400 retaddr=42399910 Output=42896090 CES=42896010 PosixCBase=42A6B6D0 StdCIOBase=423AD170 _stdout=4286BC78 _stderr=4286BCD8 stdout=4286BC78
+    a2 task=4283B400 retaddr=42399910 Output=42896090 CES=42896010 PosixCBase=42A6B6D0 StdCIOBase=423AD170 _stdout=4286BC78 _stderr=4286BCD8 stdout=4286BC78
+    a3 task=4283B400 retaddr=42399910 Output=42896090 CES=42896010 PosixCBase=42A6B6D0 StdCIOBase=423AD170 _stdout=4286BC78 _stderr=4286BCD8 stdout=4286BC78
+[pn1-ft-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pn1-ft-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pn1-ft-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pn1-ft-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pn1-ft-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn1-gl-100000
+[pn1-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn1-gl-100000] Type RAM:prov: rc 0
+    b1 task=42A74F60 retaddr=42BB6F70 Output=428C7240 CES=42A75C50 PosixCBase=42B96B90 StdCIOBase=42BBCBA0 _stdout=42AF44F8 _stderr=42AF4558 stdout=42AF44F8
+    gl task=42A74F60 retaddr=42BAAF20 Output=42390ED0 CES=42A75C50 PosixCBase=42E7C610 StdCIOBase=423BA500 _stdout=42BBC4C8 _stderr=42BBC528 stdout=42BBC4C8
+    a1 task=42A74F60 retaddr=42E931E0 Output=429209F0 CES=42A75C50 PosixCBase=42E94E20 StdCIOBase=42BAACB0 _stdout=42BBC4C8 _stderr=42BBC528 stdout=42BBC4C8
+    a2 task=42A74F60 retaddr=42E931E0 Output=429209F0 CES=42A75C50 PosixCBase=42E94E20 StdCIOBase=42BAACB0 _stdout=42BBC4C8 _stderr=42BBC528 stdout=42BBC4C8
+    a3 task=42A74F60 retaddr=42E931E0 Output=429209F0 CES=42A75C50 PosixCBase=42E94E20 StdCIOBase=42BAACB0 _stdout=42BBC4C8 _stderr=42BBC528 stdout=42BBC4C8
+[pn1-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pn1-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pn1-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pn1-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pn1-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn1-gl-1000000
+[pn1-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn1-gl-1000000] Type RAM:prov: rc 0
+    b1 task=42AD2FC0 retaddr=42FE6530 Output=423EEA20 CES=42AD3CE0 PosixCBase=42494820 StdCIOBase=42468210 _stdout=42954038 _stderr=42954098 stdout=42954038
+    gl task=42AD2FC0 retaddr=42FE6530 Output=42AD3C60 CES=42AD3CE0 PosixCBase=42C12780 StdCIOBase=42C1A400 _stdout=42E9A248 _stderr=42E9A2A8 stdout=42E9A248
+    a1 task=42AD2FC0 retaddr=42FE6530 Output=42442D40 CES=42AD3CE0 PosixCBase=42EDA4D0 StdCIOBase=4250FD20 _stdout=42E9A248 _stderr=42E9A2A8 stdout=42E9A248
+    a2 task=42AD2FC0 retaddr=42FE6530 Output=42442D40 CES=42AD3CE0 PosixCBase=42EDA4D0 StdCIOBase=4250FD20 _stdout=42E9A248 _stderr=42E9A2A8 stdout=42E9A248
+    a3 task=42AD2FC0 retaddr=42FE6530 Output=42442D40 CES=42AD3CE0 PosixCBase=42EDA4D0 StdCIOBase=4250FD20 _stdout=42E9A248 _stderr=42E9A2A8 stdout=42E9A248
+[pn1-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pn1-gl-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[pn1-gl-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pn1-gl-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pn1-gl-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn1-gl-40000
+[pn1-gl-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn1-gl-40000] Type RAM:prov: rc 0
+    b1 task=417E0040 retaddr=4133C910 Output=41840260 CES=41840400 PosixCBase=4134F820 StdCIOBase=49A02B10 _stdout=4198E158 _stderr=4198E1B8 stdout=4198E158
+    gl task=417E0040 retaddr=4133C910 Output=41969AD0 CES=41840400 PosixCBase=41ACD500 StdCIOBase=41AD6660 _stdout=41ACDE88 _stderr=41ACDEE8 stdout=41ACDE88
+    a1 task=417E0040 retaddr=41AD5A30 Output=417DC310 CES=41840400 PosixCBase=41A0F910 StdCIOBase=41AD7A90 _stdout=413CE218 _stderr=413CE278 stdout=413CE218
+    a2 task=417E0040 retaddr=41AD5A30 Output=417DC310 CES=41840400 PosixCBase=41A0F910 StdCIOBase=41AD7A90 _stdout=413CE218 _stderr=413CE278 stdout=413CE218
+    a3 task=417E0040 retaddr=41AD5A30 Output=417DC310 CES=41840400 PosixCBase=41A0F910 StdCIOBase=41AD7A90 _stdout=413CE218 _stderr=413CE278 stdout=413CE218
+[pn1-gl-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pn1-gl-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pn1-gl-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pn1-gl-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pn1-gl-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn2-ft-100000
+[pn2-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn2-ft-100000] Type RAM:prov: rc 0
+    b1 task=41B87460 retaddr=41C7E750 Output=41B16A70 CES=41B16E60 PosixCBase=4155D820 StdCIOBase=4155E070 _stdout=419EC378 _stderr=419EC3D8 stdout=419EC378
+    op task=41B87460 retaddr=41C7E750 Output=414B78A0 CES=41B16E60 PosixCBase=4155D820 StdCIOBase=4155E070 _stdout=419EC378 _stderr=419EC3D8 stdout=419EC378
+    a1 task=41B87460 retaddr=41C7E750 Output=49A032E0 CES=41B16E60 PosixCBase=41C1D1C0 StdCIOBase=499D67F0 _stdout=419EC378 _stderr=419EC3D8 stdout=419EC378
+    a2 task=41B87460 retaddr=41C7E750 Output=49A032E0 CES=41B16E60 PosixCBase=41C1D1C0 StdCIOBase=499D67F0 _stdout=419EC378 _stderr=419EC3D8 stdout=419EC378
+    a3 task=41B87460 retaddr=41C7E750 Output=49A032E0 CES=41B16E60 PosixCBase=41C1D1C0 StdCIOBase=499D67F0 _stdout=419EC378 _stderr=419EC3D8 stdout=419EC378
+[pn2-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pn2-ft-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pn2-ft-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pn2-ft-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pn2-ft-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn2-ft-1000000
+[pn2-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn2-ft-1000000] Type RAM:prov: rc 0
+    b1 task=42731660 retaddr=42C69CD0 Output=425DC120 CES=425D0170 PosixCBase=42AF8760 StdCIOBase=420EB210 _stdout=42730978 _stderr=427309D8 stdout=42730978
+    op task=42731660 retaddr=42C69CD0 Output=425D06E0 CES=425D0170 PosixCBase=42AF8760 StdCIOBase=420EB210 _stdout=42730978 _stderr=427309D8 stdout=42730978
+    a1 task=42731660 retaddr=42C69CD0 Output=420C5D40 CES=425D0170 PosixCBase=42AF8760 StdCIOBase=42B68690 _stdout=42730978 _stderr=427309D8 stdout=42730978
+    a2 task=42731660 retaddr=42C69CD0 Output=420C5D40 CES=425D0170 PosixCBase=42AF8760 StdCIOBase=420EB210 _stdout=42730978 _stderr=427309D8 stdout=42730978
+    a3 task=42731660 retaddr=42C69CD0 Output=420C5D40 CES=425D0170 PosixCBase=42AF8760 StdCIOBase=42B68690 _stdout=42730978 _stderr=427309D8 stdout=42730978
+[pn2-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pn2-ft-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[pn2-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pn2-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pn2-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn2-ft-40000
+[pn2-ft-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn2-ft-40000] Type RAM:prov: rc 0
+    b1 task=429C59D0 retaddr=424C9910 Output=4248AD40 CES=429A0C00 PosixCBase=424DC820 StdCIOBase=424DD070 _stdout=429CBEA8 _stderr=429CBF08 stdout=429CBEA8
+    op task=429C59D0 retaddr=424C9910 Output=42970E00 CES=429A0C00 PosixCBase=424DC820 StdCIOBase=424DD070 _stdout=429CBEA8 _stderr=429CBF08 stdout=429CBEA8
+    a1 task=429C59D0 retaddr=424C9910 Output=42B66D30 CES=429A0C00 PosixCBase=42B9ED80 StdCIOBase=42BFAC00 _stdout=429CBEA8 _stderr=429CBF08 stdout=429CBEA8
+    a2 task=429C59D0 retaddr=424C9910 Output=42B66D30 CES=429A0C00 PosixCBase=42B9ED80 StdCIOBase=42BFAC00 _stdout=429CBEA8 _stderr=429CBF08 stdout=429CBEA8
+    a3 task=429C59D0 retaddr=424C9910 Output=42B66D30 CES=429A0C00 PosixCBase=42B9ED80 StdCIOBase=42BFAC00 _stdout=429CBEA8 _stderr=429CBF08 stdout=429CBEA8
+[pn2-ft-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pn2-ft-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pn2-ft-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pn2-ft-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pn2-ft-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn2-gl-100000
+[pn2-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn2-gl-100000] Type RAM:prov: rc 0
+    b1 task=426ABB40 retaddr=42813740 Output=425AB8A0 CES=4204C860 PosixCBase=420F2820 StdCIOBase=420F3070 _stdout=426AA6A8 _stderr=426AA708 stdout=426AA6A8
+    gl task=426ABB40 retaddr=42813740 Output=425AB920 CES=4204C860 PosixCBase=4284F790 StdCIOBase=428682E0 _stdout=42B38D88 _stderr=42B38DE8 stdout=42B38D88
+    a1 task=426ABB40 retaddr=42813740 Output=425863C0 CES=4204C860 PosixCBase=427B3030 StdCIOBase=4216E2D0 _stdout=42B38D88 _stderr=42B38DE8 stdout=42B38D88
+    a2 task=426ABB40 retaddr=42813740 Output=425863C0 CES=4204C860 PosixCBase=427B3030 StdCIOBase=4216E2D0 _stdout=42B38D88 _stderr=42B38DE8 stdout=42B38D88
+    a3 task=426ABB40 retaddr=42813740 Output=425863C0 CES=4204C860 PosixCBase=427B3030 StdCIOBase=4216E2D0 _stdout=42B38D88 _stderr=42B38DE8 stdout=42B38D88
+[pn2-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pn2-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pn2-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pn2-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pn2-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn2-gl-1000000
+[pn2-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn2-gl-1000000] Type RAM:prov: rc 0
+    b1 task=41F04040 retaddr=49B4C2A0 Output=41F64260 CES=41F64400 PosixCBase=42132980 StdCIOBase=41A47210 _stdout=420B2158 _stderr=420B21B8 stdout=420B2158
+    gl task=41F04040 retaddr=49B4C2A0 Output=4208DAD0 CES=41F64400 PosixCBase=421F0A60 StdCIOBase=421F9000 _stdout=421F13E8 _stderr=421F1448 stdout=421F13E8
+    a1 task=41F04040 retaddr=49B4C2A0 Output=41F00310 CES=41F64400 PosixCBase=41AF03E0 StdCIOBase=419EFCF0 _stdout=41AF2008 _stderr=41AF2068 stdout=41AF2008
+    a2 task=41F04040 retaddr=49B4C2A0 Output=41F00310 CES=41F64400 PosixCBase=41AF03E0 StdCIOBase=419EFCF0 _stdout=41AF2008 _stderr=41AF2068 stdout=41AF2008
+    a3 task=41F04040 retaddr=49B4C2A0 Output=41F00310 CES=41F64400 PosixCBase=41AF03E0 StdCIOBase=419EFCF0 _stdout=41AF2008 _stderr=41AF2068 stdout=41AF2008
+[pn2-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pn2-gl-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[pn2-gl-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pn2-gl-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pn2-gl-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn2-gl-40000
+[pn2-gl-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn2-gl-40000] Type RAM:prov: rc 0
+    b1 task=42725040 retaddr=42281910 Output=42785260 CES=42785400 PosixCBase=42953980 StdCIOBase=42268210 _stdout=428D3158 _stderr=428D31B8 stdout=428D3158
+    gl task=42725040 retaddr=42281910 Output=428AEAD0 CES=42785400 PosixCBase=42A129D0 StdCIOBase=42A1BB50 _stdout=42A13358 _stderr=42A133B8 stdout=42A13358
+    a1 task=42725040 retaddr=42A1AF00 Output=42721310 CES=42785400 PosixCBase=423113E0 StdCIOBase=42A1B8D0 _stdout=42313008 _stderr=42313068 stdout=42313008
+    a2 task=42725040 retaddr=42A1AF00 Output=42721310 CES=42785400 PosixCBase=423113E0 StdCIOBase=42A1B8D0 _stdout=42313008 _stderr=42313068 stdout=42313008
+    a3 task=42725040 retaddr=42A1AF00 Output=42721310 CES=42785400 PosixCBase=423113E0 StdCIOBase=42A1B8D0 _stdout=42313008 _stderr=42313068 stdout=42313008
+[pn2-gl-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pn2-gl-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pn2-gl-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pn2-gl-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pn2-gl-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn3-ft-100000
+[pn3-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn3-ft-100000] Type RAM:prov: rc 0
+    b1 task=419D5040 retaddr=41C65690 Output=41A35260 CES=41A35400 PosixCBase=41C03980 StdCIOBase=41518210 _stdout=41B83158 _stderr=41B831B8 stdout=41B83158
+    op task=419D5040 retaddr=41C65690 Output=41B5EAD0 CES=41A35400 PosixCBase=41C03980 StdCIOBase=41518210 _stdout=41B83158 _stderr=41B831B8 stdout=41B83158
+    a1 task=419D5040 retaddr=41C65690 Output=419F8230 CES=41A35400 PosixCBase=49A3FDE0 StdCIOBase=499EC8A0 _stdout=49A40768 _stderr=49A407C8 stdout=49A40768
+    a2 task=419D5040 retaddr=41C65690 Output=419F8230 CES=41A35400 PosixCBase=49A3FDE0 StdCIOBase=499EC8A0 _stdout=49A40768 _stderr=49A407C8 stdout=49A40768
+    a3 task=419D5040 retaddr=41C65690 Output=419F8230 CES=41A35400 PosixCBase=49A3FDE0 StdCIOBase=499EC8A0 _stdout=49A40768 _stderr=49A407C8 stdout=49A40768
+[pn3-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pn3-ft-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pn3-ft-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pn3-ft-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pn3-ft-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn3-ft-1000000
+[pn3-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn3-ft-1000000] Type RAM:prov: rc 0
+    b1 task=42E9A030 retaddr=433D1CD0 Output=42CD89C0 CES=4287AF20 PosixCBase=4287F820 StdCIOBase=43230B20 _stdout=42D0D448 _stderr=42D0D4A8 stdout=42D0D448
+    op task=42E9A030 retaddr=433D1CD0 Output=42D38B00 CES=4287AF20 PosixCBase=4287F820 StdCIOBase=43230B20 _stdout=42D0D448 _stderr=42D0D4A8 stdout=42D0D448
+    a1 task=42E9A030 retaddr=433D1CD0 Output=4282DD40 CES=4287AF20 PosixCBase=42F3EA00 StdCIOBase=42880170 _stdout=42D0D448 _stderr=42D0D4A8 stdout=42D0D448
+    a2 task=42E9A030 retaddr=433D1CD0 Output=4282DD40 CES=4287AF20 PosixCBase=42F3EA00 StdCIOBase=42880170 _stdout=42D0D448 _stderr=42D0D4A8 stdout=42D0D448
+    a3 task=42E9A030 retaddr=433D1CD0 Output=4282DD40 CES=4287AF20 PosixCBase=42F3EA00 StdCIOBase=42880170 _stdout=42D0D448 _stderr=42D0D4A8 stdout=42D0D448
+[pn3-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pn3-ft-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[pn3-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pn3-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pn3-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn3-ft-40000
+[pn3-ft-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn3-ft-40000] Type RAM:prov: rc 0
+    b1 task=41B8D040 retaddr=416E9910 Output=41BED260 CES=41BED400 PosixCBase=499DAE40 StdCIOBase=416D0210 _stdout=49A3E698 _stderr=49A3E6F8 stdout=49A3E698
+    op task=41B8D040 retaddr=416E9910 Output=41D16AD0 CES=41BED400 PosixCBase=499DAE40 StdCIOBase=416D0210 _stdout=49A3E698 _stderr=49A3E6F8 stdout=49A3E698
+    a1 task=41B8D040 retaddr=416E9910 Output=41BC1160 CES=41BED400 PosixCBase=49A3FC20 StdCIOBase=41680EF0 _stdout=416FC6A8 _stderr=416FC708 stdout=416FC6A8
+    a2 task=41B8D040 retaddr=416E9910 Output=41BC1160 CES=41BED400 PosixCBase=49A3FC20 StdCIOBase=41680EF0 _stdout=416FC6A8 _stderr=416FC708 stdout=416FC6A8
+    a3 task=41B8D040 retaddr=416E9910 Output=41BC1160 CES=41BED400 PosixCBase=49A3FC20 StdCIOBase=41680EF0 _stdout=416FC6A8 _stderr=416FC708 stdout=416FC6A8
+[pn3-ft-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pn3-ft-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pn3-ft-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pn3-ft-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pn3-ft-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn3-gl-100000
+[pn3-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn3-gl-100000] Type RAM:prov: rc 0
+    b1 task=424B8240 retaddr=425BF650 Output=41E4CD40 CES=424B8A70 PosixCBase=41E9E820 StdCIOBase=41E9F070 _stdout=4235DDA8 _stderr=4235DE08 stdout=4235DDA8
+    gl task=424B8240 retaddr=425BF650 Output=42330670 CES=424B8A70 PosixCBase=425FAA10 StdCIOBase=42613FC0 _stdout=425FB398 _stderr=425FB3F8 stdout=425FB398
+    a1 task=424B8240 retaddr=425BF650 Output=42357270 CES=424B8A70 PosixCBase=41F1B3E0 StdCIOBase=41E1ACF0 _stdout=41F1D008 _stderr=41F1D068 stdout=41F1D008
+    a2 task=424B8240 retaddr=425BF650 Output=42357270 CES=424B8A70 PosixCBase=41F1B3E0 StdCIOBase=41E1ACF0 _stdout=41F1D008 _stderr=41F1D068 stdout=41F1D008
+    a3 task=424B8240 retaddr=425BF650 Output=42357270 CES=424B8A70 PosixCBase=41F1B3E0 StdCIOBase=41E1ACF0 _stdout=41F1D008 _stderr=41F1D068 stdout=41F1D008
+[pn3-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pn3-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pn3-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pn3-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pn3-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn3-gl-1000000
+[pn3-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn3-gl-1000000] Type RAM:prov: rc 0
+    b1 task=41EDF040 retaddr=49B4C2D0 Output=41D8E370 CES=41D32C60 PosixCBase=498FBC30 StdCIOBase=41874210 _stdout=41D5FF98 _stderr=41D5FFF8 stdout=41D5FF98
+    gl task=41EDF040 retaddr=49B4C2D0 Output=41D32BE0 CES=41D32C60 PosixCBase=4201E050 StdCIOBase=42025DA0 _stdout=4188CD28 _stderr=4188CD88 stdout=4188CD28
+    a1 task=41EDF040 retaddr=49B4C2D0 Output=41EE01A0 CES=41D32C60 PosixCBase=42022260 StdCIOBase=42028160 _stdout=4188CD28 _stderr=4188CD88 stdout=4188CD28
+    a2 task=41EDF040 retaddr=49B4C2D0 Output=41EE01A0 CES=41D32C60 PosixCBase=42022260 StdCIOBase=42028160 _stdout=4188CD28 _stderr=4188CD88 stdout=4188CD28
+    a3 task=41EDF040 retaddr=49B4C2D0 Output=41EE01A0 CES=41D32C60 PosixCBase=42022260 StdCIOBase=42028160 _stdout=4188CD28 _stderr=4188CD88 stdout=4188CD28
+[pn3-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pn3-gl-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[pn3-gl-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pn3-gl-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pn3-gl-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pn3-gl-40000
+[pn3-gl-40000] Echo x
+Stack 40000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pn3-gl-40000] Type RAM:prov: rc 0
+    b1 task=4177F040 retaddr=412DB910 Output=417DF260 CES=417DF400 PosixCBase=412EE820 StdCIOBase=49A02B10 _stdout=4192D158 _stderr=4192D1B8 stdout=4192D158
+    gl task=4177F040 retaddr=412DB910 Output=41908AD0 CES=417DF400 PosixCBase=41A6C3D0 StdCIOBase=41A75530 _stdout=41A6CD58 _stderr=41A6CDB8 stdout=41A6CD58
+    a1 task=4177F040 retaddr=41A74900 Output=4177B310 CES=417DF400 PosixCBase=419AE910 StdCIOBase=41A76960 _stdout=4136D218 _stderr=4136D278 stdout=4136D218
+    a2 task=4177F040 retaddr=41A74900 Output=4177B310 CES=417DF400 PosixCBase=419AE910 StdCIOBase=41A76960 _stdout=4136D218 _stderr=4136D278 stdout=4136D218
+    a3 task=4177F040 retaddr=41A74900 Output=4177B310 CES=417DF400 PosixCBase=419AE910 StdCIOBase=41A76960 _stdout=4136D218 _stderr=4136D278 stdout=4136D218
+[pn3-gl-40000] Type RAM:b1: rc 0
+    b1: printf line
+[pn3-gl-40000] Type RAM:a1: rc 0
+    a1: printf line
+[pn3-gl-40000] Type RAM:a2: rc 0
+    a2: printf line
+[pn3-gl-40000] Type RAM:a3: rc 0
+    a3: printf line
+[pn3-gl-40000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po1-ft-100000
+[po1-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po1-ft-100000] Type RAM:prov: rc 0
+    b1 task=41ABF040 retaddr=41D4F690 Output=41B1F260 CES=41B1F400 PosixCBase=41CED980 StdCIOBase=499DB430 _stdout=41C6D158 _stderr=41C6D1B8 stdout=41C6D158
+    op task=41ABF040 retaddr=41D4F690 Output=41C48AD0 CES=41B1F400 PosixCBase=41CED980 StdCIOBase=499DB430 _stdout=41C6D158 _stderr=41C6D1B8 stdout=41C6D158
+    a1 task=41ABF040 retaddr=41D4F690 Output=41AF3160 CES=41B1F400 PosixCBase=4161A4B0 StdCIOBase=41602210 _stdout=4161AE38 _stderr=4161AE98 stdout=4161AE38
+    a2 task=41ABF040 retaddr=41D4F690 Output=41AF3160 CES=41B1F400 PosixCBase=4161A4B0 StdCIOBase=499DB430 _stdout=4161AE38 _stderr=4161AE98 stdout=4161AE38
+    a3 task=41ABF040 retaddr=41D4F690 Output=41AF3160 CES=41B1F400 PosixCBase=4161A4B0 StdCIOBase=41602210 _stdout=4161AE38 _stderr=4161AE98 stdout=4161AE38
+[po1-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[po1-ft-100000] Type RAM:a1: rc 0
+    a1: printf line
+[po1-ft-100000] Type RAM:a2: rc 0
+    a2: printf line
+[po1-ft-100000] Type RAM:a3: rc 0
+    a3: printf line
+[po1-ft-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po1-ft-1000000
+[po1-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po1-ft-1000000] Type RAM:prov: rc 0
+    b1 task=427C2040 retaddr=42E83C40 Output=42822260 CES=42822400 PosixCBase=429F0980 StdCIOBase=42305210 _stdout=42970158 _stderr=429701B8 stdout=42970158
+    op task=427C2040 retaddr=42E83C40 Output=4294BAD0 CES=42822400 PosixCBase=429F0980 StdCIOBase=42305210 _stdout=42970158 _stderr=429701B8 stdout=42970158
+    a1 task=427C2040 retaddr=42E83C40 Output=427E5230 CES=42822400 PosixCBase=4231D4B0 StdCIOBase=42D240D0 _stdout=4231DE38 _stderr=4231DE98 stdout=4231DE38
+    a2 task=427C2040 retaddr=42E83C40 Output=427E5230 CES=42822400 PosixCBase=4231D4B0 StdCIOBase=42D240D0 _stdout=4231DE38 _stderr=4231DE98 stdout=4231DE38
+    a3 task=427C2040 retaddr=42E83C40 Output=427E5230 CES=42822400 PosixCBase=4231D4B0 StdCIOBase=42D240D0 _stdout=4231DE38 _stderr=4231DE98 stdout=4231DE38
+[po1-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[po1-ft-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[po1-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[po1-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[po1-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po1-gl-100000
+[po1-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po1-gl-100000] Type RAM:prov: rc 0
+    b1 task=42BA4040 retaddr=42E34690 Output=42BD8160 CES=42C04400 PosixCBase=42713820 StdCIOBase=42D9FF00 _stdout=42D52158 _stderr=42D521B8 stdout=42D52158
+    gl task=42BA4040 retaddr=42E34690 Output=42D2DAD0 CES=42C04400 PosixCBase=42E6FA50 StdCIOBase=42E887B0 _stdout=4268F2C8 _stderr=4268F328 stdout=4268F2C8
+    a1 task=42BA4040 retaddr=42E34690 Output=42C04260 CES=42C04400 PosixCBase=42DD3830 StdCIOBase=4278F4E0 _stdout=4268F2C8 _stderr=4268F328 stdout=4268F2C8
+    a2 task=42BA4040 retaddr=42E34690 Output=42C04260 CES=42C04400 PosixCBase=42DD3830 StdCIOBase=4278F4E0 _stdout=4268F2C8 _stderr=4268F328 stdout=4268F2C8
+    a3 task=42BA4040 retaddr=42E34690 Output=42C04260 CES=42C04400 PosixCBase=42DD3830 StdCIOBase=4278F4E0 _stdout=4268F2C8 _stderr=4268F328 stdout=4268F2C8
+[po1-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[po1-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[po1-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[po1-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[po1-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po1-gl-1000000
+[po1-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po1-gl-1000000] Type RAM:prov: rc 0
+    b1 task=41A310D0 retaddr=49B32DD0 Output=41A55D70 CES=418A8C00 PosixCBase=41B74FD0 StdCIOBase=41B75DD0 _stdout=499F74C8 _stderr=499F7528 stdout=499F74C8
+    gl task=41A310D0 retaddr=49B32DD0 Output=41A55CF0 CES=418A8C00 PosixCBase=41B81A80 StdCIOBase=41B471E0 _stdout=41402938 _stderr=41402998 stdout=41402938
+    a1 task=41A310D0 retaddr=49B32DD0 Output=413C4D40 CES=418A8C00 PosixCBase=41B81A80 StdCIOBase=499F7390 _stdout=41402938 _stderr=41402998 stdout=41402938
+    a2 task=41A310D0 retaddr=49B32DD0 Output=413C4D40 CES=418A8C00 PosixCBase=41B81A80 StdCIOBase=499F7390 _stdout=41402938 _stderr=41402998 stdout=41402938
+    a3 task=41A310D0 retaddr=49B32DD0 Output=413C4D40 CES=418A8C00 PosixCBase=41B81A80 StdCIOBase=499F7390 _stdout=41402938 _stderr=41402998 stdout=41402938
+[po1-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[po1-gl-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[po1-gl-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[po1-gl-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[po1-gl-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po2-ft-100000
+[po2-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po2-ft-100000] Type RAM:prov: rc 0
+    b1 task=42CAC040 retaddr=42F3C690 Output=42D0C260 CES=42D0C400 PosixCBase=4281B820 StdCIOBase=43122070 _stdout=42E5A158 _stderr=42E5A1B8 stdout=42E5A158
+    op task=42CAC040 retaddr=42F3C690 Output=42E35AD0 CES=42D0C400 PosixCBase=4281B820 StdCIOBase=43122070 _stdout=42E5A158 _stderr=42E5A1B8 stdout=42E5A158
+    a1 task=42CAC040 retaddr=42F3C690 Output=42CCF230 CES=42D0C400 PosixCBase=4281B820 StdCIOBase=4281C070 _stdout=42E5A158 _stderr=42E5A1B8 stdout=42E5A158
+    a2 task=42CAC040 retaddr=42F3C690 Output=42CCF230 CES=42D0C400 PosixCBase=4281B820 StdCIOBase=4281C070 _stdout=42E5A158 _stderr=42E5A1B8 stdout=42E5A158
+    a3 task=42CAC040 retaddr=42F3C690 Output=42CCF230 CES=42D0C400 PosixCBase=4281B820 StdCIOBase=4281C070 _stdout=42E5A158 _stderr=42E5A1B8 stdout=42E5A158
+[po2-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[po2-ft-100000] Type RAM:a1: rc 0
+    a1: printf line
+[po2-ft-100000] Type RAM:a2: rc 0
+    a2: printf line
+[po2-ft-100000] Type RAM:a3: rc 0
+    a3: printf line
+[po2-ft-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po2-ft-1000000
+[po2-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po2-ft-1000000] Type RAM:prov: rc 0
+    b1 task=432ED660 retaddr=43825B40 Output=43198120 CES=4318C170 PosixCBase=43392DE0 StdCIOBase=42CA7210 _stdout=432EC978 _stderr=432EC9D8 stdout=432EC978
+    op task=432ED660 retaddr=43825B40 Output=4318C6E0 CES=4318C170 PosixCBase=43392DE0 StdCIOBase=42CA7210 _stdout=432EC978 _stderr=432EC9D8 stdout=432EC978
+    a1 task=432ED660 retaddr=43825B40 Output=42C81D40 CES=4318C170 PosixCBase=42CBF4B0 StdCIOBase=42CA7210 _stdout=42CBFE38 _stderr=42CBFE98 stdout=42CBFE38
+    a2 task=432ED660 retaddr=43825B40 Output=42C81D40 CES=4318C170 PosixCBase=42CBF4B0 StdCIOBase=42CA7210 _stdout=42CBFE38 _stderr=42CBFE98 stdout=42CBFE38
+    a3 task=432ED660 retaddr=43825B40 Output=42C81D40 CES=4318C170 PosixCBase=42CBF4B0 StdCIOBase=42CA7210 _stdout=42CBFE38 _stderr=42CBFE98 stdout=42CBFE38
+[po2-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[po2-ft-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[po2-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[po2-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[po2-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po2-gl-100000
+[po2-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po2-gl-100000] Type RAM:prov: rc 0
+    b1 task=42843040 retaddr=42AD3690 Output=42A40750 CES=428A3400 PosixCBase=423B2820 StdCIOBase=42DBB420 _stdout=429F1158 _stderr=429F11B8 stdout=429F1158
+    gl task=42843040 retaddr=42AD3690 Output=429CCAD0 CES=428A3400 PosixCBase=42B0E410 StdCIOBase=42B27170 _stdout=4232E2C8 _stderr=4232E328 stdout=4232E2C8
+    a1 task=42843040 retaddr=42AD3690 Output=428A3260 CES=428A3400 PosixCBase=42A71980 StdCIOBase=42431740 _stdout=4232E2C8 _stderr=4232E328 stdout=4232E2C8
+    a2 task=42843040 retaddr=42AD3690 Output=428A3260 CES=428A3400 PosixCBase=42A71980 StdCIOBase=42431740 _stdout=4232E2C8 _stderr=4232E328 stdout=4232E2C8
+    a3 task=42843040 retaddr=42AD3690 Output=428A3260 CES=428A3400 PosixCBase=42A71980 StdCIOBase=42431740 _stdout=4232E2C8 _stderr=4232E328 stdout=4232E2C8
+[po2-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[po2-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[po2-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[po2-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[po2-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po2-gl-1000000
+[po2-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po2-gl-1000000] Type RAM:prov: rc 0
+    b1 task=42D91D50 retaddr=43455470 Output=42F8EF00 CES=42F2D940 PosixCBase=433493C0 StdCIOBase=428D7210 _stdout=42EBB798 _stderr=42EBB7F8 stdout=42EBB798
+    gl task=42D91D50 retaddr=43455470 Output=42EBD350 CES=42F2D940 PosixCBase=43080BC0 StdCIOBase=43089160 _stdout=43081548 _stderr=430815A8 stdout=43081548
+    a1 task=42D91D50 retaddr=43455470 Output=42DC7E10 CES=42F2D940 PosixCBase=429803E0 StdCIOBase=4308B760 _stdout=42981FC8 _stderr=42982028 stdout=42981FC8
+    a2 task=42D91D50 retaddr=43455470 Output=42DC7E10 CES=42F2D940 PosixCBase=429803E0 StdCIOBase=4308B760 _stdout=42981FC8 _stderr=42982028 stdout=42981FC8
+    a3 task=42D91D50 retaddr=43455470 Output=42DC7E10 CES=42F2D940 PosixCBase=429803E0 StdCIOBase=4308B760 _stdout=42981FC8 _stderr=42982028 stdout=42981FC8
+[po2-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[po2-gl-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[po2-gl-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[po2-gl-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[po2-gl-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po3-ft-100000
+[po3-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po3-ft-100000] Type RAM:prov: rc 0
+    b1 task=41AB8040 retaddr=41D48690 Output=41B18260 CES=41B18400 PosixCBase=41CE6980 StdCIOBase=415FB210 _stdout=41C66158 _stderr=41C661B8 stdout=41C66158
+    op task=41AB8040 retaddr=41D48690 Output=41C41AD0 CES=41B18400 PosixCBase=41CE6980 StdCIOBase=415FB210 _stdout=41C66158 _stderr=41C661B8 stdout=41C66158
+    a1 task=41AB8040 retaddr=41D48690 Output=41ADB230 CES=41B18400 PosixCBase=416134B0 StdCIOBase=499ECA00 _stdout=41613E38 _stderr=41613E98 stdout=41613E38
+    a2 task=41AB8040 retaddr=41D48690 Output=41ADB230 CES=41B18400 PosixCBase=416134B0 StdCIOBase=499ECA00 _stdout=41613E38 _stderr=41613E98 stdout=41613E38
+    a3 task=41AB8040 retaddr=41D48690 Output=41ADB230 CES=41B18400 PosixCBase=416134B0 StdCIOBase=499ECA00 _stdout=41613E38 _stderr=41613E98 stdout=41613E38
+[po3-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[po3-ft-100000] Type RAM:a1: rc 0
+    a1: printf line
+[po3-ft-100000] Type RAM:a2: rc 0
+    a2: printf line
+[po3-ft-100000] Type RAM:a3: rc 0
+    a3: printf line
+[po3-ft-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po3-ft-1000000
+[po3-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po3-ft-1000000] Type RAM:prov: rc 0
+    b1 task=416F3040 retaddr=49B4C440 Output=41753260 CES=41753400 PosixCBase=41921980 StdCIOBase=41236210 _stdout=418A1158 _stderr=418A11B8 stdout=418A1158
+    op task=416F3040 retaddr=49B4C440 Output=4187CAD0 CES=41753400 PosixCBase=41921980 StdCIOBase=41236210 _stdout=418A1158 _stderr=418A11B8 stdout=418A1158
+    a1 task=416F3040 retaddr=49B4C440 Output=41727160 CES=41753400 PosixCBase=4124E4B0 StdCIOBase=499EC910 _stdout=4124EE38 _stderr=4124EE98 stdout=4124EE38
+    a2 task=416F3040 retaddr=49B4C440 Output=41727160 CES=41753400 PosixCBase=4124E4B0 StdCIOBase=499EC910 _stdout=4124EE38 _stderr=4124EE98 stdout=4124EE38
+    a3 task=416F3040 retaddr=49B4C440 Output=41727160 CES=41753400 PosixCBase=4124E4B0 StdCIOBase=499EC910 _stdout=4124EE38 _stderr=4124EE98 stdout=4124EE38
+[po3-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[po3-ft-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[po3-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[po3-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[po3-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po3-gl-100000
+[po3-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po3-gl-100000] Type RAM:prov: rc 0
+    b1 task=41E85FA0 retaddr=42118620 Output=41E39DE0 CES=41E891D0 PosixCBase=419F7820 StdCIOBase=420BFC10 _stdout=42036108 _stderr=42036168 stdout=42036108
+    gl task=41E85FA0 retaddr=42118620 Output=41EE8120 CES=41E891D0 PosixCBase=421539E0 StdCIOBase=4216C740 _stdout=49A00E28 _stderr=49A00E88 stdout=49A00E28
+    a1 task=41E85FA0 retaddr=42118620 Output=41E83E90 CES=41E891D0 PosixCBase=49A40940 StdCIOBase=41A732D0 _stdout=49A00E28 _stderr=49A00E88 stdout=49A00E28
+    a2 task=41E85FA0 retaddr=42118620 Output=41E83E90 CES=41E891D0 PosixCBase=49A40940 StdCIOBase=41A732D0 _stdout=49A00E28 _stderr=49A00E88 stdout=49A00E28
+    a3 task=41E85FA0 retaddr=42118620 Output=41E83E90 CES=41E891D0 PosixCBase=49A40940 StdCIOBase=41A732D0 _stdout=49A00E28 _stderr=49A00E88 stdout=49A00E28
+[po3-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[po3-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[po3-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[po3-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[po3-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### po3-gl-1000000
+[po3-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[po3-gl-1000000] Type RAM:prov: rc 0
+    b1 task=42890510 retaddr=42DA2E30 Output=42704150 CES=426E13A0 PosixCBase=42250820 StdCIOBase=42C594E0 _stdout=4273A308 _stderr=4273A368 stdout=4273A308
+    gl task=42890510 retaddr=42DA2E30 Output=427034E0 CES=426E13A0 PosixCBase=429CDE50 StdCIOBase=429D5BA0 _stdout=42911028 _stderr=42911088 stdout=42911028
+    a1 task=42890510 retaddr=42DA2E30 Output=4288FA00 CES=426E13A0 PosixCBase=42910290 StdCIOBase=422CC4E0 _stdout=422CEE08 _stderr=422CEE68 stdout=422CEE08
+    a2 task=42890510 retaddr=42DA2E30 Output=4288FA00 CES=426E13A0 PosixCBase=42910290 StdCIOBase=422CC4E0 _stdout=422CEE08 _stderr=422CEE68 stdout=422CEE08
+    a3 task=42890510 retaddr=42DA2E30 Output=4288FA00 CES=426E13A0 PosixCBase=42910290 StdCIOBase=422CC4E0 _stdout=422CEE08 _stderr=422CEE68 stdout=422CEE08
+[po3-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[po3-gl-1000000] Type RAM:a1: rc 0
+    a1: printf line
+[po3-gl-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[po3-gl-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[po3-gl-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pr-ft-100000
+[pr-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pr-ft-100000] Type RAM:prov: rc 0
+    b1 task=41F82140 retaddr=42089A90 Output=41FA8050 CES=41F82960 PosixCBase=41967470 StdCIOBase=49A021A0 _stdout=41DE9260 _stderr=41DE92C0 stdout=41DE9260
+    op task=41F82140 retaddr=42089A90 Output=41FA48E0 CES=41F82960 PosixCBase=41967470 StdCIOBase=49A021A0 _stdout=41DE9260 _stderr=41DE92C0 stdout=41DE9260
+    a1 task=41F82140 retaddr=42089A90 Output=41DE5080 CES=41F82960 PosixCBase=41967470 StdCIOBase=49A021A0 _stdout=41DE9260 _stderr=41DE92C0 stdout=41DE9260
+    a2 task=41F82140 retaddr=42089A90 Output=41DE5080 CES=41F82960 PosixCBase=41967470 StdCIOBase=49A021A0 _stdout=41DE9260 _stderr=41DE92C0 stdout=41DE9260
+    a3 task=41F82140 retaddr=42089A90 Output=41DE5080 CES=41F82960 PosixCBase=41967470 StdCIOBase=49A021A0 _stdout=41DE9260 _stderr=41DE92C0 stdout=41DE9260
+[pr-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pr-ft-100000] Type RAM:a1: rc 0
+[pr-ft-100000] Type RAM:a2: rc 0
+[pr-ft-100000] Type RAM:a3: rc 0
+[pr-ft-100000] Type RAM:a4: rc 0
+
+##### pr-ft-1000000
+[pr-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pr-ft-1000000] Type RAM:prov: rc 0
+    b1 task=42CA6FD0 retaddr=43317D90 Output=42E51CD0 CES=42C41C90 PosixCBase=427C5470 StdCIOBase=42E87D80 _stdout=42C47260 _stderr=42C472C0 stdout=42C47260
+    op task=42CA6FD0 retaddr=43317D90 Output=42CA76A0 CES=42C41C90 PosixCBase=427C5470 StdCIOBase=42E87D80 _stdout=42C47260 _stderr=42C472C0 stdout=42C47260
+    a1 task=42CA6FD0 retaddr=43317D90 Output=42DF0E60 CES=42C41C90 PosixCBase=427C5470 StdCIOBase=42E50A00 _stdout=42C47260 _stderr=42C472C0 stdout=42C47260
+    a2 task=42CA6FD0 retaddr=43317D90 Output=42DF0E60 CES=42C41C90 PosixCBase=427C5470 StdCIOBase=42E50A00 _stdout=42C47260 _stderr=42C472C0 stdout=42C47260
+    a3 task=42CA6FD0 retaddr=43317D90 Output=42DF0E60 CES=42C41C90 PosixCBase=427C5470 StdCIOBase=42E50A00 _stdout=42C47260 _stderr=42C472C0 stdout=42C47260
+[pr-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pr-ft-1000000] Type RAM:a1: rc 0
+[pr-ft-1000000] Type RAM:a2: rc 0
+[pr-ft-1000000] Type RAM:a3: rc 0
+[pr-ft-1000000] Type RAM:a4: rc 0
+
+##### pr-gl-100000
+[pr-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pr-gl-100000] Type RAM:prov: rc 0
+    b1 task=41DC5FD0 retaddr=42006A60 Output=41F0FE60 CES=41D60C90 PosixCBase=418E4470 StdCIOBase=41FAE030 _stdout=41D66260 _stderr=41D662C0 stdout=41D66260
+    gl task=41DC5FD0 retaddr=42006A60 Output=41DC66A0 CES=41D60C90 PosixCBase=420393A0 StdCIOBase=418691D0 _stdout=41D66260 _stderr=41D662C0 stdout=41D66260
+    a1 task=41DC5FD0 retaddr=4206B890 Output=41D8DAB0 CES=41D60C90 PosixCBase=4195C6B0 StdCIOBase=4206D370 _stdout=4195E0D0 _stderr=4195E130 stdout=4195E0D0
+    a2 task=41DC5FD0 retaddr=4206B890 Output=41D8DAB0 CES=41D60C90 PosixCBase=4195C6B0 StdCIOBase=4206D370 _stdout=4195E0D0 _stderr=4195E130 stdout=4195E0D0
+    a3 task=41DC5FD0 retaddr=4206B890 Output=41D8DAB0 CES=41D60C90 PosixCBase=4195C6B0 StdCIOBase=4206D370 _stdout=4195E0D0 _stderr=4195E130 stdout=4195E0D0
+[pr-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pr-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pr-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pr-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pr-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pr-gl-1000000
+[pr-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pr-gl-1000000] Type RAM:prov: rc 0
+    b1 task=422F4FD0 retaddr=429664A0 Output=422BCAB0 CES=4228FC90 PosixCBase=427F53E0 StdCIOBase=4281B440 _stdout=42295260 _stderr=422952C0 stdout=42295260
+    gl task=422F4FD0 retaddr=429664A0 Output=422F56A0 CES=4228FC90 PosixCBase=425893B0 StdCIOBase=41D98180 _stdout=42295260 _stderr=422952C0 stdout=42295260
+    a1 task=422F4FD0 retaddr=429664A0 Output=4249ED10 CES=4228FC90 PosixCBase=425893B0 StdCIOBase=41D98180 _stdout=42295260 _stderr=422952C0 stdout=42295260
+    a2 task=422F4FD0 retaddr=429664A0 Output=4249ED10 CES=4228FC90 PosixCBase=425893B0 StdCIOBase=41D98180 _stdout=42295260 _stderr=422952C0 stdout=42295260
+    a3 task=422F4FD0 retaddr=429664A0 Output=4249ED10 CES=4228FC90 PosixCBase=425893B0 StdCIOBase=41D98180 _stdout=42295260 _stderr=422952C0 stdout=42295260
+[pr-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pr-gl-1000000] Type RAM:a1: rc 0
+[pr-gl-1000000] Type RAM:a2: rc 0
+[pr-gl-1000000] Type RAM:a3: rc 0
+[pr-gl-1000000] Type RAM:a4: rc 0
+
+##### pu1-ft-100000
+[pu1-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu1-ft-100000] Type RAM:prov: rc 0
+    b1 task=42A8DFD0 retaddr=42CCEA60 Output=42BD7E60 CES=42A28C90 PosixCBase=425AC470 StdCIOBase=42C76030 _stdout=42A2E260 _stderr=42A2E2C0 stdout=42A2E260
+    op task=42A8DFD0 retaddr=42CCEA60 Output=42A8E6A0 CES=42A28C90 PosixCBase=425AC470 StdCIOBase=42C76030 _stdout=42A2E260 _stderr=42A2E2C0 stdout=42A2E260
+    a1 task=42A8DFD0 retaddr=42CCEA60 Output=42A55AB0 CES=42A28C90 PosixCBase=425AC470 StdCIOBase=42C76030 _stdout=42A2E260 _stderr=42A2E2C0 stdout=42A2E260
+    a2 task=42A8DFD0 retaddr=42CCEA60 Output=42A55AB0 CES=42A28C90 PosixCBase=425AC470 StdCIOBase=42C76030 _stdout=42A2E260 _stderr=42A2E2C0 stdout=42A2E260
+    a3 task=42A8DFD0 retaddr=42CCEA60 Output=42A55AB0 CES=42A28C90 PosixCBase=425AC470 StdCIOBase=42C76030 _stdout=42A2E260 _stderr=42A2E2C0 stdout=42A2E260
+[pu1-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pu1-ft-100000] Type RAM:a1: rc 0
+[pu1-ft-100000] Type RAM:a2: rc 0
+[pu1-ft-100000] Type RAM:a3: rc 0
+[pu1-ft-100000] Type RAM:a4: rc 0
+
+##### pu1-ft-1000000
+[pu1-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu1-ft-1000000] Type RAM:prov: rc 0
+    b1 task=4308A3E0 retaddr=433FBD30 Output=4309FC00 CES=42EE2E60 PosixCBase=43401520 StdCIOBase=43300C90 _stdout=431B3DC0 _stderr=431B3E20 stdout=431B3DC0
+    op task=4308A3E0 retaddr=434F9D70 Output=430A08D0 CES=42EE2E60 PosixCBase=4330A860 StdCIOBase=43120ED0 _stdout=431B3DC0 _stderr=431B3E20 stdout=431B3DC0
+    a1 task=4308A3E0 retaddr=434F9D70 Output=432C10D0 CES=42EE2E60 PosixCBase=4330A740 StdCIOBase=431B3C90 _stdout=4330B1C0 _stderr=4330B220 stdout=4330B1C0
+    a2 task=4308A3E0 retaddr=43C5FFF0 Output=432C10D0 CES=42EE2E60 PosixCBase=43474D30 StdCIOBase=43322970 _stdout=433C5750 _stderr=433C57B0 stdout=433C5750
+    a3 task=4308A3E0 retaddr=436DFFE0 Output=432C10D0 CES=42EE2E60 PosixCBase=43467F30 StdCIOBase=43322970 _stdout=433C5750 _stderr=433C57B0 stdout=433C5750
+[pu1-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pu1-ft-1000000] Type RAM:a1: rc 0
+[pu1-ft-1000000] Type RAM:a2: rc 0
+    a2: printf line
+[pu1-ft-1000000] Type RAM:a3: rc 0
+    a3: printf line
+[pu1-ft-1000000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pu1-gl-100000
+[pu1-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu1-gl-100000] Type RAM:prov: rc 0
+    b1 task=432915F0 retaddr=43372BA0 Output=430D4190 CES=42BAAD90 PosixCBase=433114C0 StdCIOBase=436981A0 _stdout=430FED90 _stderr=430FEDF0 stdout=430FED90
+    gl task=432915F0 retaddr=43372BA0 Output=43291040 CES=42BAAD90 PosixCBase=433A5D30 StdCIOBase=42BCD850 _stdout=430FED90 _stderr=430FEDF0 stdout=430FED90
+    a1 task=432915F0 retaddr=433D8220 Output=43290D60 CES=42BAAD90 PosixCBase=433D9DB0 StdCIOBase=433723A0 _stdout=42CCA290 _stderr=42CCA2F0 stdout=42CCA290
+    a2 task=432915F0 retaddr=433D8220 Output=43290D60 CES=42BAAD90 PosixCBase=433D9DB0 StdCIOBase=433723A0 _stdout=42CCA290 _stderr=42CCA2F0 stdout=42CCA290
+    a3 task=432915F0 retaddr=433D8220 Output=43290D60 CES=42BAAD90 PosixCBase=433D9DB0 StdCIOBase=433723A0 _stdout=42CCA290 _stderr=42CCA2F0 stdout=42CCA290
+[pu1-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pu1-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pu1-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pu1-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pu1-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pu1-gl-1000000
+[pu1-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu1-gl-1000000] Type RAM:prov: rc 0
+    b1 task=42879FD0 retaddr=42EEADD0 Output=429C3E60 CES=42814C90 PosixCBase=42398470 StdCIOBase=42A5AD80 _stdout=4281A260 _stderr=4281A2C0 stdout=4281A260
+    gl task=42879FD0 retaddr=42EEADD0 Output=4287A6A0 CES=42814C90 PosixCBase=42B0E3B0 StdCIOBase=42DDF7E0 _stdout=4281A260 _stderr=4281A2C0 stdout=4281A260
+    a1 task=42879FD0 retaddr=42EEADD0 Output=429C3820 CES=42814C90 PosixCBase=42B0E3B0 StdCIOBase=42B186B0 _stdout=4281A260 _stderr=4281A2C0 stdout=4281A260
+    a2 task=42879FD0 retaddr=42EEADD0 Output=429C3820 CES=42814C90 PosixCBase=42B0E3B0 StdCIOBase=42B186B0 _stdout=4281A260 _stderr=4281A2C0 stdout=4281A260
+    a3 task=42879FD0 retaddr=42EEADD0 Output=429C3820 CES=42814C90 PosixCBase=42B0E3B0 StdCIOBase=42B186B0 _stdout=4281A260 _stderr=4281A2C0 stdout=4281A260
+[pu1-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pu1-gl-1000000] Type RAM:a1: rc 0
+[pu1-gl-1000000] Type RAM:a2: rc 0
+[pu1-gl-1000000] Type RAM:a3: rc 0
+[pu1-gl-1000000] Type RAM:a4: rc 0
+
+##### pu2-ft-100000
+[pu2-ft-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu2-ft-100000] Type RAM:prov: rc 0
+    b1 task=422AA230 retaddr=4238C990 Output=420EE050 CES=422AAB80 PosixCBase=41C6A470 StdCIOBase=4232C5D0 _stdout=420EC050 _stderr=420EC0B0 stdout=420EC050
+    op task=422AA230 retaddr=4238C990 Output=41CF3220 CES=422AAB80 PosixCBase=41C6A470 StdCIOBase=4232C5D0 _stdout=420EC050 _stderr=420EC0B0 stdout=420EC050
+    a1 task=422AA230 retaddr=4238C990 Output=422AAA10 CES=422AAB80 PosixCBase=41C6A470 StdCIOBase=42333F00 _stdout=420EC050 _stderr=420EC0B0 stdout=420EC050
+    a2 task=422AA230 retaddr=4238C990 Output=422AAA10 CES=422AAB80 PosixCBase=41C6A470 StdCIOBase=42333F00 _stdout=420EC050 _stderr=420EC0B0 stdout=420EC050
+    a3 task=422AA230 retaddr=4238C990 Output=422AAA10 CES=422AAB80 PosixCBase=41C6A470 StdCIOBase=42333F00 _stdout=420EC050 _stderr=420EC0B0 stdout=420EC050
+[pu2-ft-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pu2-ft-100000] Type RAM:a1: rc 0
+[pu2-ft-100000] Type RAM:a2: rc 0
+[pu2-ft-100000] Type RAM:a3: rc 0
+[pu2-ft-100000] Type RAM:a4: rc 0
+
+##### pu2-ft-1000000
+[pu2-ft-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+stdprobe op RAM:prov
+ol freetype2.library
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu2-ft-1000000] Type RAM:prov: rc 0
+    b1 task=42001060 retaddr=49B4C190 Output=41A49340 CES=420018A0 PosixCBase=42083080 StdCIOBase=49A43400 _stdout=41E6FC80 _stderr=41E6FCE0 stdout=41E6FC80
+    op task=42001060 retaddr=49B4C190 Output=41EA10C0 CES=420018A0 PosixCBase=42083080 StdCIOBase=49A43400 _stdout=49A01AA0 _stderr=49A01B00 stdout=49A01AA0
+    a1 task=42001060 retaddr=49B4C190 Output=41E052B0 CES=420018A0 PosixCBase=419C1470 StdCIOBase=499DADF0 _stdout=49A01AA0 _stderr=49A01B00 stdout=49A01AA0
+    a2 task=42001060 retaddr=49B4C190 Output=41E052B0 CES=420018A0 PosixCBase=419C1470 StdCIOBase=499DADF0 _stdout=49A01AA0 _stderr=49A01B00 stdout=49A01AA0
+    a3 task=42001060 retaddr=49B4C190 Output=41E052B0 CES=420018A0 PosixCBase=419C1470 StdCIOBase=499DADF0 _stdout=49A01AA0 _stderr=49A01B00 stdout=49A01AA0
+[pu2-ft-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pu2-ft-1000000] Type RAM:a1: rc 0
+[pu2-ft-1000000] Type RAM:a2: rc 0
+[pu2-ft-1000000] Type RAM:a3: rc 0
+[pu2-ft-1000000] Type RAM:a4: rc 0
+
+##### pu2-gl-100000
+[pu2-gl-100000] Echo x
+Stack 100000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu2-gl-100000] Type RAM:prov: rc 0
+    b1 task=42C74A90 retaddr=42EBB950 Output=4308B620 CES=42C7B090 PosixCBase=42799470 StdCIOBase=42E5BDC0 _stdout=42DC3570 _stderr=42DC35D0 stdout=42DC3570
+    gl task=42C74A90 retaddr=42EBB950 Output=42C7AE30 CES=42C7B090 PosixCBase=42EEEAE0 StdCIOBase=431E0D00 _stdout=42DC3570 _stderr=42DC35D0 stdout=42DC3570
+    a1 task=42C74A90 retaddr=42F20FD0 Output=427945E0 CES=42C7B090 PosixCBase=42F22B60 StdCIOBase=42E5B2D0 _stdout=428130D0 _stderr=42813130 stdout=428130D0
+    a2 task=42C74A90 retaddr=42F20FD0 Output=427945E0 CES=42C7B090 PosixCBase=42F22B60 StdCIOBase=42E5B2D0 _stdout=428130D0 _stderr=42813130 stdout=428130D0
+    a3 task=42C74A90 retaddr=42F20FD0 Output=427945E0 CES=42C7B090 PosixCBase=42F22B60 StdCIOBase=42E5B2D0 _stdout=428130D0 _stderr=42813130 stdout=428130D0
+[pu2-gl-100000] Type RAM:b1: rc 0
+    b1: printf line
+[pu2-gl-100000] Type RAM:a1: rc 0
+    a1: printf line
+[pu2-gl-100000] Type RAM:a2: rc 0
+    a2: printf line
+[pu2-gl-100000] Type RAM:a3: rc 0
+    a3: printf line
+[pu2-gl-100000] Type RAM:a4: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### pu2-gl-1000000
+[pu2-gl-1000000] Echo x
+Stack 1000000
+stdprobe b1 RAM:prov >RAM:b1
+glstdprobe gl RAM:prov
+stdprobe a1 RAM:prov >RAM:a1
+stdprobe a2 RAM:prov >RAM:a2
+stdprobe a3 RAM:prov >RAM:a3
+big >RAM:a4: rc 0
+    x
+[pu2-gl-1000000] Type RAM:prov: rc 0
+    b1 task=430A4FC0 retaddr=43749090 Output=43467280 CES=4303E960 PosixCBase=42BF6470 StdCIOBase=435FFE00 _stdout=43074060 _stderr=430740C0 stdout=43074060
+    gl task=430A4FC0 retaddr=43749090 Output=43221390 CES=4303E960 PosixCBase=4336C370 StdCIOBase=42B71F20 _stdout=43074060 _stderr=430740C0 stdout=43074060
+    a1 task=430A4FC0 retaddr=43749090 Output=430AA0B0 CES=4303E960 PosixCBase=4336C370 StdCIOBase=433763C0 _stdout=43074060 _stderr=430740C0 stdout=43074060
+    a2 task=430A4FC0 retaddr=43749090 Output=430AA0B0 CES=4303E960 PosixCBase=4336C370 StdCIOBase=433763C0 _stdout=43074060 _stderr=430740C0 stdout=43074060
+    a3 task=430A4FC0 retaddr=43749090 Output=430AA0B0 CES=4303E960 PosixCBase=4336C370 StdCIOBase=433763C0 _stdout=43074060 _stderr=430740C0 stdout=43074060
+[pu2-gl-1000000] Type RAM:b1: rc 0
+    b1: printf line
+[pu2-gl-1000000] Type RAM:a1: rc 0
+[pu2-gl-1000000] Type RAM:a2: rc 0
+[pu2-gl-1000000] Type RAM:a3: rc 0
+[pu2-gl-1000000] Type RAM:a4: rc 0
+
+##### ra-S10-1
+[ra-S10-1] r1driver sequence freetype2.library: rc 0
+      hold/start: base 0000000041868d90 ok, reopened 0000000041868d90 ok, errno ok, umask ok, malloc ok
+      hold/end: base 0000000041868d90 ok, reopened 0000000041868d90 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000041868d90 ok, reopened 0000000041868d90 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000041868d90 ok, reopened 0000000041868d90 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000041868d90 ok, reopened 0000000041868d90 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000041868d90 ok, reopened 0000000041868d90 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-S10-1] r1driver nested freetype2.library: rc 0
+      outer/start: base 000000004191af00 ok, reopened 000000004191af00 ok, errno ok, umask ok, malloc ok
+      middle/start: base 0000000049b54900 ok, reopened 0000000049b54900 ok, errno ok, umask ok, malloc ok
+      hold/start: base 0000000049b897d0 ok, reopened 0000000049b897d0 ok, errno ok, umask ok, malloc ok
+      hold/end: base 0000000049b897d0 ok, reopened 0000000049b897d0 ok, errno ok, umask ok, malloc ok
+      middle/after the nested program: base 0000000049b54900 ok, reopened 0000000049b54900 ok, errno ok, umask ok, malloc ok
+      middle/end: base 0000000049b54900 ok, reopened 0000000049b54900 ok, errno ok, umask ok, malloc ok
+      outer/after the nested programs: base 000000004191af00 ok, reopened 000000004191af00 ok, errno ok, umask ok, malloc ok
+      outer/end: base 000000004191af00 ok, reopened 000000004191af00 ok, errno ok, umask ok, malloc ok
+      plain/start: base 000000004191af00 ok, reopened 000000004191af00 ok, errno ok, umask ok, malloc ok
+      plain/end: base 000000004191af00 ok, reopened 000000004191af00 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-S10-1] r1driver exitonly none: rc 0
+    driver ends
+[ra-S10-1] r1driver unclosed none: rc 0
+    driver ends
+
+##### ra-S10-2
+[ra-S10-2] r1driver latenested freetype2.library: rc 0
+      hold/start: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      hold/end: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      outerflush/start: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      flush/start: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+      flush/after the expunge: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+      flush/end: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+      outerflush/after the nested expunge: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000042a94170 ok, reopened 0000000042a94170 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000042a94170 ok, reopened 0000000042a94170 ok, errno ok, umask ok, malloc ok
+      outerflush/after another: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      outerflush/end: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      plain/start: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      plain/end: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-S10-2] r1driver exit freetype2.library: rc 0
+      exit/start: base 00000000426cfd70 ok, reopened 00000000426cfd70 ok, errno ok, umask ok, malloc ok
+      exit: leaves by Exit()
+      plain/start: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000042b65dd0 ok, reopened 0000000042b65dd0 ok, errno ok, umask ok, malloc ok
+    driver ends
+
+##### ra-S10-3
+[ra-S10-3] r1driver expunge freetype2.library: rc 0
+    posixc opens: before 0000000000000003, retained 0000000000000004, after the expunge 0000000000000003
+    driver opens posixc.library
+      plain/start: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+      plain/end: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+      parent/start: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000043056ab0 ok, reopened 0000000043056ab0 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000043056ab0 ok, reopened 0000000043056ab0 ok, errno ok, umask ok, malloc ok
+      parent/after the nested program: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+      parent/end: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+      plain/start: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+      plain/end: base 00000000425b5820 ok, reopened 00000000425b5820 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-S10-3] r1driver exitmany 16: rc 0
+    driver ends
+[ra-S10-3] r1driver pool freetype2.library: rc 0
+    after the first: 849 KiB missing
+    after a later one: 853 KiB missing
+    after a later one: 853 KiB missing
+    after a later one: 853 KiB missing
+    after a parent with a nested command: 853 KiB missing
+    after a later one: 853 KiB missing
+    after a later one: 853 KiB missing
+    after the expunge: 4 KiB missing
+    driver ends
+
+##### ra-k-1
+[ra-k-1] r1driver sequence freetype2.library: rc 0
+      hold/start: base 0000000042ece470 ok, reopened 0000000042ece470 ok, errno ok, umask ok, malloc ok
+      hold/end: base 0000000042ece470 ok, reopened 0000000042ece470 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000042ece470 ok, reopened 0000000042ece470 ok, errno ok, umask WRONG, malloc ok
+      plain/end: base 0000000042ece470 ok, reopened 0000000042ece470 ok, errno ok, umask WRONG, malloc ok
+      plain/start: base 0000000042ece470 ok, reopened 0000000042ece470 ok, errno ok, umask WRONG, malloc ok
+      plain/end: base 0000000042ece470 ok, reopened 0000000042ece470 ok, errno ok, umask WRONG, malloc ok
+    driver ends
+[ra-k-1] r1driver nested freetype2.library: rc 0
+      outer/start: base 0000000043651390 ok, reopened 0000000043651390 ok, errno ok, umask ok, malloc ok
+      middle/start: base 0000000043a3d360 ok, reopened 0000000043a3d360 ok, errno ok, umask ok, malloc ok
+      hold/start: base 0000000043a72030 ok, reopened 0000000043a72030 ok, errno ok, umask ok, malloc ok
+      hold/end: base 0000000043a72030 ok, reopened 0000000043a72030 ok, errno ok, umask ok, malloc ok
+      middle/after the nested program: base 0000000043a3d360 ok, reopened 0000000043a3d360 ok, errno ok, umask ok, malloc ok
+      middle/end: base 0000000043a3d360 ok, reopened 0000000043a3d360 ok, errno ok, umask ok, malloc ok
+      outer/after the nested programs: base 0000000043651390 ok, reopened 0000000043651390 ok, errno ok, umask ok, malloc ok
+      outer/end: base 0000000043651390 ok, reopened 0000000043651390 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000043651390 ok, reopened 0000000043651390 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000043651390 ok, reopened 0000000043651390 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-k-1] r1driver exitonly none: rc 0
+    driver ends
+[ra-k-1] r1driver unclosed none: rc 0
+    driver ends
+
+##### ra-k-2
+[ra-k-2] r1driver latenested freetype2.library: rc 0
+      hold/start: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      hold/end: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      outerflush/start: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask WRONG, malloc ok
+      flush/start: base 0000000042b91d30 ok, reopened 0000000042b91d30 ok, errno ok, umask ok, malloc ok
+      flush/after the expunge: base 0000000042b91d30 ok, reopened 0000000042b91d30 ok, errno ok, umask ok, malloc ok
+      flush/end: base 0000000042b91d30 ok, reopened 0000000042b91d30 ok, errno ok, umask ok, malloc ok
+      outerflush/after the nested expunge: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000042b8db00 ok, reopened 0000000042b8db00 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000042b8db00 ok, reopened 0000000042b8db00 ok, errno ok, umask ok, malloc ok
+      outerflush/after another: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      outerflush/end: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      plain/start: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      plain/end: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-k-2] r1driver exit freetype2.library: rc 0
+      exit/start: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask ok, malloc ok
+      exit: leaves by Exit()
+      plain/start: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask WRONG, malloc ok
+      plain/end: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask WRONG, malloc ok
+      plain/start: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask WRONG, malloc ok
+      plain/end: base 00000000427c9450 ok, reopened 00000000427c9450 ok, errno ok, umask WRONG, malloc ok
+    driver ends
+
+##### ra-k-3
+[ra-k-3] r1driver expunge freetype2.library: rc 0
+    posixc opens: before 0000000000000002, retained 0000000000000003, after the expunge 0000000000000002
+    slot 0000000000000001 named 000000004323b070, whose memory is free now; the slot changed
+    slot 0000000000000003 named 0000000043160d08, whose memory is free now; the slot changed
+    slot 0000000000000004 named 0000000043107960, whose memory is in use; the slot changed
+    slot 0000000000000005 named 0000000042d89a50, whose memory is free now; the slot changed
+    driver opens posixc.library
+      plain/start: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+      parent/start: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000043184750 ok, reopened 0000000043184750 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000043184750 ok, reopened 0000000043184750 ok, errno ok, umask ok, malloc ok
+      parent/after the nested program: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+      parent/end: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+      plain/start: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+      plain/end: base 0000000042dc1750 ok, reopened 0000000042dc1750 ok, errno ok, umask ok, malloc ok
+    driver ends
+[ra-k-3] r1driver exitmany 16: rc 0
+    driver ends
+[ra-k-3] r1driver pool freetype2.library: rc 0
+    after the first: 2013 KiB missing
+    after a later one: 3105 KiB missing
+    after a later one: 4193 KiB missing
+    after a later one: 5281 KiB missing
+    after a parent with a nested command: 7457 KiB missing
+    after a later one: 7457 KiB missing
+    after a later one: 7457 KiB missing
+    after the expunge: 4 KiB missing
+    driver ends
+
+##### t-oa64-s5
+[t-oa64-s5] Echo x
+MakeDir RAM:f
+pcfd >RAM:f/1
+pcfd >RAM:f/2
+ol freetype2.library
+pcfd >RAM:f/4
+pcfd >RAM:f/5
+big >RAM:f/6
+pcfd >RAM:f/7
+big >RAM:f/8: rc 0
+    x
+[t-oa64-s5] Type RAM:f/1: rc 0
+    pc: posixc base 00000000003cf740, fd 1 000000000039e000, Output() 000000000039e000: same
+[t-oa64-s5] Type RAM:f/2: rc 0
+    pc: posixc base 00000000003cf5c0, fd 1 000000000039e000, Output() 000000000039e000: same
+[t-oa64-s5] Type RAM:f/4: rc 0
+    pc: posixc base 00000000003d0410, fd 1 00000000003d18c0, Output() 00000000003d18c0: same
+[t-oa64-s5] Type RAM:f/5: rc 0
+    pc: posixc base 00000000003d0410, fd 1 00000000003d18c0, Output() 00000000003d18c0: same
+[t-oa64-s5] Type RAM:f/6: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[t-oa64-s5] Type RAM:f/7: rc 0
+    pc: posixc base 00000000003d0410, fd 1 00000000003d18c0, Output() 00000000003d18c0: same
+[t-oa64-s5] Type RAM:f/8: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### t-ob64-s5
+[t-ob64-s5] Echo x
+MakeDir RAM:f
+pcfd >RAM:f/1
+pcfd >RAM:f/2
+ol freetype2.library
+pcfd >RAM:f/4
+pcfd >RAM:f/5
+big >RAM:f/6
+pcfd >RAM:f/7
+big >RAM:f/8: rc 0
+    x
+[t-ob64-s5] Type RAM:f/1: rc 0
+    pc: posixc base 00000000003cf730, fd 1 000000000039dff0, Output() 000000000039dff0: same
+[t-ob64-s5] Type RAM:f/2: rc 0
+    pc: posixc base 00000000003cf5b0, fd 1 000000000039dff0, Output() 000000000039dff0: same
+[t-ob64-s5] Type RAM:f/4: rc 0
+    pc: posixc base 00000000003d0400, fd 1 00000000003d18b0, Output() 00000000003d18b0: same
+[t-ob64-s5] Type RAM:f/5: rc 0
+    pc: posixc base 00000000003d0400, fd 1 00000000003d18b0, Output() 00000000003d18b0: same
+[t-ob64-s5] Type RAM:f/6: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+[t-ob64-s5] Type RAM:f/7: rc 0
+    pc: posixc base 000000000048fa00, fd 1 00000000003d18b0, Output() 00000000003d18b0: same
+[t-ob64-s5] Type RAM:f/8: rc 0
+    big: sum 20840448
+    big: 1572864 bytes
+
+##### suite 2.7 on S10
+== 5e07+close1+S10
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: -16 bytes of the first program stay (library's own: 870192; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 126041
+== 5e07+close1+S10
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T20 o, descriptor: pass (1 of 1)
+    1x thread main
+T20 o, stream: pass (1 of 1)
+    1x thread main
+T20 o, stream at exit: pass (1 of 1)
+    1x thread main
+T20 o, mask: pass (1 of 1)
+    1x 600
+T20 o, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 o, random: pass (1 of 1)
+    1x 1
+T20 o, handler: pass (1 of 1)
+    1x 1
+T20 o, exit function: pass (1 of 1)
+    1x ['after']
+T20 r0, descriptor: pass (1 of 1)
+    1x thread main
+T20 r0, stream: pass (1 of 1)
+    1x thread main
+T20 r0, stream at exit: FAIL (1 of 1)
+    1x 
+T20 r0, mask: pass (1 of 1)
+    1x 600
+T20 r0, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 r0, random: pass (1 of 1)
+    1x 1
+T20 r0, handler: pass (1 of 1)
+    1x 1
+T20 r0, exit function: pass (1 of 1)
+    1x ['after']
+T20 r, descriptor: FAIL (1 of 1)
+    1x thread
+T20 r, stream: FAIL (1 of 1)
+    1x 
+T20 r, stream at exit: FAIL (1 of 1)
+    1x 
+T20 r, mask: FAIL (1 of 1)
+    1x 644
+T20 r, locale: FAIL (1 of 1)
+    1x C
+T20 r, random: FAIL (1 of 1)
+    1x 0
+T20 r, handler: FAIL (1 of 1)
+    1x 0
+T20 r, exit function: FAIL (1 of 1)
+    1x []
+T20 l_one, descriptor: FAIL (1 of 1)
+    1x P1 P2
+T20 l_each, descriptor: pass (1 of 1)
+    1x P1 L P2
+T21 p, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+T21 p, destructor: pass (1 of 1)
+    1x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 q, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 f, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 k, memory: FAIL (1 of 1)
+    1x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 t, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 r, memory: FAIL (1 of 1)
+    1x 113294 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (1)
+T20 QA-041, run 1: the forms DIFFER in: descriptor, stream, stream at exit, mask, locale, random, handler, exit function
+T22 a, other task: FAIL (1 of 1)
+    1x 546
+T22 a, main: FAIL (1 of 1)
+    1x 273
+    record, not judged: the new key has the number of the old one: yes (1)
+T22 b, other task: FAIL (1 of 1)
+    1x 1911
+T22 c, task: FAIL (1 of 1)
+    1x crash
+T23 p, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 p, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (1 of 1)
+    1x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 n, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 n, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (1 of 1)
+    1x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 c_one, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_one, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_each, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T24 a, returns: pass (1 of 1)
+    1x 1
+T24 a, works on: pass (1 of 1)
+    1x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: pass (1 of 1)
+    1x (1, 0, 1, ['after'])
+T24 a, other: pass (1 of 1)
+    1x (0, 18, 'C', 55, 63)
+T24 b, next command: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+    1x crashed or did not end
+T25 e, mask: pass (1 of 1)
+    1x 18
+T25 e, errno: pass (1 of 1)
+    1x 0
+T25 e, locale: pass (1 of 1)
+    1x C
+T25 e, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (1)
+T25 u, mask: pass (1 of 1)
+    1x 18
+T25 u, errno: pass (1 of 1)
+    1x 0
+T25 u, locale: pass (1 of 1)
+    1x C
+T25 u, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (1)
+T25 s, mask: pass (1 of 1)
+    1x 18
+T25 s, errno: pass (1 of 1)
+    1x 0
+T25 s, locale: pass (1 of 1)
+    1x C
+T25 s, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: System: (1)
+T25 l, directory: pass (1 of 1)
+    1x System:
+T25 l, lock: pass (1 of 1)
+    1x 1
+T25 l, data: pass (1 of 1)
+    1x 1
+T25 l, file: pass (1 of 1)
+    1x 1
+T26 a, mask: pass (1 of 1)
+    1x 22
+T26 a, locale: pass (1 of 1)
+    1x C.UTF-8
+T26 a, errno: pass (1 of 1)
+    1x 77
+T26 a, allocation: pass (1 of 1)
+    1x 1
+T26 a, stream: pass (1 of 1)
+    1x before after
+T26 a, ends: pass (1 of 1)
+    1x ['after']
+T26 d, directory: as expected (1 of 1), reported, no verdict
+    1x System:S
+    record, not judged: standard output unchanged (1)
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_one, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T28 join, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 join, the thread's block: pass (1 of 1)
+    1x 1
+T28 join, new block: pass (1 of 1)
+    1x 1
+T28 join, realloc(): pass (1 of 1)
+    1x 1
+T28 detach, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 detach, the thread's block: pass (1 of 1)
+    1x 1
+T28 detach, new block: pass (1 of 1)
+    1x 1
+T28 detach, realloc(): pass (1 of 1)
+    1x 1
+T30 v_one, valid: pass (1 of 1)
+    1x 1
+T30 v_one, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 v_each, valid: pass (1 of 1)
+    1x 1
+T30 v_each, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 u_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 27700 (1)
+T30 e_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2500 (1)
+T29 c_one, client's file: pass (1 of 1)
+    1x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (1)
+T29 c_each, client's file: pass (1 of 1)
+    1x C
+B1
+
+P1 a, mask: FAIL (1 of 1)
+    1x returns 0xffffffff, errno 78

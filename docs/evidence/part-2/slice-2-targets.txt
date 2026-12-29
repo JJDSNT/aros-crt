@@ -1,0 +1,513 @@
+Slice 2 on other targets, 2026-12-29. s2: slice 2; s1: slice 1 with CallProgram(); un: unchanged AROS. QEMU (native PC and raspi3b, four virtual CPUs), Amiberry (m68k, one CPU).
+The programs run with their output redirected to a file. "shellout" can therefore not show the fault of #2100 here; it shows only that nothing is worse.
+mlib without z1.library on PC and AArch64 (case g left out).
+
+=== PC s2 [np1]
+[t-np1] Echo l
+muse 0 u: rc 0
+    l
+[t-np1] muse A sptuU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      U client octal 77, library hex 12
+[t-np1] muse B sp: rc 0
+    B: library's stderr
+      s 0
+    B: library's stdout
+      p 0
+[t-np1] musedos C sptu: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+[t-np1] shellout -o mlib.library: rc 0
+        mlib.library: opened
+[t-np1] shellout after-1: rc 0
+        dos: task 16FCCE0, posixc opened 2 times, output of dos 17188F0, of the C library 17188F0: the same
+        printf: after-1
+[t-np1] shellout after-2: rc 0
+        dos: task 16FCCE0, posixc opened 2 times, output of dos 17188F0, of the C library 17188F0: the same
+        printf: after-2
+=== PC un [np4]
+[t-np4] Echo l
+muse 0 u: rc 0
+    l
+[t-np4] muse A sptuU: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      U client octal 77, library hex 3F
+[t-np4] muse B sp: rc 0
+      s 0
+      p 0
+[t-np4] musedos C sptu: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 3F
+[t-np4] shellout -o mlib.library: rc 0
+        mlib.library: opened
+[t-np4] shellout after-1: rc 0
+        dos: task 16FC840, posixc opened 2 times, output of dos 1713530, of the C library 1713530: the same
+        printf: after-1
+[t-np4] shellout after-2: rc 0
+        dos: task 16FC840, posixc opened 2 times, output of dos 1713530, of the C library 1713530: the same
+        printf: after-2
+=== PC s2, three clients at once [np2]
+[t-np2] Echo l
+muse 0 u: rc 0
+    l
+[t-np2] Echo x
+Run >NIL: <NIL: spread musedos X R >SYS:out/x.txt
+Run >NIL: <NIL: spread muse Y R >SYS:out/y.txt: rc 0
+    x
+[t-np2] spread musedos Z R: rc 0
+      R 20000 calls: 0 times not my output; two in the library at once 31398 times meanwhile; CPUs F
+[t-np2] Wait 10: rc 0
+[t-np2] Type SYS:out/x.txt: rc 0
+      R 20000 calls: 0 times not my output; two in the library at once 28627 times meanwhile; CPUs F
+[t-np2] Type SYS:out/y.txt: rc 0
+      R 20000 calls: 0 times not my output; two in the library at once 27831 times meanwhile; CPUs F
+=== PC s1 [np3]
+[t-np3] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[t-np3] tleft 0m0: rc 0
+        0: users 1 after 0 pauses
+        m: users 1 after 0 pauses
+        0: users 1 after 0 pauses
+[t-np3] tleft u: rc 0
+        u: users 1 after 0 pauses
+[t-np3] tsees bouvceh: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave -1; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+[t-np3] exits leave: rc 20
+    exits: Could not open version 0 or higher of library "iffparse.library".
+[t-np3] exits nest: rc 20
+    exits: Could not open version 0 or higher of library "iffparse.library".
+[t-np3] tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+=== PC s2 [np5]
+[t-np5] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[t-np5] tleft 0m0: rc 0
+        0: users 1 after 0 pauses
+        m: users 1 after 0 pauses
+        0: users 1 after 0 pauses
+[t-np5] tleft u: rc 0
+        u: users 1 after 0 pauses
+[t-np5] tsees bouvceh: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave -1; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+[t-np5] exits leave: rc 20
+    exits: Could not open version 0 or higher of library "iffparse.library".
+[t-np5] exits nest: rc 20
+    exits: Could not open version 0 or higher of library "iffparse.library".
+[t-np5] tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+=== PC s1 [np6]
+[t-np6] tforkx t: rc 0
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x000000000185EF70 - pthread thread #1              
+=== PC un [np7]
+[t-np7] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+=== AArch64 s2 [na1]
+[t-na1] Echo l
+muse 0 u: rc 0
+    l
+[t-na1] muse A sptufU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      f number 3 wrote 17, read back 'A: client's file'
+      U client octal 77, library hex 12
+[t-na1] muse B oslpDT: rc 0
+      o number 63
+    B: library's stderr
+      s 0
+      l 7
+    B: library's stdout
+      p 0
+      D library has 63, dup2() on it gives -1, errno 9
+      T a thread of the client let it write 17, read back 'B: from a thread'
+[t-na1] musedos C sptuOL: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+    C: again to the first output
+      L log:
+        B: log
+[t-na1] muse A2 spL: rc 0
+    A2: library's stderr
+      s 0
+    A2: library's stdout
+      p 0
+      L log:
+        B: log
+[t-na1] shellout -o mlib.library: rc 0
+        mlib.library: opened
+[t-na1] shellout after-1: rc 0
+        dos: task 39B870, posixc opened 2 times, output of dos 3C9620, of the C library 3C9620: the same
+        printf: after-1
+[t-na1] shellout after-2: rc 0
+        dos: task 39B870, posixc opened 2 times, output of dos 3C9620, of the C library 3C9620: the same
+        printf: after-2
+=== AArch64 s1 [na6]
+[t-na6] Echo l
+muse 0 u: rc 0
+    l
+[t-na6] muse A sptufU: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      f number 3 wrote -1, read back ''
+      f NOT CLOSED
+      U client octal 77, library hex 12
+[t-na6] muse B oslpDT: rc 0
+      o number 3
+      s 0
+      l 7
+      p 0
+      D library has 3, dup2() on it gives 3, errno 0
+      T a thread of the client let it write -1, read back ''
+[t-na6] musedos C sptuOL: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+      L log:
+        B: log
+[t-na6] muse A2 spL: rc 0
+      s 0
+      p 0
+      L log:
+        B: log
+[t-na6] shellout -o mlib.library: rc 0
+        mlib.library: opened
+[t-na6] shellout after-1: rc 0
+        dos: task 39B870, posixc opened 2 times, output of dos 402AE0, of the C library 402AE0: the same
+        printf: after-1
+[t-na6] shellout after-2: rc 0
+        dos: task 39B870, posixc opened 2 times, output of dos 402AE0, of the C library 402AE0: the same
+        printf: after-2
+=== AArch64 s2, three clients at once [na2]
+[t-na2] Echo l
+muse 0 u: rc 0
+    l
+[t-na2] Echo x
+Run >NIL: <NIL: spread musedos X R >SYS:out/x.txt
+Run >NIL: <NIL: spread muse Y R >SYS:out/y.txt: rc 0
+    x
+[t-na2] spread musedos Z R: rc 0
+      R 20000 calls: 0 times not my output; two in the library at once 213 times meanwhile; CPUs F
+[t-na2] Wait 10: rc 0
+[t-na2] Type SYS:out/x.txt: rc 0
+      R 20000 calls: 0 times not my output; two in the library at once 217 times meanwhile; CPUs B
+[t-na2] Type SYS:out/y.txt: rc 0
+      R 20000 calls: 0 times not my output; two in the library at once 163 times meanwhile; CPUs F
+=== AArch64 s1 [na3]
+[t-na3] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[t-na3] tleft 0m0: rc 0
+        0: users 1 after 0 pauses
+        m: users 1 after 0 pauses
+        0: users 1 after 0 pauses
+[t-na3] tleft u: rc 0
+        u: users 1 after 0 pauses
+[t-na3] tsees bouvceh: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave 0; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+[t-na3] exits leave: rc 0
+[t-na3] exits nest: rc 0
+    ok  outer program after three inner ones that left: 0
+[t-na3] tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+[t-na3] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+=== AArch64 s2 [na5]
+[t-na5] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[t-na5] tleft 0m0: rc 0
+        0: users 1 after 0 pauses
+        m: users 1 after 0 pauses
+        0: users 1 after 0 pauses
+[t-na5] tleft u: rc 0
+        u: users 1 after 0 pauses
+[t-na5] tsees bouvceh: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave 0; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+[t-na5] exits leave: rc 0
+[t-na5] exits nest: rc 0
+    ok  outer program after three inner ones that left: 0
+[t-na5] tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+[t-na5] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+[t-na5] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+=== m68k s2 [nm1]
+[t-nm1] Wait 5: rc 0
+[t-nm1] Echo l
+muse 0 u: rc 0
+    l
+[t-nm1] muse A sptiufU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      u library hex 12
+      f number 3 wrote 17, read back 'A: client's file'
+      U client octal 77, library hex 12
+[t-nm1] muse B oslpDTg: rc 0
+      o number 63
+    B: library's stderr
+      s 0
+      l 7
+    B: library's stdout
+      p 0
+      D library has 63, dup2() on it gives -1, errno 9
+      T a thread of the client let it write 17, read back 'B: from a thread'
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[t-nm1] musedos C sptuOL: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+    C: again to the first output
+      L log:
+        B: log
+[t-nm1] muse A2 spL: rc 0
+    A2: library's stderr
+      s 0
+    A2: library's stdout
+      p 0
+      L log:
+        B: log
+[t-nm1] Echo l
+shellout -o mlib.library: rc 0
+    l
+[t-nm1] shellout after-1: rc 0
+        dos: task 7B105A0, posixc opened 5 times, output of dos 1E0C1BF, of the C library 1E0C1BF: the same
+        printf: after-1
+[t-nm1] shellout after-2: rc 0
+        dos: task 7B105A0, posixc opened 5 times, output of dos 1E0C1BF, of the C library 1E0C1BF: the same
+        printf: after-2
+=== m68k un [nm3]
+[t-nm3] Wait 5: rc 0
+[t-nm3] Echo l
+muse 0 u: rc 0
+    l
+[t-nm3] muse A sptiufU: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      u library hex 12
+      f number 3 wrote -1, read back ''
+      f NOT CLOSED
+      U client octal 77, library hex 12
+[t-nm3] muse B oslpDTg: rc 0
+      o number 3
+      s 0
+      l 7
+      p 0
+      D library has 3, dup2() on it gives 3, errno 0
+      T a thread of the client let it write -1, read back ''
+      g z1 took -1, the client's file has 0 bytes, 0 0
+[t-nm3] musedos C sptuOL: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+      L log:
+        B: log
+[t-nm3] muse A2 spL: rc 0
+      s 0
+      p 0
+      L log:
+        B: log
+[t-nm3] Echo l
+shellout -o mlib.library: rc 0
+    l
+[t-nm3] shellout after-1: rc 0
+        dos: task 7B17EB0, posixc opened 3 times, output of dos 1E0C195, of the C library 1E0C195: the same
+        printf: after-1
+[t-nm3] shellout after-2: rc 0
+        dos: task 7B17EB0, posixc opened 3 times, output of dos 1E0C195, of the C library 1E0C195: the same
+        printf: after-2
+=== m68k s2 [nm4]
+[t-nm4] Wait 5: rc 0
+[t-nm4] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[t-nm4] tleft 0m0: rc 0
+        0: users 1 after 0 pauses
+        m: users 1 after 0 pauses
+        0: users 1 after 0 pauses
+[t-nm4] tleft u: rc 0
+        u: users 1 after 0 pauses
+[t-nm4] tsees bouvceh: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+[t-nm4] exits leave: rc 0
+[t-nm4] exits nest: rc 0
+    ok  outer program after three inner ones that left: 0
+[t-nm4] tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+=== AArch64 s2, z1.library built in the experimental tree on 2026-12-27 [zs2]
+[t-zs2] shellout -o freetype2.library: rc 20
+    shellout: Could not open version 1 or higher of library "z1.library".
+    shellout: Could not open version 52 or higher of library "png.library".
+        freetype2.library: NOT OPENED
+[t-zs2] shellout -o bz2.library: rc 0
+        bz2.library: opened
+[t-zs2] shellout -o z1.library: rc 20
+        z1.library: NOT OPENED
+[t-zs2] shellout -o png.library: rc 20
+    shellout: Could not open version 1 or higher of library "z1.library".
+        png.library: NOT OPENED
+=== AArch64 s2, z1.library of the card [zo]
+[t-zo] shellout -o z1.library: rc 0
+        z1.library: opened
+[t-zo] shellout -o png.library: rc 0
+        png.library: opened
+
+=== F109: tforkx t on the PC, ten guests each
+un 1: exit code 4; trap: none
+un 2: exit code 4; trap: none
+un 3: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+un 4: exit code 4; trap: none
+un 5: exit code -1; trap: none
+un 6: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+un 7: exit code 4; trap: none
+un 8: exit code -1; trap: none
+un 9: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+un 10: exit code -1; trap: none
+s1 1: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 2: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 3: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 4: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 5: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 6: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 7: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 8: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 9: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s1 10: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 1: exit code 4; trap: none
+s2 2: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 3: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 4: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 5: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 6: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 7: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 8: exit code -1; trap: 0x07000004 - unexpected DOS packet received
+s2 9: exit code -1; trap: none
+s2 10: exit code 4; trap: none
+95 s
+
+=== F109: tport 20 SYS: END on the PC. END 1: the thread ends together with the child; 25: half a second later
+(un end 1, guest 1: the guest gave no output at all; not counted)
+un end 1, guest 1: tries ended 0 of 20, exit code 4: 0; trap: 
+un end 1, guest 2: tries ended 20 of 20, exit code 4: 16; trap: 0x07000004 - unexpected DOS packet received
+un end 1, guest 3: tries ended 20 of 20, exit code 4: 16; trap: 0x07000004 - unexpected DOS packet received
+un end 1, guest 4: tries ended 20 of 20, exit code 4: 16; trap: 0x07000004 - unexpected DOS packet received
+un end 25, guest 1: tries ended 20 of 20, exit code 4: 0; trap: 
+un end 25, guest 2: tries ended 20 of 20, exit code 4: 0; trap: 
+un end 25, guest 3: tries ended 20 of 20, exit code 4: 0; trap: 
+un end 25, guest 4: tries ended 20 of 20, exit code 4: 0; trap: 
+s1 end 1, guest 1: tries ended 20 of 20, exit code 4: 18; trap: 0x07000004 - unexpected DOS packet received
+s1 end 1, guest 2: tries ended 20 of 20, exit code 4: 18; trap: 0x07000004 - unexpected DOS packet received
+s1 end 1, guest 3: tries ended 20 of 20, exit code 4: 19; trap: 0x07000004 - unexpected DOS packet received
+s1 end 1, guest 4: tries ended 20 of 20, exit code 4: 20; trap: 
+s1 end 25, guest 1: tries ended 20 of 20, exit code 4: 0; trap: 
+s1 end 25, guest 2: tries ended 20 of 20, exit code 4: 0; trap: 
+s1 end 25, guest 3: tries ended 20 of 20, exit code 4: 0; trap: 
+s1 end 25, guest 4: tries ended 20 of 20, exit code 4: 0; trap: 
+s2 end 1, guest 1: tries ended 20 of 20, exit code 4: 13; trap: 0x07000004 - unexpected DOS packet received
+s2 end 1, guest 2: tries ended 20 of 20, exit code 4: 17; trap: 0x07000004 - unexpected DOS packet received
+s2 end 1, guest 3: tries ended 20 of 20, exit code 4: 18; trap: 0x07000004 - unexpected DOS packet received
+s2 end 1, guest 4: tries ended 20 of 20, exit code 4: 19; trap: 0x07000004 - unexpected DOS packet received
+s2 end 25, guest 1: tries ended 20 of 20, exit code 4: 0; trap: 
+s2 end 25, guest 2: tries ended 20 of 20, exit code 4: 0; trap: 
+s2 end 25, guest 3: tries ended 20 of 20, exit code 4: 0; trap: 
+s2 end 25, guest 4: tries ended 20 of 20, exit code 4: 0; trap: 
+
+=== tport, the list of the port, PC s2 [ps23]
+[t-ps23] tport 20 SYS:: rc 0
+      try 0: ended
+        start           head 8 tail 0 pred 0, signals 0, bit 8
+        Lock()          head 8 tail 0 pred 0, signals 100, bit 8
+        UnLock()        head 8 tail 0 pred 0, signals 100, bit 8
+        as the child    head 8 tail 0 pred 0, signals 100, bit 8
+        after _exit()   head 8 tail 0 pred 0, signals 100, bit 8
+        Lock() after    head 8 tail 0 pred 0, signals 100, bit 8
+        UnLock() after  head 8 tail 0 pred 0, signals 100, bit 8
+        exit code 255 (4)
+      try 1: ended

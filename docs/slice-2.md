@@ -185,3 +185,82 @@ The conclusion is limited to this mechanism. The GL library itself, with its dri
 | `CallProgram()`, from slice 1, not run since on PC and AArch64 | - | **Q5** `tleft`, `loadby`, `tsees`, `exits` as before |
 
 **Refuted if** a target needs a rule that x86_64 does not have. Files can not be created in our guest of the native PC (class E, [8.4](slice.md#84-results)), so there the client writes to its output only.
+
+### 8.2 Results
+
+[Runs](evidence/part-2/slice-2-targets.txt), one for each case unless said. PC and AArch64 in QEMU with four virtual CPUs, *exploratory*; m68k in emulation, one CPU.
+
+| | m68k | native PC, SMP | AArch64, SMP | Slice 1 or unchanged AROS |
+| --- | --- | --- | --- | --- |
+| library's `stdout` and `stderr` reach the client of the moment, also one without a C library | right | right | right | unchanged m68k and PC, slice 1 on AArch64: **lost, and success reported** |
+| client's file written by the library, also from a client's thread | right | *no statement* | right | -1 on both |
+| library's own log over four clients; its number refused to `dup2()` | right, 63 | *no statement* | right, 63 | log right; `dup2()` replaces it silently |
+| `umask()` of library and client apart | right | right | right | unchanged PC: the client's 077 becomes the library's |
+| **three clients at once in one library** | *not run: one CPU* | **0 wrong of 60000 calls**, 27000 to 31000 overlaps, four CPUs | **0 wrong of 60000**, 163 to 217 overlaps | not run |
+| `loadby`, `tleft`, `tsees`, `tforkx E` | right | right, slices 1 and 2 | right, slices 1 and 2 | as in [slice 1, 8.4](slice.md#84-results) |
+| `exits leave`, `nest` | right | *no statement:* its image has no `iffparse.library` | right, slices 1 and 2 | - |
+
+**Q1, Q2, Q5 hold where there is a statement. Q4 holds. Q3 was not measured:** that programs end was seen (`tleft`), memory over many rounds was not counted on these targets. *No target needed a rule of its own.*
+
+**No statement either:** the report on #2100. The commands of these runs write to files, and a redirected opener hides the fault ([7.1](#71-l1-the-new-report-reproduced-and-explained)). On x86_64 it was shown.
+
+*Our own mistakes on the way.* The first round said nothing on two targets: the PC's image has no `z1.library`, and to the AArch64 guest we had added one from an older experimental build, which does not open on the slices. With the one of the card it opens. The second round stopped at `getchar()`, on unchanged AROS too: nobody types. Both rounds were discarded.
+
+### 8.3 F109, narrowed
+
+`tforkx t` stopped on the PC in 10 of 10 guests with slice 1, 8 of 10 with slice 2 and 6 of 10 unchanged. *That looked like our doing, so "it was there before" was not enough.*
+
+A program that looks at the port of the thread, [`tport`](../tests/part-2/tport.c), 20 tries in each guest:
+
+| | unchanged | slice 1 | slice 2 |
+| --- | --- | --- | --- |
+| the thread ends **together with** its child: guests with the error | 3 of 3 (*a fourth gave no output*) | 3 of 4 | 4 of 4 |
+| the thread ends half a second **later** | 0 of 4 | 0 of 4 | 0 of 4 |
+
+- **Shown:** the port's list is whole through `vfork()` and after `_exit()`. The error needs the *end of the parent task beside the end of the child*. With the timing made equal, the systems do not differ visibly. *The numbers are small.*
+- **So class A stays**, and the frequency in `tforkx t` is a matter of time. *Which instruction writes into the list is still not known;* to be looked for where exec passes the children of an ended task to its parent.
+- **A second thing was mixed in:** the exit code. `main()` waits for a child *of its thread*. It gets the code if the thread ended first and exec had handed the child on, and -1 if the child ended first. *So "right, 4 of 4" in [slice 1, 8.4](slice.md#84-results) was timing, not correctness.* In POSIX any thread of a process may wait for the child. Recorded as F112.
+
+### 8.4 Judgement
+
+**No intrinsic obstacle was found, and no duty had to be moved for a target.** That is viability. *Not qualified:* one run for most cases, emulation only, memory not counted, the PC without files.
+
+## 9. Consolidation
+
+### 9.1 Coherence of the modules
+
+Each now answers one question, and none has to know why another asks:
+
+| Module | Answers | Does not know |
+| --- | --- | --- |
+| `task.resource` | for whom does this task work, and has that ended? | files, heaps, libraries |
+| `dos` | when does a program begin and end? what are its three standard files? | descriptors, C |
+| `lddemon` | who asked for this library? | what the library keeps |
+| `stdc` | whose is the heap, and when may it go? | files |
+| `posixc` | what does this number mean *in this call*? | who loaded what, or why |
+| the library | by its declared form: do I have one state, or one for each client? | its clients' C library |
+
+**Where it is not clean yet:** `posixc` keeps a place for programs *without* a C library, and needs the hook of `task.resource` for it. It keeps for `dos` what `dos` knows. *Asking `dos` in each call would remove both; to be tried before this becomes a proposal.* And `stdcio.library` has not taken part: a library that uses only it has the old answer.
+
+### 9.2 Compensations that lost their reason
+
+| Compensation | Where | State |
+| --- | --- | --- |
+| comparing `pr_ReturnAddr` to tell programs apart | `genmodule` | **gone**, slice 1 |
+| `fd_pretend`, `__posixc_inherit()`, `__stdc_inherit()`: handing state on by hand | `posixc`, `stdc` | **gone**, slice 1 |
+| one decision for the whole opening | our slice 1 | **gone**, slice 2. *It was ours* |
+| the loader's handles kept by a library (T04, #2100) | `posixc` | **gone**, slice 2 |
+| own `fprintf()` in Mesa; replaced streams in Nouveau | consumers | *reason gone by reasoning and by our test library.* **Not taken out, so not shown** |
+| `EXEC_PARENT`, `PRETEND_CHILD` | `posixc`, `vfork()` | **still there**, 8 and 3 places. `EXEC_PARENT` says that a program was started by `exec()` and takes over. *Fact or compensation: open* |
+| Mesa's common allocator | consumer | **has its reason still:** memory of several modules together. [Slice 3](slice-3.md) |
+
+### 9.3 Borders made clear
+
+1. **Opening gives access, and says nothing of whose a thing is.** Slice 1 had joined the two again without noticing.
+2. **What exists says by itself whose it is; for what is new, the declared form of the library says it.**
+3. **Standard files belong to the program of the moment,** not to who opened first, and not to the library.
+4. **To act for a client is not to be the client:** the library writes to its output, but does not take its `umask()`.
+
+### 9.4 What stays open
+
+The [four questions](#76-what-this-says-and-what-it-does-not) stay as they are. *What the slice does in these cases is what its code happens to do, and no argument for an answer.* The question that goes on to [slice 3](slice-3.md) is another one: until when, and for whom.

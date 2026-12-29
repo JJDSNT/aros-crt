@@ -241,7 +241,7 @@ New in the slice, and so to be tried: names told by `CurrentTaskRun()`, states f
 | `loadby`: who loads (program, thread, thread of a thread) | whole, *after 8.5* | whole | whole | m68k: `lddemon` itself crashes; PC: `loadby` crashes; AArch64: does not end |
 | `tsees`: thread and program | as x86_64 | as x86_64, without files | as x86_64, without files | PC the same; AArch64 did not end |
 | `tforkx`: `exec()`, `exit()`, child of a child | right | `E` right | right | m68k: `umask()` of the parent changed; PC: `atexit()` of the child not run |
-| `tforkx t`: `vfork()` in a thread | right 1 of 2, then the thread stops | **thread stops, 2 of 2** | right, 4 of 4 | m68k: crash; **PC: thread stops, 3 of 5** |
+| `tforkx t`: `vfork()` in a thread | right 1 of 2, then the thread stops | **thread stops, 2 of 2** | right, 4 of 4 *(timing, see [slice 2, 8.3](slice-2.md#83-f109-narrowed))* | m68k: crash; **PC: thread stops, 3 of 5** |
 | `tforkm`, `tlast X`, `exits` | right (`g`, `d`; `X`; `leave`, `nest`) | *no statement* | `g`, `d` right | - |
 | histories of 40 to 100 steps, with and without threads | nothing lost but `opener` (G3), *after 8.7* | nothing lost but `opener` (G3) | nothing lost but `opener` | m68k, PC: crash |
 | `sname`: one name, three processes at once | - | 0 wrong of 600; control 60 of 60 | the same | has no names |

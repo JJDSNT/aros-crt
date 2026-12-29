@@ -96,8 +96,8 @@ The [roadmap](docs/roadmap.md) separates viability from qualification. The [form
 | | Stage | Goal |
 | --- | --- | --- |
 | **Viability** | **Slice 1**: identity, state, custody | *done: viable within its limits* |
-| | **Slice 2**: two facts in one call | *[under way](docs/slice-2.md)*: a library that works for itself and for its client at once, with FreeType and Mesa as real cases. The hardest test of the separation |
-| | **Slice 3**: from one holder to another | until when, and for whom, a resource is kept |
+| | **Slice 2**: two facts in one call | *[done](docs/slice-2.md)*: a library works for itself and for its client in one call. The separation held once each thing was asked for by itself; no obstacle on the other targets |
+| | **Slice 3**: from one holder to another | *[prepared](docs/slice-3.md)*: until when, and for whom, a resource is kept |
 | | **Slice 4**: beginnings and ends | cancelled and blocked threads, C++ in libraries, tasks without a program |
 | | **Judgement** | the organization against its purpose, the contracts, the earlier lines and today's AROS: go on, change, or go back |
 | **Consolidation** | contract and design, then implementation | written anew in small steps, each taking out the compensation it replaces. *No experimental code is promoted* |

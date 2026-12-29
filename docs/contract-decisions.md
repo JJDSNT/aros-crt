@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: slice 2 on other targets, consolidated; slice 3 prepared; four questions stay open
+
+By the owner.
+
+- **A short matrix for slice 2,** using earlier evidence and with the checks of slice 1 that were still missing. Viability and full qualification stay apart; defects that AROS had before are no artificial blockers.
+- **Consolidation** asks for the coherence of the modules, the compensations that lost their reason, and the borders of responsibility made clear.
+- **The [four open questions](slice-2.md#76-what-this-says-and-what-it-does-not) stay on record and are not decided early to suit the experimental code.**
+- **Without an architectural obstacle, slice 3 is prepared,** with what M.2, the layer of ownership, the archaeology of AROS and the parallels have taught.
+
+*Settles no contract. Done: [results and consolidation](slice-2.md#82-results), [slice 3](slice-3.md).*
+
 ## 2026-12-29: slice 1 is viable, the new roadmap is in force, slice 2 begins
 
 By the owner.

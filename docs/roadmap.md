@@ -29,7 +29,7 @@ The former roadmap was drawn when a line had to be chosen and built: three lines
 | --- | --- | --- | --- |
 | **A1** First slice | identity, state and custody in one organization, x86_64, one CPU | predictions met or explained; no compensation for a single case | **done**, [sections 1 to 7](slice.md) |
 | **A2** First slice elsewhere | m68k, AArch64, several CPUs (*exploratory*) | each failure is classed; none of class I; those of class D placed anew and shown | **done; its viability is judged sufficiently shown, within its limits** (owner), [section 8](slice.md#8-other-targets-is-there-an-obstacle-in-the-organization) |
-| **A3** Further slices, [2 to 4](#a3-the-next-slices) | what the first one leaves out, each confronted with the organization | each question has an answer *inside* the organization, or shows its border | **slice 2 begun**, [page](slice-2.md) |
+| **A3** Further slices, [2 to 4](#a3-the-next-slices) | what the first one leaves out, each confronted with the organization | each question has an answer *inside* the organization, or shows its border | **slice 2 done as a matter of viability**, [consolidated](slice-2.md#9-consolidation); **[slice 3](slice-3.md) prepared** |
 | **A4** Judgement | the organization as a whole against purpose, contracts and the three lines | **the owner decides:** direction, change, or back. Nothing before that replaces line M as the recorded direction | |
 | **B1** Contract and design | final contracts, interfaces, names; what upstream is asked to change | design agreed with the owner, with its sheet of differences in behaviour | |
 | **B2** Implementation | written anew, in small steps; each step removes the compensation that it replaces | tests grounded and red before, green after | |

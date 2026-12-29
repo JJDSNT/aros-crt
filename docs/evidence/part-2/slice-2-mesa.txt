@@ -1,0 +1,171 @@
+# docs/slice-2.md, 7.1 and 7.4. The real gl.library, Mesa and softpipe, stock files; the libraries in the upper layer of the guest. Hosted x86_64, one CPU, 2026-12-29
+634db5fb09a4010fbb3fd8e2aff54e31c6ce88e2eae743580af02412fc4af51b  Libs/gl.library
+b9007b82bab437eb9b4cb95a7308e2ba35f5651c9ee560361658311f6091c572  Libs/egl.library
+8d322871a34fde6eca1bb1a395729f6e161dcf0309362fc2c9a8051aca9a1b1f  Libs/mesa3dgl26-3.library
+6e63fd35f3da0dce61fbdcbb83c959593b76f36fa7758cdc6eba21a740accfc6  Libs/gallium.library
+51c3acd37f4d74b6249bfeda05f7996908858d96f5271723883d52d2c072fab3  Devs/Drivers/softpipe.hidd
+
+== unchanged
+[g0] Echo plain
+shellout -o gl.library: rc 0
+    plain
+[g0] shellout after-1: rc 0
+        dos: posixc opened 3 times, output of dos 41F3D700, of the C library 424FC0A0: ANOTHER
+[g0] shellout after-2: rc 0
+        dos: posixc opened 3 times, output of dos 41F3D700, of the C library 424FC0A0: ANOTHER
+[g0] Echo plain
+euse A get init: rc 0
+    plain
+[g0] shellout after-3: rc 0
+        dos: posixc opened 2 times, output of dos 423398F0, of the C library 424FC0A0: ANOTHER
+[g0] euse B get init: rc 0
+[g0] shellout after-4: rc 0
+        dos: posixc opened 2 times, output of dos 423398F0, of the C library 424FC0A0: ANOTHER
+-- euse.log
+client A
+display 0000000042605bd0, the same as before 0000000000000000, error 0000000000003000, first words 0000000000000000 0000000142605101
+initialized 0000000000000001, version 0000000000000001.0000000000000004, error 0000000000003000
+configurations 0000000000000001, context 0000000000000000, error 0000000000003009
+client ends
+client B
+display 0000000042605bd0, the same as before 0000000000000001, error 0000000000003000, first words 0000000000000000 0000000142605101
+initialized 0000000000000001, version 0000000000000001.0000000000000004, error 0000000000003000
+configurations 0000000000000001, context 0000000000000000, error 0000000000003009
+client ends
+
+== slice 1
+[g1] Echo plain
+shellout -o gl.library: rc 0
+    plain
+[g1] shellout after-1: rc 0
+        dos: posixc opened 5 times, output of dos 411A5C30, of the C library 411A5C30: the same
+        printf: after-1
+[g1] shellout after-2: rc 0
+        dos: posixc opened 5 times, output of dos 411A5C30, of the C library 411A5C30: the same
+        printf: after-2
+[g1] Echo plain
+euse A get init: rc 0
+    plain
+[g1] shellout after-3: rc 0
+        dos: posixc opened 5 times, output of dos 412077C0, of the C library 412077C0: the same
+        printf: after-3
+[g1] euse B get init: rc 0
+[g1] shellout after-4: rc 0
+        dos: posixc opened 5 times, output of dos 412077C0, of the C library 412077C0: the same
+        printf: after-4
+-- euse.log
+client A
+display 000000004128b950, the same as before 0000000000000000, error 0000000000003000, first words 0000000000000000 000000014194ff01
+initialized 0000000000000001, version 0000000000000001.0000000000000004, error 0000000000003000
+configurations 0000000000000001, context 0000000000000000, error 0000000000003009
+client ends
+client B
+display 000000004128b950, the same as before 0000000000000001, error 0000000000003000, first words 0000000000000000 000000014194ff01
+initialized 0000000000000001, version 0000000000000001.0000000000000004, error 0000000000003000
+configurations 0000000000000001, context 0000000000000000, error 0000000000003009
+client ends
+
+== slice 2
+[g2] Echo plain
+shellout -o gl.library: rc 0
+    plain
+[g2] shellout after-1: rc 0
+        dos: posixc opened 5 times, output of dos 4357FE60, of the C library 4357FE60: the same
+        printf: after-1
+[g2] shellout after-2: rc 0
+        dos: posixc opened 5 times, output of dos 4357FE60, of the C library 4357FE60: the same
+        printf: after-2
+[g2] Echo plain
+euse A get init: rc 0
+    plain
+[g2] shellout after-3: rc 0
+        dos: posixc opened 5 times, output of dos 432A7600, of the C library 432A7600: the same
+        printf: after-3
+[g2] euse B get init: rc 0
+[g2] shellout after-4: rc 0
+        dos: posixc opened 5 times, output of dos 432A7600, of the C library 432A7600: the same
+        printf: after-4
+-- euse.log
+client A
+display 0000000042f67470, the same as before 0000000000000000, error 0000000000003000, first words 0000000000000000 00000001436ade01
+initialized 0000000000000001, version 0000000000000001.0000000000000004, error 0000000000003000
+configurations 0000000000000001, context 0000000000000000, error 0000000000003009
+client ends
+client B
+display 0000000042f67470, the same as before 0000000000000001, error 0000000000003000, first words 0000000000000000 00000001436ade01
+initialized 0000000000000001, version 0000000000000001.0000000000000004, error 0000000000003000
+configurations 0000000000000001, context 0000000000000000, error 0000000000003009
+client ends
+
+# gluse: c first campaign, d and e two more, six guests at once, limit 45 s. No statement about the design
+== g0c
+[g0c] gluse A: DID NOT END
+    A: initialized 1
+      configurations 1 0, error 3000
+[g0c] gluse B: DID NOT END
+[g0c] shellout after: DID NOT END
+    RUN INCOMPLETE
+== g1c
+[g1c] gluse A: DID NOT END
+    A: initialized 1
+      configurations 1 0, error 3000
+[g1c] gluse B: DID NOT END
+[g1c] shellout after: DID NOT END
+    RUN INCOMPLETE
+== g2c
+[g2c] gluse A: rc 10
+    A: initialized 1
+      configurations 1 0, error 3000
+      context 0, error 3009
+      surface 1, error 3000
+      not current, error 3009
+[g2c] gluse B: rc 10
+    B: initialized 1
+      configurations 1 0, error 3000
+      context 0, error 3009
+      surface 1, error 3000
+      not current, error 3009
+[g2c] shellout after: rc 0
+        dos: posixc opened 5 times, output of dos 432E79C0, of the C library 432E79C0: the same
+        printf: after
+== g0d
+[g0d] gluse A: DID NOT END
+[g0d] gluse B: DID NOT END
+[g0d] shellout after: DID NOT END
+    RUN INCOMPLETE
+== g0e
+[g0e] gluse A: DID NOT END
+[g0e] gluse B: DID NOT END
+[g0e] shellout after: DID NOT END
+    RUN INCOMPLETE
+== g1d
+[g1d] gluse A: DID NOT END
+[g1d] gluse B: DID NOT END
+[g1d] shellout after: DID NOT END
+    RUN INCOMPLETE
+== g1e
+[g1e] gluse A: DID NOT END
+[g1e] gluse B: DID NOT END
+[g1e] shellout after: DID NOT END
+    RUN INCOMPLETE
+== g2d
+[g2d] gluse A: rc 10
+    A: initialized 1
+      configurations 1 0, error 3000
+      context 0, error 3009
+      surface 1, error 3000
+      not current, error 3009
+[g2d] gluse B: rc 10
+    B: initialized 1
+      configurations 1 0, error 3000
+      context 0, error 3009
+      surface 1, error 3000
+      not current, error 3009
+[g2d] shellout after: rc 0
+        dos: posixc opened 5 times, output of dos 4158CC30, of the C library 4158CC30: the same
+        printf: after
+== g2e
+[g2e] gluse A: DID NOT END
+[g2e] gluse B: DID NOT END
+[g2e] shellout after: DID NOT END
+    RUN INCOMPLETE

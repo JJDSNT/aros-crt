@@ -1,0 +1,536 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 0b1fbd3c..b7748c72 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -54,7 +54,8 @@ static void __set_errno(struct PosixCIntBase *PosixCBase, int enval)
+     }
+ }
+ 
+-/* The numbers of files belong to the one for whom the task works */
++/* New numbers belong to the one for whom the task works, or to the library that makes them. A number that is there:
++   see __posixc_stateoffd() */
+ #define FD_SLOTS(base) (STATE(base)->fd_slots)
+ #define FD_ARRAY(base) (STATE(base)->fd_array)
+ #define FD_POOL(base)  (STATE(base)->internalpool)
+@@ -120,13 +121,14 @@ fdesc *__getfdesc(register int fd)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *local;
+ 
+     /* Read the slot count and array entry atomically w.r.t. a grow. */
+-    FD_LOCK(PosixCBase);
+-    local = ((FD_SLOTS(PosixCBase)>fd) && (fd>=0)) ?
+-                FD_ARRAY(PosixCBase)[fd] : NULL;
+-    FD_UNLOCK(PosixCBase);
++    ObtainSemaphore(&state->fd_sem);
++    local = ((state->fd_slots>fd) && (fd>=0)) ?
++                state->fd_array[fd] : NULL;
++    ReleaseSemaphore(&state->fd_sem);
+ 
+     if (local == FD_RESERVED)
+         local = NULL;
+@@ -190,12 +192,13 @@ void __setfdesc(register int fd, fdesc *desc)
+ 
+     /* Publish the slot pointer under the table guard so a concurrent grow
+        (which reallocates the array) cannot write into a stale array. */
++    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *old;
+ 
+-    FD_LOCK(PosixCBase);
+-    old = FD_ARRAY(PosixCBase)[fd];
+-    FD_ARRAY(PosixCBase)[fd] = desc;
+-    FD_UNLOCK(PosixCBase);
++    ObtainSemaphore(&state->fd_sem);
++    old = state->fd_array[fd];
++    state->fd_array[fd] = desc;
++    ReleaseSemaphore(&state->fd_sem);
+ 
+     /* Standard streams (0..2) are inherited DOS handles kept process-local;
+        they are never published in fd.library, whose descriptor numbers are
+@@ -222,13 +225,14 @@ fdesc *__takefdesc(int fd)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *desc;
+ 
+-    FD_LOCK(PosixCBase);
++    ObtainSemaphore(&state->fd_sem);
+     desc = __getfdesc(fd);
+     if (desc)
+         __setfdesc(fd, NULL);
+-    FD_UNLOCK(PosixCBase);
++    ReleaseSemaphore(&state->fd_sem);
+ 
+     return desc;
+ }
+@@ -240,17 +244,18 @@ fcb *__retainfd(int fd)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *desc;
+     fcb *f = NULL;
+ 
+-    FD_LOCK(PosixCBase);
++    ObtainSemaphore(&state->fd_sem);
+     desc = __getfdesc(fd);
+     if (desc)
+     {
+         f = desc->fcb;
+         __fcb_retain(f);
+     }
+-    FD_UNLOCK(PosixCBase);
++    ReleaseSemaphore(&state->fd_sem);
+ 
+     return f;
+ }
+@@ -337,6 +342,19 @@ int __getfirstfd(register int startfd)
+     struct Library *FDBase =
+         __fdlib_available(PosixCBase) ? PosixCBase->PosixCFDBase : NULL;
+ 
++    /* A library takes them from the top of what fits an fd_set, so that a program finds the low ones free */
++    if (TASKRES_ISMODULE(STATE(PosixCBase)->id) && FDBase)
++    {
++        int fd;
++
++        for (fd = 63; fd > STDERR_FILENO && fd >= startfd; fd--)
++            if (!(fd < FD_SLOTS(PosixCBase) && FD_ARRAY(PosixCBase)[fd]) && FD_Check(fd) == 0)
++            {
++                FD_UNLOCK(PosixCBase);
++                return fd;
++            }
++    }
++
+     while ((startfd < FD_SLOTS(PosixCBase) && FD_ARRAY(PosixCBase)[startfd]) ||
+            (FDBase && FD_Check(startfd) != 0))
+         startfd++;
+@@ -349,18 +367,26 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *state = wanted_fd >= 0 ? __posixc_stateoffd(PosixCBase, wanted_fd) : STATE(PosixCBase);
+     LONG error;
+ 
++    /* A library's number has one meaning in every call: nobody else puts a file on it */
++    if (wanted_fd > STDERR_FILENO && __posixc_fdofmodule(wanted_fd, state))
++    {
++        __set_errno(PosixCBase, EBADF);
++        return -1;
++    }
++
+     /* Hold the table guard across the grow/close below: the realloc+free
+        must not run while another Task is indexing the array. close() and
+        the FreePooled path re-enter under the same Task, which the
+        recursive SignalSemaphore permits. */
+-    FD_LOCK(PosixCBase);
++    ObtainSemaphore(&state->fd_sem);
+ 
+     if (wanted_fd == __FD_FIRSTFREE)
+         wanted_fd = __getfirstfd(startfd);
+ 
+-    if (wanted_fd>=FD_SLOTS(PosixCBase))
++    if (wanted_fd>=state->fd_slots)
+     {
+         void *tmp;
+ 
+@@ -369,38 +395,38 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+            range are already NULL. Do not call memset()/other stdc helpers
+            here: __getfdslot() runs during posixc OpenLib (via __init_stdfiles)
+            before stdc.library's relbase is available. */
+-        tmp = AllocPooled(FD_POOL(PosixCBase), (wanted_fd+1)*sizeof(fdesc *));
++        tmp = AllocPooled(state->internalpool, (wanted_fd+1)*sizeof(fdesc *));
+ 
+         if (!tmp) {
+-            FD_UNLOCK(PosixCBase);
++            ReleaseSemaphore(&state->fd_sem);
+             __set_errno(PosixCBase, ENOMEM);
+             return -1;
+         }
+ 
+-        if (FD_ARRAY(PosixCBase))
++        if (state->fd_array)
+         {
+-            size_t size = FD_SLOTS(PosixCBase)*sizeof(fdesc *);
+-            CopyMem(FD_ARRAY(PosixCBase), tmp, size);
+-            FreePooled(FD_POOL(PosixCBase), FD_ARRAY(PosixCBase), size);
++            size_t size = state->fd_slots*sizeof(fdesc *);
++            CopyMem(state->fd_array, tmp, size);
++            FreePooled(state->internalpool, state->fd_array, size);
+         }
+ 
+-        FD_ARRAY(PosixCBase) = tmp;
+-        FD_SLOTS(PosixCBase) = wanted_fd+1;
++        state->fd_array = tmp;
++        state->fd_slots = wanted_fd+1;
+     }
+     else if (wanted_fd < 0)
+     {
+-        FD_UNLOCK(PosixCBase);
++        ReleaseSemaphore(&state->fd_sem);
+         __set_errno(PosixCBase, EINVAL);
+         return -1;
+     }
+-    else if (FD_ARRAY(PosixCBase)[wanted_fd] == FD_RESERVED)
++    else if (state->fd_array[wanted_fd] == FD_RESERVED)
+     {
+         /* Another Task is opening this number */
+-        FD_UNLOCK(PosixCBase);
++        ReleaseSemaphore(&state->fd_sem);
+         __set_errno(PosixCBase, EBUSY);
+         return -1;
+     }
+-    else if (FD_ARRAY(PosixCBase)[wanted_fd])
++    else if (state->fd_array[wanted_fd])
+     {
+         /* The slot is grown above for an out-of-range wanted_fd (which is
+            empty, so nothing is closed if that allocation fails); only an
+@@ -428,34 +454,44 @@ static int __getfdslot_from(int wanted_fd, int startfd)
+            number stays reserved for the other table until that one closes
+            it too. */
+         for (;;) {
++            fd_owner_t owner;
++
+             error = FD_Reserve(wanted_fd, FD_OWNER_POSIXC, NULL);
+-            if (error != EBUSY || FD_GetOwner(wanted_fd) != FD_OWNER_POSIXC)
++            if (error != EBUSY)
++                break;
++
++            /* The number can be released, or change owner, between any two
++               of these calls: each answer is acted on by itself. */
++            owner = FD_GetOwner(wanted_fd);
++            if (owner == FD_OWNER_NONE)
++                continue;   /* released in between: reserve it */
++
++            if (owner != FD_OWNER_POSIXC) {
++                /* fd.library numbers are system-wide. A number held there
++                   by another subsystem is as a rule a socket of another
++                   process, which must not stop this process from using the
++                   number: dup2() and the shell's "exec 5>file" name their
++                   target. The descriptor then lives in this table only
++                   (fdesc.fdlocal, set in __setfdesc()). */
++                error = 0;
+                 break;
++            }
++
+             error = FD_Retain(wanted_fd, FD_OWNER_POSIXC);
+             if (error != EBADF)
+                 break;
+             /* the other table released the number in between: reserve it */
+         }
+-        /* fd.library numbers are system-wide. A number held there by
+-           another subsystem is as a rule a socket of another process, which
+-           must not stop this process from using the number: dup2() and the
+-           shell's "exec 5>file" name their target. The descriptor then lives
+-           in this table only (fdesc.fdlocal, set in __setfdesc()). */
+-        if (error == EBUSY) {
+-            fd_owner_t owner = FD_GetOwner(wanted_fd);
+-            if (owner != FD_OWNER_NONE && owner != FD_OWNER_POSIXC)
+-                error = 0;
+-        }
+         if (error) {
+-            FD_UNLOCK(PosixCBase);
++            ReleaseSemaphore(&state->fd_sem);
+             __set_errno(PosixCBase, error);
+             return -1;
+         }
+     }
+ 
+-    FD_ARRAY(PosixCBase)[wanted_fd] = FD_RESERVED;
++    state->fd_array[wanted_fd] = FD_RESERVED;
+ 
+-    FD_UNLOCK(PosixCBase);
++    ReleaseSemaphore(&state->fd_sem);
+     return wanted_fd;
+ }
+ 
+@@ -871,6 +907,80 @@ int __init_stdfiles(struct PosixCIntBase *PosixCBase)
+     return 1;
+ }
+ 
++/* A loaded library has no input and output of its own */
++static int __init_nilfiles(struct PosixCIntBase *PosixCBase)
++{
++    fcb *f = AllocVec(sizeof(fcb), MEMF_ANY | MEMF_CLEAR);
++    int i;
++
++    if (!f)
++        return 0;
++    InitSemaphore(&f->io_lock);
++    f->flags = O_RDWR;
++    if (!(f->handle = Open("NIL:", MODE_OLDFILE)) || __getfdslot(2) == -1)
++    {
++        if (f->handle)
++            Close(f->handle);
++        FreeVec(f);
++        return 0;
++    }
++    for (i = STDIN_FILENO; i <= STDERR_FILENO; i++)
++        if ((FD_ARRAY(PosixCBase)[i] = __alloc_fdesc()))
++        {
++            FD_ARRAY(PosixCBase)[i]->fcb = f;
++            f->opencount++;
++        }
++    return f->opencount == 3;
++}
++
++/* A dos program changes its output by SelectOutput(), so it is asked each time. Whoever kept a copy of such a descriptor
++   (dup()) holds the fcb: its handle then is the one of the last call */
++BOOL __dos_stdfiles(struct __posixc_state *state)
++{
++    struct Process *me = (struct Process *)FindTask(NULL);
++    fdesc *d;
++    int i;
++
++    ObtainSemaphore(&state->fd_sem);
++    if (!state->fd_ready)
++    {
++        if ((state->fd_array = AllocPooled(state->internalpool, 3 * sizeof(fdesc *))))
++            state->fd_slots = 3;
++        for (i = 0; i < state->fd_slots; i++)
++        {
++            if (!(d = AllocPooled(state->internalpool, sizeof(fdesc))))
++                break;
++            if (!(d->fcb = AllocVec(sizeof(fcb), MEMF_ANY | MEMF_CLEAR)))
++                break;
++            d->allocpool = state->internalpool;
++            InitSemaphore(&d->fcb->io_lock);
++            d->fcb->opencount = 1;
++            d->fcb->privflags = _FCB_DONTCLOSE_FH;
++            d->fcb->flags = i ? O_WRONLY | O_APPEND : O_RDONLY;
++            state->fd_array[i] = d;
++        }
++        state->fd_ready = i == 3;
++    }
++    if (state->fd_ready)
++        for (i = 0; i < 3; i++)
++            if ((d = state->fd_array[i]))       /* the library may have closed it */
++                d->fcb->handle = i == 0 ? Input() : i == 1 || !me->pr_CES ? Output() : me->pr_CES;
++    ReleaseSemaphore(&state->fd_sem);
++    return state->fd_ready;
++}
++
++void __free_dos_stdfiles(struct __posixc_state *state)
++{
++    int i;
++
++    for (i = 0; i < state->fd_slots; i++)
++        if (state->fd_array[i] && !__fcb_release(state->fd_array[i]->fcb))
++            FreeVec(state->fd_array[i]->fcb);
++    state->fd_array = NULL;
++    state->fd_slots = 0;
++    state->fd_ready = FALSE;
++}
++
+ static int __copy_fdarray(fdesc **__src_fd_array, int fd_slots)
+ {
+     struct PosixCIntBase *PosixCBase =
+@@ -936,7 +1046,7 @@ int __init_fd(struct PosixCIntBase *PosixCBase)
+     }
+ 
+     PosixCBase->state->fd_ready = TRUE;
+-    return __init_stdfiles(PosixCBase);
++    return TASKRES_ISMODULE(PosixCBase->state->id) ? __init_nilfiles(PosixCBase) : __init_stdfiles(PosixCBase);
+ }
+ 
+ extern APTR TaskResBase;
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index d913cb37..75f89bb1 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -7,7 +7,10 @@
+ #include "__posixc_intbase.h"
+ #include "__vfork.h"
+ #include <aros/symbolsets.h>
++#include <aros/asmcall.h>
+ #include <exec/memory.h>
++#include <dos/dosextens.h>
++#include <utility/hooks.h>
+ #include <proto/exec.h>
+ #include <proto/dos.h>
+ #include <proto/task.h>
+@@ -43,6 +46,91 @@ struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase)
+     return s ? s : own;
+ }
+ 
++static BOOL has(struct __posixc_state *s, int fd)
++{
++    BOOL yes;
++
++    ObtainSemaphore(&s->fd_sem);
++    yes = fd < s->fd_slots && s->fd_array[fd] != NULL;
++    ReleaseSemaphore(&s->fd_sem);
++    return yes;
++}
++
++static struct __posixc_state *newstate(IPTR id, struct __posixc_state *from);
++
++struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int fd)
++{
++    struct __posixc_state *own = PosixCBase->state, *s;
++    IPTR id = CurrentTaskRun();
++
++    if (!TASKRES_ISMODULE(own->id))
++        return STATE(PosixCBase);
++    if (!id || id == own->id || fd < 0 || (fd > STDERR_FILENO && has(own, fd)))
++        return own;
++
++    ObtainSemaphoreShared(&statesem);
++    s = find(id);
++    ReleaseSemaphore(&statesem);
++    if (fd > STDERR_FILENO)
++        return s && has(s, fd) ? s : own;
++
++    if (!s && FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS)
++    {
++        ObtainSemaphore(&statesem);
++        if (!(s = find(id)) && (s = newstate(id, NULL)))
++            s->dosonly = TRUE;
++        ReleaseSemaphore(&statesem);
++    }
++    if (s && s->dosonly && !__dos_stdfiles(s))
++        return own;
++    return s ? s : own;
++}
++
++BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
++{
++    struct __posixc_state *s;
++    BOOL yes = FALSE;
++
++    ObtainSemaphoreShared(&statesem);
++    ForeachNode(&states, s)
++        if (s != but && TASKRES_ISMODULE(s->id) && has(s, fd))
++            yes = TRUE;
++    ReleaseSemaphore(&statesem);
++    return yes;
++}
++
++/* A program that never opened this library is over */
++AROS_UFH3S(IPTR, __posixc_runends,
++    AROS_UFHA(struct Hook *, hook, A0),
++    AROS_UFHA(struct Task *, task, A2),
++    AROS_UFHA(struct TaskNotifyMsg *, msg, A1))
++{
++    AROS_USERFUNC_INIT
++
++    struct __posixc_state *s = NULL;
++
++    if (msg->tnm_Action == TNA_RUNENDS && !TASKRES_ISMODULE(msg->tnm_Run))
++    {
++        ObtainSemaphore(&statesem);
++        if ((s = find(msg->tnm_Run)) && s->dosonly)
++            Remove((struct Node *)s);
++        else
++            s = NULL;
++        ReleaseSemaphore(&statesem);
++    }
++    if (s)
++    {
++        __free_dos_stdfiles(s);
++        DeletePool(s->internalpool);
++        FreeMem(s, sizeof(*s));
++    }
++    return 0;
++
++    AROS_USERFUNC_EXIT
++}
++
++static struct Hook runhook;
++
+ struct vfork_data *__posixc_ischild(struct PosixCIntBase *PosixCBase)
+ {
+     struct vfork_data *v = STATE(PosixCBase)->vfork;
+@@ -129,7 +217,13 @@ static int __open_state(struct PosixCIntBase *PosixCBase)
+             break;
+     if (s->node.mln_Succ)
+     {
+-        s->uses++;
++        if (s->dosonly)                 /* now it has a C library: its one use is this opening */
++        {
++            __free_dos_stdfiles(s);
++            s->dosonly = FALSE;
++        }
++        else
++            s->uses++;
+         PosixCBase->state = s;
+     }
+     else
+@@ -151,9 +245,20 @@ static int __init_states(struct PosixCIntBase *PosixCBase)
+ {
+     NEWLIST((struct List *)&states);
+     InitSemaphore(&statesem);
++    runhook.h_Entry = (HOOKFUNC)__posixc_runends;
++    AddTaskNotifyHook(&runhook);
++    return 1;
++}
++
++static int __exit_states(struct PosixCIntBase *PosixCBase)
++{
++    if (!IsMinListEmpty(&states))       /* a program without a C library still has its 0, 1, 2 here */
++        return 0;
++    RemTaskNotifyHook(&runhook);
+     return 1;
+ }
+ 
+ ADD2INITLIB(__init_states, -5);
++ADD2EXPUNGELIB(__exit_states, 100);     /* before the others, which can not be undone */
+ ADD2OPENLIB(__open_state, -120);
+ ADD2CLOSELIB(__close_state, 2);
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index c8f356c4..a82a5604 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -4,9 +4,13 @@
+  * mask, directory, streams. It is found by the name for whom the calling task works (task.resource). dos.library names a
+  * program, libpthread its threads, vfork() the child, lddemon a loaded library.
+  *
+- * Two cases are not decided by the name. An opening that a loaded library made for itself keeps the library's state, as
+- * before, also while the library works for a client. And a task without a name of its own state works in that of the
+- * opening through which it calls: that is all that is known of it. */
++ * An opening that a loaded library made for itself has the library's state. While the library works for a client, two
++ * facts hold in one call, and each thing is asked for by itself (slice 2): umask() and new files are the library's; a
++ * file that is there belongs to whose number it is; 0, 1 and 2 are the client's, for they are places and no objects of
++ * the library. In a task of the library nobody is served: there they lead to NIL:.
++ *
++ * A task without a name of its own state works in that of the opening through which it calls: that is all that is known
++ * of it. */
+ #include <exec/types.h>
+ #include <exec/lists.h>
+ #include <exec/semaphores.h>
+@@ -31,6 +35,7 @@ struct __posixc_state
+     struct _fdesc           **fd_array;
+     struct SignalSemaphore  fd_sem;         /* for fd_slots, fd_array */
+     BOOL                    fd_ready;
++    BOOL                    dosonly;        /* a program that never opened this library, only for its 0, 1, 2 */
+ 
+     mode_t                  umask;
+     sigset_t                sigmask;
+@@ -44,6 +49,14 @@ struct __posixc_state
+ struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase);
+ #define STATE(base) (__posixc_stateof((struct PosixCIntBase *)(base)))
+ 
++/* The state in which this number has its meaning for the calling task. For a number that nobody has: STATE(base) */
++struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int fd);
++/* Does a loaded library, other than the one of this state, have this number? */
++BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but);
++/* In __fdesc.c: 0, 1, 2 of a program that has no C library, as dos.library has them now */
++BOOL __dos_stdfiles(struct __posixc_state *state);
++void __free_dos_stdfiles(struct __posixc_state *state);
++
+ /* NULL, unless the calling task runs as the child of vfork() */
+ struct vfork_data *__posixc_ischild(struct PosixCIntBase *PosixCBase);
+ 
+diff --git a/compiler/crt/posixc/posixc.conf b/compiler/crt/posixc/posixc.conf
+index bda8a228..e10b607b 100644
+--- a/compiler/crt/posixc/posixc.conf
++++ b/compiler/crt/posixc/posixc.conf
+@@ -1,5 +1,5 @@
+ ##begin config
+-version 0.56
++version 0.57
+ basename PosixC
+ libbasetypeextern struct PosixCBase
+ libbasetype struct PosixCIntBase

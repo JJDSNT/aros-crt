@@ -24,7 +24,7 @@ Suite 2.7 on slice 1. *Each form of library gets one half right, and the opposit
 | **Mesa: `fprintf()` replaced** ([`aros_drm_shim.c`](https://github.com/aros-development-team/AROS/blob/master/workbench/libs/mesa/aros_drm_shim.c)) | "its per-task FILE state is unusable there" | **`stderr` in a library:** whose is it? |
 | **Mesa: finding the C library replaced** | "after that process dies, Mesa's libc calls ... go through the dead base" | access that does not end with a client |
 | **Mesa: `abort()` replaced** | in a library there is no exit point; it returned | an end that does not suppose a program |
-| **Mesa: `malloc()` replaced**, the same file in many modules | "a ralloc object allocated in one module and freed in another" | a block goes back to where it came from: *held by slice 1*. And how long, if *different programs* loaded the modules: [G3](memory-after-a-library.md), slice 3 |
+| **Mesa: `malloc()` replaced**, the same file in many modules | "a ralloc object allocated in one module and freed in another" | a block goes back to where it came from: *shown by slice 1 for our tests, not for Mesa*. And how long, if *different programs* loaded the modules: [G3](memory-after-a-library.md), slice 3 |
 | **Mesa: threads of its own** (same author, [2026-12-27](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8127567627)) | they inherit no slots; "the library needs its own C runtime context rather than borrowing its first opener's" | a thread of a library works for the library (W3): *held by slice 1 for test libraries* |
 
 *A replacement in Mesa is no proof that it could go.* It says where somebody had to help himself.
@@ -50,18 +50,24 @@ Suite 2.7 on slice 1. *Each form of library gets one half right, and the opposit
 | `umask()`, signals | the library's own (W5) | as slice 1 |
 | `errno`, current directory, variables | task, process: as today | not touched |
 
+**A client without a C library** gets a place for 0, 1, 2 from `posixc` when a library first needs it, and `task.resource` says when that client is over.
+
 **Numbers** then have to be unique between a library and its clients. `fd.library` gives each number above 2 once in the system. Only `dup2()` can break it. So a library takes its numbers *from the top of the set of 64 downwards*, and `dup2()` to such a number is refused. *Both together:* no new range, `select()` works, and a program that names a small number is not refused.
 
-## 5. The open point: whose is a file that a library makes in a client's call?
+## 5. Whose is a file that a library makes in a client's call?
 
-*Mesa's log, opened when the first client calls, must outlive that client. A file that `gzopen()` opens for a client, and that the client forgets, should not.* From silent source the two look the same. Two rules are tried, by a switch; **neither is chosen:**
+*A log, opened when the first client calls, must outlive that client. A file that `gzopen()` opens for a client, and that the client forgets, should not.* From silent source the two look the same.
 
-| | Rule | For it | Against it |
-| --- | --- | --- | --- |
-| **form** | the declared form of the library says it: one base, the library's; a base for each client, the client's | the author has *said* something; as unchanged AROS and slice 1; what a client forgets goes with it | Mesa has a base for each client and a log for all: T07 *each* fails |
-| **code** | the module whose code calls, as for new blocks | one rule for blocks and files; T07 passes | a forgotten file, *and its lock*, stays until the library goes |
+**Changed on the same day, after reading the declarations and before any code.** The first text said that Mesa has a base for each client, and wanted to try two rules. *That was wrong.* All libraries of the tree that name a C library in their `.conf`:
 
-*Is there a right answer?* **Expected: not from silent source.** Then it is a limit of the same kind as for memory, and the library has to be able to *say* it. That would be for the owner.
+| Declared form | Which | What they do with files |
+| --- | --- | --- |
+| **one base for all** | FreeType, **Mesa**, GLU, utf8proc, the drivers (softpipe, llvmpipe, lavapipe, zink), Envoy's, expat | have a life of their own, over many clients |
+| **a base for each task or opener** | z1, png, jfif, tiff, zstd, bz2, xz; usergroup | work for the one who calls |
+
+**So the author has already said it, by the form,** in the sense of the texts of 2006 and 2013. *This reading is ours; no source states it as a rule for files.* The rule tried: **a new file belongs to the one in whose name the library opened its C library:** the library itself with one base, the client with a base for each. *It is the rule that new blocks follow already in slice 1.*
+
+**What it does not serve:** a library that declares a base for each client *and* keeps a number in a variable common to all. That is T07 *each*, a test library of ours. By name, no such library is known in the tree; *the seven were not searched for it.* M passed that case, for it found the module by its code; the price is that a file which a client forgets stays, with its lock, until the library goes. *Here the opening does not know which module's code made it: that would be the further fact.* **Not built. Whether QA-105 covers this case is a question for the owner.**
 
 ## 6. Predictions, and what refutes
 
@@ -71,7 +77,7 @@ Suite 2.7 on slice 1. *Each form of library gets one half right, and the opposit
 | **L2** | *Slice 1 as it is:* `stderr` of a library with one base goes to the output of whoever *loaded* it, also after that one has ended. **A fault of slice 1**, and the thing Mesa avoids |
 | **L3** | Slice 2: T08 *a* to *d*, T20 *l*, T23 *c*, T29 *c* pass for *one*; T07 *one* and T08 *each*, *z1* stay |
 | **L4** | Slice 2: `stderr` of a library reaches the client that calls, each in turn, also one without a C library; in a thread of the library it goes nowhere and harms nobody |
-| **L5** | T07 *each* passes with *code* and fails with *form*; a file forgotten by the client is closed at its end with *form* and stays with *code*. *So neither rule passes both* |
+| **L5** | T07 *each* goes on failing, for the reason in section 5. A file made by a library with one base stays when the client ends; one made through a library with a base for each goes with the client |
 | **L6** | Nothing of slice 1 gets worse, and no compensation is needed for a single library |
 
 **Refuted if** a library needs to know which client it serves beyond the name that the task has already; if "own table first, then the client's" gives a wrong file where nobody has used `dup2()`; if a real library works on unchanged AROS and not here, for a reason of the design; or if the same help is needed in several libraries.
@@ -99,3 +105,67 @@ Suite 2.7 on slice 1. *Each form of library gets one half right, and the opposit
 - **What slice 1 changes:** a loaded library has a name of its own, so it opens a base of its own, and each program has another. *No line of the libraries was touched.*
 
 The conclusion is limited to this mechanism. The GL library itself, with its driver and its threads, was not run.
+
+**With the real `gl.library`** ([output](evidence/part-2/slice-2-mesa.txt)), Mesa and the softpipe driver, stock files: on unchanged AROS 4 of 4 later programs lose their output, on slices 1 and 2 none. *So the report is reproduced with its own library too, on another build and driver than theirs.*
+
+### 7.2 A library that works for itself and for its client
+
+[Library](../tests/part-2/mlib.c) of the form of FreeType and Mesa, [clients](../tests/part-2/muse.c), [output](evidence/part-2/slice-2-one-base.txt). One run each; loaded by a program that has ended.
+
+| In a client's call | Unchanged | Slice 1 | Slice 2 |
+| --- | --- | --- | --- |
+| library's `stdout`, `stderr` | lost, *and reported as written* | the same | **each client's own** |
+| the same, client without a C library | lost | lost | **its `Output()` at that moment**, also after `SelectOutput()` |
+| library's `stdin` | not the client's | not the client's | **the client's** |
+| `stderr` in a thread of the library | nothing seen | nothing seen | nothing, no error |
+| write to and close a file of the client | right | **fails** | right |
+| the same, called by a thread of the client | **fails** | **fails** | right |
+| the same through `z1.library` | right | **fails** | right |
+| library's log over several clients | the last client's line is lost, after the `dup2()` below | whole | whole |
+| `dup2()` of a client onto the library's number | done, *the log goes into the client's file* | done | refused, `EBADF` |
+| library's `umask()` after the client changed its own | **changed too** | kept | kept |
+| `system()` in the library | output lost | output lost | in the client's output |
+| `abort()` in the library | stands still | stands still | stands still |
+
+**L2 holds: slice 1 was wrong here,** in two ways: `stderr` was the loader's, and a client's file was out of reach. *It had placed two duties with one opening.*
+
+**Memory:** nothing is lost over rounds of 8 clients, with and without a C library. Held in all, slice 2 has 4 KB less free than slice 1, code included.
+
+### 7.3 The suite
+
+[Verdicts](evidence/part-2/slice-2-suite.txt), 2.7, one run. **No verdict got worse.** From fail, or without a valid control, to pass: T08 *a* to *d* with one base, T23 *c*, T29 *c*, **and T04, which was not foreseen.** T04 had stayed since the first campaign: unloading FreeType pushed another program's unwritten bytes to the disk. *The library held the loader's handles; now it holds none.*
+
+- **T20 *l* with one base still fails**, by the program and not the library: suite programs have the `libpthread` of unchanged AROS in them, and their threads do not say for whom they work. Linked anew the same case is right (7.2). *This is the open question of old native programs, now with a plain example.*
+- **T07 *each* fails as foreseen** (L5, section 5).
+
+### 7.4 Mesa itself
+
+- **It loads here in seconds**, not minutes: the time was lost in the file layers of our test system, when the library lay in the lower one. *A limit of [the earlier work](real-libraries-2.md) that was ours.*
+- **A display is made and initialized, and a second client gets the same one**, on all three systems.
+- **No context could be made**, on any system where the call returned (`EGL_BAD_MATCH`; "failed to create mesa state tracker context"). In other runs the call did not return within the time, on all three systems. *Cause not known; so nothing is shown about drawing, nor about Mesa's threads.*
+- *None of Mesa's replacements was taken out.* That its reason for replacing `fprintf()` is gone is shown for our library, not for Mesa.
+
+### 7.5 The predictions
+
+| | |
+| --- | --- |
+| **L1, L2** | hold |
+| **L3** | holds, but for T20 *l* with programs linked before |
+| **L4** | holds |
+| **L5** | T07 as foreseen; *the second half, whether a forgotten file goes or stays, was not run* |
+| **L6** | holds for the suite and our library. *Not repeated: the own tests of slice 1, but `loadby` and `tsees`, which are as before* |
+
+### 7.6 What this says, and what it does not
+
+**The three facts sufficed. What had to change was where they are asked:** for each thing in the call, not once for the opening. That is *class D* in slice 1, a duty at the wrong place. No library needed a special case.
+
+**One addition, to be looked at critically:** a program without a C library gets a place in `posixc` for its three standard files, and the hook of `task.resource` takes it away. It is state kept for somebody who never asked for it. *Alternative, not tried: ask `dos` in each call and keep nothing.*
+
+**Limits:** x86_64 hosted, one CPU, one run each. `stdcio.library`, for libraries without `posixc`, is unchanged and has the old answer. Two tasks of one program without a C library, with different outputs, share one place. A library's end-of-file mark on `stdin` is kept from client to client. A program's file on a number that a foreign socket had held ([S3](s3-numbers.md)) is still open. A server's task that serves many clients has one name.
+
+**For the owner, none urgent for the investigation:**
+
+1. **A library with a base for each client that keeps a number for all** (T07 *each*): is it owed its file (QA-105), or does its declared form say otherwise? *We lean to the second, and have no source that says it.*
+2. **`dup2()` onto a library's number is refused.** POSIX allows it; today it mixes the files without a word.
+3. **Programs linked before**, whose threads say nothing.
+4. **`abort()` in a library** (QA-063): the name now says which program is meant. *Whether a library may end it is a question of contract.*

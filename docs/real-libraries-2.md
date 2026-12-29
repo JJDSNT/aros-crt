@@ -75,7 +75,7 @@ Read in the headers and sources, for the owner's condition that legitimate trans
 
 *Limit of r, known beforehand:* a library that keeps a client's data **in the client's base** would not find it from the worker. It has to hand it over, as any argument.
 
-**E1 to E3 and E5 are run with GL switched off** (`SetEnv SYS/GL none`), for Mesa's 25 MB library takes more than a minute to load here. `egl.library` is unchanged and allows for it.
+**E1 to E3 and E5 are run with GL switched off** (`SetEnv SYS/GL none`), for Mesa's 25 MB library takes more than a minute to load here. *Since 2026-12-29: that was our test system; from the upper file layer it loads in seconds ([slice 2](slice-2.md#74-mesa-itself)).* `egl.library` is unchanged and allows for it.
 
 ## Three more cases, written before they were run
 

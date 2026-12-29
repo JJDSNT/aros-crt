@@ -1,0 +1,36 @@
+/* Original project material, MIT licence. A library with one base for all, as FreeType and Mesa declare it: it works for itself and for its client. docs/slice-2.md
+ * Do(what, n, text):  s text to stderr   p text to stdout   i a character from stdin, -1 at its end
+ *   w text to the descriptor n   c close n   o opens a log of its own, gives its number   l text to that log   u umask() as it stands   U umask(n)
+ *   g text, packed by z1.library, to a copy of the descriptor n   x system(text)   a abort(), 77 if it returns   n the number of its log   d dup2(n, 1)   t stderr from a thread of its own */
+#include <fcntl.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <stdlib.h>
+#include <zlib.h>
+static int own = -1;
+static void *say(void *t) { return (void *)(long)(fputs(t, stderr) < 0 || fflush(stderr) ? -1 : 0); }
+int Do(int what, int n, const char *t)
+{
+    pthread_t th; void *r; mode_t v;
+    switch (what) {
+    case 's': return (int)(long)say((void *)t);
+    case 'p': return printf("%s", t) < 0 || fflush(stdout) ? -1 : 0;
+    case 'i': return getchar();
+    case 'w': return write(n, t, strlen(t));
+    case 'c': return close(n);
+    case 'o': return own = open(t, O_CREAT | O_WRONLY | O_TRUNC, 0666);
+    case 'n': return own;
+    case 'l': return write(own, t, strlen(t));
+    case 'u': v = umask(0); umask(v); return v;
+    case 'U': return umask(n);
+    case 'd': return dup2(n, 1);
+    case 'g': { gzFile g = gzdopen(dup(n), "wb"); int k = g ? gzputs(g, t) : -1; if (g) k = gzclose(g) ? -2 : k; return k; }
+    case 'x': return system(t);
+    case 'a': abort(); return 77;
+    case 't': if (pthread_create(&th, NULL, say, (void *)t)) return -99; pthread_join(th, &r); return (int)(long)r;
+    }
+    return -98;
+}

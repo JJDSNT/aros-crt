@@ -1,0 +1,302 @@
+# docs/slice-2.md, 7.2. mlib.library (one base for all, as FreeType and Mesa) and its clients muse (C library) and musedos (none). Hosted x86_64, one CPU, 2026-12-29. One run each
+# unchanged: 5e07+close1+k; slice 1: branch slice; slice 2: branch slice-2, dbbcd19d09. The client points its error output to its file first
+811c20c0d6eeef73f5fc20eb289c6bf8d2b76cafd76f84afa75424c0bea13daa 5e07+close1+k/posixc.library
+9fcb4e5258a3f3b710c6829821401e9a2090c2e05233012d004bdbf65bae1c1d 5e07+close1+SL/posixc.library
+60c1d2f57c8a7e6a5fea8a6f8ddd35b225537d1fd62c8bb667c50fd8e8d5caec 5e07+close1+S2/posixc.library
+
+== unchanged
+[m0a] Echo loader
+muse 0 u: rc 0
+    loader
+[m0a] muse A sptiofluU: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      o number 3
+      f number 4 wrote 17, read back 'A: client's file'
+      l 7
+      u library hex 12
+      U client octal 77, library hex 3F
+[m0a] muse B splfiuD: rc 0
+      s 0
+      p 0
+      l 7
+      f number 4 wrote 17, read back 'B: client's file'
+      i 66
+      u library hex 3F
+      D library has 3, dup2() on it gives 3, errno 0
+[m0a] musedos C sptuOL: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 3F
+      O 0
+      L log:
+        A: log
+        B: log
+[m0a] muse A2 spfl: rc 0
+      s 0
+      p 0
+      f number 4 wrote 18, read back 'A2: client's file'
+      l 8
+[m0a] muse G i <S:User-Startup: rc 0
+      i -1
+[m0a] muse A3 L: rc 0
+      L log:
+        A: log
+        B: log
+
+== slice 1
+[m1a] Echo loader
+muse 0 u: rc 0
+    loader
+[m1a] muse A sptiofluU: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      o number 3
+      f number 4 wrote -1, read back ''
+      f NOT CLOSED
+      l 7
+      u library hex 12
+      U client octal 77, library hex 12
+[m1a] muse B splfiuD: rc 0
+      s 0
+      p 0
+      l 7
+      f number 4 wrote -1, read back ''
+      f NOT CLOSED
+      i 66
+      u library hex 12
+      D library has 3, dup2() on it gives 3, errno 0
+[m1a] musedos C sptuOL: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+      L log:
+        A: log
+        B: log
+[m1a] muse A2 spfl: rc 0
+      s 0
+      p 0
+      f number 4 wrote -1, read back ''
+      f NOT CLOSED
+      l 8
+[m1a] muse G i <S:User-Startup: rc 0
+      i -1
+[m1a] muse A3 L: rc 0
+      L log:
+        A: log
+        B: log
+        A2: log
+
+== slice 2
+[m2a] Echo loader
+muse 0 u: rc 0
+    loader
+[m2a] muse A sptiofluU: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      o number 63
+      f number 3 wrote 17, read back 'A: client's file'
+      l 7
+      u library hex 12
+      U client octal 77, library hex 12
+[m2a] muse B splfiuD: rc 0
+    B: library's stderr
+      s 0
+    B: library's stdout
+      p 0
+      l 7
+      f number 3 wrote 17, read back 'B: client's file'
+      i -1
+      u library hex 12
+      D library has 63, dup2() on it gives -1, errno 9
+[m2a] musedos C sptuOL: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+    C: again to the first output
+      L log:
+        A: log
+        B: log
+[m2a] muse A2 spfl: rc 0
+    A2: library's stderr
+      s 0
+    A2: library's stdout
+      p 0
+      f number 3 wrote 18, read back 'A2: client's file'
+      l 8
+[m2a] muse G i <S:User-Startup: rc 0
+      i 82
+[m2a] muse A3 L: rc 0
+      L log:
+        A: log
+        B: log
+        A2: log
+
+== unchanged, clients without a C library
+[m0b] Echo loader
+muse 0 u: rc 0
+    loader
+[m0b] musedos C sptuOL: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+      L log:
+        NOT OPENED
+[m0b] musedos E sO: rc 0
+      s 0
+      O 0
+
+== slice 1, the same
+[m1b] Echo loader
+muse 0 u: rc 0
+    loader
+[m1b] musedos C sptuOL: rc 0
+      s 0
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+      L log:
+        NOT OPENED
+[m1b] musedos E sO: rc 0
+      s 0
+      O 0
+
+== slice 2, the same
+[m2b] Echo loader
+muse 0 u: rc 0
+    loader
+[m2b] musedos C sptuOL: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      u library hex 12
+      O 0
+    C: again to the first output
+      L log:
+        NOT OPENED
+[m2b] musedos E sO: rc 0
+    E: library's stderr
+      s 0
+      O 0
+    E: again to the first output
+
+== unchanged: by z1.library, system(), abort()
+[m0g] Echo loader
+muse 0 u: rc 0
+    loader
+[m0g] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[m0g] muse B x: rc 0
+      x 0
+[m0g] muse C a: DID NOT END
+[m0g] muse D g: DID NOT END
+    RUN INCOMPLETE
+
+== slice 1, the same
+[m1g] Echo loader
+muse 0 u: rc 0
+    loader
+[m1g] muse A g: rc 0
+      g z1 took -1, the client's file has 0 bytes, 70 A9
+[m1g] muse B x: rc 0
+      x 0
+[m1g] muse C a: DID NOT END
+[m1g] muse D g: DID NOT END
+    RUN INCOMPLETE
+
+== slice 2, the same
+[m2g] Echo loader
+muse 0 u: rc 0
+    loader
+[m2g] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[m2g] muse B x: rc 0
+    from system() in the library
+      x 0
+[m2g] muse C a: DID NOT END
+[m2g] muse D g: DID NOT END
+    RUN INCOMPLETE
+
+== memory, free after each round of 8 clients: slice 1 muse, slice 2 muse, slice 2 musedos
+# m1n
+mem 1 000000000f405480
+mem 2 000000000f405480
+mem 3 000000000f405480
+# m2n
+mem 1 000000000f4043e0
+mem 2 000000000f4043e0
+mem 3 000000000f4043e0
+# m2m
+mem 1 000000000f4701d0
+mem 2 000000000f4701d0
+mem 3 000000000f4701d0
+mem 4 000000000f4701d0
+
+== a thread of the client calls the library: unchanged, slice 1, slice 2; last: slice 2 with programs and library linked for unchanged AROS
+# m0t
+[m0t] Echo l
+muse 0 u: rc 0
+    l
+[m0t] muse A T: rc 0
+      T a thread of the client let it write -1, read back ''
+# m1t
+[m1t] Echo l
+muse 0 u: rc 0
+    l
+[m1t] muse A T: rc 0
+      T a thread of the client let it write -1, read back ''
+# m2t
+[m2t] Echo l
+muse 0 u: rc 0
+    l
+[m2t] muse A T: rc 0
+      T a thread of the client let it write 17, read back 'A: from a thread'
+# m2o
+[m2o] Echo l
+muse 0 u: rc 0
+    l
+[m2o] muse A sptioflT: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      t 0 (nothing before this line)
+      i -1
+      o number 63
+      f number 3 wrote 17, read back 'A: client's file'
+      l 7
+      T a thread of the client let it write -1, read back ''
+[m2o] muse B lspf: rc 0
+      l 7
+    B: library's stderr
+      s 0
+    B: library's stdout
+      p 0
+      f number 3 wrote 17, read back 'B: client's file'
+[m2o] musedos C spO: rc 0
+    C: library's stderr
+      s 0
+    C: library's stdout
+      p 0
+      O 0
+    C: again to the first output

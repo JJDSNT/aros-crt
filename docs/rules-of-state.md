@@ -99,6 +99,8 @@
 >
 > **What it says:** the variables of the program stay common to both, whatever we do with the heap. A block of the child that such a variable points to is then *gone*, where today it is whole. That is a difference in a case that worked (principle 12), in a rare error path.
 >
+> **What it does not say** (pointed out by the owner the same day): *that sharing is right.* These programs were written for `fork()`, where the child has a **copy** of the memory. The ports put `vfork()` in its place, because AROS has no `fork()`. So the block that stays in the parent is not something the program counts on, but a side effect of that way around, and git's three left out calls are another trace of it. By [principle 10](workaround-patterns.md) this is evidence of a need that AROS does not meet, a child with a state of its own, and *no* ground for form B. *That the porters saw it as a stopgap is likely, and said only in git's patch and in flex's, which was rebuilt for it.* What stays is the duty of principle 12: say what would differ.
+>
 > **What the slice does:** the heap of its own, as decided, as form **A**. Form **B**, the program's heap, stays as a switch, so that the difference is measured and not argued about.
 
 ### 4.3 Who may free a block

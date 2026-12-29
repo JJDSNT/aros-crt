@@ -456,3 +456,157 @@ Echo >RAM:rc code $RC: rc 0
           answered: Program 'musedos' aborted.
 [abort] muse 0 u: rc 0
       u library hex 12
+
+##### fourth: a second complete build, from the published sources and patches (tree 9e303d99f820)
+## freetype
+[freetype] Wait 2: rc 0
+[freetype] Echo x
+Stack 1000000
+place opener freetype2.library
+place a1 >RAM:a1
+place a2 >RAM:a2
+place a3 >RAM:a3: rc 0
+    x
+[freetype] Type RAM:place: rc 0
+    opener at 43BACA50
+    a1 at 43BACA50
+    a2 at 43BACA50
+    a3 at 43BACA50
+[freetype] Type RAM:a1: rc 0
+    a1 printed
+[freetype] Type RAM:a2: rc 0
+    a2 printed
+[freetype] Type RAM:a3: rc 0
+    a3 printed
+## gl
+[gl] Wait 2: rc 0
+[gl] Echo x
+Stack 1000000
+place opener gl.library
+place a1 >RAM:a1
+place a2 >RAM:a2
+place a3 >RAM:a3: rc 0
+    x
+[gl] Type RAM:place: rc 0
+    opener at 42983A30
+    a1 at 42983A30
+    a2 at 42983A30
+    a3 at 42983A30
+[gl] Type RAM:a1: rc 0
+    a1 printed
+[gl] Type RAM:a2: rc 0
+    a2 printed
+[gl] Type RAM:a3: rc 0
+    a3 printed
+## library
+[library] Wait 2: rc 0
+[library] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+[library] bare p: rc 0
+       p: block whole, errno there 5, here 0, file: "from the process, completed by the program"
+[library] cuse serve t 15: rc 0
+       serve t: 0 bytes a round
+[library] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 48 ticks, code 7
+      c: ended after 12 ticks, code 7
+      m: ended after 12 ticks, code 7
+    *** 'ends' returned with unfreed signal 0x10000
+[library] ends A0: rc 0
+      A: ended after 12 ticks, code 7
+      0: ended after 12 ticks, code 7
+    *** 'ends' returned with unfreed signal 0x10000
+## exit
+[exit] Wait 2: rc 0
+[exit] Echo x
+abrt l E
+Echo >RAM:rc code $RC: rc 0
+    x
+[exit] Type RAM:rc: rc 0
+    code 3
+[exit] abrt s: rc 0
+          atexit() function of the program ran
+          set EXIT of the program ran
+[exit] Echo x
+abrt P E
+Echo >RAM:rc code $RC: rc 0
+    x
+[exit] Type RAM:rc: rc 0
+    code 3
+[exit] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran
+          set EXIT of the program ran
+[exit] muse 0 u: rc 0
+      u library hex 12
+[exit] Echo x
+musedos N E
+Echo >RAM:rc code $RC: rc 0
+    x
+[exit] Type RAM:rc: rc 0
+    code 3
+## _exit
+[_exit] Wait 2: rc 0
+[_exit] Echo x
+abrt l b
+Echo >RAM:rc code $RC: rc 0
+    x
+[_exit] Type RAM:rc: rc 0
+    code 4
+[_exit] abrt s: rc 0
+          set EXIT of the program ran
+[_exit] Echo x
+abrt P b
+Echo >RAM:rc code $RC: rc 0
+    x
+[_exit] Type RAM:rc: rc 0
+    code 4
+[_exit] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[_exit] muse 0 u: rc 0
+      u library hex 12
+## abort
+[abort] Wait 2: rc 0
+[abort] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[abort] Echo x
+abrt l h
+Echo >RAM:rc code $RC: rc 0
+    x
+[abort] Type RAM:rc: rc 0
+    code 20
+[abort] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[abort] Echo x
+abrt l
+Echo >RAM:rc code $RC: rc 0
+    x
+[abort] Type RAM:rc: rc 0
+    code 20
+[abort] abrt s: rc 0
+          set EXIT of the program ran
+[abort] Echo x
+musedos N a
+Echo >RAM:rc code $RC: rc 0
+    x
+[abort] Type RAM:rc: rc 0
+    code 20
+[abort] answer off: rc 0
+          answered: Program 'abrt' aborted.
+          answered: Program 'musedos' aborted.
+[abort] muse 0 u: rc 0
+      u library hex 12

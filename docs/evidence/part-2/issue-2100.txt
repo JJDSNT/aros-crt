@@ -2347,3 +2347,138 @@ B1
 
 P1 a, mask: FAIL (1 of 1)
     1x returns 0xffffffff, errno 78
+
+
+##### The reporter's programs on the clean build of the release (tree 9e303d99f820), Mesa of that build. new: linked again; old: linked with the unchanged SDK. The number after gl or ft: the Shell's stack; then the run
+## orig-new-ft-100000-2
+    b1 task=4203AB10 retaddr=4211BED0 Output=4203AE30 CES=4203A4A0 PosixCBase=419F7920 StdCIOBase=420C1110 _stdout=41EBA138 _stderr=41EBA198 stdout=41EBA138
+    op task=4203AB10 retaddr=4211BED0 Output=41E90080 CES=4203A4A0 PosixCBase=419F7920 StdCIOBase=420C1110 _stdout=41EBA138 _stderr=41EBA198 stdout=41EBA138
+    a1 task=4203AB10 retaddr=4211BED0 Output=41EF18D0 CES=4203A4A0 PosixCBase=420B97A0 StdCIOBase=420C1110 _stdout=41EBA138 _stderr=41EBA198 stdout=41EBA138
+    a2 task=4203AB10 retaddr=4211BED0 Output=41EF18D0 CES=4203A4A0 PosixCBase=420B97A0 StdCIOBase=420C1110 _stdout=41EBA138 _stderr=41EBA198 stdout=41EBA138
+    a3 task=4203AB10 retaddr=4211BED0 Output=41EF18D0 CES=4203A4A0 PosixCBase=420B97A0 StdCIOBase=420C1110 _stdout=41EBA138 _stderr=41EBA198 stdout=41EBA138
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-new-ft-1000000-1
+    b1 task=42507B10 retaddr=42A1B930 Output=42507E30 CES=425074A0 PosixCBase=425867A0 StdCIOBase=428AAC60 _stdout=42387138 _stderr=42387198 stdout=42387138
+    op task=42507B10 retaddr=42A1B930 Output=4235D080 CES=425074A0 PosixCBase=425867A0 StdCIOBase=428AAC60 _stdout=42387138 _stderr=42387198 stdout=42387138
+    a1 task=42507B10 retaddr=42A1B930 Output=423BE8D0 CES=425074A0 PosixCBase=427CECD0 StdCIOBase=4258E110 _stdout=42387138 _stderr=42387198 stdout=42387138
+    a2 task=42507B10 retaddr=42A1B930 Output=423BE8D0 CES=425074A0 PosixCBase=427CECD0 StdCIOBase=4258E110 _stdout=42387138 _stderr=42387198 stdout=42387138
+    a3 task=42507B10 retaddr=42A1B930 Output=423BE8D0 CES=425074A0 PosixCBase=427CECD0 StdCIOBase=4258E110 _stdout=42387138 _stderr=42387198 stdout=42387138
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-new-ft-1000000-3
+    b1 task=4349CA70 retaddr=439B1DC0 Output=42E098D0 CES=4334DC90 PosixCBase=42E5A920 StdCIOBase=43524130 _stdout=4331D158 _stderr=4331D1B8 stdout=4331D158
+    op task=4349CA70 retaddr=439B1DC0 Output=4349D6F0 CES=4334DC90 PosixCBase=42E5A920 StdCIOBase=43524130 _stdout=4331D158 _stderr=4331D1B8 stdout=4331D158
+    a1 task=4349CA70 retaddr=439B1DC0 Output=432EEA20 CES=4334DC90 PosixCBase=438A5790 StdCIOBase=43524130 _stdout=4331D158 _stderr=4331D1B8 stdout=4331D158
+    a2 task=4349CA70 retaddr=439B1DC0 Output=432EEA20 CES=4334DC90 PosixCBase=438A5790 StdCIOBase=43524130 _stdout=4331D158 _stderr=4331D1B8 stdout=4331D158
+    a3 task=4349CA70 retaddr=439B1DC0 Output=432EEA20 CES=4334DC90 PosixCBase=438A5790 StdCIOBase=43524130 _stdout=4331D158 _stderr=4331D1B8 stdout=4331D158
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-new-gl-100000-2
+    b1 task=41838BD0 retaddr=41A69010 Output=4129E770 CES=417DAE20 PosixCBase=41344920 StdCIOBase=49A037C0 _stdout=41970B68 _stderr=41970BC8 stdout=41970B68
+    gl task=41838BD0 retaddr=41A69010 Output=417F9B20 CES=417DAE20 PosixCBase=41AA45D0 StdCIOBase=41ABD120 _stdout=41A08A18 _stderr=41A08A78 stdout=41A08A18
+    a1 task=41838BD0 retaddr=41A69010 Output=41972300 CES=417DAE20 PosixCBase=41A07B00 StdCIOBase=413C04D0 _stdout=413C3208 _stderr=413C3268 stdout=413C3208
+    a2 task=41838BD0 retaddr=41A69010 Output=41972300 CES=417DAE20 PosixCBase=41A07B00 StdCIOBase=413C04D0 _stdout=413C3208 _stderr=413C3268 stdout=413C3208
+    a3 task=41838BD0 retaddr=41A69010 Output=41972300 CES=417DAE20 PosixCBase=41A07B00 StdCIOBase=413C04D0 _stdout=413C3208 _stderr=413C3268 stdout=413C3208
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-new-gl-1000000-1
+    b1 task=43659BF0 retaddr=43B6E200 Output=42FC58D0 CES=434DD590 PosixCBase=43016920 StdCIOBase=43017170 _stdout=434D9138 _stderr=434D9198 stdout=434D9138
+    gl task=43659BF0 retaddr=43B6E200 Output=43659580 CES=434DD590 PosixCBase=43797720 StdCIOBase=4379F260 _stdout=436DAB18 _stderr=436DAB78 stdout=436DAB18
+    a1 task=43659BF0 retaddr=43B6E200 Output=43659600 CES=434DD590 PosixCBase=436D9C00 StdCIOBase=430924D0 _stdout=43095208 _stderr=43095268 stdout=43095208
+    a2 task=43659BF0 retaddr=43B6E200 Output=43659600 CES=434DD590 PosixCBase=436D9C00 StdCIOBase=430924D0 _stdout=43095208 _stderr=43095268 stdout=43095208
+    a3 task=43659BF0 retaddr=43B6E200 Output=43659600 CES=434DD590 PosixCBase=436D9C00 StdCIOBase=430924D0 _stdout=43095208 _stderr=43095268 stdout=43095208
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-new-gl-1000000-3
+    b1 task=42328B10 retaddr=49B4CF60 Output=42328E30 CES=423284A0 PosixCBase=499DBD40 StdCIOBase=49A010F0 _stdout=421A8138 _stderr=421A8198 stdout=421A8138
+    gl task=42328B10 retaddr=49B4CF60 Output=4217E080 CES=423284A0 PosixCBase=42466D30 StdCIOBase=4246E9B0 _stdout=41CE58A8 _stderr=41CE5908 stdout=41CE58A8
+    a1 task=42328B10 retaddr=49B4CF60 Output=42177B70 CES=423284A0 PosixCBase=41CE5920 StdCIOBase=41C624C0 _stdout=41D61058 _stderr=41D610B8 stdout=41D61058
+    a2 task=42328B10 retaddr=49B4CF60 Output=42177B70 CES=423284A0 PosixCBase=41CE5920 StdCIOBase=41C624C0 _stdout=41D61058 _stderr=41D610B8 stdout=41D61058
+    a3 task=42328B10 retaddr=49B4CF60 Output=42177B70 CES=423284A0 PosixCBase=41CE5920 StdCIOBase=41C624C0 _stdout=41D61058 _stderr=41D610B8 stdout=41D61058
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-old-ft-100000-2
+    b1 task=432353E0 retaddr=4332D150 Output=42BA4B10 CES=430981F0 PosixCBase=42C08920 StdCIOBase=42C09170 _stdout=430BD658 _stderr=430BD6B8 stdout=430BD658
+    op task=432353E0 retaddr=4332D150 Output=430CFFB0 CES=430981F0 PosixCBase=42C08920 StdCIOBase=42C09170 _stdout=430BD658 _stderr=430BD6B8 stdout=430BD658
+    a1 task=432353E0 retaddr=4332D150 Output=42BB78D0 CES=430981F0 PosixCBase=42BF4BF0 StdCIOBase=435EED20 _stdout=430BD658 _stderr=430BD6B8 stdout=430BD658
+    a2 task=432353E0 retaddr=4332D150 Output=42BB78D0 CES=430981F0 PosixCBase=42BF4BF0 StdCIOBase=435EED20 _stdout=430BD658 _stderr=430BD6B8 stdout=430BD658
+    a3 task=432353E0 retaddr=4332D150 Output=42BB78D0 CES=430981F0 PosixCBase=42BF4BF0 StdCIOBase=435EED20 _stdout=430BD658 _stderr=430BD6B8 stdout=430BD658
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-old-ft-1000000-1
+    b1 task=43736B10 retaddr=43C4AD90 Output=43736E30 CES=437364A0 PosixCBase=430F3920 StdCIOBase=430F4170 _stdout=435B6138 _stderr=435B6198 stdout=435B6138
+    op task=43736B10 retaddr=43C4AD90 Output=4358C080 CES=437364A0 PosixCBase=430F3920 StdCIOBase=430F4170 _stdout=435B6138 _stderr=435B6198 stdout=435B6138
+    a1 task=43736B10 retaddr=43C4AD90 Output=435ED8D0 CES=437364A0 PosixCBase=430DFBF0 StdCIOBase=437BD110 _stdout=435B6138 _stderr=435B6198 stdout=435B6138
+    a2 task=43736B10 retaddr=43C4AD90 Output=435ED8D0 CES=437364A0 PosixCBase=430DFBF0 StdCIOBase=437BD110 _stdout=435B6138 _stderr=435B6198 stdout=435B6138
+    a3 task=43736B10 retaddr=43C4AD90 Output=435ED8D0 CES=437364A0 PosixCBase=430DFBF0 StdCIOBase=437BD110 _stdout=435B6138 _stderr=435B6198 stdout=435B6138
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-old-ft-1000000-3
+    b1 task=43109C50 retaddr=4361DD00 Output=42F8D5F0 CES=42F5D450 PosixCBase=4318AE60 StdCIOBase=4318B6B0 _stdout=42F89138 _stderr=42F89198 stdout=42F89138
+    op task=43109C50 retaddr=4361DD00 Output=42F5D170 CES=42F5D450 PosixCBase=4318AE60 StdCIOBase=4318B6B0 _stdout=42F89138 _stderr=42F89198 stdout=42F89138
+    a1 task=43109C50 retaddr=4361DD00 Output=42A62B10 CES=42F5D450 PosixCBase=42AC6920 StdCIOBase=434ACD70 _stdout=42F89138 _stderr=42F89198 stdout=42F89138
+    a2 task=43109C50 retaddr=4361DD00 Output=42A62B10 CES=42F5D450 PosixCBase=42AB2BF0 StdCIOBase=434ACD70 _stdout=42F89138 _stderr=42F89198 stdout=42F89138
+    a3 task=43109C50 retaddr=4361DD00 Output=42A62B10 CES=42F5D450 PosixCBase=42AC6920 StdCIOBase=434ACD70 _stdout=42F89138 _stderr=42F89198 stdout=42F89138
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-old-gl-100000-2
+    b1 task=41D28B10 retaddr=41E09ED0 Output=41D28E30 CES=41D284A0 PosixCBase=416E5920 StdCIOBase=416E6170 _stdout=41BA8138 _stderr=41BA8198 stdout=41BA8138
+    gl task=41D28B10 retaddr=41E09ED0 Output=41B7E080 CES=41D284A0 PosixCBase=41E45490 StdCIOBase=41E5E120 _stdout=41DA8538 _stderr=41DA8598 stdout=41DA8538
+    a1 task=41D28B10 retaddr=41E09ED0 Output=41B77B70 CES=41D284A0 PosixCBase=41DA77A0 StdCIOBase=417616E0 _stdout=41764008 _stderr=41764068 stdout=41764008
+    a2 task=41D28B10 retaddr=41E09ED0 Output=41B77B70 CES=41D284A0 PosixCBase=41DA77A0 StdCIOBase=417616E0 _stdout=41764008 _stderr=41764068 stdout=41764008
+    a3 task=41D28B10 retaddr=41E09ED0 Output=41B77B70 CES=41D284A0 PosixCBase=41DA77A0 StdCIOBase=417616E0 _stdout=41764008 _stderr=41764068 stdout=41764008
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-old-gl-1000000-1
+    b1 task=42A4DB10 retaddr=42F61560 Output=42904B30 CES=42A4D4A0 PosixCBase=4240A920 StdCIOBase=4240B170 _stdout=428CD138 _stderr=428CD198 stdout=428CD138
+    gl task=42A4DB10 retaddr=42F61560 Output=428A3080 CES=42A4D4A0 PosixCBase=42B8A6A0 StdCIOBase=42B93850 _stdout=42B8B1B8 _stderr=42B8B218 stdout=42B8B1B8
+    a1 task=42A4DB10 retaddr=42F61560 Output=4289CB70 CES=42A4D4A0 PosixCBase=42ACC780 StdCIOBase=42486F30 _stdout=42486058 _stderr=424860B8 stdout=42486058
+    a2 task=42A4DB10 retaddr=42F61560 Output=4289CB70 CES=42A4D4A0 PosixCBase=42ACC780 StdCIOBase=42486F30 _stdout=42486058 _stderr=424860B8 stdout=42486058
+    a3 task=42A4DB10 retaddr=42F61560 Output=4289CB70 CES=42A4D4A0 PosixCBase=42ACC780 StdCIOBase=42486F30 _stdout=42486058 _stderr=424860B8 stdout=42486058
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448
+## orig-old-gl-1000000-3
+    b1 task=428FEB10 retaddr=42E12900 Output=4274DB70 CES=428FE4A0 PosixCBase=4297D7A0 StdCIOBase=42CA1C50 _stdout=4277E138 _stderr=4277E198 stdout=4277E138
+    gl task=428FEB10 retaddr=42E12900 Output=42754080 CES=428FE4A0 PosixCBase=42A3C4A0 StdCIOBase=42A44A40 _stdout=42A3CE28 _stderr=42A3CE88 stdout=42A3CE28
+    a1 task=428FEB10 retaddr=42E12900 Output=427B58D0 CES=428FE4A0 PosixCBase=423385E0 StdCIOBase=42A45D30 _stdout=42CC55D8 _stderr=42CC5638 stdout=42CC55D8
+    a2 task=428FEB10 retaddr=42E12900 Output=427B58D0 CES=428FE4A0 PosixCBase=423385E0 StdCIOBase=42A45D30 _stdout=42CC55D8 _stderr=42CC5638 stdout=42CC55D8
+    a3 task=428FEB10 retaddr=42E12900 Output=427B58D0 CES=428FE4A0 PosixCBase=423385E0 StdCIOBase=42A45D30 _stdout=42CC55D8 _stderr=42CC5638 stdout=42CC55D8
+    b1: printf line
+    a1: printf line
+    a2: printf line
+    a3: printf line
+    big: sum 20840448

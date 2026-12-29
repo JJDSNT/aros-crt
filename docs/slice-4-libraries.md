@@ -188,6 +188,8 @@ Which CPUs were used was not recorded: these runs say nothing about several CPUs
 
 **And a second one: `gl.library` crashed when it was opened.** Our start code registers a C++ module's unwind frames, which asks for memory. Mesa brings its own `malloc()`, which works only after the module's INIT functions have run, and we called it before them. Now the frames are registered after INIT, and taken back before EXIT. With that, and Mesa linked again, the check does as expected throughout. *We had not seen it because every earlier run with GL used the Mesa binary of unchanged AROS.* [Output](evidence/part-2/release-check.txt).
 
+**The second complete build, from the repaired patches,** does as expected in the short check. Suite 2.7: every verdict as before but one, T07 *bs each*, *isolation*, which passed. *No improvement:* repeated, it fails as before, and it varies on unchanged AROS too. [Verdicts](evidence/part-2/suite-release-1.txt).
+
 ## 10. Limits
 
 - Destructors at the unloading wait under `Forbid()` (F56).

@@ -26,7 +26,7 @@ Asked by the project owner on 2026-12-29: is our work a continuation of ABI V1, 
 **What would refute it, or has already in part:**
 
 1. *Refuted in part:* "they wanted both and could have only one." They had both.
-2. *Against us, unanswered:* for a block that outlives its library no limit of 2013 stood in the way. Nobody tried or missed it, as far as we found. **An aim that nobody names is no unfinished aim.**
+2. *Against us, unanswered:* nobody tried or missed a block that outlives its *library*, as far as we found. *Corrected:* a limit did stand in the way, the pool for each owner, [named in 2001 for processes](possible-then-possible-now.md#3-2001-we-had-read-it-and-not-understood-it). **An aim that nobody names is no unfinished aim.**
 3. *Would refute:* a message of the time that says a library's memory shall go with its closing, as a rule and not as a consequence. The mailing list has not been found.
 4. *Would refute:* ported libraries of 2013 that rely on it, so that keeping blocks harms them. Not looked for.
 5. *Would weaken:* our solution needing the C library to guess for whom a library works. The design of then avoided guessing.

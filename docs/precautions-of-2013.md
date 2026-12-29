@@ -8,7 +8,7 @@ Asked by the project owner on 2026-12-29. In September 2013 the C library was sp
 
 - **Both.** The condition behind the precautions is legitimate: *a library that uses the C library needs an identity of its own there.* Most of what a programmer had to **do** for it was circumstance: genmodule took over much of it between 2011 and 2013.
 - **The aim** was a C library that is a library like any other, usable by modules in their own name. **Our G1 is that aim.**
-- **The hypothesis holds for G1 and not for G2, G3 or a common `free()`.** Those were no aims of 2013 that remained out of reach. By that design a library's blocks go with the library, always.
+- **The hypothesis holds for G1 and not for G2 or G3.** Those were no aims of 2013 that remained out of reach. *Corrected the same day:* a common `free()` was an aim, [built in 2001 and taken back](possible-then-possible-now.md#3-2001-we-had-read-it-and-not-understood-it). By that design a library's blocks go with the library, always.
 - **G2 is two months old.** From 2013 to October 2026 no block outlived its library. That speaks about its *ground*, not about its worth.
 
 ## 2. The intention
@@ -69,7 +69,7 @@ Asked by the project owner on 2026-12-29. In September 2013 the C library was sp
 | **G1** | the same aim, in words (2010, 2013) and in the reason (the workaround). What tied the state to the caller's task came back in part with #1809 | - |
 | **In whose name** | the choice was seen: own heap, or the client's; `stdc` and `posixc` stand for the two | the C library chooses by kind, not the library that uses it. It chose a *base*, not the life of a block after the library |
 | **G2, G3** | - | **no trace of such an aim,** and the design excludes both |
-| **A common `free()`** | wished for between parent and child (2009) | dropped in 2013: calls from several tasks with one base were thought to be enough |
+| **A common `free()`** | **built in 2001 between processes**, taken back in 2002; wished for between parent and child (2009) | dropped in 2013: calls from several tasks with one base were thought to be enough |
 | **Forgotten blocks, growth, several CPUs** | - | not a subject then |
 
 **So:** *a continuation in G1, and an extension beyond it in the rest.* The extension has to stand on its own grounds. "They wanted it and could not" is not one of them.

@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: intention and the means of an age are two things
+
+By the owner; [principle 17](../AGENTS.md). No contract changed.
+
+- Whether our guarantees go beyond the original intention, or unfold aims that were hard to formulate, build or show at the time, has to be assessed for each.
+- Neither is every historical limit taken for circumstance, nor a decision under the means of its time for a permanent restriction.
+- To be found: what was possible, what has become possible, what stays intrinsically necessary. AROS evolves without losing its character.
+
+**First application:** [possible then, possible now](possible-then-possible-now.md).
+
 ## 2026-12-29: parallels are chosen by the problem they solve
 
 By the owner. No contract changed.
@@ -19,7 +29,7 @@ By the owner. No contract changed.
 - To be told apart: the original intention, the guarantees really delivered, and the restrictions of the time.
 - *Hypothesis, not premise:* our work may be an evolution of the same aim, beyond limits that stayed through the later reworks of the CRT.
 
-**Result:** [it holds for G1, not for G2, G3 or a common `free()`](precautions-of-2013.md). **Open, for the owner:** the ground of G2 (today's behaviour is two months old); "nothing outlives the library" as a control in the comparison; who may free a library's block.
+**Result:** [it holds for G1, not for G2 or G3](precautions-of-2013.md); a common `free()` was an aim of 2001. **Open, for the owner:** the ground of G2 (today's behaviour is two months old); "nothing outlives the library" as a control in the comparison; who may free a library's block.
 
 ## 2026-12-29: loading alone gives no right; H8 and G3 stay open
 

@@ -1,0 +1,398 @@
+Suite 2.7 with all programs and libraries linked again with the SDK of experiment-1, on its clean build. Hosted x86_64, one CPU, one run
+
+== cases
+== clean
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 16 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 53
+
+== complement
+== clean
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T20 o, descriptor: pass (1 of 1)
+    1x thread main
+T20 o, stream: pass (1 of 1)
+    1x thread main
+T20 o, stream at exit: pass (1 of 1)
+    1x thread main
+T20 o, mask: pass (1 of 1)
+    1x 600
+T20 o, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 o, random: pass (1 of 1)
+    1x 1
+T20 o, handler: pass (1 of 1)
+    1x 1
+T20 o, exit function: pass (1 of 1)
+    1x ['after']
+T20 r0, descriptor: pass (1 of 1)
+    1x thread main
+T20 r0, stream: pass (1 of 1)
+    1x thread main
+T20 r0, stream at exit: pass (1 of 1)
+    1x thread main
+T20 r0, mask: pass (1 of 1)
+    1x 600
+T20 r0, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 r0, random: pass (1 of 1)
+    1x 1
+T20 r0, handler: pass (1 of 1)
+    1x 1
+T20 r0, exit function: pass (1 of 1)
+    1x ['after']
+T20 r, descriptor: pass (1 of 1)
+    1x thread main
+T20 r, stream: pass (1 of 1)
+    1x thread main
+T20 r, stream at exit: pass (1 of 1)
+    1x thread main
+T20 r, mask: pass (1 of 1)
+    1x 600
+T20 r, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 r, random: pass (1 of 1)
+    1x 1
+T20 r, handler: pass (1 of 1)
+    1x 1
+T20 r, exit function: pass (1 of 1)
+    1x ['after']
+T20 l_one, descriptor: pass (1 of 1)
+    1x P1 L P2
+T20 l_each, descriptor: pass (1 of 1)
+    1x P1 L P2
+T21 p, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+T21 p, destructor: pass (1 of 1)
+    1x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 q, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 f, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 k, memory: FAIL (1 of 1)
+    1x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 t, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 r, memory: pass (1 of 1)
+    1x 0 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (1)
+T20 QA-041, run 1: both forms alike
+T22 a, other task: FAIL (1 of 1)
+    1x 546
+T22 a, main: FAIL (1 of 1)
+    1x 273
+    record, not judged: the new key has the number of the old one: yes (1)
+T22 b, other task: FAIL (1 of 1)
+    1x 1911
+T22 c, task: FAIL (1 of 1)
+    1x crash
+T23 p, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 p, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (1 of 1)
+    1x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 n, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 n, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (1 of 1)
+    1x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 c_one, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_one, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_each, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T24 a, returns: pass (1 of 1)
+    1x 1
+T24 a, works on: pass (1 of 1)
+    1x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: pass (1 of 1)
+    1x (1, 0, 1, ['after'])
+T24 a, other: pass (1 of 1)
+    1x (0, 18, 'C', 55, 63)
+T24 b, next command: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+    1x crashed or did not end
+T25 e, mask: pass (1 of 1)
+    1x 18
+T25 e, errno: pass (1 of 1)
+    1x 0
+T25 e, locale: pass (1 of 1)
+    1x C
+T25 e, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: System: (1)
+T25 u, mask: pass (1 of 1)
+    1x 18
+T25 u, errno: pass (1 of 1)
+    1x 0
+T25 u, locale: pass (1 of 1)
+    1x C
+T25 u, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (1)
+T25 s, mask: pass (1 of 1)
+    1x 18
+T25 s, errno: pass (1 of 1)
+    1x 0
+T25 s, locale: pass (1 of 1)
+    1x C
+T25 s, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: System: (1)
+T25 l, directory: pass (1 of 1)
+    1x System:
+T25 l, lock: pass (1 of 1)
+    1x 1
+T25 l, data: pass (1 of 1)
+    1x 1
+T25 l, file: pass (1 of 1)
+    1x 1
+T26 a, mask: pass (1 of 1)
+    1x 22
+T26 a, locale: pass (1 of 1)
+    1x C.UTF-8
+T26 a, errno: pass (1 of 1)
+    1x 77
+T26 a, allocation: pass (1 of 1)
+    1x 1
+T26 a, stream: pass (1 of 1)
+    1x before after
+T26 a, ends: pass (1 of 1)
+    1x ['after']
+T26 d, directory: as expected (1 of 1), reported, no verdict
+    1x System:S
+    record, not judged: standard output unchanged (1)
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_one, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T28 join, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 join, the thread's block: pass (1 of 1)
+    1x 1
+T28 join, new block: pass (1 of 1)
+    1x 1
+T28 join, realloc(): pass (1 of 1)
+    1x 1
+T28 detach, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 detach, the thread's block: pass (1 of 1)
+    1x 1
+T28 detach, new block: pass (1 of 1)
+    1x 1
+T28 detach, realloc(): pass (1 of 1)
+    1x 1
+T30 v_one, valid: pass (1 of 1)
+    1x 1
+T30 v_one, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 v_each, valid: pass (1 of 1)
+    1x 1
+T30 v_each, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 u_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 27900 (1)
+T30 e_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2600 (1)
+T29 c_one, client's file: pass (1 of 1)
+    1x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (1)
+T29 c_each, client's file: pass (1 of 1)
+    1x C
+B1
+
+P1 a, mask: FAIL (1 of 1)
+    1x returns 0xffffffff, errno 78
+
+== T16 a apart, 50 programs that leave by Exit(), bytes missing in all (hexadecimal)
+unchanged AROS, from inherited-compare.txt: 12757 for each
+suite/main/clean/T16-a-1: loop runs 0000000000000032 missing 0000000000602950
+t16-new: loop runs 0000000000000032 missing 0000000000000a50

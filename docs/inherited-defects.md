@@ -22,6 +22,8 @@ Suite 2.7, the same programs, *linked with the SDK of unchanged AROS*; one run e
 | --- | --- | --- | --- |
 | **#2100** state of a program given to the next | who runs: told by task and stack address | T01, T02; the reporter's programs | not seen |
 | **F14** `errno` shared by nested and following programs | state found by the task | T23 *n*, T25 *e*, *u* | not seen |
+| **F30, F77, F81** memory after `Exit()`, bases of the startup code never closed | the end of a program not told to the C library | T16: 12 757 to **53** bytes for each program; T21 *r*: 33 KB to **0**, **both linked again only** | **yes, for programs linked before:** T16 *126 041 bytes, ten times unchanged AROS* |
+| **F51** a library's `chdir()` moves the process that unloads it | a late close acts in a foreign process | T26 *d* | not seen |
 | **F31** lock, directory, unwritten data outlive the program | the end of a program tied to the last close of a base | T25 *l* | not seen |
 | **F09** a library's number and its client's, *library with one base* | one table for two holders | T07 and T08, *one* | `fd.library` is needed at that border (F115) |
 | **F19** threads do not share the program's state | "a base for each task" taken for "for each program" | T20, **linked again only** | **yes, for programs linked before:** section 1; T21 *r* loses 113 KB instead of 33 KB in each of 300 rounds |
@@ -43,7 +45,7 @@ Suite 2.7, the same programs, *linked with the SDK of unchanged AROS*; one run e
 | **F122, the last part** a library's own thread aborts | a rule, not a fact |
 | **F115, F121** `fd.library` | whether it is required, and when that is asked |
 | **F56** unloading waits under `Forbid()` | who may wait at the end. *Destructors at the unloading now wait there too: possibly more often with us, not measured* |
-| **T07, base for each task** | **not placed.** It fails on both; whether by the old link or by the organization has to be run |
+| **T07, base for each task** | a library declares a state for each client *and* keeps a number for all. Fails on both, also linked again (7). **Known since [slice 2](slice-2.md), foreseen there (L5), and a question for the owner:** is it owed its file, or does its form say otherwise? No library of the tree is known to do it |
 
 ## 4. Independent of the organization
 
@@ -59,17 +61,17 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 
 ## 5. Not placed yet
 
-- **Resolved by intention, no run found in this pass:** F07, F08, F12, F15 to F18, F21, F22, F27, F33, F50, F51, F54, F55, F58, F73, F77, F80 to F83. *Some have been run on earlier lines (part 1, part 2), which is not the same as on the slices.*
+- **Resolved by intention, no run found in this pass:** F07, F08, F12, F15 to F18, F21, F22, F27, F33, F50, F54, F55, F58, F73, F80, F82, F83. *Some have been run on earlier lines (part 1, part 2), which is not the same as on the slices.*
 - **Origin unknown:** F42 to F44, F53, F61, F65, F110, F116, F124.
-- **Questions rather than defects:** F13, F28 (a blocked thread; `Exit()` with one is a [limit](slice-4-libraries.md) of ours too), F30 (what `Exit()` has to give back), F36 to F39, F46. *F32, F40, F41, F89 were not gone through in this pass.*
+- **Questions rather than defects:** F13, F28 (a blocked thread; `Exit()` with one is a [limit](slice-4-libraries.md) of ours too), F36 to F39, F46. *F32, F40, F41, F89 were not gone through in this pass.*
 
 ## 6. What this pass says, and what not
 
 - **For the organization:** every defect of section 2 comes from one question answered by a stand-in, *who is it, and when does it end*. F102 shows the same outside the CRT.
-- **Against it, or to be watched:** old programs with relative bases work with the wrong state in silence, and lose more memory; F125; the gaps of section 3 are mostly one, *a right that nobody states*.
+- **Against it, or to be watched:** the gains are mostly for programs linked again. Those linked before are partly *worse off* than on unchanged AROS: wrong state in silence, a lost line, ten times the loss after `Exit()`; F125; the gaps of section 3 are mostly one, *a right that nobody states*.
 - **Not shown:** anything on several CPUs, and how often a fault happens. One run each.
 
-**Next, small and chosen for the question:** T07 with a base for each task, linked again; the first group of section 5 on the slices, where a test exists; the cost of F86 and F90 counted by openings.
+**Next, small and chosen for the question:** the first group of section 5 on the slices, where a test exists; the cost of F86 and F90 counted by openings.
 
 ## 7. The suite linked again: prediction
 
@@ -79,3 +81,18 @@ Shown on both systems by the suite: **F23 to F25** slots and keys (T22), **F34**
 - **T07 with a base for each task passes,** isolation at least. *If it still fails, that is a gap of the organization, and not of the link.*
 - **T22, P1 *a* and T21 *k* still fail:** independent.
 - **Nothing that passes now fails.**
+
+### What came
+
+[Verdicts](evidence/part-2/suite-release-1-linked-again.txt), one run. The same 148 named verdicts:
+
+| | pass | fail | inconclusive |
+| --- | --- | --- | --- |
+| unchanged AROS | 100 | 38 | 10 |
+| experiment, programs linked before | 122 | 24 | 2 |
+| **experiment, linked again** | **132** | **14** | **2** |
+
+- **Held:** T20 all pass, T21 *r* loses nothing. T22, P1 *a*, T21 *k* still fail. Nothing that passed on unchanged AROS fails.
+- **Refuted: T07 with a base for each task still fails, in 6 of 6 kinds.** *My prediction went against what we had on record:* slice 2 had foreseen it, with the reason. It should have been looked up first (principle 9).
+- **Not predicted, and against us: T16.** The suite only reports the loss after `Exit()`, so it stands in no list of failures. We had seen the number change with slice 1 and written "only byte counts differ". *By reading, not checked:* the old startup code does not tell anybody that the program is over, so its bases stay; unchanged AROS lets later programs at the same place use them again.
+- The 53 bytes left would fit F82 (the copy of the command line). *Not checked.*

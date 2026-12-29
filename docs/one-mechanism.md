@@ -101,11 +101,20 @@ Builds on **unchanged** AROS, no account, no owner. *Predictions were written do
 | T30, "comes back", 4 lines | the control crashes: the block without a pool, as in R (traced there) |
 | T30 *v*, 2 lines, "grown and freed" | the control does not end here either. *Taken to be the same cause, not traced for itself* |
 | **T30 *v_one*, "valid"** | a block that a library gave away is gone after its unloading. Unchanged AROS keeps it *in this test*. **This is H1, and names alone make it worse** |
-| T25 *e, u* and T23 *n*, `errno` | the third place that guesses. *Shown for T25; for T23 a hypothesis* |
+| T25 *e, u* and T23 *n*, `errno` | the third place that guesses. *Shown for T25; for T23 a hypothesis, refuted below* |
 
 Against **unchanged** AROS, RM also loses T08 *a, d*, T20 *l*, T29 *c*: F76, *the same verdicts as part 1 and part 2*. T26 `errno`, broken by R, is right again; *why is not traced*.
 
-*RM+ is being run. Until its results stand here, nothing is said about it.*
+**RM+, whole suite, one run each.** *Predicted: T30 right, T25 `errno` right, the rest as RM.* **Eight lines better than RM, none worse. Main set: again all 62 as part 2. Complementary set: 3 of 115 lines worse than part 2:**
+
+| | |
+| --- | --- |
+| T30 *v_one*, 2 lines | H1, as predicted for the first line. The second, "grown and freed", had been taken for the crash of its control. *That was wrong: the control is right now, and the line is not* |
+| T23 *n*, `errno` | wrong in unchanged AROS too. **Our hypothesis, "the third place that guesses", was not the cause** |
+
+**T23 traced** with [`errwho`](../tests/part-2/errwho.c): after an inner program the outer one's `errno` still holds its 71, *in the old place*, but the task's word that points there is the inner program's. **A program writes into the words of its caller, and nobody puts them back:** the code for it in `NewStackSwap()` is switched off in `task_init.c`. *Our own [design of part 1](design-part-1.md) said so already, and we had not used it here* (principle 9). So a name for each run is not enough either: **what a task keeps for a run has to be put aside with the name.**
+
+**A flaw in these three builds:** they have `posixc` 0.56 of `5e0716c030`, the reference system has 0.57 (one repair in how a descriptor's number is reserved). *No verdict above is known to depend on it, and that is not shown.* A fourth build puts the words aside and has 0.57. *It is being run.*
 
 ### Three surprises, and they are the best part
 

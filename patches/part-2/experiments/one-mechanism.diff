@@ -104,7 +104,7 @@ index a9d37495..0ac5b171 100644
  /* Slots may name a context that has since been freed */
  static BOOL __stdc_memctx_live(struct __stdc_memctx *ctx)
 diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
-index f66b31ca..797fca22 100644
+index f66b31ca..c9609ceb 100644
 --- a/rom/dos/runcommand.c
 +++ b/rom/dos/runcommand.c
 @@ -16,6 +16,10 @@
@@ -118,25 +118,29 @@ index f66b31ca..797fca22 100644
  
  /*****************************************************************************
  
-@@ -93,6 +97,7 @@
+@@ -93,6 +97,8 @@
  #endif
      D(BOOL injected;)
      APTR seccookie = NULL;
 +    IPTR former = 0;
++    APTR slots = NULL;
      struct Library *M68KEmuBase = NULL;
  
      ASSERT_VALID_PROCESS(me);
-@@ -153,6 +158,9 @@
+@@ -153,6 +159,12 @@
      args.Args[2] = (IPTR)AROS_SEG_DATA(segList);
      args.Args[3] = (IPTR)me;
  
 +    if (TASKRES_HASRUNS(TaskResBase))
++    {
 +        former = BeginTaskRun(0);
++        slots = SaveTaskStorage();  /* TEST BUILD: a program writes into the words of its caller; they come back after it, as until 2023 */
++    }
 +
      /* Multi-user: a setuid executable runs with the owner of its file */
      if (SECURITY_ACTIVE)
          seccookie = secSetUIDBegin(segList);
-@@ -167,6 +175,12 @@
+@@ -167,6 +179,13 @@
  #endif
      ret = NewStackSwap(&sss, CallEntry, &args);
  
@@ -144,6 +148,7 @@ index f66b31ca..797fca22 100644
 +    {
 +        LONG result2 = IoErr();
 +        EndTaskRun(former);
++        RestoreTaskStorage(slots);
 +        SetIoErr(result2);
 +    }
      if (seccookie)

@@ -307,3 +307,95 @@ P2-o 115 lines, CMl 115; 10 differ
 [T30-pass_e-1] qdriver C:t30-pass_e.step: DID NOT END
 [T30-pass_u-1] qdriver C:t30-pass_u.step: DID NOT END
 [T30-pass_v-1] qdriver C:t30-pass_v.step: DID NOT END
+
+## suite 2.7, RM+, lines that differ
+== main: 0 -> CNl
+  T01a: FAIL (1 of 1) -> pass (1 of 1)
+  T01c a: FAIL (1 of 1) -> pass (1 of 1)
+  T02: FAIL (1 of 1) -> pass (1 of 1)
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cn_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T07 cs_one, isolation: FAIL (1 of 1) -> pass (1 of 1)
+  T08 a_one: pass (1 of 1) -> FAIL (1 of 1)
+  T08 d_one: pass (1 of 1) -> FAIL (1 of 1)
+0 62 lines, CNl 62; 9 differ
+== main: CMl -> CNl
+CMl 62 lines, CNl 62; 0 differ
+== main: P1-p -> CNl
+  T03a: FAIL (1 of 1) -> pass (1 of 1)
+  T03b: FAIL (1 of 1) -> pass (1 of 1)
+P1-p 62 lines, CNl 62; 2 differ
+== main: P2-o -> CNl
+P2-o 62 lines, CNl 62; 0 differ
+== compl: 0 -> CNl
+  T20 l_one, descriptor: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T23 c_one, descriptor: FAIL (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T25 e, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 e, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, data: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, directory: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, file: FAIL (1 of 1) -> pass (1 of 1)
+  T25 l, lock: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, mask: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: DIFFERS (1 of 1), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T29 c_one, client's file: pass (1 of 1) -> INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+0 115 lines, CNl 115; 16 differ
+== compl: CMl -> CNl
+  T25 e, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, errno: FAIL (1 of 1) -> pass (1 of 1)
+  T30 e_each, comes back: INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end),  -> pass (1 of 1)
+  T30 e_one, comes back: INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end),  -> pass (1 of 1)
+  T30 u_each, comes back: INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end),  -> pass (1 of 1)
+  T30 u_one, comes back: INCONCLUSIVE, controls: must pass INCONCLUSIVE (1 of 1 crashed or did not end),  -> pass (1 of 1)
+  T30 v_each, grown and freed: INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; pass (1 of -> pass (1 of 1)
+  T30 v_one, grown and freed: INCONCLUSIVE, controls: must pass FAIL (1 of 1), wrong case reported; FAIL (1 of -> FAIL (1 of 1)
+CMl 115 lines, CNl 115; 8 differ
+== compl: P1-p -> CNl
+  T23 n, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T25 e, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T25 u, locale: FAIL (1 of 1) -> pass (1 of 1)
+  T26 d, directory: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict -> as expected (1 of 1), reported, no verdict
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P1-p 115 lines, CNl 115; 6 differ
+== compl: P2-o -> CNl
+  T23 n, errno: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, grown and freed: pass (1 of 1) -> FAIL (1 of 1)
+  T30 v_one, valid: pass (1 of 1) -> FAIL (1 of 1)
+P2-o 115 lines, CNl 115; 3 differ
+
+## errwho 1 on 0
+[ew-0] errwho 1: rc 0
+    1 begins: place 0000000041d3b558 value 0
+    2 begins: place 0000000041d3b558 value 71
+    2 ends:   place 0000000041d3b558 value 72
+    1 again: place 0000000041d3b558 value 72, in the old place 72: WRONG
+
+## errwho 1 on P1-p
+[ew-P1-p] errwho 1: rc 0
+    1 begins: place 00000000427031f8 value 0
+    2 begins: place 00000000429a0348 value 0
+    2 ends:   place 00000000429a0348 value 72
+    1 again: place 00000000427031f8 value 71, in the old place 71: right
+
+## errwho 1 on CNl
+[ew-CNl] errwho 1: rc 0
+    1 begins: place 0000000042c51358 value 0
+    2 begins: place 0000000042eeb2c8 value 0
+    2 ends:   place 0000000042eeb2c8 value 72
+    1 again: place 0000000042ea0850 value 0, in the old place 71: WRONG
+
+## the words of the task, CNl: before, inside, after
+before: run 216 slots 1=427a10f0 3=4264d9e8 4=d8 5=4264bc20 10=42650090 11=42650090 13=42682ff0
+inside: run 227 slots 1=42903330 3=428ec1b8 4=e3 5=42681660 10=427a2fe0 11=427a2fe0 13=4289b100
+after:  run 216 slots 1=42901d20 4=e3 10=42650090 11=42650090 13=42869630
+(3: errno's place, gone. 4: for which run; e3 is 227, the inner program)
+
+Written 2026-12-28, before any run of CP. CP = CN, and: RunCommand() puts the words of the task aside and gives them back; posixc 0.57 as in the reference system (CV, CM, CN had 0.56).
+Expected: T23 n errno right; T30 v_one stays wrong, both lines (H1); everything else as CN. errwho right.

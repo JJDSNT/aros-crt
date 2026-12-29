@@ -10,9 +10,9 @@ conf="compiler/crt/stdc/stdc.conf compiler/crt/stdc/stdcio.conf compiler/crt/pos
 [ "${ONLY:-}" != posixc ] || { libs=posixc targets=compiler-posixc-quick conf=compiler/crt/posixc/posixc.conf; }   # ONLY=posixc: that library alone
 [ "${ONLY:-}" != stdc ] || { libs=stdc targets=compiler-stdc-quick conf=compiler/crt/stdc/stdc.conf; }
 [ "${ONLY:-}" != stdcio ] || { libs=stdcio targets=compiler-stdcio-quick conf=compiler/crt/stdc/stdcio.conf; }
-src() { git -C $W/src checkout -q -- rom compiler tools arch; git -C $W/src clean -fdq rom compiler tools arch; }
+src() { git -C $W/src checkout -q -- rom compiler tools arch; git -C $W/src clean -fdq rom compiler tools arch; [ -z "${BASE57:-}" ] || git -C $W/src apply $C/patches/bases/5e07-posixc-0.57.patch; }   # BASE57=1: with posixc 0.57 as in system 5e07, not for branches that bring it themselves
 mk() { local t; for t in $targets; do make -j${J:-7} $t >> $L 2>&1 || { echo "$t failed"; tail -30 $L | strings | cut -c1-300; return 1; }; done; }
-back() { local r=$?; trap - EXIT; cp -p $W/genmodule.before $g; src; cp -r -p $W/inc-base/. $I; (cd $W/src; touch $conf); (cd $W/build; mk) || r=1; src
+back() { local r=$?; trap - EXIT; cp -p $W/genmodule.before $g; src; cp -r -p $W/inc-base/. $I; (cd $W/src; touch $conf); (cd $W/build; mk) || r=1; BASE57= src
 	for l in $libs; do cmp -s $W/libs.before/$l.library $b/AROS/Libs/$l.library || echo "$l is not as before: $(cmp -l $W/libs.before/$l.library $b/AROS/Libs/$l.library | wc -l) bytes"; done; exit $r; }
 [ -e $W/genmodule.before ] || cp -p $g $W/genmodule.before; mkdir -p $W/libs.before; for l in $libs; do [ -e $W/libs.before/$l.library ] || cp -p $b/AROS/Libs/$l.library $W/libs.before/; done
 trap back EXIT; : > $L; src; git -C $T diff 5e0716c030 HEAD -- compiler/pthread compiler/crt tools/genmodule rom/task > $W/lb.patch

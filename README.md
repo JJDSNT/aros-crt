@@ -1,130 +1,130 @@
 # AROS CRT
 
-Research and qualification for the C runtime (CRT) of [AROS](https://github.com/aros-development-team/AROS): who owns the state of a C program or library, how long it lives, and what happens when one of them ends.
+An investigation into the C runtime (CRT) of [AROS](https://github.com/aros-development-team/AROS), the open-source operating system in the tradition of AmigaOS: whose is the state of a C program or library, how long does it live, and which part of the system should know?
 
-**Purpose: to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution** ([in full](docs/purpose.md)).
+**Purpose: to turn the fragmented evolution of the CRT of AROS into a coherent architectural evolution**, without taking away the system's character ([in full](docs/purpose.md)).
 
-> **State, 2026-12-27.** The faults are reproduced, an architecture is chosen, and its prototypes work on one target. **There is no definitive implementation, and nothing here is ready for production.** The definitive code is not begun; the next step is its design. No code has been submitted upstream.
+> **State, 2026-12-29.** A first vertical slice of a new organization runs in test builds, and we found no obstacle in the design itself. **That speaks for the viability of the design. It does not qualify an implementation:** there is no code here for production, and none has been submitted upstream.
 
-## The problem
+## Why reorganize, and not only repair
 
-A library of AROS can stay in memory after the program that loaded it has ended, and with it that program's C library base: its files, memory, `errno`, umask and streams. A later command in the same Shell can be given this old base. It then hangs, crashes, or writes to another program's files. This was seen independently in Inference, Mesa/OpenGL and FreeType ([root cause](docs/root-cause-analysis.md), [reproduced on current upstream](docs/r0-results.md)).
+It began with a fault. A library of AROS can stay in memory after the program that loaded it, and with it that program's C library: its files, memory and streams. A later program can be given this old state. It then hangs, crashes, or writes to somebody else's files. The fault was seen independently in Inference, Mesa/OpenGL and FreeType ([root cause](docs/root-cause-analysis.md), [reproduced](docs/r0-results.md)).
 
-Behind it lies a missing rule: nothing in AROS states whose such state is, and when it ends.
+It can be repaired case by case, and AROS has often done so. But the repairs have something in common. When a program opens a C library it gets a *base*, and that base is three things at once: the **access** to the functions, the sign of **who** is calling, and the place of that one's **state**. For one program with one task these coincide. With threads, `vfork()`, or libraries that use the C library themselves, they do not. Each place where they part then has a mechanism of its own to *guess* who is who ([the knot](docs/coherent-crt.md#1-the-knot), [what the workarounds say](docs/workaround-patterns.md)).
 
-**Goals**
+So we do not ask only how to mend the next case. We ask **which component knows each fact, and whether it says it.** Where it does, the guessing, and what was built around it, should lose its reason. *Less code may follow; it is not the aim.*
 
-- Correct this at its root, in AROS itself, and not in each program or library ([scope](docs/scope.md)).
-- Improve the present C library, not replace it: AROS's conventions and public interfaces are preserved. Some libraries will have to be linked again.
-- A C library that is more correct, more robust and, wherever possible, more efficient than today's ([decision](docs/contract-decisions.md#2026-12-27-efficiency-of-the-structure)).
+## A question as old as AROS
 
-## How we work
+The need is not our discovery. AROS has come upon it at least three times:
 
-Neither upstream's code nor our own counts as proof of what is right ([principles](AGENTS.md#principle-of-investigation-and-development)).
-
-1. **Expectations first.** What must happen is derived from standards, documented interfaces and needs of the system, and recorded in a [catalogue](docs/qualification/catalogue.md).
-2. **Red.** An executed, valid test shows that a guarantee is broken. A wrong case shows that the test can fail.
-3. **Predictions** are published before a run and are not changed afterwards, also when they were wrong.
-4. **Green** means all guarantees that apply, not only the one that started the work.
-5. **A cause counts as shown** only when an experiment that removes it removes the fault.
-6. **Prototypes are evidence, not code to be promoted.**
-
-The [method](docs/architectural-tdd.md) in full. The [test suite](docs/run-the-suite.md) covers the life of programs, threads and libraries; you can run it yourself. Its [limits](docs/suite-maturity.md) are documented.
-
-## What the experiments showed
-
-All on hosted x86_64 with one processor, unless stated. Many cases ran only a few times, so *rare failures may have been missed*.
-
-| Subject | Result |
-| --- | --- |
-| **Today's system** | a later command gets an ended program's base; memory stays; a late close changes another program's base ([R0](docs/r0-results.md)) |
-| **Restoring the task's storage slots** around each command | ends contamination between programs, but brings regressions and does not settle what a library owns. *No solution by itself* ([R1](docs/r1-results.md)) |
-| **State by running program** (prototype R.1) | separates programs, but a library that serves several clients loses its own files and memory ([results](docs/prototype-r-results.md)) |
-| **State by program and library** (prototype M.2) | against the base, 39 of 205 judged verdicts better, none worse ([results](docs/prototype-m2-results.md)). *The suite did not see two weaknesses that direct checks found; both were worked on afterwards* |
-| **Unloading a library with open files** | possible without waiting while other tasks are held up, with all data kept ([experiment](docs/unloading-without-waiting.md)) |
-| **Two real libraries**, no source changed | `egl.library`: a client's memory comes back, the shared display stays. `zstd.library` with threads: another client's object is destroyed on the base (3 of 3) and right on M (4 of 4). *zstd needed two corrections in `libpthread`; EGL ran without a driver* ([results](docs/real-libraries-2.md)) |
-
-## The architecture: line M
-
-**In one sentence:** a program's state belongs to its run, a library has files and memory of its own, and a block that a library allocates for a client stays valid while either still holds it.
-
-Three lines were [worked out on paper](docs/proposals.md):
-
-| Line | What is created belongs to | Outcome |
+| | What was wanted | What stayed open |
 | --- | --- | --- |
-| **R** | the program that is running | tried; by its definition a library cannot keep anything of its own |
-| **M** | the run *and* the library | tried; **chosen** |
-| **O** | the opening through which the call came | not built by us, a reference: [deadwood2's line](docs/qualification-3.md), which goes this way, keeps what upstream loses and loses what upstream keeps |
+| **1996 to 1998**, resource tracking | the system gives back what a program leaves behind ([read](docs/convergence-1997.md), [and run](docs/tracking-of-1998-run.md)) | whose it is, when one task runs many programs; the freeing after a crash was planned and not written |
+| **2001 to 2002**, memory between processes | whoever holds a block may free it: each block notes where it came from ([history](docs/possible-then-possible-now.md#3-2001-we-had-read-it-and-not-understood-it)) | the owner may end first. Taken back in 2002 |
+| **2008 to 2013**, the split of the C library | a library can use the C library in its own name ([history](docs/precautions-of-2013.md)) | what a library *hands* to its client, and how long that lives |
 
-**Why M.** It is the only line tried here that keeps programs apart *and* lets a library keep state of its own, without changes to the source of programs and libraries. Conditions under which it would fall were written down beforehand; no experiment so far has refuted it. [What could still reshape it](docs/evaluation-m-uncertainties.md#2-what-can-still-compromise-m), above all several processors, is on record. The owner [confirmed it as the direction](docs/contract-decisions.md#2026-12-27-m-confirmed-as-the-direction) on 2026-12-27; the comparison is reopened only by new evidence.
+**Intentions, and the means of an age.** Some limits were circumstance, and their authors said so: in 2001 the limit was one memory pool for each process, in 2013 the lack of support in the compiler. Others stay whatever the means, for instance that in one address space a pointer handed on leaves no trace. Little of what we do was impossible then. What has changed most is that it can be *shown*: the whole history can be searched, and the same sequence of events run on many systems. [What was possible then, what is now, what stays necessary](docs/possible-then-possible-now.md).
 
-**What that does not mean.** The direction is confirmed, not an implementation. The prototype's code will not be taken over: reading it found [faults that no test had shown](docs/smp-design.md#the-places).
+**How we relate to it.** The three initiatives did not follow one plan, and we do not claim to complete theirs; we met their questions coming from another side. But there is a direction. In 2011 state moved out of the task, in 2013 libraries got a base of their own, in 2026 the bases of one program came to share a heap. **AROS has been separating these roles already, one field at a time** ([where](docs/coherent-crt.md#2-aros-is-untying-it-already-one-field-at-a-time)). We propose to name that separation and make it whole, not to bring in a foreign model.
+
+## The way here
+
+Three lines of experiments, each with a question of its own:
+
+| Line | What it contributed | What it left to the next |
+| --- | --- | --- |
+| **Prototype M.2**: state belongs to a program's run *and* to a library | programs can be kept apart while libraries keep state of their own, with no change to their source; a light form of memory ([results](docs/prototype-m2-results.md)) | everything known in one place, inside the C library, which had to find out about programs and loading by itself |
+| **Ownership layer**: one account of owners and holders for all kinds of resources | exactness, and rules in a core that can be checked outside AROS ([part 1](docs/evaluation-part-1.md), [part 2](docs/part-2-results.md)) | policy of the C library drawn into a common account |
+| **Responsibilities and borders** | what went wrong most often was one pattern: *a component guesses a fact that another one knows* ([study](docs/responsibilities.md)) | its rules could at first be checked only by running the system |
+
+[Four independent evaluations](docs/evaluation-1.md) questioned our premises on the way, and changed some. Then all three lines were given [the same histories of events](docs/convergence.md) to run. Much of what had seemed to divide them turned out to be a decision of the implementation, not of the idea. A synthesis took the light memory from the first, the checkable core from the second and the division of duties from the third.
+
+*What this supersedes.* The first line, called M, was [confirmed as the direction](docs/contract-decisions.md#2026-12-27-m-confirmed-as-the-direction) on 2026-12-27, and that is still the last formal decision about an architecture. Since then the owner has [set the lines side by side and asked for convergence](docs/contract-decisions.md#2026-12-29-the-third-line-is-viable-now-convergence). The three are kept as evidence and for comparison; none is being built as it stands.
+
+## The organization under evaluation
+
+> *A base gives access. A context holds the state of one identity, which is said and not guessed. When the identity ends, its context is closed. What still has a legitimate holder lives on until that holder is done.*
+
+| Question | Name | Answered by |
+| --- | --- | --- |
+| How do I call the functions? | **access** | the base, by the classic contract of `OpenLibrary()`, unchanged |
+| For whom does this work? | **identity** | whoever knows it, and says so: a program, a library, a thread's program |
+| What belongs to that one? | **state** | the C library: heap, streams, files, `umask`, exit functions |
+| Until when must it last? | **custody** | the service that keeps the resource, by who still holds it |
+
+Each component states what it knows, and does not reach for the rest:
+
+| Component | Answers for | Does not need to know |
+| --- | --- | --- |
+| **exec** | tasks and memory; that a task has stopped | programs, C |
+| **dos** | that a program begins and ends; that its code is still in use | what a C library is |
+| **lddemon** | that a library is loaded or gone, and *who asked for it* | who holds its blocks |
+| **task.resource** | carries the name "for whom this task works" and the news of ends; decides nothing | what is done with it |
+| **libpthread** | for which program a thread works, and when it has left | files, heaps |
+| **genmodule, startup code** | access; "this is a program with a C library" | how state is kept |
+| **stdc, stdcio, posixc** | the life and policy of the state each holds | each other's contents |
+
+There is deliberately no central account of ownership, and exec and dos take on nothing that belongs to a C library. The [proposal](docs/coherent-crt.md) names what could refute it; the [rules of state](docs/rules-of-state.md) are the basis of the experiment, not a contract for AROS.
+
+## Where we stand: the first slice
+
+A *slice* is one narrow piece through all components at once, instead of a new layer below them. The [first](docs/slice.md) takes programs, threads, `vfork()` and libraries that are unloaded.
+
+**What it showed**
+
+- **The separation works as a whole.** State is found by a stated name, and several older ways of guessing [went in the same step](docs/slice.md#3-what-goes-in-the-same-step).
+- **Identity alone is not enough.** It says whose a thing is, not how long it must last: a block that unchanged AROS keeps was lost. That was one of the failures we had named beforehand. [Joined with custody](docs/slice.md#7-identity-and-custody-together), the loss was gone, without a rule for a special case.
+- **Two duties were in the wrong place, in our slice,** and m68k showed both. We took who *loads* a library from the task that sets it up; on m68k that is deliberately another one, as in AmigaOS. And we told the end of a program in a part of `dos` that m68k has in a form of its own. In both cases the classic behaviour stays: [the request now says in whose name it is made](docs/slice.md#85-class-d-who-loads), and [beginning and end are told in one place for every CPU](docs/slice.md#87-the-end-of-a-program-on-m68k-never-told).
+
+**Where it ran**
+
+| Environment | What it can say |
+| --- | --- |
+| x86_64, hosted, one CPU | the reference: directed tests and the test suite |
+| m68k, emulated | the same answers in a short set of tests chosen for the design, but for one case |
+| AArch64 and native PC, four virtual CPUs in QEMU | the same, *exploratory*. Nothing about memory order, speed or real hardware; on the PC several cases gave no result |
+
+The one case is `vfork()` in a thread: on m68k and on the PC the thread may stop, on unchanged AROS as well. Its cause is not known.
+
+**Viable is not qualified.** We asked whether the design demands something impossible, or gives a duty to somebody who can not fulfil it; so far, no such demand was found, and the duties we had placed wrongly could be placed anew. Whether some code is fit to be integrated is another question, and has not been asked yet. Open above all: which holders keep a library's memory after it has gone, blocks that pass from a `vfork()` child to its parent, and old native programs that would run with the wrong state unnoticed. [Results and limits](docs/slice.md#84-results).
 
 ## Roadmap
 
-| Stage | | State |
+*A [new version](docs/roadmap-proposal.md) is proposed and waits for the owner's decision; the [present one](docs/roadmap.md) is in force until then.* The new one separates what had been one sequence, viability and qualification:
+
+| | Stage | Goal |
 | --- | --- | --- |
-| **0, 1** | test suite and complementary round | done |
-| **2** | three proposals on paper | done |
-| **3** | prototypes R.1, M.1, M.2 | done |
-| **4A, 4B** | ground, and open questions of the structure | 4B worked through and evaluated. Of 4A, the independent corrections and a new base are open |
-| **4C** | **definitive implementation** on x86_64 | **not begun.** Its conditions are [evaluated and accepted](docs/evaluation-before-4c.md) |
-| **5** | other targets, several processors, real programs | open; first observations only |
-| **6** | upstream, in small separate changes | open; each step needs the owner's authorization |
+| **Viability** | **Slice 1**: identity, state, custody | *run; judgement due* |
+| | **Slice 2**: two facts in one call | a library that works for itself and for its client at once. The hardest test of the separation |
+| | **Slice 3**: from one holder to another | until when, and for whom, a resource is kept |
+| | **Slice 4**: beginnings and ends | cancelled and blocked threads, C++ in libraries, tasks without a program |
+| | **Judgement** | the organization against its purpose, the contracts, the earlier lines and today's AROS: go on, change, or go back |
+| **Consolidation** | contract and design, then implementation | written anew in small steps, each taking out the compensation it replaces. *No experimental code is promoted* |
+| **Qualification** | x86_64, then m68k and AArch64; several CPUs; real software | whole suite, missing memory, long use, limits of cost, no regression of its own |
+| **Upstream** | small, explained changes | each with the owner's explicit authorization |
 
-**Next**
+Faults found on the way that do not depend on the architecture are [qualified as repairs of their own](docs/roadmap.md#independent-repairs) ([patches](patches/README.md)).
 
-1. [Design of part 1](docs/design-part-1.md), *approved and being implemented* ([patches](patches/part-1)): who runs and whose is it, start and end of a program, and the interface between `dos`, `lddemon`, genmodule and the C libraries.
-2. Design of part 2: memory.
-3. Beside it, qualification of the independent corrections below.
+## How we work
 
-Each design goes to the owner before its code. Later parts are files, threads, and loading with C++. Exact place to resume: [current state](AI_context/current_state.md#resume-here). Details: [roadmap](docs/roadmap.md).
+Neither upstream's code nor our own counts as proof of what is right. Expectations are derived from standards, documented interfaces and the needs of the system; predictions and refuting cases are written down before a run and stay there when they were wrong. Legitimate behaviour of AmigaOS and AROS is an invariant. [Principles](AGENTS.md#principle-of-investigation-and-development), [method](docs/architectural-tdd.md), [compatibility of behaviour](docs/behavioural-compatibility.md), [what each environment can show](docs/validation-environments.md).
 
-## Independent corrections
+## Where to read on
 
-Faults of the present system that do not depend on M. Each is qualified by itself. **None is accepted, adopted upstream or proposed there by us.**
-
-| Correction | Cause | State of the correction | Missing |
-| --- | --- | --- | --- |
-| [`close()` and its neighbours](docs/qualification-6.md#the-repair-of-close): crash when a descriptor is closed while a thread copies it | shown | **qualified for x86_64 with one processor only**; part of our test base | other targets, several processors |
-| [Storage slots](docs/slots-repair.md) that show the value of an earlier user | shown | **qualified for x86_64 with one processor only**; not part of our test base. *With it, another known crash (late flush) was seen more often* | other targets, several processors; the late flush settled before it goes upstream |
-| [Thread keys](AI_context/issues/ISSUE-0006.md) that show old values; records never freed | shown | candidate, no known regression on x86_64 and emulated AArch64; [tested together with the next](docs/libpthread-in-libraries.md#results-1) | m68k inconclusive |
-| [`libpthread` inside libraries](docs/libpthread-in-libraries.md): crash or hang of threads | shown | candidate; alone and with the keys as predicted, upstream's own tests pass | other targets, several processors, more libraries, one case without a repair (F58) |
-| [Late flush](docs/slots-repair.md#f50-a-flush-that-is-right-must-stay) on the output of an ended program | shown | none of ours; upstream's open #2940 was tested | it stops the crash, not the reason for it |
-
-Others are known and wait: end of a program with blocked threads, `exec()`, `rand()`, `pthread_sigmask()`, C++ in libraries ([list](docs/roadmap.md#independent-repairs)). Patches: [overview](patches/README.md).
-
-## Limits, and requirements not met
-
-**Being listed here does not mean being accepted.**
-
-| Requirement | State |
+| You want | Begin with |
 | --- | --- |
-| **M6:** a library in use costs at most 8 KB | **not met.** Prototype 35.5 and 29.1 KB, by form of library; the unchanged base 13.1 and 20.5 KB. The limit stays until ways to share the function tables are examined ([memory](docs/memory-within-limits.md)) |
-| **M5:** no growth in a program that never opened the library | met in one form; 13 bytes a round in the other, as on the base. Cause unknown |
-| **M4:** at most 5 KB held for each unloaded library that left something behind | met by the prototype, 2.0 KB. *Its way of allocating is not chosen:* effects on [speed and fragmentation](docs/pending-matters.md#p6-what-may-get-worse-without-pools) are to be measured |
-| **QA-107:** a program ends although one of its threads computes and never waits | **not met on any system tested**, no solution known; mandatory ([contract](docs/task-life-contract.md)) |
-| **Several processors** | [design on paper](docs/smp-design.md) only. Hosted SMP does not count as qualification |
-| **m68k** | the prototype's core ran; [damaged memory of unknown origin](docs/a5-m68k.md), also on the unchanged system |
-| **Processes that are not threads** | the new rule was tried; that it removes the known crash is [not shown](docs/processes-without-a-cli.md) |
-| **C++ in libraries; real programs; long use** | not run on the prototype |
-
-When each is taken up again, and what has to be shown: [pending matters](docs/pending-matters.md). All known defects: [findings](AI_context/findings.md).
-
-## Documents by subject
-
-| Subject | Begin with |
-| --- | --- |
-| Where things stand | [current state](AI_context/current_state.md), [register by maturity](AI_context/register.md), [decisions](docs/contract-decisions.md) |
-| The problem | [root cause](docs/root-cause-analysis.md), [upstream audit](docs/upstream-audit.md), [contracts by layer](docs/crt-contracts.md) |
-| Foundation | [architectural basis](docs/architectural-basis.md), [whose is each kind of state](docs/state-ownership.md), [what workarounds say](docs/workaround-patterns.md) |
-| Method and tests | [method](docs/architectural-tdd.md), [running the suite](docs/run-the-suite.md), [versions of suite and bases](docs/suite-versions.md) |
-| Line M | [proposals](docs/proposals.md), [M.2 results](docs/prototype-m2-results.md), [evaluation of 4B](docs/evaluation-4b.md), [what was uncertain](docs/evaluation-m-uncertainties.md) |
-| Definitive implementation | [evaluation](docs/evaluation-before-4c.md), [several processors](docs/smp-design.md), [efficiency](docs/structural-efficiency.md), [life of tasks](docs/task-life-contract.md) |
-| Everything else | **[index of all documents](docs/README.md)** |
+| the idea | [a coherent C library](docs/coherent-crt.md) |
+| the evidence | [the slice](docs/slice.md), [the three lines compared](docs/convergence.md) |
+| the history | [then and now](docs/possible-then-possible-now.md), [parallels in other systems](docs/parallels-by-question.md) |
+| the decisions | [decisions on the contract](docs/contract-decisions.md) |
+| what is qualified, open or refuted | [register](AI_context/register.md), [findings](AI_context/findings.md), [pending matters](docs/pending-matters.md) |
+| to run the tests | [running the suite](docs/run-the-suite.md) |
+| to resume the work | [current state](AI_context/current_state.md) |
+| everything | [index of all documents](docs/README.md) |
 
 ## Upstream and licence
 
-This repository holds evidence, decisions, tests and candidate patches; it is not a fork of AROS. Our findings were published in [a comment on #2100](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976). Any further step towards upstream needs the project owner's explicit authorization.
+This repository holds evidence, decisions, tests and experimental patches; it is not a fork of AROS. Our first findings were published in [a comment on #2100](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976).
 
 Original material is under the [MIT licence](LICENSE). Imported AROS material and patches derived from it keep their own licences and notices.

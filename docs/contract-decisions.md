@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: viability is judged now, qualification later; classic behaviour is accommodated; the entrance to the project
+
+By the owner, in four messages. No contract in force is changed; nothing leaves the experiment.
+
+- **The slice goes to m68k, AArch64 and several CPUs,** x86_64 stays the architectural reference. Runs with several CPUs are exploratory and are not the qualification of AROS's own SMP.
+- **Viability of the design is not qualification of an implementation.** Asked now: is there an intrinsic obstacle, or a duty wrongly placed? Faults of circumstance, faults AROS already has and known limits of SMP are recorded and classed, and do not necessarily block. The second activity has a time of its own. *Our addition, agreed:* the same local remedy in several modules counts against the design. Earlier evidence is used, not repeated.
+- **`lddemon`:** what stays of the compensating mechanism (K4) has to be understood by the duty it really meets. Its set-up of libraries in its own context on m68k (AROS commit `6fc7c724`, 2014) is a deliberate match with AmigaOS and is preserved: *the context in which something runs is not the identity in whose name it is done.* The proposal accommodates classic behaviour, and does not change it for the needs of the CRT. [Carried out](slice.md#85-class-d-who-loads).
+- **Old native binaries** that would work silently with the wrong state stay on record, by the [earlier decision](#2026-12-28-binary-compatibility-is-owed-to-68k-programs-of-classic-amigaos-only), without a general duty of binary compatibility.
+- **Roadmap:** a new version is [proposed](roadmap-proposal.md); the former one is preserved as a record, with invariants, evidence and pending matters carried on. *Its acceptance is open.*
+- **README:** the entrance for those who have not followed the investigation: why the CRT is reorganized and how that relates to the history of AROS. Earlier results are kept as its heritage, and not shown as decisions in force where they have been overtaken.
+
 ## 2026-12-29: refute first, then build once; what a compensation that stays has to show
 
 By the owner, in two messages. No contract in force is changed.

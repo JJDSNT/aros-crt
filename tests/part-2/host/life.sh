@@ -22,7 +22,7 @@ done <<'FAULTS'
 3|blocks out are not asked for|__atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0|1
 4|stays though nobody holds it|empty(&life->li_Holds)) @@ |0) @@ 
 5|the end of a program is not told to those it holds|life_Ends(all, id, pass, over); }|(void)id; }
-6|the owner's own share is not taken back|__atomic_sub_fetch(&own->li_Blocks, 1, __ATOMIC_ACQ_REL);|
+6|the owner's own share is not taken back|last(&own->li_Blocks);|
 7|the memory is not looked at when a holder has gone|drop(l, h, over); check(l, over);|drop(l, h, over);
 8|holds of a memory that goes are not given back|while (!empty(&life->li_Holds)) {|while (0) {
 9|the number of an ended module still names it|own->li_Id = 0;|
@@ -34,7 +34,7 @@ done <<'FAULTS'
 16|blocks go though somebody holds the memory|life->li_Uses @@ !empty(&life->li_Holds)) return;|life->li_Uses) return;
 17|blocks go though a base uses the memory|life->li_Id @@ life->li_Uses @@|life->li_Id @@
 18|blocks go while the library is loaded|!life->li_Each @@ life->li_Id @@|!life->li_Each @@
-19|the memory is not looked at after sweeping|ACQ_REL); }\n    check(life, over);|ACQ_REL); }
+19|the memory is not looked at after sweeping|last(&life->li_Blocks); }\n    check(life, over);|last(&life->li_Blocks); }
 13|who had loaded it is forgotten if he had opened it as well|(other = holds(l, heir))|(0)
 FAULTS
 exit $bad

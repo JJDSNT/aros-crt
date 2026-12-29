@@ -1,0 +1,499 @@
+The slice on other targets, 2026-12-29. Slice (patch slice.diff; states before and after sections 8.5 and 8.7 are named) on 5e0716c030; AArch64: kernel 8ccf1f6826 with the C library of the slice. Linked for each target.
+Each guest is a paragraph; its system is named. A case that follows DID NOT END in the same guest says nothing.
+=== m68k mg1, slice
+[mg1] Wait 5: rc 0
+[mg1] loadby ptu: DID NOT END
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+    RUN INCOMPLETE
+=== m68k mr1, slice, before 8.5
+[mr1] Wait 5: rc 0
+[mr1] loadby ptu: DID NOT END
+        p: unloaded: yes; 0 of 3000 whole
+        t: unloaded: yes; 0 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+    RUN INCOMPLETE
+=== m68k mg2, slice
+[mg2] Wait 5: rc 0
+[mg2] loadby p: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+[mg2] exits n: rc 0
+[mg2] tforkm: rc 0
+        : begins
+        : the child ended with 0 (0 is right)
+           the parent's heap goes on
+=== m68k wg, slice
+[wg] Wait 5: rc 0
+[wg] whereset: rc 0
+        wherese1.library, set up in ANOTHER process: Lib & Dev Loader Daemon, stack free 7491 of 8192, priority 5, directory yes, CLI none
+        wherese2.library, set up in ANOTHER process: Lib & Dev Loader Daemon, stack free 6747 of 8192, priority 5, directory yes, CLI none
+[wg] loadby p: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+=== m68k wu, unchanged
+[wu] Wait 5: rc 0
+[wu] whereset: rc 0
+        wherese1.library, set up in ANOTHER process: Lib & Dev Loader Daemon, stack free 7839 of 8192, priority 5, directory yes, CLI none
+        wherese2.library, set up in ANOTHER process: Lib & Dev Loader Daemon, stack free 7447 of 8192, priority 5, directory yes, CLI none
+[wu] loadby p: DID NOT END
+    TRAP:
+    Task : 0x0783EF20 - Lib & Dev Loader Daemon
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x0780A004
+    RUN INCOMPLETE
+=== m68k mg3, slice
+[mg3] Wait 5: rc 0
+[mg3] tsees boufsvcehl: DID NOT END
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[mg3] tforkx ASLFTN: DID NOT END
+[mg3] tlast X: DID NOT END
+    RUN INCOMPLETE
+=== m68k mx1, slice
+[mx1] Wait 5: rc 0
+[mx1] tforkx xEnt: DID NOT END
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x07AD9748 - tforkx
+    Error: 0x07000004 - unexpected DOS packet received
+    PC   : 0x00F90D9C
+    RUN INCOMPLETE
+=== m68k mx2, slice
+[mx2] Wait 5: rc 0
+[mx2] play D 1 40 t: rc 20
+    Play: wrong number of arguments
+[mx2] exits leave: rc 0
+[mx2] exits nest: rc 0
+    ok  outer program after three inner ones that left: 0
+=== m68k mc1, unchanged
+[mc1] Wait 5: rc 0
+[mc1] tforkx x: rc 0
+        x: exit code 7 (7 is right); the program wrote '022' (077) through the number it got; umask of the parent 077 (022); exec() failed with 0 (0)
+           the parent's atexit() function: at the end of the program
+=== m68k mc2, slice, before the remedy
+[mc2] Wait 5: rc 0
+[mc2] tforkx x: DID NOT END
+    TRAP:
+    Task : 0x07843478 - C:tforkx
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0xFFFFF7CC
+    RUN INCOMPLETE
+=== m68k mc5, slice
+[mc5] Wait 5: rc 0
+[mc5] tforkx ASLFTN: DID NOT END
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole    TRAP:
+    Task : 0x07AE4230 - tforkx
+    Error: 0x8100000F - Memory header not located
+    PC   : 0x00F8915A
+    RUN INCOMPLETE
+=== m1:m68k, unchanged
+[t-m1] Wait 5: rc 0
+[t-m1] tforkx t: DID NOT END
+    TRAP:
+    #              Task : 0x0785A9B0 - pthread thread #1                           #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x07CFA61C
+    PC: 07CFA61C
+    RUN INCOMPLETE
+=== m2:m68k, unchanged
+[t-m2] Wait 5: rc 0
+[t-m2] hist D 1 40 t: DID NOT END
+    TRAP:
+    Task : 0x0783EFA8 - Lib & Dev Loader Daemon
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x0780A004
+    RUN INCOMPLETE
+=== m4:m68k, slice
+[t-m4] Wait 5: rc 0
+[t-m4] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[t-m4] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[t-m4] tlast X: rc 0
+=== p1:PC, slice
+[t-p1] spread hist D 1 100 t: rc 0
+    seed 1, threads: 7 programs, 6 loadings, 6 blocks, 0 refused; lost of open 0/6 rest 0/5 loader 0/0 opener 1/1 byloader 0/0 other 0/0; kept for nobody 0/4; missing 0
+[t-p1] spread hist D 2 100: rc 0
+    seed 2: 12 programs, 5 loadings, 5 blocks, 0 refused; lost of open 0/5 rest 0/4 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/4; missing 0
+=== p2:PC, slice
+[t-p2] sname 200: rc 0
+        one name: 200 rounds, CPUs F; o: all at once 6, wrong 0 of 400; c: all at once 8, wrong 0 of 200; 4 KB less
+        control, a name each: 20 rounds, CPUs F; o: all at once 0, wrong 40 of 40; c: all at once 0, wrong 20 of 20; 0 KB less
+    *** 'sname' returned with unfreed signal 0x10000
+[t-p2] spread tforkm g: DID NOT END
+[t-p2] spread tforkm d: DID NOT END
+[t-p2] spread loadby ptu: DID NOT END
+    RUN INCOMPLETE
+=== p3:PC, unchanged
+[t-p3] spread tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+[t-p3] spread hist D 1 100 t: DID NOT END
+    TRAP:
+    Task : 0x0000000001F52860 - hist
+    RUN INCOMPLETE
+=== p4:PC, unchanged
+[t-p4] spread tforkm g: DID NOT END
+[t-p4] spread loadby ptu: DID NOT END
+    RUN INCOMPLETE
+=== p5:PC, slice
+[t-p5] loadby p: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+[t-p5] loadby k: rc 0
+        k: unloaded: yes; 3000 of 3000 whole
+[t-p5] loadby n: rc 0
+        n: unloaded: yes; 3000 of 3000 whole
+[t-p5] loadby t: rc 0
+        t: unloaded: yes; 3000 of 3000 whole
+=== q1:PC, slice
+[t-q1] tforkx t: rc 0
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x000000000185EF00 - pthread thread #1
+=== q2:PC, slice
+[t-q2] spread tforkx t: rc 0
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x0000000001E4D360 - pthread thread #1
+=== q4:PC, slice
+[t-q4] spread loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+=== q3:PC, unchanged
+[t-q3] loadby p: DID NOT END
+[t-q3] loadby t: DID NOT END
+    TRAP:
+    Task : 0x00000000016FC830 - loadby
+    RUN INCOMPLETE
+=== v1:PC, unchanged
+[t-v1] tforkx t: rc 0
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x000000000185DE90 - pthread thread #1
+=== v2:PC, unchanged
+[t-v2] tforkx t: rc 0
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x000000000185DE90 - pthread thread #1
+=== v3:PC, unchanged
+[t-v3] spread tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+=== v4:PC, unchanged
+[t-v4] spread tforkx t: DID NOT END
+    TRAP:
+    Task : 0x0000000001892C90 - pthread thread #1
+    RUN INCOMPLETE
+=== a1:AArch64, slice
+[t-a1] whereset: rc 0
+        wherese1.library, set up in the task that opens: -, stack free 260303 of 262144, priority 0, directory yes, CLI yes
+        wherese2.library, set up in the task that opens: -, stack free 259039 of 262144, priority 0, directory yes, CLI yes
+[t-a1] spread loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[t-a1] sname 200: rc 0
+        one name: 200 rounds, CPUs F; o: all at once 2, wrong 0 of 400; c: all at once 0, wrong 0 of 200; 4 KB less
+        control, a name each: 20 rounds, CPUs F; o: all at once 0, wrong 40 of 40; c: all at once 0, wrong 20 of 20; 0 KB less
+    *** 'sname' returned with unfreed signal 0x10000
+[t-a1] spread tsees bouvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave 0; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[t-a1] spread tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+[t-a1] spread hist D 1 60 t: rc 0
+    seed 1, threads: 5 programs, 6 loadings, 1 blocks, 0 refused; lost of open 0/1 rest 0/1 loader 0/0 opener 1/1 byloader 0/0 other 0/0; kept for nobody 0/0; missing 0
+=== a2:AArch64, unchanged
+[t-a2] spread loadby p: DID NOT END
+[t-a2] spread loadby t: DID NOT END
+[t-a2] tforkx E: DID NOT END
+    RUN INCOMPLETE
+=== a3:AArch64, slice
+[t-a3] spread tforkx xEn: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[t-a3] spread tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[t-a3] spread tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[t-a3] spread hist D 2 100: rc 0
+    seed 2: 12 programs, 5 loadings, 5 blocks, 0 refused; lost of open 0/5 rest 0/4 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/4; missing 0
+=== v5:AArch64, slice
+[t-v5] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+[t-v5] spread tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+=== v6:AArch64, slice
+[t-v6] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+[t-v6] spread tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+=== PC s2, slice; sname read one umask from two tasks at once, a fault of the test, repaired for p2; tforkm without its argument
+[pc-s2] sname 200: rc 0
+        one name: 200 rounds, CPUs F; o: all at once 0, wrong 6 of 400; c: all at once 0, wrong 0 of 200; 4 KB less
+        control, a name each: 20 rounds, CPUs F; o: all at once 4, wrong 40 of 40; c: all at once 4, wrong 20 of 20; 0 KB less
+    *** 'sname' returned with unfreed signal 0x10000
+[pc-s2] spread tsees bouvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave -1; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[pc-s2] spread tforkm: DID NOT END
+    TRAP:
+    Task : 0x0000000001717BC0 - tforkm
+    RUN INCOMPLETE
+=== PC s3, slice
+[pc-s3] spread tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+           the parent's atexit() function: at the end of the program
+[pc-s3] spread tforkx n: DID NOT END
+[pc-s3] spread tforkx t: DID NOT END
+[pc-s3] spread loadby ptu: DID NOT END
+    RUN INCOMPLETE
+=== PC u2, unchanged
+[pc-u2] spread tsees bouvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        v: getenv() APART
+        c: chdir() gave -1; the program is in Aros:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[pc-u2] spread tforkx E: rc 0
+        E: exit code 3 (3 is right); the child's exit function ran 0 times (1)
+           the parent's atexit() function: at the end of the program
+[pc-u2] spread tforkx n: DID NOT END
+[pc-u2] spread loadby ptu: DID NOT END
+    RUN INCOMPLETE
+=== m68k, slice, before 8.7 (loadby u)
+[t-w3] Wait 5: rc 0
+[t-w3] loadby u: DID NOT END
+        u: unloaded: yes; 3000 of 3000 whole
+[t-w3] loadby p: DID NOT END
+    RUN INCOMPLETE
+=== m68k, slice, before 8.7
+[t-w5] Wait 5: rc 0
+[t-w5] tleft u: DID NOT END
+        u: users 2 after 20 pauses
+[t-w5] tleft 0: DID NOT END
+    RUN INCOMPLETE
+=== m68k, slice, after 8.7
+[t-w6] Wait 5: rc 0
+[t-w6] tleft 0m0: rc 0
+        0: users 1 after 0 pauses
+        m: users 1 after 0 pauses
+        0: users 1 after 0 pauses
+[t-w6] tleft l: rc 0
+        l: users 1 after 0 pauses
+[t-w6] tleft u: rc 0
+        u: users 1 after 0 pauses
+[t-w6] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+=== m68k, slice, after 8.7
+[t-w7] Wait 5: rc 0
+[t-w7] tlast X: rc 0
+[t-w7] tsees bouehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[t-w7] tforkx xEn: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+           the parent's atexit() function: at the end of the program
+[t-w7] exits leave: rc 0
+=== m68k, slice, after 8.7
+[t-w9] Wait 5: rc 0
+[t-w9] tforkx t: rc 0
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+[t-w9] tforkx t: rc 0
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+           the parent's atexit() function: at the end of the program
+[t-w9] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[t-w9] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+=== m68k, slice, after 8.7
+[t-w13] Wait 5: rc 0
+[t-w13] hist D 1 40 t: rc 0
+    seed 1, threads: 5 programs, 4 loadings, 1 blocks, 0 refused; lost of open 0/1 rest 0/1 loader 0/0 opener 1/1 byloader 0/0 other 0/0; kept for nobody 0/0; missing 0
+=== m68k, slice, after 8.7
+[t-w14] Wait 5: rc 0
+[t-w14] hist D 2 60: rc 0
+    seed 2: 7 programs, 4 loadings, 3 blocks, 0 refused; lost of open 0/3 rest 0/2 loader 0/0 opener 0/0 byloader 0/0 other 0/0; kept for nobody 0/2; missing -24
+=== x86_64 hosted, one CPU, slice after 8.7, r1
+[r1] Wait 3: rc 0
+[r1] loadby ptu: rc 0
+        p: unloaded: yes; 3000 of 3000 whole
+        t: unloaded: yes; 3000 of 3000 whole
+        u: unloaded: yes; 3000 of 3000 whole
+[r1] tforkx xEntc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        t: exit code -1 (4 is right); errno of main() 5 (5)
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+[r1] tforkx ASLFTN: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 1 of 6000 bytes whole; not freed, it is gone
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+           the parent's atexit() function: at the end of the program
+    TRAP:
+    Task : 0x0000000042A8B740 - pthread thread #1
+    Error: 0x07000004 - unexpected DOS packet received
+    PC   : 0x000000005104BADE
+    Module dos.library Segment 1 .text (0x0000000051046D00) Offset 0x0000000000004DDE
+    Function dopacket (0x000000005104B930) Offset 0x00000000000001AE
+=== x86_64 hosted, one CPU, slice after 8.7, r2
+[r2] Wait 3: rc 0
+[r2] tsees boufsvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[r2] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[r2] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[r2] tlast X: rc 0
+[r2] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0; holes that looked whole
+=== x86_64 hosted, one CPU, slice after 8.7, r3
+[r3] Wait 3: rc 0
+[r3] play D 3 400 k: rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 10/10 byloader 0/0 other 11/11; kept for nobody 0/18; missing 0
+[r3] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 720
+[r3] exits leave: rc 0
+[r3] exits nest: rc 0
+    ok  outer program after three inner ones that left: 0
+=== the judge of life_core, 300000 steps
+ok  judge the loader: 300000 steps, 590989 times a memory of an unloaded library looked at, 5892 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge the loader, passed on: 300000 steps, 612997 times a memory of an unloaded library looked at, 5929 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge every opener: 300000 steps, 657535 times a memory of an unloaded library looked at, 5797 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge every opener, passed on: 300000 steps, 665958 times a memory of an unloaded library looked at, 5600 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge the loader, and made for: 300000 steps, 647696 times a memory of an unloaded library looked at, 0 ended with blocks out; too early 0, too late 0, never back 0
+      20838 blocks went with the one they were made for
+ok  judge the loader, passed on, and made for: 300000 steps, 659949 times a memory of an unloaded library looked at, 0 ended with blocks out; too early 0, too late 0, never back 0
+      20642 blocks went with the one they were made for
+ok  judge every opener, and made for: 300000 steps, 681591 times a memory of an unloaded library looked at, 0 ended with blocks out; too early 0, too late 0, never back 0
+      20706 blocks went with the one they were made for
+ok  judge nobody, and made for: 300000 steps, 612590 times a memory of an unloaded library looked at, 0 ended with blocks out; too early 0, too late 0, never back 0
+      21353 blocks went with the one they were made for
+ok  judge the loader, passed on: 50000 steps, 101625 times a memory of an unloaded library looked at, 960 ended with blocks out; too early 0, too late 0, never back 0
+ok  judge the loader, and made for: 50000 steps, 104489 times a memory of an unloaded library looked at, 0 ended with blocks out; too early 0, too late 0, never back 0
+      3548 blocks went with the one they were made for
+ok  threads 4: 12004 memories, 12004 given back
+ok  threads 6: 12006 memories, 12006 given back
+fault 1, a library's memory goes with its last base:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [judge LOADER made] [judge NOBODY made] [threads]
+fault 2, a use is not asked for:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [judge LOADER made] [judge NOBODY made]
+fault 3, blocks out are not asked for:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [judge LOADER made] [judge NOBODY made] [threads]
+fault 4, stays though nobody holds it:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 5, the end of a program is not told to those it holds:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [judge LOADER made]
+fault 6, the owner's own share is not taken back:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [judge LOADER made] [judge NOBODY made]
+fault 7, the memory is not looked at when a holder has gone:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass]
+fault 8, holds of a memory that goes are not given back:  [judge OPENERS] [judge OPENERS pass]
+fault 9, the number of an ended module still names it:  [judge LOADER] [judge LOADER pass] [judge OPENERS] [judge OPENERS pass] [judge LOADER made] [judge NOBODY made] [threads]
+fault 10, always passed on:  [judge LOADER] [judge OPENERS] [judge LOADER made]
+fault 11, the first one's place is not free again:  [judge LOADER pass] [judge OPENERS pass]
+fault 12, the same one put down twice:  [judge OPENERS] [judge OPENERS pass]
+fault 14, a block goes though the one it was made for lives:  [judge LOADER made] [judge NOBODY made]
+fault 15, a block stays though the one it was made for has ended:  [judge LOADER made] [judge NOBODY made]
+fault 16, blocks go though somebody holds the memory:  [judge LOADER made]
+fault 17, blocks go though a base uses the memory:  [judge LOADER made] [judge NOBODY made]
+fault 18, blocks go while the library is loaded:  [judge LOADER made] [judge NOBODY made]
+fault 19, the memory is not looked at after sweeping:  [judge LOADER made] [judge NOBODY made]
+fault 13, who had loaded it is forgotten if he had opened it as well:  [judge OPENERS pass]
+exit 0
+=== Suite 2.7, x86_64 hosted, one CPU. sl2: section 7.5; sl9: after 8.5; sl10: after 8.7. Differences of the judge's texts
+-- sl2 to sl9, main
+<     observed: -16 bytes of the first program stay (library's own: 870720; margin 256); missing after the unloading 0
+>     observed: 16 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0
+-- sl2 to sl9, compl
+<     1x 112913 bytes for each of 300
+>     1x 112912 bytes for each of 300
+-- sl9 to sl10, main
+<     observed: 16 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0
+>     observed: 32 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0
+-- sl9 to sl10, compl
+< T26 d, directory: as expected (1 of 1), reported, no verdict
+<     1x System:S
+<     record, not judged: standard output unchanged (1)
+> T26 d, directory: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+>     1x crashed or did not end
+<     1x 0 bytes missing for each program, the block has 20000
+>     1x -0 bytes missing for each program, the block has 20000
+T26 d repeated after 8.7: 8 runs, no crash

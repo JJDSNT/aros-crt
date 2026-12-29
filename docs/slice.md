@@ -1,6 +1,6 @@
 # The slice: design, predictions and results
 
-> **Result, 2026-12-29 ([section 6](#6-results)):** the identities hold. **By itself the organization did not suffice:** it says *whose* a state is, not *how long* it must last. A block of an unloaded library is lost to the program that had loaded the library; unchanged AROS keeps it. One of the refuting cases of section 5 has thus occurred. **Joined with custody ([section 7](#7-identity-and-custody-together)) that loss is gone, without a new special case.**
+> **Result, 2026-12-29. *On other targets: [section 8](#89-what-this-says).* On x86_64 ([section 6](#6-results)):** the identities hold. **By itself the organization did not suffice:** it says *whose* a state is, not *how long* it must last. A block of an unloaded library is lost to the program that had loaded the library; unchanged AROS keeps it. One of the refuting cases of section 5 has thus occurred. **Joined with custody ([section 7](#7-identity-and-custody-together)) that loss is gone, without a new special case.**
 
 2026-12-29, written before the code. An experiment authorized by the owner ([decision](contract-decisions.md#2026-12-29-the-rules-of-state-and-the-slice)), on the branch `slice`, from unchanged AROS `5e0716c030`. *In no base.* Its question: does the [organization by three facts](rules-of-state.md) hold together as a whole? It is not there to prove itself right.
 
@@ -170,7 +170,7 @@ Program, loaded library and child of `vfork()` have **the same kind of memory**,
 | **K1** | **holds.** `T30`: all eight pass. `play`: nothing lost in class `loader` (0 of 4, 0 of 3, 0 of 1). In nine histories run on both, each class has the numbers of the synthesis |
 | **K2** | holds: `tsees`, `tfork`, `tforkm`, `tlast`, both forms of linking. For the thread that stops now and then see 7.6 |
 | **K3** | holds: 0 KB |
-| **K4** | holds: histories with threads. *`lddemon` still has the way round of the synthesis for that; here nobody fills it in. Not taken out yet* |
+| **K4** | holds: histories with threads. *`lddemon` still has the way round of the synthesis for that; here nobody fills it in. Taken out since: [8.6](#86-k4-decided-what-lddemon-keeps)* |
 
 **The refuting cases did not occur.** `life_core` is the synthesis's, word for word; it knows names, and neither tasks nor children. The child's own pool, its flag and the free-standing `DeletePool()` are gone: its memory is one like any other, in its name. The finders do not ask custody, and custody does not ask who runs.
 
@@ -192,4 +192,115 @@ In the first run of the joined slice it happened twice in two. That looked like 
 
 - **Shown** (hosted, one CPU): identity and custody complement each other in one organization, without a rule for a special case.
 - **Heap of the child:** A meets the need, and since 7.3 also `realloc()` of the parent's blocks. Open, for the owner: new blocks that pass from child to parent (F and T).
-- **Not run:** several CPUs, m68k, AArch64, cancelled threads.
+- **Not run at that time:** several CPUs, m68k, AArch64 (since then: section 8); cancelled threads.
+
+## 8. Other targets: is there an obstacle in the organization?
+
+2026-12-29. *8.1 to 8.3 were written before the runs.*
+
+### 8.1 What is asked, and what is not
+
+The owner's direction, the same day: this step judges **whether the design is viable, not whether an implementation is fit to be integrated**. That has a time of its own. What the three earlier lines have shown on these targets is used and not repeated.
+
+One question for each target: *does the organization ask for something that can not be had there, or does it give a duty to somebody who can not fulfil it?*
+
+| Class of a failure | Stops the design? |
+| --- | --- |
+| **I** intrinsic to the organization | **yes** |
+| **D** a duty at the wrong place | **yes, until it is placed anew** |
+| **O** a fault of our implementation, with a local remedy | no; recorded, repaired |
+| **A** there before, in AROS (F86, F105, F108, F109 ...) | no; recorded |
+| **E** a limit of the environment or of the test | no; no statement |
+
+*So that O does not become a hiding place:* the same local remedy needed in several modules counts as **D**.
+
+### 8.2 What is taken over from before
+
+| Known already | From | So not repeated |
+| --- | --- | --- |
+| who loads does not have to run in the opener's task: on m68k a library is set up in the process of `lddemon` | [part 1](design-part-1.md) | the bracket around the set-up; only that the loader's *name* arrives is new |
+| last block, end of the holder and unloading at the same time, four CPUs | [line O](handed-on-contracts.md#on-several-cpus) | the campaign; `life_core` itself has run with threads and sanitizers on the build machine |
+| a library opened while another CPU unloads it fails in AROS itself | F86 | openings against unloading |
+| what emulation can not show | [environments](validation-environments.md) | no statement about weak memory order or cost |
+
+New in the slice, and so to be tried: names told by `CurrentTaskRun()`, states found by name, the child of `vfork()` as a name of its own, threads that say for whom they work, the end by `Exit()`.
+
+### 8.3 Predictions
+
+- **P1** m68k, AArch64 and native PC give the answers of x86_64 in `tsees`, `tfork`, `tforkm`, `tforkx`, `tlast`, `exits`, `loadby`, `play`.
+- **P2** On m68k the loader is known although the daemon sets the library up: `loadby p`, `t`, `u` whole. *The least certain one.*
+- **P3** With several CPUs at work nothing new is needed in the division of duties. Faults of class O are expected.
+- **Refuted if** a target needs a name, a holder or an end that x86_64 does not have, or a place where a module has to know which CPU or which process it is in.
+
+### 8.4 Results
+
+[Runs](evidence/part-2/slice-targets.txt), one for each case unless said. **x86_64, one CPU, with everything repaired in 8.5 to 8.8:** the own tests answer as before, but for F109, seen once there too. Suite 2.7 was run whole after 8.5 and again after 8.7: no verdict differs from section 7.5. *In the second run `T26 d`, which has no verdict, crashed once, in `EmulHandlerMain()`; it did not in 8 further runs. The same crash is known from unchanged AROS, now and then ([F50](slots-repair.md#t26-d-the-crash)).* The judge of `life_core` finds 19 of 19 faults put in. **Native PC and AArch64 were run before 8.7 and not again after it;** there `CallEntry()` was the common one, so the same steps were taken, in another place. AArch64 (`raspi3b`) and native PC in QEMU with four virtual CPUs, *exploratory*; that all four were used is shown by `sname`, for the others the CPUs were allowed, not recorded.
+
+| | m68k | native PC, SMP | AArch64, SMP | Unchanged AROS there |
+| --- | --- | --- | --- | --- |
+| `loadby`: who loads (program, thread, thread of a thread) | whole, *after 8.5* | whole | whole | m68k: `lddemon` itself crashes; PC: `loadby` crashes; AArch64: does not end |
+| `tsees`: thread and program | as x86_64 | as x86_64, without files | as x86_64, without files | PC the same; AArch64 did not end |
+| `tforkx`: `exec()`, `exit()`, child of a child | right | `E` right | right | m68k: `umask()` of the parent changed; PC: `atexit()` of the child not run |
+| `tforkx t`: `vfork()` in a thread | right 1 of 2, then the thread stops | **thread stops, 2 of 2** | right, 4 of 4 | m68k: crash; **PC: thread stops, 3 of 5** |
+| `tforkm`, `tlast X`, `exits` | right (`g`, `d`; `X`; `leave`, `nest`) | *no statement* | `g`, `d` right | - |
+| histories of 40 to 100 steps, with and without threads | nothing lost but `opener` (G3), *after 8.7* | nothing lost but `opener` (G3) | nothing lost but `opener` | m68k, PC: crash |
+| `sname`: one name, three processes at once | - | 0 wrong of 600; control 60 of 60 | the same | has no names |
+
+*No statement on the PC where a file is created:* the guest stops there, unchanged AROS as well (class E). *A case that followed a stop in the same guest says nothing, and is not counted.*
+
+**The thread that stops** gives the same error on the slice and on unchanged AROS, `0x07000004` in `dopacket()`, at the same place of `dos.library` on the PC: F109 (class A), known from x86_64, and easy to meet on the PC. *The runs are too few to say that it is not more frequent with the slice.* It is the one case here where unchanged AROS came out right at times and the slice did not. Unchanged AROS stops or crashes in so many of these cases that it is hardly a control; the control is x86_64.
+
+**P1 holds where there is a statement, but for F109. P2 failed. Two faults of the design's kind were found, 8.5 and 8.7. P3 holds in what was run.**
+
+### 8.5 Class D: who loads
+
+`lddemon` took the name of the loader from the task that sets the library up. On m68k that is `lddemon` itself, **and deliberately so**: AROS commit `6fc7c724` (2014-12-16), "to match AOS ramlib behavior". The block of the opener was lost there, 0 of 3000 bytes whole.
+
+*The classic behaviour is right, our inference was wrong.* Two things were taken for one:
+
+| | Known by | Changed by us |
+| --- | --- | --- |
+| **in which context it runs:** process, stack, `FindTask()`, priority, order | `lddemon`, after `ramlib` | **no** |
+| **in whose name it is asked for** | only who asks | said in the request |
+
+Now the request to `lddemon` carries the name, the same on every target; no line for m68k. It is the rule that threads and the child of `vfork()` follow already: *who acts for another is told for whom.* [`whereset`](../tests/part-2/whereset.c) lets a library note its context during the set-up, also nested: **same process, priority, directory, no CLI, on unchanged AROS and the slice.**
+
+**What does differ:** the slice keeps its records on the stack, *348 bytes for each level of loading* on m68k, of 8192 there. A classic library has that much less. It has to leave the stack before this can become a proposal. *By reading:* what a set-up writes into the words of the task (an extension of AROS) is put back after it.
+
+### 8.6 K4 decided: what `lddemon` keeps
+
+The translation of a thread into its program is gone. With a thread that says for whom it works, the block is whole; with one that does not (control, `loadmute`), 8 of 3000 bytes. So **the translation was a compensation for a statement that was missing. Who loads a library is a duty of its own,** and custody needs it.
+
+### 8.7 The end of a program, on m68k never told
+
+*Found last, by asking why a program that had given three right answers did not end.* On m68k no thread was ever counted down, so each program with a thread waited for ever at its end.
+
+`dos.library` tells when a program ends and when the last thread is out of its code. We had written that into `CallEntry()`. **m68k has a `CallEntry()` of its own,** for the registers and the BCPL conventions of AmigaOS, and there nothing of it was. No error, no missing symbol. *The answers of the tests were right all the time; only the end was missing. We had taken that for slowness.*
+
+| | |
+| --- | --- |
+| **The duty** | is `dos.library`'s, as designed |
+| **Its place** | was wrong *within* `dos`: in the part that a CPU may replace. **We count it as D, not as O:** the local remedy would have been the same code once more for each CPU |
+| **Placed anew** | `CallProgram()`, one for all: a program begins, is entered, has ended. `CallEntry()` is again word for word that of unchanged AROS, on each CPU, *and nothing for m68k was written* |
+| **Simpler than before** | whether a program came back to its startup code was seen from `Exit()`. The startup code says it already. So `Exit()` is untouched, and other ways to leave that m68k allows are covered as well (*by reading*) |
+| **Shown** | [`tleft`](../tests/part-2/tleft.c): users after `pthread_join()` before 2, 3, 4, now 1, 1, 1; `loadby ptu`, `tforkx t` end |
+
+It is the pattern of 8.5 once more: *how a CPU does something, and what it means, are two things.*
+
+### 8.8 Faults of class O, all repaired
+
+| Fault | Seen on | Remedy |
+| --- | --- | --- |
+| counting with atomic operations that the compiler does not have for the 68000 | m68k, linking | one instruction, two places |
+| a variable in `lddemon`, which is in ROM | m68k, linking | in its base |
+| `sigmask` assigned while `posixc` is opened: for m68k that is `memcpy()` of a `stdc` not there yet; `exec()` crashed | m68k | `CopyMem()` |
+| the statement of a program asked something of every library that links the same object | m68k, PC, linking | the resource is asked for in place |
+| a state of a name found and begun in two steps, and taken up again while it ends | *by reading; no run showed it* | one step; an ending one is not taken up |
+
+The last one has a hint for the design: **a name has to be found until its last file is closed, but not to be opened anew.** The first remedy, taking it off the list at once, would have closed the parent's files at the end of a child. *Withdrawal and release are two steps here too* (S4).
+
+### 8.9 What this says
+
+**No obstacle of class I was found on the three targets,** and **two duties had to be placed anew** (8.5, 8.7), both by m68k, and both by keeping what is classic there. *Found does not mean that there is none.* Not tried: weak memory order, openings against unloading (F86), many threads under load, a cancelled thread, missing memory. None of this qualifies the implementation, nor SMP of AROS. The heap of the child, G3 and H8 are as open as before, and so are old native programs with the `*_rel` libraries (7.5).
+
+*Two results of ours were void and are not counted:* the first campaign on AArch64 ran with the old C libraries, for our script had not copied the new ones; and runs on m68k while systems were being built.

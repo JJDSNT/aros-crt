@@ -1,5 +1,5 @@
 diff --git a/compiler/autoinit/initexitsets.c b/compiler/autoinit/initexitsets.c
-index 6e65ae1d..9b8e3860 100644
+index 6e65ae1d..cfc87578 100644
 --- a/compiler/autoinit/initexitsets.c
 +++ b/compiler/autoinit/initexitsets.c
 @@ -6,6 +6,10 @@
@@ -13,7 +13,7 @@ index 6e65ae1d..9b8e3860 100644
  
  #define DEBUG 0
  #include <aros/debug.h>
-@@ -42,17 +46,45 @@ THIS_PROGRAM_HANDLES_SYMBOLSET(INIT_ARRAY)
+@@ -42,17 +46,44 @@ THIS_PROGRAM_HANDLES_SYMBOLSET(INIT_ARRAY)
  THIS_PROGRAM_HANDLES_SYMBOLSET(FINI_ARRAY)
  THIS_PROGRAM_HANDLES_SYMBOLSET(INIT)
  THIS_PROGRAM_HANDLES_SYMBOLSET(EXIT)
@@ -40,11 +40,10 @@ index 6e65ae1d..9b8e3860 100644
 +        set_close_libraries();
 +}
 +
-+extern APTR _TaskResBase;
-+
-+static void __startup_say(VOID (*left)(struct ExecBase *))
++/* The resource is asked for here: libraries link this object too, for the sets, and have nothing to say */
++static void __startup_say(struct ExecBase *SysBase, VOID (*left)(struct ExecBase *))
 +{
-+    APTR TaskResBase = _TaskResBase;
++    APTR TaskResBase = OpenResource("task.resource");
 +    struct TaskProgram *program = TASKRES_HASPROGRAMS(TaskResBase) ? CurrentTaskProgram() : NULL;
 +
 +    if (program)
@@ -55,15 +54,15 @@ index 6e65ae1d..9b8e3860 100644
  {
      D(bug("Entering __startup_initexit\n"));
  
-+    __startup_say(__startup_left);      /* before the first one, so that it holds for those that follow */
++    __startup_say(SysBase, __startup_left);      /* before the first one, so that it holds for those that follow */
      if (set_open_libraries())
      {
          __register_frame(&__eh_frame_start);
-@@ -74,6 +106,7 @@ static void __startup_initexit(struct ExecBase *SysBase)
+@@ -74,6 +105,7 @@ static void __startup_initexit(struct ExecBase *SysBase)
  
          __deregister_frame(&__eh_frame_start);
      }
-+    __startup_say(NULL);
++    __startup_say(SysBase, NULL);
      set_close_libraries();
      
      D(bug("Leaving __startup_initexit\n"));
@@ -724,10 +723,10 @@ index 00000000..99cb2206
 +ADD2CLOSELIB(__posixc_close_stdbases, -110);
 diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
 new file mode 100644
-index 00000000..fbaf6395
+index 00000000..d913cb37
 --- /dev/null
 +++ b/compiler/crt/posixc/__state.c
-@@ -0,0 +1,145 @@
+@@ -0,0 +1,159 @@
 +/*
 +    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
@@ -780,8 +779,8 @@ index 00000000..fbaf6395
 +    return v && v->parent == FindTask(NULL) ? v : NULL;
 +}
 +
-+/* from: who hands on umask() and signal mask, or NULL */
-+struct __posixc_state *__posixc_newstate(IPTR id, struct __posixc_state *from)
++/* With the lock. from: who hands on umask() and signal mask, or NULL */
++static struct __posixc_state *newstate(IPTR id, struct __posixc_state *from)
 +{
 +    struct __posixc_state *s = AllocMem(sizeof(*s), MEMF_PUBLIC | MEMF_CLEAR);
 +
@@ -798,9 +797,17 @@ index 00000000..fbaf6395
 +    NEWLIST((struct List *)&s->stdio_files);
 +    s->umask = from ? from->umask : S_IWGRP | S_IWOTH;
 +    if (from)
-+        s->sigmask = from->sigmask;
-+    ObtainSemaphore(&statesem);
++        CopyMem(&from->sigmask, &s->sigmask, sizeof(s->sigmask));   /* no assignment: for m68k that is memcpy() of stdc, whose base this opening has not got yet */
 +    AddTail((struct List *)&states, (struct Node *)s);
++    return s;
++}
++
++struct __posixc_state *__posixc_newstate(IPTR id, struct __posixc_state *from)
++{
++    struct __posixc_state *s;
++
++    ObtainSemaphore(&statesem);
++    s = newstate(id, from);
 +    ReleaseSemaphore(&statesem);
 +    return s;
 +}
@@ -813,7 +820,7 @@ index 00000000..fbaf6395
 +    int i;
 +
 +    ObtainSemaphore(&statesem);
-+    left = --s->uses;
++    left = --s->uses;                   /* 0: who works in this name still finds it, a new opening does not */
 +    ReleaseSemaphore(&statesem);
 +    if (left)
 +        return;
@@ -843,14 +850,20 @@ index 00000000..fbaf6395
 +{
 +    struct PosixCIntBase *parent = (struct PosixCIntBase *)__GM_GetBaseParent(PosixCBase);
 +    IPTR id = CurrentTaskRun();
++    struct __posixc_state *s;
 +
 +    ObtainSemaphore(&statesem);
-+    if ((PosixCBase->state = find(id)))
-+        PosixCBase->state->uses++;
++    ForeachNode(&states, s)
++        if (s->id == id && s->uses)
++            break;
++    if (s->node.mln_Succ)
++    {
++        s->uses++;
++        PosixCBase->state = s;
++    }
++    else
++        PosixCBase->state = newstate(id, parent && (parent->flags & EXEC_PARENT) ? parent->state : NULL);
 +    ReleaseSemaphore(&statesem);
-+
-+    if (!PosixCBase->state)
-+        PosixCBase->state = __posixc_newstate(id, parent && (parent->flags & EXEC_PARENT) ? parent->state : NULL);
 +    return PosixCBase->state != NULL;
 +}
 +
@@ -2890,10 +2903,10 @@ index a16013ca..87fe46b3 100644
  
 diff --git a/compiler/crt/stdc/life_core.c b/compiler/crt/stdc/life_core.c
 new file mode 100644
-index 00000000..898e4589
+index 00000000..2e90a28f
 --- /dev/null
 +++ b/compiler/crt/stdc/life_core.c
-@@ -0,0 +1,110 @@
+@@ -0,0 +1,119 @@
 +/* See life_core.h. TEST BUILD */
 +#include "life_core.h"
 +/* Head and tail of an exec list overlap, and a node is taken for the head of a list. The compiler has to be told, AROS is not always built with -fno-strict-aliasing */
@@ -2903,6 +2916,15 @@ index 00000000..898e4589
 +#define PRED(n) (*(NP *)&((N *)(n))->mln_Pred)
 +#define HEAD(l) (*(NP *)&(l)->mlh_Head)
 +#define EACH(list, n) for (n = (void *)HEAD(list); SUCC(n); n = (void *)SUCC(n))
++/* One more; one less, and was it the last one? The 68000 has no atomic operation that the compiler knows, but one
++   instruction is not interrupted, and its flags belong to the task. AROS on m68k has one CPU */
++#ifdef __mc68000__
++static inline void more(LONG *p) { __asm__ __volatile__ ("addq.l #1,%0" : "+m" (*p) : : "cc", "memory"); }
++static inline BOOL last(LONG *p) { UBYTE last; __asm__ __volatile__ ("subq.l #1,%1\n\tseq %0" : "=d" (last), "+m" (*p) : : "cc", "memory"); return last != 0; }
++#else
++static inline void more(LONG *p) { __atomic_add_fetch(p, 1, __ATOMIC_RELAXED); }
++static inline BOOL last(LONG *p) { return __atomic_sub_fetch(p, 1, __ATOMIC_ACQ_REL) == 0; }
++#endif
 +static void new_(struct MinList *l) { SUCC(l) = (N *)&l->mlh_Tail; PRED(l) = 0; *(NP *)&l->mlh_TailPred = (N *)l; }
 +static void put(struct MinList *l, struct MinNode *n) { N *tail = (N *)&l->mlh_Tail, *last = PRED(tail); SUCC(n) = tail; PRED(n) = last; SUCC(last) = (N *)n; PRED(tail) = (N *)n; }
 +static void out(struct MinNode *n) { N *s = SUCC(n), *p = PRED(n); SUCC(p) = s; PRED(s) = p; }
@@ -2982,11 +3004,11 @@ index 00000000..898e4589
 +        if (heir && heir != l->li_Id && !holds(l, heir)) h->lh_Who = heir;
 +        else { drop(l, h, over); check(l, over); }
 +    }
-+    if (own && own->li_Module) { own->li_Id = 0; __atomic_sub_fetch(&own->li_Blocks, 1, __ATOMIC_ACQ_REL); check(own, over); }
++    if (own && own->li_Module) { own->li_Id = 0; last(&own->li_Blocks); check(own, over); }
 +}
 +
-+void life_Out(struct Life *life) { __atomic_add_fetch(&life->li_Blocks, 1, __ATOMIC_RELAXED); }
-+BOOL life_Back(struct Life *life) { return __atomic_sub_fetch(&life->li_Blocks, 1, __ATOMIC_ACQ_REL) == 0; }
++void life_Out(struct Life *life) { more(&life->li_Blocks); }
++BOOL life_Back(struct Life *life) { return last(&life->li_Blocks); }
 +
 +void life_Last(struct MinList *all, struct Life *life, struct LifeOver *over)
 +{
@@ -3001,7 +3023,7 @@ index 00000000..898e4589
 +
 +    if (!life->li_Each || life->li_Id || life->li_Uses || !empty(&life->li_Holds)) return;
 +    for (b = (struct LifeBlock *)HEAD(blocks); (next = (struct LifeBlock *)SUCC(b)); b = next)
-+        if (!life_Find(all, b->lb_Who)) { out(&b->lb_Node); put(&over->lo_Blocks, &b->lb_Node); __atomic_sub_fetch(&life->li_Blocks, 1, __ATOMIC_ACQ_REL); }
++        if (!life_Find(all, b->lb_Who)) { out(&b->lb_Node); put(&over->lo_Blocks, &b->lb_Node); last(&life->li_Blocks); }
 +    check(life, over);
 +}
 diff --git a/compiler/crt/stdc/life_core.h b/compiler/crt/stdc/life_core.h
@@ -3674,7 +3696,7 @@ index 0c2dbe10..881c739a 100644
  static CONSTRUCTOR_P(__pthread_Init_Func, 100)
  {
 diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
-index f2132c75..91db6f84 100644
+index f2132c75..3d24138d 100644
 --- a/compiler/pthread/pthread_create.c
 +++ b/compiler/pthread/pthread_create.c
 @@ -30,6 +30,10 @@
@@ -3806,7 +3828,7 @@ index f2132c75..91db6f84 100644
 +    {
 +        struct Library *TaskResBase = _pthread_taskres;
 +
-+        __atomic_add_fetch(&_pthread_users, 1, __ATOMIC_SEQ_CST);
++        TaskUsersMore(&_pthread_users);
 +        // the thread of a library works for the library, also if a client's call makes it; that of a program for whom its maker works
 +        inf->run = TASKRES_ISMODULE(_pthread_run) ? _pthread_run : CurrentTaskRun();
 +    }
@@ -3820,7 +3842,7 @@ index f2132c75..91db6f84 100644
      {
 +#if defined(__AROS__)
 +        if (_pthread_taskres)
-+            __atomic_sub_fetch(&_pthread_users, 1, __ATOMIC_SEQ_CST);
++            TaskUsersLess(&_pthread_users);
 +#endif
          inf->parent = NULL;
          _pthread_free_affinity(affinity);
@@ -3983,70 +4005,53 @@ index f99664a5..5b621623 100644
  
  /*
   * stdc's program startup entry (stdc_startup.c) lives in the absolute stdc
-diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
-index 35f226c8..62a105e5 100644
---- a/rom/dos/dos_intern.h
-+++ b/rom/dos/dos_intern.h
-@@ -276,6 +276,10 @@ struct markerarray
- #define  __is_task(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_TASK)
- #define  __is_process(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_PROCESS)
- 
-+/* unloadseg.c */
-+BOOL code_Hold(APTR place, struct DosLibrary *DOSBase);
-+void code_Drop(APTR place, struct DosLibrary *DOSBase);
+diff --git a/rom/dos/callprogram.c b/rom/dos/callprogram.c
+new file mode 100644
+index 00000000..fd57cd59
+--- /dev/null
++++ b/rom/dos/callprogram.c
+@@ -0,0 +1,74 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
 +
- struct seginfo
- {
-     struct MinNode node;
-diff --git a/rom/dos/exit.c b/rom/dos/exit.c
-index 1bd6ff5f..ba8ed3eb 100644
---- a/rom/dos/exit.c
-+++ b/rom/dos/exit.c
-@@ -8,6 +8,10 @@
- #include <setjmp.h>
- 
- #include "dos_intern.h"
++    Desc: A program begins and ends, on every CPU. How it is entered and left is CallEntry()'s, which a CPU may replace.
++*/
++
++#include <aros/debug.h>
++
++#include "dos_intern.h"
 +#include <resources/task.h>
 +#define TaskResBase (SysBase->lb_TaskResBase)
 +#define __NOLIBBASE__
 +#include <proto/task.h>
- 
- /*
-  * On m68k exiting a program can be performed by setting SP
-@@ -101,6 +105,10 @@ struct StackState
- ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me)
- {
-     struct StackState ss;
++
++/* TEST BUILD */
++ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me)
++{
 +    struct TaskProgram program;
 +    BOOL known = TASKRES_HASPROGRAMS(TaskResBase);
 +    struct CommandLineInterface *cli = BADDR(me->pr_CLI);
 +    ULONG ret;
- 
-     /* Set the first IPTR to something like on AmigaOS(tm) */
-     ss.stackSize  = (APTR)&ss - me->pr_Task.tc_SPLower;
-@@ -109,6 +117,12 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
-     ss.stackUpper = me->pr_Task.tc_SPUpper;
-     me->pr_ReturnAddr = &ss;
- 
++
 +    if (known)
 +    {
 +        program.tp_Module = cli ? (IPTR)cli->cli_Module : 0;
 +        AddTaskProgram(&program);
 +    }
 +
-     if (setjmp(ss.state))
-     {
-         /*
-@@ -121,11 +135,54 @@ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *m
- 
-         Enable(); /* We Disable()d in Exit() */
- 
--        return ss.retval;
-+        /* TEST BUILD: it did not come back to its startup code. That has said what is then to be done. Not if the
-+           program took its code away from its caller: then it may go on, in another process */
-+        if (known && program.tp_Left && (!program.tp_Module || (IPTR)cli->cli_Module == program.tp_Module))
++    ret = CallEntry(argptr, argsize, entry, me);
++
++    if (known)
++    {
++        SIPTR result2 = me->pr_Result2;
++        LONG *users;
++        VOID (*last)(struct ExecBase *);
++
++        /* It did not come back to its startup code, by Exit() or in another way that its CPU allows. That code has said what
++           is then to be done, and takes it back when it is passed. Not if the program took its code away from its caller:
++           then it may go on, in another process */
++        if (program.tp_Left && (!program.tp_Module || (IPTR)cli->cli_Module == program.tp_Module))
 +        {
-+            SIPTR result2 = me->pr_Result2;
 +            VOID (*left)(struct ExecBase *) = program.tp_Left;
 +
 +            program.tp_Left = NULL;
@@ -4060,42 +4065,77 @@ index 1bd6ff5f..ba8ed3eb 100644
 +                code_Hold(program.tp_Last, DOSBase);
 +                CloseLibrary((struct Library *)DOSBase);
 +            }
-+            me->pr_Result2 = result2;
 +        }
-+        ret = ss.retval;
-     }
-     else
--        return AROS_UFC3(ULONG, entry,
-+        ret = AROS_UFC3(ULONG, entry,
-                          AROS_UFCA(STRPTR, argptr, A0),
-                          AROS_UFCA(ULONG, argsize, D0),
-                          AROS_UFCA(struct ExecBase *, SysBase, A6));
-+    if (known)
-+    {
-+        LONG *users = program.tp_Users;
-+        VOID (*last)(struct ExecBase *) = program.tp_Last;
 +
++        users = program.tp_Users;
++        last = program.tp_Last;
 +        /* If we are not the last one, the code and its data can be gone from here on */
-+        if (users && __atomic_sub_fetch(users, 1, __ATOMIC_SEQ_CST) == 0)
++        if (users && TaskUsersLess(users))
 +        {
-+            SIPTR result2 = me->pr_Result2;
++            struct DosLibrary *DOSBase;
 +
 +            program.tp_HasLeft = TRUE;
 +            last(SysBase);
-+            {
-+                struct DosLibrary *DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
-+
-+                code_Drop(last, DOSBase);
-+                CloseLibrary((struct Library *)DOSBase);
-+            }
-+            me->pr_Result2 = result2;
++            DOSBase = TaggedOpenLibrary(TAGGEDOPEN_DOS);
++            code_Drop(last, DOSBase);
++            CloseLibrary((struct Library *)DOSBase);
 +        }
 +        RemTaskProgram(&program);
++        me->pr_Result2 = result2;
 +    }
 +    return ret;
- }
++}
+diff --git a/rom/dos/createnewproc.c b/rom/dos/createnewproc.c
+index 02ce169d..ad566023 100644
+--- a/rom/dos/createnewproc.c
++++ b/rom/dos/createnewproc.c
+@@ -897,7 +897,7 @@ static void DosEntry(void)
+ #endif
+ 
+     /* Call entry point of our process, remembering stack in its pr_ReturnAddr */
+-    result = CallEntry(me->pr_Arguments, argSize, initialPC, me);
++    result = CallProgram(me->pr_Arguments, argSize, initialPC, me);
+ skip_native_entry:
+ 
+     /* Call user defined exit function before shutting down. */
+diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
+index 35f226c8..56165f4f 100644
+--- a/rom/dos/dos_intern.h
++++ b/rom/dos/dos_intern.h
+@@ -158,6 +158,7 @@ extern struct DosPacket *BCPL_WaitPkt(struct Process *me);
+ #endif
+ 
+ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
++ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
+ 
+ struct MsgPort *RunHandler(struct DeviceNode *deviceNode, const char *path, struct DosLibrary *DOSBase);
+ BOOL namefrom_internal(struct DosLibrary *DOSBase, BPTR lock, STRPTR buffer, LONG length);
+@@ -276,6 +277,10 @@ struct markerarray
+ #define  __is_task(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_TASK)
+ #define  __is_process(task)  (((struct Task *)task)->tc_Node.ln_Type == NT_PROCESS)
+ 
++/* unloadseg.c */
++BOOL code_Hold(APTR place, struct DosLibrary *DOSBase);
++void code_Drop(APTR place, struct DosLibrary *DOSBase);
++
+ struct seginfo
+ {
+     struct MinNode node;
+diff --git a/rom/dos/mmakefile.src b/rom/dos/mmakefile.src
+index c7a77078..96052ea2 100644
+--- a/rom/dos/mmakefile.src
++++ b/rom/dos/mmakefile.src
+@@ -40,7 +40,7 @@ DOS_CPPFLAGS += -DDOCACHECLEAR
+ 
+ IMAGE_TYPES := aos elf
+ 
+-FILES	  := bstr_helper errorlist \
++FILES	  := bstr_helper callprogram errorlist \
+              boot bootconsole banner isbootable \
+ 	     match_misc newcliproc rootnode fs_driver \
+ 	     patternmatching internalseek internalflush \
 diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
-index f66b31ca..e1446896 100644
+index f66b31ca..4e1144e6 100644
 --- a/rom/dos/runcommand.c
 +++ b/rom/dos/runcommand.c
 @@ -16,6 +16,10 @@
@@ -4131,9 +4171,12 @@ index f66b31ca..e1446896 100644
      /* Multi-user: a setuid executable runs with the owner of its file */
      if (SECURITY_ACTIVE)
          seccookie = secSetUIDBegin(segList);
-@@ -167,6 +179,13 @@
+@@ -165,8 +177,15 @@
+     }
+     else
  #endif
-     ret = NewStackSwap(&sss, CallEntry, &args);
+-    ret = NewStackSwap(&sss, CallEntry, &args);
++    ret = NewStackSwap(&sss, CallProgram, &args);
  
 +    if (TASKRES_HASRUNS(TaskResBase))
 +    {
@@ -4144,6 +4187,19 @@ index f66b31ca..e1446896 100644
 +    }
      if (seccookie)
          secSetUIDEnd(seccookie);
+ 
+diff --git a/rom/dos/systemtaglist.c b/rom/dos/systemtaglist.c
+index 49dcb422..65bb842a 100644
+--- a/rom/dos/systemtaglist.c
++++ b/rom/dos/systemtaglist.c
+@@ -635,7 +635,7 @@ LONG internal_RunBootShell(BPTR shellseg, BPTR sis, BPTR sos, BPTR script, struc
+         oldReturnAddr = me->pr_ReturnAddr;
+         oldName = me->pr_Task.tc_Node.ln_Name;
+         me->pr_Task.tc_Node.ln_Name = "Initial CLI";
+-        CallEntry((STRPTR)dp, 0, (LONG_FUNC)((BPTR *)BADDR(shellseg) + 1), me);
++        CallProgram((STRPTR)dp, 0, (LONG_FUNC)((BPTR *)BADDR(shellseg) + 1), me);
+         me->pr_ReturnAddr = oldReturnAddr;
+         me->pr_Task.tc_Node.ln_Name = oldName;
  
 diff --git a/rom/dos/unloadseg.c b/rom/dos/unloadseg.c
 index 69dadff2..6fdbc00c 100644
@@ -4231,7 +4287,7 @@ index 69dadff2..6fdbc00c 100644
          if (success)
          {
 diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
-index 2eaa468b..712141c2 100644
+index 2eaa468b..7f771f10 100644
 --- a/rom/lddemon/lddemon.c
 +++ b/rom/lddemon/lddemon.c
 @@ -22,6 +22,11 @@
@@ -4246,13 +4302,23 @@ index 2eaa468b..712141c2 100644
  #include <proto/dos.h>
  
  #include <proto/lddemon.h>
-@@ -242,6 +247,52 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
+@@ -71,6 +76,8 @@ struct LDDMsg
+     STRPTR               ldd_Name;          /* Name of thing to load */
+ 
+     STRPTR               ldd_BaseDir;       /* Base directory to load from */
++
++    IPTR                 ldd_Run;           /* TEST BUILD: for whom the caller works. Only he knows it */
+ #if INIT_IN_LDDEMON_CONTEXT
+     struct Library       *ldd_Return;       /* Loaded and initialized Library */
+     struct List          *ldd_List;         /* List to add */
+@@ -242,11 +249,55 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
      return tag;
  }
  
 +/* TEST BUILD: which code a library in the list came from. A real form would keep it with what is there already */
 +struct LDCode { struct MinNode node; APTR library; IPTR run; };
-+static struct MinList LDCodes;
++/* in our base, not a variable: on m68k this is in ROM, which has none */
++#define LDCodes (((struct IntLDDemonBase *)SysBase->ex_RamLibPrivate)->dl_Codes)
 +
 +static void LDCodeIs(APTR library, IPTR run, struct ExecBase *SysBase)
 +{
@@ -4262,8 +4328,6 @@ index 2eaa468b..712141c2 100644
 +        return;
 +    c->library = library; c->run = run;
 +    Forbid();
-+    if (!LDCodes.mlh_Head)
-+        NEWLIST((struct List *)&LDCodes);
 +    AddHead((struct List *)&LDCodes, (struct Node *)c);
 +    Permit();
 +}
@@ -4274,9 +4338,8 @@ index 2eaa468b..712141c2 100644
 +    IPTR run = 0;
 +
 +    Forbid();
-+    if (LDCodes.mlh_Head)
-+        ForeachNode(&LDCodes, c)
-+            if (gone ? c->run == gone : c->library == library) { found = c; run = c->run; break; }
++    ForeachNode(&LDCodes, c)
++        if (gone ? c->run == gone : c->library == library) { found = c; run = c->run; break; }
 +    if (found && gone)
 +        Remove((struct Node *)found);
 +    Permit();
@@ -4299,7 +4362,13 @@ index 2eaa468b..712141c2 100644
  /*
    Library *LDInit(seglist, DOSBase)
      Initialise the library.
-@@ -288,10 +339,41 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+ */
+-static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, struct ExecBase *SysBase)
++static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, IPTR loader, struct ExecBase *SysBase)
+ {
+     struct Node *node = NULL;
+     BPTR seg = seglist;
+@@ -288,10 +339,35 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
                   * Evidently InitResident()'s return code was not
                   * reliable for some early AOS libraries.
                   */
@@ -4316,18 +4385,12 @@ index 2eaa468b..712141c2 100644
 +
 +                    if (runs)
 +                    {
-+                        struct TaskProgram *program = CurrentTaskProgram();
-+                        IPTR loader;
-+
-+                        loader = former = CurrentTaskRun();
-+                        /* a thread works for the program whose memory it has */
-+                        if (program && program->tp_Former && !TASKRES_ISMODULE(former))
-+                            loader = program->tp_Former;
++                        former = CurrentTaskRun();
 +                        KeepTaskWords(&saved);
 +                        BeginTaskRun(TASKRES_MODULERUN(seglist));
 +                        /* TEST BUILD: and for whom */
 +                        AddTaskProgram(&setup);
-+                        setup.tp_Former = loader;
++                        setup.tp_Former = loader;       /* as the request says. On m68k this is not the task of who asked */
 +                    }
 +                    Forbid();
 +                    InitResident(res, seglist);
@@ -4345,16 +4408,42 @@ index 2eaa468b..712141c2 100644
                  D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
  
                  return (struct Library*)node;
-@@ -319,7 +401,7 @@ static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resnam
+@@ -312,14 +388,14 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, s
+     return (struct Library*)node;
+ }
+ 
+-static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resname, struct Library *DOSBase, struct ExecBase *SysBase)
++static struct Library *CallLDInit(BPTR seglist, struct List *list, STRPTR resname, IPTR loader, struct Library *DOSBase, struct ExecBase *SysBase)
+ {
+     struct Library *tmplib;
+     if (!seglist)
          return NULL;
-     tmplib = LDInit(seglist, list, resname, SysBase);
+-    tmplib = LDInit(seglist, list, resname, SysBase);
++    tmplib = LDInit(seglist, list, resname, loader, SysBase);
      if (!tmplib)
 -        UnLoadSeg(seglist);
 +        LDUnload(seglist, DOSBase, SysBase);
      return tmplib;
  }
  
-@@ -628,6 +710,18 @@ AROS_LH2(struct Library *, OpenLibrary,
+@@ -485,6 +561,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+ 
+         ldd.ldd_Name    = libname;
+         ldd.ldd_BaseDir = dir;
++        ldd.ldd_Run     = TASKRES_HASRUNS(TaskResBase) ? CurrentTaskRun() : 0;
+ #if INIT_IN_LDDEMON_CONTEXT
+         ldd.ldd_List    = list;
+ #endif
+@@ -509,7 +586,7 @@ static struct LDObjectNode *LDRequestObject(STRPTR libname, ULONG version, STRPT
+ #if INIT_IN_LDDEMON_CONTEXT
+         tmplib = ldd.ldd_Return;
+ #else
+-        tmplib = CallLDInit(ldd.ldd_Return, list, stripped_libname, DOSBase, SysBase);
++        tmplib = CallLDInit(ldd.ldd_Return, list, stripped_libname, ldd.ldd_Run, DOSBase, SysBase);
+ #endif
+     }
+ 
+@@ -628,6 +705,18 @@ AROS_LH2(struct Library *, OpenLibrary,
      /* Call the EXEC's OpenLibrary function */
      library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
  
@@ -4373,7 +4462,7 @@ index 2eaa468b..712141c2 100644
      LDReleaseObject(object, SysBase);
  
      return library;
-@@ -696,7 +790,7 @@ AROS_LH1(void, CloseLibrary,
+@@ -696,7 +785,7 @@ AROS_LH1(void, CloseLibrary,
              ldBase->dl_LDReturn = MEM_TRY_AGAIN;
  
              /* Safe to call from a Task */
@@ -4382,7 +4471,7 @@ index 2eaa468b..712141c2 100644
          }
          Permit();
  #if defined(__AROSEXEC_SMP__)
-@@ -735,7 +829,7 @@ AROS_LH1(void, CloseDevice,
+@@ -735,7 +824,7 @@ AROS_LH1(void, CloseDevice,
          if( seglist )
          {
              ldBase->dl_LDReturn = MEM_TRY_AGAIN;
@@ -4391,7 +4480,7 @@ index 2eaa468b..712141c2 100644
          }
      }
      Permit();
-@@ -758,16 +852,32 @@ AROS_LH1(void, RemLibrary,
+@@ -758,16 +847,32 @@ AROS_LH1(void, RemLibrary,
  
      D(bug("[LDDemon] %s()\n", __func__));
  
@@ -4425,6 +4514,36 @@ index 2eaa468b..712141c2 100644
      }
      Permit();
  
+@@ -914,7 +1019,7 @@ static void ProcessLDMessage(struct IntLDDemonBase *ldBase, struct LDDMsg *ldd,
+     seglist = LDLoad(ldBase, ldd->ldd_ReplyPort.mp_SigTask, ldd->ldd_Name, ldd->ldd_BaseDir, SysBase);
+ 
+ #if INIT_IN_LDDEMON_CONTEXT
+-    ldd->ldd_Return = CallLDInit(seglist, ldd->ldd_List, FilePart(ldd->ldd_Name), ldBase->dl_DOSBase, SysBase);
++    ldd->ldd_Return = CallLDInit(seglist, ldd->ldd_List, FilePart(ldd->ldd_Name), ldd->ldd_Run, ldBase->dl_DOSBase, SysBase);
+     D(bug("[LDDemon] Replying with %p as result, seglist was %p\n", ldd->ldd_Return, seglist));
+ #else
+     ldd->ldd_Return = seglist;
+@@ -994,6 +1099,7 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+     NEWLIST(&ldBase->dl_LDObjectsList);
+     InitSemaphore(&ldBase->dl_LDObjectsListSigSem);
+ 
++    NEWLIST((struct List *)&ldBase->dl_Codes);
+     SysBase->ex_RamLibPrivate = ldBase;
+ 
+     AddMemHandler(&ldBase->dl_LDHandler);
+diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
+index eda9c816..5a14c2d2 100644
+--- a/rom/lddemon/lddemon.h
++++ b/rom/lddemon/lddemon.h
+@@ -29,6 +29,8 @@ struct IntLDDemonBase
+     BYTE		            (*__OpenDevice)();
+ 
+     ULONG		            dl_LDReturn;
++
++    struct MinList          dl_Codes;           /* TEST BUILD: which code each loaded library came from */
+ };
+ 
+ #endif /* LDDEMON_H */
 diff --git a/rom/task/AddTaskNotifyHook.c b/rom/task/AddTaskNotifyHook.c
 index 56ee2f5a..0492602c 100644
 --- a/rom/task/AddTaskNotifyHook.c
@@ -4734,10 +4853,10 @@ index a04ceff3..95e6782f 100644
 +VOID TellTaskRun(ULONG action, IPTR run) (D0,D1)
  ##end functionlist
 diff --git a/rom/task/task.h b/rom/task/task.h
-index ead27246..74a1bb07 100644
+index ead27246..68d6904e 100644
 --- a/rom/task/task.h
 +++ b/rom/task/task.h
-@@ -73,10 +73,51 @@ struct TaskNotifyMsg
+@@ -73,10 +73,61 @@ struct TaskNotifyMsg
      struct Task         *tnm_Task;              /* The task being added/removed                 */
      struct Task         *tnm_Parent;            /* Creator (TNA_ADDED/TNA_FAILED) or NULL       */
      struct TagItem      *tnm_Tags;              /* NewAddTask() taglist (TNA_ADDED) or NULL     */
@@ -4787,6 +4906,16 @@ index ead27246..74a1bb07 100644
 +};
 +#define TASKRES_HASWORDS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 29 * LIB_VECTSIZE)
 +#define TASKRES_HASTELL(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 30 * LIB_VECTSIZE)
++
++/* tp_Users, TEST BUILD. One more; one less, and was it the last one? The 68000 has no atomic operation that the compiler knows, but one
++   instruction is not interrupted, and its flags belong to the task. AROS on m68k has one CPU */
++#ifdef __mc68000__
++static inline void TaskUsersMore(LONG *p) { __asm__ __volatile__ ("addq.l #1,%0" : "+m" (*p) : : "cc", "memory"); }
++static inline BOOL TaskUsersLess(LONG *p) { UBYTE last; __asm__ __volatile__ ("subq.l #1,%1\n\tseq %0" : "=d" (last), "+m" (*p) : : "cc", "memory"); return last != 0; }
++#else
++static inline void TaskUsersMore(LONG *p) { __atomic_add_fetch(p, 1, __ATOMIC_SEQ_CST); }
++static inline BOOL TaskUsersLess(LONG *p) { return __atomic_sub_fetch(p, 1, __ATOMIC_SEQ_CST) == 0; }
++#endif
  
  #endif /* TASKRES_H */
 diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c

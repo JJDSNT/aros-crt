@@ -5,11 +5,22 @@ By subject. For an overview begin with the [README of the project](../README.md)
 ## State, decisions, plan
 
 - [Decisions on the contract](contract-decisions.md); [first decision on the research](adr/0001-research-before-design.md)
-- [Roadmap](roadmap.md); [its assessment](roadmap-assessment.md); [the old one, 2026-12-21](roadmap-2026-12-21.md)
+- **[Purpose](purpose.md)**
+- [Roadmap](roadmap.md), in force; **[a new version, proposed](roadmap-proposal.md)**; [its assessment](roadmap-assessment.md); [the old one, 2026-12-21](roadmap-2026-12-21.md)
 - [Register by maturity](../AI_context/register.md), [findings](../AI_context/findings.md), [open points](open-points.md), [pending matters](pending-matters.md)
 - [Scope](scope.md), [compatibility](compatibility.md)
 - **[Which duty belongs to whom](responsibilities.md)**: the whole architecture after the experiments, begin here. With it [who leaves last](who-leaves-last.md), threads that outlive their program; [what only exec knows](what-only-exec-knows.md), run on several CPUs; [on record, and given back](record-and-recovery.md), 1996 as a way of its own; [memory that outlives a library](memory-after-a-library.md), H1 in three; and [the end by `Exit()`, told by the startup code](exit-by-statement.md)
 - **[What a demand for old binaries has cost us](what-binaries-cost-us.md)**: alternatives that are open again
+
+## The organization under evaluation
+
+- **[A coherent C library](coherent-crt.md)**: access, identity, state and the end of each. Begin here. [Rules of state](rules-of-state.md), basis of the experiment
+- **[The slice](slice.md)**: design, predictions, results on four platforms
+- [The three lines compared, and a synthesis](convergence.md); [viability of the third line](viability.md); [form of the memory](form-of-the-memory.md); [a holder without memory](holder-without-memory.md)
+- [Compromises to overcome](compromises-to-overcome.md); [loading is no ownership](loading-is-no-ownership.md); [who owns a block that changes hands](handed-on-contracts.md)
+- History: [possible then, possible now](possible-then-possible-now.md), [1997](convergence-1997.md), [2013](precautions-of-2013.md). [Parallels in other systems](parallels-by-question.md)
+- Criteria: [compatibility of behaviour](behavioural-compatibility.md), [what each environment can show](validation-environments.md)
+- Loading: [circles in `lddemon`](lddemon-deadlock.md), [the classic contract](f69-classic-contract.md), [other models](f79-other-models.md)
 
 ## The problem and its causes
 

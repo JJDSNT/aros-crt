@@ -51,5 +51,6 @@ Without a way that can be shown to be compatible, the historic behaviour stays a
 | **F69** | nothing: kept | the same on AmigaOS 2.0 and 3.1 | decided: stays |
 | **#2632** (not ours) | exec's private `Dispatch()` takes 6 bytes from the supervisor stack | callers in the source of AROS: [see there](../patches/m68k-supervisor-stack/README.md) | **open:** foreign code that enters it in another way than through `Supervisor()` |
 | **Slots, keys, `libpthread`, `close()`** | qualified before this rule | - | the sheet is still to be made, before any of them enters a new base |
+| **The slice**, `lddemon` (*test build*) | on m68k a library has 348 bytes less stack in its set-up for each level of loading, of 8192; *by reading:* what a set-up writes into words of the task (an extension of AROS) is put back after it | process, priority, directory and "no CLI" as before, [run](slice.md#85-class-d-who-loads) with unchanged AROS beside it; not compared on AmigaOS | the stack is to be given back before this becomes a proposal |
 
 Parts 2 to 5 of 4C make the sheet with their design.

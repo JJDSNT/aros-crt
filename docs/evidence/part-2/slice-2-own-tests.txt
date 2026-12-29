@@ -1,0 +1,295 @@
+
+== A
+[wA] Wait 3: rc 0
+[wA] tsees boufsvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[wA] tseesr boufsvcehl: rc 0
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+[wA] tseesr m 10: rc 0
+        m: the first takes 265600, each of nine more 266528; missing after the end 8496
+[wA] tsees Hboufsvcehl: rc 0
+        no hooks
+        b: OpenLibrary() gives the thread ANOTHER base
+        o: stdout is the same
+        u: umask of the program after it 027: shared
+        f: number 3 still open: shared
+        s: of 3 characters not yet flushed 0 are in the file already: the stream lives
+           closed by the program: 0
+        v: getenv() APART
+        c: chdir() gave 0; the program is in System:: APART
+        e: errno of the program 0: apart
+        h: 5000 of 5000 whole, given back
+        l: the name is the same
+
+== B
+[wB] Wait 3: rc 0
+[wB] tfork uFfcvgems: rc 0
+        u: umask of the parent 022: apart
+        F: the parent's file: still open, apart
+        f: number 4 in the parent: not known, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() apart
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 104 of 5000 whole in the parent
+        s: the child's stream: write -1, fclose -1
+[wB] tfork a: rc 0
+        a: put down
+[wB] tfork w: rc 0
+        w: the thread, while the child lives (umask 077): umask 022 the program's; getpid() OTHER; the program's file, which the child closed: open; the child's file: not known
+[wB] tforkr uFfcvgems: rc 0
+        u: umask of the parent 022: apart
+        F: the parent's file: still open, apart
+        f: number 4 in the parent: not known, apart
+        c: chdir() gave 0, parent in System:: apart
+        v: getenv() THE CHILD'S
+        g: signal() apart
+        e: errno before 5, child 77, parent 0
+        m: of the child's block 104 of 5000 whole in the parent
+        s: the child's stream: write -1, fclose -1
+[wB] tforkr w: rc 0
+        w: the thread, while the child lives (umask 077): umask 022 the program's; getpid() OTHER; the program's file, which the child closed: open; the child's file: not known
+
+== C
+[wC] Wait 3: rc 0
+[wC] tforkx ASLFTN: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 0 of 6000 bytes whole
+        T transfer: the parent finds 0 of 6000 bytes whole; not freed, it is gone
+        N need: 200 children forgot 30000 bytes each: 0 KB of them still there
+           the parent's atexit() function: at the end of the program
+[wC] tforkx xEntc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+[wC] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[wC] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[wC] tforkm l: rc 0
+        l: begins
+        l: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[wC] tforkm d: rc 0
+        d: begins
+        d: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[wC] heapform b: rc 0
+[wC] tforkx ASLFTN: rc 0
+        A realloc(): the parent finds 6000 of 6000 bytes whole
+        S the child makes a block of the parent smaller: 6000 of 6000 bytes whole
+        L the child enlarges an aligned block of the parent: 6000 of 6000 bytes whole
+        F the same by free() and malloc(): the parent finds 6000 of 6000 bytes whole
+        T transfer: the parent finds 6000 of 6000 bytes whole, and frees it
+        N need: 200 children forgot 30000 bytes each: 6800 KB of them still there
+           the parent's atexit() function: at the end of the program
+[wC] tforkx xEntc: rc 0
+        x: exit code 7 (7 is right); the program wrote '077' (077) through the number it got; umask of the parent 022 (022); exec() failed with 0 (0)
+        E: exit code 3 (3 is right); the child's exit function ran 1 times (1)
+        n: exit code 6 (6 is right); umask of the parent 022 (022); its file: still open
+        t: exit code 4 (4 is right); errno of main() 5 (5)
+        c: the parent wrote on: 0, the stream has 'abcd' (abcd is right), closed: 0
+           the parent's atexit() function: at the end of the program
+[wC] tforkm m: rc 0
+        m: begins
+        m: the child ended with 0 (0 is right)
+           the parent's heap goes on
+[wC] tforkm g: rc 0
+        g: begins
+        g: the child ended with 0 (0 is right)
+           the parent's heap goes on
+
+== D
+[wD] Wait 3: rc 0
+[wD] after tlast X: rc 0
+    C:tlast NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[wD] tlast L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[wD] after tlastr X: rc 0
+    C:tlastr NOT the thread did not come to its end; bases stay: stdc 0 stdcio 0 posixc 0
+[wD] tlastr L: rc 0
+        main() leaves by 88
+        the thread works on after main() has left; atexit() was before: 0
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+
+== E
+[wE] Wait 3: rc 0
+[wE] tlast r: rc 0
+[wE] tlast L: rc 0
+        main() leaves by 114
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[wE] tlast e: rc 0
+[wE] tlast L: rc 0
+        main() leaves by 101
+        atexit() runs in the program's task; thread done: 0
+        the thread works on after main() has left; atexit() was before: 1
+          stream, 3 is right: 3
+          file number, 3 is right: 3
+          malloc() works: 1
+          the program's block, 3000 is right: 3000
+[wE] tlast x: rc 0
+[wE] tlast L: rc 0
+        main() leaves by 120
+        the thread calls exit() 0
+        main() was NOT ended by the thread's exit() 0
+        atexit() runs in the program's task; thread done: 0
+
+== F
+[wF] Wait 3: rc 0
+[wF] play D 1 400 k: rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/24 loader 0/0 opener 1/1 byloader 0/1 other 11/11; kept for nobody 0/12; missing 0
+[wF] play D 2 400 k: rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/27 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/13; missing 0
+[wF] play D 3 400 k: rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/39 loader 0/4 opener 10/10 byloader 0/0 other 11/11; kept for nobody 0/18; missing 0
+[wF] play D 5 400 k: rc 0
+    seed 5: 38 programs, 22 loadings, 10 blocks, 0 refused; lost of open 0/10 rest 0/10 loader 0/0 opener 2/2 byloader 0/0 other 6/6; kept for nobody 0/2; missing 0
+[wF] play D 1 400 : rc 0
+    seed 1: 25 programs, 11 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/19 loader 0/0 opener 1/1 byloader 0/1 other 8/8; kept for nobody 0/9; missing 0
+[wF] play D 2 400 : rc 0
+    seed 2: 24 programs, 11 loadings, 27 blocks, 0 refused; lost of open 0/27 rest 0/19 loader 0/0 opener 3/3 byloader 0/0 other 5/5; kept for nobody 0/11; missing 0
+[wF] play D 3 400 : rc 0
+    seed 3: 33 programs, 6 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/31 loader 0/4 opener 5/5 byloader 0/0 other 9/9; kept for nobody 0/14; missing 0
+
+== G
+[wG] Wait 3: rc 0
+[wG] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0
+[wG] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wG] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wG] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 720; holes that looked whole
+[wG] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624; holes that looked whole
+[wG] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+
+== play, six cases, three times on each: slice 1 (wP), slice 2 (wQ)
+# wP1
+[wP1] Wait 3: rc 0
+[wP1] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0
+[wP1] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wP1] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wP1] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 704
+[wP1] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624
+[wP1] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+# wP2
+[wP2] Wait 3: rc 0
+[wP2] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0; holes that looked whole
+[wP2] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wP2] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wP2] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 720
+[wP2] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624
+[wP2] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+# wP3
+[wP3] Wait 3: rc 0
+[wP3] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0
+[wP3] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wP3] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wP3] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 720
+[wP3] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 608; holes that looked whole
+[wP3] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+# wQ1
+[wQ1] Wait 3: rc 0
+[wQ1] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0
+[wQ1] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wQ1] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wQ1] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 720
+[wQ1] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624; holes that looked whole
+[wQ1] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576
+# wQ2
+[wQ2] Wait 3: rc 0
+[wQ2] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0
+[wQ2] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wQ2] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wQ2] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 704
+[wQ2] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624; holes that looked whole
+[wQ2] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576; holes that looked whole
+# wQ3
+[wQ3] Wait 3: rc 0
+[wQ3] play D 1 400 t: rc 0
+    seed 1, threads: 20 programs, 11 loadings, 31 blocks, 0 refused; lost of open 0/31 rest 0/20 loader 0/1 opener 5/7 byloader 0/1 other 4/4; kept for nobody 0/10; missing 0
+[wQ3] play D 2 400 t: rc 0
+    seed 2, threads: 20 programs, 11 loadings, 22 blocks, 0 refused; lost of open 0/22 rest 0/16 loader 0/0 opener 4/4 byloader 0/0 other 10/10; kept for nobody 0/2; missing 0
+[wQ3] play D 3 400 t: rc 0
+    seed 3, threads: 30 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/17 loader 0/0 opener 5/5 byloader 0/1 other 5/5; kept for nobody 0/7; missing 0
+[wQ3] play D 1 400 tx: rc 0
+    seed 1, threads, Exit(): 25 programs, 15 loadings, 21 blocks, 0 refused; lost of open 0/21 rest 0/20 loader 0/3 opener 3/4 byloader 0/1 other 4/4; kept for nobody 0/11; missing 704
+[wQ3] play D 2 400 tx: rc 0
+    seed 2, threads, Exit(): 24 programs, 8 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/19 loader 0/0 opener 1/1 byloader 0/0 other 7/7; kept for nobody 0/10; missing 624
+[wQ3] play D 3 400 tx: rc 0
+    seed 3, threads, Exit(): 28 programs, 10 loadings, 19 blocks, 0 refused; lost of open 0/19 rest 0/13 loader 0/0 opener 5/5 byloader 0/0 other 4/4; kept for nobody 0/4; missing 576

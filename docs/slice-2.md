@@ -153,7 +153,7 @@ The conclusion is limited to this mechanism. The GL library itself, with its dri
 | **L3** | holds, but for T20 *l* with programs linked before |
 | **L4** | holds |
 | **L5** | T07 as foreseen; *the second half, whether a forgotten file goes or stays, was not run* |
-| **L6** | holds for the suite and our library. *Not repeated: the own tests of slice 1, but `loadby` and `tsees`, which are as before* |
+| **L6** | holds for the suite, our library and the [own tests of slice 1](evidence/part-2/slice-2-own-tests.txt), repeated: no result differs, except that F109 did not show in 2 runs. *It comes and goes, so that says nothing.* The histories of `play` give the same counts three times on each |
 
 ### 7.6 What this says, and what it does not
 

@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: loading alone gives no right; H8 and G3 stay open
+
+By the owner.
+
+- Three situations are to be told apart: X opens Y in A's name; X opens Y for itself and later hands a resource to A; A only loaded X. **The relation of loading should not by itself make a transitive relation of ownership.** To be investigated as a hypothesis before any change of the contract is recommended.
+- To be assessed: whether "a correct program must not depend on who loaded a library first" can be a ground of G3, apart from implementations.
+- **H8 and G3 stay open on these questions. The contracts in force are not modified.** Comparison and synthesis go on, keeping the duties and borders found.
+- Asked as well: whether the archaeology of 1996 and 1997 and parallels elsewhere are worth taking up again, more narrowly; not as oracles, and without interrupting the work.
+
+Followed up in [loading is no ownership](loading-is-no-ownership.md).
+
 ## 2026-12-29: the third line is viable; now convergence
 
 By the owner.

@@ -106,6 +106,8 @@ The suite, one run with *the loader*: no verdict differs from P; T26 *d*, where 
 
 A loads library X, X loads library Y, Y gives a block, X goes. **Whose is it?** Unchanged AROS keeps it for A, and so does P. But A never opened Y, and *H8 says that no block stays because of somebody who did not open that library.* The two sentences we hold, "what works today stays" and H8, part here. *Now an explicit parameter; for the owner.*
 
+> **Continued the same day:** [which relation gives a right to a block?](loading-is-no-ownership.md) *Loading does not.* The synthesis has a third form now, "in whose name it was asked for", which keeps G3 for who was given the block and needs no room at the opening.
+
 ## 5. Is G3 needed? Apart from every implementation
 
 **What would establish it,** in order of weight:

@@ -53,6 +53,7 @@ enum { OPEN, REST, LOADER, OPENER, BYLOADER, OTHER, NOBODY, CLASSES }; static co
 static struct inc { int lib, loaded, loader; unsigned openers; } inc[300]; static int incs, cur[LIBS];
 static struct block { unsigned char *m; int size, inc, holder, dead; unsigned seen; } b[BLOCKS]; static int blocks, count[CLASSES], lost[CLASSES], refused;
 static int tells; static int life[ACTORS], lives;       /* the number of the program that plays this part now */
+static char left_[500];
 static int alive(int p) { int i; for (i = 0; i < ACTORS; i++) if (S->a[i].alive && life[i] == p) return 1; return 0; }
 static unsigned openers[300][8];
 static int whole(struct block *x) { int i; for (i = 0; i < x->size; i++) if (x->m[i] != (unsigned char)(i * 7)) return 0; return 1; }
@@ -65,12 +66,17 @@ static int class_(struct block *x)
     for (p = 0; p < lives; p++) if (openers[x->inc][p / 32] >> (p % 32) & 1 && alive(p)) return OTHER;
     return NOBODY;
 }
-static void look(void) { int i, c; churn(); for (i = 0; i < blocks; i++) if (b[i].m && !b[i].dead) { c = class_(&b[i]); if (!(b[i].seen >> c & 1)) { b[i].seen |= 1u << c; count[c]++; } if (!whole(&b[i])) { b[i].dead = 1; if (!lost[c]++ && tells) { printf("  first loss in class %s: library %d is %s, who loaded it %s\n", cname[c], inc[b[i].inc].lib, inc[b[i].inc].loaded ? "loaded" : "unloaded", alive(inc[b[i].inc].loader) ? "lives" : "has ended"); fflush(stdout); } } } }
-static void start(int n, int x) { struct actor *a = &S->a[n]; static const char *const nm[] = { "start0", "start1", "start2", "start3" }; memset(a, 0, sizeof(*a)); a->leaves = x && r(2); life[n] = lives++; CreateNewProcTags(NP_Entry, (IPTR)starter, NP_Name, (IPTR)nm[n], NP_StackSize, 40000, TAG_DONE); while (!a->task) Wait(S->sig); a->alive = 1; }
+/* Its contents are whole, but does anybody have it? A hole that nobody used again looks whole as well. exec knows: AllocAbs() has it only if it is free */
+static int infact(struct block *x) { IPTR a = ((IPTR)x->m + 31) & ~(IPTR)31; APTR m = AllocAbs(32, (APTR)a); if (m) { FreeMem(m, 32); return 0; } return 1; }
+static int holes;
+static void look(void) { int i, c; churn(); for (i = 0; i < blocks; i++) if (b[i].m && !b[i].dead) { c = class_(&b[i]); if (!(b[i].seen >> c & 1)) { b[i].seen |= 1u << c; count[c]++; } if (c == NOBODY && whole(&b[i]) && !infact(&b[i])) { holes++; b[i].m[0] ^= 0xFF; if (tells) { printf("  a hole nobody used again, block %d\n", i); fflush(stdout); } }
+        if (tells && c == NOBODY && whole(&b[i])) { printf("  KEPT for nobody: block %d of library %d (loading %d, by program %d), given to program %d of %d, which %s\n", i, inc[b[i].inc].lib, b[i].inc, inc[b[i].inc].loader, b[i].holder, lives, left_[b[i].holder % 500] ? "left by Exit()" : "returned"); fflush(stdout); }
+        if (!whole(&b[i])) { b[i].dead = 1; if (!lost[c]++ && tells) { printf("  first loss in class %s: library %d is %s, who loaded it %s\n", cname[c], inc[b[i].inc].lib, inc[b[i].inc].loaded ? "loaded" : "unloaded", alive(inc[b[i].inc].loader) ? "lives" : "has ended"); fflush(stdout); } } } }
+static void start(int n, int x) { struct actor *a = &S->a[n]; static const char *const nm[] = { "start0", "start1", "start2", "start3" }; memset(a, 0, sizeof(*a)); a->leaves = x && r(2); left_[lives % 500] = a->leaves & 1; life[n] = lives++; CreateNewProcTags(NP_Entry, (IPTR)starter, NP_Name, (IPTR)nm[n], NP_StackSize, 40000, TAG_DONE); while (!a->task) Wait(S->sig); a->alive = 1; }
 static void leave(int n) { struct actor *a = &S->a[n]; int k; for (k = 0; k < LIBS; k++) if (a->open[k]) tell(a, 'C', k); tell(a, 'E', 0); a->alive = 0; }
 static IPTR play(unsigned seed, int steps, int t, int x)
 {
-    int i, n, k, s; IPTR before; churn(); before = AvailMem(MEMF_ANY); rnd = seed; blocks = incs = lives = 0; memset(b, 0, sizeof(b)); memset(openers, 0, sizeof(openers));
+    int i, n, k, s; IPTR before; churn(); Delay(5); before = AvailMem(MEMF_ANY); rnd = seed; blocks = incs = lives = 0; memset(b, 0, sizeof(b)); memset(openers, 0, sizeof(openers));
     for (s = 0; s < steps; s++) {
         struct actor *a; n = r(ACTORS); a = &S->a[n]; k = r(LIBS); i = r(16);
         if (!a->alive) start(n, x);
@@ -84,7 +90,7 @@ static IPTR play(unsigned seed, int steps, int t, int x)
     }
     for (n = 0; n < ACTORS; n++) if (S->a[n].alive) { leave(n); look(); }
     for (k = 0; k < LIBS; k++) if (there(k)) { if (unload(k)) inc[cur[k]].loaded = 0; look(); }
-    churn(); return before - AvailMem(MEMF_ANY);
+    churn(); Delay(5); return before - AvailMem(MEMF_ANY);
 }
 int main(int argc, char **argv)
 {
@@ -94,6 +100,6 @@ int main(int argc, char **argv)
     seed = atoi(argv[2]); t = !!strchr(o, 't'); x = !!strchr(o, 'x'); tells = !!strchr(o, 'v'); play(9999, 60, t, x); memset(count, 0, sizeof(count)); memset(lost, 0, sizeof(lost)); refused = 0;
     missing = play(seed, atoi(argv[3]), t, x);
     printf("seed %u%s%s: %d programs, %d loadings, %d blocks, %d refused; lost of", seed, t ? ", threads" : "", x ? ", Exit()" : "", lives, incs, blocks, refused);
-    for (i = 0; i < CLASSES; i++) if (i != NOBODY) printf(" %s %d/%d", cname[i], lost[i], count[i]); printf("; kept for nobody %d/%d; missing %ld\n", count[NOBODY] - lost[NOBODY], count[NOBODY], missing);
+    for (i = 0; i < CLASSES; i++) if (i != NOBODY) printf(" %s %d/%d", cname[i], lost[i], count[i]); printf("; kept for nobody %d/%d; missing %ld%s\n", count[NOBODY] - lost[NOBODY], count[NOBODY], missing, holes ? "; holes that looked whole" : "");
     RemPort(&S->port); FreeSignal(__builtin_ctz(S->sig)); return 0;
 }

@@ -1,0 +1,322 @@
+Loading, opening, asking. Hosted x86_64, one CPU, 2026-12-29
+c0 unchanged; cM M.2-p; cO parts 1 and 2 with M's form of memory; cL synthesis, who loaded, passed on; cE every opener; cm asked for + who loaded (SYm); cn asked for + every opener (SYn); cp as cL, built after the change (SYp)
+
+=== chain. In brackets: bytes missing after the end
+== c0
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain s:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain l:  1 whole (16)  2 whole (-16)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 LOST (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+== cM
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (-16)
+      chain o:  1 whole (16)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (-16)
+      chain b:  1 whole (16)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+== cO
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (-16)  6 whole (16)
+      chain s:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (-16)  5 LOST (16)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (-16)  6 whole (16)
+== cL
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain s:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 LOST (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+== cE
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+== cm
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+== cn
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+== cp
+      chain n:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain s:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 LOST (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+
+=== play with exec asked about holes: YM SYm, YN SYn
+== YM1
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 14/14; kept for nobody 0/18; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 16/16; kept for nobody 0/20; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 9/9; kept for nobody 0/16; missing 0; ho
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 12/12; kept for nobody 0/18; missing 0
+== YM2
+    seed 11, threads: 41 programs, 14 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/29 loader 0/0 opener 0/2 byloader 0/1 other 2/2; kept for nobody 0/25; miss
+    seed 12, threads: 44 programs, 20 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/25 loader 0/2 opener 0/5 byloader 0/1 other 7/7; kept for nobody 0/15; miss
+    seed 13, threads: 45 programs, 20 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/28 loader 0/1 opener 0/4 byloader 0/0 other 13/13; kept for nobody 0/9; mis
+== YM3
+    seed 11, Exit(): 41 programs, 11 loadings, 37 blocks, 0 refused; lost of open 0/37 rest 0/31 loader 0/0 opener 0/1 byloader 0/0 other 8/8; kept for nobody 0/21; missi
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 9/9; kept for nobody 0/9; missin
+    seed 13, Exit(): 49 programs, 27 loadings, 18 blocks, 0 refused; lost of open 0/18 rest 0/11 loader 0/3 opener 0/1 byloader 0/1 other 3/3; kept for nobody 0/7; missin
+    seed 14, Exit(): 35 programs, 16 loadings, 35 blocks, 0 refused; lost of open 0/35 rest 0/29 loader 0/0 opener 0/0 byloader 0/0 other 9/9; kept for nobody 0/20; missi
+== YN1
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 0/14; kept for nobody 0/32; missing 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 0/16; kept for nobody 0/36; missing 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 0/9; kept for nobody 0/25; missing 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 0/12; kept for nobody 0/30; missing 0; h
+== YN2
+    seed 11, threads: 41 programs, 14 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/29 loader 0/0 opener 0/2 byloader 0/1 other 0/2; kept for nobody 0/27; miss
+    seed 12, threads: 44 programs, 20 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/25 loader 0/2 opener 0/5 byloader 0/1 other 0/7; kept for nobody 0/22; miss
+    seed 13, threads: 45 programs, 20 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/28 loader 0/1 opener 0/4 byloader 0/0 other 0/13; kept for nobody 0/22; mis
+== YN3
+    seed 11, Exit(): 41 programs, 11 loadings, 37 blocks, 0 refused; lost of open 0/37 rest 0/31 loader 0/0 opener 0/1 byloader 0/0 other 0/8; kept for nobody 0/29; missi
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 0/9; kept for nobody 0/18; missi
+    seed 13, Exit(): 49 programs, 27 loadings, 18 blocks, 0 refused; lost of open 0/18 rest 0/11 loader 0/3 opener 0/1 byloader 0/1 other 0/3; kept for nobody 0/10; missi
+    seed 14, Exit(): 35 programs, 16 loadings, 35 blocks, 0 refused; lost of open 0/35 rest 0/29 loader 0/0 opener 0/0 byloader 0/0 other 0/9; kept for nobody 0/29; missi
+
+=== the holes, before play knew them (g1 to g3: contents only) and with exec asked (g2 to g6)
+== g1
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 9/9; kept for nobody 0/9; missing 960
+== g3
+    seed 21, Exit(): 31 programs, 10 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/15 loader 0/0 opener 0/0 byloader 0/0 other 3/3; kept for nobody 0/11; missing 848
+    seed 22, Exit(): 40 programs, 13 loadings, 54 blocks, 0 refused; lost of open 0/54 rest 0/42 loader 0/3 opener 0/1 byloader 0/2 other 14/14; kept for nobody 0/24; missing 816
+    seed 23, Exit(): 31 programs, 15 loadings, 46 blocks, 0 refused; lost of open 0/46 rest 0/28 loader 0/0 opener 0/2 byloader 0/2 other 17/17; kept for nobody 0/9; missing 576
+== g2
+      a hole nobody used again, block 27
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 9/9; kept for nobody 0/9; missing 928; holes that looked whole
+      a hole nobody used again, block 24
+    seed 14, Exit(): 35 programs, 16 loadings, 35 blocks, 0 refused; lost of open 0/35 rest 0/29 loader 0/0 opener 0/0 byloader 0/0 other 9/9; kept for nobody 0/20; missing 44672; holes that looked whole
+== g4
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 9/9; kept for nobody 0/9; missing 44832
+    seed 14, Exit(): 35 programs, 16 loadings, 35 blocks, 0 refused; lost of open 0/35 rest 0/29 loader 0/0 opener 0/0 byloader 0/0 other 9/9; kept for nobody 0/20; missing 44688
+      a hole nobody used again, block 27
+    seed 15, Exit(): 50 programs, 15 loadings, 38 blocks, 0 refused; lost of open 0/38 rest 0/31 loader 0/1 opener 0/8 byloader 0/0 other 13/13; kept for nobody 0/15; missing 1232; holes that looked whole
+== g5
+      a hole nobody used again, block 16
+    seed 11, Exit(): 41 programs, 11 loadings, 37 blocks, 0 refused; lost of open 0/37 rest 0/31 loader 0/0 opener 0/1 byloader 0/0 other 0/8; kept for nobody 0/29; missing 1200; holes that looked whole
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 0/9; kept for nobody 0/18; missing 992
+    seed 14, Exit(): 35 programs, 16 loadings, 35 blocks, 0 refused; lost of open 0/35 rest 0/29 loader 0/0 opener 0/0 byloader 0/0 other 0/9; kept for nobody 0/29; missing 44688
+== g6
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 3/3 byloader 0/1 other 8/8; kept for nobody 0/7; missing 912
+    seed 14, Exit(): 35 programs, 16 loadings, 35 blocks, 0 refused; lost of open 0/35 rest 0/29 loader 0/0 opener 0/0 byloader 0/0 other 9/9; kept for nobody 0/20; missing 816
+    seed 15, Exit(): 50 programs, 15 loadings, 38 blocks, 0 refused; lost of open 0/38 rest 0/29 loader 0/1 opener 8/8 byloader 0/0 other 10/10; kept for nobody 0/11; missing 1296
+
+=== own tests: d1 d3 e1 e2 SYm, d2 SYn
+== d1
+    again h
+       unloaded, A lives: first block whole, second whole
+    again c
+       A ended, 78336 bytes less; library loaded, B there: block whole
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again n
+       A ended, 20480 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again v
+       A ended, 20480 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m: whole
+    t: whole
+    s: whole
+    n: bytes for each round 46591
+    f: bytes for each round 41472
+== d2
+    again h
+       unloaded, A lives: first block whole, second whole
+    again c
+       A ended, 78352 bytes less; library loaded, B there: block whole
+    again s
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again g
+       each round: 0 0 0 0 0 0 0 0 0 0
+    again n
+       A ended, 20480 bytes less; library loaded, B there: block whole; unloaded, or a further one: whole
+    again v
+       A ended, 20480 bytes less; library loaded, B there: block whole; unloaded, or a further one: LOST
+       all ended and unloaded: 0 bytes missing
+    n:
+       giveone unloaded, givetwo there: block whole
+       givetwo unloaded: 0 bytes missing
+    h:
+       A ended, library loaded: block whole
+       library unloaded, B there: block LOST
+       all ended and unloaded: 0 bytes missing
+    m: whole
+    t: whole
+    s: whole
+    n: bytes for each round 46592
+    f: bytes for each round 41472
+== d3
+      refused at 1 (296)
+      refused at 2 (34)
+      refused at 3 (272)
+      refused at 4 (296)
+      refused at 5 (29)
+      refused at 6 (5712)
+      at 7 (504): opened, whole
+      at 8 (296): opened, whole
+      at 9 (29): opened, whole
+      at 10 (296): opened, whole
+      at 11 (31): opened, whole
+      at 12 (296): opened, whole
+      at 13 (28): opened, whole
+      refused at 14 (20048)
+      refused at 15 (20048)
+      at 16 (48): opened, whole
+      7: 41472 bytes stay
+      8: 41472 bytes stay
+      9: 41472 bytes stay
+      10: 41472 bytes stay
+      11: 41472 bytes stay
+      12: 41472 bytes stay
+      13: 41472 bytes stay
+      14: 20992 bytes stay
+      15: 20992 bytes stay
+      16: 41472 bytes stay
+    0 times damaged memory; ok  scant: 16 allocations failed in turn, 8 openings refused, 0 blocks wrong, second time through 415232 bytes
+    ok  words run: 3 allocations failed in turn, the caller's words lost 0 times
+    ok  words unload: 0 allocations failed in turn, the caller's words lost 0 times
+== e1
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 144 bytes missing
+    tidy, 20 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    tidy, 200 rounds: 0 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 10 rounds: 1632 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, 100 rounds: 16016 bytes more; the set-up's block whole, the others whole; after unloading -16 bytes missing
+    forgets, 1000 rounds: 160048 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    forgets, in its opener's name, 100 rounds: 78496 bytes more; the set-up's block whole, the others whole; after unloading 0 bytes missing
+    9217 turns, 7420 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    9217 turns, 7420 blocks freed meanwhile, 0 wrong; 0 bytes missing
+    9281 turns, 7483 blocks freed meanwhile, 0 wrong; 0 bytes missing
+== e2
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 4096 bytes missing (first time: with what is taken once)
+       o: 0 bytes more in 950 rounds, 0 a round
+    growth o1, after A's end: 0 bytes missing
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing (first time: with what is taken once)
+       l: 0 bytes more in 20 rounds, 0 a round
+    growth l1, after A's end: 0 bytes missing
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing (first time: with what is taken once)
+       b: 0 bytes more in 20 rounds, 0 a round
+    growth b1, after A's end: 0 bytes missing
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing (first time: with what is taken once)
+       x: 0 bytes more in 20 rounds, 0 a round
+    growth x1, after A's end: 0 bytes missing
+        ended wait: rounds 5, on record 6, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 4288; its file is closed
+        ended nest: rounds 5, on record 12, no process 0; bases stay: stdc 0 stdcio 0 posixc 0; bytes a round 145056
+
+=== 4 million malloc() and free() in a library, three runs: tl SYl, tm SYm, t0 unchanged
+== tl1
+    p: 62 ticks
+== tl2
+    p: 63 ticks
+== tl3
+    p: 64 ticks
+== tm1
+    p: 68 ticks
+== tm2
+    p: 70 ticks
+== tm3
+    p: 76 ticks
+== t01
+    p: 46 ticks
+== t02
+    p: 45 ticks
+== t03
+    p: 57 ticks
+
+=== suite: SYm (<) against SYl (>), all lines that differ
+finished 574 s
+== main
+22c22
+<     observed: 0 bytes of the first program stay (library's own: 870640; margin 256); missing after the unloading 0
+---
+>     observed: -16 bytes of the first program stay (library's own: 870624; margin 256); missing after the unloading 0
+130c130
+< T16 a: reported, bytes for each program: 125796
+---
+> T16 a: reported, bytes for each program: 125797
+== compl
+
+[exited with code 0]

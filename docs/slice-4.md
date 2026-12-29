@@ -134,6 +134,8 @@ For a program the startup code says event 1. For a library the generated code kn
 
 ## 9. Is `fd.library` to be required?
 
+> **Withdrawn the same day:** "at the border only" rests on a fact that nobody can see. [What replaces it](slice-4-libraries.md#7-fdlibrary-when-and-by-whom). Kept as a record.
+
 Asked by the owner: by the contracts of `posixc` and the coherence of the modules, *not by what is convenient now.* **Yesterday's leaning, required for every number above 2, was too wide.** Three duties had been taken for one:
 
 | Duty | What contract asks for it | Whose |
@@ -162,6 +164,6 @@ Asked by the owner: by the contracts of `posixc` and the coherence of the module
 
 ## 11. Next
 
-1. Second series: **the end of a library:** exit functions, C++ constructors and destructors, `abort()`, tasks that nobody has named.
+1. Second series, **[the end of a library](slice-4-libraries.md)**: exit functions, C++, `abort()`, tasks that nobody has named. *Done.*
 2. The two that do not end (*a*, *d*): what AROS would need, by [principle 16](limits-of-aros.md).
 

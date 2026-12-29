@@ -3,6 +3,7 @@
  *   n the thread has ended   w it works on for 1 s, not to be cancelled   c waits on a condition   b on a mutex that main() holds   B on one that another thread holds, which waits on a condition
  *   a in read() on an empty pipe of the program   d in Wait(0) of exec   e it has left by Exit()   r it has removed itself, RemTask(NULL)   D, E: as n and e, detached
  *   m a thread makes a thread while the program ends   x main() leaves by Exit(), the thread removes itself 1 s later
+ *   A, 0  as a and d, but main() leaves by Exit()
  *        ends late        run it by the Shell with > or >>: main() leaves by Exit(), 1 s later a thread writes to number 1.   ends child: a child of vfork() does, its program does not wait for it
  *        ends log         shows and deletes T:ends.log */
 #include <errno.h>
@@ -36,9 +37,9 @@ static void *thread(void *a)
 }
 static LONG one(char h)
 {
-    static pthread_mutex_t other = PTHREAD_MUTEX_INITIALIZER; pthread_t t, u; how = h; if (h == 'a') pipe(ends); if (h == 'b') pthread_mutex_lock(&lock);
+    static pthread_mutex_t other = PTHREAD_MUTEX_INITIALIZER; pthread_t t, u; int leave = h == 'A' || h == '0'; if (h == 'A') h = 'a'; if (h == '0') h = 'd'; how = h; if (h == 'a') pipe(ends); if (h == 'b') pthread_mutex_lock(&lock);
     if (h == 'B') { pthread_mutex_lock(&other); pthread_create(&u, NULL, second, &other); pthread_mutex_unlock(&other); while (!there) Delay(1); Delay(5); }
-    pthread_create(&t, NULL, thread, &other); if (h == 'D' || h == 'E') pthread_detach(t); while (!there) Delay(1); if (h != 'm') Delay(h == 'l' ? 0 : 10); if (h == 'x' || h == 'l') Exit(7); return 7;
+    pthread_create(&t, NULL, thread, &other); if (h == 'D' || h == 'E') pthread_detach(t); while (!there) Delay(1); if (h != 'm') Delay(h == 'l' ? 0 : 10); if (h == 'x' || h == 'l' || leave) Exit(7); return 7;
 }
 static struct Task *me; static BYTE bit; static volatile LONG code;
 static void over(LONG rc, IPTR data) { code = rc; Signal(me, 1L << bit); }
@@ -55,7 +56,7 @@ int main(int argc, char **argv)
         char a[10]; BPTR seg = LoadSeg("C:ends"); struct Process *p; ULONG got = 0; sprintf(a, "one %c\n", *s); SetSignal(0, 1L << bit); code = -99;
         p = CreateNewProcTags(NP_Seglist, (IPTR)seg, NP_FreeSeglist, FALSE, NP_Cli, TRUE, NP_Arguments, (IPTR)a, NP_StackSize, 100000, NP_Name, (IPTR)"ends one", NP_ExitCode, (IPTR)over, NP_ExitData, (IPTR)me, NP_Input, (IPTR)Open("NIL:", MODE_OLDFILE), NP_Output, (IPTR)Open("NIL:", MODE_NEWFILE), TAG_DONE);
         for (i = 0; p && i < 125 && !got; i++) { Delay(2); got = SetSignal(0, 0) & (1L << bit); }
-        if (got) { printf("  %c: ended after %d ticks, code %ld\n", *s, i * 2, (long)code); Delay(75); if (*s != 'x') UnLoadSeg(seg); } else printf("  %c: DID NOT END in 5 s\n", *s);
+        if (got) { printf("  %c: ended after %d ticks, code %ld\n", *s, i * 2, (long)code); Delay(75); if (*s != 'x') UnLoadSeg(seg); /* A, 0: whoever ran it takes it out of memory, as a Shell does; its thread is still there */ } else printf("  %c: DID NOT END in 5 s\n", *s);
         fflush(stdout);
     }
     return 0;

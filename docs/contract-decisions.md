@@ -2,6 +2,14 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: abort(), and a stage before the judgement
+
+**By the owner:** facts in `task.resource`, policy of ending in `stdc`: that distribution seems right. That unchanged AROS and the slice both stop does not make a stop legitimate. Limits of AROS are told apart from faults of the design; no forced interruptions, no change of classic contracts to suit the CRT. A guarantee must not rest on a fact that the system can not know (`fd.library`).
+
+**New stage:** before the organization is judged, the defects set aside as inherited [are gone through again](roadmap.md#before-the-judgement-the-inherited-defects-again). No correction of AROS at large, no early qualification.
+
+**Open for the owner, from [slice 4](slice-4-libraries.md):** may a library end its client by `abort()`, and by `exit()`? What is the default when a library's own thread aborts? `fd.library` required at the first number above 2? On which side to err with undeclared rights? What a plain process works for (F125).
+
 ## 2026-12-29: keep with caution, but not for ever; slice 4 opened
 
 **By the owner:** the consolidation of slices 1 to 3 is satisfactory. **H1, H8 and the classic contracts of `dos` stay.**

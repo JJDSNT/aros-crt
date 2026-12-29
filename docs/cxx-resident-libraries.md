@@ -9,7 +9,7 @@ What a disk-loaded AROS library written in C++ gets from the toolchain, genmodul
 | Unwind tables registered | `__startup_initexit()` | **no** |
 | Global constructors | yes | yes, `_set_libinit()` |
 | Destructors of static objects | at exit, `__callexitfuncs()` | **never** |
-| A `__dso_handle` that identifies the module | not needed | **0 in every module** |
+| A `__dso_handle` that identifies the module | not needed | **0 in every module** *(corrected below: its address identifies it)* |
 | libstdc++'s emergency exception pool released | with the program's memory | **no** |
 | `thread_local` destructors | threads from pthreads | same; **not for calling tasks** |
 
@@ -33,6 +33,8 @@ Consequences:
 - **hypothesis:** in a layout where the library shares its client's base, the client's exit would destroy the objects of a library still in memory, or call code already unloaded. It wasn't seen here. The shared list and the zero handle don't exclude it.
 
 `__dso_handle` was added for modules in upstream `728230df6f`, with the value 0. `__cxa_finalize()` treats 0 as "all", so one module can't be selected.
+
+**Corrected, 2026-12-29:** the compiler passes the *address* of `__dso_handle`, not its content, and that differs for each module. One module can be selected; nobody did it. [Run](slice-4-libraries.md).
 
 `inference.library` also measured 75,776 bytes kept for each load and expunge, from libstdc++'s emergency exception pool, until it called `__gnu_cxx::__freeres()` from an `EXIT` function. This was not measured again here.
 

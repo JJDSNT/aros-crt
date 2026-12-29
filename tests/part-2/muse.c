@@ -42,7 +42,7 @@ int main(int argc, char **argv)
         case 'x': r = Do('x', 0, "Echo from system() in the library"); OUT("  x %ld\n", r); break;
         case 'a': r = Do('a', 0, 0); OUT("  a abort() CAME BACK, %ld\n", r); break;
         case 'l': r = Do('l', 0, text(n, "log")); OUT("  l %ld, errno of the library %ld\n", r, (IPTR)Do('e', 0, "")); break;
-        case 'A': case 'W': r = Do(*s, 0, ""); OUT("  %lc %ld\n", (IPTR)*s, r); break;
+        case 'A': case 'W': case 'Z': case 'j': r = Do(*s, 0, ""); OUT("  %lc %ld\n", (IPTR)*s, r); break;
         case 'u': r = Do('u', 0, 0); OUT("  u library hex %lx\n", r); break;
 #ifdef DOSONLY
         case 'O': { BPTR f = Open("T:muse.sel", MODE_NEWFILE), o = SelectOutput(f); r = Do('p', 0, text(n, "into the selected output")); SelectOutput(o); Close(f); OUT("  O %ld\n", r); r = Do('p', 0, text(n, "again to the first output")); break; }

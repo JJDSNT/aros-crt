@@ -127,6 +127,8 @@ The conclusion is limited to this mechanism. The GL library itself, with its dri
 | `system()` in the library | output lost | output lost | in the client's output |
 | `abort()` in the library | stands still | stands still | stands still |
 
+*Since known: it stands before a requester; once answered, the system stops ([slice 4](slice-4-libraries.md#5-abort-which-execution-who-says-so-who-ends-it)).*
+
 **L2 holds: slice 1 was wrong here,** in two ways: `stderr` was the loader's, and a client's file was out of reach. *It had placed two duties with one opening.*
 
 **Memory:** nothing is lost over rounds of 8 clients, with and without a C library. Held in all, slice 2 has 4 KB less free than slice 1, code included.

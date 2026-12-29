@@ -1,0 +1,1869 @@
+Slice 4, second series: output of the runs of docs/slice-4-libraries.md, 2026-12-29. Reduced to printable lines. qu ru su tu: unchanged AROS (hosted); qa qb qc ra sa ta: slice, first form of abort(); tb tc va wa y: slice, final form (wa-4 wa-5: unchanged). t-*: other targets; t-k2pc t-n1m68k: unchanged AROS there. Void: t-e5*, t-eu*, wa-3 and wa-4 before the letter j, 'ends A' in t-f2pc t-f2a64 t-g1pc t-w1pc (no PIPE:)
+
+##### qa-1
+[qa-1] Wait 3: rc 0
+[qa-1] Echo l: rc 0
+    l
+[qa-1] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+[qa-1] cuse one f: rc 0
+          begun, ended
+[qa-1] cuse one osc: rc 0
+       s 1
+[qa-1] cuse one osAvcul: rc 0
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+
+##### qa-2
+[qa-2] Wait 3: rc 0
+[qa-2] Echo l: rc 0
+    l
+[qa-2] cuse one ot: rc 0
+       t 1
+[qa-2] Echo after: rc 0
+    after
+[qa-2] bare s: rc 0
+       s: caught 1
+
+##### qa-3
+[qa-3] Wait 3: rc 0
+[qa-3] Echo l: rc 0
+    l
+[qa-3] cuse one oa: DID NOT END
+       a [qa-3] Echo after $RC: DID NOT END
+[qa-3] cuse one ovcu: DID NOT END
+[qa-3] cuse one l: DID NOT END
+    RUN INCOMPLETE
+
+##### qa-4
+[qa-4] Wait 3: rc 0
+[qa-4] Echo l: rc 0
+    l
+[qa-4] muse N a: DID NOT END
+[qa-4] Echo after $RC: DID NOT END
+[qa-4] muse N s: DID NOT END
+[qa-4] musedos N a: DID NOT END
+[qa-4] Echo after $RC: DID NOT END
+[qa-4] muse N s: DID NOT END
+    RUN INCOMPLETE
+
+##### qa-5
+[qa-5] Wait 3: rc 0
+[qa-5] Echo l: rc 0
+    l
+[qa-5] bare p: rc 0
+       p: block whole, errno there 5, here 0, file: "from the process, completed by the program"
+[qa-5] bare t: rc 0
+       t: block whole, errno there 5, here 0
+[qa-5] bare M: rc 0
+       M: unloaded yes, block LOST
+[qa-5] bare q: rc 0
+       q: unloaded yes, block whole
+
+##### qa-6
+[qa-6] Wait 3: rc 0
+[qa-6] Echo l
+cuse one ovcu: rc 0
+    l
+[qa-6] cuse serve t 25: rc 0
+       serve t: 0 bytes a round
+[qa-6] cuse serve m 25: rc 0
+       serve m: 1552 bytes a round
+[qa-6] cuse serve M 25: rc 0
+       serve M: 0 bytes a round
+[qa-6] cuse serve G 25: rc 0
+       serve G: 1552 bytes a round
+[qa-6] cuse serve o 25: rc 0
+       serve o: 0 bytes a round
+
+##### qa-7
+[qa-7] Wait 3: rc 0
+[qa-7] Echo l: rc 0
+    l
+[qa-7] fdlate h: rc 0
+       fd.library in memory: no
+[qa-7] fdlate: rc 0
+       at first in memory: no
+       number 3, first write 4
+       fd.library can be found now: second write -1, errno 9
+       close -1, errno 9
+[qa-7] fdlate s: rc 0
+       rename: error 203
+       fd.library in memory: yes
+[qa-7] ends log: rc 0
+
+##### qa-SYl
+[qa-SYl] Wait 3: rc 0
+[qa-SYl] play D 1 600 : rc 0
+    seed 1: 35 programs, 13 loadings, 43 blocks, 0 refused; lost of open 0/43 rest 0/34 loader 0/0 opener 3/3 byloader 0/1 other 14/14; kept for nobod
+[qa-SYl] play D 2 600 : rc 0
+    seed 2: 42 programs, 16 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/22 loader 0/0 opener 3/3 byloader 0/0 other 5/5; kept for nobody 
+[qa-SYl] play D 11 600 : rc 0
+    seed 11: 48 programs, 17 loadings, 36 blocks, 0 refused; lost of open 0/36 rest 0/29 loader 0/1 opener 2/2 byloader 0/0 other 10/10; kept for nobo
+[qa-SYl] play D 12 600 : rc 0
+    seed 12: 37 programs, 13 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/30 loader 0/1 opener 3/3 byloader 0/3 other 10/10; kept for nobo
+[qa-SYl] play D 13 600 : rc 0
+    seed 13: 52 programs, 22 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/14 loader 0/0 opener 1/1 byloader 0/0 other 5/5; kept for nobody
+[qa-SYl] play D 14 600 : rc 0
+    seed 14: 35 programs, 11 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/24 loader 0/0 opener 2/2 byloader 0/0 other 5/5; kept for nobody
+
+##### qa-SYo
+[qa-SYo] Wait 3: rc 0
+[qa-SYo] play D 1 600 : rc 0
+    seed 1: 35 programs, 13 loadings, 43 blocks, 0 refused; lost of open 0/43 rest 0/34 loader 0/0 opener 0/3 byloader 0/1 other 0/14; kept for nobody
+[qa-SYo] play D 2 600 : rc 0
+    seed 2: 42 programs, 16 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/22 loader 0/0 opener 0/3 byloader 0/0 other 0/7; kept for nobody 
+[qa-SYo] play D 11 600 : rc 0
+    seed 11: 48 programs, 17 loadings, 36 blocks, 0 refused; lost of open 0/36 rest 0/29 loader 0/1 opener 0/2 byloader 0/0 other 0/11; kept for nobod
+[qa-SYo] play D 12 600 : rc 0
+    seed 12: 37 programs, 13 loadings, 39 blocks, 0 refused; lost of open 0/39 rest 0/30 loader 0/1 opener 0/3 byloader 0/3 other 0/10; kept for nobod
+[qa-SYo] play D 13 600 : rc 0
+    seed 13: 52 programs, 22 loadings, 24 blocks, 0 refused; lost of open 0/24 rest 0/14 loader 0/0 opener 0/1 byloader 0/0 other 0/5; kept for nobody
+[qa-SYo] play D 14 600 : rc 0
+    seed 14: 35 programs, 11 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/24 loader 0/0 opener 0/2 byloader 0/0 other 0/6; kept for nobody
+
+##### qb-1
+[qb-1] Wait 3: rc 0
+[qb-1] Echo l
+cuse one ovcu: rc 0
+    l
+[qb-1] cuse serve t 25: rc 0
+       serve t: 0 bytes a round
+[qb-1] cuse serve m 25: rc 0
+       serve m: 1552 bytes a round
+[qb-1] bare M: rc 0
+       M: unloaded yes, block LOST
+[qb-1] bare q: rc 0
+       q: unloaded yes, block whole
+[qb-1] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+          static object made
+
+##### qc-1
+[qc-1] Wait 3: rc 0
+[qc-1] Echo l
+cuse one ovcu: rc 0
+    l
+[qc-1] cuse serve t 25 0: rc 0
+       serve t0: 0 bytes a round
+[qc-1] cuse serve m 25 0: rc 0
+       serve m0: 0 bytes a round
+[qc-1] cuse serve M 25 0: rc 0
+       serve M0: 0 bytes a round
+[qc-1] cuse serve o 25 0: rc 0
+       serve o0: 0 bytes a round
+[qc-1] bare M: rc 0
+       M: unloaded yes, block LOST
+
+##### qc-2
+[qc-2] Wait 3: rc 0
+[qc-2] Echo l: rc 0
+    l
+[qc-2] cuse one oMcuwF: rc 0
+       unloaded: yes
+       block whole
+[qc-2] cuse one oMcuw: rc 0
+       unloaded: yes
+       block whole
+
+##### qc-3
+[qc-3] Wait 3: rc 0
+[qc-3] Echo l: rc 0
+    l
+[qc-3] Run cuse one ogvvvcu: rc 0
+       g 1
+       v 1
+       v 2
+       v 3
+       unloaded: yes
+[qc-3] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 48 ticks, code 7
+      c: ended after 12 ticks, code 7
+      m: ended after 12 ticks, code 7
+[qc-3] ends bBeEr: rc 0
+      b: ended after 12 ticks, code 7
+      B: ended after 18 ticks, code 7
+      e: ended after 12 ticks, code 7
+      E: ended after 12 ticks, code 7
+      r: ended after 12 ticks, code 7
+[qc-3] living RAM:v: rc 0
+      lent handle 41b4ac30
+      rc 0; the script's output:
+        | begin
+        |   k the library keeps a copy of my output, number 63
+        | B: log
+        |   l 7, errno of the library 0
+        | end
+      after its end:
+      K behind the library's number 63: handle 0; my output 421EEDE0: none
+      l -1, errno of the library 9
+      the file has 5 lines now
+
+##### qu-1
+[qu-1] Wait 3: rc 0
+[qu-1] Echo l: rc 0
+    l
+[qu-1] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+[qu-1] cuse one f: rc 0
+          begun, [qu-1] cuse one osc: rc 0
+       s 1
+[qu-1] cuse one osAvcul: rc 0
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+
+##### qu-2
+[qu-2] Wait 3: rc 0
+[qu-2] Echo l: rc 0
+    l
+[qu-2] cuse one ot: DID NOT END
+       t [qu-2] Echo after: DID NOT END
+[qu-2] bare s: DID NOT END
+    RUN INCOMPLETE
+
+##### qu-3
+[qu-3] Wait 3: rc 0
+[qu-3] Echo l: rc 0
+    l
+[qu-3] cuse one oa: DID NOT END
+       a [qu-3] Echo after $RC: DID NOT END
+[qu-3] cuse one ovcu: DID NOT END
+[qu-3] cuse one l: DID NOT END
+    RUN INCOMPLETE
+
+##### qu-4
+[qu-4] Wait 3: rc 0
+[qu-4] Echo l: rc 0
+    l
+[qu-4] muse N a: DID NOT END
+[qu-4] Echo after $RC: DID NOT END
+[qu-4] muse N s: DID NOT END
+[qu-4] musedos N a: DID NOT END
+[qu-4] Echo after $RC: DID NOT END
+[qu-4] muse N s: DID NOT END
+    RUN INCOMPLETE
+
+##### qu-5
+[qu-5] Wait 3: rc 0
+[qu-5] Echo l: rc 0
+    l
+[qu-5] bare p: rc 0
+       p: block whole, errno there 5, here 0, file: "from the process, completed by the program"
+[qu-5] bare t: rc 0
+       t: block whole, errno there 5, here 0
+[qu-5] bare M: rc 0
+       M: unloaded yes, block whole
+[qu-5] bare q: rc 0
+       q: unloaded yes, block whole
+
+##### qu-6
+[qu-6] Wait 3: rc 0
+[qu-6] Echo l
+cuse one ovcu: rc 0
+    l
+[qu-6] cuse serve t 25: rc 0
+       serve t: 81164 bytes a round
+[qu-6] cuse serve m 25: rc 0
+       serve m: 81140 bytes a round
+[qu-6] cuse serve M 25: rc 0
+       serve M: 81140 bytes a round
+[qu-6] cuse serve G 25: rc 0
+       serve G: 81140 bytes a round
+[qu-6] cuse serve o 25: rc 0
+       serve o: 0 bytes a round
+
+##### qu-7
+[qu-7] Wait 3: rc 0
+[qu-7] Echo l: rc 0
+    l
+[qu-7] fdlate h: rc 0
+       fd.library in memory: no
+[qu-7] fdlate: rc 0
+       at first in memory: no
+       number 3, first write 4
+       fd.library can be found now: second write -1, errno 9
+       close -1, errno 9
+[qu-7] fdlate s: rc 0
+       rename: error 203
+       fd.library in memory: yes
+[qu-7] ends log: rc 0
+
+##### ra-0
+[ra-0] Wait 3: rc 0
+[ra-0] play D 1 300 : DID NOT END
+[ra-0] play D 2 300 : DID NOT END
+[ra-0] play D 3 300 : DID NOT END
+    TRAP:
+    Task : 0x0000000049B67040 - play
+    Error: 0x80000004 - Illegal instruction
+    PC   : 0x000000005083D4B2
+    Module kernel Segment 1 .text (0x0000000050836000) Offset 0x00000000000074B2
+    RUN INCOMPLETE
+
+##### ra-1
+[ra-1] Wait 3: rc 0
+[ra-1] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ra-1] Echo x
+muse N a
+Echo after $RC: rc 0
+    x
+[ra-1] muse N s: rc 0
+    N: library's stderr
+      s 0
+[ra-1] muse 0 u: rc 0
+      u library hex 12
+[ra-1] answer off: rc 0
+          answered: Program 'muse' aborted.
+
+##### ra-2
+[ra-2] Wait 3: rc 0
+[ra-2] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ra-2] Echo x
+musedos N a
+Echo after $RC: rc 0
+    x
+[ra-2] muse N s: rc 0
+    N: library's stderr
+      s 0
+[ra-2] answer off: rc 0
+          answered: Program 'musedos' aborted.
+
+##### ra-3
+[ra-3] Wait 3: rc 0
+[ra-3] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ra-3] Echo x
+cuse one ovoa
+Echo after $RC: rc 0
+    x
+[ra-3] cuse one ovcu: rc 0
+       v 2
+       unloaded: NO
+[ra-3] cuse one l: rc 0
+          static object made
+[ra-3] answer off: rc 0
+          answered: Program 'cuse' aborted.
+
+##### ra-4
+[ra-4] Wait 3: rc 0
+[ra-4] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ra-4] Echo x
+cuse one ot
+Echo after $RC: rc 0
+    x
+[ra-4] answer off: rc 0
+          no requester
+
+##### ra-5
+[ra-5] Wait 3: rc 0
+[ra-5] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ra-5] Echo x
+cuse one oe
+Echo after $RC: DID NOT END
+    x
+[ra-5] answer off: DID NOT END
+    TRAP:
+    Task : 0x000000004277CAA0 - cuse
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x000000004229B73D
+    Module stdc.library Segment 1 .text (0x0000000042294780) Offset 0x0000000000006FBD
+    Function __stdc_jmp2exit (0x000000004229B4B0) Offset 0x000000000000028D
+    RUN INCOMPLETE
+
+##### ra-M.2-p
+[ra-M.2-p] Wait 3: rc 0
+[ra-M.2-p] play D 1 300 : rc 0
+    seed 1: 22 programs, 7 loadings, 17 blocks, 0 refused; lost of open 0/17 rest 0/14 loader 0/0 opener 0/1 byloader 0/0 other 0/3; kept for nobody 0
+[ra-M.2-p] play D 2 300 : rc 0
+    seed 2: 20 programs, 11 loadings, 20 blocks, 0 refused; lost of open 0/20 rest 0/13 loader 0/0 opener 0/3 byloader 0/0 other 0/7; kept for nobody 
+[ra-M.2-p] play D 3 300 : rc 0
+    seed 3: 26 programs, 5 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/25 loader 0/0 opener 0/0 byloader 0/0 other 0/1; kept for nobody 0
+
+##### ru-1
+[ru-1] Wait 3: rc 0
+[ru-1] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ru-1] Echo x
+muse N a
+Echo after $RC: DID NOT END
+    x
+[ru-1] muse N s: DID NOT END
+[ru-1] muse 0 u: DID NOT END
+[ru-1] answer off: DID NOT END
+    TRAP:
+    Task : 0x00000000421DC940 - muse
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042162B72
+    Module stdc.library Segment 1 .text (0x000000004215C160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x00000000421629E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### ru-2
+[ru-2] Wait 3: rc 0
+[ru-2] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ru-2] Echo x
+musedos N a
+Echo after $RC: DID NOT END
+    x
+[ru-2] muse N s: DID NOT END
+[ru-2] answer off: DID NOT END
+    TRAP:
+    Task : 0x0000000042F75280 - musedos
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042943B72
+    Module stdc.library Segment 1 .text (0x000000004293D160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x00000000429439E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### ru-3
+[ru-3] Wait 3: rc 0
+[ru-3] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ru-3] Echo x
+cuse one ovoa
+Echo after $RC: DID NOT END
+    x
+[ru-3] cuse one ovcu: DID NOT END
+[ru-3] cuse one l: DID NOT END
+[ru-3] answer off: DID NOT END
+    TRAP:
+    Task : 0x0000000043036020 - cuse
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042B62B72
+    Module stdc.library Segment 1 .text (0x0000000042B5C160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000042B629E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### ru-4
+[ru-4] Wait 3: rc 0
+[ru-4] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ru-4] Echo x
+cuse one ot
+Echo after $RC: DID NOT END
+    x
+[ru-4] answer off: DID NOT END
+    TRAP:
+    Task : 0x0000000043454FD0 - cuse
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042F81B72
+    Module stdc.library Segment 1 .text (0x0000000042F7B160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000042F819E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### ru-5
+[ru-5] Wait 3: rc 0
+[ru-5] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ru-5] Echo x
+cuse one oe
+Echo after $RC: DID NOT END
+    x
+[ru-5] answer off: DID NOT END
+    TRAP:
+    Task : 0x0000000043279FD0 - cuse
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042DA6B72
+    Module stdc.library Segment 1 .text (0x0000000042DA0160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000042DA69E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### sa-1
+[sa-1] Wait 3: rc 0
+[sa-1] Echo l: rc 0
+    l
+[sa-1] ends A0: rc 0
+      A: ended after 12 ticks, code 7
+      0: ended after 12 ticks, code 7
+[sa-1] ends nc: rc 0
+      n: ended after 12 ticks, code 7
+      c: ended after 14 ticks, code 7
+[sa-1] muse 0 u: rc 0
+      u library hex 12
+[sa-1] cuse one ovcu: rc 0
+       v 1
+       unloaded: yes
+[sa-1] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16765952          2576      16768528      16765888
+    fast     240236544      11413008     251649552     133861024
+    total    257002496      13393390     270395886     133861024
+
+##### sa-2
+[sa-2] Wait 3: rc 0
+[sa-2] Echo x
+Run >NIL: answer
+Wait 1
+cuse one ovoa
+Echo >RAM:rc $RC: rc 0
+    x
+[sa-2] Type RAM:rc: rc 0
+    20
+
+##### su-1
+[su-1] Wait 3: rc 0
+[su-1] Echo l: rc 0
+    l
+[su-1] ends A0: rc 0
+      A: ended after 12 ticks, code 7
+      0: ended after 12 ticks, code 7
+[su-1] ends nc: rc 0
+      n: ended after 12 ticks, code 7
+      c: ended after 12 ticks, code 7
+[su-1] muse 0 u: rc 0
+      u library hex 12
+
+##### suite-b
+finished 1082 s
+
+##### suite-g3
+finished 1087 s
+
+##### suite-s2a
+finished 588 s
+
+##### suite-s5a
+finished 584 s
+
+##### suite-s7a
+finished 565 s
+
+##### suite-s8a
+finished 552 s
+
+##### suite-s9a
+
+##### suite-s9b
+finished 537 s
+
+##### t-f1a64
+[t-f1a64] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+[t-f1a64] bare M: rc 0
+       M: unloaded yes, block LOST
+[t-f1a64] cuse serve t 15: rc 0
+       serve t: 0 bytes a round
+
+##### t-f1pc
+[t-f1pc] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+[t-f1pc] bare M: rc 0
+       M: unloaded yes, block LOST
+[t-f1pc] cuse serve t 15: rc 0
+       serve t: 0 bytes a round
+
+##### t-g1m68k
+[t-g1m68k] Wait 5: rc 0
+[t-g1m68k] ends A: rc 0
+      A: ended after 12 ticks, code 128728560
+[t-g1m68k] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+          atexit() function RAN
+          object in a function ENDED
+          static object ENDED
+[t-g1m68k] bare M: rc 0
+       M: unloaded yes, block LOST
+[t-g1m68k] cuse serve t 4: rc 0
+       serve t: 71651288 bytes a round
+
+##### t-h1m68k
+[t-h1m68k] Wait 5: rc 0
+[t-h1m68k] cuse serve t 8: rc 0
+       serve t: 0 bytes a round
+[t-h1m68k] cuse one oe: rc 3
+       e [t-h1m68k] ends 0: rc 0
+      0: ended after 12 ticks, code 129324568
+
+##### t-k1a64
+[t-k1a64] ends A: rc 0
+      A: ended after 14 ticks, code 7
+[t-k1a64] ends A: rc 0
+      A: ended after 10 ticks, code 7
+[t-k1a64] ends 0: rc 0
+      0: ended after 12 ticks, code 7
+
+##### t-k1m68k
+[t-k1m68k] Wait 5: rc 0
+[t-k1m68k] ends A: rc 0
+      A: ended after 14 ticks, code 130769720
+[t-k1m68k] ends 0: DID NOT END
+[t-k1m68k] ends a: DID NOT END
+    TRAP:
+    #                         Task : 0x0784AF50 - ends one                         #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00F97010
+    PC: 00F97010
+    RUN INCOMPLETE
+
+##### t-k1pc
+[t-k1pc] ends A: rc 0
+      A: ended after 12 ticks, code 7
+[t-k1pc] ends A: rc 0
+      A: ended after 12 ticks, code 7
+[t-k1pc] ends 0: rc 0
+      0: ended after 12 ticks, code 7
+[t-k1pc] ends a: rc 0
+      a: DID NOT END in 5 s
+[t-k1pc] where ends pthread: rc 0
+         ends StarterFunc+2a2
+         Kickstart ELF InternalObtainSemaphore+16e
+         dos.library +0
+         dos.library CallEntry+c9
+         ends StarterFunc+0
+         dos.library CallEntry+6a
+         dos.library +0
+         ends StarterFunc+0
+         dos.library CallProgram+8b
+         ends _pthread_users+0
+         ends _pthread_last_one+0
+         dos.library +0
+         ends StarterFunc+0
+         Kickstart ELF TaskExitStub+0
+      'pthread thread #1              ' waits for 00000100
+         Kickstart ELF Exec_53_Wait+67
+         dos.library +0
+         dos.library +0
+         dos.library internal_WaitPkt+56
+         dos.library dopacket+190
+         posixc.library SysBase+0
+         dos.library dopacket5f+1a
+         dos.library Dos_7_Read+35
+         posixc.library __dos64_read+14b
+         posixc.library read+50
+         ends StarterFunc+0
+         ends thread+a1
+         ends StarterFunc+2a2
+         Kickstart ELF InternalObtainSemaphore+16e
+         dos.library +0
+         dos.library CallEntry+c9
+         ends StarterFunc+0
+         dos.library CallEntry+6a
+         dos.library +0
+         ends StarterFunc+0
+         dos.library CallProgram+8b
+         ends _pthread_users+0
+      'ends one' waits for 00000010
+         Kickstart ELF Exec_53_Wait+67
+         Kickstart ELF Exec_79_WaitIO+40
+         Kickstart ELF Exec_76_DoIO+4e
+         dos.library +0
+         dos.library Dos_33_Delay+118
+         ends __LEFT_END__+0
+         ends __pthread_Exit_Func+dd
+         ends _set_call_funcs+62
+         ends SysBase+0
+         ends WBenchMsg+0
+         ends DOSBase+0
+         ends __startup_initexit+81
+         ends __startup_fromwb+41
+
+##### t-k2pc
+[t-k2pc] ends A: rc 0
+      A: ended after 14 ticks, code 7
+[t-k2pc] ends 0: rc 0
+      0: ended after 10 ticks, code 7
+[t-k2pc] ends a: rc 0
+      a: DID NOT END in 5 s
+[t-k2pc] cuse one ogsAvcul: rc 0
+       g 1
+       s 1
+       A 0
+       v 1
+       unloaded: yes
+          static object made
+          object in a function made
+[t-k2pc] bare M: rc 0
+       M: unloaded yes, block whole
+[t-k2pc] cuse serve t 15: rc 0
+       serve t: 80328 bytes a round
+
+##### t-n1m68k
+[t-n1m68k] Wait 5: rc 0
+[t-n1m68k] ends A: rc 0
+      A: ended after 12 ticks, code 129071816
+[t-n1m68k] ends 0: rc 0
+      0: ended after 10 ticks, code 129071816
+[t-n1m68k] ends A: DID NOT END
+      A: ended after 10 ticks, code 129071816
+    TRAP:
+    #                         Task : 0x07831638 - ends one                         #
+    #             Error: 0x80000002 - Hardware bus fault/address error             #
+    PC   : 0x00F96E44
+    PC: 00F96E44
+    RUN INCOMPLETE
+
+##### t-n2m68k
+[t-n2m68k] Wait 5: rc 0
+[t-n2m68k] ends 0: rc 0
+      0: ended after 12 ticks, code 128937280
+[t-n2m68k] ends 0: rc 0
+      0: ended after 12 ticks, code 128937280
+[t-n2m68k] ends A: rc 0
+      A: ended after 14 ticks, code 128937280
+[t-n2m68k] ends 0: rc 0
+      0: ended after 10 ticks, code 128937280
+
+##### t-w1pc
+[t-w1pc] ends A: rc 0
+      A: DID NOT END in 5 s
+[t-w1pc] where ends pthread: rc 0
+      'ends one' waits for 00010000
+         Kickstart ELF Exec_53_Wait+67
+         Kickstart ELF Kernel_53_KrnSpinUnLock+0
+         Kickstart ELF Kernel_52_KrnSpinLock+0
+         Kickstart ELF Exec_64_WaitPort+87
+         intuition.library +0
+         intuition.library sysreqhandler_intern+b4
+         dos.library err_Strings+591
+         intuition.library Intuition_98_EasyRequestArgs+44
+         dos.library Dos_81_DisplayError+100
+         dos.library err_Strings+591
+         dos.library err_Strings+47c
+         Kickstart ELF InternalObtainSemaphore+16e
+         Kickstart ELF _Exec_23_Permit+26
+         dos.library Dos_80_ErrorReport+2b9
+         dos.library err_Strings+47c
+         dos.library +0
+         dos.library Dos_ListLockFlags+0
+         locale.library __code_table_to_upper+0
+         dos.library Dos_110_UnLockDosList+57
+         dos.library +0
+         dos.library Dos_107_GetDeviceProc+236
+         locale.library Locale_30_StrnCmp+49
+
+##### ta-L
+[ta-L] Wait 3: rc 0
+[ta-L] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ta-L] Echo x
+abrt L h
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-L] Type RAM:rc: rc 0
+    code 0
+[ta-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+[ta-L] Echo x
+abrt L
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-L] Type RAM:rc: rc 0
+    code 0
+[ta-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+[ta-L] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+[ta-L] muse 0 u: rc 0
+      u library hex 12
+
+##### ta-P
+[ta-P] Wait 3: rc 0
+[ta-P] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ta-P] Echo x
+abrt P h
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-P] Type RAM:rc: rc 0
+    code 0
+[ta-P] abrt s: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+[ta-P] Echo x
+abrt P
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-P] Type RAM:rc: rc 0
+    code 0
+[ta-P] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+[ta-P] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+[ta-P] muse 0 u: rc 0
+      u library hex 12
+
+##### ta-l
+[ta-l] Wait 3: rc 0
+[ta-l] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ta-l] Echo x
+abrt l h
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-l] Type RAM:rc: rc 0
+    code 20
+[ta-l] abrt s: rc 0
+[ta-l] Echo x
+abrt l
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-l] Type RAM:rc: rc 0
+    code 20
+[ta-l] abrt s: rc 0
+[ta-l] answer off: rc 0
+          answered: Program 'abrt' aborted.
+[ta-l] muse 0 u: rc 0
+      u library hex 12
+
+##### ta-p
+[ta-p] Wait 3: rc 0
+[ta-p] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[ta-p] Echo x
+abrt p h
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-p] Type RAM:rc: rc 0
+    code 20
+[ta-p] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[ta-p] Echo x
+abrt p
+Echo >RAM:rc code $RC: rc 0
+    x
+[ta-p] Type RAM:rc: rc 0
+    code 20
+[ta-p] abrt s: rc 0
+          set EXIT of the program ran
+[ta-p] answer off: rc 0
+          answered: Program 'abrt' aborted.
+[ta-p] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-L
+[tb-L] Wait 3: rc 0
+[tb-L] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-L] Echo x
+abrt L h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-L] Type RAM:rc: rc 0
+    code 20
+[tb-L] abrt s: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-L] Echo x
+abrt L
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-L] Type RAM:rc: rc 0
+    code 20
+[tb-L] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-L] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+[tb-L] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-P
+[tb-P] Wait 3: rc 0
+[tb-P] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-P] Echo x
+abrt P h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-P] Type RAM:rc: rc 0
+    code 20
+[tb-P] abrt s: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-P] Echo x
+abrt P
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-P] Type RAM:rc: rc 0
+    code 20
+[tb-P] abrt s: rc 0
+          main() WENT ON: the program did not end
+          set EXIT of the program ran
+[tb-P] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+[tb-P] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-l
+[tb-l] Wait 3: rc 0
+[tb-l] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-l] Echo x
+abrt l h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-l] Type RAM:rc: rc 0
+    code 20
+[tb-l] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[tb-l] Echo x
+abrt l
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-l] Type RAM:rc: rc 0
+    code 20
+[tb-l] abrt s: rc 0
+          set EXIT of the program ran
+[tb-l] answer off: rc 0
+          answered: Program 'abrt' aborted.
+[tb-l] muse 0 u: rc 0
+      u library hex 12
+
+##### tb-p
+[tb-p] Wait 3: rc 0
+[tb-p] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tb-p] Echo x
+abrt p h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-p] Type RAM:rc: rc 0
+    code 20
+[tb-p] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[tb-p] Echo x
+abrt p
+Echo >RAM:rc code $RC: rc 0
+    x
+[tb-p] Type RAM:rc: rc 0
+    code 20
+[tb-p] abrt s: rc 0
+          set EXIT of the program ran
+[tb-p] answer off: rc 0
+          answered: Program 'abrt' aborted.
+[tb-p] muse 0 u: rc 0
+      u library hex 12
+
+##### tc-1
+[tc-1] Wait 3: rc 0
+[tc-1] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tc-1] Echo x
+cuse one oe
+Echo >RAM:rc code $RC: rc 0
+    x
+[tc-1] Type RAM:rc: rc 0
+    code 3
+[tc-1] cuse one ovcu: rc 0
+       v 1
+       unloaded: NO
+[tc-1] Echo x
+musedos N a
+Echo >RAM:rc code $RC: rc 0
+    x
+[tc-1] Type RAM:rc: rc 0
+    code 20
+[tc-1] answer off: rc 0
+          answered: Program 'musedos' aborted.
+
+##### tc-2
+[tc-2] Wait 3: rc 0
+[tc-2] Echo l: rc 0
+    l
+[tc-2] abrt p h: rc 20
+[tc-2] Type T:abrt.log: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+[tc-2] abrt s: rc 0
+          handler of the program RAN
+          set EXIT of the program ran
+
+##### tc-3
+[tc-3] Wait 3: rc 0
+[tc-3] Echo l: rc 0
+    l
+[tc-3] abrt P h: rc 0
+[tc-3] Type T:abrt.log: rc 0
+          handler of the program RAN
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+
+##### tc-4
+[tc-4] Wait 3: rc 0
+[tc-4] Echo l: rc 0
+    l
+[tc-4] abrt P i: rc 0
+[tc-4] Type T:abrt.log: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+[tc-4] abrt s: rc 0
+          main() WENT ON: the program did not end
+          atexit() function of the program ran: WRONG
+          set EXIT of the program ran
+
+##### tu-L
+[tu-L] Wait 3: rc 0
+[tu-L] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-L] Echo x
+abrt L h
+Echo >RAM:rc code $RC: DID NOT END
+    x
+[tu-L] Type RAM:rc: DID NOT END
+[tu-L] abrt s: DID NOT END
+[tu-L] Echo x
+abrt L
+Echo >RAM:rc code $RC: DID NOT END
+[tu-L] Type RAM:rc: DID NOT END
+[tu-L] abrt s: DID NOT END
+[tu-L] answer off: DID NOT END
+[tu-L] muse 0 u: DID NOT END
+    TRAP:
+    Task : 0x0000000043431C90 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000042D77B72
+    Module stdc.library Segment 1 .text (0x0000000042D71160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000042D779E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### tu-P
+[tu-P] Wait 3: rc 0
+[tu-P] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-P] Echo x
+abrt P h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-P] Type RAM:rc: rc 0
+    code 0
+[tu-P] abrt s: rc 0
+[tu-P] Echo x
+abrt P
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-P] Type RAM:rc: rc 0
+    code 0
+[tu-P] abrt s: rc 0
+[tu-P] answer off: rc 0
+[tu-P] muse 0 u: rc 0
+      u library hex 12
+
+##### tu-l
+[tu-l] Wait 3: rc 0
+[tu-l] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-l] Echo x
+abrt l h
+Echo >RAM:rc code $RC: DID NOT END
+    x
+[tu-l] Type RAM:rc: DID NOT END
+[tu-l] abrt s: DID NOT END
+[tu-l] Echo x
+abrt l
+Echo >RAM:rc code $RC: DID NOT END
+[tu-l] Type RAM:rc: DID NOT END
+[tu-l] abrt s: DID NOT END
+[tu-l] answer off: DID NOT END
+[tu-l] muse 0 u: DID NOT END
+    TRAP:
+    Task : 0x0000000042037060 - abrt
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000041B69B72
+    Module stdc.library Segment 1 .text (0x0000000041B63160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x0000000041B699E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### tu-p
+[tu-p] Wait 3: rc 0
+[tu-p] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[tu-p] Echo x
+abrt p h
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-p] Type RAM:rc: rc 0
+    code 20
+[tu-p] abrt s: rc 0
+[tu-p] Echo x
+abrt p
+Echo >RAM:rc code $RC: rc 0
+    x
+[tu-p] Type RAM:rc: rc 0
+    code 20
+[tu-p] abrt s: rc 0
+[tu-p] answer off: rc 0
+[tu-p] muse 0 u: rc 0
+      u library hex 12
+
+##### va-1
+[va-1] Wait 3: rc 0
+[va-1] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[va-1] Echo x
+muse N Z
+Wait 2
+Echo y: rc 0
+    x
+[va-1] muse 0 u: rc 0
+      u library hex 12
+[va-1] answer off: rc 0
+          answered: Program 'pthread thread #1              ' aborted.
+    TRAP:
+    Task : 0x00000000412DA550 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000041264A70
+    Module stdc.library Segment 1 .text (0x000000004125D980) Offset 0x00000000000070F0
+    Function __stdc_jmp2exit (0x0000000041264860) Offset 0x0000000000000210
+
+##### va-10
+[va-10] Wait 3: rc 0
+[va-10] holder 10: rc 0
+    holder: 10
+[va-10] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb y
+Echo >RAM:fd/c y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[va-10] Type RAM:e1: rc 0
+[va-10] CD RAM:
+gfind fd nosuchpath -type f -exec nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+[va-10] Type RAM:e2: rc 0
+    : 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+    : 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+    : 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+    : 'nosuchpath': No such file or directory
+[va-10] Echo end: rc 0
+    end
+
+##### va-2
+[va-2] Wait 3: rc 0
+[va-2] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[va-2] Echo x
+muse N Z
+Wait 2
+Echo y: rc 0
+    x
+[va-2] muse 0 u: rc 0
+      u library hex 12
+[va-2] answer off: rc 0
+    TRAP:
+    Task : 0x0000000041525680 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000041560B72
+    Module stdc.library Segment 1 .text (0x000000004155A160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x00000000415609E0) Offset 0x0000000000000192
+
+##### va-3
+[va-3] Wait 3: rc 0
+[va-3] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[va-3] afterab: rc 0
+          printed
+          exit function ran
+[va-3] afterab a: rc 20
+[va-3] afterab: rc 0
+          printed
+          exit function ran
+[va-3] afterab: rc 0
+          printed
+          exit function ran
+
+##### va-4
+[va-4] Wait 3: rc 0
+[va-4] Echo l: rc 0
+    l
+[va-4] afterab: rc 0
+          printed
+          exit function ran
+[va-4] afterab a: rc 20
+[va-4] afterab: rc 0
+          printed
+          exit function ran
+
+##### va-u
+[va-u] Wait 3: rc 0
+[va-u] MakeDir RAM:fd
+Echo >RAM:fd/a x
+Echo >RAM:fd/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb y
+Echo >RAM:fd/c y
+CD RAM:
+gfind fd -type f *>RAM:e1: rc 0
+[va-u] Type RAM:e1: rc 0
+[va-u] CD RAM:
+gfind fd nosuchpath -type f -exec nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+[va-u] Type RAM:e2: rc 0
+    : 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+    : 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+    : 'nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn
+    : 'nosuchpath': No such file or directory
+[va-u] Echo end: rc 0
+    end
+
+##### wa-1
+[wa-1] Wait 3: rc 0
+[wa-1] Echo l: rc 0
+    l
+[wa-1] Echo x
+muse N Z
+Wait 2
+Echo y: rc 0
+    x
+[wa-1] muse 0 u: rc 0
+      u library hex 12
+[wa-1] cuse one ovcu: rc 0
+       v 1
+       unloaded: yes
+[wa-1] Echo stillhere: rc 0
+    stillhere
+
+##### wa-2
+[wa-2] Wait 3: rc 0
+[wa-2] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[wa-2] Echo x
+muse N Z
+Wait 5
+Echo y: rc 0
+    x
+[wa-2] Wait 3: DID NOT END
+[wa-2] muse 0 u: DID NOT END
+[wa-2] Echo stillhere: DID NOT END
+    TRAP:
+    Task : 0x0000000042488120 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x00000000424ADA70
+    Module stdc.library Segment 1 .text (0x00000000424A6980) Offset 0x00000000000070F0
+    Function __stdc_jmp2exit (0x00000000424AD860) Offset 0x0000000000000210
+    RUN INCOMPLETE
+
+##### wa-3
+[wa-3] Wait 3: rc 0
+[wa-3] Echo l: rc 0
+    l
+[wa-3] Echo x
+muse N j
+Wait 1
+Echo y: rc 0
+    x
+[wa-3] Type T:mlib.end: rc 0
+        the library's own handler: this thread ends
+[wa-3] muse 0 u: rc 0
+      u library hex 12
+[wa-3] cuse one ovcu: rc 0
+       v 1
+       unloaded: yes
+[wa-3] Echo stillhere: rc 0
+    stillhere
+
+##### wa-4
+[wa-4] Wait 3: rc 0
+[wa-4] Echo l: rc 0
+    l
+[wa-4] Echo x
+muse N j
+Wait 1
+Echo y: rc 0
+    x
+[wa-4] Type T:mlib.end: rc 0
+        the library's own handler: this thread ends
+[wa-4] muse 0 u: rc 0
+      u library hex 12
+[wa-4] cuse one ovcu: rc 0
+       v 1
+       unloaded: yes
+[wa-4] Echo stillhere: rc 0
+    stillhere
+
+##### wa-5
+[wa-5] Wait 3: rc 0
+[wa-5] Echo x
+Run >NIL: answer
+Wait 1: rc 0
+    x
+[wa-5] Echo x
+muse N Z
+Wait 5
+Echo y: rc 0
+    x
+[wa-5] Wait 3: DID NOT END
+[wa-5] muse 0 u: DID NOT END
+[wa-5] Echo stillhere: DID NOT END
+    TRAP:
+    Task : 0x00000000417E6730 - pthread thread #1              
+    Error: 0x80080000 - Unknown CPU error
+    PC   : 0x0000000041846B72
+    Module stdc.library Segment 1 .text (0x0000000041840160) Offset 0x0000000000006A12
+    Function __stdc_jmp2exit (0x00000000418469E0) Offset 0x0000000000000192
+    RUN INCOMPLETE
+
+##### wa-6
+[wa-6] Wait 3: rc 0
+[wa-6] ends A: rc 0
+      A: ended after 12 ticks, code 7
+[wa-6] ends A: rc 0
+      A: ended after 12 ticks, code 7
+[wa-6] ends a: rc 0
+      a: DID NOT END in 5 s
+
+##### y-1
+[p2y1] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 6 ticks
+[p2y1] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241453664      10195888     251649552     141946528
+    total    258222112      12178629     270400741     141946528
+[p2y1] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241471744      10177808     251649552     141946528
+    total    258240192      12160549     270400741     141946528
+
+##### y-2
+[p2y2] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 6 ticks
+[p2y2] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     242006992       9642560     251649552     126828672
+    total    258775440      11625237     270400677     126828672
+[p2y2] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     242024880       9624672     251649552     126828672
+    total    258793328      11607349     270400677     126828672
+
+##### y-3
+[p2y3] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 6 ticks
+[p2y3] Avail FLUSH: DID NOT END
+[p2y3] Avail FLUSH: DID NOT END
+    TRAP:
+    Task : 0x0000000042B64780 - EMU
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000400AAAA5
+    Module emul-handler Segment 1 .text (0x00000000400A69C0) Offset 0x00000000000040E5
+    Function EmulHandlerMain (0x00000000400A9760) Offset 0x0000000000001345
+    RUN INCOMPLETE
+
+##### y-4
+[p2y4] mrace 50 make: rc 0
+    ok  race: 0 damaged, 0 refused; 4 ticks
+[p2y4] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241453616      10195936     251649552     123856064
+    total    258222064      12178677     270400741     123856064
+[p2y4] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241471568      10177984     251649552     123856064
+    total    258240016      12160725     270400741     123856064
+
+##### y-5
+[p2y5] mown spill: rc 0
+       the program that ended as it should left 0 bytes
+    ok  spill: what a program does not free comes back when it ends, whoever ran before
+[p2y5] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241369968      10279584     251649552     133586592
+    total    258138416      12262325     270400741     133586592
+[p2y5] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241387776      10261776     251649552     133586592
+    total    258156224      12244517     270400741     133586592
+
+##### y-6
+[p2y6] mshare same: rc 0
+       base 0000000043043300 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 00000000430167d0 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 0000000043017de0 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 000000004304b6d0 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 000000004304cce0 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 000000004304e2f0 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 000000004304f900 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+       base 00000000431720c0 memory 0000000042f413e0 pool 63727473006e6977 used by 256 bases
+    same: 8 programs left 392176 bytes
+[p2y6] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241926208       9723344     251649552     133901984
+    total    258694656      11706021     270400677     133901984
+[p2y6] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241915232       9734320     251649552     133901984
+    total    258683680      11716997     270400677     133901984
+[p2y6] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 2 ticks
+[p2y6] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768320           208      16768528      16768288
+    fast     240923872      10725680     251649552     133901984
+    total    257692192      12708485     270400677     133901984
+[p2y6] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+
+##### y-7
+[p2y7] mrace 50 make: rc 0
+    ok  race: 0 damaged, 0 refused; 6 ticks
+[p2y7] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     242009728       9639824     251649552     122621600
+    total    258778176      11609562     270387738     122621600
+[p2y7] mrace 50 make: rc 0
+    ok  race: 0 damaged, 0 refused; 1 ticks
+[p2y7] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768320           208      16768528      16768288
+    fast     241049536      10600016     251649552     122621600
+    total    257817856      12569882     270387738     122621600
+
+##### y-8
+[p2y8] mshare same: rc 0
+       base 0000000043600600 memory 0000000043564bb0 pool 00000000436d4fd0 used by 1 bases
+       base 0000000043603c20 memory 00000000435c8fb0 pool 00000000436e5fe0 used by 1 bases
+       base 00000000435cd7b0 memory 0000000043604700 pool 0000000043737000 used by 1 bases
+       base 0000000043749090 memory 00000000436048e0 pool 0000000043749620 used by 1 bases
+       base 000000004375d6c0 memory 0000000043604c00 pool 000000004375dc50 used by 1 bases
+       base 0000000043771cf0 memory 00000000435c5820 pool 0000000043772280 used by 1 bases
+       base 0000000043786320 memory 00000000435c5a00 pool 00000000437868b0 used by 1 bases
+       base 000000004379a950 memory 00000000435c5be0 pool 000000004379aee0 used by 1 bases
+    same: 8 programs left 940544 bytes
+[p2y8] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     240824096      10825456     251649552     139255456
+    total    257592544      12808197     270400741     139255456
+[p2y8] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 1 ticks
+[p2y8] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768320           208      16768528      16768288
+    fast     239825456      11824096     251649552     139255456
+    total    256593776      13806965     270400741     139255456
+
+##### y-9
+[p2y9] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 7 ticks
+[p2y9] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241453376      10196176     251649552     133283488
+    total    258221824      12178917     270400741     133283488
+[p2y9] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16768448            80      16768528      16768448
+    fast     241471392      10178160     251649552     133283488
+    total    258239840      12160901     270400741     133283488
+[p2y9] mown two: rc 0
+    ok  two: each opening has a state of its own
+    ok  two: memory may cross
+    ok  two: a block stays when the opening it came through is closed
+[p2y9] mrace 5000: rc 0
+    ok  race: 0 damaged, 0 refused; 3 ticks
+[p2y9] Avail FLUSH: rc 0
+    Type     Available        In-Use       Maximum       Largest
+    chip      16767392          1136      16768528      16767344
+    fast     239744720      11904832     251649552     133283488
+    total    256512112      13888629     270400741     133283488
+
+##### y1
+[y1] Wait 3: rc 0
+[y1] ends nDwcm: rc 0
+      n: ended after 12 ticks, code 7
+      D: ended after 12 ticks, code 7
+      w: ended after 48 ticks, code 7
+      c: ended after 12 ticks, code 7
+      m: ended after 12 ticks, code 7
+
+##### y2
+[y2] Wait 3: rc 0
+[y2] ends bBeEr: rc 0
+      b: ended after 14 ticks, code 7
+      B: ended after 18 ticks, code 7
+      e: ended after 12 ticks, code 7
+      E: ended after 12 ticks, code 7
+      r: ended after 12 ticks, code 7
+
+##### y3-final
+   770488 owners, 1134633 memories, 1778579 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 361; at most 19 entries i
+with fault 6 in both searches:
+timeout: the monitored command dumped core
+/bin/bash: line 7: 1009495 Segmentation fault      timeout 20 .work/part2/y3 race 4 6
+(found)
+   at most 16 entries in one hold of the lock; exact in all
+
+##### y3
+[y3] Wait 3: rc 0
+[y3] cuse serve t 15: rc 0
+       serve t: 0 bytes a round
+[y3] cuse serve M 15: rc 0
+       serve M: 0 bytes a round
+[y3] cuse serve o 15: rc 0
+       serve o: 0 bytes a round
+[y3] left -p musedos: rc 0
+       one that ends as it should: 0 bytes
+       1 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       2 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       4 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       8 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+       16 programs: 0 bytes, 0 for each; bases: stdc 0 stdcio 0 posixc 0
+    ok  zero: C:musedos
+
+##### y4
+[y4] Wait 3: rc 0
+[y4] exits: rc 0
+[y4] cuse one f: rc 0
+          (none)
+[y4] bare p: rc 0
+       p: block whole, errno there 5, here 0, file: "from the process, completed by the program"
+[y4] bare q: rc 0
+       q: unloaded yes, block whole
+[y4] tleft: rc 0
+    tleft: object not found
+
+##### ya-SYm
+[ya-SYm] Wait 3: rc 0
+[ya-SYm] play D 11 900 : rc 0
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 14/14; kept for nobo
+[ya-SYm] play D 12 900 : rc 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 16/16; kept for nobo
+[ya-SYm] play D 13 900 : rc 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 9/9; kept for nobody
+[ya-SYm] play D 14 900 : rc 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 12/12; kept for nobo
+
+##### ya-SYn
+[ya-SYn] Wait 3: rc 0
+[ya-SYn] play D 11 900 : rc 0
+    seed 11: 63 programs, 19 loadings, 48 blocks, 0 refused; lost of open 0/48 rest 0/36 loader 0/1 opener 0/2 byloader 0/0 other 0/14; kept for nobod
+[ya-SYn] play D 12 900 : rc 0
+    seed 12: 58 programs, 15 loadings, 51 blocks, 0 refused; lost of open 0/51 rest 0/41 loader 0/1 opener 0/3 byloader 0/3 other 0/16; kept for nobod
+[ya-SYn] play D 13 900 : rc 0
+    seed 13: 76 programs, 28 loadings, 42 blocks, 0 refused; lost of open 0/42 rest 0/29 loader 0/0 opener 0/1 byloader 0/0 other 0/9; kept for nobody
+[ya-SYn] play D 14 900 : rc 0
+    seed 14: 49 programs, 16 loadings, 53 blocks, 0 refused; lost of open 0/53 rest 0/38 loader 0/0 opener 0/4 byloader 0/0 other 0/12; kept for nobod
+
+##### ycost-prediction
+2026-12-28 14:46:09 predicted, m68k: J costs less than the two records of today for each first opening, and an owner made and ended with 10 memories l
+
+##### ycost3-prediction
+2026-12-28 15:12:51 predicted, m68k: an owner that opens nothing costs less than 80 us in all, at most 40 more than number and link, the same with 0 a
+
+##### yo-a-before
+   40 owners, 60 libraries                      opened    1998 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    1995 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened     900 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    2291 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    1925 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 2
+   the same, many of each                       opened     844 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 4
+   at most 16 entries in one hold of the lock; exact in all
+=================================================================
+==993523==ERROR: AddressSanitizer: heap-use-after-free on address 0x507000028a40 at pc 0x641a189f3e6b bp 0x763eb4dac9b0 sp 0x763eb4dac9a0
+READ of size 8 at 0x507000028a40 thread T5
+    #0 0x641a189f3e6a in y_out tests/part-2/host/younger.h:22
+    #1 0x641a189f5391 in y_drop tests/part-2/host/younger.h:81
+    #2 0x641a189f7c52 in racer tests/part-2/host/younger.c:63
+    #3 0x763ebc25ea41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+    #4 0x763ebb69c8a3 in start_thread nptl/pthread_create.c:447
+    #5 0x763ebb729b0b in clone3 ../sysdeps/unix/sysv/linux/x86_64/clone3.S:78
+0x507000028a40 is located 0 bytes inside of 76-byte region [0x507000028a40,0x507000028a8c)
+freed by thread T4 here:
+    #0 0x763ebc2fc4d8 in free ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:52
+    #1 0x641a189f48d3 in race_gone tests/part-2/host/younger.c:56
+    #2 0x641a189f6e92 in y_end tests/part-2/host/younger.h:62
+    #3 0x641a189f787c in racer tests/part-2/host/younger.c:67
+    #4 0x763ebc25ea41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+    #5 0x763ebb69c8a3 in start_thread nptl/pthread_create.c:447
+previously allocated by thread T2 here:
+    #0 0x763ebc2fd9c7 in malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:69
+    #1 0x641a189f73a7 in mem_born tests/part-2/host/younger.c:24
+    #2 0x641a189f7a59 in racer tests/part-2/host/younger.c:62
+    #3 0x763ebc25ea41 in asan_thread_start ../../../../src/libsanitizer/asan/asan_interceptors.cpp:234
+    #4 0x763ebb69c8a3 in start_thread nptl/pthread_create.c:447
+Thread T5 created by T0 here:
+    #0 0x763ebc2f51f9 in pthread_create ../../../../src/libsanitizer/asan/asan_interceptors.cpp:245
+    #1 0x641a189fb47a in race tests/part-2/host/younger.c:73
+    #2 0x641a189fb47a in main tests/part-2/host/younger.c:105
+    #3 0x763ebb62a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0x763ebb62a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x641a189f3644 in _start (~/aros-crt/.work/part2/younger.a+0x14644) (BuildId: 255b2b13f3b3177c17bc7bbea7f1ee3e4164d0b8)
+Thread T4 created by T0 here:
+    #0 0x763ebc2f51f9 in pthread_create ../../../../src/libsanitizer/asan/asan_interceptors.cpp:245
+    #1 0x641a189fb47a in race tests/part-2/host/younger.c:73
+    #2 0x641a189fb47a in main tests/part-2/host/younger.c:105
+    #3 0x763ebb62a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0x763ebb62a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x641a189f3644 in _start (~/aros-crt/.work/part2/younger.a+0x14644) (BuildId: 255b2b13f3b3177c17bc7bbea7f1ee3e4164d0b8)
+Thread T2 created by T0 here:
+    #0 0x763ebc2f51f9 in pthread_create ../../../../src/libsanitizer/asan/asan_interceptors.cpp:245
+    #1 0x641a189fb47a in race tests/part-2/host/younger.c:73
+    #2 0x641a189fb47a in main tests/part-2/host/younger.c:105
+    #3 0x763ebb62a1c9 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #4 0x763ebb62a28a in __libc_start_main_impl ../csu/libc-start.c:360
+    #5 0x641a189f3644 in _start (~/aros-crt/.work/part2/younger.a+0x14644) (BuildId: 255b2b13f3b3177c17bc7bbea7f1ee3e4164d0b8)
+SUMMARY: AddressSanitizer: heap-use-after-free tests/part-2/host/younger.h:22 in y_out
+Shadow bytes around the buggy address:
+  0x507000028780: fa fa fa fa fd fd fd fd fd fd fd fd fd fd fa fa
+  0x507000028800: fa fa 00 00 00 00 00 00 00 00 00 04 fa fa fa fa
+  0x507000028880: 00 00 00 00 00 00 00 00 00 04 fa fa fa fa 00 00
+  0x507000028900: 00 00 00 00 00 00 00 04 fa fa fa fa 00 00 00 00
+  0x507000028980: 00 00 00 00 00 04 fa fa fa fa 00 00 00 00 00 00
+=>0x507000028a00: 00 00 00 04 fa fa fa fa[fd]fd fd fd fd fd fd fd
+  0x507000028a80: fd fd fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+
+##### yo-a
+   40 owners, 60 libraries                      opened    1998 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    1995 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened     900 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    2291 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    1916 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 2
+   the same, many of each                       opened     846 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 4
+   at most 16 entries in one hold of the lock; exact in all
+   824657 owners, 1314667 memories, 1966350 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 1269; at most 16 entries 
+
+##### yo-s
+   40 owners, 60 libraries                      opened   11418 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened   10302 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    9884 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened   11581 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened   10236 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 1
+   the same, many of each                       opened    9760 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 3
+   at most 16 entries in one hold of the lock; exact in all
+
+##### yo-t
+   89906 owners, 141187 memories, 212459 openings: gone too early 0, twice 0, no room 0, never back 0; births tried again 165; at most 16 entries in o
+
+##### younger-before
+   40 owners, 60 libraries                      opened    5633 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   three owners live to the end                 opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   300 owners, 200 libraries                    opened    4358 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   few of each, places used again all the time  opened    5710 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   ends broken off, 30 %                        opened    5273 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6
+   the same, many of each                       opened    4496 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 1
+   at most 16 entries in one hold of the lock; exact in all
+   none                                         opened    5273 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 6
+   1 not asked who is younger                   opened    5044 | LOST  503 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   2 not asked whether it could be opened then  opened    5302 | LOST  107 | kept too long  114, at the end  32 | no room   0 | twice 9 | broken off 0
+   3 a bit not cleared                          opened    5229 | LOST    0 | kept too long    0, at the end   0 | no room   0 | twice 0 | broken off 0
+   4 what was dying is not looked up            opened    5273 | LOST    0 | kept too long 1304, at the end 570 | no room   0 | twice 0 | broken off 6
+timeout: the monitored command dumped core
+/bin/bash: line 406: 993493 Segmentation fault      timeout 20 $B race 5
+   libraries first, then owners                                 40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1600 bits set as
+   owners first, then libraries                                 40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1920 bits set as
+   mixed                                                        40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1728 bits set as
+   the same after 20000 ends and new starts                     40 owners,  10 loaded,    0 kept:    400 pairs that can be opened,    1920 bits set as
+   one owner that lives long, 500 loadings, each forgets a block    2 owners,   1 loaded,  500 kept:      2 pairs that can be opened,   16096 bits set
+      the owner that came after them has room for 32 bits
+   WORST: of 1000 owners only the last is left, then 10 loadings    1 owners,  10 loaded,    0 kept:     10 pairs that can be opened,   10272 bits set
+   40 owners,    0 memories: an owner made and ended    94 ns, at most 16 entries in one hold of the lock
+   40 owners,    1 memories: an owner made and ended   108 ns, at most 16 entries in one hold of the lock
+   40 owners,   10 memories: an owner made and ended   132 ns, at most 16 entries in one hold of the lock
+   40 owners,   50 memories: an owner made and ended   274 ns, at most 16 entries in one hold of the lock
+   40 owners,  200 memories: an owner made and ended   825 ns, at most 16 entries in one hold of the lock
+   40 owners, 1000 memories: an owner made and ended  3609 ns, at most 16 entries in one hold of the lock
+
+##### yt-SYm
+[yt-SYm] Wait 3: rc 0
+[yt-SYm] play D 11 600 t: rc 0
+    seed 11, threads: 41 programs, 14 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/29 loader 0/0 opener 0/2 byloader 0/1 other 2/2; kept f
+[yt-SYm] play D 12 600 t: rc 0
+    seed 12, threads: 44 programs, 20 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/25 loader 0/2 opener 0/5 byloader 0/1 other 7/7; kept f
+[yt-SYm] play D 13 600 t: rc 0
+    seed 13, threads: 45 programs, 20 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/28 loader 0/1 opener 0/4 byloader 0/0 other 13/13; kept
+
+##### yt-SYn
+[yt-SYn] Wait 3: rc 0
+[yt-SYn] play D 11 600 t: rc 0
+    seed 11, threads: 41 programs, 14 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/29 loader 0/0 opener 0/2 byloader 0/1 other 0/2; kept f
+[yt-SYn] play D 12 600 t: rc 0
+    seed 12, threads: 44 programs, 20 loadings, 34 blocks, 0 refused; lost of open 0/34 rest 0/25 loader 0/2 opener 0/5 byloader 0/1 other 0/7; kept f
+[yt-SYn] play D 13 600 t: rc 0
+    seed 13, threads: 45 programs, 20 loadings, 33 blocks, 0 refused; lost of open 0/33 rest 0/28 loader 0/1 opener 0/4 byloader 0/0 other 0/13; kept 
+
+##### yx-SYm
+[yx-SYm] Wait 3: rc 0
+[yx-SYm] play D 11 600 x: rc 0
+    seed 11, Exit(): 41 programs, 11 loadings, 37 blocks, 0 refused; lost of open 0/37 rest 0/31 loader 0/0 opener 0/1 byloader 0/0 other 8/8; kept fo
+[yx-SYm] play D 12 600 x: rc 0
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 9/9; kept fo
+[yx-SYm] play D 13 600 x: rc 0
+    seed 13, Exit(): 49 programs, 27 loadings, 18 blocks, 0 refused; lost of open 0/18 rest 0/11 loader 0/3 opener 0/1 byloader 0/1 other 3/3; kept fo
+
+##### yx-SYn
+[yx-SYn] Wait 3: rc 0
+[yx-SYn] play D 11 600 x: rc 0
+    seed 11, Exit(): 41 programs, 11 loadings, 37 blocks, 0 refused; lost of open 0/37 rest 0/31 loader 0/0 opener 0/1 byloader 0/0 other 0/8; kept fo
+[yx-SYn] play D 12 600 x: rc 0
+    seed 12, Exit(): 45 programs, 20 loadings, 28 blocks, 0 refused; lost of open 0/28 rest 0/18 loader 0/1 opener 0/3 byloader 0/1 other 0/9; kept fo
+[yx-SYn] play D 13 600 x: rc 0
+    seed 13, Exit(): 49 programs, 27 loadings, 18 blocks, 0 refused; lost of open 0/18 rest 0/11 loader 0/3 opener 0/1 byloader 0/1 other 0/3; kept fo

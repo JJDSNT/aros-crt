@@ -1,3 +1,98 @@
+diff --git a/compiler/autoinit/dso_handle.c b/compiler/autoinit/dso_handle.c
+index 16d3ead3..60594a99 100644
+--- a/compiler/autoinit/dso_handle.c
++++ b/compiler/autoinit/dso_handle.c
+@@ -11,3 +11,13 @@
+ */
+ 
+ void *__dso_handle = 0;
++
++/* TEST BUILD, slice 4. What is registered under &__dso_handle is over when the module goes: destructors of static objects, and what
++   atexit() was given in a module. Only the module's own end code knows the moment when all that it uses is still there.
++   functions.c calls this if it is linked, and it is linked with the handle, so only where something may have been registered */
++extern void __cxa_finalize(void *);
++void __aros_module_ends(void);
++void __aros_module_ends(void)
++{
++    __cxa_finalize(&__dso_handle);
++}
+diff --git a/compiler/autoinit/functions.c b/compiler/autoinit/functions.c
+index 88fd4bb4..89404d1a 100644
+--- a/compiler/autoinit/functions.c
++++ b/compiler/autoinit/functions.c
+@@ -39,17 +39,45 @@ int _set_call_funcs(const void * const set[], int direction, int test_fail, stru
+     return 1;
+ }
+ 
++/* TEST BUILD, slice 4. Weak: only where the module has them. dso_handle.c; libgcc's unwinder (as initexitsets.c does it for programs) */
++extern void __aros_module_ends(void) __attribute__((weak));
++extern void __register_frame(void *) __attribute__((weak));
++extern void __deregister_frame(void *) __attribute__((weak));
++extern char __eh_frame_start[] __attribute__((weak));
++
++static void libends(const struct __aros_libinit_sets *s, void *libbase, int frames, struct ExecBase *SysBase)
++{
++    if (frames && __aros_module_ends)           /* not if its libraries never opened */
++        __aros_module_ends();
++    _set_call_funcs(s->fini_array, -1, 0, SysBase);
++    _set_call_funcs(s->dtors, 1, 0, SysBase);
++    _set_call_funcs(s->exit, -1, 0, SysBase);
++    if (frames && __deregister_frame && __eh_frame_start)
++        __deregister_frame(__eh_frame_start);
++    if (s->classesexpunge)
++        set_call_libfuncs(s->classesexpunge, -1, 0, libbase);
++    if (s->rellibs)
++        _set_close_rellibraries_list(libbase, s->rellibs, SysBase);
++    if (s->libs)
++        _set_close_libraries_list(s->libs, SysBase);
++}
++
+ /* The open/init sequence genmodule used to inline into every module's InitLib.
+    The order here - and the rollback order on failure - must stay exactly as
+    the generated code had it. */
+ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct ExecBase *SysBase)
+ {
+-    int ok = 1, initcalled = 0;
++    int ok = 1, initcalled = 0, frames = 0;
+ 
+     if (s->libs && !_set_open_libraries_list(s->libs, SysBase))
+         ok = 0;
+     if (ok && s->rellibs && !_set_open_rellibraries_list(libbase, s->rellibs, SysBase))
+         ok = 0;
++    if (ok && __register_frame && __eh_frame_start)
++    {
++        __register_frame(__eh_frame_start);     /* asks for memory: after the libraries */
++        frames = 1;
++    }
+     if (ok && !_set_call_funcs(s->init, 1, 1, SysBase))
+         ok = 0;
+     if (ok && s->classesinit && !set_call_libfuncs(s->classesinit, 1, 1, libbase))
+@@ -68,7 +96,7 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
+     {
+         if (initcalled)
+             set_call_libfuncs(s->expungelib, -1, 0, libbase);
+-        _set_libexpunge(s, libbase, SysBase);
++        libends(s, libbase, frames, SysBase);
+         return 0;
+     }
+ 
+@@ -77,15 +105,7 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
+ 
+ void _set_libexpunge(const struct __aros_libinit_sets *s, void *libbase, struct ExecBase *SysBase)
+ {
+-    _set_call_funcs(s->fini_array, -1, 0, SysBase);
+-    _set_call_funcs(s->dtors, 1, 0, SysBase);
+-    _set_call_funcs(s->exit, -1, 0, SysBase);
+-    if (s->classesexpunge)
+-        set_call_libfuncs(s->classesexpunge, -1, 0, libbase);
+-    if (s->rellibs)
+-        _set_close_rellibraries_list(libbase, s->rellibs, SysBase);
+-    if (s->libs)
+-        _set_close_libraries_list(s->libs, SysBase);
++    libends(s, libbase, 1, SysBase);
+ }
+ 
+ /* The InitLib, OpenLib, CloseLib and ExpungeLib bodies genmodule used to
 diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
 index 5dc31582..4e8fd59c 100644
 --- a/compiler/crt/posixc/__fdesc.c
@@ -144,6 +239,285 @@ index 21d5bf30..397152db 100644
  void __free_dos_stdfiles(struct __posixc_state *state);
  
  /* NULL, unless the calling task runs as the child of vfork() */
+diff --git a/compiler/crt/stdc/__module_atexit.c b/compiler/crt/stdc/__module_atexit.c
+new file mode 100644
+index 00000000..5ac42867
+--- /dev/null
++++ b/compiler/crt/stdc/__module_atexit.c
+@@ -0,0 +1,18 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    TEST BUILD, slice 4: atexit() as a module gets it, linked into it. Whether a call comes from a module only the linker knows; at
++    run time there is a base, which can be shared. The function runs when the module goes. In a program atexit() stays in stdc.library
++*/
++extern int __cxa_atexit(void (*func)(void *), void *arg, void *d);
++extern void *__dso_handle;
++
++static void run(void *func)
++{
++    ((void (*)(void))func)();
++}
++
++int atexit(void (*func)(void))
++{
++    return __cxa_atexit(run, (void *)func, &__dso_handle);
++}
+diff --git a/compiler/crt/stdc/__signal.c b/compiler/crt/stdc/__signal.c
+index e39304b6..72cd581a 100644
+--- a/compiler/crt/stdc/__signal.c
++++ b/compiler/crt/stdc/__signal.c
+@@ -69,8 +69,11 @@
+ *****************************************************************************/
+ struct signal_func_data *__stdc_sig_getfuncdata(int signum)
+ {
+-    struct StdCIntBase *StdCBase =
+-        (struct StdCIntBase *)__aros_getbase_StdCBase();
++    return __stdc_sig_getfuncdata_of((struct StdCIntBase *)__aros_getbase_StdCBase(), signum);
++}
++
++struct signal_func_data *__stdc_sig_getfuncdata_of(struct StdCIntBase *StdCBase, int signum)
++{
+     int i;
+ 
+     if (signum < SIGHUP || signum > _SIGMAX)
+diff --git a/compiler/crt/stdc/__signal.h b/compiler/crt/stdc/__signal.h
+index 92595378..db74bdfc 100644
+--- a/compiler/crt/stdc/__signal.h
++++ b/compiler/crt/stdc/__signal.h
+@@ -19,4 +19,6 @@ struct signal_func_data
+ #define __SIG_PENDING 2 /* Signal handler is pending */
+ 
+ struct signal_func_data *__stdc_sig_getfuncdata(int signum);
++struct StdCIntBase;
++struct signal_func_data *__stdc_sig_getfuncdata_of(struct StdCIntBase *StdCBase, int signum);
+ __sighandler_t __sig_default;
+diff --git a/compiler/crt/stdc/__stdc_child.c b/compiler/crt/stdc/__stdc_child.c
+index 5baa3d46..f0fe75fc 100644
+--- a/compiler/crt/stdc/__stdc_child.c
++++ b/compiler/crt/stdc/__stdc_child.c
+@@ -40,6 +40,26 @@ struct __stdc_child *__stdc_findchild(struct StdCIntBase *StdCBase)
+     return found;
+ }
+ 
++struct StdCIntBase *__stdc_childsprogram(void)
++{
++    IPTR id;
++    struct __stdc_child *c;
++    struct StdCIntBase *found = NULL;
++
++    if (!__stdc_children)
++        return NULL;
++    id = CurrentTaskRun();
++    ObtainSemaphoreShared(&childsem);
++    ForeachNode(&children, c)
++        if (c->cc_Id == id)
++        {
++            found = c->cc_Base[0];
++            break;
++        }
++    ReleaseSemaphore(&childsem);
++    return found;
++}
++
+ /* errno belongs to a task in a run, whatever opening it is asked through */
+ int *__stdc_childerrno(struct Task *me)
+ {
+diff --git a/compiler/crt/stdc/__stdc_child.h b/compiler/crt/stdc/__stdc_child.h
+index 28349a52..3f60953e 100644
+--- a/compiler/crt/stdc/__stdc_child.h
++++ b/compiler/crt/stdc/__stdc_child.h
+@@ -24,6 +24,7 @@ struct __stdc_child
+ extern volatile LONG __stdc_children;
+ struct __stdc_child *__stdc_findchild(struct StdCIntBase *StdCBase);
+ int *__stdc_childerrno(struct Task *me);
++struct StdCIntBase *__stdc_childsprogram(void);    /* if a child of vfork() is running: the opening of its program */
+ 
+ static inline struct __stdc_child *__stdc_childof(struct StdCIntBase *StdCBase)
+ {
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 946cf3d1..b23da5ce 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -38,6 +38,9 @@ struct __stdc_own
+     int                         flags;
+     struct MinList              atexit_list;
+     struct MinList              quick_exit_list;
++    /* exit() or abort() in a thread: the program is to end with this code, whatever main() returns later */
++    BOOL                        over;
++    int                         over_code;
+     /* signal.c & co. */
+     struct signal_func_data     *sigfunc_array;
+ };
+@@ -53,6 +56,7 @@ struct __stdc_memctx {
+     struct SignalSemaphore sem;
+     struct MinList      list;
+     IPTR                loader;
++    struct StdCIntBase  *program;       /* the opening with the program's exit point, from its startup code */
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+     int                 lc_ready;
+@@ -131,6 +135,11 @@ struct StdCIntBase {
+ /* Make a distinction between exit() and abort() */
+ #define ABNORMAL_EXIT 0x00000001
+ 
++/* malloc.c: the opening that has the exit point, handlers and exit functions of the program for which this task works. NULL: a program
++   without a C library, or no program (a library that is set up, or works for itself) */
++struct StdCIntBase *__stdc_programof(void);
++/* __stdc_startup.c: exit() and abort() for the program that a call was made for */
++struct StdCIntBase *__stdc_forwhom(struct StdCIntBase *StdCBase);
+ /* __stdc_threaderrno.c: errno of this task, asked through a given base */
+ int *__stdc_threaderrnoptr_of(struct StdCIntBase *StdCBase);
+ 
+diff --git a/compiler/crt/stdc/__stdc_startup.c b/compiler/crt/stdc/__stdc_startup.c
+index ad9ee31f..8c50bdd5 100644
+--- a/compiler/crt/stdc/__stdc_startup.c
++++ b/compiler/crt/stdc/__stdc_startup.c
+@@ -5,6 +5,10 @@
+ #include <dos/stdio.h>
+ #include <exec/alerts.h>
+ #include <proto/exec.h>
++#include <proto/dos.h>
++#include <proto/task.h>
++#include <resources/task.h>
++#include <dos/dosextens.h>
+ 
+ #include <assert.h>
+ #include <setjmp.h>
+@@ -16,6 +20,8 @@
+ #include "__exitfunc.h"
+ #include "debug.h"
+ 
++extern APTR TaskResBase;
++
+ /*****************************************************************************
+ 
+     NAME */
+@@ -63,6 +69,16 @@
+     OWN(StdCBase)->startup_errorptr = errorptr;
+     *OWN(StdCBase)->exit_jmpbuf = *exitjmp;
+     OWN(StdCBase)->startup_task = FindTask(NULL);
++    if (StdCBase->memctx && !TASKRES_ISMODULE(CurrentTaskRun()) && !__stdc_childsprogram())
++        StdCBase->memctx->program = StdCBase;
++}
++
++/* Whose exit point, handlers and exit functions does exit() or abort() mean, called through this opening? */
++struct StdCIntBase *__stdc_forwhom(struct StdCIntBase *StdCBase)
++{
++    struct StdCIntBase *program = OWN(StdCBase)->startup_errorptr ? NULL : __stdc_programof();
++
++    return program ? program : StdCBase;
+ }
+ 
+ /*****************************************************************************
+@@ -108,6 +124,9 @@
+     D(bug("[%s] %s()\n", STDCNAME, __func__));
+ 
+     struct ETask *etask = GetETask(FindTask(NULL));
++
++    if (OWN(StdCBase)->over)
++        *OWN(StdCBase)->startup_errorptr = OWN(StdCBase)->over_code;
+     if (etask)
+         etask->et_Result1 = *OWN(StdCBase)->startup_errorptr;
+ 
+@@ -268,6 +287,18 @@
+     struct StdCIntBase *StdCBase =
+         (struct StdCIntBase *)__aros_getbase_StdCBase();
+ 
++    /* TEST BUILD, slice 4: a library has no program of its own to end. The one it works for asked for the call, and that one ends, by its
++       own exit point. Has it no C library, then by Exit(). dos.library knows what is then to be done. A library that works for itself (it
++       is set up, it goes, a thread of its own): nobody to end, as below */
++    StdCBase = __stdc_forwhom(StdCBase);
++    if (OWN(StdCBase)->startup_errorptr == NULL && StdCBase->StdCDOSBase && FindTask(NULL)->tc_Node.ln_Type == NT_PROCESS
++        && !TASKRES_ISMODULE(CurrentTaskRun()) && CurrentTaskProgram())
++    {
++        struct DosLibrary *DOSBase = StdCBase->StdCDOSBase;
++
++        Exit(retcode);
++    }
++
+     /* No __stdc_program_startup() called; Alert()
+     */
+     if (OWN(StdCBase)->startup_errorptr == NULL)
+@@ -290,6 +321,15 @@
+             STDCNAME, normal ? "exit" : "abort", retcode,
+             me->tc_Node.ln_Name ? me->tc_Node.ln_Name : "",
+             OWN(StdCBase)->startup_task->tc_Node.ln_Name ? OWN(StdCBase)->startup_task->tc_Node.ln_Name : "");
++        /* It is over from now on, with this result. main() can not be stopped where it stands; it is asked to end, and what it returns
++           then does not count */
++        if (!OWN(StdCBase)->over)
++        {
++            OWN(StdCBase)->over_code = retcode;
++            if (!normal)
++                OWN(StdCBase)->flags |= ABNORMAL_EXIT;
++            OWN(StdCBase)->over = TRUE;
++        }
+         Signal(OWN(StdCBase)->startup_task, SIGBREAKF_CTRL_C);
+         if (StdCBase->taskexit)
+             StdCBase->taskexit(retcode);
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 75fd8f11..2f8e479c 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -206,6 +206,20 @@ void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
+     }
+ }
+ 
++struct StdCIntBase *__stdc_programof(void)
++{
++    struct StdCIntBase *base = __stdc_childsprogram();     /* the child of vfork() has the exit point of its program, and what is its own there */
++    struct __stdc_memctx *ctx;
++
++    if(base)
++        return base;
++    ObtainSemaphore(&__stdc_memsem);
++    if((ctx = MEM(life_Find(&__stdc_memctxs, CurrentTaskRun()))))
++        base = ctx->program;
++    ReleaseSemaphore(&__stdc_memsem);
++    return base;
++}
++
+ /* A library's run ends when it is unloaded */
+ AROS_UFH3S(IPTR, __stdc_runends,
+     AROS_UFHA(struct Hook *, hook, A0),
+@@ -336,6 +350,8 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+ 
+ void __exit_memstuff(struct StdCIntBase *StdCBase)
+ {
++    if(StdCBase->memctx && StdCBase->memctx->program == StdCBase)
++        StdCBase->memctx->program = NULL;
+     if(StdCBase->memctx)
+         __stdc_mem_unuse(StdCBase->memctx);
+     StdCBase->memctx = NULL;
+diff --git a/compiler/crt/stdc/raise.c b/compiler/crt/stdc/raise.c
+index a7d2a321..bb550dab 100644
+--- a/compiler/crt/stdc/raise.c
++++ b/compiler/crt/stdc/raise.c
+@@ -5,6 +5,7 @@
+ #include <string.h>
+ #include <aros/types/sigaction_s.h>
+ 
++#include "__stdc_intbase.h"
+ #include "__signal.h"
+ 
+ /*****************************************************************************
+@@ -54,6 +55,16 @@
+ {
+     struct signal_func_data *sigfuncdata = __stdc_sig_getfuncdata(signum);
+ 
++    /* TEST BUILD, slice 4: abort() in a library that has no handler of its own ends the program that it works for. So that one's handler
++       is meant. For other signals the question is the same, and open */
++    if (sigfuncdata && signum == SIGABRT && sigfuncdata->sigfunc == SIG_DFL && !sigfuncdata->sigaction_func)
++    {
++        struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase(), *program = __stdc_forwhom(StdCBase);
++
++        if (program != StdCBase)
++            sigfuncdata = __stdc_sig_getfuncdata_of(program, signum);
++    }
++
+     if (!sigfuncdata)
+         return -1;
+ 
 diff --git a/compiler/pthread/pthread.c b/compiler/pthread/pthread.c
 index 881c739a..52d56144 100644
 --- a/compiler/pthread/pthread.c

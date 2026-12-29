@@ -29,7 +29,8 @@ The former roadmap was drawn when a line had to be chosen and built: three lines
 | --- | --- | --- | --- |
 | **A1** First slice | identity, state and custody in one organization, x86_64, one CPU | predictions met or explained; no compensation for a single case | **done**, [sections 1 to 7](slice.md) |
 | **A2** First slice elsewhere | m68k, AArch64, several CPUs (*exploratory*) | each failure is classed; none of class I; those of class D placed anew and shown | **done; its viability is judged sufficiently shown, within its limits** (owner), [section 8](slice.md#8-other-targets-is-there-an-obstacle-in-the-organization) |
-| **A3** Further slices, [2 to 4](#a3-the-next-slices) | what the first one leaves out, each confronted with the organization | each question has an answer *inside* the organization, or shows its border | **slice 2 done as a matter of viability**, [consolidated](slice-2.md#9-consolidation); **[slice 3](slice-3.md) run**, its viability is the owner's to judge; [the three together](three-slices.md), then [rights before mechanisms](rights-before-mechanisms.md); the owner is satisfied with the three and has opened **[slice 4](slice-4.md), first series run** |
+| **A3** Further slices, [2 to 4](#a3-the-next-slices) | what the first one leaves out, each confronted with the organization | each question has an answer *inside* the organization, or shows its border | **slice 2 done as a matter of viability**, [consolidated](slice-2.md#9-consolidation); **[slice 3](slice-3.md) run**, its viability is the owner's to judge; [the three together](three-slices.md), then [rights before mechanisms](rights-before-mechanisms.md); the owner is satisfied with the three and has opened **slice 4, run:** [programs, threads, loans](slice-4.md), [libraries](slice-4-libraries.md) |
+| **A3b** [Inherited defects again](#before-the-judgement-the-inherited-defects-again) | what was set aside as upstream's, seen with what is known now | each defect of the inventory has one of four answers, with its evidence | next |
 | **A4** Judgement | the organization as a whole against purpose, contracts and the three lines | **the owner decides:** direction, change, or back. Nothing before that replaces line M as the recorded direction | |
 | **B1** Contract and design | final contracts, interfaces, names; what upstream is asked to change | design agreed with the owner, with its sheet of differences in behaviour | |
 | **B2** Implementation | written anew, in small steps; each step removes the compensation that it replaces | tests grounded and red before, green after | |
@@ -64,6 +65,17 @@ Each is one vertical piece through all components concerned, like the first: gro
 | which openers hold the memory of an unloaded library (G3), and exactness without memory (H8) | [H1 is three guarantees](memory-after-a-library.md) |
 
 *Both need the owner's answer about the contract. A slice can show consequences, not decide them.*
+
+### Before the judgement: the inherited defects again
+
+*Asked by the owner on 2026-12-29.* The defects that were set aside because upstream has them too are taken from the [inventory](../AI_context/findings.md), the [upstream audit](upstream-audit.md) and the evidence of all lines. Each gets **one** answer, with its ground:
+
+1. it comes from the fragmented evolution of the CRT: *which duty was split or doubled, and when?*
+2. the new organization resolves it by itself: *shown by a run, not by argument;*
+3. it shows a gap at a border of duties, *also in our organization;*
+4. it is independent of our proposal.
+
+What can not be placed stays "not known". Nothing is corrected at large and nothing qualified. *Used for the judgement (A4), also against us:* many answers of kind 3, or few of kind 2, speak against the organization.
 
 ### Slice 4: how things begin and end
 

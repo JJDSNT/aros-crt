@@ -8,7 +8,7 @@ mkdir -p "$run"/{S,out}; run=$(cd "$run" && pwd); export MTOOLS_SKIP_CHECK=1; ca
 IFS=: read -ra list <<< "$dirs"
 for d in "${list[@]}"; do [ ! -d "$d/C" ] || mcopy -oQ -i "$p" "$d"/C/* ::/C/; [ ! -d "$d/Libs" ] || mcopy -oQ -i "$p" "$d"/Libs/* ::/Libs/; done
 {
-	printf 'FailAt 30\nMakeDir RAM:T\nAssign T: RAM:T\nMakeDir RAM:ENV\nAssign ENV: RAM:ENV\nAssign >SYS:out/setup.txt\nStack 262144\n'; n=0
+	printf 'FailAt 30\nMakeDir RAM:T\nAssign T: RAM:T\nMakeDir RAM:ENV\nAssign ENV: RAM:ENV\nAssign >SYS:out/setup.txt\nMount >NIL: DEVS:DOSDrivers/PIPE\nStack 262144\n'; n=0
 	for c in "$@"; do n=$((n + 1)); q=${c%% *}; a=; [ "$q" = "$c" ] || a=${c#* }
 		printf '%s >SYS:out/%d.txt %s\nEcho "rc $RC" >SYS:out/%d.rc\n' "$q" $n "$a" $n; done
 	printf 'Echo done >SYS:out/done.log\nWait 4\nReboot\n'

@@ -1,0 +1,351 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 4e8fd59c..d9f5fffc 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -195,6 +195,8 @@ void __setfdesc(register int fd, fdesc *desc)
+     struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *old;
+ 
++    if (desc)
++        desc->maker = PosixCBase->by;
+     ObtainSemaphore(&state->fd_sem);
+     old = state->fd_array[fd];
+     state->fd_array[fd] = desc;
+@@ -788,6 +790,7 @@ fdesc *__alloc_fdesc(void)
+     {
+         desc->allocpool = FD_POOL(PosixCBase);
+         desc->fdlocal = 0;
++        desc->maker = 0;
+     }
+ 
+     D(bug("Allocated fdesc %x from %x pool\n", desc, FD_POOL(PosixCBase)));
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index 187ef14f..79312b66 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -119,6 +119,7 @@ typedef struct _fdesc
+                          table can cross posixc.library instances during
+                          vfork/launcher handoff, so free it to the allocator
+                          it came from rather than the current base's pool. */
++    IPTR maker;       /* the module that made this number in a client's call, as PosixCBase->by; 0: the client, or not said */
+ } fdesc;
+ 
+ struct PosixCIntBase;
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 4d101f2b..0bde87cc 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -44,6 +44,7 @@ struct PosixCIntBase {
+ 
+     /* common */
+     struct __posixc_state *state;   /* of the one for whom this was opened; see STATE() */
++    IPTR                  by;       /* the module that made this opening for him, 0: none said so. Another fact than state */
+     int32_t flags;
+ 
+     struct Device *timerBase;
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index 69d848dd..da978d08 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -56,6 +56,17 @@ static BOOL has(struct __posixc_state *s, int fd)
+     return yes;
+ }
+ 
++static IPTR makerof(struct __posixc_state *s, int fd)
++{
++    IPTR maker = 0;
++
++    ObtainSemaphore(&s->fd_sem);
++    if (fd < s->fd_slots && s->fd_array[fd])
++        maker = s->fd_array[fd]->maker;
++    ReleaseSemaphore(&s->fd_sem);
++    return maker;
++}
++
+ static struct __posixc_state *newstate(IPTR id, struct __posixc_state *from);
+ 
+ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int fd)
+@@ -64,7 +75,24 @@ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int
+     IPTR id = CurrentTaskRun();
+ 
+     if (!TASKRES_ISMODULE(own->id))
+-        return STATE(PosixCBase);
++    {
++        /* A module that works for its client: a number that it made in a call for another one still means the same file */
++        s = STATE(PosixCBase);
++        if (PosixCBase->by && fd > STDERR_FILENO && !has(s, fd))
++        {
++            struct __posixc_state *other;
++
++            ObtainSemaphoreShared(&statesem);
++            ForeachNode(&states, other)
++                if (makerof(other, fd) == PosixCBase->by)
++                {
++                    s = other;
++                    break;
++                }
++            ReleaseSemaphore(&statesem);
++        }
++        return s;
++    }
+     if (!id || id == own->id || fd < 0 || (fd > STDERR_FILENO && has(own, fd)))
+         return own;
+ 
+@@ -86,6 +114,22 @@ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int
+     return s ? s : own;
+ }
+ 
++BOOL __posixc_fdmadebyother(struct PosixCIntBase *PosixCBase, int fd)
++{
++    struct __posixc_state *mine = STATE(PosixCBase), *s;
++    IPTR maker;
++    BOOL yes = FALSE;
++
++    if (has(mine, fd))                  /* inherited, or his own: then he may close it, and so replace it */
++        return FALSE;
++    ObtainSemaphoreShared(&statesem);
++    ForeachNode(&states, s)
++        if (s != mine && (maker = makerof(s, fd)) && maker != PosixCBase->by)
++            yes = TRUE;
++    ReleaseSemaphore(&statesem);
++    return yes;
++}
++
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
+ {
+     struct __posixc_state *s;
+@@ -277,6 +321,7 @@ static int __open_state(struct PosixCIntBase *PosixCBase)
+     IPTR id = CurrentTaskRun();
+     struct __posixc_state *s;
+ 
++    PosixCBase->by = TASKRES_HASOPENINGS(TaskResBase) ? CurrentTaskOpening() : 0;
+     ObtainSemaphore(&statesem);
+     ForeachNode(&states, s)
+         if (s->id == id && s->uses)
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index 397152db..cb53cd29 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -53,6 +53,8 @@ struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase);
+ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int fd);
+ /* Does a loaded library, other than the one of this state, have this number? */
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but);
++/* Has another module, in a call for another client, made this number, and does it still stand for its file? */
++BOOL __posixc_fdmadebyother(struct PosixCIntBase *PosixCBase, int fd);
+ /* In __fdesc.c: 0, 1, 2 of a program that has no C library, as dos.library has them now */
+ BOOL __dos_stdfiles(struct __posixc_state *state);
+ /* The program of this name is over. A loan that was made to it goes back to whoever ran it (former), or is over */
+diff --git a/compiler/crt/posixc/dup2.c b/compiler/crt/posixc/dup2.c
+index e1e6cb27..698ef091 100644
+--- a/compiler/crt/posixc/dup2.c
++++ b/compiler/crt/posixc/dup2.c
+@@ -7,6 +7,8 @@
+ #include <stdlib.h>
+ #include <errno.h>
+ #include <libraries/fd.h>
++#include LC_LIBDEFS_FILE
++#include "__posixc_intbase.h"
+ #include "__fdesc.h"
+ 
+ static int duplicate_fd(int oldfd, int newfd, int first_free);
+@@ -126,6 +128,18 @@ static int duplicate_fd(int oldfd, int newfd, int first_free)
+     if (!first_free && oldfd == newfd)
+         return newfd;
+ 
++    /* A library that works for a client of its own has made this number, and may use it in a call for us */
++    if (!first_free && newfd > STDERR_FILENO)
++    {
++        struct PosixCIntBase *PosixCBase = (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++        if (__posixc_fdmadebyother(PosixCBase, newfd))
++        {
++            errno = EBADF;
++            return -1;
++        }
++    }
++
+     /* Allocate new FD or fail */
+     newfdesc = __alloc_fdesc();
+     if (!newfdesc)
+diff --git a/rom/task/run.c b/rom/task/run.c
+index 605e76c6..4708d80a 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -87,3 +87,27 @@ AROS_LH2(VOID, TellTaskRun, AROS_LHA(ULONG, action, D0), AROS_LHA(IPTR, run, D1)
+     if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, action, FindTask(NULL), NULL, NULL, run, 0);
+     AROS_LIBFUNC_EXIT
+ }
++AROS_LH1(VOID, AddTaskOpening, AROS_LHA(struct TaskOpening *, opening, A0), struct TaskResBase *, TaskResBase, 31, Task)
++{
++    AROS_LIBFUNC_INIT
++    opening->to_Task = FindTask(NULL);
++    task_ListLock(TaskResBase); AddHead((struct List *)&TaskResBase->trb_Openings, (struct Node *)opening); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, RemTaskOpening, AROS_LHA(struct TaskOpening *, opening, A0), struct TaskResBase *, TaskResBase, 32, Task)
++{
++    AROS_LIBFUNC_INIT
++    task_ListLock(TaskResBase); Remove((struct Node *)opening); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++/* Which module makes the opening that this task is in? 0: none said so. The innermost one */
++AROS_LH0(IPTR, CurrentTaskOpening, struct TaskResBase *, TaskResBase, 33, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); struct TaskOpening *opening; IPTR module = 0;
++    task_ListLock(TaskResBase);
++    ForeachNode(&TaskResBase->trb_Openings, opening) if (opening->to_Task == me) { module = opening->to_Module; break; }
++    task_ListUnlock(TaskResBase);
++    return module;
++    AROS_LIBFUNC_EXIT
++}
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index 95e6782f..d4ec8cb0 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -46,4 +46,7 @@ struct TaskProgram *CurrentTaskProgram() ()
+ VOID KeepTaskWords(struct TaskWords *words) (A0)
+ VOID PutBackTaskWords(struct TaskWords *words) (A0)
+ VOID TellTaskRun(ULONG action, IPTR run) (D0,D1)
++VOID AddTaskOpening(struct TaskOpening *opening) (A0)
++VOID RemTaskOpening(struct TaskOpening *opening) (A0)
++IPTR CurrentTaskOpening() ()
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 44aac98c..2452eb63 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -113,6 +113,16 @@ struct TaskProgram
+ };
+ #define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
+ 
++/* TEST BUILD: the running task opens libraries for a module, from that module's own opening function. For whom the task works is another
++   fact, CurrentTaskRun(). The record is in the frame of the generated code, so it needs no memory and can not fail */
++struct TaskOpening
++{
++    struct MinNode      to_Node;
++    struct Task         *to_Task;
++    IPTR                to_Module;              /* the root base: the same for every opening of that module */
++};
++#define TASKRES_HASOPENINGS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 33 * LIB_VECTSIZE)
++
+ /* TEST BUILD: the words of a task (task storage slots), put aside while something else runs in it, in the frame of who does
+    that. No memory is asked for, so it can not fail; before, a failure lost the words of the caller */
+ #define TASKWORDS 64
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index 0d890690..478b1f23 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -57,13 +57,14 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+     NEWLIST(&TaskResBase->trb_NewTasks);
+     notify_Init(&TaskResBase->trb_Notify);
+     NEWLIST(&TaskResBase->trb_Programs);
++    NEWLIST(&TaskResBase->trb_Openings);
+     NEWLIST(&TaskResBase->trb_LockedLists);
+ #if defined(__AROSEXEC_SMP__)
+     EXEC_SPINLOCK_INIT(&TaskResBase->TaskListSpinLock);
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
+-    TaskResBase->trb_LibNode.lib_NegSize = 30 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
++    TaskResBase->trb_LibNode.lib_NegSize = 33 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index 1c432625..200f4131 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -59,6 +59,7 @@ struct TaskResBase
+     struct Library *            trb_UtilityBase;
+     IPTR                        trb_Run;                            /* the last number given                                        */
+     struct MinList              trb_Programs;                       /* struct TaskProgram, in frames of dos.library                 */
++    struct MinList              trb_Openings;                       /* struct TaskOpening, in frames of generated code              */
+     struct NotifyPlace          trb_Notify;                         /* hooks of AddTaskNotifyHook(), and who is calling them        */
+ };
+ 
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 67ada0c7..16d8653d 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -10,6 +10,9 @@
+ #include "dtsupport.h"
+ #include "boopsisupport.h"
+ 
++/* TEST BUILD: posixc alone; its bases per task are shared by all openings of a run otherwise */
++#define OPENINGS_APART(cfg) (((cfg)->options & OPTION_PERTASKBASE) && !strcmp((cfg)->modulename, "posixc"))
++
+ static void writedecl(FILE *, struct config *);
+ static void writedeclsets(FILE *, struct config *);
+ static void writeresident(FILE *, struct config *);
+@@ -254,6 +257,7 @@ static void writedecl(FILE *out, struct config *cfg)
+             "\n"
+             "#include <proto/exec.h>\n"
+             "#include <proto/task.h>\n"
++            "#include <resources/task.h>\n"
+             "#include <proto/alib.h>\n"
+             "\n"
+     );
+@@ -1565,6 +1569,17 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "            dupbase->taskopencount++;\n"
+                         "    }\n"
+                 );
++            /* TEST BUILD: the base of the call has to tell which module calls. An opening that a module makes for its client gets a
++               base of its own, and the task's slot stays with the client's: a child of the client looks there for its parent */
++            if (OPENINGS_APART(cfg))
++                fprintf(out,
++                        "    BOOL formodule = TASKRES_HASOPENINGS(TaskResBase) && CurrentTaskOpening() != 0;\n"
++                        "    if (formodule && newlib)\n"
++                        "    {\n"
++                        "        ((struct __GM_DupBase *)newlib)->taskopencount--;\n"
++                        "        newlib = NULL;\n"
++                        "    }\n"
++                );
+ 
+             fprintf(out,
+                     "\n"
+@@ -1607,24 +1622,41 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                         "        dupbase->run = CurrentTaskRun();\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->taskopencount = 1;\n"
+-                        "        if (!__GM_SetPerTaskBase((LIBBASETYPEPTR)newlib))\n"
++                        "        if (%s__GM_SetPerTaskBase((LIBBASETYPEPTR)newlib))\n"
+                         "        {\n"
+                         "            __aros_setoffsettable((char *)oldbase);\n"
+                         "            __freebase(newlib);\n"
+                         "            ((struct Library *)LIBBASE)->lib_OpenCnt--;\n"
+                         "            return NULL;\n"
+                         "        }\n"
++                        "%s"
++                        , OPENINGS_APART(cfg) ? "!formodule && !" : "!"
++                        , OPENINGS_APART(cfg) ? "        if (formodule)\n            dupbase->task = NULL;       /* not in the slot, so closing it leaves the slot alone */\n" : ""
++                );
++            if (cfg->rellibs)
++                fprintf(out,
++                    "        /* TEST BUILD: what follows is opened in the name of whoever opens us, and by us. Both are said */\n"
++                    "        struct TaskOpening opening;\n"
++                    "        BOOL said = TASKRES_HASOPENINGS(TaskResBase);\n"
++                    "        opening.to_Module = (IPTR)LIBBASE;\n"
++                    "        if (said)\n"
++                    "            AddTaskOpening(&opening);\n"
++                    "        BOOL opened = set_open_rellibraries(newlib);\n"
++                    "        if (said)\n"
++                    "            RemTaskOpening(&opening);\n"
+                 );
++            else
++                fprintf(out, "        BOOL opened = set_open_rellibraries(newlib);\n");
+             fprintf(out,
+                     "\n"
+-                    "        if (!(set_open_rellibraries(newlib)\n"
++                    "        if (!(opened\n"
+                     "              && set_call_libfuncs(SETNAME(OPENLIB), 1, 1, newlib)\n"
+                     "             )\n"
+                     "        )\n"
+                     "        {\n");
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+-                    "            __GM_SetPerTaskBase(oldpertaskbase);\n");
++                    "            %s__GM_SetPerTaskBase(oldpertaskbase);\n", OPENINGS_APART(cfg) ? "if (!formodule) " : "");
+             fprintf(out,
+                     "            __aros_setoffsettable((char *)oldbase);     /* not the one that goes now */\n"
+                     "            __freebase(newlib);\n"

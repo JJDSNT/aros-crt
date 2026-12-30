@@ -1,0 +1,1239 @@
+A5, step 2: tests of S5, S4, S3 on the clean build of experiment-1, unchanged. x86_64 hosted, one CPU. One run each unless said.
+
+==== T31 one
+== clean one
+# pass_a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  client ends
+  held free 1
+  client ends
+  state errno 0 umask 12 directory System:
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f497330
+  mem after 000000000f497330
+  mem end 000000000f497330
+  worker's log: job 
+# wrong_a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  held free 0
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 0 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1b50
+  worker's log: job job 
+# a0
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  held free 0
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f497260
+  mem after 000000000f466e30
+  mem end 000000000f497260
+  worker's log: job job 
+# a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  held free 1
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f497250
+  mem after 000000000f466e80
+  mem end 000000000f497250
+  worker's log: job job 
+# pass_b
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# held
+  waits under Forbid 0
+  unload: there 1 after 0 ticks
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# b
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  waits under Forbid 2
+  unload: there 0 after 1 ticks
+  client ends
+  jobs own fffffffffffffc18 memory fffffffffffffc18 fail fffffffffffffc18 errno here 4d
+  stop ffffffffffffffff
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# pass_c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# wrong_c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  A ends
+  record B number 3
+  record files 28, one has the held number 1 (held 3)
+  B step got fffffffffffffff7 text none
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  A ends
+  record B number 3
+  record files 28, one has the held number 1 (held 3)
+  B step got fffffffffffffff7 text none
+  jobs own 4 memory 1 fail 2 errno here 4d
+  B read got fffffffffffffff7 text none
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# c2
+  record A number 3
+  start 1
+  hold 0, number 3e
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  A ends
+  record B number 3
+  record files 28, one has the held number 0 (held 3e)
+  B step got 6 text AAAAA
+  drop 0, A's file free 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  B read got fffffffffffffff7 text none
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# d
+  start 1
+  write fffffffffffffff7 fail 2 errno here 4d
+  A ends
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  client.txt: 
+# e
+  record A number 3
+  record A number 4
+  record A number 5
+  record A number 6
+  start 1
+  hold 0, number 6
+  A read got fffffffffffffff7 text none
+  A read got fffffffffffffff7 text none
+  record B number 1a, as held 0
+  B read got fffffffffffffff7 text none
+  B read got fffffffffffffff7 text none
+  B ends
+  A read got fffffffffffffff7 text none
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# e2
+  record A number 3
+  record A number 4
+  record A number 5
+  record A number 6
+  start 1
+  hold 0, number 6
+  A copy got 6 text AAAAA
+  A copy got 6 text AAAAA
+  record B number 1a, as held 0
+  B copy got 6 text BBBBB
+  B copy got 6 text BBBBB
+  B ends
+  A copy got 6 text AAAAA
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# f
+  start 1
+  call ffffffffffffffff memory 1
+  after call 6
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  call.txt: after 
+# pass_g
+  record A number 3
+  start 1
+  spun A 0 B 0 other 0 error ea41a
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# wrong_g
+  record A number 3
+  start 1
+  A ends
+  record B number 3
+  spun A 0 B 0 other 0 error db9a0
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# g
+  record A number 3
+  start 1
+  A ends
+  record B number 3
+  record files 28, one has the held number 0 (held ffffffffffffffff)
+  spun A 0 B 0 other 0 error e25c2
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# pass_m
+  start 1
+  taken 1
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# m CRASH
+  start 1
+  client ends
+# m0 CRASH
+  client ends
+# mown
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  taken 1
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1bf0
+  mem after 000000000f482420
+  mem end 000000000f4a1bf0
+  worker's log: job 
+# mcopy
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  taken 1
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1ae0
+  mem after 000000000f482300
+  mem end 000000000f4a1ae0
+  worker's log: job 
+# mgrow
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  taken 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1a70
+  mem after 000000000f482e90
+  mem end 000000000f4a1a70
+  worker's log: job 
+# mnone
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4ac3f0
+  mem after 000000000f48d850
+  mem end 000000000f4ac3f0
+  worker's log: job 
+# wown
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  client ends
+  taken 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1af0
+  mem after 000000000f470b10
+  mem end 000000000f4a1af0
+  worker's log: job 
+# wcopy
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  client ends
+  taken 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1b80
+  mem after 000000000f470b80
+  mem end 000000000f4a1b80
+  worker's log: job 
+# wgrow CRASH
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  client ends
+  mem start 000000000f4a1a60
+  mem after 000000000f4716c0
+# p
+  record A number 3
+  start 1
+  print 6
+  A ends
+  record B number 3
+  print 6
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  A's output:  B's output: 
+# pc
+  record A number 3
+  start 1
+  print 6
+  A ends
+  record B number 3
+  print 6
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  A's output: for A  B's output: for B 
+
+==== T31 mesa
+== clean mesa
+# pass_a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  client ends
+  held free 1
+  client ends
+  state errno 0 umask 12 directory System:
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4972d0
+  mem after 000000000f4972d0
+  mem end 000000000f4972d0
+  worker's log: job 
+# wrong_a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  held free 0
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 0 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1b00
+  worker's log: job job 
+# a0
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  held free 0
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f497280
+  mem after 000000000f469480
+  mem end 000000000f497280
+  worker's log: job job 
+# a
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  disturb 1
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  held free 1
+  client ends
+  state errno 0 umask 12 directory System:
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f497400
+  mem after 000000000f469620
+  mem end 000000000f497400
+  worker's log: job job 
+# pass_b
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# held
+  waits under Forbid 0
+  unload: there 1 after 0 ticks
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# b
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  client ends
+  waits under Forbid 2
+  unload: there 0 after 1 ticks
+  client ends
+  jobs own fffffffffffffc18 memory fffffffffffffc18 fail fffffffffffffc18 errno here 4d
+  stop ffffffffffffffff
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# pass_c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# wrong_c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  A ends
+  record B number 3
+  record files 28, one has the held number 1 (held 3)
+  B step got fffffffffffffff7 text none
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# c
+  record A number 3
+  start 1
+  hold 0, number 3
+  A step got fffffffffffffff7 text none
+  A step got fffffffffffffff7 text none
+  A ends
+  record B number 3
+  record files 28, one has the held number 1 (held 3)
+  B step got fffffffffffffff7 text none
+  jobs own 4 memory 1 fail 2 errno here 4d
+  B read got fffffffffffffff7 text none
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# c2
+  record A number 3
+  start 1
+  hold 0, number 3e
+  A step got 6 text AAAAA
+  A step got 6 text AAAAA
+  A ends
+  record B number 3
+  record files 28, one has the held number 0 (held 3e)
+  B step got 6 text AAAAA
+  drop 0, A's file free 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  B read got fffffffffffffff7 text none
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# d
+  start 1
+  write fffffffffffffff7 fail 2 errno here 4d
+  A ends
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  client.txt: 
+# e
+  record A number 3
+  record A number 4
+  record A number 5
+  record A number 6
+  start 1
+  hold 0, number 6
+  A read got fffffffffffffff7 text none
+  A read got fffffffffffffff7 text none
+  record B number 1a, as held 0
+  B read got fffffffffffffff7 text none
+  B read got fffffffffffffff7 text none
+  B ends
+  A read got fffffffffffffff7 text none
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# e2
+  record A number 3
+  record A number 4
+  record A number 5
+  record A number 6
+  start 1
+  hold 0, number 6
+  A copy got 6 text AAAAA
+  A copy got 6 text AAAAA
+  record B number 1a, as held 0
+  B copy got 6 text BBBBB
+  B copy got 6 text BBBBB
+  B ends
+  A copy got 6 text AAAAA
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# f
+  start 1
+  call ffffffffffffffff memory 1
+  after call 6
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  call.txt: after 
+# pass_g
+  record A number 3
+  start 1
+  spun A 0 B 0 other 0 error a3e52
+  stop 0
+  A ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# wrong_g
+  record A number 3
+  start 1
+  A ends
+  record B number 3
+  spun A 0 B 0 other 0 error a76db
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# g
+  record A number 3
+  start 1
+  A ends
+  record B number 3
+  record files 28, one has the held number 0 (held ffffffffffffffff)
+  spun A 0 B 0 other 0 error a537b
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+# pass_m
+  start 1
+  taken 1
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+# m CRASH
+  start 1
+  client ends
+# m0 CRASH
+  client ends
+# mown
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  taken 1
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1ba0
+  mem after 000000000f4849d0
+  mem end 000000000f4a1ba0
+  worker's log: job 
+# mcopy
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  taken 1
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1b70
+  mem after 000000000f4849c0
+  mem end 000000000f4a1b70
+  worker's log: job 
+# mgrow
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  taken 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1b30
+  mem after 000000000f485540
+  mem end 000000000f4a1b30
+  worker's log: job 
+# mnone
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4ac3d0
+  mem after 000000000f48fe10
+  mem end 000000000f4ac3d0
+  worker's log: job 
+# wown
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  client ends
+  taken 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1c00
+  mem after 000000000f473280
+  mem end 000000000f4a1c00
+  worker's log: job 
+# wcopy
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  client ends
+  taken 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  mem start 000000000f4a1ad0
+  mem after 000000000f473120
+  mem end 000000000f4a1ad0
+  worker's log: job 
+# wgrow CRASH
+  start 1
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  client ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  start 1
+  client ends
+  mem start 000000000f4a1a90
+  mem after 000000000f473ce0
+# p
+  record A number 3
+  start 1
+  print 6
+  A ends
+  record B number 3
+  print 6
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  A's output:  B's output: 
+# pc
+  record A number 3
+  start 1
+  print 6
+  A ends
+  record B number 3
+  print 6
+  jobs own 4 memory 1 fail 2 errno here 4d
+  stop 0
+  B ends
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  client ends
+  worker's log: job 
+  A's output: for A  B's output: for B 
+
+==== T31 each
+== clean each
+# pass_a CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-pass_a/upper/out/t31.log: No such file or directory
+  no report
+# wrong_a CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-wrong_a/upper/out/t31.log: No such file or directory
+  no report
+# a0 CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-a0/upper/out/t31.log: No such file or directory
+  no report
+# a CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-a/upper/out/t31.log: No such file or directory
+  no report
+# pass_b CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-pass_b/upper/out/t31.log: No such file or directory
+  no report
+# held CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-held/upper/out/t31.log: No such file or directory
+  no report
+# b CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-b/upper/out/t31.log: No such file or directory
+  no report
+# pass_c CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-pass_c/upper/out/t31.log: No such file or directory
+  no report
+# wrong_c CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-wrong_c/upper/out/t31.log: No such file or directory
+  no report
+# c CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-c/upper/out/t31.log: No such file or directory
+  no report
+# c2 CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-c2/upper/out/t31.log: No such file or directory
+  no report
+# d CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-d/upper/out/t31.log: No such file or directory
+  no report
+# e CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-e/upper/out/t31.log: No such file or directory
+  no report
+# e2 CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-e2/upper/out/t31.log: No such file or directory
+  no report
+# f CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-f/upper/out/t31.log: No such file or directory
+  no report
+# pass_g CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-pass_g/upper/out/t31.log: No such file or directory
+  no report
+# wrong_g NO END
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-wrong_g/upper/out/t31.log: No such file or directory
+  no report
+# g CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-g/upper/out/t31.log: No such file or directory
+  no report
+# pass_m CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-pass_m/upper/out/t31.log: No such file or directory
+  no report
+# m CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-m/upper/out/t31.log: No such file or directory
+  no report
+# m0 CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-m0/upper/out/t31.log: No such file or directory
+  no report
+# mown CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-mown/upper/out/t31.log: No such file or directory
+  no report
+# mcopy CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-mcopy/upper/out/t31.log: No such file or directory
+  no report
+# mgrow CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-mgrow/upper/out/t31.log: No such file or directory
+  no report
+# mnone CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-mnone/upper/out/t31.log: No such file or directory
+  no report
+# wown CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-wown/upper/out/t31.log: No such file or directory
+  no report
+# wcopy CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-wcopy/upper/out/t31.log: No such file or directory
+  no report
+# wgrow CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-wgrow/upper/out/t31.log: No such file or directory
+  no report
+# p CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-p/upper/out/t31.log: No such file or directory
+  no report
+  A's output:  B's output: 
+# pc CRASH
+tests/s5/run.sh: line 57: ~/aros-crt/.work/ev/o1/t31-each/clean-pc/upper/out/t31.log: No such file or directory
+  no report
+  A's output:  B's output: 
+
+==== T25 b, T32, T33 p, T34
+== clean
+# wrong_b
+  set 1 1 1 1
+  free 0 data none errno 0 umask 12 directory System:
+# b_return
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_sigint
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_abort
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# b_break
+  set 1 1 1 1
+  requesters answered 1
+  free 1 data data errno 0 umask 12 directory System:
+  dir before System:
+  dir after System:
+  loaded after 1
+# wrong_p
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  early memory 0 file ffffffffffffffff errno there 0
+  early file free 0
+# p
+  set 1 1 1 1
+  came to its end
+  requesters answered 0
+  early memory 1 file 6 errno there 5
+  early memory 1 file 6 errno there 5
+  early file free 1
+  mem start f3af430
+  mem after f3af430
+# pass_34
+  computes 1, main returns
+# t34 NO END
+  computes 1, main returns
+# pass_32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  mem start f42a070
+  mem after f42a070
+# wrong_32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  mem start f42a050
+  mem after f3f9050
+# t32
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  start 1
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  blocks 1 written fffffffffffffffd text group
+  
+  end 0
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 1 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  waits under Forbid 0
+  unload: there 0 after 0 ticks
+  mem start f416780
+  mem after f416780
+
+==== tests/prototype-m, muse-one
+== clean
+number 000000000000003e set for 0000000000000040 select says 0000000000000001
+clash library 000000000000003e own 0000000000000003 dup2 ffffffffffffffff errno 0000000000000009
+clash same 0000000000000000 wrote 0000000000000008 0000000000000007 closes 0000000000000000
+clash number free again: dup2 000000000000003e errno 0000000000000000
+lib.txt: library 
+own.txt: client 
+reuse unloaded 0000000000000019 same address 0000000000000018 fresh 0000000000000019 early 0000000000000019 kept 0000000000000019 wrote 0000000000000019
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000001
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, muse-each
+== clean
+number 0000000000000003 set for 0000000000000040 select says 0000000000000001
+clash library 0000000000000003 own 0000000000000004 dup2 0000000000000003 errno 0000000000000000
+clash same 0000000000000000 wrote 0000000000000008 0000000000000007 closes 0000000000000000
+clash number free again: dup2 0000000000000003 errno 0000000000000000
+lib.txt: 
+own.txt: library client 
+reuse unloaded 0000000000000019 same address 0000000000000006 fresh 0000000000000019 early 0000000000000019 kept 0000000000000019 wrote 0000000000000019
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000000
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+
+==== tests/prototype-m, p-one
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+nth loader known 0000000000000001
+n 0000000000000001
+  lost 0000000000001000 at 0000000000000001
+n 0000000000000002
+n 0000000000000003
+n 0000000000000004
+  lost 0000000000003180 at 0000000000000004
+n 0000000000000005
+  lost 00000000000004b0 at 0000000000000005
+n 0000000000000006
+  lost 00000000000004b0 at 0000000000000006
+n 0000000000000007
+  lost 00000000000004c0 at 0000000000000007
+n 0000000000000008
+  lost 00000000000004b0 at 0000000000000008
+n 0000000000000009
+n 000000000000000a
+n 000000000000000b
+n 000000000000000c
+  lost 00000000000004c0 at 000000000000000c
+n 000000000000000d
+  lost 00000000000002a0 at 000000000000000d
+n 000000000000000e
+  lost 00000000000012b0 at 000000000000000e
+n 000000000000000f
+  lost 00000000000002b0 at 000000000000000f
+n 0000000000000010
+  lost 00000000000004b0 at 0000000000000010
+nth tried 000000000000000f opened all the same 0000000000000008 bad 0000000000000000 bytes lost 00000000000075c0
+
+==== tests/prototype-m, p-each
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+nth loader known 0000000000000001
+n 0000000000000001
+  lost 0000000000001000 at 0000000000000001
+n 0000000000000002
+nth tried 0000000000000001 opened all the same 0000000000000000 bad 0000000000000000 bytes lost 0000000000001000
+
+==== tests/prototype-m, hp2-one
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, hp3-one
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, hp2-each
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, hp3-each
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, hg2-one
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000001
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, hg3-one
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000001
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000001
+
+==== tests/prototype-m, hg2-each
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000000
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000
+
+==== tests/prototype-m, hg3-each
+== clean
+stored 0000000000000001
+fetched, library there 0000000000000001 block whole 0000000000000000
+stored 0000000000000001
+fetched, library there 0000000000000000 block whole 0000000000000000

@@ -57,3 +57,48 @@ Tests as they are ([S5](s5-tests.md), [S4](s4-end-of-a-library.md), [S3](s3-numb
 | **O14** *h2*, library unloaded (`fetchgone`) | whole | **lost** by the default |
 
 *If O3 and O4 hold, a fact is missing that the plan had called present: for whom the worker works in this job.* `BeginTaskRun()` could say it; no library does.
+
+## 4. Step 1: what came out
+
+Branch `evolution` ([`evolution.diff`](../patches/part-2/experiments/evolution.diff)), hosted x86_64, one CPU, one run each unless said ([evidence](evidence/part-2/a5-t07.txt)).
+
+| | Result |
+| --- | --- |
+| **K1** | **held.** *an* and *as*: both pass. On the release the same tests, linked with its SDK, fail 5 of 5 |
+| **K2** | **held.** *bn, bs, cn, cs*: isolation fails as before |
+| **K3** | **held.** 136 pass, 10 fail, 2 inconclusive of 148; the release 132, 14, 2. *The four verdicts of K1 are the whole difference* |
+| **K4** | **held.** Libraries linked before: T07 *each* fails in all kinds |
+| **K5** | **about 21 KB** more while one client has such a library open; nothing (48 bytes) for a library with one base. One measurement |
+
+**The answer to the question asked:** the fact that was dropped is enough *while the file lives*. It is not enough afterwards, because then the file is gone and the number with it. No mechanism was added for that. What such a file should live as long as is a question of ownership, and it is the owner's.
+
+**The gap that was left open is real:** a client that puts a file on a number of *its own* library, in its own table, is still not stopped (*clash*, form *each*). M refused it.
+
+**What the change needed beside the fact.** The statement itself was small: one record, three functions, no memory, nothing that can fail. *Using* it took three things that look like exceptions: a condition for `posixc` alone in the generator, a search through the tables of other clients, a refusal in `dup2()`. In the light of the [complement to the purpose](purpose.md#complement-coherence-has-to-show-in-the-implementation) that is a sign to be understood. *Hypothesis, not shown:* the library's file still lies in the client's table, and the three make up for that.
+
+*An error of ours on the way:* the first runs used the C library of the release, and then a resource that announced its old size. They were thrown away; none is counted here.
+
+## 5. Step 2: what came out
+
+Nothing was changed ([evidence](evidence/part-2/a5-m-guarantees.txt)). Forms *one* and *mesa* of T31 gave the same in all 30 cases.
+
+| | Result |
+| --- | --- |
+| **O1, O2, O5, O7, O9, O10, O11, O13** | **as predicted.** O5: *m* and *m0* are not only lost, they crash. O13 holds for form *one*; in form *each* the clash is accepted, which is T07 |
+| **O3** | **held: worse than M and than unchanged AROS.** The worker gets an error for the client's number, also while the client lives (*pass_c, c, d, e, g*). *e* is an error on unchanged AROS too |
+| **O4** | **held: worse than both.** The program's function runs, but its `write()` to the program's own number fails |
+| **O6** | **refuted in part.** *mown, mcopy, wown, wcopy* are whole. *mgrow* is damaged and *wgrow* crashes. Whole on M and on unchanged AROS |
+| **O8** | **held:** form *each* crashes at loading in 29 of 30 cases, one did not end |
+| **O12** | no crash. Form *one*: 30 KB lost over 15 failed allocations, at most 12.7 KB at one of them. Form *each*: 4 KB |
+| **O14** | **not kept, and the test shows it only sometimes.** Form *each* in one Shell: lost 6 of 6, *also with the library still there*. Library unloaded: form *one* whole 3 of 3 in one Shell, 2 of 3 from another process; form *each* 3 of 3 from another process. Memory that was given back can still hold its old bytes, so "whole" here is no proof of a right |
+
+**O6 follows from a decision, and our prediction overlooked it.** `realloc()` [does not transfer ownership](rights-before-mechanisms.md); so a block that the library only enlarges stays the client's and goes with the client. *What can be observed to differ from today:* a library that keeps a block which it was given and then enlarged. It has to copy it. That price of the decision had not been written down.
+
+**O3 and O4 are one gap (F129).** The base of the call says *which module*; for a worker nothing says *for whom in this job*. The plan had listed that fact as present. `BeginTaskRun()` could state it, no library does. *Nothing is proposed yet.*
+
+## 6. For the owner
+
+1. **A file that a library made in a client's call** (K2): should it live as long as the client, or as long as the library?
+2. **`realloc()` in a library** (O6): does the decision stand, now that its price is known?
+3. **A library's own worker** (O3, O4): may it use the number that a client gave it for a job, while that client lives? Today it may.
+

@@ -24,10 +24,10 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 
 | Guarantee | Fact needed | On the slices today | M kept it by |
 | --- | --- | --- | --- |
-| **a library's own file,** a base for each client (T07) | *a library made this opening, and which* | **known and dropped:** the generated code notes only for whom the task works | bases of the module |
+| **a library's own file,** a base for each client (T07) | *a library made this opening, and which* | **known and dropped** by the generated code. *Kept on branch `evolution`: [enough while the file lives, not afterwards](a5-first-steps.md#4-step-1-what-came-out)* | bases of the module |
 | **a block for one client reaches a later one** (*h2*; H1) | *who opened the library* | **said and not used:** `lddemon` tells it, `stdc` ignores it by default. With the other setting it is used, *but the room to keep it is asked for at the opening, against H6 and H8* | a note of each run at the library |
-| **a library's thread goes on** (T31) | *which module started it* | noted by `libpthread`. **Not run after the client's end** | the same |
-| **that thread works for one client, then another** (T31 *e*) | *for whom, in this job* | a word exists (`BeginTaskRun()`); **who has to say it is not settled, not run** | a copy of the number made in the client's call |
+| **a library's thread goes on** (T31) | *which module started it* | noted by `libpthread`. *[Run](a5-first-steps.md#5-step-2-what-came-out): right with one base, crash at loading with a base for each client* | the same |
+| **that thread works for one client, then another** (T31 *e*) | *for whom, in this job* | a word exists (`BeginTaskRun()`); **who has to say it is not settled.** *Run: missing, also while the client lives (F129)* | a copy of the number made in the client's call |
 | **nothing of an unloaded library in its successor;** libraries that use each other; constructors (S4, T32, T33) | *which loading* | told by `lddemon`. **Not run in this form** | bases of the module |
 | **`select()` on a library's file** | *whose number* | `fd.library`, table of the library. **Not run** | the same |
 | **a plain process keeps what it may use** (F125, F128; *no guarantee of M*) | *for whom it was made* | **known to its maker only.** `dos` sees who made it, which is another fact | taken for a thread: a guess |

@@ -66,7 +66,7 @@ M's guarantees are those that its [evaluation](evaluation-4b.md#list-1-guarantee
 | **8** a library's thread goes on after its client, with the library's memory and files | thread known by who started it | `libpthread` says it works for the library | **not run** (T31) |
 | **9** a client's memory comes back while such a thread lives; the thread can work for several clients | the same; the library copies the descriptor | the same rule; the word for a job exists | **not run** (T31) |
 | **10** no state of an unloaded library in its successor; libraries that use each other; constructors | module bases | the module's own end | **not run** in M's form (S4, T32, T33). *C++ in a library: shown, and M did not have it* |
-| **11** a library's files are closed without waiting under `Forbid()` | the unloading done by a process that may wait ([run](unloading-without-waiting.md)) | nothing yet | **missing.** *The way changed `lddemon` only and does not depend on M; not tried here* |
+| **11** a library's files are closed without waiting under `Forbid()` | the unloading done by a process that may wait ([run](unloading-without-waiting.md)) | nothing yet | **missing.** *The way does not depend on M's idea of ownership; not tried here.* (Corrected 2026-12-30: it changed `posixc` and `stdc` beside `lddemon`) |
 | *no guarantee of M:* a client's plain block that a library keeps after the client's end | not kept | not kept | the same (F85), accepted by the owner |
 
 **What this says to the question,** whether guarantees can be had without the mechanisms:

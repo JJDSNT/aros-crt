@@ -57,7 +57,7 @@ In the second form a block goes with the client who caused it, whatever the sett
 
 **By information: yes.** One bit for each pair of living owner and loaded library is [necessary](step-5-contract.md#3-can-all-nine-be-had-together-what-can-be-shown), and enough. The room has to be there before the opening. [Model J](step-5-contract.md#5-the-alternatives-against-the-contract) does it: whoever is born later brings the room.
 
-**It needs no common account of resources.** The relation knows names and openings, and neither blocks nor files. That was the refuting case of this step, and it does not occur by reasoning. *But somebody has to see all births of both kinds, which nobody does today.*
+**It needs no common account of resources.** The relation knows names and openings, and neither blocks nor files. That was the refuting case of this step, and it does not occur by reasoning. *But somebody has to see all births of both kinds~~, which nobody does today~~.* *(Corrected 2026-12-30: AROS announces tasks; [what is missing is room](h1-and-what-is-left.md#1-h1-and-j).)*
 
 **Where could the room lie in this organization?**
 
@@ -84,7 +84,7 @@ The first row was open in the model and has an answer now. The second and third 
 
 ## 7. In the light of the purpose
 
-[Coherence has to show in the implementation.](purpose.md#complement-coherence-has-to-show-in-the-implementation) J would be a mechanism for one guarantee: places, an order of birth, a search at each birth. No other guarantee asks for it. *That is a sign to be understood, and no verdict.*
+[Coherence has to show in the implementation.](purpose.md#complement-coherence-has-to-show-in-the-implementation) J would be a mechanism for one guarantee: places, an order of birth, a search at each birth. No other guarantee asks for it. *That is a sign to be understood, and no verdict.* *(By the owner, 2026-12-30: a legitimate guarantee may need a duty of its own. [What kind of complexity it is](h1-and-what-is-left.md#2-what-kind-of-complexity-is-j).)*
 
 What makes it necessary is not H1 alone. It is three demands together: **every opener** (H1), **no memory at the opening** (H6), **exact in both directions** (H8). Each has its own ground, and the owner has set all three. We know no simpler way that keeps all three, *which does not show that there is none*.
 

@@ -46,6 +46,8 @@
 
 ## 4. What really stands in the way
 
+*[Made more exact since](h1-and-what-is-left.md#3-what-depends-on-for-whom): these are two words, and the isolation in T07 needs neither.*
+
 **One architectural obstacle, seen in four places.** *Nobody says for whom a resource is made or a job is done.* T07 with its return of forgotten things, F129's number, new files' `umask()` and end, and new blocks of a library with a base for each client all wait for it. M did not solve it: it gave everything to the module, or copied in the client's call. **It can not be recovered from M, because M never had it.** Only the author knows. *Where it is said is a question of contract; whether an existing word such as `BeginTaskRun()` is enough has not been tried.*
 
 **H1 is three obstacles, not one:**
@@ -62,7 +64,7 @@
 
 | From | Gives back | Touches the present organization? | Before it could be taken |
 | --- | --- | --- | --- |
-| **M: a process that may wait does the unloading** | nobody waits under `Forbid()` | **no.** It changed `lddemon` only, and the first unloading problem with a file system that waited for itself went too | a run on the slices; about 25 KB; a library with `stdcio` and no `posixc` is not seen; one that never ends holds up later ones |
+| **M: a process that may wait does the unloading** | nobody waits under `Forbid()` | **no.** ~~It changed `lddemon` only, and~~ *(Corrected 2026-12-30: the patch changes `posixc` and `stdc` too, [why it still fits](h1-and-what-is-left.md#5-what-can-be-used-again).)* And the first unloading problem with a file system that waited for itself went too | a run on the slices; about 25 KB; a library with `stdcio` and no `posixc` is not seen; one that never ends holds up later ones |
 | **M: two facts it kept apart,** *a thread's own base is no reason to refuse*, and *`dos` began a program here* | F129 *f*, F130 | **no,** it puts back facts that we merged | [one rule on paper](declarations-on-paper.md#4-one-rule-tried-on-all-known-cases); **one case gets worse** (a base opened by hand, client a plain process). *"The base first, always" was tried and refuted* |
 | **M: a library's files are the module's in every form** | T07, and the replaced number | in access and duration no; **in ownership yes, if taken alone** | the word *for whom*. Without it forgotten things stay |
 | **The setting "who opened"** (later experiment on M; built in the slices) | *h2* for most clients | no | known to break H6 and H8. *An improvement and no fulfilment; the owner's* |

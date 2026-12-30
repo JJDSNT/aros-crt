@@ -176,7 +176,7 @@ The C library's own opening by hand stays [as it was judged](base-and-name.md): 
 | **2**, [run](who-opened-what.md) | *opened* kept by `lddemon`, one question | 1. *First with memory at the opening, counted as short of H6 and H8* |
 | **3**, [run](one-c-library-in-the-joined-build.md) | one C library for each module, piece for results at the client's opening, other openings the client's | - |
 | **4**, [run](keeping-and-streams.md) | a library's memory in two parts; a stream notes a name | 2, 3 |
-| **5**, [on paper](what-a-resource-is-for.md) | what a resource is for | *the owner's decision on how it is said* |
+| **5**, [on paper](what-a-resource-is-for.md), [H1 and H8 proposed](h1-h8-proposed.md) | what a resource is for | *the owner's decision on how it is said* |
 | **6** | room from birth | 1, 2; a change in `exec`. **It replaces the inside of step 2 and nothing else** |
 
 **Step 6 is the test of this whole page:** if it can be put in without touching steps 1, 3, 4 and 5, the exactness of H8 is really accommodated. If not, it was not.

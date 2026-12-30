@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: three clarifications before H1 and H8 are touched
+
+Owner, on the [study of the fifth step](what-a-resource-is-for.md). **No change of a contract is approved. No trial and no implementation is begun.**
+
+- Allowed: proposals for the wording of H1 and H8, with the differences in guarantees and costs, and predictions for experiments.
+- Asked first:
+  1. Why would the receiver of a block have to become a holder of the *whole* memory? Is there a more exact way with the facts that the architecture knows?
+  2. The purpose of a resource has to stay independent of the identity of the execution, the context of work, ownership and rights of access. Does the proposed act respect that?
+  3. What new information is the name of a period, who answers for it, and does it double a duty that exists?
+
+*Answer:* [clarifications, proposals and predictions](h1-h8-proposed.md). **H1 to H9 stay in force as they are.**
+
 ## 2026-12-30: the fourth step is taken as a base, its memory on condition; the fifth is studied on paper
 
 Owner, on the [results of the fourth step](keeping-and-streams.md#6-results).

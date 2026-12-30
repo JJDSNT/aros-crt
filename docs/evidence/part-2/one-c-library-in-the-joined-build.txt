@@ -1,0 +1,606 @@
+One C library for each module, step 3 of the joined build. Hosted x86_64, one CPU, 2026-12-30.
+m0, n0, k0, h0, tm0, v0: step 2, old libraries. m1, n1, k1, h1, tm1, v1: step 3, libraries linked again. n2, h2, v2: step 3 with old libraries. v0-before: before step 2.
+
+== hashes
+b574937935c8f155c3474f6873ca6877b82e4213c36198ab1dbc374993f71c1b  one10/Libs/stdc.library
+ec473cc2c2209fbd90a140fbe25ae76aaf09d2f27712198bada4b5d79d272900  one12/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  one10/Libs/stdcio.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  one12/Libs/stdcio.library
+98e433b7c5e4fc3b29470639c47293a072b142fd89bf088785541f1eae2b2ed4  one10/Libs/posixc.library
+98e433b7c5e4fc3b29470639c47293a072b142fd89bf088785541f1eae2b2ed4  one12/Libs/posixc.library
+
+== suite, judged and compared (t: step 2, w: step 3 with old libraries, y: linked again)
+== cases t:op12 w:one12
+T07 bs_each, isolation: FAIL  ->  pass
+57 the same, 58 and 58 verdicts
+== cases t:op10 w:one10
+58 the same, 58 and 58 verdicts
+== cases t:op12 y:new12
+T07 an_each, isolation: FAIL  ->  pass
+T07 as_each, isolation: FAIL  ->  pass
+T07 bn_each, isolation: FAIL  ->  pass
+T07 bs_each, isolation: FAIL  ->  pass
+T07 cn_each, isolation: FAIL  ->  pass
+T07 cs_each, isolation: FAIL  ->  pass
+T07 an_each, continuation: FAIL  ->  pass
+T07 as_each, continuation: FAIL  ->  pass
+T07 bn_each, continuation: open, reported: log 'A1\n'  ->  open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'  ->  open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'  ->  open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'  ->  open, reported: log 'A1\nL\n'
+46 the same, 58 and 58 verdicts
+== cases-complement t:op12 w:one12
+114 the same, 114 and 114 verdicts
+== cases-complement t:op10 w:one10
+114 the same, 114 and 114 verdicts
+== cases-complement t:op12 y:new12
+114 the same, 114 and 114 verdicts
+== cases-third t:op12 w:one12
+33 the same, 33 and 33 verdicts
+== cases-third t:op10 w:one10
+33 the same, 33 and 33 verdicts
+== cases-third t:op12 y:new12
+33 the same, 33 and 33 verdicts
+== cases-fourth t:op12 w:one12
+35 the same, 35 and 35 verdicts
+== cases-fourth t:op10 w:one10
+35 the same, 35 and 35 verdicts
+== cases-fourth t:op12 y:new12
+35 the same, 35 and 35 verdicts
+
+== places for the clients, on the build machine
+no fault: right: 1018638 places looked at, 3542 refused
+the first of two closings takes the place: found: WRONG: a place is given back too early
+the last closing leaves it: found: WRONG: the last one has gone, his place is still there
+any client is found: found: WRONG: who has no place gets another one's
+no memory is not said: found: WRONG: served without room, or refused without need
+a second copy makes a second place: found: WRONG: a place is given back too early
+not taken from the list: found: ERROR: AddressSanitizer: heap-use-after-free
+who has none gets the first: found: WRONG: who has no place gets another one's
+Forbid() stays: found: WRONG: Forbid() stays
+the size without its head: found: WRONG: another size given back
+the uses are not counted: found: WRONG: a place is given back too early
+every fault found
+
+== m0-a
+[x-m0-a] C:SetEnv QVARA value-of-a: rc 0
+[x-m0-a] suse sone.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): NOTHING
+    *** 'suse' returned with unfreed signal 0x10000
+[x-m0-a] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-m0-a] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-m0-a] suse sone.library G: rc 0
+    signgam: MIXED (1, should be -1)
+[x-m0-a] suse sorig.library G: rc 0
+    signgam: apart (-1, should be -1)
+[x-m0-a] onecrt sorig.library nomem: DID NOT END
+[x-m0-a] onecrt sorig.library lent grow shell leave: DID NOT END
+[x-m0-a] onecrt png.library held: DID NOT END
+[x-m0-a] onecrt mlib.library held: DID NOT END
+[x-m0-a] onecrt sorig.library time close: DID NOT END
+    TRAP:
+        RSP=000000004314d930  RBP=000000004314d9b0  RIP=0000000040286225
+        RAX=00000000ffffffff  RBX=0000000000000022  RCX=0000000000000002  RDX=0000000000000002
+    Task : 0x00000000425DF550 - New Process
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000040286225
+    Module kernel Segment 1 .text (0x0000000040282000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000040286180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+
+== m1-a
+[x-m1-a] C:SetEnv QVARA value-of-a: rc 0
+[x-m1-a] suse sone.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): NOTHING
+    *** 'suse' returned with unfreed signal 0x10000
+[x-m1-a] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-m1-a] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-m1-a] suse sone.library G: rc 0
+    signgam: MIXED (1, should be -1)
+[x-m1-a] suse sorig.library G: rc 0
+    signgam: apart (-1, should be -1)
+[x-m1-a] onecrt sorig.library nomem: rc 0
+      nomem    10 allocations: refused 9, served all the same 1, wrong results 0, my result changed 0, bytes lost 0
+      onecrt sorig.library: 0 wrong
+[x-m1-a] onecrt sorig.library lent grow shell leave: rc 0
+      lent     a process that never opened it gets 2001 (2001); mine is still 1970 (1970)
+      grow     50 clients: 0 bytes for each of the first 25, 0 of the second
+      shell    50 programs: 32 bytes for each of the first 25, 34 of the second
+      leave    50 clients: 2640 bytes for each of the first 25, 2640 of the second
+      onecrt sorig.library: 0 wrong
+[x-m1-a] onecrt png.library held: rc 2
+      png.library NOT unloaded
+      z1.library NOT unloaded
+      held     png.library: not held; z1.library, which it opened: NOT SEEN
+[x-m1-a] onecrt mlib.library held: rc 1
+      z1.library NOT unloaded
+      held     mlib.library: held; z1.library, which it opened: NOT SEEN
+[x-m1-a] onecrt sorig.library time close: rc 0
+      time     strtok(): in the library 0.225 us, in the program 0.040
+      close    a client's last closing asks for 0 semaphores
+      onecrt sorig.library: 0 wrong
+
+== m0-b
+[x-m0-b] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: -9, 
+    F2 Y writes to X's number: -9
+    F3 A writes himself: -9, 
+    F4 Y closes it: -1, X's number then: 5
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-m0-b] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: 5, Y: 5
+[x-m0-b] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-m0-b] suse sone.library C sorig.library: rc 0
+    sone.library -> sorig.library: -9 of 15
+[x-m0-b] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: 15 of 15
+[x-m0-b] suse sorig.library C sorig.library: rc 0
+    sorig.library -> sorig.library: 15 of 15
+[x-m0-b] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: 15 of 15
+[x-m0-b] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[x-m0-b] muse A spiolutfn: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      i -1
+      o number 63
+      l 7, errno of the library 0
+      u library hex 12
+      t 0 (nothing before this line)
+      f number 3 wrote 17, read back 'A: client's file'
+
+== m1-b
+[x-m1-b] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: -9, 
+    F2 Y writes to X's number: -9
+    F3 A writes himself: -9, 
+    F4 Y closes it: -1, X's number then: 5
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-m1-b] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: -9, 
+    F2 Y writes to X's number: -9
+    F3 A writes himself: -9, 
+    F4 Y closes it: -1, X's number then: 5
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-m1-b] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: -9, Y/n/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-m1-b] suse sone.library C sorig.library: rc 0
+    sone.library -> sorig.library: -9 of 15
+[x-m1-b] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: -9 of 15
+[x-m1-b] suse sorig.library C sorig.library: rc 0
+    sorig.library -> sorig.library: 15 of 15
+[x-m1-b] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: -9 of 15
+[x-m1-b] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, E8 16
+[x-m1-b] muse A spiolutfn: rc 0
+    A: library's stderr
+      s 0
+    A: library's stdout
+      p 0
+      i -1
+      o number 61
+      l 7, errno of the library 0
+      u library hex 12
+      t 0 (nothing before this line)
+      f number 3 wrote 17, read back 'A: client's file'
+
+== n0-st2
+[x-n0-st2] C:SetEnv QVARA value-of-a: rc 0
+[x-n0-st2] suse sone.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): NOTHING
+    *** 'suse' returned with unfreed signal 0x10000
+[x-n0-st2] suse sorig.library r: rc 0
+    rand: apart (377401576, should be 377401576)
+[x-n0-st2] suse sorig.library k: rc 0
+    strtok: apart (b, should be b)
+[x-n0-st2] suse sorig.library g: rc 0
+    gmtime: apart (1970, should be 1970)
+[x-n0-st2] suse sorig.library E: rc 0
+    getenv, one name, two values: apart (mine, should be mine)
+[x-n0-st2] suse sorig.library G: rc 0
+    signgam: MIXED (1, should be -1)
+[x-n0-st2] suse sorig.library T: rc 0
+    strerror of a dos error: apart (object is in use)
+[x-n0-st2] suse sorig.library s: rc 0
+    signal: apart (B finds handler 0, should be 0)
+[x-n0-st2] suse sorig.library l: rc 0
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+[x-n0-st2] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-n0-st2] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+
+== n2-st
+[x-n2-st] suse sone.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): NOTHING
+    *** 'suse' returned with unfreed signal 0x10000
+[x-n2-st] suse sorig.library k: rc 0
+    strtok: apart (b, should be b)
+[x-n2-st] suse sorig.library g: rc 0
+    gmtime: apart (1970, should be 1970)
+[x-n2-st] suse sorig.library E: rc 0
+    getenv, one name, two values: apart (mine, should be mine)
+[x-n2-st] suse sorig.library G: rc 0
+    signgam: MIXED (1, should be -1)
+[x-n2-st] suse sorig.library T: rc 0
+    strerror of a dos error: apart (object is in use)
+[x-n2-st] suse sorig.library l: rc 0
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+[x-n2-st] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+
+== v1-p
+[x-v1-p] suse sorig.library p: rc 0
+    program set C.UTF-8, its library has C
+[x-v1-p] suse sorig.library p: rc 0
+    program set C.UTF-8, its library has C
+
+== v0-p
+[x-v0-p] suse sorig.library p: rc 0
+    program set C.UTF-8, its library has C.UTF-8
+[x-v0-p] suse sone.library p: rc 0
+    program set C.UTF-8, its library has C
+
+== v0-k
+[x-v0-k] onecrt sorig.library nomem: DID NOT END
+      k 1 failed 1 served 0 lost -332752
+      k 2 failed 1 served 0 lost 0
+      k 3 failed 1 served 0 lost 0
+      k 4 failed 1 served 0 lost 0
+      k 5 failed 1 served 0 lost 0
+      k 6 failed 1 served 0 lost 0
+      k 7 failed 1 served 0 lost 0
+      k 8 failed 1 served 0 lost 0
+    TRAP:
+        RSP=000000004350ae00  RBP=000000004350ae80  RIP=0000000051c7b225
+        RAX=00000000ffffffff  RBX=0000000000000022  RCX=0000000000000002  RDX=0000000000000002
+    Task : 0x0000000042D4B550 - New Process
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000051C7B225
+    Module kernel Segment 1 .text (0x0000000051C77000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000051C7B180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+
+== v0-before
+[x-v0-before] onecrt sorig.library nomem: DID NOT END
+    TRAP:
+        RSP=000000004243e6b0  RBP=000000004243e730  RIP=0000000050baa225
+        RAX=00000000ffffffff  RBX=0000000000000022  RCX=0000000000000002  RDX=0000000000000002
+    Task : 0x0000000041CB0180 - New Process
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000050BAA225
+    Module kernel Segment 1 .text (0x0000000050BA6000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000050BAA180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+
+== v2-old
+[x-v2-old] onecrt sorig.library nomem: DID NOT END
+    TRAP:
+        RSP=0000000041d3d780  RBP=0000000041d3d800  RIP=00000000504a5225
+        RAX=00000000ffffffff  RBX=0000000000000022  RCX=0000000000000002  RDX=0000000000000002
+    Task : 0x0000000041575550 - New Process
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x00000000504A5225
+    Module kernel Segment 1 .text (0x00000000504A1000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x00000000504A5180) Offset 0x00000000000000A5
+    RUN INCOMPLETE
+
+== h0-u
+[x-h0-u] onecrt pnx.library held: rc 0
+      held     pnx.library: held; y1.library, which it opened: held
+[x-h0-u] onecrt mlix.library held: rc 0
+      held     mlix.library: held; y1.library, which it opened: not held
+
+== h1-u
+[x-h1-u] onecrt pnx.library held: rc 0
+      held     pnx.library: held; y1.library, which it opened: held
+[x-h1-u] onecrt mlix.library held: rc 0
+      held     mlix.library: held; y1.library, which it opened: not held
+
+== h2-u
+[x-h2-u] onecrt pnx.library held: rc 0
+      held     pnx.library: held; y1.library, which it opened: held
+[x-h2-u] onecrt mlix.library held: rc 0
+      held     mlix.library: held; y1.library, which it opened: not held
+
+== k0-mem
+[x-k0-mem] clients clientb none: rc 0
+    clientb none | held 1 2 4 8: 535120 1070320 2140624 4281344 | ended 8336 | unloaded 8336 | failed 0
+[x-k0-mem] clients clientb qone.library: rc 0
+    clientb qone.library | held 1 2 4 8: 610192 1145360 2215872 4356656 | ended 83072 | unloaded 8304 | failed 0
+[x-k0-mem] clients clientb qeach.library: rc 0
+    clientb qeach.library | held 1 2 4 8: 680496 1335264 2644672 5263552 | ended 34048 | unloaded 8272 | failed 0
+[x-k0-mem] clients clientc qeach.library: rc 0
+    clientc qeach.library | held 1 2 4 8: 723888 1422096 2818304 5610704 | ended 33952 | unloaded 8208 | failed 0
+
+== k1-mem
+[x-k1-mem] clients clientb none: rc 0
+    clientb none | held 1 2 4 8: 535264 1070384 2140688 4281360 | ended 8288 | unloaded 8288 | failed 0
+[x-k1-mem] clients clientb qone.library: rc 0
+    clientb qone.library | held 1 2 4 8: 611456 1146624 2217088 4357888 | ended 84352 | unloaded 8208 | failed 0
+[x-k1-mem] clients clientb qeach.library: rc 0
+    clientb qeach.library | held 1 2 4 8: 607152 1145392 2221872 4374688 | ended 77120 | unloaded 8256 | failed 0
+[x-k1-mem] clients clientc qeach.library: rc 0
+    clientc qeach.library | held 1 2 4 8: 765024 1461168 2853328 5637648 | ended 77184 | unloaded 8320 | failed 0
+
+== k1-none
+[x-k1-none] clients clientc none: rc 0
+    clientc none | held 1 2 4 8: 693056 1386000 2771904 5543824 | ended 8288 | unloaded 8288 | failed 0
+
+== k0-keep
+[x-k0-keep] quse tag=A lib=qeach.library keep=mine: rc 0
+[x-k0-keep] churn: rc 0
+    written over 254918608, not reached 49728
+[x-k0-keep] quse tag=B lib=qeach.library kept: rc 0
+[x-k0-keep] quse tag=A lib=qeach.library own=SYS:out/log.txt ownwrite=A1: rc 0
+[x-k0-keep] quse tag=B lib=qeach.library file=SYS:out/mine.txt atown ownwrite=L say=B1: rc 0
+[x-k0-keep] Type SYS:out/log.txt: rc 0
+    A1
+[x-k0-keep] Type SYS:out/mine.txt: rc 0
+    L
+    B1
+
+== k1-keep
+[x-k1-keep] quse tag=A lib=qeach.library keep=mine: rc 0
+[x-k1-keep] churn: rc 0
+    written over 254772112, not reached 49952
+[x-k1-keep] quse tag=B lib=qeach.library kept: rc 0
+[x-k1-keep] quse tag=A lib=qeach.library own=SYS:out/log.txt ownwrite=A1: rc 0
+[x-k1-keep] quse tag=B lib=qeach.library file=SYS:out/mine.txt atown ownwrite=L say=B1: rc 0
+[x-k1-keep] Type SYS:out/log.txt: rc 0
+    A1
+    L
+[x-k1-keep] Type SYS:out/mine.txt: rc 0
+    B1
+
+== k1-op
+[x-k1-op] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+[x-k1-op] openers removed: rc 0
+      removed  60 times: Forbid() broken 0, lost before 0, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 148577 times
+    openers: all right
+[x-k1-op] openers stalled: rc 0
+      stalled  at 14 allocations: Forbid() broken 0, lost before 0, given back at once 12, by the one with the lock 2, NOT given back 0
+    openers: all right
+[x-k1-op] openers nomem load: rc 0
+      nomem    3 allocations failed one by one: opening refused 2, block lost 0, right in all 0, right but NOT given back at the end 1
+      load     20 allocations failed one by one: opening refused 9, block lost 0, right in all 9, right but NOT given back at the end 2
+    openers: all right
+[x-k1-op] openers grow: rc 0
+      grow     bytes for each round 0
+    openers: all right
+
+== k0-lu
+[x-k0-lu] lastuse ret exit: rc 0
+    ret         pass  runs 8, record handed on in 0, events 17, told under Forbid() 4  
+    exit        pass  runs 2, record handed on in 0, events 5, told under Forbid() 0  
+    0 of 2 cases fail
+[x-k0-lu] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 0
+    threadgoes  pass  runs 2, record handed on in 0, events 9, told under Forbid() 0  
+    neverran    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0  
+    nomaking    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0  
+    nested      pass  runs 4, record handed on in 1, events 17, told under Forbid() 1  
+    vforkexit   pass  runs 3, record handed on in 1, events 8, told under Forbid() 0  
+    vforkexec   pass  runs 4, record handed on in 2, events 17, told under Forbid() 1  
+    0 of 6 cases fail
+[x-k0-lu] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3, told under Forbid() 0  
+    task        pass  runs 1, record handed on in 0, events 2, told under Forbid() 0  
+    taskgoes    pass  runs 1, record handed on in 0, events 2, told under Forbid() 1  
+    tasktask    pass  runs 1, record handed on in 1, events 4, told under Forbid() 0  
+    selfgoes    pass  runs 2, record handed on in 2, events 5, told under Forbid() 0  
+    flush       pass  runs 27, record handed on in 0, events 28, told under Forbid() 26  
+    0 of 6 cases fail
+[x-k0-lu] lastuse maingoes: rc 0
+    maingoes    pass  runs 1, record handed on in 1, events 7, told under Forbid() 1  
+    0 of 1 cases fail
+[x-k0-lu] lastuse chain late: rc 0
+    chain       pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    late        pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    0 of 2 cases fail
+
+== k1-lu
+[x-k1-lu] lastuse ret exit: rc 0
+    ret         pass  runs 8, record handed on in 0, events 17, told under Forbid() 4  
+    exit        pass  runs 2, record handed on in 0, events 5, told under Forbid() 0  
+    0 of 2 cases fail
+[x-k1-lu] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 0
+    threadgoes  pass  runs 2, record handed on in 0, events 9, told under Forbid() 0  
+    neverran    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0  
+    nomaking    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0  
+    nested      pass  runs 4, record handed on in 1, events 17, told under Forbid() 1  
+    vforkexit   pass  runs 3, record handed on in 1, events 8, told under Forbid() 0  
+    vforkexec   pass  runs 4, record handed on in 2, events 17, told under Forbid() 1  
+    0 of 6 cases fail
+[x-k1-lu] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3, told under Forbid() 0  
+    task        pass  runs 1, record handed on in 0, events 2, told under Forbid() 0  
+    taskgoes    pass  runs 1, record handed on in 0, events 2, told under Forbid() 1  
+    tasktask    pass  runs 1, record handed on in 1, events 4, told under Forbid() 0  
+    selfgoes    pass  runs 2, record handed on in 2, events 5, told under Forbid() 0  
+    flush       pass  runs 27, record handed on in 0, events 28, told under Forbid() 26  
+    0 of 6 cases fail
+[x-k1-lu] lastuse maingoes: rc 0
+    maingoes    pass  runs 1, record handed on in 1, events 7, told under Forbid() 1  
+    0 of 1 cases fail
+[x-k1-lu] lastuse chain late: rc 0
+    chain       pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    late        pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    0 of 2 cases fail
+
+== tm0-1
+[x-tm0-1] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.035 us, in the program 0.025
+      onecrt sorig.library: 0 wrong
+[x-tm0-1] onecrt sone.library time: rc 0
+      time     strtok(): in the library 0.030 us, in the program 0.020
+      onecrt sone.library: 0 wrong
+[x-tm0-1] pz twotimes: rc 0
+    program 0: 0 of 62360000 times wrong
+[x-tm0-1] Type SYS:out/time1.txt: rc 0
+    program 1: 0 of 79448000 times wrong
+
+== tm0-2
+[x-tm0-2] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.030 us, in the program 0.025
+      onecrt sorig.library: 0 wrong
+[x-tm0-2] onecrt sone.library time: rc 0
+      time     strtok(): in the library 0.030 us, in the program 0.030
+      onecrt sone.library: 0 wrong
+[x-tm0-2] pz twotimes: rc 0
+    program 0: 0 of 68062000 times wrong
+[x-tm0-2] Type SYS:out/time1.txt: rc 0
+    program 1: 0 of 67406000 times wrong
+
+== tm0-3
+[x-tm0-3] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.035 us, in the program 0.025
+      onecrt sorig.library: 0 wrong
+[x-tm0-3] onecrt sone.library time: rc 0
+      time     strtok(): in the library 0.030 us, in the program 0.025
+      onecrt sone.library: 0 wrong
+[x-tm0-3] pz twotimes: rc 0
+    program 0: 0 of 60388000 times wrong
+[x-tm0-3] Type SYS:out/time1.txt: rc 0
+    program 1: 0 of 71290000 times wrong
+
+== tm1-1
+[x-tm1-1] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.060 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+[x-tm1-1] onecrt sone.library time: rc 0
+      time     strtok(): in the library 0.035 us, in the program 0.030
+      onecrt sone.library: 0 wrong
+[x-tm1-1] pz twotimes: rc 0
+    program 0: 0 of 34984000 times wrong
+[x-tm1-1] Type SYS:out/time1.txt: rc 0
+    program 1: 0 of 36714000 times wrong
+
+== tm1-2
+[x-tm1-2] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.060 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+[x-tm1-2] onecrt sone.library time: rc 0
+      time     strtok(): in the library 0.030 us, in the program 0.030
+      onecrt sone.library: 0 wrong
+[x-tm1-2] pz twotimes: rc 0
+    program 0: 0 of 35638000 times wrong
+[x-tm1-2] Type SYS:out/time1.txt: rc 0
+    program 1: 0 of 39634000 times wrong
+
+== tm1-3
+[x-tm1-3] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.055 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+[x-tm1-3] onecrt sone.library time: rc 0
+      time     strtok(): in the library 0.035 us, in the program 0.030
+      onecrt sone.library: 0 wrong
+[x-tm1-3] pz twotimes: rc 0
+    program 0: 0 of 40564000 times wrong
+[x-tm1-3] Type SYS:out/time1.txt: rc 0
+    program 1: 0 of 42162000 times wrong
+
+== T07 bs_each repeated with the old library (rb, rc, rd as built; the last 18 of each system with a line that prints the number of the FILE)
+-- rb0
+      2 log A1/ mine L/B1/
+-- rb1
+      2 log A1/ mine L/B1/
+-- rc0
+      9 log A1/ mine L/B1/
+-- rc1
+      1 log A1/ mine B1/
+      8 log A1/ mine L/B1/
+-- rd0, rd1: 11 of 12 L/B1/, 1 of 12 B1/ in each system (12 runs; their directories were used again for the runs below)
+== rd0
+     18 log A1/ mine L/B1/ QV number 3 made as 3 QV number 3 made as 3 
+== rd1
+     18 log A1/ mine L/B1/ QV number 3 made as 3 QV number 3 made as 3 
+
+[exited with code 0]

@@ -115,7 +115,9 @@ The setting is a test switch as before. *Usual* (a block stays with whom it was 
 | openings refused for want of memory | 9 | 9, *as in Slice 4* |
 | growth in 60 rounds | 0 | 0 |
 
-**Suite:** *running when this was written.*
+**Suite:** 248 cases on each of three systems (new with the usual setting, new with *opener*, before with *opener*), one run each. **None of the 240 verdicts differs,** neither among them nor from step 1. That is no Green: what fails in Slice 4 fails here too. *And it says little about the relation itself:* the suite does not tell *before* from *new*, though *before* loses blocks. Only `openers` does.
+
+One number was different (T30, 27,900 bytes for each program became 28,000 while the library stays). Repeated three times on four systems: exactly it is 27,947 in step 1, 27,954 before, 27,957 to 27,962 new, that is 100 to 150 bytes in all for ten programs, by the size of the records; *the judge rounds.* After the unloading nothing is missing.
 
 ### Time
 
@@ -147,7 +149,7 @@ Median of 9, three rounds by turns. *Others:* processes that live and have opene
 | **O2** | **half refuted.** The opener without C memory was wrong and is right. The thread that goes on was right already: *I had expected a fault that is not there* |
 | **O3** | **holds,** and the danger is real: both loadings had the same address |
 | **O4** | **holds.** With a wait planted in the message the test stands still, so it would see one. *Not shown by a test:* that `stdc` has to ask once more after letting go of the lock. Without that the test passes too; it closes a gap of a few instructions, by reading |
-| **O5** | *the suite is running* |
+| **O5** | **holds:** 240 verdicts as before, in both settings |
 | **O6** | **refuted.** A fixed table puts growth off and does not remove it. No difference up to 100 processes, + 1.6 us for a program with 1000 of them |
 | **O7** | **holds.** Three failures leave something for ever: against **H8 and H3**, as named |
 | **O8** | **refuted as I had put it.** The note, its message and its rule are gone from `stdc`, but its file has grown by some 30 lines, because the other settings stay beside the new one. *Whether it gets simpler is seen in step 4, when they go* |
@@ -174,6 +176,6 @@ Median of 9, three rounds by turns. *Others:* processes that live and have opene
 | **programs with an old `libpthread`** | the end of their run is [told too early](last-use-in-aros.md#6-limits). *In step 1 nobody acted on it. With the setting "opener" somebody does now: a block could go while such a program lives, silently.* **To be solved before that setting is used outside of tests;** in the usual setting nothing changes |
 | **devices, openings by hand, openings past `OpenLibrary()`** | as in section 3 |
 | **several CPUs** | read only: one short lock for the relation, never held while somebody is told. Not compiled |
-| **m68k** | the relation compiles; not run. 68k programs in the emulation: not run |
+| **m68k** | the relation alone compiles; not run. 68k programs in the emulation: not run |
 
 *A side result:* a library that can not open another one for want of memory asks the user in a window and waits, if the process has no output. That is how AROS is, also without our changes. It made a test stand still until we saw the window.

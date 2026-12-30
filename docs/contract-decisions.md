@@ -2,6 +2,14 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: M and the slices may converge: a hypothesis kept open
+
+By the owner. **For a later assessment. No change of direction or plan, no third experimental line, no return to M.**
+
+- There need not be an absolute opposition between M and the new architecture. *Possible:* a convergence that keeps the organising principles of the four slices and takes up, selectively, mechanisms of M whose need and effect have been demonstrated.
+- **To eliminate a mechanism of M is not an aim in itself.** What counts: whether the responsibility it meets is legitimate, where in the architecture it is placed, and how much complexity the guarantees need.
+- *When the present gaps are better understood,* this is to be assessed by simplicity, coherence, guarantees, portability and cost of implementation.
+
 ## 2026-12-29: withdrawal as an experiment; no guarantee is given up for simplicity
 
 By the owner, on [the seven libraries](seven-libraries.md). **Experimental results and contract decisions are kept apart; nothing here is a contract.**

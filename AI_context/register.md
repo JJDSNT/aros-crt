@@ -123,6 +123,7 @@ Suspension is a decision about priority. The knowledge stays valid and each entr
 | Overlay stall ([ISSUE-0004](issues/ISSUE-0004.md)) | Followed outside this project | - |
 | ARM hardware, weak memory order | Needs a Raspberry Pi; QEMU does not show such faults | `run-raspi.sh` and the mix and race tests on a card |
 | Comment on upstream #2100 | [Published](https://github.com/aros-development-team/AROS/issues/2100#issuecomment-8058495976) 2026-12-25 ([text](../docs/community/issue-2100-comment-draft.md)); two answers so far, [evaluated](../docs/community/issue-2100-discussion.md); the owner decided not to reply until we have something new | replies; every further comment needs the owner's authorization |
+| **[Convergence of M and the slices](../docs/contract-decisions.md#2026-12-29-m-and-the-slices-may-converge-a-hypothesis-kept-open)** | *Hypothesis of the owner, not begun.* To be assessed when the present gaps are understood: simplicity, coherence, guarantees, portability, cost. Material so far: [what M kept](../docs/declarations-on-paper.md#3-what-m-kept-lost-or-unknown) | - |
 
 ## 6. Refuted hypotheses and discarded approaches
 

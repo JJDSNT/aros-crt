@@ -10,7 +10,7 @@
 #include <proto/exec.h>
 #include <proto/byhand.h>
 extern struct Library *PosixCBase; struct Library *ByHandBase; static char me;
-static void say(CONST_STRPTR what, IPTR n) { IPTR v[3]; v[0] = me; v[1] = (IPTR)what; v[2] = n; VPrintf("  %lc %-56s %ld\n", (void *)v); Flush(Output()); }
+static void say(CONST_STRPTR what, IPTR n) { IPTR v[3]; v[0] = (IPTR)(me == 'A' ? "A" : "B"); v[1] = (IPTR)what; v[2] = n; VPrintf("  %s %-56s %ld\n", (void *)v); Flush(Output()); }
 static int size(const char *p) { struct stat s; return stat(p, &s) ? -1 : (int)s.st_size; }
 int main(int argc, char **argv)
 {

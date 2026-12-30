@@ -56,6 +56,8 @@ A child of `vfork()` gets copies of all entries; that is the fifth, for programs
 - *For it:* it would answer T31 *f* and the process with two bases by a fact that we keep already, and takes an exception out.
 - **Against it:** the note is made by genmodule. An opening *by hand* in a library, or in one linked before, looks like the program's. B's work would then go to A's files. *Today it is right.* That is a regression in sight, and the reason why this is **a hypothesis and no candidate**.
 
+> **Run on the same day: [refuted as it stood](base-and-name.md#5-the-hypothesis-is-refuted-as-it-stood).** The second row of the table is confirmed. But a library that opens by hand has the *program's own* base, and from outside the two calls can not be told apart.
+
 ## 4. A bare number in another context
 
 What is left: a library's worker that gets a plain number (T31 *c, d, e, g*), and a process that opens `posixc` itself and uses a number of its maker's (F128).
@@ -120,6 +122,6 @@ Three questions, for the form with a base for each client:
 
 Section 3 would replace a guess by a fact already kept: a sign in favour. Section 5 would add something that has to be explained: a sign against. **Neither is ripe for code.**
 
-**Smallest next step, if the owner wants one:** a test that only *observes*: the process with two bases (section 3, second row), and a library that opens `posixc` by hand and serves two clients. The first would confirm what is only derived. The second is the case that can refute the hypothesis, and it is legitimate behaviour that has to stay.
+**Smallest next step** ([authorized and run](base-and-name.md)): a test that only *observes*: the process with two bases (section 3, second row), and a library that opens `posixc` by hand and serves two clients. The first would confirm what is only derived. The second is the case that can refute the hypothesis, and it is legitimate behaviour that has to stay.
 
 **What would refute this page:** a right that is legitimately given today and fits none of the ways in section 2; or a caller, other than the two named, for whom the name has to go before the program's base.

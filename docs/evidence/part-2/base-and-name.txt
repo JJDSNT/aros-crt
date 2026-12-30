@@ -1,0 +1,212 @@
+Two trials that observe (docs/base-and-name.md), 2026-12-29. x86_64 hosted, one CPU. base: unchanged AROS 5e07. evo: branch evolution (5e12f4d6). First of three equal runs each.
+A first run of byhand crashed on both systems by a fault of the test (format %lc in its client); it says nothing about AROS and is left out.
+== base p
+[run-base-p] twobase p: rc 0
+    twobase p
+      own base is the program's (1 yes)                          0
+      own base: opens a file, number ok                          1
+      own base: writes to its number                             1
+      own base: writes to the program's number                   1
+      PROGRAM'S base: writes to the program's number             1
+      PROGRAM'S base: writes to the process's number             1
+      PROGRAM'S base: umask (program 9, process 27)              9
+      PROGRAM'S base: opens a file, number ok                    1
+      own base: writes to that number                            1
+      own library closed. PROGRAM'S base: program's number       1
+      PROGRAM'S base: umask                                      9
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  1
+      program: umask                                             9
+      bytes in the program's file                                4
+      bytes in the new file                                      2
+== base c
+[run-base-c] twobase c: rc 0
+    twobase c
+      own base is the program's (1 yes)                          0
+      own base: opens a file, number ok                          1
+      own base: writes to its number                             1
+      own base: writes to the program's number                   -1
+      PROGRAM'S base: writes to the program's number             1
+      PROGRAM'S base: writes to the process's number             -1
+      PROGRAM'S base: umask (program 9, process 27)              9
+      PROGRAM'S base: opens a file, number ok                    1
+      own base: writes to that number                            -1
+      own library closed. PROGRAM'S base: program's number       1
+      PROGRAM'S base: umask                                      9
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  1
+      program: umask                                             9
+      bytes in the program's file                                3
+      bytes in the new file                                      1
+== base n
+[run-base-n] twobase n: rc 0
+    twobase n
+      PROGRAM'S base: writes to the program's number             1
+      PROGRAM'S base: umask (program 9, process 27)              9
+      PROGRAM'S base: opens a file, number ok                    1
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  1
+      program: umask                                             9
+      bytes in the program's file                                2
+      bytes in the new file                                      1
+== base t
+[run-base-t] twobase t: rc 0
+    twobase t
+      own base is the program's (1 yes)                          0
+      own base: opens a file, number ok                          1
+      own base: writes to its number                             1
+      own base: writes to the program's number                   1
+      PROGRAM'S base: writes to the program's number             1
+      PROGRAM'S base: writes to the process's number             1
+      PROGRAM'S base: umask (program 9, process 27)              9
+      PROGRAM'S base: opens a file, number ok                    1
+      own base: writes to that number                            1
+      own library closed. PROGRAM'S base: program's number       1
+      PROGRAM'S base: umask                                      9
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  1
+      program: umask                                             9
+      bytes in the program's file                                4
+      bytes in the new file                                      2
+== base a
+[run-base-a] byhand a: rc 0
+      A the library's base is mine (1 yes)                       1
+      A library writes to my number                              1
+      A library: umask (A 9, B 27)                               9
+      A library opens its log, number ok                         1
+      A library writes to its log                                1
+      A library opens a file for me; I write to it               1
+      B the library's base is mine (1 yes)                       0
+      B library writes to my number                              -1
+      B library: umask (A 9, B 27)                               9
+      B library writes to its log                                1
+      B library writes to A's number, given by B                 1
+      B library opens a file for me; I write to it               -1
+      B bytes in B's file                                        0
+      B bytes in the log                                         2
+      A again: library writes to my number                       1
+      A again: library writes to its log                         1
+      A bytes in A's file                                        3
+== base b
+[run-base-b] byhand first: rc 0
+      A the library's base is mine (1 yes)                       1
+      A library writes to my number                              1
+      A library: umask (A 9, B 27)                               9
+      A library opens its log, number ok                         1
+      A library writes to its log                                1
+      A library opens a file for me; I write to it               1
+[run-base-b] byhand b: rc 0
+      B the library's base is mine (1 yes)                       0
+      B library writes to my number                              -1
+      B library: umask (A 9, B 27)                               9
+      B library writes to its log                                1
+      B library opens a file for me; I write to it               -1
+      B bytes in B's file                                        0
+      B bytes in the log                                         2
+[run-base-b] byhand end: rc 0
+      A the library has closed its base                          1
+== evo p
+[run-evo-p] twobase p: rc 0
+    twobase p
+      own base is the program's (1 yes)                          0
+      own base: opens a file, number ok                          1
+      own base: writes to its number                             1
+      own base: writes to the program's number                   -1
+      PROGRAM'S base: writes to the program's number             -1
+      PROGRAM'S base: writes to the process's number             1
+      PROGRAM'S base: umask (program 9, process 27)              27
+      PROGRAM'S base: opens a file, number ok                    1
+      own base: writes to that number                            1
+      own library closed. PROGRAM'S base: program's number       1
+      PROGRAM'S base: umask                                      9
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  -1
+      program: umask                                             9
+      bytes in the program's file                                2
+      bytes in the new file                                      1
+== evo c
+[run-evo-c] twobase c: rc 0
+    twobase c
+      own base is the program's (1 yes)                          0
+      own base: opens a file, number ok                          1
+      own base: writes to its number                             1
+      own base: writes to the program's number                   -1
+      PROGRAM'S base: writes to the program's number             -1
+      PROGRAM'S base: writes to the process's number             1
+      PROGRAM'S base: umask (program 9, process 27)              27
+      PROGRAM'S base: opens a file, number ok                    1
+      own base: writes to that number                            1
+      own library closed. PROGRAM'S base: program's number       1
+      PROGRAM'S base: umask                                      9
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  -1
+      program: umask                                             9
+      bytes in the program's file                                2
+      bytes in the new file                                      1
+== evo n
+[run-evo-n] twobase n: rc 0
+    twobase n
+      PROGRAM'S base: writes to the program's number             1
+      PROGRAM'S base: umask (program 9, process 27)              9
+      PROGRAM'S base: opens a file, number ok                    1
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  1
+      program: umask                                             9
+      bytes in the program's file                                2
+      bytes in the new file                                      1
+== evo t
+[run-evo-t] twobase t: rc 0
+    twobase t
+      own base is the program's (1 yes)                          0
+      own base: opens a file, number ok                          1
+      own base: writes to its number                             1
+      own base: writes to the program's number                   1
+      PROGRAM'S base: writes to the program's number             1
+      PROGRAM'S base: writes to the process's number             1
+      PROGRAM'S base: umask (program 9, process 27)              27
+      PROGRAM'S base: opens a file, number ok                    1
+      own base: writes to that number                            1
+      own library closed. PROGRAM'S base: program's number       1
+      PROGRAM'S base: umask                                      27
+      program, afterwards: its own number                        1
+      program: the file opened through its base                  1
+      program: umask                                             27
+      bytes in the program's file                                4
+      bytes in the new file                                      2
+== evo a
+[run-evo-a] byhand a: rc 0
+      A the library's base is mine (1 yes)                       1
+      A library writes to my number                              1
+      A library: umask (A 9, B 27)                               9
+      A library opens its log, number ok                         1
+      A library writes to its log                                1
+      A library opens a file for me; I write to it               1
+      B the library's base is mine (1 yes)                       0
+      B library writes to my number                              1
+      B library: umask (A 9, B 27)                               27
+      B library writes to its log                                -1
+      B library writes to A's number, given by B                 -1
+      B library opens a file for me; I write to it               1
+      B bytes in B's file                                        1
+      B bytes in the log                                         1
+      A again: library writes to my number                       1
+      A again: library writes to its log                         1
+      A bytes in A's file                                        2
+== evo b
+[run-evo-b] byhand first: rc 0
+      A the library's base is mine (1 yes)                       1
+      A library writes to my number                              1
+      A library: umask (A 9, B 27)                               9
+      A library opens its log, number ok                         1
+      A library writes to its log                                1
+      A library opens a file for me; I write to it               1
+[run-evo-b] byhand b: rc 0
+      B the library's base is mine (1 yes)                       0
+      B library writes to my number                              1
+      B library: umask (A 9, B 27)                               27
+      B library writes to its log                                -1
+      B library opens a file for me; I write to it               1
+      B bytes in B's file                                        1
+      B bytes in the log                                         1
+[run-evo-b] byhand end: rc 0
+      A the library has closed its base                          1

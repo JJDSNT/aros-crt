@@ -75,3 +75,4 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 4. A lighter carrier for *which module calls* than a whole base (21 KB).
 5. How a library tells a file for one client from one for all.
 6. A number handed to somebody who runs under another name (F128, F129): [one cause](plain-process-on-paper.md#4-what-the-rule-does-not-settle).
+7. A state of one's own is taken for a declaration of whom one works for (F129 *f*, F130, F131): [shown by two trials](base-and-name.md#4-when-the-name-goes-before-the-base).

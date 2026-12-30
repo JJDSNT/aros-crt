@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: step 4 on paper; identity, rights and resources are dimensions of their own
+
+**By the owner:**
+
+- **Step 4 of A5, the plain process, may proceed, conceptually first.** [Result](plain-process-on-paper.md).
+- **Hypothesis to be kept in view:** the identity of the execution, the rights on resources, and the identity and duration of the resources are distinct dimensions. *References:* Zircon, Plan 9, Linux; COM and NetWare where they help ([recorded](parallels-by-question.md#6-added-by-the-owner-identity-rights-and-the-resource)).
+- **Nothing is to be imported:** no mechanism, no central infrastructure of ownership, no new interface. The interest is whether structures and conventions of AROS can give these principles a simpler form.
+- The difference between a file, whose use the system mediates, and memory behind a pointer is to be respected.
+- No contract in force is changed, the plan is not widened, no separate comparison is begun.
+
 ## 2026-12-29: access, ownership and lifetime are three questions; step 3 on paper
 
 **By the owner:**

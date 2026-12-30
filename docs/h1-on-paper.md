@@ -7,7 +7,7 @@
 1. **H1 says how long memory has to stay. It does not say whose it is.** Read as ownership it is a poor sign; read as caution it has a ground of its own.
 2. **It needs two facts, not one:** *who opened the library*, and *which library made the block*. The second is the fact that [T07](a5-first-steps.md) lacked.
 3. **H1, H6 and H8 do not contradict each other.** What they need together is a relation of owners and libraries. It is not a common account of resources.
-4. **Inside this organization the relation has a place on the library's side, and only half of one on the owner's.** The record of a program ends before its name does, and a task that nobody named has no record at all. *That is the question of step 4.*
+4. **Inside this organization the relation has a place on the library's side, and only half of one on the owner's.** The record of a program ends before its name does, and a plain task of `exec` has none. *[Corrected by step 4](plain-process-on-paper.md#5-what-this-changes-for-h1): we had said the same of plain processes, and that was wrong.*
 5. **So step 3 neither shows nor refutes H1 here.** It leaves one condition to be answered, and a price to be judged.
 
 ## 1. Three questions, for memory and for files
@@ -65,9 +65,10 @@ In the second form a block goes with the client who caused it, whatever the sett
 | --- | --- | --- |
 | **loaded library** | the entry of `lddemon`, needed for the loading | yes, if it stays as long as blocks are out |
 | **program run by `dos`** | its record in the frame of `dos` | **no (read):** the record goes when the program returns. Its name goes on in its threads (`pthread_create()` gives it to them), and custody ends it with the last use of its C library |
-| **task or process that nobody named** | none. It gets a number when it is first asked for, *perhaps by that very opening* | **no place** |
+| **plain process** | the same record as a program: `dos` starts both by one function. *Corrected 2026-12-29* | as above |
+| **plain task of `exec`** | none. It gets a number when it is first asked for, *perhaps by that very opening* | **no place** |
 
-The first row was open in the model and has an answer now. The second is a question of who keeps the record until the last thread is out. **The third is step 4:** a process that works for a program would use that program's name and need no room. Then only tasks that belong to nobody are left.
+The first row was open in the model and has an answer now. The second and third are a question of who keeps the record until the last thread is out. **The last is open,** with 68k programs under the emulation on another CPU ([step 4](plain-process-on-paper.md#5-what-this-changes-for-h1)).
 
 ## 6. Ways that do not help
 
@@ -94,7 +95,7 @@ Nor is it a compensation for a misplaced duty, as far as we can see. The fact is
 | | Belongs to |
 | --- | --- |
 | new blocks of a library with a base for each client: which are the library's, which the client's? | T07, second half of step 1 |
-| a name without a record: who keeps the room of a task that nobody named? | step 4 |
+| a name without a record: a plain task of `exec` | step 3. *Step 4 took plain processes off this row* |
 | a program's record ends before its name | step 3, *after* step 4 |
 | is the price of an exact relation worth paying? | the owner, once the three rows above are answered |
 

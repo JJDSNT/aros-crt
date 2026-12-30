@@ -79,3 +79,20 @@ The gap we had noted: *to whom belongs a block that a module asks for in a clien
 3. RTEMS, NetBSD, NT again when several CPUs are on the table. Nothing more from FreeBSD or MorphOS is expected for ownership.
 
 *Limits:* reading, in parts of the sources only. NetWare by its documentation and one example, not its C library. No claim about later versions of RISC OS.
+
+## 6. Added by the owner: identity, rights, and the resource
+
+2026-12-29. **References to enrich our understanding.** They change no contract, widen no plan and begin no comparison of their own. No mechanism is to be imported, no central infrastructure of ownership, no new interface. *The interest:* can these principles be given form more simply by structures and conventions that AROS has?
+
+**Hypothesis to be kept in view (owner):** *the identity of the execution, the rights on resources, and the identity and duration of the resources themselves are dimensions of their own.*
+
+| Reference | What it keeps apart | Read by us on that day |
+| --- | --- | --- |
+| **Zircon** (Fuchsia): [handles](https://fuchsia.dev/fuchsia-src/concepts/kernel/handles), [`handle.rs`](https://fuchsia.googlesource.com/fuchsia/+/refs/heads/main/zircon/kernel/object/handle.rs) | the process, the rights in a handle, the object and its life | a handle is a reference to an object, rights, and the process it is bound to. Its number means something in that process only. The object lives as long as there are references. **The number holds a generation,** raised when a place is used again; the text still says that values may come back, so it makes a mistake unlikely and not impossible |
+| **Plan 9:** [`sysfile.c`](https://9p.io/sources/plan9/sys/src/9/port/sysfile.c), [`pgrp.c`](https://9p.io/sources/plan9/sys/src/9/port/pgrp.c) | the process, groups of resources, the objects referred to | table of files and open file have a count each. [`rfork`](https://9p.io/magic/man2html/2/fork) says for each kind: shared, copied or clean |
+| **Linux:** [files](https://docs.kernel.org/filesystems/files.html) | the table of descriptors and the open file | a count each; tasks share a table if that was said at their making; a reference can be kept without the table |
+| **COM, NetWare** | who frees what was handed over; module and application | [section 2](#2-why-netware-and-com). To be taken up again where it helps |
+
+**The difference that has to be respected:** the use of a file goes through the system, the use of memory by a pointer does not. So what these systems do with handles speaks for files, *and says nothing about how long memory has to stay*.
+
+First used in [the plain process on paper](plain-process-on-paper.md#6-the-references-of-the-owner-for-this-question).

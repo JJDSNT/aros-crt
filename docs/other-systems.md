@@ -42,7 +42,7 @@ A resident module is registered by a call of its own, other than a program's. It
 
 - **A resource's life is apart from the process, and apart for each kind.** No owner object that all share.
 - Against us: our owner of part 1 puts all kinds under *one* end. *Its reason was that several services need the same end.* The end can be told without the account.
-- Not transferable: the child says at its birth what it shares; in AROS nobody says so ([earlier page](f79-other-models.md)).
+- Not transferable: the child says at its birth what it shares; in AROS nobody says so. *Corrected 2026-12-29: [`CreateNewProc()` does](plain-process-on-paper.md#1-what-createnewproc-says-today-read), for the kinds that `dos` keeps* ([earlier page](f79-other-models.md)).
 
 ## FreeBSD
 

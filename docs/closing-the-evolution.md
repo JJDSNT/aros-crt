@@ -1,6 +1,6 @@
 # Stage A5: closing the architectural evolution
 
-2026-12-29, prepared on the owner's [decision on A4](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction). **Steps 1 and 2 are [run](a5-first-steps.md), step 3 is [thought through on paper](h1-on-paper.md); 4 is a plan.**
+2026-12-29, prepared on the owner's [decision on A4](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction). **Steps 1 and 2 are [run](a5-first-steps.md), steps [3](h1-on-paper.md) and [4](plain-process-on-paper.md) are thought through on paper.**
 
 ## 1. Three activities, kept apart
 
@@ -30,7 +30,7 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 | **that thread works for one client, then another** (T31 *e*) | *for whom, in this job* | a word exists (`BeginTaskRun()`); **who has to say it is not settled.** *Run: missing, also while the client lives (F129)* | a copy of the number made in the client's call |
 | **nothing of an unloaded library in its successor;** libraries that use each other; constructors (S4, T32, T33) | *which loading* | told by `lddemon`. **Not run in this form** | bases of the module |
 | **`select()` on a library's file** | *whose number* | `fd.library`, table of the library. **Not run** | the same |
-| **a plain process keeps what it may use** (F125, F128; *no guarantee of M*) | *for whom it was made* | **known to its maker only.** `dos` sees who made it, which is another fact | taken for a thread: a guess |
+| **a plain process keeps what it may use** (F125, F128; *no guarantee of M*) | *for whom it was made* | **known to its maker only.** `dos` sees who made it, which is another fact. *[On paper](plain-process-on-paper.md): the fact is not needed for state; F125 belongs to H1, F128 is the owner's* | taken for a thread: a guess |
 
 **Not in the table:** closing files without waiting under `Forbid()`. No fact is missing there, only somebody who may wait. The way is known from M and goes to consolidation.
 
@@ -74,3 +74,4 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 3. Who may use a library's file, whose it is and when it ends are answered by one table.
 4. A lighter carrier for *which module calls* than a whole base (21 KB).
 5. How a library tells a file for one client from one for all.
+6. A number handed to somebody who runs under another name (F128, F129): [one cause](plain-process-on-paper.md#4-what-the-rule-does-not-settle).

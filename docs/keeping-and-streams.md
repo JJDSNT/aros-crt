@@ -1,0 +1,77 @@
+# A library's memory, and whose a stream is
+
+2026-12-30. Fourth step of the [joined build](room-and-last-use.md#7-what-it-means-for-the-joined-build), [authorized by the owner](contract-decisions.md#2026-12-30-the-third-step-is-taken-as-a-base-the-fourth-is-opened). **Sections 1 to 4 are written before any code of this step.** An experiment: no contract is changed, nothing goes upstream.
+
+## 1. What is asked
+
+| | Today, after step 3 | After this step |
+| --- | --- | --- |
+| **memory** | two settings: a block stays with who *asked*, or while somebody lives who *opened* the library. The first is the usual one, the second uses the relation of step 2 | one rule: **who opened it.** No setting |
+| **a stream** | `fputs()` takes the number out of the stream and looks for its holder again. What the stream notes is not asked | the stream is asked, as in the [trial](a-stream-says-whose-it-is.md) |
+| **what a stream notes** | the *address* of its opener's state, which can be another's later ([F137](../AI_context/findings.md)) | his *name,* which is never given again |
+
+**Not in this step:** numbers of files (step 5), what a resource is for (step 5), room from birth (step 6), a faster way to a client's results ([for the consolidation](#5-kept-for-the-consolidation)).
+
+## 2. "Two parts", read again
+
+The plan says "a library's memory in two parts": its own, and what is for others. By the relations both parts have **the same holders once the library is unloaded:** those who opened it. They differ only *while it is loaded:* its own part is held by the library too, the other is not.
+
+| | Library loaded | Unloaded, an opener lives | Nobody left |
+| --- | --- | --- | --- |
+| **its own part** (nothing said) | stays | stays | goes |
+| **what is for others** | stays while an opener lives | stays | goes |
+
+- What is for others **has to be said,** and that is step 5. Without it the second part is always empty.
+- It also needs a message that does not exist: *the last opener has gone, and the library is still loaded.* `lddemon` tells `TNA_UNHELD` only for a library that is unloaded.
+
+**So this step builds the first part and the one rule. The second part comes with the word, in step 5.** To build it now would be code that nothing can reach. *This is my reading of the plan and a departure from its letter, for the owner to judge.*
+
+## 3. Form
+
+**Memory** (`life_core`, `malloc.c`):
+
+- A module's memory stays while the module is loaded, while one of its openings of the C library is in use, or while somebody lives who opened it *and* a block is out. The question is `LDModuleHeld()`, the news is `TNA_UNHELD`, both of step 2.
+- **Goes:** the name of the asker in front of each block, the walk through all blocks at each end, the list of holders with its rule of heirs, the switch with its five values.
+- A child of `vfork()` asks in the memory of its program. *So it is in both settings today.*
+
+**Streams** (`posixc`): one function, *whose is this stream*, as in the trial.
+
+- One's own: as ever. Otherwise the holder is looked for **by name,** and the stream has to be in his list. Not found: `EBADF`.
+- 0, 1, 2, a child of `vfork()`, and a stream on somebody else's number (`fdopen()`): as today.
+- **A right to use, and nothing more** (owner): the stream stays its opener's, `fclose()` closes it in his table, and it ends with him. Whoever was given it can not make it live longer.
+
+### Other ways
+
+| | | Why not |
+| --- | --- | --- |
+| **a** | keep both settings | the asker is no holder in the sense of H1 when he did not open the library; two rules for one question |
+| **b** | check one's own streams too, and keep the address | costs every program time, and an address says less than a name |
+| **c** | an identity in each stream | needs a table or a second pointer at the caller; a stream made at the address of a closed one can not be told apart by C's own rules either |
+
+## 4. Predictions
+
+*Before* = step 3, setting "who opened it" where nothing else is said.
+
+| | | Prediction |
+| --- | --- | --- |
+| **K1** | `openers`, all cases; blocks given back by `free()` after the unloading | right, as before |
+| **K2** | the life of a memory against a referee on the build machine, with planted faults | no difference; each fault found |
+| **K3** | one block of a library | 16 bytes less on x86_64 |
+| **K4** | source of `life_core` and `malloc.c` | at least 100 lines less |
+| **K5** | suite, against *both* settings of step 3 | no verdict changes by memory |
+| **K6** | **what gets worse:** a client that did *not* open a library, but was given its block by another | against the usual setting: kept there while the asker lives, now only while an opener lives. *By the letter of H1 he is no holder. The case of `gallium`, not seen in the suite* |
+| **S1** | cases F1 and F3 to F10 of the trial, in all pairs of forms | as in the trial; F135 right for a `FILE` |
+| **S2** | F2, a bare number | refused, unchanged |
+| **S3** | T07 *bs each*, old library, 24 runs | never in B's file. *Before: 21 of 24, and lost 3 of 24* |
+| **S4** | the stream of a program that has ended, used by one that got the same memory | refused, or his own stream if one was made at that very address |
+| **S5** | suite, streams, children, threads | no verdict worse; T07 with a stream and old libraries better |
+| **S6** | time of `fputc()` for a program | within 5 % |
+| **G1** | steps 1 to 3 (`lastuse`, `onecrt`, `suse`, places for clients) | unchanged; `rom/` and `genmodule` untouched |
+
+**Refuted, or to be stopped, if** a second rule for memory is needed for a single case; a library that is right today loses a block; a stream needs to note more than one name; an operation outside the streams has to know; or anything of steps 1 to 3 has to be changed.
+
+## 5. Kept for the consolidation
+
+By the owner: noted, **not looked into now.**
+
+**The place for a client's results** is looked for at each call of `gmtime()`, `strtok()` and their like. The architecture asks *for whom*, and not for a search. The most promising way: the start code keeps the address of the place in the client's copy of the library's base, since step 3 tells the C library of each client anyway. *Open:* how it gets to `gmtime()`, which only sees the common base. It would be a second way to a state, next to the present one, and that counts against it. **To be measured first:** what each part of the search costs, and what many clients at the same time do to it, for the list is linear.

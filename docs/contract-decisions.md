@@ -2,6 +2,19 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the third step is taken as a base, the fourth is opened
+
+Owner, on [one C library for each module](one-c-library-in-the-joined-build.md) and two questions about it. *For the experiment. No contract is changed, nothing goes upstream.*
+
+- **The third step is the base for going on.**
+- **A faster way to a client's results** is [noted for the consolidation](keeping-and-streams.md#5-kept-for-the-consolidation), and not looked into now.
+- **The guarantees shown in the [trial with `FILE`](a-stream-says-whose-it-is.md) are taken over whole,** together with the correction of F137.
+- **Accepted as an experiment:** a valid stream that was handed to another program may be used by it. *That is no transfer of ownership, and it does not make the resource live longer.* This answers F10 of the trial.
+- **Numbers of files wait for the fifth step.** What a resource is for, whose it is, and who may use it stay three things.
+- The plan stays; what was reached before is kept; this step is not made wider than it has to be.
+
+[The fourth step](keeping-and-streams.md).
+
 ## 2026-12-30: the second step is taken as a base, the third is opened
 
 Owner, on [who has opened what](who-opened-what.md). *For the experiment. No contract is changed, nothing goes upstream.*

@@ -170,6 +170,8 @@ After 201 programs that forgot one file each: no file open, *but a program's nex
 
 ## 9. For the owner
 
+> **Continued:** [who is the client, an end that waits, numbers that pile up](after-the-file-trial.md), three observations of the owner, evaluated on paper.
+
 1. Is the note on a descriptor **taken as an experimental result, not as a base,** and the constant left out of the joined build?
 2. Shall the question **"who is the library's client in this call?"** be studied on paper, from the copy of the base? It is common to U13 and F135.
 3. The end that waits for somebody else's read: with the consolidation, together with a reference for running input and output?

@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: three observations on the trial for one file
+
+Owner, on [the results](file-for-whom.md), while the suite was running. *To be recorded and made clear, without a new implementation.*
+
+1. **Libraries that call each other:** the immediate client of a library is not necessarily the program that runs. Has the architecture what is needed to tell them apart, or is a relation still missing?
+2. **An end that is blocked:** can the logical end of a right of access be separated from the physical release of the file, so that a program ends without waiting for a blocked operation?
+3. **Numbers that pile up:** is it an unavoidable consequence of the guarantee against silent faults, or is there an alternative that fits our architecture and the conventions of AROS?
+
+The solution for `umask()` seems to the owner to confirm the use of a statement of purpose. Whether the rest can be solved with the existing foundations, without compensating mechanisms, is to be evaluated: [the evaluation](after-the-file-trial.md).
+
 ## 2026-12-30: a trial for the purpose of one file
 
 Owner, on [where a declaration is needed](purpose-of-a-resource.md). **No contract is changed; the new constant is experimental and no interface is approved.**

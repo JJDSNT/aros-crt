@@ -150,4 +150,4 @@ Test library `qlib`, both in a call by client A:
 
 ## 10. What I would do next
 
-**Try the part that needs no word,** with silence *mine* and the copies sharing the root base's C library, on our test library only, as before. It tests four of the five demands and the one derivation on which simplicity rests. *Expected:* T07 *each* passes, memory for each further client near nothing, no verdict worse, and T30 *e* fails to give back, openly. **Then the word is the only thing left,** and can be judged by itself.
+**Try the part that needs no word,** with silence *mine* and the copies sharing the root base's C library, on our test library only, as before. It tests four of the five demands and the one derivation on which simplicity rests. *Expected:* T07 *each* passes, memory for each further client near nothing, no verdict worse, and T30 *e* fails to give back, openly. *[Run on the same day](one-crt-for-a-module.md#3-results): all as expected.* **Then the word is the only thing left,** and can be judged by itself.

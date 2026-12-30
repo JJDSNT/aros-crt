@@ -78,7 +78,7 @@ So **ownership is expressed, and duration as well, as long as the client does hi
 | one base | 270,624 | 270,672 |
 
 - **The 21 KB are what the note *adds*,** not the cost of a client. They go with the exceptions.
-- **With one client, one base holds 42 KB *more*:** the library then has its own C library from loading on. Whether and from how many clients it is less, **nobody has measured**.
+- **With one client, one base holds 42 KB *more*:** the library then has its own C library from loading on. Whether and from how many clients it is less, nobody had measured; *[now it is](form-and-responsibility.md#memory-what-the-library-adds-kb): from 8 clients on if they are C programs, from the first if they have no C library.*
 - For `z1`, `bz2` and `lzma` there is another price: `norootrellibs` is only allowed with a base for each client. With one base they would hold `posixc` while loaded.
 
 ## 6. Can one base keep every legitimate guarantee?

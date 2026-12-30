@@ -1,0 +1,227 @@
+Memory: what clients.c told, all runs. docs/form-and-responsibility.md. Hosted x86_64, one CPU, 2026-12-29.
+base: AROS 5e0716c0d5 unchanged; s4: slice-4 (experiment-1); evo: branch evolution; own, own2: slice-4 with the test library's edited start code
+== m-base-real-1
+clientb none | held 1 2 4 8: 535264 1070416 2140784 4281472 | ended 8272 | unloaded 8272 | failed 0
+clientb z1.library | held 1 2 4 8: 780800 1435072 2743680 5360880 | ended 134640 | unloaded 8208 | failed 0
+clientb bz2.library | held 1 2 4 8: 746320 1400160 2707824 5322976 | ended 178576 | unloaded 8192 | failed 0
+clientb lzma.library | held 1 2 4 8: 881712 1536240 2845280 5463328 | ended 235328 | unloaded 8208 | failed 0
+clientb png.library | held 1 2 4 8: 1075472 1737760 3062416 5711648 | ended 540160 | unloaded 8240 | failed 0
+clientb jfif.library | held 1 2 4 8: 627008 1253952 2507728 5015232 | ended 8176 | unloaded 8176 | failed 0
+clientb tiff.library | held 1 2 4 8: 2436560 3111696 4461984 7162528 | ended 1902000 | unloaded 8240 | failed 0
+clientb zstd.library | held 1 2 4 8: 1395312 2049552 3358288 5975632 | ended 861280 | unloaded 8176 | failed 0
+== m-base-real-2
+clientb none | held 1 2 4 8: 535232 1070384 2140720 4281312 | ended 8256 | unloaded 8256 | failed 0
+clientb z1.library | held 1 2 4 8: 780944 1435264 2743872 5361232 | ended 134720 | unloaded 8256 | failed 0
+clientb bz2.library | held 1 2 4 8: 746176 1400080 2707776 5323008 | ended 178512 | unloaded 8160 | failed 0
+clientb lzma.library | held 1 2 4 8: 881728 1536320 2845408 5463472 | ended 235344 | unloaded 8240 | failed 0
+clientb png.library | held 1 2 4 8: 1075408 1737712 3062304 5711440 | ended 540064 | unloaded 8112 | failed 0
+clientb jfif.library | held 1 2 4 8: 626976 1253824 2507680 5015248 | ended 8208 | unloaded 8208 | failed 0
+clientb tiff.library | held 1 2 4 8: 2436576 3111744 4462064 7162544 | ended 1901952 | unloaded 8208 | failed 0
+clientb zstd.library | held 1 2 4 8: 1395184 2049504 3358256 5975664 | ended 861200 | unloaded 8144 | failed 0
+== m-base-real-3
+clientb none | held 1 2 4 8: 535248 1070368 2140704 4281264 | ended 8272 | unloaded 8272 | failed 0
+clientb z1.library | held 1 2 4 8: 780800 1435200 2743808 5361040 | ended 134720 | unloaded 8304 | failed 0
+clientb bz2.library | held 1 2 4 8: 746256 1400048 2707728 5322944 | ended 178560 | unloaded 8208 | failed 0
+clientb lzma.library | held 1 2 4 8: 881632 1536160 2845248 5463312 | ended 235376 | unloaded 8288 | failed 0
+clientb png.library | held 1 2 4 8: 1075424 1737872 3062448 5711600 | ended 540208 | unloaded 8256 | failed 0
+clientb jfif.library | held 1 2 4 8: 626976 1253840 2507696 5015232 | ended 8224 | unloaded 8224 | failed 0
+clientb tiff.library | held 1 2 4 8: 2436560 3111664 4461920 7162288 | ended 1901840 | unloaded 8128 | failed 0
+clientb zstd.library | held 1 2 4 8: 1395184 2049616 3358432 5975696 | ended 861328 | unloaded 8256 | failed 0
+== m-base-test-1
+clientc none | held 1 2 4 8: 689248 1378416 2756720 5513360 | ended 8272 | unloaded 8272 | failed 0
+clientc qone.library | held 1 2 4 8: 726816 1415936 2794304 5551136 | ended 157984 | unloaded 8240 | failed 7
+clientc qeach.library | held 1 2 4 8: 720720 1416032 2806704 5588032 | ended 33424 | unloaded 8224 | failed 0
+clientb none | held 1 2 4 8: 535264 1070400 2140816 4281440 | ended 8304 | unloaded 8304 | failed 0
+clientb qone.library | held 1 2 4 8: 685088 1220240 2290704 4431424 | ended 158064 | unloaded 8272 | failed 0
+clientb qeach.library | held 1 2 4 8: 678912 1332592 2640000 5254704 | ended 33504 | unloaded 8288 | failed 0
+== m-base-test-2
+clientc none | held 1 2 4 8: 689232 1378416 2756800 5513472 | ended 8336 | unloaded 8336 | failed 0
+clientc qone.library | held 1 2 4 8: 726800 1416048 2794352 5551184 | ended 158112 | unloaded 8336 | failed 7
+clientc qeach.library | held 1 2 4 8: 720608 1416000 2806704 5588128 | ended 33472 | unloaded 8288 | failed 0
+clientb none | held 1 2 4 8: 535248 1070448 2140912 4281648 | ended 8304 | unloaded 8304 | failed 0
+clientb qone.library | held 1 2 4 8: 685168 1220368 2290720 4431424 | ended 158096 | unloaded 8320 | failed 0
+clientb qeach.library | held 1 2 4 8: 678944 1332672 2640016 5254784 | ended 33424 | unloaded 8240 | failed 0
+== m-base-test-3
+clientc none | held 1 2 4 8: 689280 1378464 2756784 5513520 | ended 8304 | unloaded 8304 | failed 0
+clientc qone.library | held 1 2 4 8: 726832 1416048 2794352 5551072 | ended 157936 | unloaded 8208 | failed 7
+clientc qeach.library | held 1 2 4 8: 720704 1416016 2806768 5588096 | ended 33520 | unloaded 8272 | failed 0
+clientb none | held 1 2 4 8: 535216 1070416 2140816 4281536 | ended 8304 | unloaded 8304 | failed 0
+clientb qone.library | held 1 2 4 8: 685056 1220288 2290640 4431328 | ended 157952 | unloaded 8160 | failed 0
+clientb qeach.library | held 1 2 4 8: 678896 1332544 2639904 5254544 | ended 33376 | unloaded 8144 | failed 0
+== m-evo-test-1
+clientc none | held 1 2 4 8: 691632 1383136 2766368 5532576 | ended 8352 | unloaded 8352 | failed 0
+clientc qone.library | held 1 2 4 8: 766464 1458288 2841728 5608768 | ended 82960 | unloaded 8320 | failed 0
+clientc qeach.library | held 1 2 4 8: 744832 1463568 2901088 5776208 | ended 34224 | unloaded 8240 | failed 0
+clientb none | held 1 2 4 8: 535200 1070448 2140800 4281488 | ended 8288 | unloaded 8288 | failed 0
+clientb qone.library | held 1 2 4 8: 610000 1145248 2215664 4356416 | ended 83008 | unloaded 8336 | failed 0
+clientb qeach.library | held 1 2 4 8: 680560 1335104 2644128 5262144 | ended 34160 | unloaded 8176 | failed 0
+== m-evo-test-2
+clientc none | held 1 2 4 8: 691568 1383136 2766256 5532432 | ended 8288 | unloaded 8288 | failed 0
+clientc qone.library | held 1 2 4 8: 766448 1458240 2841696 5608640 | ended 82944 | unloaded 8288 | failed 0
+clientc qeach.library | held 1 2 4 8: 744752 1463504 2901072 5776160 | ended 34192 | unloaded 8208 | failed 0
+clientb none | held 1 2 4 8: 535168 1070320 2140704 4281360 | ended 8224 | unloaded 8224 | failed 0
+clientb qone.library | held 1 2 4 8: 610096 1145360 2215776 4356512 | ended 82976 | unloaded 8320 | failed 0
+clientb qeach.library | held 1 2 4 8: 680592 1335168 2644240 5262192 | ended 34224 | unloaded 8224 | failed 0
+== m-evo-test-3
+clientc none | held 1 2 4 8: 691728 1383296 2766496 5532704 | ended 8400 | unloaded 8400 | failed 0
+clientc qone.library | held 1 2 4 8: 766384 1458160 2841680 5608656 | ended 82912 | unloaded 8256 | failed 0
+clientc qeach.library | held 1 2 4 8: 744928 1463680 2901280 5776512 | ended 34368 | unloaded 8368 | failed 0
+clientb none | held 1 2 4 8: 535152 1070400 2140736 4281344 | ended 8224 | unloaded 8224 | failed 0
+clientb qone.library | held 1 2 4 8: 610016 1145296 2215728 4356320 | ended 82944 | unloaded 8240 | failed 0
+clientb qeach.library | held 1 2 4 8: 680512 1335088 2644176 5262144 | ended 34208 | unloaded 8224 | failed 0
+== m-own-test-1
+clientc none | held 1 2 4 8: 691648 1383200 2766304 5532464 | ended 8288 | unloaded 8288 | failed 0
+clientc qone.library | held 1 2 4 8: 766480 1458176 2841648 5608496 | ended 82960 | unloaded 8304 | failed 0
+clientc qeach.library | held 1 2 4 8: 785248 1504192 2942064 5817808 | ended 74512 | unloaded 8224 | failed 0
+clientb none | held 1 2 4 8: 535200 1070336 2140720 4281280 | ended 8208 | unloaded 8208 | failed 0
+clientb qone.library | held 1 2 4 8: 610064 1145296 2215616 4356464 | ended 82944 | unloaded 8240 | failed 0
+clientb qeach.library | held 1 2 4 8: 628848 1191328 2316272 4566224 | ended 74464 | unloaded 8128 | failed 0
+== m-own-test-2
+clientc none | held 1 2 4 8: 691632 1383232 2766336 5532528 | ended 8336 | unloaded 8336 | failed 0
+clientc qone.library | held 1 2 4 8: 766464 1458176 2841648 5608608 | ended 82976 | unloaded 8304 | failed 0
+clientc qeach.library | held 1 2 4 8: 785328 1504272 2942224 5817984 | ended 74608 | unloaded 8288 | failed 0
+clientb none | held 1 2 4 8: 535184 1070368 2140768 4281408 | ended 8368 | unloaded 8368 | failed 0
+clientb qone.library | held 1 2 4 8: 609968 1145232 2215680 4356448 | ended 82960 | unloaded 8288 | failed 0
+clientb qeach.library | held 1 2 4 8: 628864 1191392 2316432 4566448 | ended 74464 | unloaded 8176 | failed 0
+== m-own-test-3
+clientc none | held 1 2 4 8: 691648 1383232 2766352 5532640 | ended 8384 | unloaded 8384 | failed 0
+clientc qone.library | held 1 2 4 8: 766512 1458256 2841792 5608720 | ended 82944 | unloaded 8288 | failed 0
+clientc qeach.library | held 1 2 4 8: 785296 1504208 2942160 5817936 | ended 74624 | unloaded 8336 | failed 0
+clientb none | held 1 2 4 8: 535216 1070400 2140672 4281296 | ended 8224 | unloaded 8224 | failed 0
+clientb qone.library | held 1 2 4 8: 609968 1145168 2215424 4356080 | ended 82848 | unloaded 8176 | failed 0
+clientb qeach.library | held 1 2 4 8: 628896 1191408 2316448 4566416 | ended 74544 | unloaded 8240 | failed 0
+== m-own2-test-1
+clientc none | held 1 2 4 8: 691680 1383280 2766400 5532672 | ended 8416 | unloaded 8416 | failed 0
+clientc qone.library | held 1 2 4 8: 766416 1458096 2841680 5608560 | ended 82992 | unloaded 8336 | failed 0
+clientc qeach.library | held 1 2 4 8: 758640 1477568 2915424 5791168 | ended 34832 | unloaded 8336 | failed 0
+clientb none | held 1 2 4 8: 535168 1070368 2140688 4281312 | ended 8272 | unloaded 8272 | failed 0
+clientb qone.library | held 1 2 4 8: 610048 1145280 2215664 4356368 | ended 82928 | unloaded 8272 | failed 0
+clientb qeach.library | held 1 2 4 8: 602176 1164656 2289664 4539648 | ended 34704 | unloaded 8192 | failed 0
+== m-s4-real-1
+clientb none | held 1 2 4 8: 535264 1070416 2140752 4281408 | ended 8320 | unloaded 8320 | failed 0
+clientb z1.library | held 1 2 4 8: 781952 1437120 2747472 5368096 | ended 135056 | unloaded 8320 | failed 0
+clientb bz2.library | held 1 2 4 8: 749936 1404544 2713872 5332432 | ended 103440 | unloaded 8224 | failed 0
+clientb lzma.library | held 1 2 4 8: 883104 1538528 2849264 5470640 | ended 235936 | unloaded 8256 | failed 0
+clientb png.library | held 1 2 4 8: 1118752 1782096 3108816 5761904 | ended 463632 | unloaded 8272 | failed 0
+clientb jfif.library | held 1 2 4 8: 627520 1255008 2509840 5019712 | ended 8128 | unloaded 8128 | failed 0
+clientb tiff.library | held 1 2 4 8: 2529408 3205760 4558416 7263792 | ended 1861104 | unloaded 8176 | failed 0
+clientb zstd.library | held 1 2 4 8: 1431200 2086384 3396848 6017568 | ended 784192 | unloaded 8112 | failed 0
+== m-s4-real-2
+clientb none | held 1 2 4 8: 535264 1070480 2140928 4281568 | ended 8320 | unloaded 8320 | failed 0
+clientb z1.library | held 1 2 4 8: 781888 1437040 2747312 5367872 | ended 134896 | unloaded 8176 | failed 0
+clientb bz2.library | held 1 2 4 8: 749952 1404592 2713968 5332608 | ended 103568 | unloaded 8352 | failed 0
+clientb lzma.library | held 1 2 4 8: 883104 1538512 2849248 5470704 | ended 235920 | unloaded 8256 | failed 0
+clientb png.library | held 1 2 4 8: 1118816 1782096 3108704 5761808 | ended 463584 | unloaded 8224 | failed 0
+clientb jfif.library | held 1 2 4 8: 627552 1255072 2510032 5019984 | ended 8208 | unloaded 8208 | failed 0
+clientb tiff.library | held 1 2 4 8: 2529408 3205824 4558576 7263904 | ended 1861264 | unloaded 8304 | failed 0
+clientb zstd.library | held 1 2 4 8: 1431344 2086624 3397152 6017920 | ended 784320 | unloaded 8240 | failed 0
+== m-s4-real-3
+clientb none | held 1 2 4 8: 535200 1070352 2140720 4281344 | ended 8320 | unloaded 8320 | failed 0
+clientb z1.library | held 1 2 4 8: 781920 1437088 2747376 5367952 | ended 134944 | unloaded 8208 | failed 0
+clientb bz2.library | held 1 2 4 8: 749936 1404560 2713856 5332432 | ended 103424 | unloaded 8208 | failed 0
+clientb lzma.library | held 1 2 4 8: 883152 1538496 2849296 5470608 | ended 235888 | unloaded 8240 | failed 0
+clientb png.library | held 1 2 4 8: 1118688 1782048 3108704 5761712 | ended 463568 | unloaded 8208 | failed 0
+clientb jfif.library | held 1 2 4 8: 627504 1255088 2510112 5019968 | ended 8288 | unloaded 8288 | failed 0
+clientb tiff.library | held 1 2 4 8: 2529312 3205680 4558368 7263680 | ended 1861104 | unloaded 8176 | failed 0
+clientb zstd.library | held 1 2 4 8: 1431200 2086416 3396864 6017616 | ended 784176 | unloaded 8128 | failed 0
+== m-s4-test-1
+clientc none | held 1 2 4 8: 691632 1383088 2766208 5532448 | ended 8368 | unloaded 8368 | failed 0
+clientc qone.library | held 1 2 4 8: 766464 1458192 2841728 5608656 | ended 82928 | unloaded 8256 | failed 0
+clientc qeach.library | held 1 2 4 8: 723712 1421568 2817312 5608720 | ended 33952 | unloaded 8208 | failed 0
+clientb none | held 1 2 4 8: 535200 1070368 2140752 4281504 | ended 8208 | unloaded 8208 | failed 0
+clientb qone.library | held 1 2 4 8: 610080 1145280 2215744 4356448 | ended 83056 | unloaded 8336 | failed 0
+clientb qeach.library | held 1 2 4 8: 680272 1334800 2643792 5261856 | ended 33920 | unloaded 8144 | failed 0
+== m-s4-test-2
+clientc none | held 1 2 4 8: 691680 1383232 2766288 5532560 | ended 8368 | unloaded 8368 | failed 0
+clientc qone.library | held 1 2 4 8: 766400 1458176 2841680 5608672 | ended 83024 | unloaded 8368 | failed 0
+clientc qeach.library | held 1 2 4 8: 723696 1421552 2817296 5608784 | ended 33936 | unloaded 8192 | failed 0
+clientb none | held 1 2 4 8: 535344 1070544 2140848 4281504 | ended 8272 | unloaded 8272 | failed 0
+clientb qone.library | held 1 2 4 8: 610048 1145280 2215680 4356336 | ended 82944 | unloaded 8224 | failed 0
+clientb qeach.library | held 1 2 4 8: 680304 1334816 2643920 5262016 | ended 34032 | unloaded 8272 | failed 0
+== m-s4-test-3
+clientc none | held 1 2 4 8: 691680 1383216 2766352 5532512 | ended 8320 | unloaded 8320 | failed 0
+clientc qone.library | held 1 2 4 8: 766528 1458304 2841776 5608752 | ended 83008 | unloaded 8336 | failed 0
+clientc qeach.library | held 1 2 4 8: 723632 1421488 2817184 5608688 | ended 33936 | unloaded 8192 | failed 0
+clientb none | held 1 2 4 8: 535200 1070336 2140672 4281376 | ended 8224 | unloaded 8224 | failed 0
+clientb qone.library | held 1 2 4 8: 609968 1145184 2215536 4356288 | ended 82960 | unloaded 8288 | failed 0
+clientb qeach.library | held 1 2 4 8: 680272 1334848 2643904 5261952 | ended 34048 | unloaded 8320 | failed 0
+== T07 own
+T07 an_each, isolation: pass (3 of 3)
+T07 as_each, isolation: pass (3 of 3)
+T07 bn_each, isolation: pass (3 of 3)
+T07 bs_each, isolation: pass (3 of 3)
+T07 cn_each, isolation: pass (3 of 3)
+T07 cs_each, isolation: pass (3 of 3)
+T07 an_each, continuation: pass (3 of 3)
+T07 as_each, continuation: pass (3 of 3)
+T07 bn_each, continuation: open, reported: 3x log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: 3x log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: 3x log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: 3x log 'A1\nL\n'
+== T07 own2
+T07 an_each, isolation: pass (3 of 3)
+T07 as_each, isolation: pass (3 of 3)
+T07 bn_each, isolation: FAIL (3 of 3)
+T07 bs_each, isolation: pass (3 of 3)
+T07 cn_each, isolation: FAIL (3 of 3)
+T07 cs_each, isolation: pass (3 of 3)
+T07 an_each, continuation: pass (3 of 3)
+T07 as_each, continuation: pass (3 of 3)
+T07 bn_each, continuation: open, reported: 3x log 'A1\n'
+T07 bs_each, continuation: open, reported: 3x log 'A1\n'
+T07 cn_each, continuation: open, reported: 3x log 'A1\n'
+T07 cs_each, continuation: open, reported: 3x log 'A1\n'
+== T07 s4
+T07 an_each, isolation: FAIL (3 of 3)
+T07 as_each, isolation: FAIL (3 of 3)
+T07 bn_each, isolation: FAIL (3 of 3)
+T07 bs_each, isolation: FAIL (3 of 3)
+T07 cn_each, isolation: FAIL (3 of 3)
+T07 cs_each, isolation: FAIL (3 of 3)
+T07 an_each, continuation: FAIL (3 of 3)
+T07 as_each, continuation: FAIL (3 of 3)
+T07 bn_each, continuation: open, reported: 3x log 'A1\n'
+T07 bs_each, continuation: open, reported: 3x log 'A1\n'
+T07 cn_each, continuation: open, reported: 3x log 'A1\n'
+T07 cs_each, continuation: open, reported: 3x log 'A1\n'
+== cases: slice-4 (<) against own (>), judged lines that differ
+== cases-complement: slice-4 (<) against own (>), judged lines that differ
+133c133
+<     record, not judged: bytes for each program while the library stays: 2600 (1)
+---
+>     record, not judged: bytes for each program while the library stays: 27100 (1)
+142a143
+>     record, not judged: the system refuses the library's number to the program (1)
+== cases-third: slice-4 (<) against own (>), judged lines that differ
+== cases-fourth: slice-4 (<) against own (>), judged lines that differ
+21c21
+<     record, not judged: missing after the end 78928, after the unloading 4224
+---
+>     record, not judged: missing after the end 78880, after the unloading 4224
+26c26
+<     record, not judged: missing after the end 78880, after the unloading 4224
+---
+>     record, not judged: missing after the end 78896, after the unloading 4256
+29c29
+<     record, not judged: missing after the end 30224, after the unloading 4400
+---
+>     record, not judged: missing after the end 70688, after the unloading 4384
+34c34
+<     record, not judged: missing after the end 30128, after the unloading 4384
+---
+>     record, not judged: missing after the end 70704, after the unloading 4400
+== pass and fail: own 88 pass, 0 fail; slice-4 88 pass, 0 fail
+
+== runs that did not end (clientb with tiff.library, six measurements in each guest)
+unchanged AROS: 3 of 12 guests; with tiff.library in the writable layer (control for ISSUE-0004): 2 of 12; slice-4: 0 of 6; unchanged with z1, zstd: 0 of 6. Among the first series: base-real-3, repeated; its log is lost, only this line was kept:
+[DoPkt] task 'clients': BAD handler port 0x6261747274732e00 (action 1008) - failing request      (also in runs that ended; never on slice-4)
+-- st-base-tiff-2
+[KRN] Trap signal 11, SysBase 0000000042476900, KernelBase 0000000042477fb8
+Task : 0x000000004252D780 - EMU
+Error: 0x80000002 - Hardware bus fault/address error
+Function EmulHandlerMain (0x00000000514AD760) Offset 0x0000000000001345
+-- up-base-tiff-2
+[KRN] Trap signal 11, SysBase 0000000042a87900, KernelBase 0000000042a88fb8
+Task : 0x0000000042B3E780 - EMU
+Error: 0x80000002 - Hardware bus fault/address error
+Function EmulHandlerMain (0x0000000040340760) Offset 0x0000000000001345

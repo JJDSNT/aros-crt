@@ -69,7 +69,14 @@ What is left: a library's worker that gets a plain number (T31 *c, d, e, g*), an
 
 **So the direction holds, with its price named:** the right exists in the eyes of both sides, and the system does not know of it. *Not to be settled here:* whether a library that says nothing may lose what works today for the first client. That is why F129 stays open.
 
-**A limit that no table removes.** In a client's call a library may use the client's numbers. If it still keeps a number that it *closed itself*, and the client has got the same one since, it reaches the client's file in silence. Zircon makes this unlikely by a generation in the number. The numbers of C are small, and `select()` wants them below 64: no room for that. *It takes a fault in the library; the principle is not fully kept there, and this should be said.*
+**Two kinds of old number,** kept apart by the [owner](contract-decisions.md#2026-12-29-two-trials-that-observe-what-a-stale-number-is-and-is-not):
+
+| The number | Whose matter |
+| --- | --- |
+| **was closed by its holder,** who uses it all the same | the holder's. He gave the right up, and said so. If the client has got the same number since, a library in the client's call reaches the client's file. *Nothing observable tells this from a number that the client handed over, and the system is not asked to guess it* |
+| **was ended by somebody else,** without its holder's doing: the library's file at the client's end (section 5) | **the system's.** The holder's right was never given up. Here the principle is owed: an error, never a foreign file |
+
+*Corrected: the first version called the first kind a gap in the principle. It is a limit of what can be known.*
 
 ## 5. A file that a library made in a client's call
 
@@ -80,6 +87,8 @@ Three questions, for the form with a base for each client:
 | who may use it | the client, and the library in any call | right while the client lives (**run**) |
 | who gives it back | the client's end | |
 | when it ends | then | **afterwards the library's number may stand for a foreign file** |
+
+*Keeping the number is a **hypothesis**, not a solution chosen (owner).*
 
 **The last row is the only fault, and it is one of the number, not of the file.** The library can hold a stale number only as long as it is loaded. So it would be enough that such a number stays taken until the library closes it or goes. The file could end with its client all the same.
 

@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: two trials that observe; what a stale number is, and is not
+
+By the owner, on [the right to use a file](rights-to-files-on-paper.md).
+
+- **Two trials that observe may run,** with the code of the systems compared unchanged. *Of particular interest:* when the identity of who runs wrongly overrides the access that the base has already set. [Trials](base-and-name.md).
+- **Two kinds of old reference are to be kept apart:** one that somebody keeps *after closing it explicitly*, and one whose right *should still be valid*. The system is not to be asked to deduce an intention that can no longer be observed.
+- **Keeping numbers reserved stays a hypothesis** and is no decided solution; its consequences for legitimate operations have to be considered.
+- No new mechanism and no decision on the contract is anticipated.
+
 ## 2026-12-29: a process that nobody spoke for, and the right to what it was handed
 
 By the owner, on [step 4](plain-process-on-paper.md#8-for-the-owner). **An experimental direction, no contract.**

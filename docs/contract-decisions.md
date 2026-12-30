@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: "for me" or "for whom I serve" is asked of the resource
+
+By the owner, on [form and responsibility](form-and-responsibility.md). **Conceptual study, no code, no contract changed.** [Study](for-whom-a-resource-is-made.md).
+
+- The distinction is examined *at the resource*, not at the form of the library or the opening of its base.
+- *To be seen:* whether the mechanisms of the slices and of M can already express it in one uniform way, keeping isolation without silent faults, the return of what a client forgot, the library's own resources, independence of `pertaskbase` and `peropenerbase`, and a simple implementation.
+- Legitimate mechanisms of M need not be removed on principle. **No new interface before it is known whether the present information is enough.**
+- *Aim:* an organisation in which the guarantees follow from the distribution of responsibilities, not from one exception after another.
+
 ## 2026-12-29: M and the slices may converge: a hypothesis kept open
 
 By the owner. **For a later assessment. No change of direction or plan, no third experimental line, no return to M.**

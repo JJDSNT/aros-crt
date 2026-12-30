@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: the declarations that exist; lost or unknown; the options of genmodule
+
+By the owner, on [the two trials](base-and-name.md). **Conceptual; no new mechanism, no contract changed.** [Analysis](declarations-on-paper.md).
+
+- Identity of execution, context of work, right of access, ownership and duration are to be kept apart.
+- *What did M keep that the slices no longer do?* **What the system really does not know is not to be confused with what our implementation stopped keeping or considering.**
+- Declarations and mechanisms that AROS has come first, with its historical conventions.
+- No specific exception for each situation that is found.
+- Can `norootrellibs`, `pertaskbase` and `peropenerbase` be kept to their legitimate purposes, and stop being compensations for problems of the CRT?
+- The aim is not only to recover M's guarantees, but to see whether the new organization gives them *more naturally, uniformly and with less complexity*.
+- **Simplicity of the implementation stays a criterion for the architecture.** If exceptions, auxiliary mechanisms or redundant checks multiply, the distribution of responsibilities is to be reconsidered before going on.
+
 ## 2026-12-29: two trials that observe; what a stale number is, and is not
 
 By the owner, on [the right to use a file](rights-to-files-on-paper.md).

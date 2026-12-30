@@ -77,6 +77,8 @@
 
 ## 5. The hypothesis is refuted as it stood
 
+> **Corrected on the same day:** "can not be told apart" was too strong. In trial 2 `dos` had *begun a program*, in trial 1 the caller only had a number. The system knows the difference, our implementation merges it ([declarations](declarations-on-paper.md#4-one-rule-tried-on-all-known-cases)). It stays true for a plain process as client B, and for the log (F131).
+
 *"A base that the program opened leads to the program."* In trial 2 the library calls through just such a base. With that rule B's number would fail again, as in unchanged AROS.
 
 **So neither order is right, "name first" or "base first".** Compare the two trials: the caller's name is X, X has a state, the base was opened by P.

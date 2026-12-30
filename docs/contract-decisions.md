@@ -2,6 +2,19 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the ring is taken for the experiment, the second step is opened
+
+Owner, on [ring, search, Slice 4](last-use-in-aros.md#4-ring-search-slice-4). *A choice of mechanism for the experiment. No contract is changed, nothing goes upstream.*
+
+- **The ring tells the last use of a run in the experiment.** Grounds: right in the same cases as the search, no regression seen, better scaling, for little memory and complexity.
+- **The search stays as an experimental reference** (`PLACES_SEARCH`, same source, same tests).
+- **Limits of the evidence stay explicit:** hosted x86_64, one CPU; several CPUs only read; m68k only compiled. The gain in scaling was measured with an empty program. When a place is entered without a new run, both forms still look through the list.
+- **A condition common to both:** when a task is removed by another, the last use is told under that one's `Forbid()`. Who hears it may not wait.
+- **Second step:** the relation between holders and the libraries they have opened is kept in one place, with one question, so that its inside can be replaced in the sixth step. Who the holders are, whose a resource is, and what follows from an end stay apart. Limits of H6 and H8 are named. Predictions and what refutes them come before the code.
+- A solution that only works by further compensations is not enough. The third step waits until the results of the second are judged.
+
+[The second step](who-opened-what.md).
+
 ## 2026-12-30: the ring in an experimental copy of AROS
 
 Owner. *Authorized as an experiment; no contract is changed, nothing goes upstream.*

@@ -102,7 +102,9 @@ Only `task.resource` tells the end. It holds its short list lock for a few point
 
 ## 4. Ring, search, Slice 4
 
-*Facts to decide by. No choice is made here; that is for the owner.*
+> **Decided afterwards, 2026-12-30: [the ring](contract-decisions.md#2026-12-30-the-ring-is-taken-for-the-experiment-the-second-step-is-opened), for the experiment.** The search stays as a reference. Next: [who has opened what](who-opened-what.md).
+
+*Facts to decide by, as they were put before the owner.*
 
 ### Correctness
 

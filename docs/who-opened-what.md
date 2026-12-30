@@ -1,0 +1,77 @@
+# Who has opened what, kept in one place
+
+2026-12-30, second step of a joined build, [authorized by the owner](contract-decisions.md#2026-12-30-the-ring-is-taken-for-the-experiment-the-second-step-is-opened). Branch `experiment/openings` on `experiment/last-use`. **Not a proposal, no contract changed, nothing upstream.** The third step is not begun.
+
+*Sections 1 to 4 were written and published before any code of this step.*
+
+## 1. The responsibility, without a mechanism
+
+**Know, for each loaded library, whether somebody lives in whose name it was opened.** H1 defines the set: *every owner in whose name the library was opened, from that opening until nobody works in that name any more. Closing does not end it.*
+
+Three things are kept apart:
+
+| | Question | Who answers |
+| --- | --- | --- |
+| **who is it?** | in whose name does this task work, and when has the last one left it? | `task.resource`, `dos`, `libpthread` ([step 1](last-use-in-aros.md)) |
+| **who has opened it?** | which names have opened this library | **`lddemon`: this step** |
+| **what follows?** | which memory stays, which goes, and when | who has the resource: here `stdc` |
+
+*Whose a block is* (made by, is for) is none of the three. It is step 5 and stays as it is.
+
+## 2. What is there today
+
+Read in `slice-4` and `experiment/last-use`:
+
+1. `lddemon` knows which code each library came from, and says at each opening "it was opened". **It does not keep it.**
+2. **`stdc` keeps a note of its own,** if the test setting asks for it (*opener*). The usual setting is another one: a block stays with whom it was asked for.
+3. That note is narrower than H1. An opener counts only if he has C memory himself, *and only as long as he has it.* A program not written in C, and a thread that goes on after its program has closed the C library, are not in it.
+4. **The name of a module is the address of its code.** After the unloading another library can get the same address, and so the same name, while somebody still holds memory of the first. `stdc` hides this by forgetting the name at the unloading. *A relation that outlives the module can not do that.*
+5. `stdc` obtains a semaphore inside the message. Under `Forbid()` that may wait, and break the `Forbid()` of somebody else.
+
+## 3. Form
+
+**One keeper, one question.** `lddemon` keeps the relation. Outside there is one question, `LDModuleHeld(module)`: *is it loaded, or does somebody live who has opened it?* And one message, that the answer has become *no*. **Nobody outside sees an entry, a list or a count.** So the sixth step can replace the inside.
+
+| | Alternatives | |
+| --- | --- | --- |
+| **who keeps it** | each consumer (today `stdc`) | each needs the same rule and the same moments; `posixc` would be the second. *This is the duplicate to be removed* |
+| | the run (model J: the opener's record lists what he opened) | the place without a new reason to fail. **It is the inside of step 6,** and is not anticipated |
+| | **`lddemon`** | sees each opening and each unloading already |
+| **how it is found** | one list of all entries | the end of a program looks through the entries of the whole system. *We have just rejected that growth for step 1* |
+| | **a table by the opener's name,** and a number at the library | an opening and an end look only at their own opener's few entries. Costs a fixed table |
+| **the name of a module** | the address, forgotten at the unloading | wrong for a relation that goes on, see 2.4 |
+| | **a number that is never used again** | like that of a run. Even for modules, odd for runs, as now |
+| **the message alone, without a question** | it would do, if everybody who hears it could act at once | under a stranger's `Forbid()` he can not. *He has to be able to ask later* |
+
+**The consequence under `Forbid()`** is a condition for ring and search alike. The relation ends with a few pointers, without waiting and without asking for memory. `stdc` *tries* its lock. If somebody has it, **that one asks the question before he goes,** as he does it for his own ends. No task, no timer, no list of things to do.
+
+### Limits, named before
+
+| | |
+| --- | --- |
+| **H6** | an entry asks for memory at an opening. *Against H6; until step 6* |
+| **H8** | if that memory is missing, the library counts as held **for ever** (*in doubt*). A block may stay without a holder; none is lost. **Against H8, and against H3; until step 6** |
+| **H5** | the opening itself does not fail for it |
+| **not seen by `lddemon`** | an opening that does not go through `OpenLibrary()`; an opening by hand in a client's call is noted for the client ([case 7](relations-on-paper.md#4-the-seven-cases)) |
+| **devices** | H1 says *library*. An opener of a device is not noted, as before. *Whether he should be is open* |
+| **not in this step** | one C library for each module, memory in two parts (3, 4), what a resource is for (5), room from birth (6) |
+
+## 4. Predictions, and what refutes them
+
+| | Prediction | Refuted by |
+| --- | --- | --- |
+| **O1** | the answer is that of H1 after every event, in any order | a library that counts as held without a living opener, or the reverse, *with memory enough* |
+| **O2** | two cases get right that are wrong with `stdc`'s note: an opener without C memory, and a thread that goes on after `main()` | one of them still loses its block |
+| **O3** | two loadings of one library, one still held, are never taken for each other, also at the same address | a block of the first goes or stays because of the second |
+| **O4** | an end under a stranger's `Forbid()` does not break it, and what is due is given back | a task switch in between; memory that stays although nobody holds it and something has ended since |
+| **O5** | in all other cases the setting *opener* gives the verdicts it gave before. The usual setting changes nothing at all | another verdict in the suite |
+| **O6** | neither an opening nor the end of a program gets slower with the number of processes that have opened something | a cost that grows with them |
+| **O7** | without memory for an entry nothing is lost; what stays too long is counted | a block lost; a failed opening |
+| **O8** | it is less in `stdc`: its note, its message and its rule for openers go | an exception, a second list or a second rule has to come instead |
+
+**What would refute the form itself, also with all tests passing:**
+
+- a consumer needs to know *who* the holders are, and not only whether there is one;
+- the consequence needs an order between those who hear the message;
+- `lddemon` has to know something about memory or files;
+- the answer has to be corrected afterwards by somebody else.

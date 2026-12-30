@@ -172,8 +172,8 @@ The C library's own opening by hand stays [as it was judged](base-and-name.md): 
 
 | | Step | Needs |
 | --- | --- | --- |
-| **1** | names from birth; the end of a name told once | `task.resource`, `libpthread`, `dos` |
-| **2** | *opened* kept by `lddemon`, one question | 1. *First with memory at the opening, counted as short of H6 and H8* |
+| **1**, [run: the ring](last-use-in-aros.md) | names from birth; the end of a name told once | `task.resource`, `libpthread`, `dos` |
+| **2**, [in work](who-opened-what.md) | *opened* kept by `lddemon`, one question | 1. *First with memory at the opening, counted as short of H6 and H8* |
 | **3** | one C library for each module, piece for results at the client's opening, other openings the client's | - |
 | **4** | a library's memory in two parts; a stream notes a name | 2, 3 |
 | **5** | what a resource is for | *the owner's decision on how it is said* |

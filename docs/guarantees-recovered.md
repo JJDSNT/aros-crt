@@ -46,7 +46,7 @@
 
 ## 4. What really stands in the way
 
-**One architectural obstacle, seen five times.** *Nobody says for whom a resource is made or a job is done.* T07 with its return of forgotten things, F129's number, new files' `umask()` and end, and new blocks of a library with a base for each client all wait for it. M did not solve it: it gave everything to the module, or copied in the client's call. **It can not be recovered from M, because M never had it.** Only the author knows. *Where it is said is a question of contract; whether an existing word such as `BeginTaskRun()` is enough has not been tried.*
+**One architectural obstacle, seen in four places.** *Nobody says for whom a resource is made or a job is done.* T07 with its return of forgotten things, F129's number, new files' `umask()` and end, and new blocks of a library with a base for each client all wait for it. M did not solve it: it gave everything to the module, or copied in the client's call. **It can not be recovered from M, because M never had it.** Only the author knows. *Where it is said is a question of contract; whether an existing word such as `BeginTaskRun()` is enough has not been tried.*
 
 **H1 is three obstacles, not one:**
 
@@ -72,7 +72,7 @@
 
 ## 6. In short
 
-- **Most of M is back:** nine rows, five of them seen only since the judgement.
+- **Most of M is back:** nine rows, six of them seen only since the judgement.
 - **What is not back is mostly one missing word,** and that word was missing in M too.
 - **Two things can come back from M without harm to the organization, by reading:** unloading without waiting, and the two merged facts. *Neither was run on the slices.*
 - **J answers whether, not where or whether it is worth it.**

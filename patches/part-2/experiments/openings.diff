@@ -1,0 +1,702 @@
+diff --git a/compiler/crt/stdc/life_core.c b/compiler/crt/stdc/life_core.c
+index 2e90a28f..c753971d 100644
+--- a/compiler/crt/stdc/life_core.c
++++ b/compiler/crt/stdc/life_core.c
+@@ -23,7 +23,7 @@ static int empty(struct MinList *l) { return !SUCC(HEAD(l)); }
+ 
+ void life_Begin(struct MinList *all, struct Life *life, IPTR id, BOOL module)
+ {
+-    life->li_Id = id; life->li_Module = module; life->li_Each = 0; life->li_Uses = 0; life->li_Blocks = 1; life->li_First.lh_Who = 0;
++    life->li_Id = id; life->li_Module = module; life->li_Each = 0; life->li_Held = 0; life->li_Uses = 0; life->li_Blocks = 1; life->li_First.lh_Who = 0;
+     new_(&life->li_Holds); put(all, &life->li_Node);
+ }
+ 
+@@ -68,9 +68,11 @@ static void over_(struct Life *life, struct LifeOver *over)
+ /* Rule 3 */
+ static void check(struct Life *life, struct LifeOver *over)
+ {
+-    if (!life->li_Id && !life->li_Uses && ((!life->li_Each && empty(&life->li_Holds)) || __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0)) over_(life, over);
++    if (!life->li_Id && !life->li_Uses && ((!life->li_Each && !life->li_Held && empty(&life->li_Holds)) || __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0)) over_(life, over);
+ }
+ 
++void life_Unheld(struct Life *life, struct LifeOver *over) { life->li_Held = 0; check(life, over); }
++
+ void life_Use(struct Life *life) { life->li_Uses++; }
+ 
+ void life_Unuse(struct MinList *all, struct Life *life, BOOL pass, struct LifeOver *over)
+@@ -112,7 +114,7 @@ void life_Sweep(struct MinList *all, struct Life *life, struct MinList *blocks,
+ {
+     struct LifeBlock *b, *next;
+ 
+-    if (!life->li_Each || life->li_Id || life->li_Uses || !empty(&life->li_Holds)) return;
++    if (!life->li_Each || life->li_Id || life->li_Uses || life->li_Held || !empty(&life->li_Holds)) return;
+     for (b = (struct LifeBlock *)HEAD(blocks); (next = (struct LifeBlock *)SUCC(b)); b = next)
+         if (!life_Find(all, b->lb_Who)) { out(&b->lb_Node); put(&over->lo_Blocks, &b->lb_Node); last(&life->li_Blocks); }
+     check(life, over);
+diff --git a/compiler/crt/stdc/life_core.h b/compiler/crt/stdc/life_core.h
+index b97b7a71..57834cf8 100644
+--- a/compiler/crt/stdc/life_core.h
++++ b/compiler/crt/stdc/life_core.h
+@@ -3,11 +3,12 @@
+  *   1. A program's memory goes with the last base that uses it.
+  *   2. A module's memory stays while the module is loaded, whether a base uses it or not.
+  *   3. After that it stays as long as a base uses it, or as long as somebody holds it AND a block is out.
+- *   4. A holder is put down with life_Holds(). WHO is put down is not decided here: the one who had loaded the module, or everybody who opened it.
++ *   4. A holder is put down with life_Holds(). WHO is put down is not decided here: the one who had loaded the module, or whom the caller names.
+  *      A holder counts until life_Ends() for him. If he is a module himself, and only if the caller says so (pass), the one in HIS record
+  *      takes his place: who had loaded him. That one has perhaps never opened the library: a question of the contract, so not decided here.
+  *   5. If the caller says so (li_Each), each block is asked for itself: it also stays as long as the one lives in whose name it was asked for.
+  *      That needs no room but in the block. Then life_Sweep() has to be called for every memory after each end.
++ *   6. The memory of a module may be held by all who opened it (li_Held). Who they are is known elsewhere, and asked there: life_Unheld() says that none is left.
+  * The caller holds one lock around all calls but life_Out() and life_Back(). What is over is handed back in a list, to be given back without the lock. */
+ #ifndef LIFE_CORE_H
+ #define LIFE_CORE_H
+@@ -24,6 +25,7 @@ struct Life
+     struct LifeHold     li_First;       /* room for one, so that the first can not fail                      */
+     LONG                li_Uses;        /* bases                                                             */
+     LONG                li_Blocks;      /* out, and one for the owner himself                                */
++    IPTR                li_Held;        /* rule 6: the number of the module, 0: not held in this way         */
+     UBYTE               li_Module;
+     UBYTE               li_Each;        /* rule 5                                                            */
+ };
+@@ -36,6 +38,7 @@ BOOL life_Holds(struct MinList *all, struct Life *life, struct LifeHold *room, I
+ void life_Use(struct Life *life);
+ void life_Unuse(struct MinList *all, struct Life *life, BOOL pass, struct LifeOver *over);
+ void life_Ends(struct MinList *all, IPTR id, BOOL pass, struct LifeOver *over);
++void life_Unheld(struct Life *life, struct LifeOver *over);                     /* rule 6. life may be gone afterwards              */
+ void life_Out(struct Life *life);                                               /* before a block is handed out                     */
+ BOOL life_Back(struct Life *life);                                              /* after it came back. TRUE: call life_Last()       */
+ void life_Last(struct MinList *all, struct Life *life, struct LifeOver *over);  /* life may be gone already                         */
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 2f8e479c..01ef5a06 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -15,6 +15,7 @@
+ #include <exec/memory.h>
+ #include <proto/exec.h>
+ #include <proto/task.h>
++#include <proto/lddemon.h>
+ #include <resources/task.h>
+ #include <utility/hooks.h>
+ #include <aros/symbolsets.h>
+@@ -78,10 +79,12 @@ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase);
+ extern APTR TaskResBase;
+ static struct MinList __stdc_memctxs;
+ static struct SignalSemaphore __stdc_memsem;
++static volatile LONG __stdc_memask;     /* TNA_UNHELD was heard, and the lock was not free */
++struct LDDemonBase *ldBase;                            /* lddemon.resource, so named by its headers */
+ #define MEM(life) ((struct __stdc_memctx *)(life))
+ 
+ /* TEST BUILD, slice 3: who holds what a maker (a library, a child of vfork()) has left behind? One value for both, set by tests/part-2/holder.c.
+-   0 nobody   1 who had it made (loaded it, or called vfork())   2 in whose name each block was asked for   4 who opened it.
++   0 nobody   1 who had it made (loaded it, or called vfork())   2 in whose name each block was asked for   4 who opened it: lddemon knows them.
+    16: the child is left out and nobody holds what is its (17: slices 1 and 2). Without a value: 10.
+    8: for memory a child of vfork() is no maker. Until exec() it runs the code of its program, in the memory of its program, and asks in its name */
+ #define HOLD_MAKER 1
+@@ -89,6 +92,9 @@ static struct SignalSemaphore __stdc_memsem;
+ #define HOLD_OPENER 4
+ #define HOLD_SAMECHILD 8
+ #define HOLD_NOCHILD 16
++#ifndef HOLD_DEFAULT
++#define HOLD_DEFAULT (HOLD_ASKED | HOLD_SAMECHILD)
++#endif
+ static int __stdc_hold(void)
+ {
+     struct SignalSemaphore *s;
+@@ -96,7 +102,7 @@ static int __stdc_hold(void)
+ 
+     Forbid();
+     s = FindSemaphore("crt.slice.holder");
+-    v = s ? s->ss_Link.ln_Pri : HOLD_ASKED | HOLD_SAMECHILD;
++    v = s ? s->ss_Link.ln_Pri : HOLD_DEFAULT;
+     Permit();
+     return v;
+ }
+@@ -106,19 +112,30 @@ static int __stdc_hold(void)
+ #define MALLOC_NODESIZE ((sizeof(struct LifeBlock) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
+ /* Around everything that life_core.c is asked. What is over is given back when the lock is free again */
+-static void __stdc_life_begin(struct LifeOver *over)
++static void __stdc_life_none(struct LifeOver *over)
+ {
+     NEWLIST((struct List *)&over->lo_Lives);
+     NEWLIST((struct List *)&over->lo_Holds);
+     NEWLIST((struct List *)&over->lo_Blocks);
++}
++
++static void __stdc_life_begin(struct LifeOver *over)
++{
++    __stdc_life_none(over);
+     ObtainSemaphore(&__stdc_memsem);
+ }
+ 
++/* Who had the lock when TNA_UNHELD came looks for it before he goes: whoever hears it may not wait for him */
+ static void __stdc_life_done(struct LifeOver *over)
+ {
+     struct __stdc_memctx *ctx, *next;
+     UBYTE *n;
+ 
++  again:
++    __atomic_store_n(&__stdc_memask, 0, __ATOMIC_SEQ_CST);
++    ForeachNodeSafe(&__stdc_memctxs, ctx, next)
++        if(ctx->life.li_Held && !ctx->life.li_Id && !LDModuleHeld(ctx->life.li_Held))
++            life_Unheld(&ctx->life, over);
+     ForeachNodeSafe(&__stdc_memctxs, ctx, next) {
+         if(ctx->life.li_Each && !ctx->life.li_Id) {
+             ObtainSemaphore(&ctx->sem);
+@@ -130,6 +147,8 @@ static void __stdc_life_done(struct LifeOver *over)
+         }
+     }
+     ReleaseSemaphore(&__stdc_memsem);
++    if(__atomic_load_n(&__stdc_memask, __ATOMIC_SEQ_CST) && AttemptSemaphore(&__stdc_memsem))
++        goto again;
+     while((n = (UBYTE *)RemHead((struct List *)&over->lo_Blocks)))
+         FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
+     while((ctx = MEM(RemHead((struct List *)&over->lo_Lives)))) {
+@@ -208,15 +227,16 @@ void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
+ 
+ struct StdCIntBase *__stdc_programof(void)
+ {
++    struct LifeOver over;
+     struct StdCIntBase *base = __stdc_childsprogram();     /* the child of vfork() has the exit point of its program, and what is its own there */
+     struct __stdc_memctx *ctx;
+ 
+     if(base)
+         return base;
+-    ObtainSemaphore(&__stdc_memsem);
++    __stdc_life_begin(&over);
+     if((ctx = MEM(life_Find(&__stdc_memctxs, CurrentTaskRun()))))
+         base = ctx->program;
+-    ReleaseSemaphore(&__stdc_memsem);
++    __stdc_life_done(&over);
+     return base;
+ }
+ 
+@@ -241,17 +261,12 @@ AROS_UFH3S(IPTR, __stdc_runends,
+         }
+         __stdc_life_done(&over);
+     }
+-    if(msg->tnm_Action == TNA_OPENED && (__stdc_hold() & HOLD_OPENER)) {
+-        /* TEST BUILD: asking for memory here is against H6 and H8. Where the room is to come from is another question */
+-        struct LifeHold *room = AllocMem(sizeof(*room), MEMF_ANY);
+-        IPTR who = CurrentTaskRun();
+-
+-        __stdc_life_begin(&over);
+-        if(room && (ctx = MEM(life_Find(&__stdc_memctxs, msg->tnm_Run))) && life_Find(&__stdc_memctxs, who) && life_Holds(&__stdc_memctxs, &ctx->life, room, who))
+-            room = NULL;
+-        __stdc_life_done(&over);
+-        if(room)
+-            FreeMem(room, sizeof(*room));
++    if(msg->tnm_Action == TNA_UNHELD) {     /* no wait here: it may come under the Forbid() of somebody else */
++        __atomic_store_n(&__stdc_memask, 1, __ATOMIC_SEQ_CST);
++        if(AttemptSemaphore(&__stdc_memsem)) {
++            __stdc_life_none(&over);
++            __stdc_life_done(&over);
++        }
+     }
+     return 0;
+ 
+@@ -279,6 +294,8 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader, BOOL child)
+         ctx->loader = loader;
+         life_Begin(&__stdc_memctxs, &ctx->life, id, module);
+         ctx->life.li_Each = module && (hold & HOLD_ASKED);
++        if(TASKRES_ISMODULE(id) && (hold & HOLD_OPENER))
++            ctx->life.li_Held = id;
+         if((hold & HOLD_MAKER) && !(child && (hold & HOLD_NOCHILD)) && loader && life_Find(&__stdc_memctxs, loader))
+             life_Holds(&__stdc_memctxs, &ctx->life, NULL, loader);
+     } else if(module && !ctx->life.li_Uses)
+@@ -290,14 +307,15 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader, BOOL child)
+ /* For a child of vfork(): its own memory, or (same) the one of its program */
+ struct __stdc_memctx *__stdc_mem_use(IPTR id, struct __stdc_memctx *same)
+ {
+-    ObtainSemaphore(&__stdc_memsem);
++    struct LifeOver over;
++    __stdc_life_begin(&over);
+     if(!same && (__stdc_hold() & HOLD_SAMECHILD))
+         same = MEM(life_Find(&__stdc_memctxs, CurrentTaskRun()));
+     if(same)
+         life_Use(&same->life);
+     else
+         same = __stdc_memctx_in(id, CurrentTaskRun(), TRUE);
+-    ReleaseSemaphore(&__stdc_memsem);
++    __stdc_life_done(&over);
+     return same;
+ }
+ 
+@@ -322,15 +340,17 @@ void __stdc_mem_ends(IPTR id)
+ 
+ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase)
+ {
+-    ObtainSemaphore(&__stdc_memsem);
++    struct LifeOver over;
++    __stdc_life_begin(&over);
+     if(!StdCBase->memctx)
+         __atomic_store_n(&StdCBase->memctx, __stdc_memctx_in(StdCBase->late_run, StdCBase->late_loader, FALSE), __ATOMIC_RELEASE);
+-    ReleaseSemaphore(&__stdc_memsem);
++    __stdc_life_done(&over);
+     return StdCBase->memctx;
+ }
+ 
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
++    struct LifeOver over;
+     IPTR id = CurrentTaskRun();
+ 
+     StdCBase->late_run = StdCBase->late_loader = 0;
+@@ -340,9 +360,9 @@ int __init_memstuff(struct StdCIntBase *StdCBase)
+         StdCBase->late_run = id;
+         StdCBase->late_loader = setup ? setup->tp_Former : 0;
+     }
+-    ObtainSemaphore(&__stdc_memsem);
++    __stdc_life_begin(&over);
+     StdCBase->memctx = __stdc_memctx_in(id, StdCBase->late_loader, FALSE);
+-    ReleaseSemaphore(&__stdc_memsem);
++    __stdc_life_done(&over);
+ 
+     return StdCBase->memctx != NULL || StdCBase->late_run;
+ }
+@@ -362,6 +382,8 @@ static int __init_memctxs(struct StdCIntBase *StdCBase)
+ {
+     NEWLIST((struct List *)&__stdc_memctxs);
+     InitSemaphore(&__stdc_memsem);
++    if(!(ldBase = OpenResource("lddemon.resource")))
++        return 0;
+     __stdc_runhook.h_Entry = (HOOKFUNC)__stdc_runends;
+     AddTaskNotifyHook(&__stdc_runhook);
+ 
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index d140b0bb..95534407 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -249,46 +249,144 @@ static inline const struct Resident *LDReadMatchTag(CONST_STRPTR addr)
+     return tag;
+ }
+ 
+-/* TEST BUILD: which code a library in the list came from. A real form would keep it with what is there already */
+-struct LDCode { struct MinNode node; APTR library; IPTR run; };
+-/* in our base, not a variable: on m68k this is in ROM, which has none */
+-#define LDCodes (((struct IntLDDemonBase *)SysBase->ex_RamLibPrivate)->dl_Codes)
++/* TEST BUILD: who has opened which loaded library, see openers_core.h. It is kept here and nowhere else */
++static void LDRelationLock(struct IntLDDemonBase *ldBase, struct ExecBase *SysBase)
++{
++    Forbid();
++#if defined(__AROSEXEC_SMP__)
++    EXEC_SPINLOCK_LOCK(&ldBase->dl_RelationLock, NULL, SPINLOCK_MODE_WRITE);
++#endif
++}
+ 
+-static void LDCodeIs(APTR library, IPTR run, struct ExecBase *SysBase)
++static void LDRelationUnlock(struct IntLDDemonBase *ldBase, struct ExecBase *SysBase)
+ {
+-    struct LDCode *c = AllocVec(sizeof(*c), MEMF_ANY);
++#if defined(__AROSEXEC_SMP__)
++    EXEC_SPINLOCK_UNLOCK(&ldBase->dl_RelationLock);
++#endif
++    Permit();
++}
++
++/* Without the lock: these are in no list any more. No wait, so it may come from RemTask(), under the Forbid() of somebody else */
++static void LDHeldNoMore(struct LDOver *over, struct ExecBase *SysBase)
++{
++    struct LDModule *m;
++    struct Node *n;
++
++    while ((n = RemHead((struct List *)&over->lv_Openers)))
++        FreeMem(n, sizeof(struct LDOpener));
++    while ((m = (struct LDModule *)RemHead((struct List *)&over->lv_Modules)))
++    {
++        TellTaskRun(TNA_UNHELD, m->lm_Name);
++        FreeMem(m, sizeof(*m));
++    }
++}
+ 
+-    if (!c)
++static void LDOpenerEnds(IPTR who, struct ExecBase *SysBase)
++{
++    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
++    struct LDOver over;
++
++    LDRelationLock(ldBase, SysBase);
++    openers_Ends(&ldBase->dl_Relation, who, &over);
++    LDRelationUnlock(ldBase, SysBase);
++    LDHeldNoMore(&over, SysBase);
++}
++
++AROS_UFH3(static IPTR, LDHears,
++    AROS_UFHA(struct Hook *, hook, A0),
++    AROS_UFHA(struct Task *, task, A2),
++    AROS_UFHA(struct TaskNotifyMsg *, msg, A1))
++{
++    AROS_USERFUNC_INIT
++
++    if (msg->tnm_Action == TNA_LASTUSE)
++        LDOpenerEnds(msg->tnm_Run, hook->h_Data);
++    return 0;
++
++    AROS_USERFUNC_EXIT
++}
++
++/* The running task has opened it. Without memory for a new entry the library is in doubt: the opening does not fail for it */
++static void LDOpened(struct Library *library, struct ExecBase *SysBase)
++{
++    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
++    struct LDOpener *room = NULL;
++    struct LDModule *m;
++    IPTR who = CurrentTaskRun();
++    BOOL known;
++
++    LDRelationLock(ldBase, SysBase);
++    m = openers_ByLibrary(&ldBase->dl_Relation, library);
++    known = !m || who == m->lm_Name || openers_Has(&ldBase->dl_Relation, m, who);
++    LDRelationUnlock(ldBase, SysBase);
++    if (known)
+         return;
+-    c->library = library; c->run = run;
+-    Forbid();
+-    AddHead((struct List *)&LDCodes, (struct Node *)c);
+-    Permit();
++
++    /* It is open, so it stays loaded, and m with it */
++    room = AllocMem(sizeof(*room), MEMF_ANY);
++    LDRelationLock(ldBase, SysBase);
++    if (openers_Note(&ldBase->dl_Relation, m, who, room))
++        room = NULL;
++    LDRelationUnlock(ldBase, SysBase);
++    if (room)
++        FreeMem(room, sizeof(*room));
+ }
+ 
+-static IPTR LDCodeOf(APTR library, IPTR gone, struct ExecBase *SysBase)
++/*****************************************************************************
++    NAME
++        BOOL LDModuleHeld(
++
++    SYNOPSIS
++        IPTR module)
++
++    FUNCTION
++        TEST BUILD. Tells whether a library that was loaded from a file is
++        still loaded, or was opened in the name of somebody who still lives.
++
++    INPUTS
++        module - its number, as CurrentTaskRun() told it when it was set up.
++
++    RESULT
++        FALSE if neither is so. It does not become TRUE again.
++
++    NOTES
++        May be asked anywhere, also under Forbid(). TNA_UNHELD tells when
++        the answer has become FALSE; who can not act then may ask later.
++
++*****************************************************************************/
++AROS_LH1(BOOL, LDModuleHeld,
++        AROS_LHA(IPTR, module, D0),
++        struct IntLDDemonBase *, ldBase, 2, Lddemon)
+ {
+-    struct LDCode *c, *found = NULL;
+-    IPTR run = 0;
++    AROS_LIBFUNC_INIT
++    BOOL held;
+ 
+-    Forbid();
+-    ForeachNode(&LDCodes, c)
+-        if (gone ? c->run == gone : c->library == library) { found = c; run = c->run; break; }
+-    if (found && gone)
+-        Remove((struct Node *)found);
+-    Permit();
+-    if (found && gone)
+-        FreeVec(found);
+-    return run;
++    LDRelationLock(ldBase, SysBase);
++    held = openers_Held(&ldBase->dl_Relation, module);
++    LDRelationUnlock(ldBase, SysBase);
++    return held;
++
++    AROS_LIBFUNC_EXIT
+ }
+ 
+-/* TEST BUILD: a module goes. Who keeps something for it hears of it, while its code is still there */
++/* TEST BUILD: a module goes. Who keeps something for it hears of it, while its code is still there. Then it is an opener no more, and loaded no more */
+ static void LDUnload(BPTR seglist, struct Library *DOSBase, struct ExecBase *SysBase)
+ {
+-    if (TASKRES_HASRUNS(TaskResBase))
++    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
++    struct LDModule *m;
++    struct LDOver over;
++
++    LDRelationLock(ldBase, SysBase);
++    m = openers_ByCode(&ldBase->dl_Relation, BADDR(seglist));
++    LDRelationUnlock(ldBase, SysBase);
++    if (m)
+     {
+-        LDCodeOf(NULL, TASKRES_MODULERUN(seglist), SysBase);
+-        EndTaskRun(BeginTaskRun(TASKRES_MODULERUN(seglist)));
++        EndTaskRun(BeginTaskRun(m->lm_Name));
++        LDOpenerEnds(m->lm_Name, SysBase);
++        LDRelationLock(ldBase, SysBase);
++        openers_Unloaded(&ldBase->dl_Relation, m, &over);
++        LDRelationUnlock(ldBase, SysBase);
++        LDHeldNoMore(&over, SysBase);
+     }
+     UnLoadSeg(seglist);
+ }
+@@ -345,12 +443,22 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, I
+                     IPTR former = 0;
+                     struct TaskWords saved;
+                     struct TaskProgram setup;
++                    struct IntLDDemonBase *ldBase = SysBase->ex_RamLibPrivate;
++                    struct LDModule *m = NULL;
++                    IPTR name;
+ 
+                     if (runs)
+                     {
+                         former = CurrentTaskRun();
+                         KeepTaskWords(&saved);
+-                        BeginTaskRun(TASKRES_MODULERUN(seglist));
++                        /* without memory for its record it has a number, but nobody hears when it goes: what is kept for it stays */
++                        m = AllocMem(sizeof(*m), MEMF_ANY);
++                        LDRelationLock(ldBase, SysBase);
++                        name = openers_NewName(&ldBase->dl_Relation);
++                        if (m)
++                            openers_Loaded(&ldBase->dl_Relation, m, name, BADDR(seglist));
++                        LDRelationUnlock(ldBase, SysBase);
++                        BeginTaskRun(name);
+                         /* TEST BUILD: and for whom */
+                         AddTaskProgram(&setup);
+                         setup.tp_Former = loader;       /* as the request says. On m68k this is not the task of who asked */
+@@ -364,8 +472,8 @@ static struct Library *LDInit(BPTR seglist, struct List *list, STRPTR resname, I
+                         RemTaskProgram(&setup);
+                         BeginTaskRun(former);
+                         PutBackTaskWords(&saved);
+-                        if (node)
+-                            LDCodeIs(node, TASKRES_MODULERUN(seglist), SysBase);
++                        if (m)
++                            m->lm_Library = (struct Library *)node;
+                     }
+                 }
+                 D(bug("[LDInit] Done calling InitResident(%p) on %s, seg %p, node %p\n", res, res->rt_Name, BADDR(seglist), node));
+@@ -705,16 +813,15 @@ AROS_LH2(struct Library *, OpenLibrary,
+     /* Call the EXEC's OpenLibrary function */
+     library = ExecOpenLibrary(object->ldon_Node.ln_Name, version);
+ 
+-    /* TEST BUILD: somebody has opened it. Still under the lock of its name, so it can not be unloaded meanwhile */
++    /* TEST BUILD: still under the lock of its name, so it can not be unloaded meanwhile */
+     if (library && TASKRES_HASTELL(TaskResBase))
+     {
+-        IPTR run;
++        struct Library *base;
+ 
+         Forbid();
+-        run = LDCodeOf(FindName(&SysBase->LibList, object->ldon_Node.ln_Name), 0, SysBase);
++        base = (struct Library *)FindName(&SysBase->LibList, object->ldon_Node.ln_Name);
+         Permit();
+-        if (run)
+-            TellTaskRun(TNA_OPENED, run);
++        LDOpened(base, SysBase);
+     }
+ 
+     LDReleaseObject(object, SysBase);
+@@ -1106,8 +1213,17 @@ static ULONG LDDemon_Init(struct IntLDDemonBase *ldBase)
+     NEWLIST(&ldBase->dl_LDObjectsList);
+     InitSemaphore(&ldBase->dl_LDObjectsListSigSem);
+ 
+-    NEWLIST((struct List *)&ldBase->dl_Codes);
++    openers_Init(&ldBase->dl_Relation);
++#if defined(__AROSEXEC_SMP__)
++    EXEC_SPINLOCK_INIT(&ldBase->dl_RelationLock);
++#endif
+     SysBase->ex_RamLibPrivate = ldBase;
++    if (TASKRES_HASPLACES(TaskResBase))
++    {
++        ldBase->dl_Hears.h_Entry = (HOOKFUNC)LDHears;
++        ldBase->dl_Hears.h_Data = SysBase;
++        AddTaskNotifyHook(&ldBase->dl_Hears);
++    }
+ 
+     AddMemHandler(&ldBase->dl_LDHandler);
+ 
+diff --git a/rom/lddemon/lddemon.conf b/rom/lddemon/lddemon.conf
+index c51a9ff7..a32a3318 100644
+--- a/rom/lddemon/lddemon.conf
++++ b/rom/lddemon/lddemon.conf
+@@ -12,4 +12,5 @@ libbasetypeextern struct LDDemonBase
+ 
+ ##begin functionlist
+ BPTR LDLoadSeg(CONST_STRPTR name) (D1)
++BOOL LDModuleHeld(IPTR module) (D0)
+ ##end functionlist
+diff --git a/rom/lddemon/lddemon.h b/rom/lddemon/lddemon.h
+index 5a14c2d2..da077264 100644
+--- a/rom/lddemon/lddemon.h
++++ b/rom/lddemon/lddemon.h
+@@ -4,6 +4,11 @@
+ #include <aros/config.h>
+ #include <exec/interrupts.h>
+ #include <exec/semaphores.h>
++#include <utility/hooks.h>
++#if defined(__AROSEXEC_SMP__)
++#include <aros/types/spinlock_s.h>
++#endif
++#include "openers_core.h"
+ 
+ struct IntLDDemonBase
+ {
+@@ -30,7 +35,12 @@ struct IntLDDemonBase
+ 
+     ULONG		            dl_LDReturn;
+ 
+-    struct MinList          dl_Codes;           /* TEST BUILD: which code each loaded library came from */
++    /* TEST BUILD: who has opened what */
++    struct LDRelation       dl_Relation;
++    struct Hook             dl_Hears;
++#if defined(__AROSEXEC_SMP__)
++    spinlock_t              dl_RelationLock;
++#endif
+ };
+ 
+ #endif /* LDDEMON_H */
+diff --git a/rom/lddemon/mmakefile.src b/rom/lddemon/mmakefile.src
+index 7b773c64..e9fa1db4 100644
+--- a/rom/lddemon/mmakefile.src
++++ b/rom/lddemon/mmakefile.src
+@@ -14,6 +14,6 @@ endif
+ 
+ %build_module mmake=kernel-lddemon \
+   modname=lddemon modtype=resource \
+-  files="lddemon" 
++  files="lddemon openers_core" 
+ 
+ %copy_includes dir=include path=resources
+\ No newline at end of file
+diff --git a/rom/lddemon/openers_core.c b/rom/lddemon/openers_core.c
+new file mode 100644
+index 00000000..e37caeed
+--- /dev/null
++++ b/rom/lddemon/openers_core.c
+@@ -0,0 +1,43 @@
++/* TEST BUILD, see openers_core.h. The caller holds the lock around each call */
++#include "openers_core.h"
++#define EACH(l, n) for (n = (void *)(l)->mlh_Head; ((struct MinNode *)(n))->mln_Succ; n = (void *)((struct MinNode *)(n))->mln_Succ)
++#define SLOT(all, who) (&(all)->lr_By[((who) >> 1) % OPENERS_SLOTS])
++static void new_(struct MinList *l) { l->mlh_Head = (struct MinNode *)&l->mlh_Tail; l->mlh_Tail = NULL; l->mlh_TailPred = (struct MinNode *)&l->mlh_Head; }
++static void in(struct MinList *l, struct MinNode *n) { n->mln_Succ = l->mlh_Head; n->mln_Pred = (struct MinNode *)&l->mlh_Head; l->mlh_Head->mln_Pred = n; l->mlh_Head = n; }
++static void out(struct MinNode *n) { n->mln_Pred->mln_Succ = n->mln_Succ; n->mln_Succ->mln_Pred = n->mln_Pred; }
++
++void openers_Init(struct LDRelation *all) { int i; new_(&all->lr_Modules); for (i = 0; i < OPENERS_SLOTS; i++) new_(&all->lr_By[i]); all->lr_Name = 0; }
++IPTR openers_NewName(struct LDRelation *all) { return all->lr_Name += 2; }
++
++void openers_Loaded(struct LDRelation *all, struct LDModule *m, IPTR name, APTR code)
++{
++    m->lm_Name = name; m->lm_Code = code; m->lm_Library = NULL; m->lm_Openers = 0; m->lm_Loaded = TRUE; m->lm_Doubt = FALSE;
++    in(&all->lr_Modules, &m->lm_Node);
++}
++
++struct LDModule *openers_ByCode(struct LDRelation *all, APTR code) { struct LDModule *m; EACH(&all->lr_Modules, m) if (m->lm_Loaded && m->lm_Code == code) return m; return NULL; }
++struct LDModule *openers_ByLibrary(struct LDRelation *all, APTR library) { struct LDModule *m; if (library) EACH(&all->lr_Modules, m) if (m->lm_Loaded && m->lm_Library == library) return m; return NULL; }
++BOOL openers_Held(struct LDRelation *all, IPTR name) { struct LDModule *m; EACH(&all->lr_Modules, m) if (m->lm_Name == name) return TRUE; return FALSE; }
++BOOL openers_Has(struct LDRelation *all, struct LDModule *m, IPTR who) { struct LDOpener *o; EACH(SLOT(all, who), o) if (o->lo_Who == who && o->lo_Module == m) return TRUE; return FALSE; }
++
++BOOL openers_Note(struct LDRelation *all, struct LDModule *m, IPTR who, struct LDOpener *room)
++{
++    if (who == m->lm_Name || openers_Has(all, m, who)) return FALSE;
++    if (!room || !who) { m->lm_Doubt = TRUE; return FALSE; }
++    room->lo_Who = who; room->lo_Module = m; m->lm_Openers++;
++    in(SLOT(all, who), &room->lo_Node);
++    return TRUE;
++}
++
++static void check(struct LDModule *m, struct LDOver *over) { if (!m->lm_Loaded && !m->lm_Openers && !m->lm_Doubt) { out(&m->lm_Node); in(&over->lv_Modules, &m->lm_Node); } }
++
++void openers_Unloaded(struct LDRelation *all, struct LDModule *m, struct LDOver *over) { new_(&over->lv_Modules); new_(&over->lv_Openers); m->lm_Loaded = FALSE; check(m, over); }
++
++void openers_Ends(struct LDRelation *all, IPTR who, struct LDOver *over)
++{
++    struct LDOpener *o, *next;
++
++    new_(&over->lv_Modules); new_(&over->lv_Openers);
++    for (o = (void *)SLOT(all, who)->mlh_Head; (next = (void *)o->lo_Node.mln_Succ); o = next)
++        if (o->lo_Who == who) { out(&o->lo_Node); in(&over->lv_Openers, &o->lo_Node); o->lo_Module->lm_Openers--; check(o->lo_Module, over); }
++}
+diff --git a/rom/lddemon/openers_core.h b/rom/lddemon/openers_core.h
+new file mode 100644
+index 00000000..e76f4653
+--- /dev/null
++++ b/rom/lddemon/openers_core.h
+@@ -0,0 +1,39 @@
++/* TEST BUILD. Who has opened which loaded library. Decides only: it asks for no memory, takes no lock, calls nobody, and knows neither memory
++ * nor files. lddemon uses it, and so does tests/part-2/host/openers_test.c, word for word.
++ *   1. A module is held while it is loaded, and then as long as somebody lives in whose name it was opened. Closing changes nothing.
++ *   2. An opener is a number: a run, or a module that has opened another one. He counts from his first opening until openers_Ends() for him.
++ *   3. Without room for an entry the module is in doubt, and stays held for ever: against H8, but nobody loses anything.
++ *   4. In the list = held. So there is one question, and no state that could disagree with it.
++ * The caller holds one lock around each call. The inside is meant to be replaced: nobody but lddemon.c sees these records. */
++#ifndef OPENERS_CORE_H
++#define OPENERS_CORE_H
++#ifndef OPENERS_TYPES
++#include <exec/types.h>
++#include <exec/lists.h>
++#endif
++#define OPENERS_SLOTS 64        /* the numbers of runs follow each other, so the entries spread by themselves */
++
++struct LDModule
++{
++    struct MinNode      lm_Node;
++    IPTR                lm_Name;        /* even, and never used again. CurrentTaskRun() while it works for itself */
++    APTR                lm_Code;        /* its seglist */
++    APTR                lm_Library;     /* its base, NULL while it is set up */
++    LONG                lm_Openers;
++    BOOL                lm_Loaded, lm_Doubt;
++};
++struct LDOpener { struct MinNode lo_Node; IPTR lo_Who; struct LDModule *lo_Module; };
++struct LDRelation { struct MinList lr_Modules; struct MinList lr_By[OPENERS_SLOTS]; IPTR lr_Name; };
++struct LDOver { struct MinList lv_Modules, lv_Openers; };       /* to be given back by the caller, without the lock; the modules are held no more */
++
++void openers_Init(struct LDRelation *all);
++IPTR openers_NewName(struct LDRelation *all);
++void openers_Loaded(struct LDRelation *all, struct LDModule *m, IPTR name, APTR code);
++struct LDModule *openers_ByCode(struct LDRelation *all, APTR code);             /* loaded ones only: both addresses can come back */
++struct LDModule *openers_ByLibrary(struct LDRelation *all, APTR library);
++BOOL openers_Has(struct LDRelation *all, struct LDModule *m, IPTR who);
++BOOL openers_Note(struct LDRelation *all, struct LDModule *m, IPTR who, struct LDOpener *room);  /* room NULL: there was none. FALSE: room not used */
++void openers_Unloaded(struct LDRelation *all, struct LDModule *m, struct LDOver *over);
++void openers_Ends(struct LDRelation *all, IPTR who, struct LDOver *over);
++BOOL openers_Held(struct LDRelation *all, IPTR name);
++#endif
+diff --git a/rom/task/run.c b/rom/task/run.c
+index b92fd3ee..05349e4f 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -4,7 +4,7 @@
+ #include "task_intern.h"
+ #include "places_core.h"
+ #define RUN(t) (*(IPTR *)&GetIntETask(t)->iet_RT)
+-/* Odd: a program, or a task. Even: a loaded module, named by the address of its code (lddemon) */
++/* Odd: a program, or a task. Even: a loaded module, numbered by lddemon */
+ static IPTR NewRun(struct TaskResBase *TaskResBase) { IPTR n; Forbid(); n = (TaskResBase->trb_Run += 2) | 1; Permit(); return n; }
+ /* run: 0 for a new one; else that one goes on: a library's own, or what was there before. Returns what was there before. Tells nobody */
+ AROS_LH1(IPTR, BeginTaskRun, AROS_LHA(IPTR, run, D0), struct TaskResBase *, TaskResBase, 22, Task)
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 010eeccd..e7e5efbc 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -83,15 +83,15 @@ struct TaskNotifyMsg
+ /* TEST BUILD: a program that RunCommand() ran in this task ends; told in its own context, before its caller goes on.
+    TNA_REMOVED is the end of all runs of a task. Whoever does not know this kind ignores it */
+ #define TNA_RUNENDS                     (4)
+-/* TEST BUILD: the running task has opened a library that was loaded from a file; tnm_Run is the number of its code. Told after every
+-   opening that succeeded, by lddemon */
+-#define TNA_OPENED                      (5)
++/* 5 was TNA_OPENED of earlier test builds: lddemon keeps now who has opened what, and nobody else needs to hear of openings */
++/* TEST BUILD: the loaded library tnm_Run is unloaded, and nobody lives any more in whose name it was opened: LDModuleHeld() says FALSE now. Told once, by
++   lddemon. Whoever hears it may not wait, as with TNA_LASTUSE */
++#define TNA_UNHELD                      (7)
+ /* TEST BUILD: nobody works in the run tnm_Run any more, neither the program nor a task that was made for it. Told once, after TNA_RUNENDS, that says
+    only that the program has returned. Whoever hears it may not wait: it can come from RemTask(), under Forbid(), in a task that has nothing to do
+    with the run. tnm_Parent: the first task of the run, to compare only; tnm_Former: how often its record was handed on. Not for modules */
+ #define TNA_LASTUSE                     (6)
+-/* the number of a loaded module: the same as long as its code is there. TNA_RUNENDS tells when it is not any more */
+-#define TASKRES_MODULERUN(seglist) ((IPTR)BADDR(seglist))
++/* the number of a loaded module is even. lddemon gives it at the loading, and never again. TNA_RUNENDS tells when its code goes */
+ #define TASKRES_ISMODULE(run) ((run) && !((run) & 1))
+ #define TASKRES_HASRUNS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 24 * LIB_VECTSIZE)
+ 

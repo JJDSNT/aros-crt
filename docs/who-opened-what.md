@@ -2,7 +2,7 @@
 
 2026-12-30, second step of a joined build, [authorized by the owner](contract-decisions.md#2026-12-30-the-ring-is-taken-for-the-experiment-the-second-step-is-opened). Branch `experiment/openings` on `experiment/last-use`. **Not a proposal, no contract changed, nothing upstream.** The third step is not begun.
 
-*Sections 1 to 4 were written and published before any code of this step.*
+*Sections 1 to 4 were written and published before any code of this step (commit 92b24dd).*
 
 ## 1. The responsibility, without a mechanism
 
@@ -75,3 +75,105 @@ Read in `slice-4` and `experiment/last-use`:
 - the consequence needs an order between those who hear the message;
 - `lddemon` has to know something about memory or files;
 - the answer has to be corrected afterwards by somebody else.
+
+## 5. What was built
+
+[`openings.diff`](../patches/part-2/experiments/openings.diff) on `last-use.diff`. Hosted x86_64, one CPU. **`task.resource` is untouched:** the kernel is bit for bit the one of step 1.
+
+- **[The relation](../patches/part-2/experiments/openings.diff)** is one file of 35 lines, `openers_core.c`: no memory asked for, no lock, no call. *A library is in its list exactly as long as it is held.* So the question is "is it in the list?", and there is no second state that could disagree.
+- `lddemon` notes at an opening, strikes out at `TNA_LASTUSE` and at an unloading, and says `TNA_UNHELD`.
+- `stdc` has given up its note of openers. For a module's memory it knows the module's number and nothing of who holds it.
+- `TNA_OPENED` and the name by address are gone.
+
+The setting is a test switch as before. *Usual* (a block stays with whom it was asked for) or *opener* (it stays while the library is held). **Only *opener* uses the relation.** Taking it for good belongs to step 4.
+
+## 6. Results
+
+[Output](evidence/part-2/who-opened-what.txt). *Before* = step 1 with `stdc`'s own note, setting *opener*. *New* = the same setting with the relation in `lddemon`.
+
+### On the build machine
+
+[The same file against a referee](../tests/part-2/host/openers_test.c) that is only a table "opened by, and lives": 3,000 random lives, 125,634 entries, 2,122 openings without memory; no difference. [Ten faults planted](../tests/part-2/host/openers_faults.py), ten found. *One was not found at first:* a library loaded without a record, at the address of one that is gone. The test had no such case; it has now.
+
+### In AROS
+
+[`openers`](../tests/part-2/openers.c) stands in front of `FreeMem()` and sees when a block goes. It knows no mechanism.
+
+| Case | Before | New |
+| --- | --- | --- |
+| a program opened, closed, lives; ends | right | right |
+| the same in a process without C memory | **block lost** | right |
+| `main()` has ended, a thread goes on | right | right |
+| two openers, one ends | **lost** | right |
+| two loadings, one holder for each, both orders | **lost;** both loadings have the same number | right; same address, other number |
+| the opener is a library | right | right |
+| `free()` after the unloading | right | right |
+| opener removed under `Forbid()`, 60 times, others busy in the C library | lost 60 times | right, given back before `Permit()` |
+| the same while another task is stopped at each of 14 allocations of its opening of the C library | lost | right: 12 at once, **2 by the task that had the lock** |
+| each of 3 allocations of an opening fails | lost 2 | none lost, **1 kept for ever** |
+| each of 20 allocations of a loading fails | lost 12 | none lost, **2 kept for ever** |
+| openings refused for want of memory | 9 | 9, *as in Slice 4* |
+| growth in 60 rounds | 0 | 0 |
+
+**Suite:** *running when this was written.*
+
+### Time
+
+Median of 9, three rounds by turns. *Others:* processes that live and have opened five libraries each.
+
+| us | Others | Step 1, usual setting | Before | New |
+| --- | --- | --- | --- | --- |
+| open again and close | 0 | 1.4 | 1.7 | 1.3 |
+| | 100 | 1.4 | 1.7 | 1.4 |
+| | 1000 | 1.4 | 1.7 | **1.8** |
+| an empty program | 0 | 3.9 | 4.0 | 4.1 |
+| | 100 | 4.0 | 4.0 | 4.2 |
+| | 1000 | 4.0 | 4.1 | **5.7** |
+| a program that opens a library | 0 | 5.6 | 6.0 | 5.8 |
+| | 100 | 5.7 | 6.0 | 6.0 |
+| | 1000 | 5.7 | 6.0 | **8.2** |
+
+*Before does not grow because it does not count these processes, and that is its fault.*
+
+### Memory and size
+
+32 bytes for each program and library it has opened, while it lives; 48 for each loaded library; a table of 1.5 KB, once. `lddemon` + 3.2 KB, `stdc` + 0.7 KB of file.
+
+## 7. The predictions
+
+| | |
+| --- | --- |
+| **O1** | **holds** |
+| **O2** | **half refuted.** The opener without C memory was wrong and is right. The thread that goes on was right already: *I had expected a fault that is not there* |
+| **O3** | **holds,** and the danger is real: both loadings had the same address |
+| **O4** | **holds.** With a wait planted in the message the test stands still, so it would see one. *Not shown by a test:* that `stdc` has to ask once more after letting go of the lock. Without that the test passes too; it closes a gap of a few instructions, by reading |
+| **O5** | *the suite is running* |
+| **O6** | **refuted.** A fixed table puts growth off and does not remove it. No difference up to 100 processes, + 1.6 us for a program with 1000 of them |
+| **O7** | **holds.** Three failures leave something for ever: against **H8 and H3**, as named |
+| **O8** | **refuted as I had put it.** The note, its message and its rule are gone from `stdc`, but its file has grown by some 30 lines, because the other settings stay beside the new one. *Whether it gets simpler is seen in step 4, when they go* |
+
+**What would have refuted the form:** none has occurred. `stdc` does not need to know who the holders are; the order in which hearers are told makes no difference; `lddemon` knows nothing of memory or files; nobody corrects its answer.
+
+## 8. How natural is it?
+
+**What fits.** Three duties, three places. The rule of H1 is said once, in a sentence that the code repeats. A sixth step has to replace one file and the two places in `lddemon` that ask for memory.
+
+**What does not, or not yet:**
+
+1. **A message *and* a question.** The message alone would do, but for the `Forbid()` of others. *This is the price of telling an end where nobody may wait.* It is no exception for one case, and each consumer to come (files, results) will have to pay it.
+2. **What `stdc` does at the end of a module still waits** for its lock, under the `Forbid()` of `CloseLibrary()`. This is as before, and against H7. *The way found here, try and ask later, would serve there too. Not done: not this step.*
+3. **The table is a makeshift.** What an opener has opened belongs to the opener. Then his end would look at his own entries only, and O6 would hold. *It is where model J puts it.* So the growth measured here speaks for step 6, by another way than H6 and H8 do.
+4. **Two lines of numbers,** odd from `task.resource` and even from `lddemon`. They can not collide, but only by agreement.
+
+## 9. Limits
+
+| | |
+| --- | --- |
+| **H6** | an entry and a library's record ask for memory. *Until step 6* |
+| **H8, H3** | without that memory: kept for ever, never lost. Without a library's *record* nobody hears that it is unloaded, so `posixc` keeps its files too. *Until step 6* |
+| **programs with an old `libpthread`** | the end of their run is [told too early](last-use-in-aros.md#6-limits). *In step 1 nobody acted on it. With the setting "opener" somebody does now: a block could go while such a program lives, silently.* **To be solved before that setting is used outside of tests;** in the usual setting nothing changes |
+| **devices, openings by hand, openings past `OpenLibrary()`** | as in section 3 |
+| **several CPUs** | read only: one short lock for the relation, never held while somebody is told. Not compiled |
+| **m68k** | the relation compiles; not run. 68k programs in the emulation: not run |
+
+*A side result:* a library that can not open another one for want of memory asks the user in a window and waits, if the process has no output. That is how AROS is, also without our changes. It made a test stand still until we saw the window.

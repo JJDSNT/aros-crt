@@ -31,7 +31,7 @@ done <<'FAULTS'
 12|the same one put down twice|holds(life, who)) return FALSE;|0) return FALSE;
 14|a block goes though the one it was made for lives|if (!life_Find(all, b->lb_Who))|if (1)
 15|a block stays though the one it was made for has ended|if (!life_Find(all, b->lb_Who))|if (0)
-16|blocks go though somebody holds the memory|life->li_Uses @@ !empty(&life->li_Holds)) return;|life->li_Uses) return;
+16|blocks go though somebody holds the memory|!empty(&life->li_Holds)) return;|0) return;
 17|blocks go though a base uses the memory|life->li_Id @@ life->li_Uses @@|life->li_Id @@
 18|blocks go while the library is loaded|!life->li_Each @@ life->li_Id @@|!life->li_Each @@
 19|the memory is not looked at after sweeping|last(&life->li_Blocks); }\n    check(life, over);|last(&life->li_Blocks); }

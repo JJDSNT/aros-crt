@@ -1,0 +1,275 @@
+Who has opened what, step 2. Hosted x86_64, one CPU, 2026-12-30.
+ring = step 1, usual setting. before = step 1, stdc's own note of openers as the setting. op10 = lddemon keeps the relation, usual setting. op12 = the same, setting "who opened it".
+wait, noask = op12 with a fault planted in stdc: the hook waits for the lock; nobody asks again after letting go of it.
+
+##### files (sha256)
+  ring   boot/linux/kernel       f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  ring   Devs/lddemon.resource   1d6f9a7b859e2159cf6d413a6ad631d2031b40ceb11ceadf26397f2336170325
+  ring   Libs/dos.library        449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  ring   Libs/posixc.library     88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  ring   Libs/stdc.library       67ac8cee19bab35d5419eb41476c6838dbfac2231ee2caa58e45e6228eb69ce6
+  before boot/linux/kernel       f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  before Devs/lddemon.resource   1d6f9a7b859e2159cf6d413a6ad631d2031b40ceb11ceadf26397f2336170325
+  before Libs/dos.library        449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  before Libs/posixc.library     88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  before Libs/stdc.library       242f054305fad58eaf7315e91c5aa0e59554d06c58709c7f8567d37220cc469e
+  op10   boot/linux/kernel       f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  op10   Devs/lddemon.resource   c4191112397b4f6f23997101af2529be4b8398c1cdf6e945830ff43de53d93be
+  op10   Libs/dos.library        449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  op10   Libs/posixc.library     88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  op10   Libs/stdc.library       56f873eed4b05c5066ed5fe48f94bce4ea43e954043b793303b17a52b1627cc5
+  op12   boot/linux/kernel       f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  op12   Devs/lddemon.resource   c4191112397b4f6f23997101af2529be4b8398c1cdf6e945830ff43de53d93be
+  op12   Libs/dos.library        449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  op12   Libs/posixc.library     88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  op12   Libs/stdc.library       0be6da1d4d400986157f2424af31b4f4c38fe7796cf3a2ae2c366127926a662d
+  wait   boot/linux/kernel       f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  wait   Devs/lddemon.resource   c4191112397b4f6f23997101af2529be4b8398c1cdf6e945830ff43de53d93be
+  wait   Libs/dos.library        449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  wait   Libs/posixc.library     88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  wait   Libs/stdc.library       463008f67df8ab46872afaf40954b6f2e4889c0a1882996517e050abaf86488d
+  noask  boot/linux/kernel       f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  noask  Devs/lddemon.resource   c4191112397b4f6f23997101af2529be4b8398c1cdf6e945830ff43de53d93be
+  noask  Libs/dos.library        449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  noask  Libs/posixc.library     88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  noask  Libs/stdc.library       9f7703a01f49a5bff12b4d3a849e566c5eb92da57d77f9a7b4fb5919e39afee9
+
+##### build machine: cost
+3000 lives: 125634 entries, 11706 openings again, 2122 without memory, 99698 times held no more, each told once and at the right moment
+0 others, 5 libraries each: a program that opens 5 and ends: 65 ns
+   100 others, 5 libraries each: a program that opens 5 and ends: 92 ns
+  1000 others, 5 libraries each: a program that opens 5 and ends: 792 ns
+ 10000 others, 5 libraries each: a program that opens 5 and ends: 25307 ns
+
+##### build machine: planted faults
+no fault: 400 lives: 12229 entries, 1182 openings again, 209 without memory, 10000 times held no more, each told once and at the right moment
+an opener is not taken from the count: found: WRONG: held by nobody, and kept, loading 4
+the module is not looked at when an opener ends: found: WRONG: held by nobody, and kept, loading 3
+the module goes with its unloading, whoever holds it: found: WRONG: told too early, loading 0
+the module goes while it is loaded: found: WRONG: told too early, loading 4
+missing memory is forgotten: found: WRONG: told too early, loading 11
+the second opening counts again: found: WRONG: room taken or not, loading 11
+one that is gone is found by its base: found: WRONG: a loaded library is not found, or one that is gone, loading -1
+one that is gone is found by its code: found: WRONG: one that is gone is found by its code, loading 2
+a neighbour in the same slot ends too: found: WRONG: told too early, loading 0
+a name is used again: found: WRONG: a name again, loading 20
+every fault found
+
+##### openers, system op12
+[x-o-op12] Wait 2: rc 0
+[x-o-op12] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+
+##### openers, system before
+[x-o-before] Wait 2: rc 0
+[x-o-before] openers closed proc thread both twice order module last: rc 10
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  LOST
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  LOST
+      both     one has ended: the other's block             must stay  LOST
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number the same
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  LOST
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number the same
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  LOST
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: NOT RIGHT
+
+##### openers, system op12
+[x-o-op12b] Wait 2: rc 0
+[x-o-op12b] openers removed stalled: rc 0
+      removed  60 times: Forbid() broken 0, lost before 0, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 223519 times
+      stalled  at 14 allocations: Forbid() broken 0, lost before 0, given back at once 12, by the one with the lock 2, NOT given back 0
+    openers: all right
+
+##### openers, system before
+[x-o-beforeb] Wait 2: rc 0
+[x-o-beforeb] openers removed stalled: rc 10
+      removed  60 times: Forbid() broken 0, lost before 60, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 219277 times
+      stalled  at 14 allocations: Forbid() broken 0, lost before 15, given back at once 14, by the one with the lock 0, NOT given back 0
+    openers: NOT RIGHT
+
+##### openers, system op10
+[x-o-d1] Wait 2: rc 0
+[x-o-d1] openers ask closed proc both module removed stalled: rc 10
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  LOST
+      proc     the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  LOST
+      both     one has ended: the other's block             must stay  LOST
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      removed  60 times: Forbid() broken 0, lost before 60, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 301318 times
+      stalled  at 14 allocations: Forbid() broken 0, lost before 15, given back at once 14, by the one with the lock 0, NOT given back 0
+    openers: NOT RIGHT
+
+##### openers, system op12
+[x-o-l1] Wait 2: rc 0
+[x-o-l1] openers nomem load: rc 0
+      nomem    3 allocations failed one by one: opening refused 2, block lost 0, right in all 0, right but NOT given back at the end 1
+      load     20 allocations failed one by one: opening refused 9, block lost 0, right in all 9, right but NOT given back at the end 2
+    openers: all right
+
+##### openers, system before
+[x-o-l2] Wait 2: rc 0
+[x-o-l2] openers nomem load: rc 10
+      nomem    3 allocations failed one by one: opening refused 2, block lost 2, right in all 1, right but NOT given back at the end 0
+      load     20 allocations failed one by one: opening refused 9, block lost 12, right in all 11, right but NOT given back at the end 0
+    openers: NOT RIGHT
+
+##### openers, system slice 4
+[x-o-l3] Wait 2: rc 0
+[x-o-l3] openers nomem load: rc 10
+      nomem    2 allocations failed one by one: opening refused 2, block lost 1, right in all 0, right but NOT given back at the end 0
+      load     17 allocations failed one by one: opening refused 9, block lost 9, right in all 8, right but NOT given back at the end 0
+    openers: NOT RIGHT
+
+##### openers, system op10
+[x-o-l4] Wait 2: rc 0
+[x-o-l4] openers nomem load: rc 10
+      nomem    3 allocations failed one by one: opening refused 2, block lost 2, right in all 1, right but NOT given back at the end 0
+      load     20 allocations failed one by one: opening refused 9, block lost 11, right in all 10, right but NOT given back at the end 1
+    openers: NOT RIGHT
+
+##### openers, system wait
+[x-o-w1] Wait 2: rc 0
+[x-o-w1] openers stalled: DID NOT END
+    RUN INCOMPLETE
+
+##### openers, system noask
+[x-o-w2] Wait 2: rc 0
+[x-o-w2] openers stalled: rc 0
+      stalled  at 14 allocations: Forbid() broken 0, lost before 0, given back at once 12, by the one with the lock 2, NOT given back 0
+    openers: all right
+
+##### openers, system op12
+[x-o-g1] Wait 2: rc 0
+[x-o-g1] openers nomem grow: rc 0
+      nomem    3 allocations failed one by one: opening refused 2, block lost 0, right in all 0, right but NOT given back at the end 1
+      grow     bytes for each round 0
+    openers: all right
+
+##### openers speed
+ring round 1: others 0 open again 1.400 us  empty program 4.000 us  program that opens 5.800 us
+ring round 1: others 0 open again 1.400 us  empty program 4.000 us  program that opens 5.500 us
+ring round 1: others 0 open again 1.500 us  empty program 3.900 us  program that opens 5.600 us
+before round 1: others 0 open again 1.700 us  empty program 3.900 us  program that opens 5.800 us
+before round 1: others 0 open again 1.700 us  empty program 4.000 us  program that opens 5.900 us
+before round 1: others 0 open again 1.700 us  empty program 4.000 us  program that opens 6.000 us
+op12 round 1: others 0 open again 1.300 us  empty program 4.100 us  program that opens 5.700 us
+op12 round 1: others 0 open again 1.400 us  empty program 4.100 us  program that opens 5.900 us
+op12 round 1: others 0 open again 1.300 us  empty program 4.100 us  program that opens 5.900 us
+ring round 1: others 100 open again 1.391 us  empty program 4.000 us  program that opens 5.600 us
+ring round 1: others 100 open again 1.400 us  empty program 4.000 us  program that opens 5.600 us
+ring round 1: others 100 open again 1.600 us  empty program 3.900 us  program that opens 5.800 us
+before round 1: others 100 open again 1.699 us  empty program 3.900 us  program that opens 5.700 us
+before round 1: others 100 open again 1.600 us  empty program 3.900 us  program that opens 6.000 us
+before round 1: others 100 open again 1.700 us  empty program 3.900 us  program that opens 5.800 us
+op12 round 1: others 100 open again 1.293 us  empty program 4.100 us  program that opens 6.100 us
+op12 round 1: others 100 open again 1.400 us  empty program 4.200 us  program that opens 6.000 us
+op12 round 1: others 100 open again 1.500 us  empty program 4.300 us  program that opens 6.100 us
+ring round 1: others 1000 open again 1.400 us  empty program 3.800 us  program that opens 5.700 us
+ring round 1: others 1000 open again 1.400 us  empty program 4.000 us  program that opens 5.500 us
+ring round 1: others 1000 open again 1.400 us  empty program 3.800 us  program that opens 5.700 us
+before round 1: others 1000 open again 1.696 us  empty program 4.000 us  program that opens 6.300 us
+before round 1: others 1000 open again 1.800 us  empty program 4.100 us  program that opens 6.000 us
+before round 1: others 1000 open again 1.700 us  empty program 4.200 us  program that opens 6.000 us
+op12 round 1: others 1000 open again 1.697 us  empty program 5.700 us  program that opens 8.301 us
+op12 round 1: others 1000 open again 1.899 us  empty program 5.700 us  program that opens 8.400 us
+op12 round 1: others 1000 open again 1.700 us  empty program 5.700 us  program that opens 8.200 us
+ring round 2: others 0 open again 1.400 us  empty program 3.900 us  program that opens 5.500 us
+ring round 2: others 0 open again 1.500 us  empty program 3.900 us  program that opens 5.800 us
+ring round 2: others 0 open again 1.400 us  empty program 4.100 us  program that opens 5.700 us
+before round 2: others 0 open again 1.700 us  empty program 3.900 us  program that opens 6.100 us
+before round 2: others 0 open again 1.800 us  empty program 4.100 us  program that opens 6.100 us
+before round 2: others 0 open again 1.700 us  empty program 4.000 us  program that opens 6.100 us
+op12 round 2: others 0 open again 1.300 us  empty program 4.300 us  program that opens 5.800 us
+op12 round 2: others 0 open again 1.400 us  empty program 4.200 us  program that opens 5.700 us
+op12 round 2: others 0 open again 1.500 us  empty program 4.000 us  program that opens 5.700 us
+ring round 2: others 100 open again 1.399 us  empty program 4.201 us  program that opens 5.499 us
+ring round 2: others 100 open again 1.400 us  empty program 3.900 us  program that opens 5.700 us
+ring round 2: others 100 open again 1.600 us  empty program 4.000 us  program that opens 5.800 us
+before round 2: others 100 open again 1.695 us  empty program 4.100 us  program that opens 5.900 us
+before round 2: others 100 open again 1.800 us  empty program 4.100 us  program that opens 6.100 us
+before round 2: others 100 open again 1.700 us  empty program 4.100 us  program that opens 6.000 us
+op12 round 2: others 100 open again 1.398 us  empty program 4.100 us  program that opens 6.000 us
+op12 round 2: others 100 open again 1.300 us  empty program 4.100 us  program that opens 6.000 us
+op12 round 2: others 100 open again 1.400 us  empty program 4.100 us  program that opens 5.900 us
+ring round 2: others 1000 open again 1.397 us  empty program 4.000 us  program that opens 5.700 us
+ring round 2: others 1000 open again 1.900 us  empty program 4.000 us  program that opens 5.400 us
+ring round 2: others 1000 open again 1.500 us  empty program 4.000 us  program that opens 5.700 us
+before round 2: others 1000 open again 1.699 us  empty program 4.101 us  program that opens 5.999 us
+before round 2: others 1000 open again 1.700 us  empty program 3.800 us  program that opens 6.000 us
+before round 2: others 1000 open again 1.800 us  empty program 4.100 us  program that opens 6.000 us
+op12 round 2: others 1000 open again 1.797 us  empty program 5.600 us  program that opens 8.900 us
+op12 round 2: others 1000 open again 1.800 us  empty program 5.900 us  program that opens 8.100 us
+op12 round 2: others 1000 open again 1.900 us  empty program 5.800 us  program that opens 8.300 us
+ring round 3: others 0 open again 1.400 us  empty program 3.900 us  program that opens 5.400 us
+ring round 3: others 0 open again 1.500 us  empty program 3.900 us  program that opens 5.700 us
+ring round 3: others 0 open again 1.400 us  empty program 3.900 us  program that opens 5.600 us
+before round 3: others 0 open again 1.700 us  empty program 4.000 us  program that opens 5.800 us
+before round 3: others 0 open again 1.800 us  empty program 3.800 us  program that opens 6.100 us
+before round 3: others 0 open again 1.800 us  empty program 4.100 us  program that opens 5.900 us
+op12 round 3: others 0 open again 1.300 us  empty program 4.200 us  program that opens 5.800 us
+op12 round 3: others 0 open again 1.400 us  empty program 4.100 us  program that opens 5.900 us
+op12 round 3: others 0 open again 1.300 us  empty program 4.200 us  program that opens 5.900 us
+ring round 3: others 100 open again 1.393 us  empty program 3.900 us  program that opens 5.600 us
+ring round 3: others 100 open again 1.400 us  empty program 4.100 us  program that opens 5.700 us
+ring round 3: others 100 open again 1.500 us  empty program 4.000 us  program that opens 5.700 us
+before round 3: others 100 open again 1.592 us  empty program 4.000 us  program that opens 6.000 us
+before round 3: others 100 open again 1.800 us  empty program 3.900 us  program that opens 6.100 us
+before round 3: others 100 open again 1.900 us  empty program 4.100 us  program that opens 5.800 us
+op12 round 3: others 100 open again 1.292 us  empty program 4.200 us  program that opens 5.900 us
+op12 round 3: others 100 open again 1.400 us  empty program 4.400 us  program that opens 6.200 us
+op12 round 3: others 100 open again 1.400 us  empty program 4.400 us  program that opens 5.900 us
+ring round 3: others 1000 open again 1.592 us  empty program 4.000 us  program that opens 6.000 us
+ring round 3: others 1000 open again 1.400 us  empty program 4.100 us  program that opens 5.600 us
+ring round 3: others 1000 open again 1.400 us  empty program 4.100 us  program that opens 5.800 us
+before round 3: others 1000 open again 1.696 us  empty program 4.000 us  program that opens 6.100 us
+before round 3: others 1000 open again 1.700 us  empty program 4.100 us  program that opens 6.100 us
+before round 3: others 1000 open again 1.700 us  empty program 4.101 us  program that opens 5.898 us
+op12 round 3: others 1000 open again 1.793 us  empty program 5.700 us  program that opens 8.000 us
+op12 round 3: others 1000 open again 1.800 us  empty program 5.500 us  program that opens 8.200 us
+op12 round 3: others 1000 open again 1.800 us  empty program 6.000 us  program that opens 8.100 us

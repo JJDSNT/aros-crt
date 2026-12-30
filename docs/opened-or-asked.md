@@ -121,7 +121,7 @@ By my own criterion this counts as failed on the number. What the 58 lines are: 
 - **It does not hold in its sense for small blocks.** With little memory left a library with many small blocks is refused *earlier* than on unchanged AROS. For large ones it is refused later.
 - **Half of it is not from the note.** Step 4 is already at 80 % of unchanged AROS for 16 bytes, since a library's blocks come one by one from the system and not from a pool. *That was not said clearly before.*
 - Of the 16 bytes of the note 8 are filling, for alignment. *A denser form is thinkable and was not looked for.*
-- The words of H5 ask that what a grown allocation costs be **"measured and accepted by the owner".** It is measured now. **It is not accepted yet.**
+- The words of H5 ask that what a grown allocation costs be **"measured and accepted by the owner".** It is measured now, *and [accepted for this phase only](contract-decisions.md#2026-12-30-the-trial-for-k6-is-taken-as-a-base-the-purpose-of-a-resource-on-paper).*
 
 *Unchanged AROS is the central pair of 2026-12-22, a later revision than the base of our build.*
 
@@ -143,6 +143,8 @@ A program linked with the `libpthread` of *before* step 1, which leaves a thread
 | R3 | measured, section 6 |
 
 ## For the owner
+
+> **Decided, 2026-12-30:** [taken as an experimental base](contract-decisions.md#2026-12-30-the-trial-for-k6-is-taken-as-a-base-the-purpose-of-a-resource-on-paper). The cost for H5 is accepted for this phase only, and to be judged again in the consolidation (m68k, alignment); the condition on step 4 is met for C programs; the lines are accepted.
 
 **K6 is back for programs, and nothing that step 4 gave is lost.** Open for a decision:
 

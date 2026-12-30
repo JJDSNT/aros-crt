@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the trial for K6 is taken as a base; the purpose of a resource on paper
+
+Owner, on [the results](opened-or-asked.md). **H1 to H9 stay in force unchanged; H1 and H8 as proposed stay hypotheses.**
+
+- **The trial for K6 is taken as an experimental base.**
+- **Its cost for H5 is accepted for this phase only.** To be judged again in the consolidation, *above all on m68k, and with a view to the bytes lost to alignment.*
+- **The condition on the memory of step 4 is met for C programs.** The other limits stay on record for the final audit of A5.
+- **More lines than I had set are accepted:** simplicity of the architecture counts more than an arbitrary number.
+- **The declaration of what a resource is for** is to be studied on paper. [The study](purpose-of-a-resource.md).
+
 ## 2026-12-30: the trial for K6 is authorized
 
 Owner, on [who asked, and M](who-asked-and-m.md).

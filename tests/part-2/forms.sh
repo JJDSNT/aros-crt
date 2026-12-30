@@ -1,6 +1,7 @@
 #!/bin/bash
 # z1 and png in several forms, and slib in four, with their clients. MIT licence. Nothing of the build tree is written to.
 # usage: BUILD=.../build/bin/linux-x86_64 forms.sh OUTDIR     makes OUTDIR/{orig,own,shared,zs,ps}: zs only z1 shared, ps only png
+#        REAL=1 with ONLY: z1 and png too, as this build has generated them (docs/one-c-library-in-the-joined-build.md)
 #        ONLY="one orig": only these forms of slib, for a system without the slices; into OUTDIR/orig
 set -euo pipefail; here=$(cd "$(dirname "$0")" && pwd); . "$here/../qualification/pair.sh"; mkdir -p "$1"; out=$(cd "$1" && pwd) B=$(realpath -e "$BUILD") g=$(mktemp -d); SDK=$B/AROS/Developer gm=$B/tools/genmodule
 gcc=("$PAIR/crosstools/x86_64-aros-gcc" "--sysroot=$SDK" -O2 -w); rel=(-D__Z1_RELLIBBASE__ -D__POSIXC_RELLIBBASE__ -D__STDC_RELLIBBASE__)
@@ -21,10 +22,12 @@ state() {       # FORM
 	"${gcc[@]}" -nostartfiles "$d/start.o" "$d/x.o" "$d/n.o" "$d/end.o" -o "$out/orig/Libs/s$f.library" -lposixc_rel -lstdc_rel
 }
 [ -n "${ONLY:-}" ] || for f in orig own shared; do real z z1 $f "-lpthread -lposixc_rel -lstdc_rel" & real png png $f "-lz1_rel -lposixc_rel -lstdc_rel" & done
+[ -z "${REAL:-}" ] || { real z z1 orig "-lpthread -lposixc_rel -lstdc_rel" & real png png orig "-lz1_rel -lposixc_rel -lstdc_rel" & }
 for f in ${ONLY:-one orig own shared}; do state $f & done
 wait
 C=$out/orig/C; "${gcc[@]}" "$here/pz.c" -o "$C/pz" -lpng -lz1 & "${gcc[@]}" -I"$g/s-one" "$here/suse.c" "$g"/s-one/sone_*stub.c -o "$C/suse" & 
 "${gcc[@]}" -I"$g/s-one" "$here/streams.c" "$g"/s-one/sone_*stub.c -o "$C/streams" &
+"${gcc[@]}" -I"$g/s-one" "$here/onecrt.c" "$g"/s-one/sone_*stub.c -o "$C/onecrt" -lpthread &
 CC="$PAIR/crosstools/x86_64-aros-gcc" SDK=$SDK bash "$here/mlib.sh" "$out/orig" "$gm" & wait
 [ -z "${ONLY:-}" ] || { rm -rf "${g:?}"; exit 0; }
 for f in own shared zs ps; do cp "$C"/* "$out/$f/C/"; cp "$out"/orig/Libs/{mlib,s*}.library "$out/$f/Libs/"; done

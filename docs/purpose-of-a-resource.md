@@ -143,6 +143,8 @@ Decided: [a descriptor that is no longer valid must never lead in silence to ano
 
 ## 8. For the owner
 
+> **Decided, 2026-12-30:** [1 yes; 2 a trial, with `umask()`; 3 with a distinction](contract-decisions.md#2026-12-30-a-trial-for-the-purpose-of-one-file) between a lent and an independent reference. [The trial](file-for-whom.md).
+
 1. May the promise for a whole library, and the return of memory while it is loaded, **be dropped from step 5**, with the loss of section 1 named for the audit?
 2. **The file:** a trial of the note, or a known limit until the consolidation? *Only `z1` is known to need it. But what it loses, a file that nobody can delete, is a guarantee of today, and to be recovered.*
 3. In the trial: **does a file said to be A's end with A, even if B was given it?**

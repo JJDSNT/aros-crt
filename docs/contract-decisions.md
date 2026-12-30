@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: a trial for the purpose of one file
+
+Owner, on [where a declaration is needed](purpose-of-a-resource.md). **No contract is changed; the new constant is experimental and no interface is approved.**
+
+- **Dropped from step 5:** the general promise of a library, and the early return of memory. *The guarantee that is lost by it stays on the list for the audit of A5.*
+- **Authorized:** [a trial for the statement about one file](file-for-whom.md), with the test library and our copy of `z1` only.
+- **To be kept apart:** the right of access of the original client ends with him; a reference that was only lent answers with an error; an independent one, rightly acquired, is not made invalid by his end; an invalid descriptor never leads in silence to another file.
+- **`umask()` is part of the trial:** does the statement naturally give a file made for a client his mask, and one of the library's own its own?
+- Identity, context of work, purpose, ownership, permissions, right of access and duration stay independent. No compensating mechanism, no rule for `z1`.
+- The results are to be deliberated on **before the sixth step begins.**
+
 ## 2026-12-30: the trial for K6 is taken as a base; the purpose of a resource on paper
 
 Owner, on [the results](opened-or-asked.md). **H1 to H9 stay in force unchanged; H1 and H8 as proposed stay hypotheses.**

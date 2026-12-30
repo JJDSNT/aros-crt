@@ -46,7 +46,7 @@ T07 as_each, continuation: FAIL  ->  pass
 35 the same, 35 and 35 verdicts
 
 == the life of a memory, on the build machine
-no fault: ck, 4704 with blocks still out; looked at 1036311 times loaded, 699071 times unloaded and still owed
+no fault: right: 200400 steps, 16892 memories given back, 4704 with blocks still out; looked at 1036311 times loaded, 699071 times unloaded and still owed
 no fault: right: threads 4, 2000 memories, 2000 given back
 a use is not asked for: found: WRONG: gone, and somebody has a right to it (library 4)
 who opened it is not asked for: found: WRONG: gone, and somebody has a right to it (library 26)

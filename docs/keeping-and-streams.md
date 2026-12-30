@@ -107,7 +107,7 @@ By the owner: noted, **not looked into now.**
 | **F2** X hands its number | as it was | **the same** |
 | **F3** X returns its `FILE` to A | refused in most | **written, all** |
 | **F4** Y closes X's stream | refused in several pairs | **closed for X too** |
-| **F5** an old stream, its number given again | old library: **written into the other file** | refused, the other file gets nothing |
+| **F5** an old stream, its number given again | old library: **written into the other file** | used by **another** library: refused, the other file gets nothing. *Used by the one who closed it: written into its own other file, as before* |
 | **F10** A hands his stream to another program | refused | written while A lives, **refused when he has ended** |
 | **F13** a child of `vfork()` | each in his own file | the same |
 
@@ -145,6 +145,7 @@ By the owner: noted, **not looked into now.**
 
 ## 9. Limits
 
+- **One's own streams are not checked** (section 3, way *b*). A library or program that goes on using a stream *it has closed itself* reaches its own next file with that number, in silence, as before (F5, same library twice). C does not allow that use, and no other holder's file is reached.
 - Hosted x86_64, one CPU. **Several CPUs and m68k: not run.** Between the look-up of a stream and its use the opener can end, as with any number today.
 - **The second part of a library's memory is not built** (section 2). It needs the word of step 5, and a message that the last opener has gone while the library is loaded.
 - Numbers of files: refused, as before. H3, H6 and H8 stay short as named in steps 2 and 3.

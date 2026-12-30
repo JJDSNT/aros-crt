@@ -14,7 +14,7 @@ def run(k, t):
     s.run(['gcc', '-std=gnu11', '-g', '-O1', '-w', '-fsanitize=address,undefined', '-I' + d, '-I' + here + '/../../part-1/host/stubs', '-DCORE="%s/life_core.c"' % d, here + '/keeping_test.c', '-o', d + '/t', '-lpthread'], check=True)
     try: r = s.run([d + '/t', '200000', '7'], capture_output=True, text=True, timeout=60, env={'ASAN_OPTIONS': 'detect_leaks=0'})
     except s.TimeoutExpired: return 'it hangs', True
-    o = (r.stdout + r.stderr).strip().split('\n'); l = [x for x in o if 'WRONG' in x or 'ERROR' in x]; return (l or o)[0].split(' on address')[0][-100:], r.returncode != 0
+    o = (r.stdout + r.stderr).strip().split('\n'); l = [x for x in o if 'WRONG' in x or 'ERROR' in x]; return (l or o)[0].split(' on address')[0][:200], r.returncode != 0
 for _, a, b in F: assert src.count(a) == 1, (a, src.count(a))
 r, bad = run('none', src); print('no fault: ' + r); x = s.run([work + '/none/t', 'threads', '4', '2000'], capture_output=True, text=True); print('no fault: ' + x.stdout.strip()); bad += x.returncode != 0
 with ThreadPoolExecutor(3) as p:

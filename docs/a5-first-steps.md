@@ -85,7 +85,7 @@ Nothing was changed ([evidence](evidence/part-2/a5-m-guarantees.txt)). Forms *on
 | | Result |
 | --- | --- |
 | **O1, O2, O5, O7, O9, O10, O11, O13** | **as predicted.** O5: *m* and *m0* are not only lost, they crash. O13 holds for form *one*; in form *each* the clash is accepted, which is T07 |
-| **O3** | **held: worse than M and than unchanged AROS.** The worker gets an error for the client's number, also while the client lives (*pass_c, c, d, e, g*). *e* is an error on unchanged AROS too |
+| **O3** | **held: worse than M and than unchanged AROS.** The worker gets an error for the client's number, also while the client lives (*pass_c, c, d, e, g*). In *e*, unchanged AROS serves A and refuses only B; the slices refuse both |
 | **O4** | **held: worse than both.** The program's function runs, but its `write()` to the program's own number fails |
 | **O6** | **refuted in part.** *mown, mcopy, wown, wcopy* are whole. *mgrow* is damaged and *wgrow* crashes. Whole on M and on unchanged AROS |
 | **O8** | **held:** form *each* crashes at loading in 29 of 30 cases, one did not end |

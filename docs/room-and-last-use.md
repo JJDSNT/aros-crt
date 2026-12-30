@@ -175,7 +175,7 @@ The C library's own opening by hand stays [as it was judged](base-and-name.md): 
 | **1**, [run: the ring](last-use-in-aros.md) | names from birth; the end of a name told once | `task.resource`, `libpthread`, `dos` |
 | **2**, [run](who-opened-what.md) | *opened* kept by `lddemon`, one question | 1. *First with memory at the opening, counted as short of H6 and H8* |
 | **3**, [run](one-c-library-in-the-joined-build.md) | one C library for each module, piece for results at the client's opening, other openings the client's | - |
-| **4**, [begun](keeping-and-streams.md) | a library's memory in two parts; a stream notes a name | 2, 3 |
+| **4**, [run](keeping-and-streams.md) | a library's memory in two parts; a stream notes a name | 2, 3 |
 | **5** | what a resource is for | *the owner's decision on how it is said* |
 | **6** | room from birth | 1, 2; a change in `exec`. **It replaces the inside of step 2 and nothing else** |
 

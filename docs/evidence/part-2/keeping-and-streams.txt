@@ -1,0 +1,508 @@
+A library's memory, and whose a stream is: step 4 of the joined build. Hosted x86_64, one CPU, 2026-12-30.
+q3, ts3: step 3 (one12). q4, ts4: step 4 (keep). q-ask-u, -o, -k: step 3 usual setting, step 3 who opened it, step 4. st0: old libraries, st1: linked again.
+
+== hashes
+b574937935c8f155c3474f6873ca6877b82e4213c36198ab1dbc374993f71c1b  one10/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  one10/Libs/stdcio.library
+98e433b7c5e4fc3b29470639c47293a072b142fd89bf088785541f1eae2b2ed4  one10/Libs/posixc.library
+ec473cc2c2209fbd90a140fbe25ae76aaf09d2f27712198bada4b5d79d272900  one12/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  one12/Libs/stdcio.library
+98e433b7c5e4fc3b29470639c47293a072b142fd89bf088785541f1eae2b2ed4  one12/Libs/posixc.library
+992642c3eaf3cf2be7753b9b7e1236f46e729ed6a4c03249d68418a9c61152c7  keep/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  keep/Libs/stdcio.library
+4f39ca6eaf5abb63626fc2347deca1440bf519a754a20b6486b7d142d121fd56  keep/Libs/posixc.library
+
+== suite, judged and compared (w: step 3 with old libraries, y: linked again; v, z: the same on step 4)
+== cases w:one12 v:keep
+T07 as_each, isolation: FAIL  ->  pass
+T07 cs_each, isolation: FAIL  ->  pass
+T07 as_each, continuation: FAIL  ->  pass
+55 the same, 58 and 58 verdicts
+== cases w:one10 v:keep
+T07 as_each, isolation: FAIL  ->  pass
+T07 bs_each, isolation: FAIL  ->  pass
+T07 cs_each, isolation: FAIL  ->  pass
+T07 as_each, continuation: FAIL  ->  pass
+54 the same, 58 and 58 verdicts
+== cases y:new12 z:keep
+58 the same, 58 and 58 verdicts
+== cases-complement w:one12 v:keep
+114 the same, 114 and 114 verdicts
+== cases-complement w:one10 v:keep
+114 the same, 114 and 114 verdicts
+== cases-complement y:new12 z:keep
+114 the same, 114 and 114 verdicts
+== cases-third w:one12 v:keep
+33 the same, 33 and 33 verdicts
+== cases-third w:one10 v:keep
+33 the same, 33 and 33 verdicts
+== cases-third y:new12 z:keep
+33 the same, 33 and 33 verdicts
+== cases-fourth w:one12 v:keep
+35 the same, 35 and 35 verdicts
+== cases-fourth w:one10 v:keep
+35 the same, 35 and 35 verdicts
+== cases-fourth y:new12 z:keep
+35 the same, 35 and 35 verdicts
+
+== the life of a memory, on the build machine
+no fault: ck, 4704 with blocks still out; looked at 1036311 times loaded, 699071 times unloaded and still owed
+no fault: right: threads 4, 2000 memories, 2000 given back
+a use is not asked for: found: WRONG: gone, and somebody has a right to it (library 4)
+who opened it is not asked for: found: WRONG: gone, and somebody has a right to it (library 26)
+blocks out are not asked for: found: WRONG: nobody has a right to it, and it stays (library 2)
+the module's own share is not taken back: found: WRONG: nobody has a right to it, and it stays (library 2)
+not looked at when the last opener has gone: found: WRONG: nobody has a right to it, and it stays (library 42)
+not looked at at the unloading: found: WRONG: nobody has a right to it, and it stays (library 2)
+not looked at when the last base has gone: found: WRONG: nobody has a right to it, and it stays (program 1)
+the first of two bases takes it: found: WRONG: not found by its name, or found after its end (program 3)
+a program's name stays: found: WRONG: nobody has a right to it, and it stays (program 1)
+any module is taken for a program: found: WRONG: not found by its name, or found after its end (library 45)
+it stays in the list: found: ERROR: AddressSanitizer: stack-use-after-return
+the last block does not look: found: WRONG: nobody has a right to it, and it stays (library 26)
+every fault found
+
+== q3-op
+[x-q3-op] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+[x-q3-op] openers removed: rc 0
+      removed  60 times: Forbid() broken 0, lost before 0, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 289939 times
+    openers: all right
+[x-q3-op] openers stalled: rc 0
+      stalled  at 14 allocations: Forbid() broken 0, lost before 0, given back at once 12, by the one with the lock 2, NOT given back 0
+    openers: all right
+[x-q3-op] openers nomem load: rc 0
+      nomem    3 allocations failed one by one: opening refused 2, block lost 0, right in all 0, right but NOT given back at the end 1
+      load     20 allocations failed one by one: opening refused 9, block lost 0, right in all 9, right but NOT given back at the end 2
+    openers: all right
+[x-q3-op] openers grow: rc 0
+      grow     bytes for each round 0
+    openers: all right
+
+== q4-op
+[x-q4-op] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base another address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base another address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+[x-q4-op] openers removed: rc 0
+      removed  60 times: Forbid() broken 0, lost before 0, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 268750 times
+    openers: all right
+[x-q4-op] openers stalled: rc 0
+      stalled  at 14 allocations: Forbid() broken 0, lost before 0, given back at once 12, by the one with the lock 2, NOT given back 0
+    openers: all right
+[x-q4-op] openers nomem load: rc 0
+      nomem    3 allocations failed one by one: opening refused 2, block lost 0, right in all 0, right but NOT given back at the end 1
+      load     20 allocations failed one by one: opening refused 9, block lost 0, right in all 9, right but NOT given back at the end 2
+    openers: all right
+[x-q4-op] openers grow: rc 0
+      grow     bytes for each round 0
+    openers: all right
+
+== q3-st0
+[x-q3-st0] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: -9, 
+    F2 Y writes to X's number: -9
+    F3 A writes himself: -9, 
+    F4 Y closes it: -1, X's number then: 5
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-q3-st0] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: 5, Y: 5
+[x-q3-st0] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q3-st0] streams sone.library sone.library: rc 0
+    sone.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: -9, Y/n/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q3-st0] suse sone.library F sorig.library: rc 0
+    sone.library -> sorig.library, FILE: -9 of 15
+[x-q3-st0] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: 15 of 15
+[x-q3-st0] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: 15 of 15
+
+== q4-st0
+[x-q4-st0] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: -9
+    F3 A writes himself: 2, Y/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-q4-st0] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: 5, Y: 5
+[x-q4-st0] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q4-st0] streams sone.library sone.library: rc 0
+    sone.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q4-st0] suse sone.library F sorig.library: rc 0
+    sone.library -> sorig.library, FILE: 15 of 15
+[x-q4-st0] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: 15 of 15
+[x-q4-st0] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: 15 of 15
+
+== q3-st1
+[x-q3-st1] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: -9, 
+    F2 Y writes to X's number: -9
+    F3 A writes himself: -9, 
+    F4 Y closes it: -1, X's number then: 5
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-q3-st1] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: -9, 
+    F2 Y writes to X's number: -9
+    F3 A writes himself: -9, 
+    F4 Y closes it: -1, X's number then: 5
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-q3-st1] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: -9, Y/n/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q3-st1] streams sone.library sone.library: rc 0
+    sone.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: -9, Y/n/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q3-st1] suse sone.library F sorig.library: rc 0
+    sone.library -> sorig.library, FILE: -9 of 15
+[x-q3-st1] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: -9 of 15
+[x-q3-st1] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: -9 of 15
+
+== q4-st1
+[x-q4-st1] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: -9
+    F3 A writes himself: 2, Y/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-q4-st1] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: -9
+    F3 A writes himself: 2, Y/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-q4-st1] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q4-st1] streams sone.library sone.library: rc 0
+    sone.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-q4-st1] suse sone.library F sorig.library: rc 0
+    sone.library -> sorig.library, FILE: 15 of 15
+[x-q4-st1] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: 15 of 15
+[x-q4-st1] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: -9 of 15
+
+== q3-one
+[x-q3-one] suse sorig.library k: rc 0
+    strtok: apart (b, should be b)
+[x-q3-one] suse sorig.library g: rc 0
+    gmtime: apart (1970, should be 1970)
+[x-q3-one] suse sorig.library G: rc 0
+    signgam: apart (-1, should be -1)
+[x-q3-one] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-q3-one] onecrt sorig.library threads lent nomem grow shell leave close: rc 0
+      threads  another copy yes; the second goes on with strtok(): b (b)
+      threads  the second has closed, the first goes on: c (c), 1970 (1970)
+      lent     a process that never opened it gets 2001 (2001); mine is still 1970 (1970)
+      nomem    10 allocations: refused 9, served all the same 1, wrong results 0, my result changed 0, bytes lost 0
+      grow     50 clients: 0 bytes for each of the first 25, 0 of the second
+      shell    50 programs: 38 bytes for each of the first 25, 37 of the second
+      leave    50 clients: 2640 bytes for each of the first 25, 2640 of the second
+      close    a client's last closing asks for 0 semaphores
+      onecrt sorig.library: 0 wrong
+[x-q3-one] onecrt pnx.library held: rc 0
+      held     pnx.library: held; y1.library, which it opened: held
+[x-q3-one] onecrt mlix.library held: rc 0
+      held     mlix.library: held; y1.library, which it opened: not held
+
+== q4-one
+[x-q4-one] suse sorig.library k: rc 0
+    strtok: apart (b, should be b)
+[x-q4-one] suse sorig.library g: rc 0
+    gmtime: apart (1970, should be 1970)
+[x-q4-one] suse sorig.library G: rc 0
+    signgam: apart (-1, should be -1)
+[x-q4-one] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-q4-one] onecrt sorig.library threads lent nomem grow shell leave close: rc 0
+      threads  another copy yes; the second goes on with strtok(): b (b)
+      threads  the second has closed, the first goes on: c (c), 1970 (1970)
+      lent     a process that never opened it gets 2001 (2001); mine is still 1970 (1970)
+      nomem    10 allocations: refused 9, served all the same 1, wrong results 0, my result changed 0, bytes lost 0
+      grow     50 clients: 0 bytes for each of the first 25, 0 of the second
+      shell    50 programs: 35 bytes for each of the first 25, 37 of the second
+      leave    50 clients: 2640 bytes for each of the first 25, 2640 of the second
+      close    a client's last closing asks for 0 semaphores
+      onecrt sorig.library: 0 wrong
+[x-q4-one] onecrt pnx.library held: rc 0
+      held     pnx.library: held; y1.library, which it opened: held
+[x-q4-one] onecrt mlix.library held: rc 0
+      held     mlix.library: held; y1.library, which it opened: not held
+
+== q3-f10
+[x-q3-f10] streams open: rc 0
+      another program writes: -9
+      file: A/
+[x-q3-f10] streams late: rc 0
+      address none of my three, number in it 3;  after its opener's end: -9, file: A/
+[x-q3-f10] streams late: 
+      address none of my three, number in it 0;  after its opener's end: 5, file: A/
+[x-q3-f10] streams child sorig.library: rc 0
+    F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+[x-q3-f10] streams child sone.library: rc 0
+    F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+
+== q4-f10
+[x-q4-f10] streams open: rc 0
+      another program writes: 2
+      file: A/B/
+[x-q4-f10] streams late: rc 0
+      address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+[x-q4-f10] streams late: rc 0
+      address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+[x-q4-f10] streams child sorig.library: rc 0
+    F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+[x-q4-f10] streams child sone.library: rc 0
+    F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+
+== q-ask-u
+[x-q-ask-u] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: there, the asker ended too: gone
+    openers: all right
+[x-q-ask-u] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: there, the asker ended too: gone
+    openers: all right
+
+== q-ask-o
+[x-q-ask-o] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+    openers: all right
+[x-q-ask-o] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+    openers: all right
+
+== q-ask-k
+[x-q-ask-k] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+    openers: all right
+[x-q-ask-k] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+    openers: all right
+
+== ts3-1
+[x-ts3-1] streams speed: rc 0
+    program, its own stream: 15 12 12 12 11
+    library, its own: 16 15 16 16 16
+    library, its client's: 23 23 22 23 23
+[x-ts3-1] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.060 us, in the program 0.035
+      onecrt sorig.library: 0 wrong
+
+== ts3-2
+[x-ts3-2] streams speed: rc 0
+    program, its own stream: 15 12 13 13 13
+    library, its own: 16 17 16 17 17
+    library, its client's: 24 25 24 25 28
+[x-ts3-2] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.063 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+
+== ts3-3
+[x-ts3-3] streams speed: rc 0
+    program, its own stream: 15 12 13 12 13
+    library, its own: 17 16 16 16 18
+    library, its client's: 24 24 23 25 27
+[x-ts3-3] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.065 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+
+== ts4-1
+[x-ts4-1] streams speed: rc 0
+    program, its own stream: 16 12 13 12 13
+    library, its own: 16 16 17 18 17
+    library, its client's: 24 24 23 24 27
+[x-ts4-1] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.063 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+
+== ts4-2
+[x-ts4-2] streams speed: rc 0
+    program, its own stream: 15 13 13 13 13
+    library, its own: 16 16 17 17 18
+    library, its client's: 24 23 24 24 25
+[x-ts4-2] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.065 us, in the program 0.040
+      onecrt sorig.library: 0 wrong
+
+== ts4-3
+[x-ts4-3] streams speed: rc 0
+    program, its own stream: 15 13 12 13 13
+    library, its own: 17 17 17 16 18
+    library, its client's: 24 24 24 25 26
+[x-ts4-3] onecrt sorig.library time: rc 0
+      time     strtok(): in the library 0.064 us, in the program 0.030
+      onecrt sorig.library: 0 wrong
+
+== T07 bs_each, old library, 24 runs on step 4
+     24 log A1/ mine B1/ A step ownprint ok B step ownprint FAILED 

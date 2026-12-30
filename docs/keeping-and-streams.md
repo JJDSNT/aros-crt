@@ -90,3 +90,63 @@ The plan says "a library's memory in two parts": its own, and what is for others
 By the owner: noted, **not looked into now.**
 
 **The place for a client's results** is looked for at each call of `gmtime()`, `strtok()` and their like. The architecture asks *for whom*, and not for a search. The most promising way: the start code keeps the address of the place in the client's copy of the library's base, since step 3 tells the C library of each client anyway. *Open:* how it gets to `gmtime()`, which only sees the common base. It would be a second way to a state, next to the present one, and that counts against it. **To be measured first:** what each part of the search costs, and what many clients at the same time do to it, for the list is linear.
+
+## 6. Results
+
+[Output](evidence/part-2/keeping-and-streams.txt), [patch](../patches/part-2/experiments/keeping.diff) on `one-crt.diff`. Hosted x86_64, one CPU, one run each where nothing else is said. *Before* = step 3, setting "who opened it".
+
+**Memory on the build machine:** [the core against a referee](../tests/part-2/host/keeping_test.c) in 200,000 steps, and with four threads: no difference. [Twelve planted faults](../tests/part-2/host/keeping_faults.py): all found. *A thirteenth was no fault:* the question "is it still loaded?" stands twice in the rule.
+
+**Memory in AROS:** `openers`, all cases right. Two loadings at the *same* address did not come up in this step (4 of 4 at another one); in step 3 they did, and were right.
+
+**Streams** ([`streams`](../tests/part-2/streams.c), four pairs of libraries, old and linked again):
+
+| | Before | New |
+| --- | --- | --- |
+| **F1** X hands its `FILE` to Y | refused in several pairs | **written, all** |
+| **F2** X hands its number | as it was | **the same** |
+| **F3** X returns its `FILE` to A | refused in most | **written, all** |
+| **F4** Y closes X's stream | refused in several pairs | **closed for X too** |
+| **F5** an old stream, its number given again | old library: **written into the other file** | refused, the other file gets nothing |
+| **F10** A hands his stream to another program | refused | written while A lives, **refused when he has ended** |
+| **F13** a child of `vfork()` | each in his own file | the same |
+
+**T07 *bs each*, old library, 24 runs:** the library gets an error, 24 of 24. *Before: into B's file 21 times, lost without an error 3 times.* The log itself still ends with A.
+
+**Suite,** 240 verdicts, one run:
+
+| | Against step 3 |
+| --- | --- |
+| old libraries, against "who opened it" | T07: three from FAIL to pass, none worse |
+| old libraries, against the usual setting | T07: four from FAIL to pass, none worse |
+| linked again | none differs |
+
+**Time,** three rounds by turns, nothing else running, ticks for a million `fputc()`, median of 15: a program 13 before and new, a library's own stream 16 and 17, its client's 24 and 24. *One tick is 8 % of the program's value, so this shows no difference and does not prove "within 5 %".*
+
+**Size:** `malloc.c` and `life_core` 577 lines before, 411 now.
+
+## 7. The predictions
+
+| | |
+| --- | --- |
+| K1, K2, K4, K5; S1, S2, S3, S5; G1 | **met.** Two clients in turn on a library's `stdout` (F9) were not run, as in the trial |
+| **K3** 16 bytes less for a block | by the structure; *not measured* |
+| **K6** | **met, and it is a [regression not yet deliberated](#a-regression-not-yet-deliberated-k6)** |
+| **S4** | refused, 24 of 24 and in F10. *A new stream made at the very address of an old one was not tried* |
+| **S6** | no difference seen, the clock is too coarse for 5 % |
+
+**One reason to stop did come up:** "a library that is right today loses a block". K6 is that case, measured against the usual setting. The step was finished by decision of the owner, with the case on record; *it is not settled by that.*
+
+## 8. How natural is it?
+
+**For:** one rule instead of five settings, and it asks a question that `lddemon` answers already. No block says who asked for it. A stream keeps one note, as before; the note is a name instead of an address. `genmodule` and `rom/` are untouched, so are steps 1 to 3.
+
+**Against:** the rule is simpler *and gives less* (K6). By the owner's own measure, simplicity has to come from better placed duties and not from guarantees taken away. **So the memory part can not be called natural before K6 is settled.** For streams this reservation does not hold: nothing was lost there.
+
+## 9. Limits
+
+- Hosted x86_64, one CPU. **Several CPUs and m68k: not run.** Between the look-up of a stream and its use the opener can end, as with any number today.
+- **The second part of a library's memory is not built** (section 2). It needs the word of step 5, and a message that the last opener has gone while the library is loaded.
+- Numbers of files: refused, as before. H3, H6 and H8 stay short as named in steps 2 and 3.
+- `freopen()` of somebody else's stream was left out in the trial and is left out here.
+- A result of an experiment, no qualification.

@@ -1,0 +1,391 @@
+Opened it, or asked for it: trial for K6. Hosted x86_64, one CPU, 2026-12-30.
+0: unchanged AROS, central pair d02e9b6ff6. u: one10, setting before step 4. k: keep, step 4. a, op2: asked, this trial. c: experiment-1. q6-tk: program linked with the libpthread of before step 1; tkm, op2: with the new one.
+
+== hashes
+b574937935c8f155c3474f6873ca6877b82e4213c36198ab1dbc374993f71c1b  one10/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  one10/Libs/stdcio.library
+98e433b7c5e4fc3b29470639c47293a072b142fd89bf088785541f1eae2b2ed4  one10/Libs/posixc.library
+992642c3eaf3cf2be7753b9b7e1236f46e729ed6a4c03249d68418a9c61152c7  keep/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  keep/Libs/stdcio.library
+4f39ca6eaf5abb63626fc2347deca1440bf519a754a20b6486b7d142d121fd56  keep/Libs/posixc.library
+703543cf8e475fa92849531e5f686335e0fa1e4797efbe0b195c068551c89650  asked/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  asked/Libs/stdcio.library
+4f39ca6eaf5abb63626fc2347deca1440bf519a754a20b6486b7d142d121fd56  asked/Libs/posixc.library
+
+== lines
+one-crt 577
+keeping 411
+asked 469
+
+== referee, each block
+no fault: right: 200000 steps, 16337 memories given back; a block was looked at 997933 times loaded, 670019 in use, 176609 for an opener, 27714 ONLY for who had it made
+no fault: right: threads 6, 144000 blocks, 144000 given back, 2000 memories, 2000 given back
+a use is not asked for: found: WRONG: a memory is gone too early
+blocks out are not asked for: found: WRONG: a memory goes with a block in it
+the module's own share is not taken back: found: WRONG: a memory is kept for nothing
+a program's own share is not taken back: found: WRONG: a memory is kept for nothing
+the first of two bases takes it: found: WRONG: a block is gone, and somebody has a right to it
+any module is taken for a program: found: WRONG: a memory is gone too early
+not looked at when the last base has gone: found: WRONG: a memory is kept for nothing
+the last block does not look: found: WRONG: a memory is kept for nothing
+swept while an opener lives: found: WRONG: a block is gone, and somebody has a right to it
+swept while a base uses it: found: WRONG: a block is gone, and somebody has a right to it
+who had it made is not asked for: found: WRONG: a block is gone, and somebody has a right to it
+a block stays for who has ended: found: WRONG: a block is kept for nobody
+a swept block is still counted: found: WRONG: a memory is kept for nothing
+a swept block stays in the list: found: ERROR: AddressSanitizer: stack-use-after-return
+"held no more" is not kept: found: WRONG: a block is kept for nobody
+every fault found
+right: 400000 steps, 32471 memories given back; a block was looked at 2094517 times loaded, 1422301 in use, 350518 for an opener, 64005 ONLY for who had it made
+right: 400000 steps, 32558 memories given back; a block was looked at 2167260 times loaded, 1374300 in use, 354222 for an opener, 59958 ONLY for who had it made
+right: 400000 steps, 32406 memories given back; a block was looked at 2085496 times loaded, 1348815 in use, 365116 for an opener, 63978 ONLY for who had it made
+right: threads 8, 1920000 blocks, 1920000 given back, 20000 memories, 20000 given back
+
+== q6-ask-u
+[x-q6-ask-u] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-q6-ask-u] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-q6-ask-u] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-q6-ask-u] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: there, the asker ended too: gone
+    openers: all right
+
+== q6-ask-k
+[x-q6-ask-k] openers asked: rc 10
+      asked    never opened it, had it made, lives          must stay  LOST
+      asked    enlarged by another one, who has ended       must stay  LOST
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  LOST
+      asked      and the third one's                        must stay  LOST
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  LOST
+      asked    freed by somebody else, after the library    must go    right
+    openers: NOT RIGHT
+[x-q6-ask-k] openers asked: rc 10
+      asked    never opened it, had it made, lives          must stay  LOST
+      asked    enlarged by another one, who has ended       must stay  LOST
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  LOST
+      asked      and the third one's                        must stay  LOST
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  LOST
+      asked    freed by somebody else, after the library    must go    right
+    openers: NOT RIGHT
+[x-q6-ask-k] openers asked: rc 10
+      asked    never opened it, had it made, lives          must stay  LOST
+      asked    enlarged by another one, who has ended       must stay  LOST
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  LOST
+      asked      and the third one's                        must stay  LOST
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  LOST
+      asked    freed by somebody else, after the library    must go    right
+    openers: NOT RIGHT
+[x-q6-ask-k] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+    openers: all right
+
+== q6-ask-a
+[x-q6-ask-a] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-q6-ask-a] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-q6-ask-a] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-q6-ask-a] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: there, the asker ended too: gone
+    openers: all right
+
+== q6-op2
+[x-q6-op2] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+[x-q6-op2] openers removed: rc 0
+      removed  60 times: Forbid() broken 0, lost before 0, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 157932 times
+    openers: all right
+[x-q6-op2] openers stalled: rc 0
+      stalled  at 14 allocations: Forbid() broken 0, lost before 0, given back at once 12, by the one with the lock 2, NOT given back 0
+    openers: all right
+[x-q6-op2] openers nomem load: rc 0
+      nomem    3 allocations failed one by one: opening refused 2, block lost 0, right in all 0, right but NOT given back at the end 1
+      load     20 allocations failed one by one: opening refused 9, block lost 0, right in all 9, right but NOT given back at the end 2
+    openers: all right
+[x-q6-op2] openers grow: rc 0
+      grow     bytes for each round 0
+    openers: all right
+[x-q6-op2] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+
+== q6-tk
+[x-q6-tk] openers ask closed proc thread both twice order module last: rc 10
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  LOST, AND LDModuleHeld() SAYS OTHERWISE
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base another address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base another address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: NOT RIGHT
+
+== q6-tkm
+[x-q6-tkm] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+
+== q5-ch-0
+[x-q5-ch-0] chain D nslpqob 123456: rc 0
+      chain n:  1 whole (6060864)  2 whole (-6149824)  3 whole (-16)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain s:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 LOST (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain b:  1 whole (0)  2 LOST (0)  3 whole (0)  4 LOST (0)  5 LOST (0)  6 whole (0)
+
+== q5-ch-u
+[x-q5-ch-u] chain D nslpqob 123456: rc 0
+      chain n:  1 whole (6166512)  2 whole (-6149840)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+
+== q5-ch-k
+[x-q5-ch-k] chain D nslpqob 123456: rc 0
+      chain n:  1 whole (5997440)  2 whole (-6084272)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+
+== q5-ch-a
+[x-q5-ch-a] chain D nslpqob 123456: rc 0
+      chain n:  1 whole (6068480)  2 whole (-6087584)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain s:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain l:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain p:  1 LOST (0)  2 LOST (0)  3 LOST (0)  4 LOST (0)  5 LOST (0)  6 LOST (0)
+      chain q:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 LOST (0)  6 whole (0)
+      chain o:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+      chain b:  1 whole (0)  2 whole (0)  3 whole (0)  4 whole (0)  5 whole (0)  6 whole (0)
+
+== q5-room-0
+[x-q5-room-0] room each: rc 0
+      library  1: 52.2  16: 52.2  24: 69.6  32: 69.6  100: 139.3  1000: 1061.9  5000: 5361.7 
+      program  1: 52.2  16: 52.2  24: 69.6  32: 69.6  100: 139.3  1000: 1061.9  5000: 5361.7 
+[x-q5-room-0] room largest: rc 0
+      largest AllocMem() 393216; malloc() of the library 8208 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 8208 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 8208 less, of the program 8208 less
+[x-q5-room-0] room many: rc 0
+        16 bytes: 119400 blocks out of 6068960 bytes, 50.8 for each
+       100 bytes: 39800 blocks out of 6064800 bytes, 152.4 for each
+      1000 bytes: 5438 blocks out of 6064848 bytes, 1115.3 for each
+
+== q5-room-c
+[x-q5-room-c] room each: rc 0
+      library  1: 64.0  16: 64.0  24: 80.0  32: 80.0  100: 160.0  1000: 1056.0  5000: 5120.0 
+      program  1: 34.8  16: 34.8  24: 52.2  32: 52.2  100: 139.3  1000: 1044.5  5000: 5292.0 
+[x-q5-room-c] room largest: rc 0
+      largest AllocMem() 393216; malloc() of the library 48 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 48 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 48 less, of the program 8208 less
+[x-q5-room-c] room many: rc 0
+        16 bytes: 75900 blocks out of 6118976 bytes, 80.6 for each
+       100 bytes: 34464 blocks out of 6114016 bytes, 177.4 for each
+      1000 bytes: 5649 blocks out of 6114016 bytes, 1082.3 for each
+
+== q5-room-u
+[x-q5-room-u] room each: rc 0
+      library  1: 64.0  16: 64.0  24: 80.0  32: 80.0  100: 160.0  1000: 1056.0  5000: 5120.0 
+      program  1: 34.8  16: 34.8  24: 52.2  32: 52.2  100: 139.3  1000: 1044.5  5000: 5292.0 
+[x-q5-room-u] room largest: rc 0
+      largest AllocMem() 393216; malloc() of the library 48 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 48 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 48 less, of the program 8208 less
+[x-q5-room-u] room many: rc 0
+        16 bytes: 101865 blocks out of 8197984 bytes, 80.5 for each
+       100 bytes: 46270 blocks out of 8193808 bytes, 177.1 for each
+      1000 bytes: 7586 blocks out of 8193024 bytes, 1080.0 for each
+
+== q5-room-k
+[x-q5-room-k] room each: rc 0
+      library  1: 48.0  16: 48.0  24: 64.0  32: 64.0  100: 144.0  1000: 1056.0  5000: 5120.0 
+      program  1: 34.8  16: 34.8  24: 52.2  32: 52.2  100: 139.3  1000: 1044.5  5000: 5292.0 
+[x-q5-room-k] room largest: rc 0
+      largest AllocMem() 393216; malloc() of the library 32 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 32 less, of the program 8208 less
+      largest AllocMem() 393216; malloc() of the library 32 less, of the program 8208 less
+[x-q5-room-k] room many: rc 0
+        16 bytes: 127276 blocks out of 8194176 bytes, 64.4 for each
+       100 bytes: 50846 blocks out of 8185824 bytes, 161.0 for each
+      1000 bytes: 7568 blocks out of 8174160 bytes, 1080.1 for each
+
+== q5-room-a
+[x-q5-room-a] room each: rc 0
+      library  1: 64.0  16: 64.0  24: 80.0  32: 80.0  100: 160.0  1000: 1056.0  5000: 5120.0 
+      program  1: 34.8  16: 34.8  24: 52.2  32: 52.2  100: 139.3  1000: 1044.5  5000: 5292.0 
+[x-q5-room-a] room largest: rc 0
+      largest AllocMem() 200704; malloc() of the library 48 less, of the program 4112 less
+      largest AllocMem() 401408; malloc() of the library 48 less, of the program 8208 less
+      largest AllocMem() 401408; malloc() of the library 48 less, of the program 8208 less
+[x-q5-room-a] room many: rc 0
+        16 bytes: 75620 blocks out of 6097984 bytes, 80.6 for each
+       100 bytes: 34337 blocks out of 6093872 bytes, 177.5 for each
+      1000 bytes: 5624 blocks out of 6093088 bytes, 1083.4 for each
+
+== speed, three rounds by turns, nothing else running
+one10 1:
+      library ns for malloc() and free(): 350 270 280 265 260
+      program ns for malloc() and free(): 190 200 190 200 195
+keep 1:
+      library ns for malloc() and free(): 310 250 250 255 265
+      program ns for malloc() and free(): 190 190 185 185 185
+asked 1:
+      library ns for malloc() and free(): 330 265 275 280 280
+      program ns for malloc() and free(): 200 205 200 195 210
+one10 2:
+      library ns for malloc() and free(): 340 275 285 280 270
+      program ns for malloc() and free(): 200 205 205 205 215
+keep 2:
+      library ns for malloc() and free(): 325 270 275 270 260
+      program ns for malloc() and free(): 190 195 195 195 210
+asked 2:
+      library ns for malloc() and free(): 325 265 290 270 275
+      program ns for malloc() and free(): 200 205 195 195 245
+one10 3:
+      library ns for malloc() and free(): 330 265 270 280 280
+      program ns for malloc() and free(): 210 200 205 205 200
+keep 3:
+      library ns for malloc() and free(): 355 285 285 295 295
+      program ns for malloc() and free(): 210 210 210 215 230
+asked 3:
+      library ns for malloc() and free(): 325 265 280 275 280
+      program ns for malloc() and free(): 200 200 210 195 200

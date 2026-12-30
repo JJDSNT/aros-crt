@@ -171,3 +171,6 @@ By the owner: noted, **not looked into now.**
 | **I10** | K3, 16 bytes less for a block; S6, within 5 % | not measured; clock too coarse |
 | **I11** | the suite | one run |
 | **I12** | several CPUs, m68k | not run |
+| **I13** | K6 in the form of a chain: X hands A a block of Y | **lost in 7 of 12 histories,** [run later](opened-or-asked.md#k6). *"None worse" in section 6 is true of the suite, that does not contain it* |
+| **I14** | a program with a `libpthread` of before step 1 that leaves a thread behind | [loses its blocks in silence](opened-or-asked.md#7-something-known-that-now-bites); known since step 2, not repeated here |
+| **I15** | small blocks take more room than on unchanged AROS (H5) | [measured later](opened-or-asked.md#6-h5-what-the-larger-allocation-means); not accepted yet |

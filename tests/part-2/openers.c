@@ -32,7 +32,7 @@
 #define X "chainx.library"
 #define CALL(b, n, type) ((type)__AROS_GETVECADDR(b, n))
 #define MORE(y) CALL(y, 7, unsigned char *(*)(int))(5000)
-enum { W = 4 };
+enum { W = 6 };
 static struct Shared { unsigned char *volatile block[W]; volatile LONG freed[W], ready[W], go[W], opened[W]; struct Task *volatile task[W]; volatile IPTR module; APTR volatile from[60]; volatile LONG size[60]; volatile LONG gone[W], n, fail, failed, stall, stalled; struct Task *volatile failtask; volatile LONG ran, stop; } *s;
 static int asks, bad; struct Library *DebugBase;
 static void (*oldfree)(void); static void *(*oldalloc)(void);
@@ -141,7 +141,7 @@ static void asker(int program)
 /* K6, by H1 and H8 as proposed (a hypothesis): judged only if asked for. A and B are programs that never opened it; the opener ends first */
 static void asked(void)
 {
-    struct Library *y; IPTR m; int k; for (k = 0; k < 6; k++) { s->ready[k] = s->go[k] = s->freed[k] = 0; s->block[k] = NULL; }
+    struct Library *y; IPTR m; int k; for (k = 0; k < W; k++) { s->ready[k] = s->go[k] = s->freed[k] = 0; s->block[k] = NULL; }
     CreateNewProcTags(NP_Entry, (IPTR)keeper, TAG_DONE); s->ready[1] = 0; Delay(5); y = there(Y); start('A', 0); start('A', 2); start('A', 3);
     s->go[1] = 1; Delay(5); m = unload(Y); asks = 0;
     say("asked", "never opened it, had it made, lives", 0, 1, 0); start('R', 4); Delay(20); say("asked", "enlarged by another one, who has ended", 0, 1, 0); end(2); say("asked", "another one has ended: his goes", 2, 0, 0); say("asked", "  and that of who lives stays", 0, 1, 0); say("asked", "  and the third one's", 3, 1, 0);

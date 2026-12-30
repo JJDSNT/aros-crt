@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: a process that nobody spoke for, and the right to what it was handed
+
+By the owner, on [step 4](plain-process-on-paper.md#8-for-the-owner). **An experimental direction, no contract.**
+
+- A plain process has an identity and a state of its own, *when no other relation was declared*.
+- Without a recognized right of access, the use of a descriptor of another context gives an error. It does not rest on an implicit loan that can endanger the system.
+- **This does not forbid legitimate sharing, and it does not close F128 or F129.**
+- Identity, right of access and duration of a resource stay apart. *A process can have an identity of its own and rightly use what was handed to it.*
+- To be considered in the analysis of what is pending of T07: [first result](rights-to-files-on-paper.md).
+
 ## 2026-12-29: step 4 on paper; identity, rights and resources are dimensions of their own
 
 **By the owner:**

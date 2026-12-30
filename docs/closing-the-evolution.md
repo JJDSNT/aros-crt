@@ -30,7 +30,7 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 | **that thread works for one client, then another** (T31 *e*) | *for whom, in this job* | a word exists (`BeginTaskRun()`); **who has to say it is not settled.** *Run: missing, also while the client lives (F129)* | a copy of the number made in the client's call |
 | **nothing of an unloaded library in its successor;** libraries that use each other; constructors (S4, T32, T33) | *which loading* | told by `lddemon`. **Not run in this form** | bases of the module |
 | **`select()` on a library's file** | *whose number* | `fd.library`, table of the library. **Not run** | the same |
-| **a plain process keeps what it may use** (F125, F128; *no guarantee of M*) | *for whom it was made* | **known to its maker only.** `dos` sees who made it, which is another fact. *[On paper](plain-process-on-paper.md): the fact is not needed for state; F125 belongs to H1, F128 is the owner's* | taken for a thread: a guess |
+| **a plain process keeps what it may use** (F125, F128; *no guarantee of M*) | *for whom it was made* | **known to its maker only.** `dos` sees who made it, which is another fact. *[On paper](plain-process-on-paper.md): the fact is not needed for state; F125 belongs to H1; for F128 there is an [experimental direction](contract-decisions.md#2026-12-29-a-process-that-nobody-spoke-for-and-the-right-to-what-it-was-handed)* | taken for a thread: a guess |
 
 **Not in the table:** closing files without waiting under `Forbid()`. No fact is missing there, only somebody who may wait. The way is known from M and goes to consolidation.
 
@@ -67,7 +67,7 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 
 ## 7. Pending of T07
 
-*On record, not begun; none is authorized.*
+*On record. Files are [thought through on paper](rights-to-files-on-paper.md); nothing is built, and no code is authorized.*
 
 1. New blocks of a library with a base for each client: which are the library's, which the client's. H1 depends on it.
 2. The file after its client has ended (isolation still fails), and the client that replaces a number of its own library.

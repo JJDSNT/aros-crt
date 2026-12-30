@@ -4,6 +4,8 @@
 
 *A plain process:* made with `CreateNewProc()` or `AddTask()`, not with `pthread_create()` and not run by a Shell. Nobody says for whom it works.
 
+> **Answered by the owner on the same day** as an [experimental direction](contract-decisions.md#2026-12-29-a-process-that-nobody-spoke-for-and-the-right-to-what-it-was-handed); F128 stays open. **Corrected by the [next page](rights-to-files-on-paper.md#3-a-right-that-was-said-and-is-ignored):** that the base of the call leads to the program's state holds today only for a process without a state of its own.
+
 ## In short
 
 1. **The question was put too narrowly.** "For whom does it work?" asks for one answer to three things: under which name it runs, what it may use, and when that ends.
@@ -32,7 +34,7 @@
 | its maker | everything | it says nothing, and old code never will |
 | `dos`, `exec` | who made it, and in whose name that one worked at that moment | no: a library that makes its own worker in a client's call would name the client |
 | `NP_Entry` or `NP_Seglist` | whether the code is the maker's or was handed over | a sign and no right: `dos` itself uses both together for the Shell |
-| **the base through which it calls** | whose state is meant | **yes, for state.** Whoever uses the program's base gets the program's state, without a guess |
+| **the base through which it calls** | whose state is meant | **yes, for state.** Whoever uses the program's base should get the program's state, without a guess. *Today not if he has a state of his own ([correction](rights-to-files-on-paper.md#3-a-right-that-was-said-and-is-ignored))* |
 
 The last row works today: a plain process and a plain task that call functions of their program get its memory, files and `errno` right ([**run**, `bare` *p, t*](slice-4-libraries.md#8-tasks-without-a-program-blocked-threads)).
 

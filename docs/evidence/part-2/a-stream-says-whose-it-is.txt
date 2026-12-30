@@ -1,0 +1,748 @@
+A stream says whose it is: trial of 2026-12-30. Hosted x86_64, one CPU. old = slice-4 as in experiment-1; new = the same with posixc from stream-asks.diff
+### old one-orig run 1
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-orig run 2
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-orig run 3
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-shared run 1
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-shared run 2
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-shared run 3
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old shared-one run 1
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old shared-one run 2
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old shared-one run 3
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old orig-one run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### old orig-one run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### old orig-one run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### old one-own run 1
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-own run 2
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old one-own run 3
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old shared-orig run 1
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old shared-orig run 2
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old shared-orig run 3
+  F1 Y writes to X's stream: -9, 
+  F2 Y writes to X's number: -9
+  F3 A writes himself: -9, 
+  F4 Y closes it: -1, X's number then: 5
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### old orig-shared run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### old orig-shared run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### old orig-shared run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### old program run 1
+  another program writes: -9
+  file: A/
+  address none of my three, number in it 0;  after its opener's end: 5, file: A/
+  address none of my three, number in it 0;  after its opener's end: 5, file: A/
+### old program run 2
+  another program writes: -9
+  file: A/
+  address none of my three, number in it 0;  after its opener's end: 5, file: A/
+  address none of my three, number in it 0;  after its opener's end: 5, file: A/
+### old program run 3
+  another program writes: -9
+  file: A/
+  address none of my three, number in it 0;  after its opener's end: 5, file: A/
+  address none of my three, number in it 0;  after its opener's end: 5, file: A/
+### old child run 1
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+### old speed run 1 (ticks for 1 million fputc)
+  program, its own stream: 16 13 12 12 12
+  library, its own: 16 17 15 17 17
+  library, its client's: 24 23 23 23 26
+### old child run 2
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+### old speed run 2 (ticks for 1 million fputc)
+  program, its own stream: 15 11 13 12 12
+  library, its own: 15 16 15 16 18
+  library, its client's: 24 22 23 24 31
+### old child run 3
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+### old speed run 3 (ticks for 1 million fputc)
+  program, its own stream: 14 12 12 12 11
+  library, its own: 15 16 16 16 17
+  library, its client's: 23 22 22 24 25
+### new one-orig run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-orig run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-orig run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-shared run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-shared run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-shared run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new shared-one run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new shared-one run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new shared-one run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new orig-one run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### new orig-one run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### new orig-one run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### new one-own run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-own run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new one-own run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new shared-orig run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new shared-orig run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new shared-orig run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: -9
+  F3 A writes himself: 2, Y/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: -9, Y: -9
+### new orig-shared run 1
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### new orig-shared run 2
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### new orig-shared run 3
+  F1 Y writes to X's stream: 2, Y/
+  F2 Y writes to X's number: 2
+  F3 A writes himself: 2, Y/n/A/
+  F4 Y closes it: 0, X's number then: -9
+  F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+  F7 Y writes to A's stream: 2, Y/
+  F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+  F9 X's stdout reaches this program
+  F6 X is gone; A writes to its stream: 5, Y: 5
+### new program run 1
+  another program writes: 2
+  file: A/B/
+  address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+  address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+### new program run 2
+  another program writes: 2
+  file: A/B/
+  address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+  address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+### new program run 3
+  another program writes: 2
+  file: A/B/
+  address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+  address none of my three, number in it 0;  after its opener's end: -9, file: A/B/
+### new child run 1
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+### new speed run 1 (ticks for 1 million fputc)
+  program, its own stream: 14 12 12 12 12
+  library, its own: 16 15 16 15 16
+  library, its client's: 25 22 24 22 24
+### new child run 2
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+### new speed run 2 (ticks for 1 million fputc)
+  program, its own stream: 15 12 14 12 14
+  library, its own: 16 17 16 17 18
+  library, its client's: 25 25 25 25 29
+### new child run 3
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+  F13 child 15, parent 16; parent's file: Y in the parent/, child's: Y in the child/
+### new speed run 3 (ticks for 1 million fputc)
+  program, its own stream: 26 12 13 12 13
+  library, its own: 16 16 16 16 16
+  library, its client's: 25 23 22 23 24
+### suite, new, cases, one run
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T01a: pass (1 of 1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+T02: pass (1 of 1)
+T03a: pass (1 of 1)
+T03b: pass (1 of 1)
+T04: pass (1 of 1)
+T11: pass (1 of 1)
+T12, directory: pass (1 of 1)
+T12, variable: pass (1 of 1)
+T14, parent: pass (1 of 1)
+T14, result: pass (1 of 1)
+T14, child: pass (1 of 1)
+T01c a: pass (1 of 1)
+T07 an_each, isolation: FAIL (1 of 1)
+T07 an_one, isolation: pass (1 of 1)
+T07 as_each, isolation: pass (1 of 1)
+T07 as_one, isolation: pass (1 of 1)
+T07 bn_each, isolation: FAIL (1 of 1)
+T07 bn_one, isolation: pass (1 of 1)
+T07 bs_each, isolation: FAIL (1 of 1)
+T07 bs_one, isolation: pass (1 of 1)
+T07 cn_each, isolation: FAIL (1 of 1)
+T07 cn_one, isolation: pass (1 of 1)
+T07 cs_each, isolation: FAIL (1 of 1)
+T07 cs_one, isolation: pass (1 of 1)
+T07 an_each, continuation: FAIL (1 of 1)
+T07 an_one, continuation: pass (1 of 1)
+T07 as_each, continuation: pass (1 of 1)
+T07 as_one, continuation: pass (1 of 1)
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+T08 a_one: pass (1 of 1)
+T08 a_z1: pass (1 of 1)
+T08 b_each: pass (1 of 1)
+T08 b_one: pass (1 of 1)
+T08 b_z1: pass (1 of 1)
+T08 c_each: pass (1 of 1)
+T08 c_one: pass (1 of 1)
+T08 c_z1: pass (1 of 1)
+T08 d_each: pass (1 of 1)
+T08 d_one: pass (1 of 1)
+T08 d_z1: pass (1 of 1)
+T17 a_each: pass (1 of 1)
+T17 a_one: pass (1 of 1)
+T17 b_each: pass (1 of 1)
+T17 b_one: pass (1 of 1)
+T17 d_each: pass (1 of 1)
+T17 d_one: pass (1 of 1)
+T18 a: pass (1 of 1)
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 51
+### suite, new, cases-third, one run
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T10 a, mask: pass (1 of 1)
+T10 a, locale: pass (1 of 1)
+T10 a, errno: pass (1 of 1)
+T10 a, signal: pass (1 of 1)
+T10 a, file: pass (1 of 1)
+T10 a, exit: pass (1 of 1)
+T09 a, mask: pass (1 of 1)
+T09 a, directory: pass (1 of 1)
+T09 a, variable: pass (1 of 1)
+T09 a, open: pass (1 of 1)
+T09 a, closed: pass (1 of 1)
+T09 a, ignored: FAIL (1 of 1)
+T09 a, caught: pass (1 of 1)
+T09 a, exit functions: pass (1 of 1)
+T09 a, flushed data: pass (1 of 1)
+T09 a, result: pass (1 of 1)
+T09 a, parent: pass (1 of 1)
+T09 b, mask: pass (1 of 1)
+T09 b, directory: pass (1 of 1)
+T09 b, variable: pass (1 of 1)
+T09 b, open: pass (1 of 1)
+T09 b, closed: FAIL (1 of 1)
+T09 b, ignored: FAIL (1 of 1)
+T09 b, caught: pass (1 of 1)
+T09 b, exit functions: pass (1 of 1)
+T09 b, flushed data: pass (1 of 1)
+T09 b, result: pass (1 of 1)
+T09 c, end of data: pass (1 of 1)
+T09 d, end of data: pass (1 of 1)
+T09 e, end of data: FAIL (1 of 1)
+T10 b, library: pass (1 of 1)
+### suite, new, cases-complement, one run
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T20 o, descriptor: pass (1 of 1)
+T20 o, stream: pass (1 of 1)
+T20 o, stream at exit: pass (1 of 1)
+T20 o, mask: pass (1 of 1)
+T20 o, locale: pass (1 of 1)
+T20 o, random: pass (1 of 1)
+T20 o, handler: pass (1 of 1)
+T20 o, exit function: pass (1 of 1)
+T20 r0, descriptor: pass (1 of 1)
+T20 r0, stream: pass (1 of 1)
+T20 r0, stream at exit: pass (1 of 1)
+T20 r0, mask: pass (1 of 1)
+T20 r0, locale: pass (1 of 1)
+T20 r0, random: pass (1 of 1)
+T20 r0, handler: pass (1 of 1)
+T20 r0, exit function: pass (1 of 1)
+T20 r, descriptor: pass (1 of 1)
+T20 r, stream: pass (1 of 1)
+T20 r, stream at exit: pass (1 of 1)
+T20 r, mask: pass (1 of 1)
+T20 r, locale: pass (1 of 1)
+T20 r, random: pass (1 of 1)
+T20 r, handler: pass (1 of 1)
+T20 r, exit function: pass (1 of 1)
+T20 l_one, descriptor: pass (1 of 1)
+T20 l_each, descriptor: pass (1 of 1)
+T21 p, memory: pass (1 of 1)
+T21 p, destructor: pass (1 of 1)
+T21 q, memory: pass (1 of 1)
+T21 f, memory: pass (1 of 1)
+T21 k, memory: FAIL (1 of 1)
+T21 t, memory: pass (1 of 1)
+T21 r, memory: pass (1 of 1)
+T20 QA-041, run 1: both forms alike
+T22 a, other task: FAIL (1 of 1)
+T22 a, main: FAIL (1 of 1)
+T22 b, other task: FAIL (1 of 1)
+T22 c, task: FAIL (1 of 1)
+T23 p, mask: pass (1 of 1)
+T23 p, errno: pass (1 of 1)
+T23 p, memory: pass (1 of 1)
+T23 p, strtok(): pass (1 of 1)
+T23 p, stream: pass (1 of 1)
+T23 p, output: pass (1 of 1)
+T23 p, exit function: pass (1 of 1)
+T23 n, mask: pass (1 of 1)
+T23 n, errno: pass (1 of 1)
+T23 n, memory: pass (1 of 1)
+T23 n, strtok(): pass (1 of 1)
+T23 n, stream: pass (1 of 1)
+T23 n, output: pass (1 of 1)
+T23 n, exit function: pass (1 of 1)
+T23 c_one, descriptor: pass (1 of 1)
+T23 c_one, own mask: pass (1 of 1)
+T23 c_one, errno: pass (1 of 1)
+T23 c_each, descriptor: pass (1 of 1)
+T23 c_each, own mask: pass (1 of 1)
+T23 c_each, errno: pass (1 of 1)
+T24 a, returns: pass (1 of 1)
+T24 a, works on: pass (1 of 1)
+T24 a, end: pass (1 of 1)
+T24 a, other: pass (1 of 1)
+T24 b, next command: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+T25 e, mask: pass (1 of 1)
+T25 e, errno: pass (1 of 1)
+T25 e, locale: pass (1 of 1)
+T25 e, handler: pass (1 of 1)
+T25 u, mask: pass (1 of 1)
+T25 u, errno: pass (1 of 1)
+T25 u, locale: pass (1 of 1)
+T25 u, handler: pass (1 of 1)
+T25 s, mask: pass (1 of 1)
+T25 s, errno: pass (1 of 1)
+T25 s, locale: pass (1 of 1)
+T25 s, handler: pass (1 of 1)
+T25 l, directory: pass (1 of 1)
+T25 l, lock: pass (1 of 1)
+T25 l, data: pass (1 of 1)
+T25 l, file: pass (1 of 1)
+T26 a, mask: pass (1 of 1)
+T26 a, locale: pass (1 of 1)
+T26 a, errno: pass (1 of 1)
+T26 a, allocation: pass (1 of 1)
+T26 a, stream: pass (1 of 1)
+T26 a, ends: pass (1 of 1)
+T26 d, directory: as expected (1 of 1), reported, no verdict
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+T27 x_one, status: as expected (1 of 1), reported, no verdict
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+T28 join, the program's block: pass (1 of 1)
+T28 join, the thread's block: pass (1 of 1)
+T28 join, new block: pass (1 of 1)
+T28 join, realloc(): pass (1 of 1)
+T28 detach, the program's block: pass (1 of 1)
+T28 detach, the thread's block: pass (1 of 1)
+T28 detach, new block: pass (1 of 1)
+T28 detach, realloc(): pass (1 of 1)
+T30 v_one, valid: pass (1 of 1)
+T30 v_one, grown and freed: pass (1 of 1)
+T30 v_each, valid: pass (1 of 1)
+T30 v_each, grown and freed: pass (1 of 1)
+T30 u_one, comes back: pass (1 of 1)
+T30 u_each, comes back: pass (1 of 1)
+T30 e_one, comes back: pass (1 of 1)
+T30 e_each, comes back: pass (1 of 1)
+T29 c_one, client's file: pass (1 of 1)
+T29 c_each, client's file: pass (1 of 1)
+P1 a, mask: FAIL (1 of 1)
+### suite, new, cases-fourth, one run
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T05 a, ends: FAIL (1 of 1)
+T05 a, file: FAIL (1 of 1)
+T05 b, ends: pass (1 of 1)
+T05 b, file: pass (1 of 1)
+T05 c, ends: pass (1 of 1)
+T05 c, file: pass (1 of 1)
+T06 a, foreign file: not reproduced (1 of 1)
+T06 a, own file: not reproduced (1 of 1)
+T06 b, foreign file: not reproduced (1 of 1)
+T06 b, own file: not reproduced (1 of 1)
+T17 w_one, thread: pass (1 of 1)
+T17 w_one, main: pass (1 of 1)
+T17 x_one, thread: pass (1 of 1)
+T17 x_one, main: pass (1 of 1)
+T17 w_each, thread: pass (1 of 1)
+T17 w_each, main: pass (1 of 1)
+T17 x_each, thread: pass (1 of 1)
+T17 x_each, main: pass (1 of 1)
+T19 a, errno: pass (1 of 1)
+T19 a, locale: pass (1 of 1)
+T19 a, signal: pass (1 of 1)
+T19 a, random: pass (1 of 1)
+T19 a, exit: pass (1 of 1)
+T19 n, errno: pass (1 of 1)
+T19 n, locale: pass (1 of 1)
+T19 n, signal: pass (1 of 1)
+T19 n, random: pass (1 of 1)
+T13 a_one, exchange: pass (1 of 1)
+T13 b_one, exchange: pass (1 of 1)
+T13 w_one, exchange: pass (1 of 1)
+T13 a_each, exchange: pass (1 of 1)
+T13 b_each, exchange: pass (1 of 1)
+T13 w_each, exchange: pass (1 of 1)

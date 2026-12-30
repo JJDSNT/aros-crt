@@ -1,0 +1,465 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 4e8fd59c..f52a9c59 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -117,11 +117,8 @@ int __getfdslots(void)
+     return FD_SLOTS(PosixCBase);
+ }
+ 
+-fdesc *__getfdesc(register int fd)
++fdesc *__getfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *state, int fd)
+ {
+-    struct PosixCIntBase *PosixCBase =
+-        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *local;
+ 
+     /* Read the slot count and array entry atomically w.r.t. a grow. */
+@@ -153,6 +150,14 @@ fdesc *__getfdesc(register int fd)
+     return local;
+ }
+ 
++fdesc *__getfdesc(register int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++    return __getfdesc_in(PosixCBase, __posixc_stateoffd(PosixCBase, fd), fd);
++}
++
+ const struct fd_hooks *__getfdhooks(int fd, APTR *datap)
+ {
+     struct PosixCIntBase *PosixCBase =
+@@ -181,18 +186,11 @@ const struct fd_hooks *__getfdhooks(int fd, APTR *datap)
+     return hooks;
+ }
+ 
+-void __setfdesc(register int fd, fdesc *desc)
++static void setfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *state, int fd, fdesc *desc)
+ {
+-    struct PosixCIntBase *PosixCBase =
+-        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-
+-    /* FIXME: Check if fd is in valid range... */
+-    if (fd < 0)
+-        return;
+ 
+     /* Publish the slot pointer under the table guard so a concurrent grow
+        (which reallocates the array) cannot write into a stale array. */
+-    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *old;
+ 
+     ObtainSemaphore(&state->fd_sem);
+@@ -218,25 +216,42 @@ void __setfdesc(register int fd, fdesc *desc)
+     }
+ }
+ 
++void __setfdesc(register int fd, fdesc *desc)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++    /* FIXME: Check if fd is in valid range... */
++    if (fd >= 0)
++        setfdesc_in(PosixCBase, __posixc_stateoffd(PosixCBase, fd), fd, desc);
++}
++
+ /* Take a descriptor out of the table and give the number back, in one step.
+    Two Tasks that close the same number cannot both get it. The caller owns
+    the result. NULL if the number is no posixc descriptor. */
+-fdesc *__takefdesc(int fd)
++fdesc *__takefdesc_in(struct __posixc_state *state, int fd)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *desc;
+ 
+     ObtainSemaphore(&state->fd_sem);
+-    desc = __getfdesc(fd);
++    desc = __getfdesc_in(PosixCBase, state, fd);
+     if (desc)
+-        __setfdesc(fd, NULL);
++        setfdesc_in(PosixCBase, state, fd, NULL);
+     ReleaseSemaphore(&state->fd_sem);
+ 
+     return desc;
+ }
+ 
++fdesc *__takefdesc(int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++    return __takefdesc_in(__posixc_stateoffd(PosixCBase, fd), fd);
++}
++
+ /* Look a descriptor up and count one more user of what it refers to, in one
+    step, so that a close() of the number cannot come in between. The caller
+    gives the reference to a descriptor or to __fcb_drop(). */
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index 187ef14f..66631387 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -129,6 +129,10 @@ void __setfdarraybase(struct PosixCIntBase *PosixCBase2);
+ fdesc *__getfdesc(register int fd);
+ void __setfdesc(register int fd, fdesc *fdesc);
+ fdesc *__takefdesc(int fd);
++struct __posixc_state;
++struct PosixCIntBase;
++fdesc *__getfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *state, int fd);
++fdesc *__takefdesc_in(struct __posixc_state *state, int fd);
+ fcb *__retainfd(int fd);
+ void __fcb_drop(fcb *f);
+ void __fcb_loan_ends(fcb *f);
+diff --git a/compiler/crt/posixc/__fseeko.c b/compiler/crt/posixc/__fseeko.c
+index 8b2049d6..bad12f09 100644
+--- a/compiler/crt/posixc/__fseeko.c
++++ b/compiler/crt/posixc/__fseeko.c
+@@ -32,7 +32,7 @@ int __fseeko64 (
+     QUAD finalseekposition = 0;
+     QUAD eofposition = 0;
+     BPTR fh = BNULL;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/__ftello.c b/compiler/crt/posixc/__ftello.c
+index a8695d30..39a9117a 100644
+--- a/compiler/crt/posixc/__ftello.c
++++ b/compiler/crt/posixc/__ftello.c
+@@ -18,7 +18,7 @@ off64_t __ftello64(FILE *stream)
+ {
+     QUAD cnt;
+     BPTR fh;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index 69d848dd..ee3227fa 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -6,6 +6,7 @@
+ #include LC_LIBDEFS_FILE         /* __GM_GetBaseParent() */
+ #include "__posixc_intbase.h"
+ #include "__vfork.h"
++#include "__stdio.h"
+ #include <aros/symbolsets.h>
+ #include <aros/asmcall.h>
+ #include <exec/memory.h>
+@@ -86,6 +87,38 @@ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int
+     return s ? s : own;
+ }
+ 
++struct __posixc_state *__posixc_stateofstream(struct PosixCIntBase *PosixCBase, FILE *stream)
++{
++    FILENODE *fn = FILE2FILENODE(stream), *n;
++    struct __posixc_state *opener = fn->state, *s;
++    BOOL there = FALSE, childs;
++
++    if (opener == STATE(PosixCBase))    /* one's own: as ever */
++        return __posixc_stateoffd(PosixCBase, stream->fd);
++
++    /* Somebody else's. He may be over and this memory another's by now: nothing in it counts before the stream is found with him */
++    ObtainSemaphoreShared(&statesem);
++    s = find(CurrentTaskRun());
++    childs = s && s->of == opener;      /* a child of vfork() has its parent's streams, on numbers of its own */
++    ForeachNode(&states, s)
++        if (s == opener)
++        {
++            ObtainSemaphore(&s->fd_sem);
++            ForeachNode(&s->stdio_files, n)
++                if (n == fn)
++                    there = TRUE;
++            ReleaseSemaphore(&s->fd_sem);
++            break;
++        }
++    ReleaseSemaphore(&statesem);
++
++    if (!there)
++        return NULL;
++    if (childs || stream->fd <= STDERR_FILENO || !has(opener, stream->fd))
++        return __posixc_stateoffd(PosixCBase, stream->fd);
++    return opener;
++}
++
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
+ {
+     struct __posixc_state *s;
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index 397152db..62c6bed5 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -17,6 +17,7 @@
+ #include <dos/bptr.h>
+ #include <sys/types.h>
+ #include <signal.h>
++#include <stdio.h>
+ 
+ struct _fdesc;
+ struct vfork_data;
+@@ -51,6 +52,9 @@ struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase);
+ 
+ /* The state in which this number has its meaning for the calling task. For a number that nobody has: STATE(base) */
+ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int fd);
++/* The state in whose table the number of this stream is: of whoever opened it, wherever it is used. NULL: he is over, or has closed it.
++   0, 1, 2, a child of vfork(), and a stream on a number that the opener does not have (fdopen()): as __posixc_stateoffd() */
++struct __posixc_state *__posixc_stateofstream(struct PosixCIntBase *PosixCBase, FILE *stream);
+ /* Does a loaded library, other than the one of this state, have this number? */
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but);
+ /* In __fdesc.c: 0, 1, 2 of a program that has no C library, as dos.library has them now */
+diff --git a/compiler/crt/posixc/__stdio.c b/compiler/crt/posixc/__stdio.c
+index 09e7eec5..afeaacc7 100644
+--- a/compiler/crt/posixc/__stdio.c
++++ b/compiler/crt/posixc/__stdio.c
+@@ -130,6 +130,15 @@ FILE *__stdio_file(int fd, int oflags)
+     return FILENODE2FILE(fn);
+ }
+ 
++fdesc *__getstreamfdesc(FILE *stream)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *state = __posixc_stateofstream(PosixCBase, stream);
++
++    return state ? __getfdesc_in(PosixCBase, state, stream->fd) : NULL;
++}
++
+ static FILE *__stdio_standard(int fd, int default_flags)
+ {
+     fdesc *desc = __getfdesc(fd);
+diff --git a/compiler/crt/posixc/__stdio.h b/compiler/crt/posixc/__stdio.h
+index 1bf3f65d..80fbcc5a 100644
+--- a/compiler/crt/posixc/__stdio.h
++++ b/compiler/crt/posixc/__stdio.h
+@@ -22,6 +22,8 @@
+ #define __POSIXC_STDIO_RDWR   __POSIXC_STDIO_WRITE | __POSIXC_STDIO_READ
+ #define __POSIXC_STDIO_APPEND 0x0010L
+ 
++struct __posixc_state;
++
+ typedef struct
+ {
+     struct MinNode Node;
+@@ -35,6 +37,8 @@ typedef struct
+ /* Allocate a FILE wrapper without validating or changing its descriptor. */
+ extern FILE *__stdio_file(int fd, int oflags);
+ 
++/* TEST BUILD: the descriptor of a stream, asked of the stream. NULL: closed, or its opener is over */
++extern struct _fdesc *__getstreamfdesc(FILE *stream);
+ extern int __smode2oflags(const char *mode);
+ extern int __oflags2sflags(int oflags);
+ 
+diff --git a/compiler/crt/posixc/fclose.c b/compiler/crt/posixc/fclose.c
+index 463494e7..df323fec 100644
+--- a/compiler/crt/posixc/fclose.c
++++ b/compiler/crt/posixc/fclose.c
+@@ -8,6 +8,8 @@
+ #include <proto/dos.h>
+ #include <stdlib.h>
+ #include <unistd.h>
++#include <errno.h>
++#include "__fdesc.h"
+ #include "__stdio.h"
+ 
+ #include "__posixc_intbase.h"
+@@ -48,9 +50,21 @@
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *state = __posixc_stateofstream(PosixCBase, stream);
++    fdesc *desc;
+     FILENODE * fn;
+ 
+-    if (close(stream->fd) == -1)
++    if (!state)                         /* closed already, or its opener is over: the number may be another file's by now */
++    {
++        errno = EBADF;
++        return EOF;
++    }
++    if ((desc = __takefdesc_in(state, stream->fd)))
++    {
++        __fcb_drop(desc->fcb);
++        __free_fdesc(desc);
++    }
++    else if (close(stream->fd) == -1)   /* no file of ours: a socket */
+         return EOF;
+ 
+     fn = FILE2FILENODE (stream);
+diff --git a/compiler/crt/posixc/fflush.c b/compiler/crt/posixc/fflush.c
+index 6a89be91..d7608f0e 100644
+--- a/compiler/crt/posixc/fflush.c
++++ b/compiler/crt/posixc/fflush.c
+@@ -65,7 +65,7 @@
+         {
+             if (fn->File.flags & __POSIXC_STDIO_WRITE)
+             {
+-                fdesc *fdesc = __getfdesc(fn->File.fd);
++                fdesc *fdesc = __getstreamfdesc(&fn->File);
+ 
+                 if (!fdesc)
+                 {
+@@ -88,7 +88,7 @@
+     }
+     else
+     {
+-        fdesc *fdesc = __getfdesc(stream->fd);
++        fdesc *fdesc = __getstreamfdesc(stream);
+ 
+         if (!fdesc)
+         {
+diff --git a/compiler/crt/posixc/fgetc.c b/compiler/crt/posixc/fgetc.c
+index c2e8fe82..f1902372 100644
+--- a/compiler/crt/posixc/fgetc.c
++++ b/compiler/crt/posixc/fgetc.c
+@@ -51,7 +51,7 @@
+ int  fgetc (   FILE * stream)
+ {
+     int c;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fgets.c b/compiler/crt/posixc/fgets.c
+index e5fbfd62..db7fbd86 100644
+--- a/compiler/crt/posixc/fgets.c
++++ b/compiler/crt/posixc/fgets.c
+@@ -61,7 +61,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fputc.c b/compiler/crt/posixc/fputc.c
+index 2c1d06c3..45c35883 100644
+--- a/compiler/crt/posixc/fputc.c
++++ b/compiler/crt/posixc/fputc.c
+@@ -45,7 +45,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fputs.c b/compiler/crt/posixc/fputs.c
+index cf481520..05f1e53d 100644
+--- a/compiler/crt/posixc/fputs.c
++++ b/compiler/crt/posixc/fputs.c
+@@ -43,7 +43,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fread.c b/compiler/crt/posixc/fread.c
+index e6a0ee4a..44bd9a53 100644
+--- a/compiler/crt/posixc/fread.c
++++ b/compiler/crt/posixc/fread.c
+@@ -58,7 +58,7 @@
+     if (size == 0 || nblocks == 0)
+         return 0;
+ 
+-    fdesc = __getfdesc(stream->fd);
++    fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/ftell.c b/compiler/crt/posixc/ftell.c
+index 91fe095c..08b81240 100644
+--- a/compiler/crt/posixc/ftell.c
++++ b/compiler/crt/posixc/ftell.c
+@@ -46,7 +46,7 @@
+ {
+     QUAD cnt;
+     BPTR fh;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fwrite.c b/compiler/crt/posixc/fwrite.c
+index 4042f8cd..a8d64bcd 100644
+--- a/compiler/crt/posixc/fwrite.c
++++ b/compiler/crt/posixc/fwrite.c
+@@ -53,7 +53,7 @@
+           buf, size, nblocks, stream
+     ));
+ 
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/setvbuf.c b/compiler/crt/posixc/setvbuf.c
+index 2a2dff3a..eb49f445 100644
+--- a/compiler/crt/posixc/setvbuf.c
++++ b/compiler/crt/posixc/setvbuf.c
+@@ -99,7 +99,7 @@
+             return EOF;
+     }
+ 
+-    desc = __getfdesc(stream->fd);
++    desc = __getstreamfdesc(stream);
+     if (!desc)
+     {
+         errno = EBADF;
+diff --git a/compiler/crt/posixc/ungetc.c b/compiler/crt/posixc/ungetc.c
+index 2f0a47da..39066a9a 100644
+--- a/compiler/crt/posixc/ungetc.c
++++ b/compiler/crt/posixc/ungetc.c
+@@ -51,7 +51,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/vfprintf.c b/compiler/crt/posixc/vfprintf.c
+index 3231b0f8..37326778 100644
+--- a/compiler/crt/posixc/vfprintf.c
++++ b/compiler/crt/posixc/vfprintf.c
+@@ -70,7 +70,7 @@ static int __putc(int c, void *fh);
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/vfscanf.c b/compiler/crt/posixc/vfscanf.c
+index aa8bab5e..5ce7f85c 100644
+--- a/compiler/crt/posixc/vfscanf.c
++++ b/compiler/crt/posixc/vfscanf.c
+@@ -103,7 +103,7 @@ static int __ungetc(int c, void *_h);
+     struct __vfscanf_handle h;
+     
+     h.stream = stream;
+-    h.fdesc  = __getfdesc(stream->fd);
++    h.fdesc  = __getstreamfdesc(stream);
+ 
+     if (!h.fdesc)
+     {
+@@ -118,7 +118,7 @@ static int __ungetc(int c, void *_h);
+ #else
+     fdesc *fdesc;
+     
+-    fdesc = __getfdesc(stream->fd);
++    fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {

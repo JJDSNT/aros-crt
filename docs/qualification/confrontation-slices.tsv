@@ -1,0 +1,108 @@
+id	title	class	state	gap	evidence or reason
+QA-001	A program after one whose library stayed loaded writes to its own output	mandatory	demonstrated	-	T01
+QA-002	A program after one whose library stayed loaded has the default umask and its own user ids	mandatory	in part	run	T02; user ids not judged
+QA-003	A program after one whose library stayed loaded has the start state that C prescribes	mandatory	in part	repair	T19, T10; rand() without srand() (F35)
+QA-004	The Shell is back in its directory after a program, also if a library stayed	mandatory	demonstrated	-	T25
+QA-005	File locks end with the program, also if a library stayed	mandatory	demonstrated	-	T25
+QA-006	Files are closed and data written when the program ends, also if a library stayed	mandatory	demonstrated	-	T25, T04
+QA-007	Memory not freed by a program comes back	mandatory	in part	word	T03, T30: what a client forgets comes back; not in the forms that repair T07
+QA-008	A program after one that left through Exit()	mandatory	demonstrated	-	T25 e, T16
+QA-009	A program after one that opened a CRT library and never closed it	mandatory	demonstrated	-	T25 u
+QA-010	A program finds its own state after a program that it ran	mandatory	demonstrated	-	T10 a
+QA-011	Unloading a library during another program does not disturb that program	mandatory	demonstrated	-	T26 a
+QA-012	Unloading does not touch files opened by others	mandatory	demonstrated	-	T04
+QA-013	Unloading does not change the directory or handles of the process that causes it	proposed	in part	contract	T26 d as expected; the expectation is an assumption
+QA-014	A task that outlives its command does not reach the next command's state	mandatory	not incorporated	process	T24 b crashes with the slices as without (F08, F52)
+QA-015	A program gets its Shell's directory, variables and redirections	mandatory	in part	run	T12, T09
+QA-016	Programs that change the Shell on purpose still do	mandatory	demonstrated	-	T12
+QA-017	Changes to variables by a Unix-style program do not reach the Shell	mandatory	not verified	run	variables of nix=yes programs
+QA-018	Changes to variables by other programs	unresolved	contract	contract	AQ-01
+QA-019	exec() hands on what POSIX names	mandatory	not incorporated	repair	T09: ignored signal; a marked descriptor without vfork()
+QA-020	exec() does not hand on the rest	mandatory	not incorporated	repair	T09 b
+QA-021	Parent and child after vfork() share files as copies	mandatory	demonstrated	-	T14, T09
+QA-022	A vfork() child that only calls _exit()	mandatory	demonstrated	-	T14
+QA-023	Pipe closed by the parent after vfork() and exec()	mandatory	in part	repair	T09 e, end of data; c and d pass
+QA-024	What a vfork() child may change before exec()	unresolved	contract	contract	AQ-21
+QA-025	Every thread and task has its own errno	mandatory	demonstrated	-	T11, T17
+QA-026	Workers share the program's descriptors	mandatory	demonstrated	-	T20 o
+QA-027	Memory passes between threads in both directions	mandatory	demonstrated	-	T28, T13
+QA-028	A stream opened by a worker survives the worker	mandatory	demonstrated	-	T20 o
+QA-029	umask() of the program holds for its workers	mandatory	demonstrated	-	T20 o
+QA-030	An exit function registered by a worker runs at the program's end	mandatory	demonstrated	-	T20 o
+QA-031	Locale, random sequence and signal handlers are common to the program's threads	mandatory	demonstrated	-	T20 o
+QA-032	chdir() in one thread or process of a program	unresolved	contract	contract	AQ-02
+QA-033	setenv() in one thread or process of a program	unresolved	contract	contract	AQ-02
+QA-034	A process created with CreateNewProc() works for the program	preserve	in part	process	a plain process has a state of its own; F125, F128
+QA-035	exit() in a pthread and in a plain process	unresolved	contract	contract	AQ-12; exit() in a worker is a direction only
+QA-036	A program ends while its threads wait	mandatory	not incorporated	limit	T05 a: a thread blocked in a read
+QA-037	A worker leaves nothing behind	mandatory	in part	repair	T21 k: values of keys; the rest comes back
+QA-038	A new thread key reads NULL everywhere	mandatory	not incorporated	repair	T22: reused keys, ISSUE-0006
+QA-039	Key destructors for tasks that pthread did not create	unresolved	contract	contract	destructors for foreign tasks
+QA-040	pthread_self() differs between any two living tasks	mandatory	not verified	run	upstream's test, not on the slices
+QA-041	How a program was linked does not decide what its threads share	conditional	demonstrated	-	T20 r, linked again
+QA-042	A library uses the FILE of its caller	preserve	demonstrated	-	streams F7, slib F: three runs
+QA-043	A library uses the descriptor of its caller	mandatory	in part	run	T08, T23; z1 only as a real library
+QA-044	Memory passes between a program and a library	conditional	in part	opened	T13, T30; h2 only with the setting "opened"
+QA-045	The caller reads errno after a library call	mandatory	in part	run	T17; test library only
+QA-046	Two programs use one library at the same time	proposed	in part	run	T23 c; results: see 52
+QA-047	A library loaded by one program serves a later one	proposed	in part	word	T07, T08: one base right, a base for each client not
+QA-048	A message that a library writes to stderr	unresolved	in part	contract	goes to the client of the moment (slice 2); AQ-08
+QA-049	A library opens a name given by its caller	unresolved	contract	contract	AQ-18
+QA-050	A task that a library starts on behalf of a client	proposed	in part	job	T31: right with a copy of the descriptor, not with the bare number (F129)
+QA-051	Libraries that use each other in one program	mandatory	demonstrated	-	T32, two libraries
+QA-052	Pointers returned by the C library, such as from getenv(), getpwnam(), asctime()	unresolved	in part	results	within one client right; two clients in one opening get each other's (F21, z1 and png shared)
+QA-053	A library's own memory outlives its clients	proposed	in part	module	T27 m, T31 a: one base; with a base for each client the block is the client's
+QA-054	A library's own files and streams outlive its clients	unresolved	in part	module	T07 b, c; how long such a file lives is for the contract
+QA-055	What a library creates for itself does not depend on who loaded it	proposed	in part	word	loaded as itself; files made in a call have the client's umask in one form only
+QA-056	A library's own threads go on after its clients	mandatory	in part	module	T31 a: one base; with a base for each client a crash at loading, on M too
+QA-057	Exit functions that a library registers for itself	unresolved	in part	contract	runs when the module ends (F118); AQ-04
+QA-058	Static C++ objects of a library	proposed	in part	repair	C++ in a library shown; ISSUE-0005 open
+QA-059	C++ exceptions inside a library	conditional	in part	repair	as 58
+QA-060	A library loaded again starts afresh	proposed	in part	repair	S4: fresh 25 of 25; T22 b: keys
+QA-061	A library that needs no state prolongs nobody's	mandatory	in part	run	T03 b with freetype2
+QA-062	C functions from a task without a client	unresolved	contract	contract	AQ-19
+QA-063	exit() or abort() is reached inside a library	unresolved	contract	contract	abort() ends one program; whether a library may is open
+QA-064	Opening a library fails half way	mandatory	in part	run	S4 nth: no crash; 30 KB lost over 15 refusals, not explained
+QA-065	Libraries that hold each other are released	mandatory	not verified	group	two libraries that hold each other
+QA-066	Memory passes between modules that different programs loaded	unresolved	in part	opened	H1 answers it; as 44
+QA-067	The end of a group of modules	unresolved	contract	group	how a group is known, when it ends; AQ-09
+QA-068	A driver stays after the program that started it	preserve	contract	contract	AQ-06
+QA-069	A program detaches from the Shell	mandatory	demonstrated	-	T24 a
+QA-070	A program goes on in its own process without telling anybody	unresolved	contract	contract	AQ-10
+QA-071	A library runs the main code of a program	unresolved	contract	contract	AQ-11
+QA-072	A handler or service without a command	proposed	not verified	process	a service without a command
+QA-073	Several sessions of one program at once	unresolved	not verified	run	several sessions
+QA-074	The same program runs several times at once	mandatory	in part	run	T23; code shared by several runs can not be built
+QA-075	Start from Workbench, from startup scripts and with Run	mandatory	in part	run	scripts and Shell; Workbench only for F83
+QA-076	system(), Execute() and popen() from a C program	mandatory	not verified	run	system() and the like
+QA-077	Output that was not yet written at a program's end	unresolved	contract	contract	AQ-03
+QA-078	C functions in the earliest code of a program	mandatory	in part	run	T33 p: constructor of a program
+QA-079	First uses at the same moment	mandatory	not verified	run	first uses at one moment
+QA-080	Unloading while others open	mandatory	not verified	waiting	unloading while others open; and F56
+QA-081	Descriptors under simultaneous use	mandatory	in part	run	T06: the race is rare
+QA-082	Memory functions under simultaneous use	mandatory	not verified	run	upstream's mempool, not on the slices
+QA-083	C functions do not take the caller's signals, messages or IoErr()	proposed	in part	run	IoErr() put back by dos; the rest by reading
+QA-084	Settings of a borrowed console go back	proposed	not verified	process	who gives a borrowed console back
+QA-085	A task is removed from outside	proposed	in part	run	lifecycle of RemTask() for threads; F116
+QA-086	A child outlives its parent	mandatory	not verified	run	a child outlives its parent by exit order
+QA-087	A library never sees values that another module left	mandatory	in part	repair	S4 fresh; T22: keys. Slots: a repair of their own exists
+QA-088	Programs built before the change	preserve	not verified	last	programs built before; last in priority by the owner
+QA-089	Public structures, vectors and calling conventions	mandatory	not verified	last	public structures; belongs to consolidation
+QA-090	Existing upstream suites	mandatory	not verified	run	upstream's suites: no run on the slices on record
+QA-091	Results do not depend on byte order, word size or number of CPUs	withdrawn	withdrawn	-	withdrawn
+QA-092	Mesa and its drivers without their substitutes	trial	not verified	run	Mesa runs without F118's crash; without its substitutes not tried
+QA-093	Libraries without norootrellibs	trial	not verified	run	trial
+QA-094	Inference and OpenAL without their own process	trial	not verified	run	trial
+QA-095	Threads of SDL and Regina without handing bases over	trial	not verified	run	trial
+QA-096	Servers and tools that isolate themselves	trial	not verified	run	trial
+QA-097	The two forms of FILE	unresolved	contract	contract	AQ-17
+QA-098	Variables of the link library	unresolved	contract	contract	AQ-20
+QA-099	Time and memory in ordinary use	quality	not verified	run	cost in ordinary use
+QA-100	Each thread has its own signal mask	mandatory	not incorporated	repair	P1 a, signal mask of a thread
+QA-101	A callback that uses another library does not disturb the function that called it	proposed	in part	run	T27 x, q as expected; an assumption
+QA-102	Existing programs that write into their base run side by side	mandatory	demonstrated	-	T23
+QA-103	Destructors of a program can still use the C library	preserve	not verified	run	destructors after main()
+QA-104	Interruption of others, growth and scaling	quality	not verified	run	load, several CPUs
+QA-105	A library's own file stays usable while it is valid	mandatory	in part	module	T07: one base; T07 as passes with the stream asked (experiment)
+QA-106	Supported operations of the C library do not change memory of others	mandatory	demonstrated	-	T18
+QA-107	A program ends while a thread computes	mandatory	not incorporated	limit	a thread that computes; no solution known on any line

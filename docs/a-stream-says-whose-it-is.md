@@ -50,3 +50,36 @@ By reading, before any code. *The plan "ask the stream" was too simple in three 
 **Refuted if** a new note is needed; if a second place outside the operations on streams has to know; if F5 or F6 reach a wrong file or crash; if anything right today becomes wrong.
 
 **Weakest:** if a new stream is made at the very address of a closed one, the old pointer names the new stream. *Neither C nor this can tell.* And between the look-up and the use the holder can end, as with every number today.
+
+## 5. Results
+
+2026-12-30. Hosted x86_64, one CPU; the cases three times, the suite once. [Evidence](evidence/part-2/a-stream-says-whose-it-is.txt), [patch](../patches/part-2/experiments/stream-asks.diff), [test](../tests/part-2/streams.c). **A control for T07 and T20 is still running** (below).
+
+| | Outcome |
+| --- | --- |
+| **F1, F3, F4** | **held,** 7 pairs of forms, 3 of 3 |
+| **F2** | **held:** a number stays refused |
+| **F5** | **held, and more than predicted.** Where X has a base for each client, `slice-4` wrote the old stream's text *into the other file and reported success*. Now it is refused |
+| **F6** | **held.** *Where X has a base for each client the stream is A's, and goes on* |
+| **F7, F8** | **held** |
+| **F9** | held for one client; *two in turn were not run in this test* |
+| **F10** | **held.** While A lives, the other program writes into A's file. After A's end it is refused, 3 of 3; `slice-4` read memory that had been given back, and mostly reported success |
+| **F11** | 97 verdicts that could be compared with our earlier campaign on `slice-4`: none differs |
+| **F12** | **held.** A program: 12 ticks for a million `fputc()`, before and after. A library, its own stream: 16 and 15 to 16. Its client's stream: 22 to 25, before 22 to 24 |
+| *added* **F13,** a child of `vfork()` whose stream a library uses | child and parent each in their own file, as before |
+
+**The question is answered with yes, as long as the opener is another one than who calls.** Nothing is stored that was not there, and only the operations on streams know of it: 116 lines more, 33 less, in 21 files; most of these are one word. *It is not "less code", as the [scopes](scopes-of-state.md#9-a-next-step-if-wanted) had predicted.*
+
+### An error of our first version
+
+It asked for 0, 1 and 2 *before* it asked whether the stream was alive, and so read the number out of memory that had been given back. F10 found it. Now nothing in a stream counts before it was found with its opener. *All results are from the second version; the suite was begun again.*
+
+### Where it does not hold
+
+- **An address is not an identity.** The stream notes the *address* of its opener's state. When A has ended, B's state can be made at the same address. Then the old stream looks like B's own, and is not checked. **T07 *bs each* fails in this way: the library's line stands in B's file, in silence.** *The cause is derived by reading and not shown.* It fits that this verdict [comes and goes](slice-4-libraries.md#9-other-targets) on `slice-4` too.
+- Two ways out, *neither built:* check one's own streams as well, which would cost every program time; or note the opener's *name*, which is never used again, in place of the address. The second is the same field with another content.
+- A stream made at the very address of a closed one, and an end between look-up and use: as said in section 4.
+
+### For the owner
+
+**F10 is a widening.** A program can use a stream that another program gave it, while that one lives. It harms nobody who did not give it, but nobody had asked for it. *It follows from the rule, and to forbid it would need an exception.*

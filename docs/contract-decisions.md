@@ -2,6 +2,20 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the fourth step is taken as a base, its memory on condition; the fifth is studied on paper
+
+Owner, on the [results of the fourth step](keeping-and-streams.md#6-results).
+
+- **Taken as an experimental base.** The part on memory **on condition** that K6 is resolved or expressly deliberated.
+- **The fifth step: a conceptual study, no implementation now.** With special attention to:
+  - K6, keeping ownership, purpose and custody apart;
+  - F135 for numbers, without harm to isolation;
+  - which message is still missing for the second part of memory, and why the mechanism of the second step would not be enough;
+  - how the purpose of a resource can be said in a natural way, *not tied to the form of the library and without compensating mechanisms.*
+- The contracts in force stay. What is incomplete in the fourth step [is listed](keeping-and-streams.md#10-incomplete-for-the-audit-at-the-end-of-a5) for the audit at the end of A5.
+
+*Answer:* [what a resource is for](what-a-resource-is-for.md). *For the owner to judge.*
+
 ## 2026-12-30: K6 is a regression not yet deliberated; no guarantee is dropped without a decision
 
 Owner, on a case that the [fourth step](keeping-and-streams.md#a-regression-not-yet-deliberated-k6) foresaw and showed. *Reservations put on record. H1 is not widened, and the fourth step is not interrupted.*

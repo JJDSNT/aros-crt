@@ -107,7 +107,7 @@ T30 *e*: each program forgets a block of 20,000 bytes, the library stays. Bytes 
 
 ## 7. Criteria for closing, proposed
 
-> **Set by the owner, 2026-12-30:** the audit at the end of A5 confronts the joined implementation with the contracts in force *and with every guarantee shown before*. [None is given up without an express evaluation and decision](contract-decisions.md#2026-12-30-k6-is-a-regression-not-yet-deliberated-no-guarantee-is-dropped-without-a-decision). The [guarantees of the earlier lines](guarantees-recovered.md) and the regressions in the [findings](../AI_context/findings.md), K6 among them, belong to its list.
+> **Set by the owner, 2026-12-30:** the audit at the end of A5 confronts the joined implementation with the contracts in force *and with every guarantee shown before*. [None is given up without an express evaluation and decision](contract-decisions.md#2026-12-30-k6-is-a-regression-not-yet-deliberated-no-guarantee-is-dropped-without-a-decision). The [guarantees of the earlier lines](guarantees-recovered.md) and the regressions in the [findings](../AI_context/findings.md), K6 among them, belong to its list; so does [what step 4 left incomplete](keeping-and-streams.md#10-incomplete-for-the-audit-at-the-end-of-a5).
 
 *For the owner. They follow [the measure of A5](closing-the-evolution.md#2-the-measure-fact-conservation-consequence) and judge the whole, not single tests.*
 

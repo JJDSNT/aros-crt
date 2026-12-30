@@ -151,3 +151,22 @@ By the owner: noted, **not looked into now.**
 - Numbers of files: refused, as before. H3, H6 and H8 stay short as named in steps 2 and 3.
 - `freopen()` of somebody else's stream was left out in the trial and is left out here.
 - A result of an experiment, no qualification.
+
+## 10. Incomplete, for the audit at the end of A5
+
+*Listed by [decision of the owner](contract-decisions.md#2026-12-30-the-fourth-step-is-taken-as-a-base-its-memory-on-condition-the-fifth-is-studied-on-paper), who has taken this step as a base, its memory on condition of K6.*
+
+| | What | State |
+| --- | --- | --- |
+| **I1** | K6 (F139): a block of somebody who did not open the library | **regression; condition on the memory part.** [Ways on paper](what-a-resource-is-for.md#2-k6-custody) |
+| **I2** | the second part of a library's memory, *for others* | not built; [what is missing](what-a-resource-is-for.md#5-the-missing-message) |
+| **I3** | numbers of files handed on (F135) | refused, as before; [on paper](what-a-resource-is-for.md#4-f135-a-number) |
+| **I4** | H3, H6, H8 | short, as named in steps 2 and 3 |
+| **I5** | one's own closed stream leads to one's own next file | as before; accepted by nobody yet |
+| **I6** | the opener ends between look-up and use of a stream | not tried |
+| **I7** | a new stream at the very address of an old one | not tried |
+| **I8** | F9 with two clients in turn; `freopen()` of another's stream | not run |
+| **I9** | two loadings at the same address | did not come up in this step |
+| **I10** | K3, 16 bytes less for a block; S6, within 5 % | not measured; clock too coarse |
+| **I11** | the suite | one run |
+| **I12** | several CPUs, m68k | not run |

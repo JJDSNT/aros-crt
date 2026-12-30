@@ -10,6 +10,7 @@ Owner. *Authorized as an experiment; no contract is changed, nothing goes upstre
 - **The ring is a candidate.** Whether it is needed is judged apart from the responsibility that it serves.
 - To be shown: the run keeps its identity whichever task has its record; the end is told once and at the right moment; it goes with what `RemTask()` and `Forbid()` allow; simplicity and cost beside the alternatives already studied; no dependence on model J.
 - Growth of allocations stays for the evaluation under H5. Temporary limits of H6 and H8 stay explicit.
+- **Programs linked before do not decide the choice** (owner, same day, after the first runs). An old `libpthread` in a program makes false messages: that is on record, and is treated later. The alternatives are compared with programs linked with the new SDK, by coherence of the architecture, correctness, simplicity and cost. *That old programs do not fail silently* stays required.
 
 [The step](last-use-in-aros.md).
 

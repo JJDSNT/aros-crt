@@ -17,9 +17,9 @@ struct TaskPlace { struct MinNode tl_Node; struct TaskPlace *tl_Next, *tl_Prev; 
 #define T 12
 #define DEEP 4
 #define RUNS 100000
-struct Task { int state, deep, plain, maker; IPTR run[DEEP + 1]; struct TaskPlace *frame[DEEP + 1], *offer; };     /* 0 none, 1 made and not run, 2 runs */
+struct Task { int state, deep, plain, maker; IPTR run[DEEP + 1]; struct TaskPlace *frame[DEEP + 1], *offer; };     /* 0 none, 3 being made, 1 made and not run, 2 runs */
 static struct Task t[T]; static struct MinList all; static IPTR last;
-static int works[RUNS], told[RUNS]; static struct Task *first[RUNS]; static long tells, moved, stood, takes;
+static int works[RUNS], told[RUNS]; static struct Task *first[RUNS]; static long cut, tells, moved, stood, takes;
 static void die(const char *w, IPTR r) { printf("WRONG: %s, run %lu\n", w, (unsigned long)r); exit(1); }
 static void is(IPTR r, BOOL now, struct TaskRecord *rec)       /* the referee: works[] is already lowered */
 {
@@ -40,12 +40,22 @@ static void enter(struct Task *m, BOOL fresh)
     m->frame[m->deep] = p;
 }
 static void leave(struct Task *m) { struct TaskPlace *p = m->frame[m->deep]; IPTR r = m->run[m->deep]; works[r]--; is(r, place_Leave(&all, p), &p->tl_Record); drop(p); m->frame[m->deep] = NULL; }
-static void others(struct Task *v, struct Task *me, int had)
+static struct Task *making(struct Task *m) { int i; for (i = 0; i < T; i++) if (t[i].state == 3 && t[i].maker == m - t) return &t[i]; return NULL; }
+static int plainrun(struct Task *v) { return v->plain && v->run[0]; }
+/* as places_OtherGoes() in run.c: v is struck out as a plain worker first, stops, and then its places are left */
+static void others(struct Task *v, struct Task *me)
 {
-    struct TaskPlace p; int i;
-    if (place_StandIn(&all, &p, v, me)) { IPTR r = p.tl_Run; BOOL n; stood++; others(v, me, 1); works[r]--; n = place_Leave(&all, &p); is(r, n, &p.tl_Record); return; }
-    { IPTR r = v->run[0]; BOOL n = FALSE; int pl = v->plain && !had && r; if (pl) { works[r]--; n = place_PlainEnds(&all, v, r); }
-      for (i = 0; i <= DEEP; i++) if (v->frame[i]) drop(v->frame[i]); if (v->offer) drop(v->offer); memset(v, 0, sizeof *v); if (pl) is(r, n, NULL); }
+    struct TaskPlace p; int i; struct Task *b;
+    if (place_StandIn(&all, &p, v, me)) { IPTR r = p.tl_Run; BOOL n; stood++; others(v, me); works[r]--; n = place_Leave(&all, &p); is(r, n, &p.tl_Record); return; }
+    {
+        IPTR r = plainrun(v) ? v->run[0] : 0; BOOL n = FALSE;
+        if (r) { n = place_PlainEnds(&all, v, r); works[r]--; }
+        for (i = 0; i <= DEEP; i++) { if (v->frame[i]) drop(v->frame[i]); }
+        if (v->offer) drop(v->offer);
+        if ((b = making(v))) { drop(b->offer); memset(b, 0, sizeof *b); cut++; }
+        memset(v, 0, sizeof *v);
+        if (r) is(r, n, NULL);
+    }
 }
 static void life(int steps)
 {
@@ -55,6 +65,8 @@ static void life(int steps)
     for (s = 0; s < steps || ({ int l = 0; for (i = 0; i < T; i++) l += t[i].state != 0; l; }); s++)
     {
         struct Task *a = &t[rand() % T], *b = &t[rand() % T]; int what = s < steps ? rand() % 10 : 5 + rand() % 4;
+        if (a->state == 3) { struct Task *m = &t[a->maker]; if (rand() % 4) { if (place_Launch(&all, m, a, a) != a->run[0]) die("no place at the launch", a->run[0]); a->state = 1; } else { a->state = 2; enter(a, FALSE); } continue; }   /* else: it runs before that, on another CPU */
+        if (making(a)) { if (what == 8 && b != a && b->state == 2 && !making(b)) others(a, b); continue; }
         if (a->state == 1) { a->state = 2; enter(a, FALSE); continue; }
         if (!a->state) { if (s < steps && what < 3) { a->state = 2; if (what) enter(a, FALSE); else { a->plain = 1; a->run[0] = last += 2; works[a->run[0]]++; first[a->run[0]] = a; } } continue; }
         if (what < 3 && !b->state)                                  /* a thread, for the run in which a works now */
@@ -62,14 +74,13 @@ static void life(int steps)
             IPTR r = a->run[a->deep]; struct TaskPlace *p = fresh_();
             place_Offer(&all, p, a, r, b, r); works[r]++;
             if (rand() % 8 == 0) { works[r]--; is(r, place_Leave(&all, p), &p->tl_Record); drop(p); continue; }      /* it can not be made */
-            if (rand() % 4) { if (place_Launch(&all, a, b, b) != r) die("no place at the launch", r); }              /* else: it runs before that, on another CPU */
-            b->state = 1; b->run[0] = r; b->offer = p; if (!p->tl_Task) { b->state = 2; enter(b, FALSE); }
+            b->state = 3; b->maker = a - t; b->run[0] = r; b->offer = p;
         }
         else if (what < 5 && a->deep < DEEP && !a->plain) { a->deep++; enter(a, TRUE); }
         else if (what < 7 && a->deep) { leave(a); a->deep--; }
         else if (what == 7 && !a->deep && !a->plain) { leave(a); memset(a, 0, sizeof *a); }
-        else if (what == 8 && b != a && b->state && s % 3 == 0) others(b, a, 0);
-        else if (what == 8 && s % 3 == 1) others(a, NULL, 0);
+        else if (what == 8 && b != a && (b->state & 3) && b->state != 3 && s % 3 == 0) others(b, a);
+        else if (what == 8 && s % 3 == 1) others(a, NULL);
     }
     for (IPTR r = 3; r <= last; r += 2) if (told[r] != 1) die("never told", r);
     if (all.mlh_Head->mln_Succ) die("a place is left", 0);
@@ -93,6 +104,6 @@ int main(int argc, char **argv)
     }
     int n = atoi(argv[1]), i; srand(4711);
     for (i = 0; i < n; i++) life(atoi(argv[2]));
-    printf("%d lives: %ld last uses told, once each and at the right moment; %ld of a run whose record was handed on; %ld places taken by the task they were made for; %ld taken over in RemTask()\n", n, tells, moved, takes, stood);
+    printf("%d lives: %ld last uses told, once each and at the right moment; %ld of a run whose record was handed on; %ld places taken by the task they were made for; %ld taken over in RemTask(), %ld makers removed in the middle of making\n", n, tells, moved, takes, stood, cut);
     return 0;
 }

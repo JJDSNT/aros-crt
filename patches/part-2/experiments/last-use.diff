@@ -1,0 +1,677 @@
+diff --git a/compiler/crt/posixc/__vfork.c b/compiler/crt/posixc/__vfork.c
+index 9752d23c..ca0d5394 100644
+--- a/compiler/crt/posixc/__vfork.c
++++ b/compiler/crt/posixc/__vfork.c
+@@ -524,6 +524,8 @@ static void parent_createchild(struct vfork_data *udata)
+     {
+         D(bug("__vfork: Child could not be created\n"));
+         child_over(udata);
++        if (TASKRES_HASPLACES(TaskResBase))
++            LeaveTaskRun(&udata->childs);
+         FreeSignal(udata->parent_signal);
+         /* Something went wrong, return -1 */
+         FreeMem(udata, sizeof(struct vfork_data));
+@@ -577,6 +579,8 @@ static BOOL child_begin(struct vfork_data *udata, struct PosixCIntBase *PosixCBa
+     else
+         right = FALSE;
+     BeginTaskRun(udata->parent_name);
++    if (TASKRES_HASPLACES(TaskResBase))
++        OfferTaskRun(&udata->childs, udata->name, udata);        /* not before: we do not work in that name for ourselves */
+ 
+     if (right)
+     {
+@@ -590,6 +594,8 @@ static BOOL child_begin(struct vfork_data *udata, struct PosixCIntBase *PosixCBa
+     }
+     if (!right && udata->state)
+         __posixc_unusestate(udata->state);
++    if (!right && TASKRES_HASPLACES(TaskResBase))
++        LeaveTaskRun(&udata->childs);
+     return right;
+ }
+ 
+@@ -608,6 +614,8 @@ static void parent_enterpretendchild(struct vfork_data *udata)
+     /* This task works for the child now. All else follows from the name; the other tasks of the program see nothing of it */
+     udata->state->vfork = udata;
+     BeginTaskRun(udata->name);
++    if (TASKRES_HASPLACES(TaskResBase))
++        EnterTaskRun(&udata->parents, FALSE);
+ 
+     /* exit() of the child ends the child */
+     __stdc_program_startup(udata->parent_newexitjmp, &udata->child_error);
+@@ -662,6 +670,8 @@ static void parent_leavepretendchild(struct vfork_data *udata)
+     udata->state->of = NULL;        /* a program started by exec() can outlive us */
+     BeginTaskRun(udata->parent_name);
+     child_over(udata);
++    if (TASKRES_HASPLACES(TaskResBase))
++        LeaveTaskRun(&udata->parents);
+ 
+     D(bug("parent_leavepretendchild: leaving\n"));
+ }
+diff --git a/compiler/crt/posixc/__vfork.h b/compiler/crt/posixc/__vfork.h
+index fa5b20ec..b7d3d673 100644
+--- a/compiler/crt/posixc/__vfork.h
++++ b/compiler/crt/posixc/__vfork.h
+@@ -12,6 +12,7 @@
+ #include <setjmp.h>
+ #include <sys/types.h>
+ #include <aros/startup.h>
++#include <resources/task.h>
+ 
+ #include "__fdesc.h"
+ 
+@@ -19,6 +20,7 @@ struct PosixCIntBase;
+ 
+ struct vfork_data
+ {
++    struct TaskPlace childs, parents;       /* TEST BUILD: who works in that name: the launcher, and the parent's task as long as it pretends */
+     IPTR name, parent_name;                 /* CurrentTaskRun() of the child, of the parent */
+     struct __posixc_state *state;           /* of the child */
+     APTR stdc_child;                        /* what it has in stdc.library */
+diff --git a/compiler/pthread/pthread_create.c b/compiler/pthread/pthread_create.c
+index 0a96017e..41ae0df0 100644
+--- a/compiler/pthread/pthread_create.c
++++ b/compiler/pthread/pthread_create.c
+@@ -342,6 +342,8 @@ static void StarterFunc(void)
+         TaskUsersMore(&_pthread_users);
+         // the thread of a library works for the library, also if a client's call makes it; that of a program for whom its maker works
+         inf->run = TASKRES_ISMODULE(_pthread_run) ? _pthread_run : CurrentTaskRun();
++        if (TASKRES_HASPLACES(TaskResBase))
++            OfferTaskRun(&inf->place, inf->run, inf);
+     }
+ #endif
+     // start the child thread
+@@ -371,7 +373,13 @@ static void StarterFunc(void)
+     {
+ #if defined(__AROS__)
+         if (_pthread_taskres)
++        {
++            struct Library *TaskResBase = _pthread_taskres;
++
++            if (TASKRES_HASPLACES(TaskResBase))
++                LeaveTaskRun(&inf->place);
+             TaskUsersLess(&_pthread_users);
++        }
+ #endif
+         inf->parent = NULL;
+         _pthread_free_affinity(affinity);
+diff --git a/compiler/pthread/pthread_intern.h b/compiler/pthread/pthread_intern.h
+index 5f84e92f..bd65ae49 100644
+--- a/compiler/pthread/pthread_intern.h
++++ b/compiler/pthread/pthread_intern.h
+@@ -44,6 +44,9 @@
+ #include <signal.h>
+ #include <stdlib.h>
+ 
++#ifdef __AROS__
++#include <resources/task.h>
++#endif
+ #include "pthread.h"
+ #include "debug.h"
+ 
+@@ -128,6 +131,7 @@ typedef struct
+     volatile LONG out;                  // it has left the code without a word to us: Exit(), RemTask()
+     pthread_mutex_t *volatile waits;    // for this one
+     volatile BOOL given;                // whose holder, main(), is over
++    struct TaskPlace place;             // TEST BUILD: its place in that run until it has one in dos.library's frame
+ #endif
+ } ThreadInfo;
+ 
+diff --git a/rom/dos/callprogram.c b/rom/dos/callprogram.c
+index de391a87..15277243 100644
+--- a/rom/dos/callprogram.c
++++ b/rom/dos/callprogram.c
+@@ -76,8 +76,11 @@ ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process
+ }
+ 
+ /* TEST BUILD. For a process, which is one program for all its life: RunCommand() is not there to say when it is over */
+-IPTR ProgramBegins(void)
++IPTR ProgramBegins(struct TaskPlace *place)
+ {
++    /* made for the run of somebody else, a thread: that one does not end with it */
++    if (TASKRES_HASPLACES(TaskResBase) && EnterTaskRun(place, FALSE))
++        return 0;
+     return TASKRES_HASTELL(TaskResBase) ? CurrentTaskRun() : 0;
+ }
+ 
+@@ -86,3 +89,10 @@ void ProgramIsOver(IPTR run)
+     if (run)
+         TellTaskRun(TNA_RUNENDS, run);
+ }
++
++/* and it does nothing more in that run */
++void ProcessIsOver(struct TaskPlace *place)
++{
++    if (TASKRES_HASPLACES(TaskResBase))
++        LeaveTaskRun(place);
++}
+diff --git a/rom/dos/createnewproc.c b/rom/dos/createnewproc.c
+index e0dc67b9..0c3c4428 100644
+--- a/rom/dos/createnewproc.c
++++ b/rom/dos/createnewproc.c
+@@ -23,6 +23,7 @@
+ #include <proto/m68kemu.h>
+ 
+ #include "dos_intern.h"
++#include <resources/task.h>
+ #include LC_LIBDEFS_FILE
+ #include <string.h>
+ 
+@@ -822,7 +823,8 @@ static void DosEntry(void)
+ {
+     struct Process *me = (struct Process *)FindTask(NULL);
+     LONG result;
+-    IPTR run = 0;
++    IPTR run = 0, named;
++    struct TaskPlace place;
+     ULONG argSize = me->pr_Arguments ? strlen(me->pr_Arguments) : 0;
+     APTR DOSBase;
+     APTR initialPC;
+@@ -858,6 +860,8 @@ static void DosEntry(void)
+         Alert(AT_DeadEnd | AG_OpenLib | AO_DOSLib);
+     }
+ 
++    named = ProgramBegins(&place);
++
+ #if !defined(__mc68000__)
+     /* Check if this is an m68k hunk binary and route through emulator */
+     {
+@@ -898,7 +902,7 @@ static void DosEntry(void)
+ #endif
+ 
+     /* Call entry point of our process, remembering stack in its pr_ReturnAddr */
+-    run = ProgramBegins();
++    run = named;
+     result = CallProgram(me->pr_Arguments, argSize, initialPC, me);
+ skip_native_entry:
+ 
+@@ -1020,6 +1024,8 @@ skip_native_entry:
+         me->pr_CLI = BNULL;
+     }
+ 
++    ProcessIsOver(&place);
++
+     /* Synchronous completion must be before
+      * PRF_NOTIFYONDEATH, in case both were
+      * enabled.
+diff --git a/rom/dos/dos_intern.h b/rom/dos/dos_intern.h
+index 777a652d..0b9f8fb5 100644
+--- a/rom/dos/dos_intern.h
++++ b/rom/dos/dos_intern.h
+@@ -159,7 +159,9 @@ extern struct DosPacket *BCPL_WaitPkt(struct Process *me);
+ 
+ ULONG CallEntry(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
+ ULONG CallProgram(STRPTR argptr, ULONG argsize, LONG_FUNC entry, struct Process *me);
+-IPTR ProgramBegins(void);
++struct TaskPlace;
++IPTR ProgramBegins(struct TaskPlace *);
++void ProcessIsOver(struct TaskPlace *);
+ void ProgramIsOver(IPTR run);
+ 
+ struct MsgPort *RunHandler(struct DeviceNode *deviceNode, const char *path, struct DosLibrary *DOSBase);
+diff --git a/rom/dos/runcommand.c b/rom/dos/runcommand.c
+index 4e1144e6..6ae2fb0e 100644
+--- a/rom/dos/runcommand.c
++++ b/rom/dos/runcommand.c
+@@ -99,6 +99,8 @@
+     APTR seccookie = NULL;
+     IPTR former = 0;
+     struct TaskWords slots;
++    struct TaskPlace place;
++    BOOL places = TASKRES_HASPLACES(TaskResBase);
+     struct Library *M68KEmuBase = NULL;
+ 
+     ASSERT_VALID_PROCESS(me);
+@@ -161,7 +163,11 @@
+ 
+     if (TASKRES_HASRUNS(TaskResBase))
+     {
+-        former = BeginTaskRun(0);
++        former = CurrentTaskRun();
++        if (places)
++            EnterTaskRun(&place, TRUE);
++        else
++            BeginTaskRun(0);
+         KeepTaskWords(&slots);  /* TEST BUILD: a program writes into the words of its caller; they come back after it, as until 2023 */
+     }
+ 
+@@ -184,6 +190,8 @@
+         LONG result2 = IoErr();
+         EndTaskRun(former);
+         PutBackTaskWords(&slots);
++        if (places)
++            LeaveTaskRun(&place);       /* TEST BUILD: unless a thread goes on in it, this was its last use */
+         SetIoErr(result2);
+     }
+     if (seccookie)
+diff --git a/rom/lddemon/lddemon.c b/rom/lddemon/lddemon.c
+index 7f771f10..d140b0bb 100644
+--- a/rom/lddemon/lddemon.c
++++ b/rom/lddemon/lddemon.c
+@@ -851,13 +851,18 @@ AROS_LH1(void, RemLibrary,
+     BOOL runs = TASKRES_HASRUNS(TaskResBase);
+     IPTR former = 0;
+     struct TaskWords saved;
++    struct TaskPlace place;
++    BOOL places = TASKRES_HASPLACES(TaskResBase);
+ 
+     Forbid();
+     if (runs)
+     {
+         former = CurrentTaskRun();
+         KeepTaskWords(&saved);
+-        BeginTaskRun(0);
++        if (places)
++            EnterTaskRun(&place, TRUE);
++        else
++            BeginTaskRun(0);
+     }
+     /* calling ExpungeLib: library ends up in D0 and A6 for compatibility */
+     seglist = AROS_CALL1(BPTR, __AROS_GETVECADDR(library, 3),
+@@ -868,6 +873,8 @@ AROS_LH1(void, RemLibrary,
+     {
+         BeginTaskRun(former);
+         PutBackTaskWords(&saved);
++        if (places)
++            LeaveTaskRun(&place);
+     }
+     if( seglist )
+     {
+diff --git a/rom/task/mmakefile.src b/rom/task/mmakefile.src
+index c7b88aa8..de4e13c8 100644
+--- a/rom/task/mmakefile.src
++++ b/rom/task/mmakefile.src
+@@ -55,11 +55,13 @@ TASKRES_FUNCS :=             \
+         AddTaskNotifyHook    \
+         RemTaskNotifyHook    \
+         SetTaskAffinity
++#USER_CPPFLAGS += -DPLACES_SEARCH
+ 
+ TASKRES_FILES :=             \
+         task_init            \
+         task_execfuncs       \
+         task_support         \
++        places_core          \
+         run notify_core      \
+         $(TASKRES_FUNCS)
+ 
+diff --git a/rom/task/places_core.c b/rom/task/places_core.c
+new file mode 100644
+index 00000000..1768ceb4
+--- /dev/null
++++ b/rom/task/places_core.c
+@@ -0,0 +1,99 @@
++/* TEST BUILD, see places_core.h. The caller holds the lock around each call */
++#include "places_core.h"
++#define EACH(all, p) for (p = (struct TaskPlace *)(all)->mlh_Head; p->tl_Node.mln_Succ; p = (struct TaskPlace *)p->tl_Node.mln_Succ)
++static void in(struct MinList *all, struct TaskPlace *p) { p->tl_Node.mln_Succ = all->mlh_Head; p->tl_Node.mln_Pred = (struct MinNode *)&all->mlh_Head; all->mlh_Head->mln_Pred = &p->tl_Node; all->mlh_Head = &p->tl_Node; }
++static void out(struct TaskPlace *p) { p->tl_Node.mln_Pred->mln_Succ = p->tl_Node.mln_Succ; p->tl_Node.mln_Succ->mln_Pred = p->tl_Node.mln_Pred; }
++static struct TaskPlace *of(struct MinList *all, IPTR run) { struct TaskPlace *p; EACH(all, p) if (p->tl_Run == run) return p; return NULL; }
++static void handon(struct TaskPlace *from, struct TaskPlace *to) { if (from->tl_Keeps) { to->tl_Record = from->tl_Record; to->tl_Record.tr_Moved++; to->tl_Keeps = TRUE; from->tl_Keeps = FALSE; } }
++
++void place_Put(struct MinList *all, struct TaskPlace *p, struct Task *who, IPTR run, BOOL fresh)
++{
++    struct TaskPlace *o = fresh ? NULL : of(all, run);
++
++    p->tl_Task = who; p->tl_Maker = NULL; p->tl_User = NULL; p->tl_Run = run; p->tl_Keeps = !o;
++    p->tl_Record.tr_First = who; p->tl_Record.tr_Plain = NULL; p->tl_Record.tr_Moved = 0;
++#ifndef PLACES_SEARCH
++    if (o) { p->tl_Next = o->tl_Next; p->tl_Prev = o; o->tl_Next->tl_Prev = p; o->tl_Next = p; }
++    else p->tl_Next = p->tl_Prev = p;
++#endif
++    in(all, p);
++}
++
++void place_Offer(struct MinList *all, struct TaskPlace *p, struct Task *maker, IPTR makersrun, APTR user, IPTR run)
++{
++    place_Put(all, p, NULL, run, FALSE);
++    p->tl_Maker = maker; p->tl_User = user;
++    if (p->tl_Keeps && makersrun == run)
++        p->tl_Record.tr_First = p->tl_Record.tr_Plain = maker;
++}
++
++IPTR place_Launch(struct MinList *all, struct Task *maker, struct Task *task, APTR user)
++{
++    struct TaskPlace *p;
++
++    EACH(all, p)
++        if (!p->tl_Task && p->tl_Maker == maker && p->tl_User == user) { p->tl_Task = task; return p->tl_Run; }
++    return 0;
++}
++
++/* p stands where o stood */
++static void instead(struct MinList *all, struct TaskPlace *p, struct TaskPlace *o)
++{
++    p->tl_Run = o->tl_Run; p->tl_Maker = NULL; p->tl_User = NULL; p->tl_Keeps = FALSE;
++#ifndef PLACES_SEARCH
++    if (o->tl_Next == o) p->tl_Next = p->tl_Prev = p;
++    else { p->tl_Next = o->tl_Next; p->tl_Prev = o->tl_Prev; p->tl_Next->tl_Prev = p; p->tl_Prev->tl_Next = p; }
++#endif
++    handon(o, p);
++    out(o); in(all, p);
++    o->tl_Run = 0;              /* who still holds it can not leave with it */
++}
++
++IPTR place_Take(struct MinList *all, struct TaskPlace *p, struct Task *me, APTR user)
++{
++    struct TaskPlace *o;
++
++    EACH(all, o)
++        if (o->tl_User && (o->tl_Task == me || (!o->tl_Task && user && o->tl_User == user)))
++        {
++            instead(all, p, o);
++            p->tl_Task = me;
++            if (!p->tl_Record.tr_First) p->tl_Record.tr_First = me;
++            return p->tl_Run;
++        }
++    return 0;
++}
++
++BOOL place_Leave(struct MinList *all, struct TaskPlace *p)
++{
++    struct TaskPlace *n;
++
++    if (!p->tl_Run) return FALSE;
++    out(p);
++#ifdef PLACES_SEARCH
++    n = of(all, p->tl_Run);
++#else
++    n = p->tl_Next == p ? NULL : p->tl_Next;
++    p->tl_Next->tl_Prev = p->tl_Prev; p->tl_Prev->tl_Next = p->tl_Next;
++#endif
++    if (n) { handon(p, n); return FALSE; }
++    return p->tl_Record.tr_Plain == NULL;
++}
++
++BOOL place_StandIn(struct MinList *all, struct TaskPlace *p, struct Task *task, struct Task *me)
++{
++    struct TaskPlace *o;
++
++    EACH(all, o)
++        if (o->tl_Task == task || (!o->tl_Task && o->tl_Maker == task)) { instead(all, p, o); p->tl_Task = me; return TRUE; }
++    return FALSE;
++}
++
++BOOL place_PlainEnds(struct MinList *all, struct Task *task, IPTR run)
++{
++    struct TaskPlace *p; BOOL last = TRUE;
++
++    EACH(all, p)
++        if (p->tl_Run == run) { last = FALSE; if (p->tl_Keeps && p->tl_Record.tr_Plain == task) p->tl_Record.tr_Plain = NULL; }
++    return last;
++}
+diff --git a/rom/task/places_core.h b/rom/task/places_core.h
+new file mode 100644
+index 00000000..91a828fc
+--- /dev/null
++++ b/rom/task/places_core.h
+@@ -0,0 +1,23 @@
++/* TEST BUILD. Who works in which run, so that its last use can be told: the "ring". places_core.c decides only: it asks for no memory, takes no lock,
++ * and calls nobody. task.resource uses it, and so does tests/part-2/host/places_test.c of aros-crt, word for word.
++ *   1. Whoever works in a run for longer than a call has a place in it (struct TaskPlace, resources/task.h). The memory is his who makes the place.
++ *   2. Who makes a task for a run gives it a place before it exists (an offer). So there is no time in which it is missing.
++ *   3. The places of one run form a ring. Who leaves a ring with others in it is not the last; who is alone is.
++ *   4. One of them keeps the record of the run. If he leaves, it is handed on as it is.
++ *   5. A plain task has no place, for nobody would give it one. If it makes a task for its own run, the record says so: then its end counts too.
++ * With PLACES_SEARCH there is no ring: whether somebody else is there is looked up in the list of all places, that is needed in any case. */
++#ifndef PLACES_CORE_H
++#define PLACES_CORE_H
++#ifndef PLACES_TYPES
++#include <exec/lists.h>
++#include <resources/task.h>
++#endif
++void place_Put(struct MinList *all, struct TaskPlace *p, struct Task *who, IPTR run, BOOL fresh);
++void place_Offer(struct MinList *all, struct TaskPlace *p, struct Task *maker, IPTR makersrun, APTR user, IPTR run);
++/* A new task takes the place that was made for it: at its launch (into the offered one), and when it runs (into one of its own). 0: there is none */
++IPTR place_Launch(struct MinList *all, struct Task *maker, struct Task *task, APTR user);
++IPTR place_Take(struct MinList *all, struct TaskPlace *p, struct Task *me, APTR user);
++BOOL place_Leave(struct MinList *all, struct TaskPlace *p);                             /* TRUE: that was the last use of p->tl_Run */
++BOOL place_StandIn(struct MinList *all, struct TaskPlace *p, struct Task *task, struct Task *me);   /* p takes over one place of a task that goes. FALSE: it has none */
++BOOL place_PlainEnds(struct MinList *all, struct Task *task, IPTR run);                 /* a plain task in its own run. TRUE: that was the last use */
++#endif
+diff --git a/rom/task/run.c b/rom/task/run.c
+index 605e76c6..b92fd3ee 100644
+--- a/rom/task/run.c
++++ b/rom/task/run.c
+@@ -2,6 +2,7 @@
+ #include <aros/libcall.h>
+ #include <proto/task.h>
+ #include "task_intern.h"
++#include "places_core.h"
+ #define RUN(t) (*(IPTR *)&GetIntETask(t)->iet_RT)
+ /* Odd: a program, or a task. Even: a loaded module, named by the address of its code (lddemon) */
+ static IPTR NewRun(struct TaskResBase *TaskResBase) { IPTR n; Forbid(); n = (TaskResBase->trb_Run += 2) | 1; Permit(); return n; }
+@@ -87,3 +88,80 @@ AROS_LH2(VOID, TellTaskRun, AROS_LHA(ULONG, action, D0), AROS_LHA(IPTR, run, D1)
+     if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, action, FindTask(NULL), NULL, NULL, run, 0);
+     AROS_LIBFUNC_EXIT
+ }
++/* TEST BUILD: the last use of a run, see places_core.h. task_ListLock() is held for a few pointers, and never while somebody is told */
++static void LastUse(struct TaskResBase *TaskResBase, IPTR run, struct TaskRecord *record)
++{
++    if (!IsMinListEmpty(&TaskResBase->trb_Notify.np_Hooks)) taskres_NotifyTasks(TaskResBase, TNA_LASTUSE, FindTask(NULL), record ? record->tr_First : NULL, NULL, run, record ? record->tr_Moved : 0);
++}
++static void Leave(struct TaskResBase *TaskResBase, struct TaskPlace *place)
++{
++    BOOL last;
++    task_ListLock(TaskResBase); last = place_Leave(&TaskResBase->trb_Places, place); task_ListUnlock(TaskResBase);
++    if (last) LastUse(TaskResBase, place->tl_Run, &place->tl_Record);
++}
++/* The running task works in a run from here until LeaveTaskRun(). fresh: in a new one. Else in the one for which it was made, if its maker said so: then TRUE; or else in its own */
++AROS_LH2(BOOL, EnterTaskRun, AROS_LHA(struct TaskPlace *, place, A0), AROS_LHA(BOOL, fresh, D0), struct TaskResBase *, TaskResBase, 31, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL); IPTR run = 0;
++    if (fresh) RUN(me) = NewRun(TaskResBase);
++    else
++    {
++        task_ListLock(TaskResBase); run = place_Take(&TaskResBase->trb_Places, place, me, me->tc_UserData); task_ListUnlock(TaskResBase);
++        if (run) { RUN(me) = run; return TRUE; }
++        RunNow(TaskResBase);
++    }
++    task_ListLock(TaskResBase); place_Put(&TaskResBase->trb_Places, place, me, RUN(me), fresh); task_ListUnlock(TaskResBase);
++    return FALSE;
++    AROS_LIBFUNC_EXIT
++}
++AROS_LH1(VOID, LeaveTaskRun, AROS_LHA(struct TaskPlace *, place, A0), struct TaskResBase *, TaskResBase, 32, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL);
++    if (place->tl_Task == me && RUN(me) == place->tl_Run) RUN(me) = 0;  /* else its end would be told once more by RemTask() */
++    Leave(TaskResBase, place);
++    AROS_LIBFUNC_EXIT
++}
++/* The running task is about to make one for run, with user as its tc_UserData. If that fails: LeaveTaskRun(). Not for the run of a module: its end is that of its code */
++AROS_LH3(VOID, OfferTaskRun, AROS_LHA(struct TaskPlace *, place, A0), AROS_LHA(IPTR, run, D0), AROS_LHA(APTR, user, A1), struct TaskResBase *, TaskResBase, 33, Task)
++{
++    AROS_LIBFUNC_INIT
++    struct Task *me = FindTask(NULL);
++    place->tl_Task = NULL; place->tl_Run = 0;
++    if (!(run & 1)) return;
++    task_ListLock(TaskResBase); place_Offer(&TaskResBase->trb_Places, place, me, RUN(me), user, run); task_ListUnlock(TaskResBase);
++    AROS_LIBFUNC_EXIT
++}
++/* The run of a plain task, if it has one */
++static IPTR PlainEnds(struct TaskResBase *TaskResBase, struct Task *task)
++{
++    IPTR run = GetETask(task) ? RUN(task) : 0; BOOL last;
++    if (!(run & 1)) return 0;
++    task_ListLock(TaskResBase); last = place_PlainEnds(&TaskResBase->trb_Places, task, run); task_ListUnlock(TaskResBase);
++    return last ? run : 0;
++}
++/* The running task ends in the middle of its runs: its places are in its own frames, that are still there */
++void places_SelfGoes(struct TaskResBase *TaskResBase)
++{
++    struct Task *me = FindTask(NULL); struct TaskPlace place; BOOL more; IPTR run = PlainEnds(TaskResBase, me);
++    if (run) LastUse(TaskResBase, run, NULL);
++    for (;;)
++    {
++        task_ListLock(TaskResBase); more = place_StandIn(&TaskResBase->trb_Places, &place, me, NULL); task_ListUnlock(TaskResBase);
++        if (!more) break;
++        Leave(TaskResBase, &place);
++    }
++    if (GetETask(me)) RUN(me) = 0;
++}
++/* Another one: it has worked until exec has removed it, and its frames are gone then. So we stand in for it, place by place, and leave when it is gone */
++static void Others(struct Task *task, struct TaskResBase *TaskResBase, struct ExecBase *SysBase)
++{
++    struct TaskPlace place; BOOL more; IPTR run;
++    task_ListLock(TaskResBase); more = place_StandIn(&TaskResBase->trb_Places, &place, task, FindTask(NULL)); task_ListUnlock(TaskResBase);
++    if (more) { Others(task, TaskResBase, SysBase); Leave(TaskResBase, &place); return; }
++    run = PlainEnds(TaskResBase, task);
++    AROS_CALL1(void, TaskResBase->trb_RemTask, AROS_LCA(struct Task *, task, A1), struct ExecBase *, SysBase);
++    if (run) LastUse(TaskResBase, run, NULL);
++}
++void places_OtherGoes(struct Task *task, struct TaskResBase *TaskResBase, struct ExecBase *SysBase) { Others(task, TaskResBase, SysBase); }
+diff --git a/rom/task/task.conf b/rom/task/task.conf
+index 95e6782f..d8a031bb 100644
+--- a/rom/task/task.conf
++++ b/rom/task/task.conf
+@@ -11,6 +11,7 @@ options noautoinit, noautolib
+ #include <utility/hooks.h>
+ struct TaskProgram;
+ struct TaskWords;
++struct TaskPlace;
+ ##end cdef
+ 
+ ##begin cdefprivate
+@@ -46,4 +47,7 @@ struct TaskProgram *CurrentTaskProgram() ()
+ VOID KeepTaskWords(struct TaskWords *words) (A0)
+ VOID PutBackTaskWords(struct TaskWords *words) (A0)
+ VOID TellTaskRun(ULONG action, IPTR run) (D0,D1)
++BOOL EnterTaskRun(struct TaskPlace *place, BOOL fresh) (A0,D0)
++VOID LeaveTaskRun(struct TaskPlace *place) (A0)
++VOID OfferTaskRun(struct TaskPlace *place, IPTR run, APTR user) (A0,D0,A1)
+ ##end functionlist
+diff --git a/rom/task/task.h b/rom/task/task.h
+index 44aac98c..010eeccd 100644
+--- a/rom/task/task.h
++++ b/rom/task/task.h
+@@ -86,6 +86,10 @@ struct TaskNotifyMsg
+ /* TEST BUILD: the running task has opened a library that was loaded from a file; tnm_Run is the number of its code. Told after every
+    opening that succeeded, by lddemon */
+ #define TNA_OPENED                      (5)
++/* TEST BUILD: nobody works in the run tnm_Run any more, neither the program nor a task that was made for it. Told once, after TNA_RUNENDS, that says
++   only that the program has returned. Whoever hears it may not wait: it can come from RemTask(), under Forbid(), in a task that has nothing to do
++   with the run. tnm_Parent: the first task of the run, to compare only; tnm_Former: how often its record was handed on. Not for modules */
++#define TNA_LASTUSE                     (6)
+ /* the number of a loaded module: the same as long as its code is there. TNA_RUNENDS tells when it is not any more */
+ #define TASKRES_MODULERUN(seglist) ((IPTR)BADDR(seglist))
+ #define TASKRES_ISMODULE(run) ((run) && !((run) & 1))
+@@ -111,6 +115,25 @@ struct TaskProgram
+     volatile LONG       *tp_Out;
+     IPTR                tp_Former;              /* set-up of a module: for whom it is loaded. The record is in lddemon's frame */
+ };
++/* TEST BUILD: a place in a run, see rom/task/places_core.h. In a frame, or in what the maker of a task has for it in any case: no memory is asked for */
++struct TaskRecord
++{
++    struct Task         *tr_First;
++    struct Task         *tr_Plain;              /* works in the run too, and has no place: a task that dos.library did not enter */
++    IPTR                tr_Moved;
++};
++struct TaskPlace
++{
++    struct MinNode      tl_Node;
++    struct TaskPlace    *tl_Next, *tl_Prev;     /* the others of the same run */
++    struct Task         *tl_Task;               /* NULL: being made */
++    struct Task         *tl_Maker;
++    APTR                tl_User;                /* tc_UserData of the task that is to have it */
++    IPTR                tl_Run;
++    struct TaskRecord   tl_Record;
++    BOOL                tl_Keeps;
++};
++#define TASKRES_HASPLACES(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 33 * LIB_VECTSIZE)
+ #define TASKRES_HASPROGRAMS(base) ((base) && ((struct Library *)(base))->lib_NegSize >= 27 * LIB_VECTSIZE)
+ 
+ /* TEST BUILD: the words of a task (task storage slots), put aside while something else runs in it, in the frame of who does
+diff --git a/rom/task/task_execfuncs.c b/rom/task/task_execfuncs.c
+index f5a08179..11b7a052 100644
+--- a/rom/task/task_execfuncs.c
++++ b/rom/task/task_execfuncs.c
+@@ -14,6 +14,7 @@
+ #include <proto/task.h>
+ 
+ #include "task_intern.h"
++#include "places_core.h"
+ 
+ #define DTS(x)
+ 
+@@ -31,6 +32,14 @@ AROS_UFH3(void, TaskRes_PreLaunch,
+       bug("[TaskRes] %s(0x%p)\n", __func__, task);
+       bug("[TaskRes] %s: TaskResBase @ 0x%p\n", __func__, TaskResBase);
+     )
++    {
++        /* TEST BUILD: made for a run: it is in it before it runs. (On several CPUs it can run already: then it has taken the place itself) */
++        IPTR run;
++        task_ListLock(TaskResBase);
++        run = place_Launch(&TaskResBase->trb_Places, FindTask(NULL), task, task->tc_UserData);
++        if (run && GetETask(task)) *(IPTR *)&GetIntETask(task)->iet_RT = run;
++        task_ListUnlock(TaskResBase);
++    }
+     if ((newEntry = AllocMem(sizeof(struct TaskListEntry), MEMF_CLEAR)) != NULL)
+     {
+         D(bug("[TaskRes] %s: taskentry @ 0x%p for '%s'\n", __func__, newEntry, task->tc_Node.ln_Name));
+@@ -161,6 +170,8 @@ AROS_LH1(void, RemTask,
+ 
+     if (TaskResBase->trb_RemTask)
+     {
++        if (findTask == FindTask(NULL))
++            places_SelfGoes(TaskResBase);
+         /* From now on it does not run, and its stack is there until exec frees it. On several CPUs it may still
+            run on another one: exec knows when it has stopped, and would have to call this itself */
+         Forbid();
+@@ -181,9 +192,12 @@ AROS_LH1(void, RemTask,
+                 }
+             task_ListUnlock(TaskResBase);
+         }
+-        AROS_CALL1(void, TaskResBase->trb_RemTask,
++        if (findTask == FindTask(NULL))
++            AROS_CALL1(void, TaskResBase->trb_RemTask,
+                     AROS_LCA(struct Task *,     findTask,      A1),
+                     struct ExecBase *, SysBase);
++        else
++            places_OtherGoes(findTask, TaskResBase, SysBase);
+         Permit();
+     }
+ 
+diff --git a/rom/task/task_init.c b/rom/task/task_init.c
+index 0d890690..4b3e9881 100644
+--- a/rom/task/task_init.c
++++ b/rom/task/task_init.c
+@@ -57,13 +57,14 @@ static LONG taskres_Init(struct TaskResBase *TaskResBase)
+     NEWLIST(&TaskResBase->trb_NewTasks);
+     notify_Init(&TaskResBase->trb_Notify);
+     NEWLIST(&TaskResBase->trb_Programs);
++    NEWLIST(&TaskResBase->trb_Places);
+     NEWLIST(&TaskResBase->trb_LockedLists);
+ #if defined(__AROSEXEC_SMP__)
+     EXEC_SPINLOCK_INIT(&TaskResBase->TaskListSpinLock);
+ #endif
+ 
+     InitSemaphore(&TaskResBase->trb_Sem);
+-    TaskResBase->trb_LibNode.lib_NegSize = 30 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
++    TaskResBase->trb_LibNode.lib_NegSize = 33 * LIB_VECTSIZE;    /* nobody fills it in for a resource; TASKRES_HASRUNS() asks */
+ 
+ #ifdef TASKRES_ENABLE
+     /* Initialize free task storage slots management */
+diff --git a/rom/task/task_intern.h b/rom/task/task_intern.h
+index 1c432625..7ee5d6d7 100644
+--- a/rom/task/task_intern.h
++++ b/rom/task/task_intern.h
+@@ -59,6 +59,7 @@ struct TaskResBase
+     struct Library *            trb_UtilityBase;
+     IPTR                        trb_Run;                            /* the last number given                                        */
+     struct MinList              trb_Programs;                       /* struct TaskProgram, in frames of dos.library                 */
++    struct MinList              trb_Places;                         /* struct TaskPlace, see places_core.h                          */
+     struct NotifyPlace          trb_Notify;                         /* hooks of AddTaskNotifyHook(), and who is calling them        */
+ };
+ 
+@@ -158,6 +159,10 @@ static inline void task_SlotsUnlock(struct Task *task, struct TaskResBase *TaskR
+ #endif
+ }
+ 
++/* run.c. For a task that goes: before exec removes it when it is the running one, else around that */
++void places_SelfGoes(struct TaskResBase *TaskResBase);
++void places_OtherGoes(struct Task *task, struct TaskResBase *TaskResBase, struct ExecBase *SysBase);
++
+ void task_CleanList(struct Task * task, struct TaskResBase *TaskResBase);
+ struct TaskListHookEntry *GetHookTypeEntry(struct List *htList, ULONG thType, BOOL create);
+ struct TaskListEntry *GetTaskEntry(struct Task *thisTask, struct TaskResBase *TaskResBase);

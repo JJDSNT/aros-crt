@@ -1,0 +1,848 @@
+The last use of a run: ring, search, and the system before. Hosted x86_64, one CPU, 2026-12-30. INTERRUPTED (host disk full).
+clean = slice-4. Kernel f0bff7811fd8537d = RING. Kernel c8ba6947ae5322b7 = SEARCH (seen in its machine code and in the build's mmakefile).
+NOTE: by our mistake the system named "ring" held the SEARCH kernel in all runs from 04:41 UTC on. So speed and suite were never run with the ring. Each part below says which kernel it had, by its manifest.
+
+##### Build machine: planted faults (first run: one fault not found, the test lacked the case), random lives, cost. "cost" = ring, "cost -DPLACES_SEARCH" = search. Taken over from the log of the session
+ring: no fault: 2000 lives: 106568 last uses told, once each and at the righ
+ring: the record is not handed on: found: WRONG: another identity, run 9
+ring: the record gets a new identity: found: WRONG: another identity, run 9
+ring: told whenever the keeper leaves: found: WRONG: told too early, run 23
+ring: a place offered does not count: NOT FOUND
+ring: a plain maker is forgotten: found: WRONG: told too early, run 3
+ring: a plain maker is never struck out: found: WRONG: not told, run 5
+ring: stands in, but not in the ring: found: ==3913069==ERROR: AddressSanitizer: heap-use-after-free on address 0x508000000538 at pc 0x
+ring: only places that run are taken over: found: ==3913728==ERROR: AddressSanitizer: heap-use-after-free on address 0x5080000007b0 at pc 0x
+ring: a thread is given no place when it runs early: found: WRONG: its place is not found, run 5
+search: no fault: 2000 lives: 106568 last uses told, once each and at the righ
+search: the record is not handed on: found: WRONG: another identity, run 9
+search: the record gets a new identity: found: WRONG: another identity, run 9
+search: told whenever the keeper leaves: found: WRONG: told too early, run 23
+search: a place offered does not count: NOT FOUND
+search: a plain maker is forgotten: found: WRONG: told too early, run 3
+search: a plain maker is never struck out: found: WRONG: not told, run 5
+search: only places that run are taken over: found: ==3918502==ERROR: AddressSanitizer: heap-use-after-free on address 0x5080000007a0 at pc 0x
+search: a thread is given no place when it runs early: found: WRONG: its place is not found, run 5
+2 NOT AS EXPECTED
+10000 lives: 532763 last uses told, once each and at the right moment; 209271 of a run whose record was handed on; 57663 places taken by the task they were made for; 227049 taken over in RemTask(), 4687 makers removed in the middle of making
+cost
+    8 places in the system: offer    23.4 ns, leave    25.3 ns
+   16 places in the system: offer    30.1 ns, leave     1.9 ns
+   32 places in the system: offer    58.5 ns, leave     8.8 ns
+   64 places in the system: offer    92.3 ns, leave     2.4 ns
+  128 places in the system: offer   185.1 ns, leave    -1.5 ns
+  256 places in the system: offer   385.0 ns, leave     1.9 ns
+  512 places in the system: offer  2394.4 ns, leave     2.1 ns
+ 1024 places in the system: offer  5217.3 ns, leave     4.0 ns
+a place: 96 bytes
+10000 lives: 532763 last uses told, once each and at the right moment; 209271 of a run whose record was handed on; 57663 places taken by the task they were made for; 227049 taken over in RemTask(), 4687 makers removed in the middle of making
+cost -DPLACES_SEARCH
+    8 places in the system: offer     6.1 ns, leave     8.7 ns
+   16 places in the system: offer    16.7 ns, leave    20.3 ns
+   32 places in the system: offer    38.8 ns, leave    42.5 ns
+   64 places in the system: offer    81.1 ns, leave    86.3 ns
+  128 places in the system: offer   177.7 ns, leave   184.9 ns
+  256 places in the system: offer   356.8 ns, leave   362.5 ns
+  512 places in the system: offer  2326.2 ns, leave  2323.6 ns
+ 1024 places in the system: offer  4657.7 ns, leave  4656.1 ns
+a place: 96 bytes
+
+##### Later run of places_faults.py, with the case added; only the count of faults found and the verdict were kept
+17
+every fault found
+
+##### x-all-before.txt, kernel: before
+[x-all-before] lastuse ret exit Exit join late cancel chain many: rc 10
+    ret         FAIL  runs 8, record handed on in 0, events 9  run 40run 4run 17 told 0 times; run 3 told 0 times;
+    exit        FAIL  runs 2, record handed on in 0, events 3  run 417 told 0 times; run 415 told 0 times;
+    Exit        FAIL  runs 2, record handed on in 0, events 3  run 421 told 0 times; run 419 told 0 times;
+    join        FAIL  runs 3, record handed on in 0, events 10  run 425 told 0 times; run 427 told 0 times; run 423 told 0 times;
+    late        FAIL  runs 3, record handed on in 0, events 10  run 431 told 0 times; run 429 told 0 times; run 433 told 0 times;
+    cancel      FAIL  runs 3, record handed on in 0, events 8  run 437 told 0 times; run 439 told 0 times; run 435 told 0 times;
+    chain       FAIL  runs 7, record handed on in 0, events 14  run 44run 44run 453 told 0 times;
+    many        FAIL  runs 128, record handed on in 0, events 256  run 68run 69run 707 told 0 times; run 709 told 0 times;
+    8 of 8 cases fail
+[x-all-before] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: DID NOT END
+    threadgoes  FAIL  runs 2, record handed on in 0, events 7  run 717 told 0 times; run 715 told 0 times;
+    neverran    FAIL  runs 2, record handed on in 0, events 3  run 723 told 0 times; run 721 told 0 times;
+    nomaking    FAIL  runs 2, record handed on in 0, events 3  run 727 told 0 times; run 725 told 0 times;
+    nested      FAIL  runs 5, record handed on in 0, events 14  run 73run 733 told 0 times; run 729 told 0 times;
+    vforkexit   FAIL  runs 4, record handed on in 0, events 6  run 74run 739 told 0 times;
+[x-all-before] lastuse process task taskgoes tasktask selfgoes flush: DID NOT END
+[x-all-before] lastuse maingoes: DID NOT END
+    RUN INCOMPLETE
+
+##### x-before2.txt, kernel: before
+[x-before2] lastuse vforkexit vforkexec process task taskgoes tasktask selfgoes: rc 10
+    vforkexit   FAIL  runs 10, record handed on in 0, events 12  run 40run 39run run 3 told 0 times;
+    vforkexec   FAIL  runs 6, record handed on in 0, events 15  run 42run 429 told 0 times; run 425 told 0 times; run 419 told 0 times;
+    process     FAIL  runs 1, record handed on in 0, events 2  run 431 told 0 times;
+    task        FAIL  runs 1, record handed on in 0, events 1  run 433 told 0 times;
+    taskgoes    FAIL  runs 1, record handed on in 0, events 1  run 435 told 0 times;
+    tasktask    pass  runs 0, record handed on in 0, events 0
+    selfgoes    FAIL  runs 2, record handed on in 0, events 3  run 437 told 0 times; run 439 told 0 times;
+    6 of 7 cases fail
+
+##### x-before3.txt, kernel: before
+[x-before3] lastuse flush maingoes: rc 10
+    flush       FAIL  runs 7, record handed on in 0, events 7  run 33run run 3 told 0 times;
+    maingoes    FAIL  runs 2, record handed on in 0, events 7  run 463 told 0 times; run 465 told 0 times;
+    2 of 2 cases fail
+
+##### x-all-new.txt, kernel: RING
+[x-all-new] lastuse ret exit Exit join late cancel chain many: rc 0
+    ret         pass  runs 8, record handed on in 0, events 17
+    exit        pass  runs 2, record handed on in 0, events 5
+    Exit        pass  runs 2, record handed on in 0, events 5
+    join        pass  runs 2, record handed on in 1, events 11
+    late        pass  runs 2, record handed on in 1, events 11
+    cancel      pass  runs 2, record handed on in 0, events 9
+    chain       pass  runs 2, record handed on in 1, events 11
+    many        pass  runs 2, record handed on in 1, events 132
+    0 of 8 cases fail
+[x-all-new] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 0
+    threadgoes  pass  runs 2, record handed on in 0, events 9
+    neverran    pass  runs 2, record handed on in 0, events 6
+    nomaking    pass  runs 2, record handed on in 0, events 6
+    nested      pass  runs 4, record handed on in 1, events 17
+    vforkexit   pass  runs 3, record handed on in 1, events 8
+    vforkexec   pass  runs 4, record handed on in 2, events 17
+    0 of 6 cases fail
+[x-all-new] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3
+    task        pass  runs 1, record handed on in 0, events 2
+    taskgoes    pass  runs 1, record handed on in 0, events 2
+    tasktask    pass  runs 1, record handed on in 1, events 4
+    selfgoes    pass  runs 2, record handed on in 2, events 5
+    flush       pass  runs 27, record handed on in 0, events 28
+    0 of 6 cases fail
+[x-all-new] lastuse maingoes: rc 0
+    maingoes    pass  runs 1, record handed on in 1, events 7
+    0 of 1 cases fail
+
+##### x-again1.txt, kernel: RING
+[x-again1] lastuse many many many chain late many many many: rc 0
+    many        pass  runs 8, record handed on in 1, events 144
+    many        pass  runs 2, record handed on in 1, events 132
+    many        pass  runs 2, record handed on in 1, events 132
+    chain       pass  runs 2, record handed on in 1, events 11
+    late        pass  runs 2, record handed on in 1, events 11
+    many        pass  runs 2, record handed on in 1, events 132
+    many        pass  runs 2, record handed on in 1, events 132
+    many        pass  runs 2, record handed on in 1, events 132
+    0 of 8 cases fail
+
+##### x-again2.txt, kernel: RING
+[x-again2] lastuse selfgoes threadgoes taskgoes neverran tasktask maingoes threadgoes taskgoes selfgoes maingoes: rc 0
+    selfgoes    pass  runs 8, record handed on in 2, events 17
+    threadgoes  pass  runs 2, record handed on in 0, events 9
+    taskgoes    pass  runs 1, record handed on in 0, events 2
+    neverran    pass  runs 2, record handed on in 0, events 6
+    tasktask    pass  runs 1, record handed on in 1, events 4
+    maingoes    pass  runs 1, record handed on in 1, events 7
+    threadgoes  pass  runs 2, record handed on in 0, events 9
+    taskgoes    pass  runs 1, record handed on in 0, events 2
+    selfgoes    pass  runs 2, record handed on in 2, events 5
+    maingoes    pass  runs 1, record handed on in 1, events 7
+    0 of 10 cases fail
+
+##### x-all-search.txt, kernel: SEARCH
+[x-all-search] lastuse ret exit Exit join late cancel chain many: rc 0
+    ret         pass  runs 8, record handed on in 0, events 17
+    exit        pass  runs 2, record handed on in 0, events 5
+    Exit        pass  runs 2, record handed on in 0, events 5
+    join        pass  runs 2, record handed on in 1, events 11
+    late        pass  runs 2, record handed on in 1, events 11
+    cancel      pass  runs 2, record handed on in 0, events 9
+    chain       pass  runs 2, record handed on in 1, events 11
+    many        pass  runs 2, record handed on in 1, events 132
+    0 of 8 cases fail
+[x-all-search] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 0
+    threadgoes  pass  runs 2, record handed on in 0, events 9
+    neverran    pass  runs 2, record handed on in 0, events 6
+    nomaking    pass  runs 2, record handed on in 0, events 6
+    nested      pass  runs 4, record handed on in 1, events 17
+    vforkexit   pass  runs 3, record handed on in 1, events 8
+    vforkexec   pass  runs 4, record handed on in 2, events 17
+    0 of 6 cases fail
+[x-all-search] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3
+    task        pass  runs 1, record handed on in 0, events 2
+    taskgoes    pass  runs 1, record handed on in 0, events 2
+    tasktask    pass  runs 1, record handed on in 1, events 4
+    selfgoes    pass  runs 2, record handed on in 2, events 5
+    flush       pass  runs 27, record handed on in 0, events 28
+    0 of 6 cases fail
+[x-all-search] lastuse maingoes: rc 0
+    maingoes    pass  runs 1, record handed on in 1, events 7
+    0 of 1 cases fail
+
+##### x-all-ring.txt, kernel: SEARCH, in spite of its name
+[x-all-ring] lastuse ret exit Exit join late cancel chain many: rc 0
+    ret         pass  runs 8, record handed on in 0, events 17, told under Forbid() 4
+    exit        pass  runs 2, record handed on in 0, events 5, told under Forbid() 0
+    Exit        pass  runs 2, record handed on in 0, events 5, told under Forbid() 0
+    join        pass  runs 2, record handed on in 1, events 11, told under Forbid() 1
+    late        pass  runs 2, record handed on in 1, events 11, told under Forbid() 1
+    cancel      pass  runs 2, record handed on in 0, events 9, told under Forbid() 0
+    chain       pass  runs 2, record handed on in 1, events 11, told under Forbid() 1
+    many        pass  runs 2, record handed on in 1, events 132, told under Forbid() 1
+    0 of 8 cases fail
+[x-all-ring] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 0
+    threadgoes  pass  runs 2, record handed on in 0, events 9, told under Forbid() 0
+    neverran    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0
+    nomaking    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0
+    nested      pass  runs 4, record handed on in 1, events 17, told under Forbid() 1
+    vforkexit   pass  runs 3, record handed on in 1, events 8, told under Forbid() 0
+    vforkexec   pass  runs 4, record handed on in 2, events 17, told under Forbid() 1
+    0 of 6 cases fail
+[x-all-ring] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3, told under Forbid() 0
+    task        pass  runs 1, record handed on in 0, events 2, told under Forbid() 0
+    taskgoes    pass  runs 1, record handed on in 0, events 2, told under Forbid() 1
+    tasktask    pass  runs 1, record handed on in 1, events 4, told under Forbid() 0
+    selfgoes    pass  runs 2, record handed on in 2, events 5, told under Forbid() 0
+    flush       pass  runs 27, record handed on in 0, events 28, told under Forbid() 26
+    0 of 6 cases fail
+[x-all-ring] lastuse maingoes: rc 0
+    maingoes    pass  runs 1, record handed on in 1, events 7, told under Forbid() 1
+    0 of 1 cases fail
+
+##### x-all-oldlib.txt, kernel: RING, programs with the old libpthread
+[x-all-oldlib] lastuse ret exit Exit join late cancel chain many: rc 10
+    ret         pass  runs 8, record handed on in 0, events 17
+    exit        pass  runs 2, record handed on in 0, events 5
+    Exit        pass  runs 2, record handed on in 0, events 5
+    join        FAIL  runs 3, record handed on in 0, events 14  run 425 told 2 times;
+    late        FAIL  runs 3, record handed on in 0, events 14  run 431 told 2 times;
+    cancel      pass  runs 3, record handed on in 0, events 11
+    chain       FAIL  runs 7, record handed on in 0, events 26  run 443 told 6 times;
+    many        FAIL  runs 128, record handed on in 0, events 445  run 457 told 62 times;
+    4 of 8 cases fail
+[x-all-oldlib] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 10
+    threadgoes  pass  runs 3, record handed on in 1, events 10
+    neverran    pass  runs 2, record handed on in 0, events 6
+    nomaking    pass  runs 2, record handed on in 0, events 6
+    nested      FAIL  runs 5, record handed on in 0, events 20  run 735 told 2 times;
+    vforkexit   pass  runs 3, record handed on in 1, events 8
+    vforkexec   FAIL  runs 5, record handed on in 1, events 20  run 751 told 2 times;
+    2 of 6 cases fail
+[x-all-oldlib] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3
+    task        pass  runs 1, record handed on in 0, events 2
+    taskgoes    pass  runs 1, record handed on in 0, events 2
+    tasktask    pass  runs 1, record handed on in 1, events 4
+    selfgoes    pass  runs 2, record handed on in 2, events 5
+    flush       pass  runs 27, record handed on in 0, events 28
+    0 of 6 cases fail
+[x-all-oldlib] lastuse maingoes: rc 10
+    maingoes    FAIL  runs 2, record handed on in 0, events 10  run 827 told 2 times;
+    1 of 1 cases fail
+
+##### speed, three guests each, three rounds each
+clean 1 (kernel: before)
+    thread 153.13 us  program 4.125 us
+    thread 159.50 us  program 3.975 us
+    thread 162.25 us  program 4.000 us
+clean 2 (kernel: before)
+    thread 156.21 us  program 3.900 us
+    thread 156.25 us  program 3.975 us
+    thread 157.50 us  program 4.050 us
+clean 3 (kernel: before)
+    thread 159.50 us  program 3.975 us
+    thread 154.00 us  program 3.750 us
+    thread 156.50 us  program 3.875 us
+ring 1 (kernel: SEARCH, in spite of its name)
+    thread 157.75 us  program 4.000 us
+    thread 164.00 us  program 4.025 us
+    thread 155.00 us  program 4.150 us
+ring 2 (kernel: SEARCH, in spite of its name)
+    thread 164.25 us  program 4.300 us
+    thread 159.50 us  program 4.275 us
+    thread 157.75 us  program 4.275 us
+ring 3 (kernel: SEARCH, in spite of its name)
+    thread 156.39 us  program 4.325 us
+    thread 158.00 us  program 4.275 us
+    thread 160.00 us  program 4.200 us
+search 1 (kernel: SEARCH)
+    thread 159.64 us  program 4.425 us
+    thread 159.25 us  program 4.125 us
+    thread 155.75 us  program 3.975 us
+search 2 (kernel: SEARCH)
+    thread 153.66 us  program 4.100 us
+    thread 154.75 us  program 4.150 us
+    thread 161.00 us  program 4.275 us
+search 3 (kernel: SEARCH)
+    thread 155.37 us  program 4.100 us
+    thread 158.50 us  program 4.150 us
+    thread 159.50 us  program 4.225 us
+
+##### suite, table cases, complete, one run each; "ring" had the kernel SEARCH
+== clean
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 52
+== ring
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 51
+
+##### suite, table cases-third, complete, one run each; "ring" had the kernel SEARCH
+== clean
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)
+T10 a, mask: pass (1 of 1)
+    23
+T10 a, locale: pass (1 of 1)
+    C.UTF-8
+T10 a, errno: pass (1 of 1)
+    77
+T10 a, signal: pass (1 of 1)
+    1
+T10 a, file: pass (1 of 1)
+    ('before after', 'before after')
+T10 a, exit: pass (1 of 1)
+    B ends / exit B / A ends / exit A
+T09 a, mask: pass (1 of 1)
+    23
+T09 a, directory: pass (1 of 1)
+    System:S
+T09 a, variable: pass (1 of 1)
+    kept
+T09 a, open: pass (1 of 1)
+    old new parent
+T09 a, closed: pass (1 of 1)
+    (0, 9)
+T09 a, ignored: FAIL (1 of 1)
+    0
+T09 a, caught: pass (1 of 1)
+    0
+T09 a, exit functions: pass (1 of 1)
+    0
+T09 a, flushed data: pass (1 of 1)
+    flushed new
+T09 a, result: pass (1 of 1)
+    7
+T09 a, parent: pass (1 of 1)
+    (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 b, mask: pass (1 of 1)
+    23
+T09 b, directory: pass (1 of 1)
+    System:S
+T09 b, variable: pass (1 of 1)
+    kept
+T09 b, open: pass (1 of 1)
+    old new
+T09 b, closed: FAIL (1 of 1)
+    (1, 0)
+T09 b, ignored: FAIL (1 of 1)
+    0
+T09 b, caught: pass (1 of 1)
+    0
+T09 b, exit functions: pass (1 of 1)
+    0
+T09 b, flushed data: pass (1 of 1)
+    flushed new
+T09 b, result: pass (1 of 1)
+    7
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 c, end of data: pass (1 of 1)
+    (1, 1)
+T09 d, end of data: pass (1 of 1)
+    (1, 'line', 0)
+T09 e, end of data: FAIL (1 of 1)
+    (1, 'line', 1)
+T10 b, library: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+== ring
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)
+T10 a, mask: pass (1 of 1)
+    23
+T10 a, locale: pass (1 of 1)
+    C.UTF-8
+T10 a, errno: pass (1 of 1)
+    77
+T10 a, signal: pass (1 of 1)
+    1
+T10 a, file: pass (1 of 1)
+    ('before after', 'before after')
+T10 a, exit: pass (1 of 1)
+    B ends / exit B / A ends / exit A
+T09 a, mask: pass (1 of 1)
+    23
+T09 a, directory: pass (1 of 1)
+    System:S
+T09 a, variable: pass (1 of 1)
+    kept
+T09 a, open: pass (1 of 1)
+    old new parent
+T09 a, closed: pass (1 of 1)
+    (0, 9)
+T09 a, ignored: FAIL (1 of 1)
+    0
+T09 a, caught: pass (1 of 1)
+    0
+T09 a, exit functions: pass (1 of 1)
+    0
+T09 a, flushed data: pass (1 of 1)
+    flushed new
+T09 a, result: pass (1 of 1)
+    7
+T09 a, parent: pass (1 of 1)
+    (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 b, mask: pass (1 of 1)
+    23
+T09 b, directory: pass (1 of 1)
+    System:S
+T09 b, variable: pass (1 of 1)
+    kept
+T09 b, open: pass (1 of 1)
+    old new
+T09 b, closed: FAIL (1 of 1)
+    (1, 0)
+T09 b, ignored: FAIL (1 of 1)
+    0
+T09 b, caught: pass (1 of 1)
+    0
+T09 b, exit functions: pass (1 of 1)
+    0
+T09 b, flushed data: pass (1 of 1)
+    flushed new
+T09 b, result: pass (1 of 1)
+    7
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 c, end of data: pass (1 of 1)
+    (1, 1)
+T09 d, end of data: pass (1 of 1)
+    (1, 'line', 0)
+T09 e, end of data: FAIL (1 of 1)
+    (1, 'line', 1)
+T10 b, library: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+
+##### suite, table cases-fourth, complete, one run each; "ring" had the kernel SEARCH
+== clean
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)
+T05 a, ends: FAIL (1 of 1)
+    1x did not end within 10 s
+T05 a, file: FAIL (1 of 1)
+    1x cannot be deleted, error 202
+T05 b, ends: pass (1 of 1)
+    1x ended
+T05 b, file: pass (1 of 1)
+    1x deleted
+T05 c, ends: pass (1 of 1)
+    1x ended
+T05 c, file: pass (1 of 1)
+    1x deleted
+T06 a, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 a, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 8600, copies 35, marks written 35, found in F 35, 5 s
+T06 b, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 b, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 10128, copies 54, marks written 54, found in F 54, 6 s
+T17 w_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_one, main: pass (1 of 1)
+    1x 77
+T17 x_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_one, main: pass (1 of 1)
+    1x 77
+T17 w_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_each, main: pass (1 of 1)
+    1x 77
+T17 x_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_each, main: pass (1 of 1)
+    1x 77
+T19 a, errno: pass (1 of 1)
+    1x 0
+T19 a, locale: pass (1 of 1)
+    1x C
+T19 a, signal: pass (1 of 1)
+    1x default, alone default
+T19 a, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (1 of 1)
+    1x (1, 0)
+T19 n, errno: pass (1 of 1)
+    1x 0
+T19 n, locale: pass (1 of 1)
+    1x C
+T19 n, signal: pass (1 of 1)
+    1x default, alone default
+T19 n, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 78864, after the unloading 4224
+T13 b_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 78864, after the unloading 4224
+T13 a_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 30160, after the unloading 4400
+T13 b_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 30208, after the unloading 4416
+== ring
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)
+T05 a, ends: FAIL (1 of 1)
+    1x did not end within 10 s
+T05 a, file: FAIL (1 of 1)
+    1x cannot be deleted, error 202
+T05 b, ends: pass (1 of 1)
+    1x ended
+T05 b, file: pass (1 of 1)
+    1x deleted
+T05 c, ends: pass (1 of 1)
+    1x ended
+T05 c, file: pass (1 of 1)
+    1x deleted
+T06 a, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 a, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 8528, copies 46, marks written 46, found in F 46, 5 s
+T06 b, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 b, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 10136, copies 38, marks written 38, found in F 38, 6 s
+T17 w_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_one, main: pass (1 of 1)
+    1x 77
+T17 x_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_one, main: pass (1 of 1)
+    1x 77
+T17 w_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_each, main: pass (1 of 1)
+    1x 77
+T17 x_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_each, main: pass (1 of 1)
+    1x 77
+T19 a, errno: pass (1 of 1)
+    1x 0
+T19 a, locale: pass (1 of 1)
+    1x C
+T19 a, signal: pass (1 of 1)
+    1x default, alone default
+T19 a, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (1 of 1)
+    1x (1, 0)
+T19 n, errno: pass (1 of 1)
+    1x 0
+T19 n, locale: pass (1 of 1)
+    1x C
+T19 n, signal: pass (1 of 1)
+    1x default, alone default
+T19 n, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 78864, after the unloading 4224
+T13 b_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 78864, after the unloading 4224
+T13 a_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 30160, after the unloading 4384
+T13 b_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 30144, after the unloading 4400
+
+##### v-cases/not-started.txt
+clean T18-pass-1: not started, attempt 1
+
+##### suite, table cases-complement: STOPPED, 98 of 110 entries on each system, not judged. The driver's result files are the same in 95; the three others (T22-c, T22-wrong_c, T24-b) differ only in addresses and registers of a crash that both systems have

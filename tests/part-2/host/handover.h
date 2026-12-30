@@ -38,12 +38,16 @@ static int h_open(struct ytable *t, struct hand *h, struct y *m)
     Y_LOCK(t); r = h_holder(h); ok = r ? y_open(t, &r->y, m) : 0; Y_UNLOCK(t); return ok;
 }
 /* A task leaves the name, or somebody removes it. 1: it was the last; the libraries that nobody holds any more are given back. The caller frees h afterwards */
+#ifndef H_LAST
+#define H_LAST(h) do { } while (0)      /* for a referee: seen under the lock */
+#define H_LEFT(h) do { } while (0)
+#endif
 static int h_leave(struct ytable *t, struct hand *h, void (*gone)(struct y *))
 {
     struct hand *n;
     Y_LOCK(t);
-    if (h->next == h) { Y_UNLOCK(t); y_end(t, &h->y, gone); return 1; }
+    if (h->next == h) { H_LAST(h); Y_UNLOCK(t); y_end(t, &h->y, gone); return 1; }
     if (h->rec) { n = h->next; h_move(t, &h->y, &n->y, n->cap); n->rec = 1; h->rec = 0; }
     if (y_fault == 16) { Y_UNLOCK(t); Y_BETWEEN(); Y_LOCK(t); }     /* handed on, but still in the ring */
-    h->next->prev = h->prev; h->prev->next = h->next; Y_UNLOCK(t); return 0;
+    h->next->prev = h->prev; h->prev->next = h->next; H_LEFT(h); Y_UNLOCK(t); return 0;
 }

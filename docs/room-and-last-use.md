@@ -2,10 +2,12 @@
 
 2026-12-30, agreed by the owner after [the seven cases on paper](relations-on-paper.md): its open points 1, 2 and 5, and Mesa again. **Reading and a model on the build machine. No code of AROS, no contract and no plan is changed.** *Read* means: in the source of `slice-4`, or of unchanged AROS where said.
 
+> **Tried in the model of J the same day: [the record is handed on](handing-on-the-record.md).** The argument for the room (point 2) was wrong for libraries that are unloaded and still held; another rule holds. The question "does any task have the name?" is replaced by a ring.
+
 ## In short
 
 1. **Room can be had without a new way to fail,** by reading, for every kind of owner but one. It lies in allocations that are made anyway, at the moment when somebody is born.
-2. **The hardest open point has an answer on paper:** if a program ends and its threads go on, one of them takes its record. *He always has room for it,* by the same argument that carries J.
+2. **The hardest open point has an answer on paper:** if a program ends and its threads go on, one of them takes its record. ~~*He always has room for it,* by the same argument that carries J.~~ *He has it if he was made with as much as the program's record.*
 3. **The last use of a name is known today, by three parts, and told by nobody.** It becomes one fact if whoever makes a thread gives it its name before it runs. Then nothing has to be counted.
 4. **Mesa's drivers are no case for a new interface.** Their memory does not come from the C library at all.
 5. **`norootrellibs` is withdrawn as the word.** What a block is for stays a question of its own, and *it is the only thing that no part of the system can find out*.
@@ -101,10 +103,10 @@ They meet in one count (`tp_Users`), kept in the *program's data* by `libpthread
 A program's record goes with its stack. If threads go on, one of them takes over its bits.
 
 - **Is there always one?** Yes, if threads are named before they run (model).
-- **Has he room?** A bit in the program's record stands for a library *older* than the program. A thread is younger than the program. So that library was there at the thread's birth and was counted for his room. *Libraries younger than the program carry the bit themselves.* The model finds nothing, and finds the fault when room is planted too small.
+- **Has he room?** *(Wrong as it stands: an unloaded library that is still held is not counted any more. This model did not have that case.)* A bit in the program's record stands for a library *older* than the program. A thread is younger than the program. So that library was there at the thread's birth and was counted for his room. *Libraries younger than the program carry the bit themselves.* The model finds nothing, and finds the fault when room is planted too small.
 - **His own bits?** He has never had another name, so his room is free.
 
-*This closes on paper the hardest point of J:* [a record that goes before its name](h1-and-what-is-left.md#the-two-open-conditions).
+*With the corrected rule this answers the hardest point of J, in a model:* [a record that goes before its name](h1-and-what-is-left.md#the-two-open-conditions).
 
 ### Who answers for what
 
@@ -153,7 +155,7 @@ The C library's own opening by hand stays [as it was judged](base-and-name.md): 
 
 - **M:** that a thread's belonging is said when it is made, and that a module is a holder of its own.
 - **Slices:** names never used again, told openings, and `dos` speaking for code that can not speak for itself.
-- **J:** room from birth. *Its argument turned out to carry the handing on of a record as well, for which it was not made.*
+- **J:** room from birth. **Its model has shown that our argument for the handing on was wrong, and which rule holds.*
 
 ## 6. What is not shown
 

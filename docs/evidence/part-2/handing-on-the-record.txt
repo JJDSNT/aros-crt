@@ -1,0 +1,133 @@
+tests/part-2/host/handover.c on the build machine, 2026-12-30. No AROS. rc 124: stopped after 110 s, it did not end
+== rules-0
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 0
+== rules-late
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 0
+== rules-asan
+   30 tasks, 40 libraries                            3065 openings,   1233 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 8 asked for the record
+   200 tasks, 60 libraries                           2738 openings,   1215 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   few: 5 tasks, 5 libraries                         3075 openings,   1101 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 0
+== orders-0
+   100077 orders, wrong scenes 0
+   all of them                                      47762 openings,  66852 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 0
+== orders-late
+   100077 orders, wrong scenes 0
+   all of them                                      47762 openings,  66852 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 0
+== orders3-2
+   432249 orders, wrong scenes 0
+   all of them                                     139437 openings, 304686 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 0
+== orders3-3
+   413787 orders, wrong scenes 0
+   all of them                                     161616 openings, 289148 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 0
+== orders3-4
+   393061 orders, wrong scenes 0
+   all of them                                      91370 openings, 267170 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 0
+== orders3-5
+   511411 orders, wrong scenes 0
+   all of them                                     381291 openings, 365027 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 0
+== race
+   8 threads and their threads, 25 s: 80470 names, 312500 libraries, 1406966 openings, 170404 handed on: too early 0, last use wrong 0, twice 0, no room 0/0, left 0
+rc 0
+== tsan
+   8 threads and their threads, 10 s: 7805 names, 30343 libraries, 136718 openings, 14230 handed on: too early 0, last use wrong 0, twice 0, no room 0/0, left 0
+rc 0
+== race-asan
+   8 threads and their threads, 10 s: 4180 names, 16453 libraries, 70551 openings, 9634 handed on: too early 0, last use wrong 0, twice 0, no room 0/0, left 0
+rc 0
+== rules-11
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 76583, no room at an opening 0, no room at the handing on 57, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 19187, no room at an opening 0, no room at the handing on 25, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 184531, no room at an opening 0, no room at the handing on 142, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 1
+== orders-11
+   first scene that is wrong: LB23BU | LbV2 | Ba1
+   88812 orders, wrong scenes 8
+   all of them                                      44332 openings,  58651 handed on: too early 0, too late 27, no room at an opening 0, no room at the handing on 8, twice 0, last use wrong 0; at most 3 asked for the record
+rc 1
+== rules-12
+rc 124
+== orders-12
+   first scene that is wrong: LB2UaU | 3UBM | bVU
+   50245 orders, wrong scenes 33
+   all of them                                      18922 openings,  33104 handed on: too early 2, too late 84, no room at an opening 5, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 1
+== rules-13
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 2584197, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 747915, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 1875821, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 1
+== orders-13
+   first scene that is wrong: LB2b | Mb | bbV3
+   40253 orders, wrong scenes 39
+   all of them                                       4792 openings,  26239 handed on: too early 0, too late 111, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 1
+== rules-14
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 4894788, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 3675135, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 3742147, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 1
+== orders-14
+   first scene that is wrong: LB2UaU | 3UBM | bVU
+   30940 orders, wrong scenes 41
+   all of them                                        684 openings,  19044 handed on: too early 0, too late 112, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 1
+== rules-15
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 212, too late 2540733, no room at an opening 255, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 442, too late 2907526, no room at an opening 52, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 341, too late 1651458, no room at an opening 1010, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 1
+== orders-15
+   first scene that is wrong: LB2UaU | 3UBM | bVU
+   59033 orders, wrong scenes 28
+   all of them                                      21256 openings,  38844 handed on: too early 2, too late 52, no room at an opening 9, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 1
+== rules-16
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 0
+== orders-16
+   first scene that is wrong: LB2UaU | 3UBM | bVU
+   1974 orders, wrong scenes 60
+   all of them                                       1298 openings,   2185 handed on: too early 0, too late 126, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 60; at most 2 asked for the record
+rc 1
+== rules-17
+   30 tasks, 40 libraries                           11110 openings,   4272 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 10 asked for the record
+   200 tasks, 60 libraries                          10895 openings,   4238 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 11 asked for the record
+   few: 5 tasks, 5 libraries                        10180 openings,   3592 handed on: too early 0, too late 0, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 5 asked for the record
+   at most 16 entries, or 2 words copied, in one hold of the lock
+rc 0
+== orders-17
+   first scene that is wrong: LB2UaU | 3UBM | bVU
+   43862 orders, wrong scenes 35
+   all of them                                      20078 openings,  28659 handed on: too early 13, too late 51, no room at an opening 0, no room at the handing on 0, twice 0, last use wrong 0; at most 3 asked for the record
+rc 1
+== size (x86_64; m68k by the compiler: place 66, record 50 bytes before the bits) and time
+   for each task or run: 96 bytes and one bit for each loaded library (this machine); struct y alone 72
+     1 libraries,    1 owners: thread joins and takes the record    7 ns; 1 words copied
+     1 libraries, 1000 owners: thread joins and takes the record    7 ns; 1 words copied
+    40 libraries,    1 owners: thread joins and takes the record    8 ns; 2 words copied
+    40 libraries, 1000 owners: thread joins and takes the record    7 ns; 2 words copied
+   500 libraries,    1 owners: thread joins and takes the record   11 ns; 16 words copied
+   500 libraries, 1000 owners: thread joins and takes the record   11 ns; 16 words copied

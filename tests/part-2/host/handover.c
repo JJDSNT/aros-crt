@@ -35,6 +35,11 @@ static void yield(void) { }
 #endif
 #define Y_BITS(need) (need)     /* no rounding: it would hide that there is too little room */
 #include "younger3.h"
+#ifdef RACE
+struct hand; static void r_last(struct hand *), r_left(struct hand *);
+#define H_LAST(h) r_last(h)
+#define H_LEFT(h) r_left(h)
+#endif
 #include "handover.h"
 static struct ytable T;
 #ifndef RACE
@@ -45,7 +50,8 @@ static struct { struct hand *h; int name; } task[NT]; static struct { int users,
 static struct { struct y *y; int alive, loaded, freed, nh, h[NT]; } lib[NL]; static int libs; static long early, late, noroom, twice, again, lastwrong, opened;
 static int holds(int l, int n) { int i; for (i = 0; i < lib[l].nh; i++) if (lib[l].h[i] == n) return 1; return 0; }
 static int wanted(int l) { int i; if (lib[l].loaded) return 1; for (i = 0; i < lib[l].nh; i++) if (name[lib[l].h[i]].users) return 1; return 0; }
-static void gone(struct y *m) { int l = (int)(intptr_t)m->user, i; if (!lib[l].alive) { twice++; return; } lib[l].alive = 0; if (lib[l].loaded) early++; else if (!lib[l].freed) for (i = 0; i < lib[l].nh; i++) if (name[lib[l].h[i]].users && !name[lib[l].h[i]].ending) { early++; break; } free(m); }
+static struct y *dead[NL * 2]; static int ndead;
+static void gone(struct y *m) { int l = (int)(intptr_t)m->user, i; if (!lib[l].alive) { twice++; return; } lib[l].alive = 0; if (lib[l].loaded) early++; else if (!lib[l].freed) for (i = 0; i < lib[l].nh; i++) if (name[lib[l].h[i]].users && !name[lib[l].h[i]].ending) { early++; break; } if (ndead < NL * 2) dead[ndead++] = m; }
 static void referee(void) { int l; for (l = 0; l < libs; l++) if (lib[l].alive && !wanted(l)) late++; }
 static struct hand *stale[100000]; static int nstale; static void keep(struct hand *h) { if (nstale < 100000) stale[nstale++] = h; }      /* freed at the end only: a fault is to be counted and not to crash */
 static void t_first(int k) { y_u32 b; struct hand *h; for (;;) { b = y_need(&T, Y_OWNER); yield(); h = malloc(H_SIZE(b)); if (h_first(&T, h, b)) break; free(h); again++; } name[names].users = 1; name[names].ending = 0; task[k].name = names++; task[k].h = h; }
@@ -55,7 +61,7 @@ static void t_open(int k, int l) { opened++; if (!holds(l, task[k].name)) lib[l]
 static int l_load(void) { int l = libs++; y_u32 b; struct y *m; memset(&lib[l], 0, sizeof lib[l]); for (;;) { b = y_need(&T, Y_LOADED); yield(); m = malloc(Y_SIZE(b)); m->user = (void *)(intptr_t)l; if (y_load(&T, m, b)) break; free(m); again++; } lib[l].y = m; lib[l].alive = lib[l].loaded = 1; return l; }
 static void l_unload(int l) { lib[l].loaded = 0; y_drop(&T, lib[l].y, 0, gone); }
 static long wrong(void) { return early + late + noroom + twice + lastwrong + h_short; }
-static void clear(void) { y_table(&T); memset(task, 0, sizeof task); names = libs = 0; while (nstale) free(stale[--nstale]); }
+static void clear(void) { y_table(&T); memset(task, 0, sizeof task); names = libs = 0; while (nstale) free(stale[--nstale]); while (ndead) free(dead[--ndead]); }
 static int left(void) { return T.owners.next != &T.owners || T.waiting.next != &T.waiting || T.loaded.next != &T.loaded || T.kept.next != &T.kept || T.wait; }
 static void show(const char *n) { printf("   %-46s %7ld openings, %6ld handed on: too early %ld, too late %ld, no room at an opening %ld, no room at the handing on %ld, twice %ld, last use wrong %ld; at most %u asked for the record\n", n, opened, h_moves, early, late, noroom, h_short, twice, lastwrong, h_most); early = late = noroom = twice = lastwrong = h_short = opened = h_moves = again = 0; h_most = 0; }
 static int rnd(int n) { return rand() % n; }
@@ -80,8 +86,8 @@ static void op(int me, char c)
 {
     int s = c == 'b' || c == 'M' || c == 'V', k;
     switch (c) {
-    case 'B': if (!task[me].h) t_first(me); return;
-    case '1': case '2': case '3': k = c - '1'; if (k != me && task[me].h && !task[k].h && task[k].name != -9) { task[k].name = -9; { y_u32 b = h_need(&T, task[me].h); struct hand *h; yield(); h = malloc(H_SIZE(b)); h_join(&T, task[me].h, h, b); name[task[me].name].users++; task[k].name = task[me].name; task[k].h = h; } } return;
+    case 'B': if (!task[me].h && task[me].name != -9) { task[me].name = -9; t_first(me); } return;
+    case '1': case '2': case '3': k = c - '1'; if (k != me && task[me].h && !task[k].h && task[k].name != -9) { task[k].name = -9; { y_u32 b = h_need(&T, task[me].h); struct hand *h; yield(); h = malloc(H_SIZE(b)); h_join(&T, task[me].h, h, b); name[task[me].name].users++; task[k].name = task[me].name; task[k].h = h; if (finished[k]) t_leave(k); } } return;       /* its actor has gone meanwhile: somebody removes it */
     case 'E': if (task[me].h) t_leave(me); return;
     case 'a': case 'b': if (task[me].h && slstate[s] == 2) t_open(me, sl[s]); return;
     case 'L': case 'M': if (!slstate[s]) { slstate[s] = 1; sl[s] = l_load(); slstate[s] = 2; } return;
@@ -95,7 +101,7 @@ static int once(void)
     int i, n = 0, live, which, cur = -1, broke = 0; clear(); memset(finished, 0, sizeof finished); memset(slstate, 0, sizeof slstate);
     for (i = 0; i < 3; i++) { void **sp = (void **)(((uintptr_t)stack[i] + 65536) & ~15ul); *--sp = NULL; *--sp = (void *)begin; for (n = 0; n < 6; n++) *--sp = NULL; ctx[i] = sp; } n = 0;
     while ((live = !finished[0] + !finished[1] + !finished[2])) { if (n >= 4000) { printf("no end\n"); exit(3); } which = choice[n]; if (cur >= 0 && !finished[cur]) { options[n] = broke < breaks ? live : 1; if (!which) i = cur; else { broke++; which--; for (i = 0; ; i++) if (i != cur && !finished[i] && !which--) break; } } else { options[n] = live; for (i = 0; ; i++) if (!finished[i] && !which--) break; } cur = now_at = i; n++; swap(&mainc, ctx[i]); }
-    for (i = 0; i < 3; i++) if (task[i].h) t_leave(i);
+    for (i = 0; i < 3; i++) if (task[i].h) { printf("a task is left\n"); exit(3); }
     for (i = 0; i < 2; i++) if (slstate[i] == 2) l_unload(sl[i]);
     referee(); if (left()) late++;
     return n;
@@ -113,18 +119,21 @@ static int orders(int scenes, int seed)
 #endif
 #ifdef RACE
 /* names of 1 to 8 tasks; each worker of the build machine plays tasks of any name. The truth about holders lies in atomics beside the model */
-struct rlib { struct y *y; atomic_int real, there; }; struct rname { atomic_int users; struct rlib *held[24]; atomic_int nheld; }; struct rtask { struct hand *h; struct rname *n; };
-static atomic_long r_early, r_twice, r_names, r_libs, r_open, r_short; static atomic_int stop; static int secs;
+struct rlib { struct y *y; atomic_int real, there; }; struct rname { atomic_int users; struct rlib *held[24]; atomic_int nheld; }; struct rtask { struct hand *h; struct rname *n; };      /* y.user of the place: the name */
+static atomic_long r_early, r_twice, r_names, r_libs, r_open, r_short; static atomic_int stop;
 static struct { pthread_mutex_t m; struct rlib *l; } rs[24];
 static void r_gone(struct y *m) { struct rlib *l = m->user; if (!atomic_exchange(&l->there, 0)) r_twice++; if (atomic_load(&l->real) > 0) r_early++; free(m); }
-static void r_leave(struct rtask *t) { struct rname *n = t->n; int last = atomic_fetch_sub(&n->users, 1) == 1, i; if (last) for (i = 0; i < n->nheld; i++) atomic_fetch_sub(&n->held[i]->real, 1); if (h_leave(&T, t->h, r_gone) && !last) r_early++; free(t->h); free(t); }
+static atomic_long r_wrong;
+static void r_last(struct hand *h) { struct rname *n = h->y.user; int i; if (--n->users) r_wrong++; for (i = 0; i < n->nheld; i++) atomic_fetch_sub(&n->held[i]->real, 1); }
+static void r_left(struct hand *h) { struct rname *n = h->y.user; if (!--n->users) r_wrong++; }
+static void r_leave(struct rtask *t) { h_leave(&T, t->h, r_gone); free(t->h); free(t); }
 static void *run_thread(void *a);
 struct rarg { struct rtask *t; unsigned seed; int depth; };
 static void live(struct rtask *t, unsigned *seed, int depth)
 {
     int i, k; pthread_t p[3]; int np = 0;
     for (i = 0; i < 6; i++) { k = rand_r(seed) % 24;
-        if (rand_r(seed) % 5 == 0 && depth < 3 && np < 3) { y_u32 b = h_need(&T, t->h); struct rtask *n = malloc(sizeof *n); struct rarg *g = malloc(sizeof *g); n->h = malloc(H_SIZE(b)); n->n = t->n; atomic_fetch_add(&t->n->users, 1); h_join(&T, t->h, n->h, b); g->t = n; g->seed = rand_r(seed); g->depth = depth + 1; if (pthread_create(&p[np], NULL, run_thread, g)) abort(); pthread_detach(p[np++]); }
+        if (rand_r(seed) % 5 == 0 && depth < 3 && np < 3) { y_u32 b = h_need(&T, t->h); struct rtask *n = malloc(sizeof *n); struct rarg *g = malloc(sizeof *g); n->h = malloc(H_SIZE(b)); n->n = t->n; Y_LOCK(&T); t->n->users++; h_join(&T, t->h, n->h, b); n->h->y.user = t->n; Y_UNLOCK(&T); g->t = n; g->seed = rand_r(seed); g->depth = depth + 1; if (pthread_create(&p[np], NULL, run_thread, g)) abort(); pthread_detach(p[np++]); }
         else { pthread_mutex_lock(&rs[k].m);
             if (rs[k].l && rand_r(seed) % 6 == 0) { struct rlib *l = rs[k].l; rs[k].l = NULL; atomic_fetch_sub(&l->real, 1); y_drop(&T, l->y, 0, r_gone); }
             else if (!rs[k].l) { struct rlib *l = calloc(1, sizeof *l); struct y *m; y_u32 b; l->real = 1; l->there = 1; do { b = y_need(&T, Y_LOADED); m = malloc(Y_SIZE(b)); m->user = l; l->y = m; } while (!y_load(&T, m, b) && (free(m), 1)); rs[k].l = l; r_libs++; }
@@ -134,7 +143,7 @@ static void live(struct rtask *t, unsigned *seed, int depth)
 }
 static atomic_int running;
 static void *run_thread(void *a) { struct rarg *g = a; unsigned s = g->seed; running++; live(g->t, &s, g->depth); running--; free(g); return NULL; }
-static void *racer(void *a) { unsigned s = (unsigned)(intptr_t)a; while (!stop) { struct rtask *t = malloc(sizeof *t); y_u32 b; t->n = calloc(1, sizeof *t->n); t->n->users = 1; do { b = y_need(&T, Y_OWNER); t->h = malloc(H_SIZE(b)); } while (!h_first(&T, t->h, b) && (free(t->h), 1)); r_names++; live(t, &s, 0); while (running > 200) sched_yield(); } return NULL; }
+static void *racer(void *a) { unsigned s = (unsigned)(intptr_t)a; while (!stop) { struct rtask *t = malloc(sizeof *t); y_u32 b; t->n = calloc(1, sizeof *t->n); t->n->users = 1; do { b = y_need(&T, Y_OWNER); t->h = malloc(H_SIZE(b)); } while (!h_first(&T, t->h, b) && (free(t->h), 1)); t->h->y.user = t->n; r_names++; live(t, &s, 0); while (running > 200) sched_yield(); } return NULL; }
 #endif
 int main(int c, char **v)
 {
@@ -143,7 +152,7 @@ int main(int c, char **v)
 #ifdef RACE
     { pthread_t p[8]; int i; struct timespec w = { atoi(v[2]), 0 }; y_table(&T); for (i = 0; i < 24; i++) pthread_mutex_init(&rs[i].m, NULL); for (i = 0; i < 8; i++) pthread_create(&p[i], NULL, racer, (void *)(intptr_t)(i + 1)); nanosleep(&w, NULL); stop = 1; for (i = 0; i < 8; i++) pthread_join(p[i], NULL); w.tv_sec = 0; w.tv_nsec = 100000000; do nanosleep(&w, NULL); while (running);
       nanosleep(&w, NULL); for (i = 0; i < 24; i++) if (rs[i].l) { atomic_fetch_sub(&rs[i].l->real, 1); y_drop(&T, rs[i].l->y, 0, r_gone); }
-      printf("   8 threads and their threads, %d s: %ld names, %ld libraries, %ld openings, %ld handed on: too early %ld, twice %ld, no room %ld/%ld, left %d\n", atoi(v[2]), (long)r_names, (long)r_libs, (long)r_open, h_moves, (long)r_early, (long)r_twice, (long)r_short, h_short, T.owners.next != &T.owners || T.waiting.next != &T.waiting || T.loaded.next != &T.loaded || T.kept.next != &T.kept); return r_early || r_twice || r_short || h_short; }
+      printf("   8 threads and their threads, %d s: %ld names, %ld libraries, %ld openings, %ld handed on: too early %ld, last use wrong %ld, twice %ld, no room %ld/%ld, left %d\n", atoi(v[2]), (long)r_names, (long)r_libs, (long)r_open, h_moves, (long)r_early, (long)r_wrong, (long)r_twice, (long)r_short, h_short, T.owners.next != &T.owners || T.waiting.next != &T.waiting || T.loaded.next != &T.loaded || T.kept.next != &T.kept); return r_early || r_wrong || r_twice || r_short || h_short; }
 #else
     if (!strcmp(v[1], "size")) { printf("   for each task or run: %zu bytes and one bit for each loaded library (this machine); struct y alone %zu\n", offsetof(struct hand, y) + offsetof(struct y, map), offsetof(struct y, map)); return 0; }
 #ifdef ORDERS

@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the ring in an experimental copy of AROS
+
+Owner. *Authorized as an experiment; no contract is changed, nothing goes upstream.*
+
+- **First step of a joined build, and only this:** the ring, and telling the last use of a run. No room is reserved yet.
+- **The ring is a candidate.** Whether it is needed is judged apart from the responsibility that it serves.
+- To be shown: the run keeps its identity whichever task has its record; the end is told once and at the right moment; it goes with what `RemTask()` and `Forbid()` allow; simplicity and cost beside the alternatives already studied; no dependence on model J.
+- Growth of allocations stays for the evaluation under H5. Temporary limits of H6 and H8 stay explicit.
+
+[The step](last-use-in-aros.md).
+
 ## 2026-12-30: the handing on of a record, and what stays marked
 
 Owner, on [room and last use](room-and-last-use.md). *Contracts stay in force; AROS is not changed.*

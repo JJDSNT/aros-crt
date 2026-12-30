@@ -2,7 +2,7 @@
 
 2026-12-30, asked by the owner. **By reading and evidence on record. Nothing was run, no contract changed, no mechanism proposed for building.** It follows the [confrontation with the catalogue](a5-confrontation.md). *Derived* means: it follows from what was read and was not tried.
 
-> **Continued, and corrected in two points, in [the seven cases on paper](relations-on-paper.md):** memory does not need to know who asked, and `norootrellibs` may be the missing word.
+> **Continued, and corrected in two points, in [the seven cases on paper](relations-on-paper.md):** memory does not need to know who asked. *(That `norootrellibs` might be the missing word was withdrawn.)*
 
 ## 1. In short
 

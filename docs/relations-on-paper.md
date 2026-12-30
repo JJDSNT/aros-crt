@@ -7,13 +7,15 @@ Two distinctions of the owner are kept throughout:
 - **A resource for several clients does not refute anything.** It can mean that a relation taken for singular has several participants.
 - **Different mechanisms are no exceptions,** as long as they follow from the same principles and the duties are well placed.
 
+> **Continued in [room, last use, and openings by hand](room-and-last-use.md):** points 1, 2 and 5 of section 6 have an answer on paper; Mesa is judged anew; `norootrellibs` is withdrawn as the word.
+
 ## In short
 
 1. **All seven cases can be written down with the relations,** *with one we had not named:* a child of `vfork()` **stands for** its parent. Two cases are written down but not solved: an opening made by hand, and a worker that does not say for whom it works.
 2. **Memory gets simpler than we thought.** By the words of H1 the holders belong to the library and not to the block. So no block has to note who asked for it, and a library's memory comes back as a whole.
 3. **Files and memory end differently for one reason:** a block kept too long costs room, a file kept too long acts on others. *One set of relations, two consequences. No exception.*
 4. **Several participants are the normal case** for openings, blocks and files. What has to stay singular is little: who made a thing, and for whom a task works at this moment.
-5. **The word needs no new interface for most libraries, by a hypothesis:** `norootrellibs` already says "I act for who calls" for a whole library.
+5. ~~The word needs no new interface for most libraries, by a hypothesis: `norootrellibs`.~~ *Withdrawn:* it would tie ownership to the form of opening again.
 6. **`png` must go on opening `z1` for each client,** also when it has one C library. *Otherwise a client's block is lost that is safe today.*
 7. **Enough to plan a joined build, not to close A5.** Five things are open (section 6).
 
@@ -113,7 +115,7 @@ An *owner* is a run of a program, a loaded module, a child of `vfork()`, a plain
 | **4. a log of its own, and blocks for clients** | the library; log for itself, blocks for others | log with the library. Blocks, *if nothing is said,* also with the library: safe, but not early | **safe without a word,** complete only with a word for *some* of its blocks. That is an interface, *not proposed* |
 | **5. a worker** | works for the library; for A only while it says so | its own files and memory stay with the library. A block made in a job has the right holders *whether the job is named or not* | **memory solved.** A's number in a job: refused unless the job is named (F129). *The relation can say it; no library does* |
 | **6. a child of `vfork()`** | its code is its program's, so its blocks are too; its numbers are copies in a table of its own | references dropped at `exec()` or `_exit()` | **needs *stands for*,** below |
-| **7. Mesa** | several modules, a block made in one and freed in another | freeing goes by the block: right. `gallium` opens its drivers **by hand in a client's call** | **not solved** where the driver goes before the client |
+| **7. Mesa** | several modules, a block made in one and freed in another | freeing goes by the block: right. `gallium` opens its drivers **by hand in a client's call** | ~~not solved~~ **not touched:** the drivers' memory [comes from `exec`](room-and-last-use.md#4-openings-by-hand-and-mesa). The general case stays a limit |
 
 **Case 6.** A stream says "my number is in the parent's table"; POSIX says the child uses its own copy. Neither *made by* nor *works for* gives that. *The child stands for its parent until `exec()`.* That fact is kept already, once (`state->of`), and it is the definition of `vfork()` and not a way around something. **But it is a fifth relation, for one case.** *It also has a consequence nobody has decided:* by *made by*, a child's block is its program's. That is form B of the [open question of the heap](rules-of-state.md#42-the-heap-of-the-vfork-child). It speaks for B and does not decide it.
 
@@ -124,6 +126,8 @@ An *owner* is a run of a program, a loaded module, a child of `vfork()`, a plain
 - *Whether real drivers hand out such blocks was not looked at.* Mesa's common allocator takes memory from exec and is not touched by any of this.
 
 ## 5. The word
+
+> *Withdrawn the same day, on the objection of the owner. Kept as the record of what was thought.*
 
 *Hypothesis.* `norootrellibs` opens a library's own libraries only for its clients and never for itself. That is what a library says that acts for its caller only, and [we had read it so](architectural-basis.md). `z1`, `bz2`, `lzma` and `usergroup` have it. `png`, `jfif`, `tiff` and `zstd` act the same way [by our reading](seven-libraries.md) and do not say it.
 
@@ -154,7 +158,7 @@ An *owner* is a run of a program, a loaded module, a child of `vfork()`, a plain
 ## 7. Two corrections to the page before
 
 1. **"What was forgotten needs the asker."** For memory it does not: who opened is enough. The asker matters for *files, results and places*.
-2. **"`norootrellibs` as a rule of ownership could go."** It may be the word we were looking for.
+2. ~~"`norootrellibs` as a rule of ownership could go." It may be the word we were looking for.~~ *The first statement stands.*
 
 And its table of openings was too simple: a client's block can also be *lost* by the change of form, not only kept too long.
 
@@ -166,7 +170,7 @@ And its table of openings was too simple: a client's block can also be *lost* by
 2. **One C library for each module; the openings of other libraries stay the client's.** Results and places for each client *in the same step*.
 3. **A library's memory in two parts;** nothing said means its own.
 4. **A stream notes a name** and not an address.
-5. **The word last,** with four of the seven libraries as copies of our own.
+5. **The word last.** How it is said is open; not by the form of the library.
 
 **To be stopped and thought over again if:** a third way to find a state is needed; *opened* has to be kept in two places; a case of section 4 gets a rule of its own; any library that is right today is wrong between two steps.
 

@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: ownership is not to be said by the form of opening
+
+Owner, on [the seven cases](relations-on-paper.md). *No contract and no code is changed.*
+
+- **`norootrellibs` gets no new duties** for the ownership of blocks and files. That could bring back the historic tie between how a library is opened and whose its resources are.
+- To note possible holders for the library as a whole is a legitimate simplification. It does not by itself remove the need to tell **what each block is for.** Ownership and custody stay independent.
+- To be examined on paper: how room and information can be there at the right moment without new ways to fail (H1, H5, H6, H8); who knows the last use of a run; openings by hand and Mesa, *before a new interface is supposed to be needed*.
+
+[The answer](room-and-last-use.md).
+
 ## 2026-12-30: seven cases on paper before a joined build
 
 Owner, on [are the foundations enough?](foundations-before-closing.md). *No contract and no code is changed; H1 to H9 stay in force.*

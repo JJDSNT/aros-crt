@@ -1,0 +1,13 @@
+tests/part-2/model/lastuse.py, build machine, 2026-12-30
+return                                36371 states  
+    over too early
+        program begins to make thread 0; thread 0 is there; program returns
+count                                117892 states  
+    never over
+        program removed
+    nobody known who could take the record
+        program begins to make thread 0; thread 0 is there; program returns
+task                                  25173 states  nothing wrong
+task    planted fault: no room         5408 states  
+    no room for the record
+        program begins to make thread 0; thread 0 is there; it opens a library; program returns

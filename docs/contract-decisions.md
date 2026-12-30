@@ -2,6 +2,14 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: what was forgotten does not go before what is rightly held
+
+The owner's understanding, given as a question and confirmed by [the texts in force](what-is-forgotten-and-h1.md). *No contract is changed or widened.*
+
+- For whom a resource was first made does not say how long it finally lives.
+- Giving back what was forgotten does not prevail over keeping what still has legitimate holders. If A gives a block to B and H1 covers B, H1 is enough to keep it.
+- Ownership, custody and duration stay independent of each other.
+
 ## 2026-12-30: a stream is asked whose it is, nothing else at the same time
 
 Owner, after the [scopes of state](scopes-of-state.md):

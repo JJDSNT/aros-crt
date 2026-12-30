@@ -123,7 +123,7 @@ Test library `qlib`, both in a call by client A:
 [H1 and H2](step-5-contract.md) keep a block whole for *everybody who opened the library*, until he ends. By the rule here, a block made for A ends with A, *although B has the library open too*.
 
 - **They differ in one case:** A hands such a block to B, and ends. H1 keeps it, the rule does not. And in what is forgotten: by H1 it has to stay as long as any other opener lives.
-- **So demand 2 and H1, taken by their words, exclude each other** while others have the library open. *Today both exist, sorted by form:* one base follows H1, a base for each client does not (lost 6 of 6, **run**).
+- ~~**So demand 2 and H1, taken by their words, exclude each other** while others have the library open.~~ *(2026-12-30: only our rule does. [The contracts agree](what-is-forgotten-and-h1.md).)* *Today both exist, sorted by form:* one base follows H1, a base for each client does not (lost 6 of 6, **run**).
 - The bit would sort them by resource instead: what is said to be for A would not be a block "of the library" in the sense of H1. **That is a change in what H1 covers. It is not made here. H1 stays in force.**
 
 ## 8. Simplicity, counted

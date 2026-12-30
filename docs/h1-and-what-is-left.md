@@ -6,7 +6,7 @@
 
 1. **Nothing intrinsic keeps H1, H6 and H8 apart,** by all we know. The information needed is known, and so is one way to keep it.
 2. **J's two open conditions are both about the *record* of an owner:** a place from birth for every one, and a record that lasts as long as its name. *The names are there; the library's side has an answer, by reading.*
-3. **Most of what is left does not need H1 solved.** It needs one sentence from the owner: *does H1 also cover a block that a library made for one client only?*
+3. **Most of what is left does not need H1 solved.** ~~It needs one sentence from the owner: *does H1 also cover a block that a library made for one client only?*~~ *(It does, [by the contract in force](what-is-forgotten-and-h1.md).)*
 4. **Three statements of ours were wrong** (section 6).
 
 ## 1. H1 and J
@@ -101,6 +101,8 @@ The owner is right, and it corrects us: [we had counted against J](h1-on-paper.m
 
 ## 4. Is there a circle?
 
+> **Wrong, corrected the same day:** there is none. The first sentence below was an experimental rule of ours and no contract; [the approved texts agree](what-is-forgotten-and-h1.md). What was forgotten comes back when no holder of H1 is left. *The text stays as it was given to the owner.*
+
 **One, and it lies in the contract, not in the code.**
 
 - The return of forgotten things says: *what was made for A goes with A.*
@@ -135,6 +137,8 @@ Today the form of the library hides this: one base follows H1, a base for each c
 
 [A5 is done](closing-the-evolution.md#4-steps-proposed) when each guarantee is *shown*, *shown to need another fact*, or *a question to the owner with its consequences*. It does not ask for finished code.
 
+> *Corrected the same day:* row 3 is [answered by the contracts](what-is-forgotten-and-h1.md#6-what-this-changes-in-the-order-for-a5); the return in row 4 needs row 6 first, own files do not.
+
 | | Gap | Difficulty | Why here |
 | --- | --- | --- | --- |
 | **1** | the stream, F135 | small, *under way* | adds nothing, uses what is there |
@@ -154,7 +158,7 @@ Today the form of the library hides this: one base follows H1, a base for each c
 | --- | --- |
 | **architectural, not solved** | **one:** where a library says for whom it makes something |
 | **architectural, a way is known** | the relation for H1: room for plain tasks, a record as long as the name |
-| **contract** | the sentence of section 4; F125, F128; whether everybody who opened has to keep |
+| **contract** | ~~the sentence of section 4;~~ F125, F128; whether everybody who opened has to keep |
 | **implementation, a way was run** | T07's isolation, unloading |
 | **implementation, a way on paper** | F129 *f*, F130, results and places |
 

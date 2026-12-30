@@ -1,0 +1,296 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index f52a9c59..ff04cf4c 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -127,7 +127,7 @@ fdesc *__getfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *st
+                 state->fd_array[fd] : NULL;
+     ReleaseSemaphore(&state->fd_sem);
+ 
+-    if (local == FD_RESERVED)
++    if (local && !local->fcb)       /* FD_RESERVED, or it has ended with whom it was for */
+         local = NULL;
+ 
+     /* Standard streams (0..2) are always process-local. */
+@@ -237,6 +237,8 @@ fdesc *__takefdesc_in(struct __posixc_state *state, int fd)
+ 
+     ObtainSemaphore(&state->fd_sem);
+     desc = __getfdesc_in(PosixCBase, state, fd);
++    if (!desc && fd >= 0 && fd < state->fd_slots && state->fd_array[fd] != FD_RESERVED)
++        desc = state->fd_array[fd];     /* ended: the number can go now, whoever had it knows. No fcb */
+     if (desc)
+         setfdesc_in(PosixCBase, state, fd, NULL);
+     ReleaseSemaphore(&state->fd_sem);
+@@ -275,9 +277,11 @@ fcb *__retainfd(int fd)
+     return f;
+ }
+ 
+-/* Give up one reference; the last one closes the handle. */
++/* Give up one reference; the last one closes the handle. NULL: it was given up when the one ended for whom it was */
+ void __fcb_drop(fcb *f)
+ {
++    if (!f)
++        return;
+     /* Only the last descriptor on the fcb waits for I/O that is still
+        running on the handle (io_lock) before it closes it: another
+        descriptor of the same file, held by a child or left by dup(), goes
+@@ -571,6 +575,8 @@ int __open(int wanted_fd, const char *pathname, int flags, int mode)
+     fcb *cblock = NULL;
+     struct FileInfoBlock *fib = NULL;
+     LONG  openmode = __oflags2amode(flags);
++    mode_t mask = STATE(PosixCBase)->umask;
++    IPTR forwhom = flags & O_FORCALLER ? __posixc_forwhom(PosixCBase, &mask) : 0;
+ 
+     if (PosixCBase->doupath && pathname[0] == '\0')
+     {
+@@ -712,9 +718,9 @@ int __open(int wanted_fd, const char *pathname, int flags, int mode)
+                    umask - not the execute bit a new AmigaDOS file has. A
+                    mode without owner write is left alone: the file is
+                    opened for writing right below. */
+-                if ((mode & ~STATE(PosixCBase)->umask) & S_IWUSR)
++                if ((mode & ~mask) & S_IWUSR)
+                     SetProtection((char *)pathname,
+-                                  prot_u2a(mode & ~STATE(PosixCBase)->umask & 07777));
++                                  prot_u2a(mode & ~mask & 07777));
+             }
+             /* File is closed as O_CREAT does not define access
+              * mode. This is handled by R/W modes.
+@@ -767,6 +773,7 @@ success:
+     currdesc->fcb->opencount = 1;
+     if (flags & O_CLOEXEC)
+         currdesc->fdflags |= FD_CLOEXEC;
++    currdesc->forwhom = forwhom;
+ 
+     /* Detect 64-bit filesystem support once, and cache it in the fcb */
+     if (!(currdesc->fcb->privflags & _FCB_ISDIR))
+@@ -803,6 +810,7 @@ fdesc *__alloc_fdesc(void)
+     {
+         desc->allocpool = FD_POOL(PosixCBase);
+         desc->fdlocal = 0;
++        desc->forwhom = 0;
+     }
+ 
+     D(bug("Allocated fdesc %x from %x pool\n", desc, FD_POOL(PosixCBase)));
+@@ -1070,7 +1078,7 @@ static int __copy_fdarray(fdesc **__src_fd_array, int fd_slots)
+     
+     for(i = fd_slots - 1; i >= 0; i--)
+     {
+-        if(__src_fd_array[i] && __src_fd_array[i] != FD_RESERVED)
++        if(__src_fd_array[i] && __src_fd_array[i]->fcb)
+         {
+             if(__getfdslot(i) != i)
+                 return 0;
+@@ -1146,7 +1154,7 @@ void __forget_unwritten(struct __posixc_state *state)
+     {
+         fdesc *desc = state->fd_array[i];
+ 
+-        if (desc && desc != FD_RESERVED && desc->fcb->opencount == 1 && !(desc->fcb->privflags & (_FCB_DONTCLOSE_FH | _FCB_ISDIR)))
++        if (desc && desc->fcb && desc->fcb->opencount == 1 && !(desc->fcb->privflags & (_FCB_DONTCLOSE_FH | _FCB_ISDIR)))
+             ((struct FileHandle *)BADDR(desc->fcb->handle))->fh_Flags &= ~POSIXC_FHF_WRITE;
+     }
+ }
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index 66631387..e61218ec 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -119,6 +119,8 @@ typedef struct _fdesc
+                          table can cross posixc.library instances during
+                          vfork/launcher handoff, so free it to the allocator
+                          it came from rather than the current base's pool. */
++    IPTR forwhom;     /* FD_FORCALLER: the program that a library has this one for. When it is over fcb is NULL: the
++                         number stays taken, and is no file, until the library closes it. 0: its own. Not for a copy (dup()) */
+ } fdesc;
+ 
+ struct PosixCIntBase;
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index 6d34a804..4fd7a6d5 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -131,6 +131,53 @@ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
+     return yes;
+ }
+ 
++IPTR __posixc_forwhom(struct PosixCIntBase *PosixCBase, mode_t *mask)
++{
++    struct __posixc_state *s;
++    IPTR id = CurrentTaskRun();
++
++    if (!TASKRES_ISMODULE(PosixCBase->state->id) || id == PosixCBase->state->id)
++        return 0;
++    ObtainSemaphoreShared(&statesem);
++    s = find(id);
++    if (s && mask && !s->dosonly)
++        *mask = s->umask;
++    for (; s && s->of; s = s->of)       /* a child of vfork() stands for its parent */
++        id = s->of->id;
++    ReleaseSemaphore(&statesem);
++    return TASKRES_ISMODULE(id) ? 0 : id;
++}
++
++/* This program is over, and so is what libraries had open for it. A copy (dup()) is a reference of its own and goes on */
++static void files_end(IPTR id)
++{
++    struct __posixc_state *s;
++    fcb *f;
++    int i;
++
++    do {
++        f = NULL;
++        ObtainSemaphoreShared(&statesem);
++        ForeachNode(&states, s)
++        {
++            ObtainSemaphore(&s->fd_sem);
++            for (i = 0; !f && i < s->fd_slots; i++)
++                if (s->fd_array[i] && s->fd_array[i]->forwhom == id)
++                {
++                    f = s->fd_array[i]->fcb;
++                    s->fd_array[i]->fcb = NULL;
++                    s->fd_array[i]->forwhom = 0;
++                }
++            ReleaseSemaphore(&s->fd_sem);
++            if (f)
++                break;
++        }
++        ReleaseSemaphore(&statesem);
++        if (f)
++            __fcb_drop(f);              /* DOS is asked without a lock on the states */
++    } while (f);
++}
++
+ /* With the lock. Has whoever ran the program that is over this handle too? Then it was he who had lent it, and he goes on: the loan
+    is now one to him, for as long as he had it. If not, it was opened for that one run (>), and closed after it */
+ static IPTR lender(BPTR handle, IPTR former)
+@@ -214,6 +261,7 @@ AROS_UFH3S(IPTR, __posixc_runends,
+         else
+             s = NULL;
+         ReleaseSemaphore(&statesem);
++        files_end(msg->tnm_Run);
+         __posixc_loans_end(msg->tnm_Run, msg->tnm_Former);
+     }
+     if (s)
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index b5fc0fb5..9f52f67b 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -63,6 +63,8 @@ BOOL __dos_stdfiles(struct __posixc_state *state);
+ /* The program of this name is over. A loan that was made to it goes back to whoever ran it (former), or is over */
+ void __posixc_loans_end(IPTR id, IPTR former);
+ void __free_dos_stdfiles(struct __posixc_state *state);
++/* EXPERIMENT, O_FORCALLER. The program that the calling library works for, or 0: nobody, or another library. mask: his umask(), if he has one */
++IPTR __posixc_forwhom(struct PosixCIntBase *PosixCBase, mode_t *mask);
+ 
+ /* NULL, unless the calling task runs as the child of vfork() */
+ struct vfork_data *__posixc_ischild(struct PosixCIntBase *PosixCBase);
+diff --git a/compiler/crt/posixc/close.c b/compiler/crt/posixc/close.c
+index 1f7462b4..84bc9856 100644
+--- a/compiler/crt/posixc/close.c
++++ b/compiler/crt/posixc/close.c
+@@ -50,6 +50,7 @@
+ ******************************************************************************/
+ {
+     fdesc *fdesc;
++    BOOL ended;
+ 
+     /* The number leaves the table before anything else is given up: from here
+        on no other Task can find this descriptor under it. */
+@@ -75,8 +76,14 @@
+         return -1;
+     }
+ 
++    ended = !fdesc->fcb;        /* with whom it was for: only the number was left */
+     __fcb_drop(fdesc->fcb);
+     __free_fdesc(fdesc);
++    if (ended)
++    {
++        errno = EBADF;
++        return -1;
++    }
+ 
+     return 0;
+ } /* close */
+diff --git a/compiler/crt/posixc/fclose.c b/compiler/crt/posixc/fclose.c
+index 58bfcda2..40a5d5d9 100644
+--- a/compiler/crt/posixc/fclose.c
++++ b/compiler/crt/posixc/fclose.c
+@@ -52,6 +52,7 @@
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     struct __posixc_state *whose, *state = __posixc_stateofstream(PosixCBase, stream, &whose);
+     fdesc *desc;
++    BOOL ended = FALSE;
+     FILENODE * fn;
+ 
+     if (!state)                         /* closed already, or its opener is over: the number may be another file's by now */
+@@ -61,6 +62,7 @@
+     }
+     if ((desc = __takefdesc_in(state, stream->fd)))
+     {
++        ended = !desc->fcb;     /* with whom it was for */
+         __fcb_drop(desc->fcb);
+         __free_fdesc(desc);
+     }
+@@ -78,6 +80,11 @@
+ 
+     FreePooled(whose->internalpool, fn, sizeof(FILENODE));
+ 
++    if (ended)
++    {
++        errno = EBADF;
++        return EOF;
++    }
+     return 0;
+ } /* fclose */
+ 
+diff --git a/compiler/crt/posixc/fcntl.c b/compiler/crt/posixc/fcntl.c
+index 5bbbf74a..e87c0c04 100644
+--- a/compiler/crt/posixc/fcntl.c
++++ b/compiler/crt/posixc/fcntl.c
+@@ -11,6 +11,7 @@
+ 
+ #include <libraries/fd.h>
+ #include <aros/debug.h>
++#include "__posixc_intbase.h"
+ #include "__fdesc.h"
+ 
+ /*****************************************************************************
+@@ -190,7 +191,7 @@
+             return newfd;
+         }
+         case F_GETFD:
+-            return desc->fdflags;
++            return desc->fdflags | (desc->forwhom ? FD_FORCALLER : 0);
+             
+         case F_SETFD:
+         {
+@@ -201,7 +202,11 @@
+             arg = va_arg(ap, int);
+             va_end(ap);
+ 
+-            desc->fdflags = arg;
++            desc->fdflags = arg & ~FD_FORCALLER;
++            if (!(arg & FD_FORCALLER))
++                desc->forwhom = 0;
++            else if (!desc->forwhom)
++                desc->forwhom = __posixc_forwhom((struct PosixCIntBase *)__aros_getbase_PosixCBase(), NULL);
+             return 0;
+         }
+ 
+diff --git a/compiler/crt/posixc/include/aros/posixc/fcntl.h b/compiler/crt/posixc/include/aros/posixc/fcntl.h
+index 60344199..31fd3d6e 100644
+--- a/compiler/crt/posixc/include/aros/posixc/fcntl.h
++++ b/compiler/crt/posixc/include/aros/posixc/fcntl.h
+@@ -40,6 +40,7 @@
+ #endif
+ 
+ #define FD_CLOEXEC      1
++#define FD_FORCALLER    2       /* EXPERIMENT, as O_FORCALLER */
+ 
+ /* Lock types */
+ #define F_RDLCK         0
+@@ -98,6 +99,8 @@
+ #define O_CLOEXEC       0x10000
+ #define O_DIRECTORY     0x20000
+ #define O_NOFOLLOW      0x40000
++/* EXPERIMENT, not approved. In a library: this descriptor is for whom the task works now, and ends with him. See fcntl() */
++#define O_FORCALLER     0x80000
+ 
+ #define AT_FDCWD                -100
+ #define AT_EACCESS              0x01

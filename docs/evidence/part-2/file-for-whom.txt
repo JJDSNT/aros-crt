@@ -1,0 +1,650 @@
+A file for whom: trial. Hosted x86_64, one CPU, 2026-12-30. want/have in decimal: 384=600 420=644 416=640 448=700 octal.
+a, w, g3-m: trial. b, bw, f2-m: before (K6). o: trial, z1 linked again without the word. 0, 0m, f2-0: unchanged AROS, central pair d02e9b6ff6. g2: short set of steps 2 to 4 on the trial
+
+703543cf8e475fa92849531e5f686335e0fa1e4797efbe0b195c068551c89650  sys/asked/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  sys/asked/Libs/stdcio.library
+4f39ca6eaf5abb63626fc2347deca1440bf519a754a20b6486b7d142d121fd56  sys/asked/Libs/posixc.library
+703543cf8e475fa92849531e5f686335e0fa1e4797efbe0b195c068551c89650  sys/forwhom/Libs/stdc.library
+bb92713bc6579c4e164e64cb09954d03c3f5f9b42fb89a652c2fde9e99b65da8  sys/forwhom/Libs/stdcio.library
+3cb13161c979397ef50792650d63f366c3f93c346b57e93ba5cf873a7dd2a82f  sys/forwhom/Libs/posixc.library
+9066797bdf8d230d62069c69ab1f72d72e9879b36e57588fcdbceb1574fa7ec4  pw/Libs/forwhom.library
+d739a8f79eb9472e0ad67f5b65010adfbc57f00b586cd15c9fdaf33acd84582b  pw/Libs/z1.library
+9066797bdf8d230d62069c69ab1f72d72e9879b36e57588fcdbceb1574fa7ec4  pwo/Libs/forwhom.library
+b8fd62e556513c17cf93e03569ec83c24f4d1006ba4d885b0a1d4cbd711c8f0c  pwo/Libs/z1.library
+59212ac771e7112908277fbf059e409770d7b5e8923b3afcbe606401e59df17d  pwn/Libs/forwhom.library
+
+== g1-a
+[x-g1-a] forwhom judge end silent logs old free dup mask none child stream self gz chain: rc 10
+     silent
+      nothing said: it stays                                         want    0  have    0  right
+      and can be written                                             want    1  have    1  right
+      closed by the library                                          want    1  have    1  right
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have   99  right
+        errno                                                        want    9  have    9  right
+      B writes by it                                                 want   99  have   99  right
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      and the number can be had again                                want   57  have   57  right
+     dup
+      the lent one: an error                                         want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    1  right
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  384  right
+        its own (420 = 644)                                          want  420  have  420  right
+      he 022, library 077: for him                                   want  420  have  420  right
+        its own                                                      want  384  have  384  right
+      he 000, library 077, said by fcntl() after the making          want  384  have  384  right
+      both masks as they were                                        want   18  have   18  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  416  right
+        and closed with him                                          want    1  have    1  right
+     child
+      opened in a child, the child over, the parent uses it          want    3  have    3  right
+        the child's own mask                                         want  384  have  384  right
+        closed with the parent's program                             want    1  have    1  right
+     stream
+      fputs() after his end                                          want   -1  have   -1  right
+      fclose(): an error                                             want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+        what he had written is there                                 want    1  have    1  right
+        and closed                                                   want    1  have    1  right
+     self
+      a program says it for itself: no effect                        want    0  have    0  right
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    1  right
+      gzopen() under umask 077                                       want  384  have  384  right
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have   99  right
+     chain
+      a library's own log by z1, after a client's end                want    2  have   -1  WRONG
+        errno 9
+    forwhom: NOT RIGHT
+[x-g1-a] forwhom judge end silent logs old free dup mask none child stream self gz chain: rc 10
+      nothing said: it stays                                         want    0  have    0  right
+      and can be written                                             want    1  have    1  right
+      closed by the library                                          want    1  have    1  right
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    0  WRONG
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    0  WRONG
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have   99  right
+        errno                                                        want    9  have    9  right
+      B writes by it                                                 want   99  have   99  right
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      and the number can be had again                                want   43  have   43  right
+     dup
+      the lent one: an error                                         want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    1  right
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  384  right
+        its own (420 = 644)                                          want  420  have  420  right
+      he 022, library 077: for him                                   want  420  have  420  right
+        its own                                                      want  384  have  384  right
+      he 000, library 077, said by fcntl() after the making          want  384  have  384  right
+      both masks as they were                                        want   18  have   18  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  416  right
+        and closed with him                                          want    1  have    1  right
+     child
+      opened in a child, the child over, the parent uses it          want    3  have    3  right
+        the child's own mask                                         want  384  have  384  right
+        closed with the parent's program                             want    1  have    1  right
+     stream
+      fputs() after his end                                          want   -1  have   -1  right
+      fclose(): an error                                             want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+        what he had written is there                                 want    1  have    1  right
+        and closed                                                   want    1  have    1  right
+     self
+      a program says it for itself: no effect                        want    0  have    0  right
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    1  right
+      gzopen() under umask 077                                       want  384  have  384  right
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have   99  right
+     chain
+      THE LOG FAILS AT ONCE
+      a library's own log by z1, after a client's end                want    2  have   -1  WRONG
+        errno 0
+    forwhom: NOT RIGHT
+[x-g1-a] forwhom judge end silent logs old free dup mask none child stream self gz chain: rc 10
+      nothing said: it stays                                         want    0  have    0  right
+      and can be written                                             want    1  have    1  right
+      closed by the library                                          want    1  have    1  right
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    0  WRONG
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    0  WRONG
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have   99  right
+        errno                                                        want    9  have    9  right
+      B writes by it                                                 want   99  have   99  right
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      and the number can be had again                                want   30  have   30  right
+     dup
+      the lent one: an error                                         want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    1  right
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  384  right
+        its own (420 = 644)                                          want  420  have  420  right
+      he 022, library 077: for him                                   want  420  have  420  right
+        its own                                                      want  384  have  384  right
+      he 000, library 077, said by fcntl() after the making          want  384  have  384  right
+      both masks as they were                                        want   18  have   18  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  416  right
+        and closed with him                                          want    1  have    1  right
+     child
+      opened in a child, the child over, the parent uses it          want    3  have    3  right
+        the child's own mask                                         want  384  have  384  right
+        closed with the parent's program                             want    1  have    1  right
+     stream
+      fputs() after his end                                          want   -1  have   -1  right
+      fclose(): an error                                             want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+        what he had written is there                                 want    1  have    1  right
+        and closed                                                   want    1  have    1  right
+     self
+      a program says it for itself: no effect                        want    0  have    0  right
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    1  right
+      gzopen() under umask 077                                       want  384  have  384  right
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have   99  right
+     chain
+      THE LOG FAILS AT ONCE
+      a library's own log by z1, after a client's end                want    2  have   -1  WRONG
+        errno 0
+    forwhom: NOT RIGHT
+
+== g1-w
+[x-g1-w] forwhom judge wait: rc 10
+     wait
+      he ends while another one waits in read()                      want    1  have    0  WRONG
+        the read has not ended
+        after something was written: he ended, the read gave 4, errno 0
+        after the other end was closed: the read gave 4, errno 0
+    forwhom: NOT RIGHT
+[x-g1-w] forwhom judge wait: rc 10
+     wait
+      he ends while another one waits in read()                      want    1  have    0  WRONG
+        the read has not ended
+        after something was written: he ended, the read gave 4, errno 0
+        after the other end was closed: the read gave 4, errno 0
+    forwhom: NOT RIGHT
+[x-g1-w] forwhom judge wait: rc 10
+     wait
+      he ends while another one waits in read()                      want    1  have    0  WRONG
+        the read has not ended
+        after something was written: he ended, the read gave 4, errno 0
+        after the other end was closed: the read gave 4, errno 0
+    forwhom: NOT RIGHT
+
+== g1-b
+[x-g1-b] forwhom judge end silent logs old free dup mask none child stream self gz chain: rc 10
+     silent
+      nothing said: it stays                                         want    0  have    0  right
+      and can be written                                             want    1  have    1  right
+      closed by the library                                          want    1  have    1  right
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have  100  WRONG
+        errno                                                        want    9  have    0  WRONG
+      B writes by it                                                 want   99  have  103  WRONG
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have    0  WRONG
+        errno                                                        want    9  have    0  WRONG
+      and the number can be had again                                want   57  have   57  right
+     dup
+      the lent one: an error                                         want   -1  have    0  WRONG
+        errno                                                        want    9  have    0  WRONG
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    0  WRONG
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  420  WRONG
+        its own (420 = 644)                                          want  420  have  420  right
+      he 022, library 077: for him                                   want  420  have  384  WRONG
+        its own                                                      want  384  have  384  right
+      he 000, library 077, said by fcntl() after the making          want  384  have  384  right
+      both masks as they were                                        want   18  have   18  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  416  right
+        and closed with him                                          want    1  have    0  WRONG
+     child
+      opened in a child, the child over, the parent uses it          want    3  have    3  right
+        the child's own mask                                         want  384  have  420  WRONG
+        closed with the parent's program                             want    1  have    0  WRONG
+     stream
+      fputs() after his end                                          want   -1  have    0  WRONG
+      fclose(): an error                                             want   -1  have    0  WRONG
+        errno                                                        want    9  have    0  WRONG
+        what he had written is there                                 want    1  have    0  WRONG
+        and closed                                                   want    1  have    1  right
+     self
+      a program says it for itself: no effect                        want    0  have    0  right
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    0  WRONG
+      gzopen() under umask 077                                       want  384  have  420  WRONG
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have  104  WRONG
+     chain
+      a library's own log by z1, after a client's end                want    2  have    2  right
+        errno 0
+    forwhom: NOT RIGHT
+
+== g1-bw
+[x-g1-bw] forwhom judge wait: rc 0
+     wait
+      he ends while another one waits in read()                      want    1  have    1  right
+        the read has not ended
+        after something was written: he ended, the read gave 4, errno 0
+        after the other end was closed: the read gave 4, errno 0
+    forwhom: all right
+[x-g1-bw] forwhom judge wait: rc 0
+     wait
+      he ends while another one waits in read()                      want    1  have    1  right
+        the read has not ended
+        after something was written: he ended, the read gave 4, errno 0
+        after the other end was closed: the read gave 4, errno 0
+    forwhom: all right
+
+== g1-o
+[x-g1-o] forwhom judge end silent logs old free dup mask none child stream self gz chain: rc 10
+     silent
+      nothing said: it stays                                         want    0  have    0  right
+      and can be written                                             want    1  have    1  right
+      closed by the library                                          want    1  have    1  right
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have   99  right
+        errno                                                        want    9  have    9  right
+      B writes by it                                                 want   99  have   99  right
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      and the number can be had again                                want   57  have   57  right
+     dup
+      the lent one: an error                                         want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    1  right
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  384  right
+        its own (420 = 644)                                          want  420  have  420  right
+      he 022, library 077: for him                                   want  420  have  420  right
+        its own                                                      want  384  have  384  right
+      he 000, library 077, said by fcntl() after the making          want  384  have  384  right
+      both masks as they were                                        want   18  have   18  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  416  right
+        and closed with him                                          want    1  have    1  right
+     child
+      opened in a child, the child over, the parent uses it          want    3  have    3  right
+        the child's own mask                                         want  384  have  384  right
+        closed with the parent's program                             want    1  have    1  right
+     stream
+      fputs() after his end                                          want   -1  have   -1  right
+      fclose(): an error                                             want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+        what he had written is there                                 want    1  have    1  right
+        and closed                                                   want    1  have    1  right
+     self
+      a program says it for itself: no effect                        want    0  have    0  right
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    0  WRONG
+      gzopen() under umask 077                                       want  384  have  420  WRONG
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have  104  WRONG
+     chain
+      a library's own log by z1, after a client's end                want    2  have    2  right
+        errno 0
+    forwhom: NOT RIGHT
+
+== g3-m
+[x-g3-m] forwhom many 200: rc 0
+      201 programs forgot one file each: still open 0; a program's next number 205, before 3; the library's 206, before 62; memory for each 6056
+[x-g3-m] forwhom judge end silent old free dup mask none child stream self gz: rc 0
+     end
+      said at open(): closed with him                                want    1  have    1  right
+      said by fcntl(): closed with him                               want    1  have    1  right
+     silent
+      nothing said: it stays                                         want    0  have    0  right
+      and can be written                                             want    1  have    1  right
+      closed by the library                                          want    1  have    1  right
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have   99  right
+        errno                                                        want    9  have    9  right
+      B writes by it                                                 want   99  have   99  right
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      and the number can be had again                                want  210  have  210  right
+     dup
+      the lent one: an error                                         want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    1  right
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  384  right
+        its own (420 = 644)                                          want  420  have  420  right
+      he 022, library 077: for him                                   want  420  have  420  right
+        its own                                                      want  384  have  384  right
+      he 000, library 077, said by fcntl() after the making          want  384  have  384  right
+      both masks as they were                                        want   18  have   18  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  416  right
+        and closed with him                                          want    1  have    1  right
+     child
+      opened in a child, the child over, the parent uses it          want    3  have    3  right
+        the child's own mask                                         want  384  have  384  right
+        closed with the parent's program                             want    1  have    1  right
+     stream
+      fputs() after his end                                          want   -1  have   -1  right
+      fclose(): an error                                             want   -1  have   -1  right
+        errno                                                        want    9  have    9  right
+        what he had written is there                                 want    1  have    1  right
+        and closed                                                   want    1  have    1  right
+     self
+      a program says it for itself: no effect                        want    0  have    0  right
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    1  right
+      gzopen() under umask 077                                       want  384  have  384  right
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have   99  right
+    forwhom: all right
+
+== f2-m
+[x-f2-m] forwhom many 200: rc 0
+      201 programs forgot one file each: still open 201; a program's next number 205, before 3; the library's 206, before 62; memory for each 6647
+
+== g1-0
+[x-g1-0] forwhom judge gz chain mask end logs old free dup stream none: rc 10
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    1  right
+      gzopen() under umask 077                                       want  384  have  448  WRONG
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have   99  right
+     chain
+      a library's own log by z1, after a client's end                want    2  have    2  right
+        errno 0
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  448  WRONG
+        its own (420 = 644)                                          want  420  have  448  WRONG
+      he 022, library 077: for him                                   want  420  have  448  WRONG
+        its own                                                      want  384  have  448  WRONG
+      he 000, library 077, said by fcntl() after the making          want  384  have  448  WRONG
+      both masks as they were                                        want   18  have   18  right
+     end
+      said at open(): closed with him                                want    1  have    0  WRONG
+      said by fcntl(): closed with him                               want    1  have    0  WRONG
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+     old
+      C's file is not on the old number                              want    1  have    1  right
+      B reads by the old number, C lives                             want   99  have  100  WRONG
+        errno                                                        want    9  have    0  WRONG
+      B writes by it                                                 want   99  have  103  WRONG
+      C's file as C wrote it                                         want    1  have    1  right
+     free
+      the library closes it: an error                                want   -1  have    0  WRONG
+        errno                                                        want    9  have    0  WRONG
+      and the number can be had again                                want   13  have   13  right
+     dup
+      the lent one: an error                                         want   -1  have    0  WRONG
+        errno                                                        want    9  have    0  WRONG
+      the independent one carries no word                            want    0  have    0  right
+        is written                                                   want    3  have    3  right
+        is read                                                      want    7  have    7  right
+        the same file                                                want    0  have    0  right
+        keeps the file open                                          want    0  have    0  right
+        closes                                                       want    0  have    0  right
+        and then it is closed                                        want    1  have    0  WRONG
+     stream
+      fputs() after his end                                          want   -1  have    0  WRONG
+      fclose(): an error                                             want   -1  have    0  WRONG
+        errno                                                        want    9  have    0  WRONG
+        what he had written is there                                 want    1  have    0  WRONG
+        and closed                                                   want    1  have    1  right
+     none
+      no C library: the library's mask (416 = 640)                   want  416  have  448  WRONG
+        and closed with him                                          want    1  have    0  WRONG
+    forwhom: NOT RIGHT
+[x-g1-0] forwhom judge wait: rc 0
+     wait
+      he ends while another one waits in read()                      want    1  have    1  right
+        the read has not ended
+        after something was written: he ended, the read gave 4, errno 0
+        after the other end was closed: the read gave 4, errno 0
+    forwhom: all right
+
+== f3-0m
+[x-f3-0m] forwhom many 200: rc 0
+      201 programs forgot one file each: still open 201; a program's next number 205, before 4; the library's 206, before 5; memory for each 6619
+
+== f2-0
+[x-f2-0] forwhom judge chain gz mask end logs child none: DID NOT END
+     chain
+      a library's own log by z1, after a client's end                want    2  have    2  right
+        errno 0
+     gz
+      gzopen() forgotten: closed with him                            want    1  have    1  right
+      gzopen() under umask 077                                       want  384  have  448  WRONG
+      a lent gzFile after his end, C has one open: not C's file      want    0  have    0  right
+        an error                                                     want   99  have   99  right
+     mask
+      he 077, library 022: for him (384 = 600)                       want  384  have  448  WRONG
+        its own (420 = 644)                                          want  420  have  448  WRONG
+      he 022, library 077: for him                                   want  420  have  448  WRONG
+        its own                                                      want  384  have  448  WRONG
+      he 000, library 077, said by fcntl() after the making          want  384  have  448  WRONG
+      both masks as they were                                        want   18  have   18  right
+     end
+      said at open(): closed with him                                want    1  have    0  WRONG
+      said by fcntl(): closed with him                               want    1  have    0  WRONG
+     logs
+      log of the setup, after a client's end                         want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+      log of a client's call, nothing said, after his end            want    2  have    2  right
+      its text whole                                                 want    1  have    1  right
+     child
+[x-f2-0] forwhom many 200: DID NOT END
+    TRAP:
+        RSP=00000000434a09f8  RBP=00000000434a0a30  RIP=0000000000000000
+        RAX=0000000042d3b200  RBX=000000004329e160  RCX=00007e220269e92c  RDX=000000004281b900
+    Task : 0x00000000433FCA50 - C:forwhom
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000000000000
+    RUN INCOMPLETE
+
+== g2-op
+[x-g2-op] openers ask closed proc thread both twice order module last: rc 0
+      closed   closed and unloaded, the opener lives        must stay  right
+      closed   the opener has ended                         must go    right
+      proc     closed and unloaded, the opener lives        must stay  right
+      proc     the opener has ended                         must go    right
+      thread   closed and unloaded, the opener lives        must stay  right
+      thread   the opener has ended                         must go    right
+      both     two openers                                  must stay  right
+      both     one has ended: his block                     must stay  right
+      both     one has ended: the other's block             must stay  right
+      both     both have ended: the first block             must go    right
+      both     both have ended: the second block            must go    right
+      twice    both loadings: base the same address, number another
+      twice    the holder of one has ended: its block       must go    right
+      twice    the holder of one has ended: the other block must stay  right
+      twice    both have ended                              must go    right
+      order    both loadings: base the same address, number another
+      order    the holder of one has ended: its block       must go    right
+      order    the holder of one has ended: the other block must stay  right
+      order    both have ended                              must go    right
+      module   the library that opened it lives             must stay  right
+      module   the library that opened it is unloaded       must go    right
+      last     closed and unloaded, the opener lives        must stay  right
+      last     after free()                                 must go    right
+      last     the opener has ended                         must go    right
+    openers: all right
+[x-g2-op] openers removed: rc 0
+      removed  60 times: Forbid() broken 0, lost before 0, given back at once 60, a moment later 0, NOT given back 0; the others opened the C library 222596 times
+    openers: all right
+[x-g2-op] openers asked: rc 0
+      asked    never opened it, had it made, lives          must stay  right
+      asked    enlarged by another one, who has ended       must stay  right
+      asked    another one has ended: his goes              must go    right
+      asked      and that of who lives stays                must stay  right
+      asked      and the third one's                        must stay  right
+      asked    he has ended                                 must go    right
+      asked    the third one lives                          must stay  right
+      asked    freed by somebody else, after the library    must go    right
+    openers: all right
+[x-g2-op] openers asker: rc 0
+      asker    a process did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: gone, the asker ended too: gone
+      asker    a C program did not open it, and asked for a block: with the library loaded there, its only opener ended and it unloaded: there, the asker ended too: gone
+    openers: all right
+
+== g2-st1
+[x-g2-st1] streams sone.library sorig.library: rc 0
+    sone.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: -9
+    F3 A writes himself: 2, Y/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-g2-st1] streams sorig.library sone.library: rc 0
+    sorig.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: -9
+    F3 A writes himself: 2, Y/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: -9, other file: 
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X is gone; A writes to its stream: -9, Y: -9
+[x-g2-st1] streams sorig.library sorig.library: rc 0
+    sorig.library, sorig.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-g2-st1] streams sone.library sone.library: rc 0
+    sone.library, sone.library
+    F1 Y writes to X's stream: 2, Y/
+    F2 Y writes to X's number: 2
+    F3 A writes himself: 2, Y/n/A/
+    F4 Y closes it: 0, X's number then: -9
+    F5 X closed it; number is given again; Y writes to the old stream: 4, other file: old/
+    F7 Y writes to A's stream: 2, Y/
+    F8 X's stream on A's number: X 2, Y 2, X/Y/, closed 0, A's number then -1
+    F9 X's stdout reaches this program
+    F6 X STAYS; [x-g2-st1] suse sone.library F sorig.library: rc 0
+    sone.library -> sorig.library, FILE: 15 of 15
+[x-g2-st1] suse sorig.library F sone.library: rc 0
+    sorig.library -> sone.library, FILE: 15 of 15
+[x-g2-st1] suse sorig.library C sone.library: rc 0
+    sorig.library -> sone.library: -9 of 15
+
+== g2-one
+[x-g2-one] suse sorig.library k: rc 0
+    strtok: apart (b, should be b)
+[x-g2-one] suse sorig.library g: rc 0
+    gmtime: apart (1970, should be 1970)
+[x-g2-one] suse sorig.library G: rc 0
+    signgam: apart (-1, should be -1)
+[x-g2-one] suse sorig.library U: rc 0
+    A: getpwuid(0): root
+    B: getpwuid(0): root
+[x-g2-one] onecrt sorig.library threads lent nomem grow shell leave close: rc 0
+      threads  another copy yes; the second goes on with strtok(): b (b)
+      threads  the second has closed, the first goes on: c (c), 1970 (1970)
+      lent     a process that never opened it gets 2001 (2001); mine is still 1970 (1970)
+      nomem    10 allocations: refused 9, served all the same 1, wrong results 0, my result changed 0, bytes lost 0
+      grow     50 clients: 0 bytes for each of the first 25, 0 of the second
+      shell    50 programs: 36 bytes for each of the first 25, 35 of the second
+      leave    50 clients: 2640 bytes for each of the first 25, 2640 of the second
+      close    a client's last closing asks for 0 semaphores
+      onecrt sorig.library: 0 wrong
+[x-g2-one] onecrt pnx.library held: rc 0
+      held     pnx.library: held; y1.library, which it opened: held
+[x-g2-one] onecrt mlix.library held: rc 0
+      held     mlix.library: held; y1.library, which it opened: not held

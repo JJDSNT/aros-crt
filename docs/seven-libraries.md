@@ -60,6 +60,8 @@ So **ownership is expressed, and duration as well, as long as the client does hi
 
 **They can go together, and nothing in the tree would notice.** They do not have to be perfected, and no library has to be converted for it.
 
+*Corrected by the owner: what follows, up to the table's end, reads ownership out of the form; such a library is legitimate ([correction](form-and-responsibility.md#1-a-correction-first)).*
+
 **Why they came to be:** T07 *each* is a library that says two things at once. By its form: *what I make is my client's.* By its code: *this file is mine, for all.* We tried to satisfy both. **The fitting form for a library with a life of its own is one base,** and there T07 passes without any of the three.
 
 *What would be given up, plainly:* the four verdicts that step 1 had won for T07 *each* with a living client. Such a library would again write into a foreign file **without a word**, as in unchanged AROS. That is against the [principle on old descriptors](contract-decisions.md#2026-12-29-realloc-confirmed-a-librarys-worker-a-descriptor-that-is-no-longer-valid), and here the number was *not* closed by its holder. **So it is the owner's to weigh:** a guarantee for a library that nobody has, against three exceptions that everybody carries.

@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: withdrawal as an experiment; no guarantee is given up for simplicity
+
+By the owner, on [the seven libraries](seven-libraries.md). **Experimental results and contract decisions are kept apart; nothing here is a contract.**
+
+- The three exceptions may be withdrawn *as a controlled experiment, not as a final decision*. Memory is measured with 1, 2, 4 and 8 clients.
+- **Simplification must not let a library write silently into another client's file again.** That the real libraries studied do not show the case does not remove the gap.
+- **A library with a base for each client and a file of its own is not contradictory.** To say so would give the form a meaning of ownership again.
+- To be separated: organisation of data, context of work, access, ownership, duration, now gathered in `pertaskbase`.
+- *Wanted:* isolation kept and resources given back rightly, however the library is opened, without rebuilding the complexity of M and without new compensations. Simplicity has to come from a better distribution of responsibilities, not from guarantees taken away.
+- What contradicts the hypothesis is recorded as well.
+
 ## 2026-12-29: the seven libraries; form, ownership and lifetime are independent
 
 By the owner, on [the declarations](declarations-on-paper.md). **Conceptual: no library is converted, no contract changed.** [Analysis](seven-libraries.md).

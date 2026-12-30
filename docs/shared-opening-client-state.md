@@ -64,3 +64,98 @@
 **P4 and P8 are the guarantee to recover, not a price to accept** (owner). They are run to know its size.
 
 **The form is refuted for a library** where something a client can see becomes worse and nothing that exists can mend it.
+
+## 5. Results
+
+[Evidence](evidence/part-2/shared-opening-client-state.txt). Hosted x86_64, one CPU; three runs, but one for P8 and for the mixed forms. *A first series is void: the system's own `z1` and `png` had been copied over ours, and all forms looked alike. Each run is now compared with our build.*
+
+### What an opening holds
+
+| | one base | original | own | **shared** | Prediction |
+| --- | --- | --- | --- | --- | --- |
+| `rand()`, `strtok()`, result of `gmtime()` | mixed | apart | apart | **mixed** | held |
+| `getenv()`, two names | apart | apart | apart | apart | **wrong:** each name has a place of its own |
+| `getenv()`, one name, a local value in each program | mixed (F21) | apart | apart | **mixed** | *added* |
+| handler of a signal | mixed | apart | apart | **mixed** | held |
+| locale of two clients | mixed | apart | mixed | **mixed** | held |
+| library sets a locale: does its *program's* change? | no | **yes** | no | **no** | held |
+| library sees the program's locale | no | yes | no | **no** | held |
+| `atexit()` of the library | runs | **never** | **never** | **runs** | held |
+| `errno` | apart | apart | apart | apart | held |
+
+*Unchanged AROS:* the same for *original*; with one base `atexit()` never runs, and the library loaded by a program sees that program's locale.
+
+### `png` and `z1`
+
+| | original | own | **shared** | Prediction |
+| --- | --- | --- | --- | --- |
+| **P1, P2** pictures, damaged one, packing; a second program in the middle | right | right | right, also mixed forms | held |
+| **P3** two programs, `png_convert_from_time_t()` | right | right | **wrong 54 to 79 times in 30 to 40 million, in each of 3 runs, for both programs** | held |
+| **P4** file left open by A | goes with A | stays | **stays:** can not be deleted. *Opening it anew to write does work* | half |
+| **P5** A's `umask(077)`, file made by `z1` | 600 | 644 | **644: others may read it** | held |
+| **P6** A's own number to `z1` | right | right | right | held |
+| **P7** a library between them hands `z1` its number | right | **refused** | **refused** | held, *and for* own *too* |
+| **P8** half a picture, nothing given back, for each program | 0 | 47 KB | **46 KB** | held |
+| the same, a packed file | 0 | 313 KB | **312 KB** | *added* |
+| **P10** unloaded | all back | all back | all back | held |
+
+| **P9**, KB | First | Each further, without a C library | Each further, C program | Stays without clients |
+| --- | --- | --- | --- | --- |
+| `z1` original | 247 / 137 | 117 | 6.8 | 130 |
+| `z1` own | 171 | 27 | 27 | 131 |
+| **`z1` shared** | **171** | **1.3** | **1.2** | 170 |
+| `png` original | 592 / 482 | 125 | 14.7 | 467 |
+| `png` own | 557 | 56 | 56 | 501 |
+| **`png` shared** | **504** | **2.6** (*said: below 2*) | **2.5** | 501 |
+
+## 6. What this says
+
+**An opening carries three facts, and sharing it keeps one.**
+
+| | Fact | Who needs it | Original | Shared |
+| --- | --- | --- | --- | --- |
+| 1 | **whose it is:** the module | what the library keeps for itself | lost | **kept** |
+| 2 | **for whom it was opened** | results, places, handlers; files made for a client and his `umask()` | kept | **lost** |
+| 3 | **who stands between:** the library that opened this one | its numbers | kept, *if it opened while it was loaded* | **lost** |
+
+*The first trial saw only the first, for our test library keeps something for itself and has nobody between.* `z1` and `png` keep nothing for themselves, by reading. **For them the shared form gains memory and loses in P3, P5, P7 and what is forgotten. As it stands it is refuted for these two.** The principle that a module is *one owner* is not refuted: it is one fact of three.
+
+**Exit functions: sharing is right.** A library's function belongs to the library, not to a client. *Original* and *own* never run it: it is registered in the copy's opening, and the end of the library asks the root's.
+
+**Locale: no form is right.** *Original:* a library that sets one for itself changes its client's program. *Shared:* it changes it for all clients. `z1` and `png` set none. `png` reads numbers by it (`atof()`).
+
+**Results and places: a contract of C that is given by the opening alone.** For a library with one base this has never been right. Of the seven, by their symbols, `png` (`gmtime()`) and `tiff` (`getenv()`) use one; `bz2`, `lzma`, `jfif` and `zstd` none (`zstd` has `clock()`).
+
+### Composition
+
+**`png` and `z1` themselves stay coherent.** `z1` takes its memory through `png`'s functions, handles no files for it, and the caller's name is the client's all along. *Shared,* one copy of `z1` serves `png` for all clients, and none of them is lost when another ends.
+
+**The gap is a library that hands on something of its own.** With libraries of ours:
+
+| X hands a file of its own to Y, opened in the client's call | slice-4 | unchanged AROS |
+| --- | --- | --- |
+| X one base, Y a base for each client | **`EBADF`, always** | **the first program right, every later one `EBADF`** |
+| X a base for each client, Y one base | right | `EBADF` |
+| X *shared*, Y any | **`EBADF`** | *not run* |
+
+**This is a limit of our slices, not of the shared form** ([F135](../AI_context/findings.md)). The first line worked for *one* program on unchanged AROS, because X lived in the C library of whoever loaded it. We took that chance away, rightly, and put nothing in its place. *Not silent, and no other file is hit; but legitimate use is refused.* `slice-2.md` had named the case as our weakest and not shown.
+
+*For `mlib` and the original `z1` it works, and shows why:* `z1` was opened while `mlib` was loaded, in `mlib`'s name, and the copy keeps that name (`dupbase->run`). **So a base for each client does hold a fact that is needed:** who opened it. That contradicts what we wrote, that it is only a copy of data.
+
+## 7. The guarantee to recover
+
+What a client forgets is 46 KB for a picture and **312 KB for a packed file, with its file open**. *It is no price of this form that could be accepted.* What is there already: each block knows in whose call it was made. What is missing is still the one bit: made *for* him, or in his call.
+
+**But the original form holds a hint that the shared one throws away:** `z1` and `png` ask for a base for each client and `norootrellibs`; everything they make goes with the client, and that is right for them. *It must not be read out of the form* (owner). It shows only that their authors had something to say, and had no other way to say it.
+
+## 8. Limits
+
+- One CPU, hosted. P3 with several CPUs would be more frequent (*expected, not run*).
+- `usergroup`, `tiff` and the others were not built in this form. `stdcio` was not looked at beyond `getenv()`.
+- Not run: `localtime()`, `strerror()`, `localeconv()`, `random()`, `mbrtowc()`: same place, by reading.
+- P7's error in `z1` was seen as a refusal; the code `EBADF` was read in our own chain.
+- The chain on unchanged AROS with X held by a living program: tried, not valid, that program did not start.
+
+## 9. What is left
+
+Three facts, and each has a place where it is known: the module (`lddemon`), the client (the caller's name), *who stands between* (the copy, at opening). **The next question is whether the C library can be given all three by what exists,** instead of choosing with the form which one to lose: one opening for the module's own, and results and places by the client's name, as files already are. *On paper first; it touches the C library, not only generated code.*

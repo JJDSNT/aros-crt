@@ -1,0 +1,39 @@
+/* Original project material, MIT licence. What the C library keeps for each opening, one function of the library for each. docs/shared-opening-client-state.md
+ * Do(what, n, text): R srand(n)  r rand()  K strtok(text)  k its next word  g gmtime(n)  e getenv(text)  s a handler, number n, for SIGUSR1  H whose handler is there  l setlocale(text)
+ *   L which locale  A atexit()  N errno = n  n errno
+ *   w writes text to the number n   C opens a file of its own and hands its number to the library named in text, which is to write to it: how much, or -errno */
+#include <errno.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <locale.h>
+#include <signal.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+#include <proto/exec.h>
+#include <proto/dos.h>
+static void h1(int s) { } static void h2(int s) { }
+static void bye(void) { BPTR f = Open("SYS:out/end.txt", MODE_NEWFILE); if (f) { Write(f, "ran\n", 4); Close(f); } }
+struct Library *NextBase; IPTR NextDo(int what, IPTR n, char *t);   /* the same function of another library: its stub, renamed by forms.sh */
+IPTR Do(int what, IPTR n, char *t)
+{
+    void (*h)(int); time_t s = n;
+    switch (what) {
+    case 'R': srand(n); return 0;
+    case 'r': return rand();
+    case 'K': return (IPTR)strtok(t, " ");
+    case 'k': return (IPTR)strtok(NULL, " ");
+    case 'g': return (IPTR)gmtime(&s);
+    case 'e': return (IPTR)getenv(t);
+    case 's': return signal(SIGUSR1, n == 1 ? h1 : h2) == SIG_ERR;
+    case 'H': h = signal(SIGUSR1, SIG_DFL); if (h != SIG_DFL) signal(SIGUSR1, h); return h == h1 ? 1 : h == h2 ? 2 : h == SIG_DFL ? 0 : 9;
+    case 'l': return (IPTR)setlocale(LC_ALL, t);
+    case 'L': return (IPTR)setlocale(LC_ALL, NULL);
+    case 'A': return atexit(bye);
+    case 'w': errno = 0; { long k = write(n, t, strlen(t)); return k < 0 ? -errno : k; }
+    case 'C': { struct Library *l = NextBase = OpenLibrary(t, 0); int fd = open("T:chain", O_CREAT | O_TRUNC | O_WRONLY, 0666); IPTR k = l ? NextDo('w', fd, "from the first\n") : -999; close(fd); if (l) CloseLibrary(l); return k; }
+    case 'N': errno = n; return 0;
+    case 'n': return errno;
+    }
+    return 0;
+}

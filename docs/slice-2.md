@@ -82,7 +82,7 @@ Suite 2.7 on slice 1. *Each form of library gets one half right, and the opposit
 
 **Refuted if** a library needs to know which client it serves beyond the name that the task has already; if "own table first, then the client's" gives a wrong file where nobody has used `dup2()`; if a real library works on unchanged AROS and not here, for a reason of the design; or if the same help is needed in several libraries.
 
-**Weakest, by our own judgement:** callbacks and a library that calls another library for its client: `freetype2` calls `z1`. The task's name is still the client's there, so it should hold; *not shown.* And a task that serves *many* clients (a server process) has one name only.
+**Weakest, by our own judgement:** callbacks and a library that calls another library for its client: `freetype2` calls `z1`. The task's name is still the client's there, so it should hold; *not shown.* (*2026-12-29: shown not to hold for a file of the library's own, [F135](shared-opening-client-state.md#composition).*) And a task that serves *many* clients (a server process) has one name only.
 
 ## 7. Results
 

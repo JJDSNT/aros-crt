@@ -86,4 +86,6 @@ M gave a module one base of our C libraries, however many copies of its own base
 
 ## 7. What is left
 
+*Followed by [`z1`, `png` and what an opening holds](shared-opening-client-state.md#5-results): for those two the form loses results, `umask()`, files handed on and what is forgotten. "No statement about files or memory" in section 4 is too much: the copy also says who opened it.*
+
 Of the five demands four are met by what exists, in our test library. **The fifth is the word "for whom I serve".** It can now be examined alone. *Before that, two things would tell whether this ground carries:* the same trial with a real library of this form and one that opens another, `z1` and `png`, as builds of our own that go nowhere; and what `stdc` keeps for each opening.

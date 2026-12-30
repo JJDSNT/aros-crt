@@ -17,33 +17,7 @@ if [ -n "${OWN:-}" ]; then
 	def=(-D__POSIXC_RELLIBBASE__ -D__STDC_RELLIBBASE__ -D__QLIB_NOLIBBASE__)
 	sed "s/@OPTIONS@/${opt}rellib posixc\nrellib stdc\nforcebase PosixCBase/; /@PRIVATE@/d; /^\$/d" "$q/library/qlib.conf" > "$d/qeach.conf"
 	for m in writelibdefs writefiles writeincludes; do "$GENMODULE" -c "$d/qeach.conf" -d "$d" $m qeach library; done
-	python3 -I - "$d/qeach_start.c" "$OWN" <<'PY'
-import sys
-p=sys.argv[1]; t=open(p).read()
-def once(a,b):
-    global t
-    assert t.count(a)==1,(a,t.count(a)); t=t.replace(a,b)
-if sys.argv[2]=='3':
-    once('if (!(set_open_rellibraries(newlib)\n              && set_call_libfuncs','if (!(set_call_libfuncs')
-    once('    set_close_rellibraries(LIBBASE);\n    __aros_setoffsettable((char *)dupbase->oldbase);','    __aros_setoffsettable((char *)dupbase->oldbase);')
-    open(p,'w').write(t); sys.exit()
-own='''
-#include <resources/task.h>
-/* In the library's own name, as lddemon does while it loads it */
-static int own_rellibs(LIBBASETYPEPTR root, APTR base, int open)
-{
-    struct TaskWords saved; int ok = 1; IPTR former = CurrentTaskRun();
-    KeepTaskWords(&saved); BeginTaskRun(TASKRES_MODULERUN(GM_SEGLIST_FIELD(root)));
-    if (open) ok = set_open_rellibraries(base); else set_close_rellibraries(base);
-    BeginTaskRun(former); PutBackTaskWords(&saved); return ok;
-}
-'''
-k='AROS_LH1 (LIBBASETYPEPTR, GM_UNIQUENAME(OpenLib),'
-once(k,own+k)
-once('if (!(set_open_rellibraries(newlib)','if (!(own_rellibs(LIBBASE, newlib, 1)')
-once('    set_close_rellibraries(LIBBASE);\n    __aros_setoffsettable((char *)dupbase->oldbase);','    own_rellibs(rootbase, LIBBASE, 0);\n    __aros_setoffsettable((char *)dupbase->oldbase);')
-open(p,'w').write(t)
-PY
+	python3 -I "$here/form.py" "$d/qeach_start.c" "$([ "$OWN" = 3 ] && echo shared || echo own)"
 	for f in start end; do "${gcc[@]}" -O2 -w -I"$d" "${def[@]}" -include qeach_libdefs.h -c "$d/qeach_$f.c" -o "$d/$f.o"; done
 	"${cc[@]}" -I"$d" "${def[@]}" -c "$q/library/qlib.c" -o "$d/q.o"
 	"${gcc[@]}" -nostartfiles "$d/start.o" "$d/q.o" "$d/end.o" -o "$out/Libs/qeach.library" -lposixc_rel -lstdc_rel

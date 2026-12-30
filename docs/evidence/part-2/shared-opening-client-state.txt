@@ -1,0 +1,666 @@
+docs/shared-opening-client-state.md. Hosted x86_64, one CPU, 2026-12-29. System slice-4, or unchanged AROS where the line says base. Three runs where three are given. Built by tests/part-2/forms.sh
+Left out: a first series of pz, time, leave and memory. The system's directory was copied over ours, so it ran the official z1 and png in all forms. Every run below was compared with our build (cmp).
+== state, slice-4, one, run 1
+    program set C.UTF-8, its library has C
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+    ran
+== state, slice-4, one, run 2
+    program set C.UTF-8, its library has C
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+    ran
+== state, slice-4, one, run 3
+    program set C.UTF-8, its library has C
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+    ran
+== state, slice-4, orig, run 1
+    program set C.UTF-8, its library has C.UTF-8
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+    atexit 0
+[x-state-orig-1] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, slice-4, orig, run 2
+    program set C.UTF-8, its library has C.UTF-8
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+    atexit 0
+[x-state-orig-2] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, slice-4, orig, run 3
+    program set C.UTF-8, its library has C.UTF-8
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+    atexit 0
+[x-state-orig-3] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, slice-4, own, run 1
+    program set C.UTF-8, its library has C
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+[x-state-own-1] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, slice-4, own, run 2
+    program set C.UTF-8, its library has C
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+[x-state-own-2] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, slice-4, own, run 3
+    program set C.UTF-8, its library has C
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+[x-state-own-3] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, slice-4, shared, run 1
+    program set C.UTF-8, its library has C
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+    ran
+== state, slice-4, shared, run 2
+    program set C.UTF-8, its library has C
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+    ran
+== state, slice-4, shared, run 3
+    program set C.UTF-8, its library has C
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+    ran
+== state, base, one, run 1
+    program set C.UTF-8, its library has C.UTF-8
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+[x-base-one-1] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, base, one, run 2
+    program set C.UTF-8, its library has C.UTF-8
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+[x-base-one-2] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, base, one, run 3
+    program set C.UTF-8, its library has C.UTF-8
+    rand: MIXED (415091993, should be 377401576)
+    strtok: MIXED (y, should be b)
+    gmtime: MIXED (2001, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: MIXED (other, should be mine)
+    signal: MIXED (B finds handler 1, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: apart (A's program has C, should be C)
+    locale of two clients: MIXED (B's library has C.UTF-8, should be C)
+    atexit 0
+[x-base-one-3] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, base, orig, run 1
+    program set C.UTF-8, its library has C.UTF-8
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+    atexit 0
+[x-base-orig-1] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, base, orig, run 2
+    program set C.UTF-8, its library has C.UTF-8
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+    atexit 0
+[x-base-orig-2] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== state, base, orig, run 3
+    program set C.UTF-8, its library has C.UTF-8
+    rand: apart (377401576, should be 377401576)
+    strtok: apart (b, should be b)
+    gmtime: apart (1970, should be 1970)
+    getenv: apart (value-of-a, should be value-of-a)
+    getenv, one name, two values: apart (mine, should be mine)
+    signal: apart (B finds handler 0, should be 0)
+    errno: apart (5, should be 5)
+    library's locale, own program: MIXED (A's program has C.UTF-8, should be C)
+    locale of two clients: apart (B's library has C, should be C)
+    atexit 0
+[x-base-orig-3] Type SYS:out/end.txt: rc 10
+    TYPE: can't open SYS:out/end.txt
+    object not found
+== png and z1, orig, run 1
+[x-pz-orig-1] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-orig-1] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-orig-1] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-orig-1] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-orig-1] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 600
+[x-pz-orig-1] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[x-pz-orig-1] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-orig-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-orig-1] Avail FLUSH: rc 0
+[x-pz-orig-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, orig, run 2
+[x-pz-orig-2] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-orig-2] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-orig-2] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-orig-2] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-orig-2] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 600
+[x-pz-orig-2] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[x-pz-orig-2] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-orig-2] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-orig-2] Avail FLUSH: rc 0
+[x-pz-orig-2] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, orig, run 3
+[x-pz-orig-3] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-orig-3] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-orig-3] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-orig-3] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-orig-3] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 600
+[x-pz-orig-3] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[x-pz-orig-3] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-orig-3] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-orig-3] Avail FLUSH: rc 0
+[x-pz-orig-3] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, own, run 1
+[x-pz-own-1] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-own-1] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-own-1] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-own-1] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-own-1] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-own-1] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 93
+[x-pz-own-1] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-own-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-own-1] Avail FLUSH: rc 0
+[x-pz-own-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, own, run 2
+[x-pz-own-2] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-own-2] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-own-2] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-own-2] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-own-2] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-own-2] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 23
+[x-pz-own-2] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-own-2] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-own-2] Avail FLUSH: rc 0
+[x-pz-own-2] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, own, run 3
+[x-pz-own-3] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-own-3] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-own-3] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-own-3] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-own-3] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-own-3] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 C3
+[x-pz-own-3] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-own-3] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-own-3] Avail FLUSH: rc 0
+[x-pz-own-3] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, shared, run 1
+[x-pz-shared-1] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-shared-1] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-shared-1] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-shared-1] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-shared-1] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-shared-1] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 33
+[x-pz-shared-1] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-shared-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-shared-1] Avail FLUSH: rc 0
+[x-pz-shared-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, shared, run 2
+[x-pz-shared-2] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-shared-2] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-shared-2] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-shared-2] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-shared-2] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-shared-2] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 93
+[x-pz-shared-2] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-shared-2] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-shared-2] Avail FLUSH: rc 0
+[x-pz-shared-2] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, shared, run 3
+[x-pz-shared-3] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-shared-3] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-shared-3] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-shared-3] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-shared-3] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-shared-3] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 3
+[x-pz-shared-3] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-shared-3] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-shared-3] Avail FLUSH: rc 0
+[x-pz-shared-3] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, zs, run 1
+[x-pz-zs-1] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-zs-1] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-zs-1] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-zs-1] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-zs-1] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 644
+[x-pz-zs-1] muse A g: rc 0
+      g z1 took -2, the client's file has 0 bytes, 10 C3
+[x-pz-zs-1] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-zs-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-zs-1] Avail FLUSH: rc 0
+[x-pz-zs-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== png and z1, ps, run 1
+[x-pz-ps-1] pz round: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+[x-pz-ps-1] pz half: rc 0
+    written 0 read 0 damaged 1 (0 0 1 is right)
+    the interrupted one: 0 (0 is right)
+[x-pz-ps-1] pz gz T:a.gz: rc 0
+    closed 0 read 12 packed text
+[x-pz-ps-1] pz own T:b.gz: rc 0
+    z1 took 17, the file has 37 bytes
+[x-pz-ps-1] pz umask SYS:out/c.gz: rc 0
+    umask 077, z1's file has mode 600
+[x-pz-ps-1] muse A g: rc 0
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+[x-pz-ps-1] pz gzleave T:d.gz: rc 0
+    opened 1
+[x-pz-ps-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+[x-pz-ps-1] Avail FLUSH: rc 0
+[x-pz-ps-1] pz gzagain T:d.gz: rc 0
+    a new file in its place: made, errno 0
+== two programs, png_convert_from_time_t, orig, run 1
+    program 0: 0 of 33898000 times wrong
+    program 1: 0 of 35846000 times wrong
+== two programs, png_convert_from_time_t, orig, run 2
+    program 0: 0 of 34718000 times wrong
+    program 1: 0 of 36992000 times wrong
+== two programs, png_convert_from_time_t, orig, run 3
+    program 0: 0 of 34608000 times wrong
+    program 1: 0 of 37332000 times wrong
+== two programs, png_convert_from_time_t, own, run 1
+    program 0: 0 of 39632000 times wrong
+    program 1: 0 of 40610000 times wrong
+== two programs, png_convert_from_time_t, own, run 2
+    program 0: 0 of 43808000 times wrong
+    program 1: 0 of 34510000 times wrong
+== two programs, png_convert_from_time_t, own, run 3
+    program 0: 0 of 37438000 times wrong
+    program 1: 0 of 38266000 times wrong
+== two programs, png_convert_from_time_t, shared, run 1
+    program 0: 54 of 39076000 times wrong
+    program 1: 61 of 33148000 times wrong
+== two programs, png_convert_from_time_t, shared, run 2
+    program 0: 59 of 41510000 times wrong
+    program 1: 79 of 33264000 times wrong
+== two programs, png_convert_from_time_t, shared, run 3
+    program 0: 57 of 31322000 times wrong
+    program 1: 65 of 34318000 times wrong
+== half a picture, 50 programs, orig: loop runs 0000000000000032 missing 0000000000000000
+== half a picture, 50 programs, own: loop runs 0000000000000032 missing 0000000000241e00
+== half a picture, 50 programs, shared: loop runs 0000000000000032 missing 0000000000235dc0
+== half a picture, 50 programs, zs: loop runs 0000000000000032 missing 0000000000000000
+== half a picture, 50 programs, ps: loop runs 0000000000000032 missing 0000000000235dc0
+== file left open, orig, run 1
+    T:d.gz  Deleted
+    No file to delete
+loop runs 0000000000000032 missing 0000000000000000
+== file left open, orig, run 2
+    T:d.gz  Deleted
+    No file to delete
+loop runs 0000000000000032 missing 0000000000000000
+== file left open, orig, run 3
+    T:d.gz  Deleted
+    No file to delete
+loop runs 0000000000000032 missing 0000000000000000
+== file left open, own, run 1
+    T:d.gz  Not Deleted: object is in use
+    T:d.gz  Deleted
+loop runs 0000000000000032 missing 0000000000f45590
+== file left open, own, run 2
+    T:d.gz  Not Deleted: object is in use
+    T:d.gz  Deleted
+loop runs 0000000000000032 missing 0000000000f45490
+== file left open, own, run 3
+    T:d.gz  Not Deleted: object is in use
+    T:d.gz  Deleted
+loop runs 0000000000000032 missing 0000000000f45590
+== file left open, shared, run 1
+    T:d.gz  Not Deleted: object is in use
+    T:d.gz  Deleted
+loop runs 0000000000000032 missing 0000000000f3a5e0
+== file left open, shared, run 2
+    T:d.gz  Not Deleted: object is in use
+    T:d.gz  Deleted
+loop runs 0000000000000032 missing 0000000000f3a4b0
+== file left open, shared, run 3
+    T:d.gz  Not Deleted: object is in use
+    T:d.gz  Deleted
+loop runs 0000000000000032 missing 0000000000f3a5f0
+== a library hands its file to another, slice-4, run 1
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sown.library: -9 of 15
+    sone.library -> sshared.library: -9 of 15
+    sshared.library -> sone.library: -9 of 15
+    sshared.library -> sorig.library: -9 of 15
+    sshared.library -> sown.library: -9 of 15
+    sorig.library -> sone.library: 15 of 15
+    sorig.library -> sown.library: 15 of 15
+    sorig.library -> sshared.library: 15 of 15
+== the same, base, first program / a second and a third program, run 1
+    sone.library -> sorig.library: 15 of 15
+    sorig.library -> sone.library: -9 of 15
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sorig.library: -9 of 15
+== a library hands its file to another, slice-4, run 2
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sown.library: -9 of 15
+    sone.library -> sshared.library: -9 of 15
+    sshared.library -> sone.library: -9 of 15
+    sshared.library -> sorig.library: -9 of 15
+    sshared.library -> sown.library: -9 of 15
+    sorig.library -> sone.library: 15 of 15
+    sorig.library -> sown.library: 15 of 15
+    sorig.library -> sshared.library: 15 of 15
+== the same, base, first program / a second and a third program, run 2
+    sone.library -> sorig.library: 15 of 15
+    sorig.library -> sone.library: -9 of 15
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sorig.library: -9 of 15
+== a library hands its file to another, slice-4, run 3
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sown.library: -9 of 15
+    sone.library -> sshared.library: -9 of 15
+    sshared.library -> sone.library: -9 of 15
+    sshared.library -> sorig.library: -9 of 15
+    sshared.library -> sown.library: -9 of 15
+    sorig.library -> sone.library: 15 of 15
+    sorig.library -> sown.library: 15 of 15
+    sorig.library -> sshared.library: 15 of 15
+== the same, base, first program / a second and a third program, run 3
+    sone.library -> sorig.library: 15 of 15
+    sorig.library -> sone.library: -9 of 15
+      g z1 took 10, the client's file has 30 bytes, 1F 8B
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sorig.library: -9 of 15
+== memory, orig, run 1
+    clientb none | held 1 2 4 8: 535280 1070496 2140816 4281408 | ended 8272 | unloaded 8272 | failed 0
+    clientb z1.library | held 1 2 4 8: 788688 1443952 2754288 5374896 | ended 141808 | unloaded 8304 | failed 0
+    clientb png.library | held 1 2 4 8: 1141744 1805056 3131552 5784640 | ended 486672 | unloaded 8144 | failed 0
+    clientc none | held 1 2 4 8: 691584 1383216 2766368 5532624 | ended 8304 | unloaded 8304 | failed 0
+    clientc z1.library | held 1 2 4 8: 832160 1530720 2927712 5721744 | ended 141872 | unloaded 8336 | failed 0
+    clientc png.library | held 1 2 4 8: 1185296 1891920 3305232 6131808 | ended 486816 | unloaded 8240 | failed 0
+== memory, orig, run 2
+    clientb none | held 1 2 4 8: 535280 1070464 2140752 4281440 | ended 8416 | unloaded 8416 | failed 0
+    clientb z1.library | held 1 2 4 8: 788720 1443840 2754112 5374688 | ended 141760 | unloaded 8240 | failed 0
+    clientb png.library | held 1 2 4 8: 1141888 1805184 3131856 5784960 | ended 486864 | unloaded 8272 | failed 0
+    clientc none | held 1 2 4 8: 691568 1383168 2766256 5532496 | ended 8224 | unloaded 8224 | failed 0
+    clientc z1.library | held 1 2 4 8: 831984 1530480 2927536 5721552 | ended 141712 | unloaded 8208 | failed 0
+    clientc png.library | held 1 2 4 8: 1185216 1891872 3305168 6131664 | ended 486704 | unloaded 8160 | failed 0
+== memory, orig, run 3
+    clientb none | held 1 2 4 8: 535328 1070496 2140848 4281488 | ended 8352 | unloaded 8352 | failed 0
+    clientb z1.library | held 1 2 4 8: 788656 1443856 2754160 5374672 | ended 141728 | unloaded 8224 | failed 0
+    clientb png.library | held 1 2 4 8: 1141824 1805136 3131872 5784960 | ended 486960 | unloaded 8400 | failed 0
+    clientc none | held 1 2 4 8: 691520 1383216 2766272 5532368 | ended 8128 | unloaded 8128 | failed 0
+    clientc z1.library | held 1 2 4 8: 832016 1530528 2927616 5721616 | ended 141776 | unloaded 8256 | failed 0
+    clientc png.library | held 1 2 4 8: 1185168 1891904 3305104 6131680 | ended 486736 | unloaded 8208 | failed 0
+== memory, own, run 1
+    clientb none | held 1 2 4 8: 535312 1070448 2140768 4281424 | ended 8320 | unloaded 8320 | failed 0
+    clientb z1.library | held 1 2 4 8: 710352 1273424 2399712 4652240 | ended 142224 | unloaded 8176 | failed 0
+    clientb png.library | held 1 2 4 8: 1105248 1697424 2881616 5250304 | ended 521328 | unloaded 8240 | failed 0
+    clientc none | held 1 2 4 8: 691616 1383088 2766240 5532480 | ended 8304 | unloaded 8304 | failed 0
+    clientc z1.library | held 1 2 4 8: 866544 1585936 3024640 5902128 | ended 142288 | unloaded 8240 | failed 0
+    clientc png.library | held 1 2 4 8: 1261520 2009920 3506768 6500352 | ended 521312 | unloaded 8176 | failed 0
+== memory, own, run 2
+    clientb none | held 1 2 4 8: 535232 1070416 2140768 4281376 | ended 8320 | unloaded 8320 | failed 0
+    clientb z1.library | held 1 2 4 8: 710416 1273648 2399904 4652416 | ended 142256 | unloaded 8208 | failed 0
+    clientb png.library | held 1 2 4 8: 1105232 1697440 2881776 5250432 | ended 521344 | unloaded 8256 | failed 0
+    clientc none | held 1 2 4 8: 691536 1383184 2766368 5532608 | ended 8256 | unloaded 8256 | failed 0
+    clientc z1.library | held 1 2 4 8: 866624 1586000 3024784 5902400 | ended 142192 | unloaded 8128 | failed 0
+    clientc png.library | held 1 2 4 8: 1261600 2009984 3506912 6500576 | ended 521280 | unloaded 8160 | failed 0
+== memory, own, run 3
+    clientb none | held 1 2 4 8: 535280 1070448 2140768 4281408 | ended 8352 | unloaded 8352 | failed 0
+    clientb z1.library | held 1 2 4 8: 710304 1273488 2399728 4652304 | ended 142352 | unloaded 8320 | failed 0
+    clientb png.library | held 1 2 4 8: 1105296 1697520 2881872 5250512 | ended 521392 | unloaded 8304 | failed 0
+    clientc none | held 1 2 4 8: 691568 1383120 2766160 5532464 | ended 8272 | unloaded 8272 | failed 0
+    clientc z1.library | held 1 2 4 8: 866560 1585936 3024880 5902480 | ended 142256 | unloaded 8224 | failed 0
+    clientc png.library | held 1 2 4 8: 1261504 2009904 3506912 6500720 | ended 521296 | unloaded 8224 | failed 0
+== memory, shared, run 1
+    clientb none | held 1 2 4 8: 535264 1070416 2140704 4281280 | ended 8240 | unloaded 8240 | failed 0
+    clientb z1.library | held 1 2 4 8: 710336 1246816 2319808 4465712 | ended 182096 | unloaded 8288 | failed 0
+    clientb png.library | held 1 2 4 8: 1050992 1588800 2664352 4815456 | ended 521344 | unloaded 8256 | failed 0
+    clientc none | held 1 2 4 8: 691536 1383056 2766224 5532480 | ended 8272 | unloaded 8272 | failed 0
+    clientc z1.library | held 1 2 4 8: 866576 1559248 2944816 5715920 | ended 182080 | unloaded 8272 | failed 0
+    clientc png.library | held 1 2 4 8: 1207184 1901216 3289392 6065648 | ended 521360 | unloaded 8256 | failed 0
+== memory, shared, run 2
+    clientb none | held 1 2 4 8: 535200 1070352 2140704 4281312 | ended 8272 | unloaded 8272 | failed 0
+    clientb z1.library | held 1 2 4 8: 710384 1246928 2319904 4465808 | ended 182096 | unloaded 8272 | failed 0
+    clientb png.library | held 1 2 4 8: 1051088 1588912 2664448 4815552 | ended 521504 | unloaded 8384 | failed 0
+    clientc none | held 1 2 4 8: 691664 1383200 2766352 5532656 | ended 8272 | unloaded 8272 | failed 0
+    clientc z1.library | held 1 2 4 8: 866624 1559360 2944912 5715888 | ended 182064 | unloaded 8224 | failed 0
+    clientc png.library | held 1 2 4 8: 1207248 1901296 3289504 6065744 | ended 521488 | unloaded 8352 | failed 0
+== memory, shared, run 3
+    clientb none | held 1 2 4 8: 535312 1070432 2140736 4281344 | ended 8256 | unloaded 8256 | failed 0
+    clientb z1.library | held 1 2 4 8: 710304 1246800 2319696 4465616 | ended 182048 | unloaded 8240 | failed 0
+    clientb png.library | held 1 2 4 8: 1050928 1588704 2664288 4815408 | ended 521296 | unloaded 8240 | failed 0
+    clientc none | held 1 2 4 8: 691680 1383280 2766336 5532496 | ended 8272 | unloaded 8272 | failed 0
+    clientc z1.library | held 1 2 4 8: 866640 1559488 2944992 5716080 | ended 182160 | unloaded 8272 | failed 0
+    clientc png.library | held 1 2 4 8: 1207200 1901232 3289424 6065616 | ended 521408 | unloaded 8288 | failed 0

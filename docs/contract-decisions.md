@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: a stream is asked whose it is, nothing else at the same time
+
+Owner, after the [scopes of state](scopes-of-state.md):
+
+- The trial with `FILE` is authorized, **limited to using what the object already keeps.** It is to show whether that preserves the identity of the resource in indirect calls between libraries, *with its validity and its time of life respected.*
+- The fifth scope, a module's work for one program, seems coherent, since it joins two facts that are known. **It is still to be shown that its implementation does not bring a complexity out of proportion.**
+- Numbers of files, state of clients and ownership of resources are kept apart. They need not be solved together.
+- H1, the other contracts and AROS as published stay as they are.
+
+[The trial](a-stream-says-whose-it-is.md).
+
 ## 2026-12-29: access to the C library and the organization of its states are two things
 
 Owner, after [the results with `z1` and `png`](shared-opening-client-state.md#6-what-this-says); a study is authorized, no code and no contract:

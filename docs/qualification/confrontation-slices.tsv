@@ -12,7 +12,7 @@ QA-010	A program finds its own state after a program that it ran	mandatory	demon
 QA-011	Unloading a library during another program does not disturb that program	mandatory	demonstrated	-	T26 a
 QA-012	Unloading does not touch files opened by others	mandatory	demonstrated	-	T04
 QA-013	Unloading does not change the directory or handles of the process that causes it	proposed	in part	contract	T26 d as expected; the expectation is an assumption
-QA-014	A task that outlives its command does not reach the next command's state	mandatory	not incorporated	process	T24 b crashes with the slices as without (F08, F52)
+QA-014	A task that outlives its command does not reach the next command's state	mandatory	not verified	process	T24 b: the process that lives on crashes in the library of its ended maker (F08, F52; limit L2), so the next command is never judged
 QA-015	A program gets its Shell's directory, variables and redirections	mandatory	in part	run	T12, T09
 QA-016	Programs that change the Shell on purpose still do	mandatory	demonstrated	-	T12
 QA-017	Changes to variables by a Unix-style program do not reach the Shell	mandatory	not verified	run	variables of nix=yes programs

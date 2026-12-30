@@ -6,11 +6,13 @@
 
 ## 1. In short
 
-1. **25 of 107 scenarios are demonstrated, 36 in part, 7 not incorporated, 22 not verified, 16 wait for a decision of contract;** one is withdrawn.
+1. **25 of 107 scenarios are demonstrated, 36 in part, 6 not incorporated, 23 not verified, 16 wait for a decision of contract;** one is withdrawn.
 2. **No scenario shows a fault in the division of duties.** One question was *not on our list:* **the end of a group of modules** (section 4).
 3. **Of the 81 pending ones only 16 hang on the gaps of A5.** The others are repairs with a known cause, runs that were not made, or contracts.
 4. **What is retained is not inevitable.** M retained the same. Most of it goes if we know who opened and for whom a thing was made (section 5).
 5. **The strongest lack is none of the single rows:** the pieces were shown in *different builds*. No build has them all.
+
+*QA-014 was corrected the same day: [its state, not its expectation](foundations-before-closing.md#qa-014).*
 
 ## 2. The contracts H1 to H9, and the guarantees of the lines
 
@@ -54,7 +56,7 @@
 
 | | | Kind |
 | --- | --- | --- |
-| **1** | **The end of a group of modules.** We name one module, and its end is its unloading. Two libraries that hold each other open are never unloaded, so *no end is ever told*. H3 waits for the unloading: what clients forgot in them stays while the system runs. QA-065 is mandatory. *`posixc` and `usergroup` are the known pair; the ends of the slices have not been tried on it* | **architecture, to be looked at on paper.** It may turn out to be a duty of the two libraries alone |
+| **1** | *(Looked into [the same day](foundations-before-closing.md#groups-of-modules): no foundation of its own.)* **The end of a group of modules.** We name one module, and its end is its unloading. Two libraries that hold each other open are never unloaded, so *no end is ever told*. H3 waits for the unloading: what clients forgot in them stays while the system runs. QA-065 is mandatory. *`posixc` and `usergroup` are the known pair; the ends of the slices have not been tried on it* | **architecture, to be looked at on paper.** It may turn out to be a duty of the two libraries alone |
 | **2** | **An address taken for an identity.** A stream notes the *address* of its opener's state. After an end the same address can be another's. We [ask for a name that is never used again](step-5-investigation.md#3-identity-use-of-places-again-duration), and do not keep to it here ([the trial](a-stream-says-whose-it-is.md#5-results)) | our own rule, broken; small |
 | **3** | **The state of a process** (directory, console, variables) when a thread or library changes it: QA-032, 033, 084. It is `dos`'s and not the C library's | contract; *outside this organization, as far as we see* |
 

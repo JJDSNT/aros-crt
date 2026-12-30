@@ -20,7 +20,7 @@ R='''
 11 D - T26 a
 12 D - T04
 13 P contract T26 d as expected; the expectation is an assumption
-14 N process T24 b crashes with the slices as without (F08, F52)
+14 V process T24 b: the process that lives on crashes in the library of its ended maker (F08, F52; limit L2), so the next command is never judged
 15 P run T12, T09
 16 D - T12
 17 V run variables of nix=yes programs

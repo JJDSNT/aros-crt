@@ -2,7 +2,7 @@
 
 2026-12-30, [asked by the owner](contract-decisions.md#2026-12-30-the-fourth-step-is-taken-as-a-base-its-memory-on-condition-the-fifth-is-studied-on-paper). **Reading and reasoning. Nothing was built or run, no contract is changed, no interface is decided.** Marks: **run** (earlier), **read** in the code of the joined build, **derived**, *open*. X and Y are libraries, A and B programs.
 
-> **Corrected on the same day, after questions of the owner:** [three clarifications](h1-h8-proposed.md). *C3* gives more than K6 needs: a memory for each asker is more exact. The act of section 6 mixes context and purpose. The period of section 5 is withdrawn. *The text below is left as it was judged.*
+> **Corrected on the same day, after questions of the owner:** [three clarifications](h1-h8-proposed.md). *C3* gives more than K6 needs: a memory for each asker is more exact. The act of section 6 mixes context and purpose. The period of section 5 is withdrawn. *Then [M once more, and F135](who-asked-and-m.md):* C3 is M.2's rule, and section 4 is withdrawn. *The text below is left as it was judged.*
 
 ## In short
 

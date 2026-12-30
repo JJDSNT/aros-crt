@@ -4,6 +4,8 @@
 
 It corrects [the study of the same day](what-a-resource-is-for.md) in three places.
 
+> **Continued and corrected on the same day:** [one allocation, M once more, access apart from context](who-asked-and-m.md). *C5* is an old idea of M's, and a note in each block does the same without a new failure. *E1* is withdrawn. **The wordings of section 4 are hypotheses for experiments, not approved** (owner).
+
 ## In short
 
 1. **A holder of the whole memory is not needed for K6.** It came from *our* choice in step 4 that a library has one memory which goes as a whole. **More exact: one memory for each pair of maker and asker.** Whoever had blocks made holds *these* and no others (section 1).

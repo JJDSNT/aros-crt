@@ -84,6 +84,7 @@ The plan says "a library's memory in two parts": its own, and what is for others
 - **It is a regression** against the usual setting, and no consequence that has been accepted. The words of H1 do not settle it.
 - The setting before did it by noting the asker at each block. *That was taken out in this step.* It never covered the second row.
 - **For the fifth step:** can *what it is for* or custody say it naturally? Not looked into now.
+- *Seen later:* a page of ours [had said the day before](who-asked-and-m.md#2-does-this-bring-m-back) that *who opened* and *who asked* are two questions. It was not used when this step took the second one out.
 
 ## 5. Kept for the consolidation
 

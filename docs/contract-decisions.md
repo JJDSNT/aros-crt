@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: H1 and H8 as proposed are hypotheses; one allocation, M and F135 on paper
+
+Owner, on the [clarifications](h1-h8-proposed.md). **Conceptual only: no wider scope, no trial.**
+
+- The new wordings of H1 and H8 are **experimental hypotheses, not approved.**
+- Allowed: to see *by reading* whether record and block can come from one allocation.
+- To be judged: does memory by pairs bring back mechanisms of M that we had called unnecessary? The complexity that belongs to the guarantee is to be told from the one that an implementation adds.
+- F135: the right of access to a descriptor is to stay independent of the general context of work, without unintended effects on other resources.
+
+*Answer:* [who asked, and M](who-asked-and-m.md).
+
 ## 2026-12-30: three clarifications before H1 and H8 are touched
 
 Owner, on the [study of the fifth step](what-a-resource-is-for.md). **No change of a contract is approved. No trial and no implementation is begun.**

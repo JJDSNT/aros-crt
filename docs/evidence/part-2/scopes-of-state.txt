@@ -1,0 +1,202 @@
+docs/scopes-of-state.md. Hosted x86_64, one CPU, 2026-12-29, own test library (tests/part-2: place.c, slib.c, suse.c, forms.sh)
+== places, s4, run 1
+    sone.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sorig.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sown.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sshared.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+== places, s4, run 2
+    sone.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sorig.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sown.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sshared.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+== places, s4, run 3
+    sone.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sorig.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sown.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+    sshared.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1504
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1320
+== places, base, run 1
+    sone.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1360
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1664
+    sorig.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1360
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1664
+== places, base, run 2
+    sone.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1360
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1664
+    sorig.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1360
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1664
+== places, base, run 3
+    sone.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1360
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1664
+    sorig.library: gmtime() of program and library: another place
+    program's strtok() after the library's: b (b)
+    program's rand() after the library's: goes on
+    library finds handler 0 (0 none, 9 the program's)
+    stdc.library: jump table 4224, data 1360
+    stdcio.library: jump table 672, data 744
+    posixc.library: jump table 6496, data 1664
+== X hands its own number, or FILE, to Y; slice-4, run 4
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sorig.library, FILE: -9 of 15
+    sone.library -> sown.library: -9 of 15
+    sone.library -> sown.library, FILE: -9 of 15
+    sone.library -> sshared.library: -9 of 15
+    sone.library -> sshared.library, FILE: -9 of 15
+    sshared.library -> sone.library: -9 of 15
+    sshared.library -> sone.library, FILE: -9 of 15
+    sshared.library -> sorig.library: -9 of 15
+    sshared.library -> sorig.library, FILE: -9 of 15
+    sshared.library -> sown.library: -9 of 15
+    sshared.library -> sown.library, FILE: -9 of 15
+    sorig.library -> sone.library: 15 of 15
+    sorig.library -> sone.library, FILE: 15 of 15
+    sorig.library -> sown.library: 15 of 15
+    sorig.library -> sown.library, FILE: 15 of 15
+    sorig.library -> sshared.library: 15 of 15
+    sorig.library -> sshared.library, FILE: 15 of 15
+== FILE, unchanged AROS: first program, second, other way round, run 4
+    sone.library -> sorig.library, FILE: 15 of 15
+    sone.library -> sorig.library, FILE: -9 of 15
+    sorig.library -> sone.library, FILE: -9 of 15
+== X hands its own number, or FILE, to Y; slice-4, run 5
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sorig.library, FILE: -9 of 15
+    sone.library -> sown.library: -9 of 15
+    sone.library -> sown.library, FILE: -9 of 15
+    sone.library -> sshared.library: -9 of 15
+    sone.library -> sshared.library, FILE: -9 of 15
+    sshared.library -> sone.library: -9 of 15
+    sshared.library -> sone.library, FILE: -9 of 15
+    sshared.library -> sorig.library: -9 of 15
+    sshared.library -> sorig.library, FILE: -9 of 15
+    sshared.library -> sown.library: -9 of 15
+    sshared.library -> sown.library, FILE: -9 of 15
+    sorig.library -> sone.library: 15 of 15
+    sorig.library -> sone.library, FILE: 15 of 15
+    sorig.library -> sown.library: 15 of 15
+    sorig.library -> sown.library, FILE: 15 of 15
+    sorig.library -> sshared.library: 15 of 15
+    sorig.library -> sshared.library, FILE: 15 of 15
+== FILE, unchanged AROS: first program, second, other way round, run 5
+    sone.library -> sorig.library, FILE: 15 of 15
+    sone.library -> sorig.library, FILE: -9 of 15
+    sorig.library -> sone.library, FILE: -9 of 15
+== X hands its own number, or FILE, to Y; slice-4, run 6
+    sone.library -> sorig.library: -9 of 15
+    sone.library -> sorig.library, FILE: -9 of 15
+    sone.library -> sown.library: -9 of 15
+    sone.library -> sown.library, FILE: -9 of 15
+    sone.library -> sshared.library: -9 of 15
+    sone.library -> sshared.library, FILE: -9 of 15
+    sshared.library -> sone.library: -9 of 15
+    sshared.library -> sone.library, FILE: -9 of 15
+    sshared.library -> sorig.library: -9 of 15
+    sshared.library -> sorig.library, FILE: -9 of 15
+    sshared.library -> sown.library: -9 of 15
+    sshared.library -> sown.library, FILE: -9 of 15
+    sorig.library -> sone.library: 15 of 15
+    sorig.library -> sone.library, FILE: 15 of 15
+    sorig.library -> sown.library: 15 of 15
+    sorig.library -> sown.library, FILE: 15 of 15
+    sorig.library -> sshared.library: 15 of 15
+    sorig.library -> sshared.library, FILE: 15 of 15
+== FILE, unchanged AROS: first program, second, other way round, run 6
+    sone.library -> sorig.library, FILE: 15 of 15
+    sone.library -> sorig.library, FILE: -9 of 15
+    sorig.library -> sone.library, FILE: -9 of 15

@@ -28,6 +28,7 @@ int main(int argc, char **argv)
     case 'p': if (b) break; setlocale(LC_ALL, "C.UTF-8"); printf("program set C.UTF-8, its library has %s\n", (char *)Do('L', 0, 0)); break;
     case 'a': if (!b) printf("atexit %ld\n", (long)Do('A', 0, 0)); break;
     case 'C': printf("%s -> %s: %ld of 15\n", argv[1], argv[3], (long)Do('C', 0, argv[3])); break;
+    case 'F': printf("%s -> %s, FILE: %ld of 15\n", argv[1], argv[3], (long)Do('F', 0, argv[3])); break;
     case 'W': Delay(500); break;
     case 'n': Do('N', b ? 7 : 5, 0); if (b) break; other(); x = Do('n', 0, 0); sprintf(u, "%ld, should be 5", (long)x); say("errno", x == 5, u); break;
     }

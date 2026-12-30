@@ -85,6 +85,8 @@
 
 *Unchanged AROS:* the same for *original*; with one base `atexit()` never runs, and the library loaded by a program sees that program's locale.
 
+*Corrected the same day: for handlers, locale and `rand()` "mixed" is no fault in a library with one base; they are the module's ([scopes](scopes-of-state.md#2-each-kind-of-state)).*
+
 ### `png` and `z1`
 
 | | original | own | **shared** | Prediction |
@@ -158,4 +160,4 @@ What a client forgets is 46 KB for a picture and **312 KB for a packed file, wit
 
 ## 9. What is left
 
-Three facts, and each has a place where it is known: the module (`lddemon`), the client (the caller's name), *who stands between* (the copy, at opening). **The next question is whether the C library can be given all three by what exists,** instead of choosing with the form which one to lose: one opening for the module's own, and results and places by the client's name, as files already are. *On paper first; it touches the C library, not only generated code.*
+Three facts, and each has a place where it is known: the module (`lddemon`), the client (the caller's name), *who stands between* (the copy, at opening). **The next question is whether the C library can be given all three by what exists,** instead of choosing with the form which one to lose: one opening for the module's own, and results and places by the client's name, as files already are. *On paper first; it touches the C library, not only generated code.* [Done](scopes-of-state.md).

@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: access to the C library and the organization of its states are two things
+
+Owner, after [the results with `z1` and `png`](shared-opening-client-state.md#6-what-this-says); a study is authorized, no code and no contract:
+
+- Sharing the opening is not enough. Access to the C library and the organization of its different states are to be independent of each other.
+- For each kind of state its legitimate scope is to be named: module, run of the program, thread, single resource. **One wrong generalization is not to be replaced by another.**
+- M's mechanisms are to be considered, and which information really has to be kept in indirect calls between libraries.
+- The aim stays: earlier guarantees recovered, isolation kept, less cost, **without a new layer of compensations.** To be judged above all: does the separation make the implementation simpler, or does it only move the complexity elsewhere?
+
+[The study](scopes-of-state.md).
+
 ## 2026-12-29: `z1` and `png` as builds of our own; what is forgotten stays a guarantee to recover
 
 Owner, after [one C library for a module](one-crt-for-a-module.md#3-results):

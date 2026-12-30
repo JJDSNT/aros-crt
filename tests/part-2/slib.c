@@ -1,12 +1,14 @@
 /* Original project material, MIT licence. What the C library keeps for each opening, one function of the library for each. docs/shared-opening-client-state.md
  * Do(what, n, text): R srand(n)  r rand()  K strtok(text)  k its next word  g gmtime(n)  e getenv(text)  s a handler, number n, for SIGUSR1  H whose handler is there  l setlocale(text)
  *   L which locale  A atexit()  N errno = n  n errno
- *   w writes text to the number n   C opens a file of its own and hands its number to the library named in text, which is to write to it: how much, or -errno */
+ *   w writes text to the number n   C opens a file of its own and hands its number to the library named in text, which is to write to it: how much, or -errno
+ *   W the same to a FILE   F as C, with a FILE */
 #include <errno.h>
 #include <fcntl.h>
 #include <unistd.h>
 #include <locale.h>
 #include <signal.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
@@ -31,6 +33,8 @@ IPTR Do(int what, IPTR n, char *t)
     case 'L': return (IPTR)setlocale(LC_ALL, NULL);
     case 'A': return atexit(bye);
     case 'w': errno = 0; { long k = write(n, t, strlen(t)); return k < 0 ? -errno : k; }
+    case 'W': errno = 0; { int k = fputs(t, (FILE *)n) < 0 || fflush((FILE *)n) ? -errno : (int)strlen(t); return k; }
+    case 'F': { struct Library *l = NextBase = OpenLibrary(t, 0); FILE *f = fopen("T:chain", "w"); IPTR k = l && f ? NextDo('W', (IPTR)f, "from the first\n") : -999; if (f) fclose(f); if (l) CloseLibrary(l); return k; }
     case 'C': { struct Library *l = NextBase = OpenLibrary(t, 0); int fd = open("T:chain", O_CREAT | O_TRUNC | O_WRONLY, 0666); IPTR k = l ? NextDo('w', fd, "from the first\n") : -999; close(fd); if (l) CloseLibrary(l); return k; }
     case 'N': errno = n; return 0;
     case 'n': return errno;

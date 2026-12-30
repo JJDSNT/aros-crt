@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: `z1` and `png` as builds of our own; what is forgotten stays a guarantee to recover
+
+Owner, after [one C library for a module](one-crt-for-a-module.md#3-results):
+
+- The trial with experimental copies of `z1` and `png` is authorized. System, contracts and official libraries stay as they are.
+- The result is *first* concrete evidence that the convergence of M and the slices can give a simpler and more efficient implementation.
+- **Sharing an opening of the C library is to be kept apart from sharing the state of the clients:** exit functions, locale, and any other state whose independence could suffer.
+- **Composition is to be observed,** `png` and `z1` above all: do the responsibilities stay coherent in indirect calls?
+- **Giving back what a client forgot stays a guarantee to be recovered. It is no architectural concession.**
+
+[What was done](shared-opening-client-state.md).
+
 ## 2026-12-29: one C library for a module is tried; silence and lifetime stay open
 
 By the owner, on [the study](for-whom-a-resource-is-made.md). **An experiment in the generated code of our test library only. H1 and all contracts are unchanged.** [Trial](one-crt-for-a-module.md).

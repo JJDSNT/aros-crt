@@ -60,7 +60,7 @@ Test library `qlib`, both in a call by client A:
 | `QAlloc()` | `malloc()`, gives the block to A | this module, in A's name | A forgot it: **it comes back** (T30 *e*) |
 | `QKeep()` | `malloc()`, keeps the block | this module, in A's name | **it stays** (T27 *m*) |
 
-**Until A ends, both histories are the same for the system. So no rule made of the facts at hand can do both,** in the slices, in M or elsewhere. The same holds for `open()` and a log. *We had said it before of [the silent library](responsibility-space.md#5-the-silent-library), and M's authors of "purpose, which can not be seen". What is new is that everything else is there.*
+**Until A ends, both histories are the same for the system. So no rule made of the facts at hand can do both,** in the slices, in M or elsewhere. The same holds for `open()` and a log. *We had said it before of [the silent library](responsibility-space.md#5-the-silent-library), and in [M's design](prototype-m2.md#a-memory-that-a-library-allocates): *purpose cannot be seen*. What is new is that everything else is there.*
 
 **Signs that do not help:**
 

@@ -937,3 +937,13 @@ By the owner. A permanent criterion: tests on the build machine, AROS with one C
 **First result:** [the account can be a client](identity-and-ends.md), at the price of more code.
 
 *Since decided: H4, below; rule Q may be tried.* **Was open, for the owner:** (1) [H4, second proposal](ground-of-h1.md#4-h4-after-m2-and-m3); (2) [the right of a library to its own blocks while loaded, and rule Q](closing-the-crt.md#6-the-right-of-the-library-itself). H1 waits for more evidence.
+
+## 2026-12-29: `realloc()` confirmed; a library's worker; a descriptor that is no longer valid
+
+By the owner, on the results of [A5, steps 1 and 2](a5-first-steps.md).
+
+- **`realloc()`:** changing the size does not transfer ownership. *Confirmed with its price known* ([O6](a5-first-steps.md#5-step-2-what-came-out)).
+- **A library's worker** may legitimately use a resource that the client handed to it, *as long as that right is valid*. This does not necessarily mean that it takes on the client's identity.
+- **Whatever is decided about lifetime: a descriptor that is no longer valid must never lead silently to the file of another holder.**
+- *Not decided:* how long a file lives that a library made in a client's call.
+

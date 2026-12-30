@@ -102,3 +102,21 @@ Nothing was changed ([evidence](evidence/part-2/a5-m-guarantees.txt)). Forms *on
 2. **`realloc()` in a library** (O6): does the decision stand, now that its price is known?
 3. **A library's own worker** (O3, O4): may it use the number that a client gave it for a job, while that client lives? Today it may.
 
+## 7. Do the three exceptions come from one misplacement?
+
+Asked by the owner. **By reading and arithmetic; nothing was run for it.** The library with one base, whose state is its own, serves as the comparison.
+
+| Exception on the branch | With one base | Where it comes from |
+| --- | --- | --- |
+| search through the tables of other clients | not there: the library looks in its own table first | **the misplacement.** The file lies with the client |
+| own refusal in `dup2()` | a refusal exists there too, `__posixc_fdofmodule()` | **half.** The second check is due to the misplacement. *That there is a refusal is not:* one range of numbers for the system, a table for each holder |
+| condition for `posixc` in the generator | not there | **another cause.** `posixc` gives one base for each task and run. That rule let a program's openings share state; since the slices the state for files is no longer in the base |
+
+*Clash* fits too: the client may replace the number because it lies in his own table.
+
+**But moving the file into the library's one state is not the answer either.** A `gzFile` of `z1` rightly ends with its client; a log that all calls share does not. A place in a table says three things at once: who may use the number, whose file it is, when it ends. For memory the slices already keep these apart; for files they do not.
+
+**The 21 KB.** Sizes of the bases as built: `posixc` 6488 bytes of jump table; `stdc` 5720 with its data; `stdcio` 1416; and `stdc` once more, because `stdcio` opens its own. That is 19,344 of the 20,896 measured; the data of `posixc`'s base has to fit in the rest and was not measured by itself. **About 15,600 are copies of jump tables.** Neither the files' state nor the memory pool is doubled. So the price is the strategy's, not the guarantee's: the guarantee needs the note *which module*, and a base is today's way to carry it.
+
+**A number that is no longer valid.** Its file and its number need not end together. If the number stayed taken for the library after the file has gone, it would give an error. *Not run; numbers that a library never closes would add up until it is unloaded.*
+

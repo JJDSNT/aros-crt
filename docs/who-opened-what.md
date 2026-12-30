@@ -1,6 +1,6 @@
 # Who has opened what, kept in one place
 
-2026-12-30, second step of a joined build, [authorized by the owner](contract-decisions.md#2026-12-30-the-ring-is-taken-for-the-experiment-the-second-step-is-opened). Branch `experiment/openings` on `experiment/last-use`. **Not a proposal, no contract changed, nothing upstream.** The third step is not begun.
+2026-12-30, second step of a joined build, [authorized by the owner](contract-decisions.md#2026-12-30-the-ring-is-taken-for-the-experiment-the-second-step-is-opened). Branch `experiment/openings` on `experiment/last-use`. **Not a proposal, no contract changed, nothing upstream.** [Taken by the owner as the base](contract-decisions.md#2026-12-30-the-second-step-is-taken-as-a-base-the-third-is-opened) for the [third step](one-c-library-in-the-joined-build.md).
 
 *Sections 1 to 4 were written and published before any code of this step (commit 92b24dd).*
 

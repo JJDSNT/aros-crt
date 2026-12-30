@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the second step is taken as a base, the third is opened
+
+Owner, on [who has opened what](who-opened-what.md). *For the experiment. No contract is changed, nothing goes upstream.*
+
+- **The second step is the base for going on.** The results speak for the architecture: it fits the first step without changing its mechanism, and the relation has one keeper, `lddemon`.
+- **The limits in H3, H6 and H8 stay explicit.** To keep in doubt is a temporary solution of the experiment, and does not fulfil the contracts.
+- **H7** (a semaphore asked for under the `Forbid()` of a closing) is repaired now only if it stands in the way of the third step, or if that step makes it worse. Otherwise it stays on record for the consolidation.
+- **Third step:** one C library for each module. State and results stay apart for each client, and the guarantees reached before are kept.
+- Simplicity, independent responsibilities and the absence of compensations go on being what an architecture is judged by.
+
+[The third step](one-c-library-in-the-joined-build.md).
+
 ## 2026-12-30: the ring is taken for the experiment, the second step is opened
 
 Owner, on [ring, search, Slice 4](last-use-in-aros.md#4-ring-search-slice-4). *A choice of mechanism for the experiment. No contract is changed, nothing goes upstream.*

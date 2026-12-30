@@ -746,3 +746,199 @@ T13 w_one, exchange: pass (1 of 1)
 T13 a_each, exchange: pass (1 of 1)
 T13 b_each, exchange: pass (1 of 1)
 T13 w_each, exchange: pass (1 of 1)
+
+### control: T07, T20 with the same programs on both systems, three runs
+== new
+T07 an_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bs_each, isolation: FAIL (1 of 3)
+    log 'A1\n', B's file 'L\nB1\n', B's output '' | 2x log 'A1\n', B's file 'B1\n', B's output '' B step ownprint FAILED
+T07 bs_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cn_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cs_each, isolation: pass (3 of 3)
+    3x log 'A1\n', B's file 'B1\n', B's output '' B step ownprint FAILED
+T07 cs_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 an_each, continuation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, continuation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_one, continuation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, continuation: open, reported: 3x log 'A1\n'
+T07 bn_one, continuation: open, reported: 3x log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: 3x log 'A1\n'
+T07 bs_one, continuation: open, reported: 3x log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: 3x log 'A1\n'
+T07 cn_one, continuation: open, reported: 3x log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: 3x log 'A1\n'
+T07 cs_one, continuation: open, reported: 3x log 'A1\nL\n'
+== old
+T07 an_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bs_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cn_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 cs_each, isolation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 an_each, continuation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 as_each, continuation: FAIL (3 of 3)
+    3x log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (3 of 3)
+    3x log 'A1\nL\n', B's file 'B1\n', B's output ''
+T07 bn_each, continuation: open, reported: 3x log 'A1\n'
+T07 bn_one, continuation: open, reported: 3x log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: 3x log 'A1\n'
+T07 bs_one, continuation: open, reported: 3x log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: 3x log 'A1\n'
+T07 cn_one, continuation: open, reported: 3x log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: 3x log 'A1\n'
+T07 cs_one, continuation: open, reported: 3x log 'A1\nL\n'
+== new
+T20 o, descriptor: pass (3 of 3)
+    3x thread main
+T20 o, stream: pass (3 of 3)
+    3x thread main
+T20 o, stream at exit: pass (3 of 3)
+    3x thread main
+T20 o, mask: pass (3 of 3)
+    3x 600
+T20 o, locale: pass (3 of 3)
+    3x C.UTF-8
+T20 o, random: pass (3 of 3)
+    3x 1
+T20 o, handler: pass (3 of 3)
+    3x 1
+T20 o, exit function: pass (3 of 3)
+    3x ['after']
+T20 r0, descriptor: pass (3 of 3)
+    3x thread main
+T20 r0, stream: pass (3 of 3)
+    3x thread main
+T20 r0, stream at exit: pass (3 of 3)
+    3x thread main
+T20 r0, mask: pass (3 of 3)
+    3x 600
+T20 r0, locale: pass (3 of 3)
+    3x C.UTF-8
+T20 r0, random: pass (3 of 3)
+    3x 1
+T20 r0, handler: pass (3 of 3)
+    3x 1
+T20 r0, exit function: pass (3 of 3)
+    3x ['after']
+T20 r, descriptor: pass (3 of 3)
+    3x thread main
+T20 r, stream: pass (3 of 3)
+    3x thread main
+T20 r, stream at exit: pass (3 of 3)
+    3x thread main
+T20 r, mask: pass (3 of 3)
+    3x 600
+T20 r, locale: pass (3 of 3)
+    3x C.UTF-8
+T20 r, random: pass (3 of 3)
+    3x 1
+T20 r, handler: pass (3 of 3)
+    3x 1
+T20 r, exit function: pass (3 of 3)
+    3x ['after']
+T20 l_one, descriptor: pass (3 of 3)
+    3x P1 L P2
+T20 l_each, descriptor: pass (3 of 3)
+    3x P1 L P2
+T20 QA-041, run 1: both forms alike
+T20 QA-041, run 2: both forms alike
+T20 QA-041, run 3: both forms alike
+== old
+T20 o, descriptor: pass (3 of 3)
+    3x thread main
+T20 o, stream: pass (3 of 3)
+    3x thread main
+T20 o, stream at exit: pass (3 of 3)
+    3x thread main
+T20 o, mask: pass (3 of 3)
+    3x 600
+T20 o, locale: pass (3 of 3)
+    3x C.UTF-8
+T20 o, random: pass (3 of 3)
+    3x 1
+T20 o, handler: pass (3 of 3)
+    3x 1
+T20 o, exit function: pass (3 of 3)
+    3x ['after']
+T20 r0, descriptor: pass (3 of 3)
+    3x thread main
+T20 r0, stream: pass (3 of 3)
+    3x thread main
+T20 r0, stream at exit: pass (3 of 3)
+    3x thread main
+T20 r0, mask: pass (3 of 3)
+    3x 600
+T20 r0, locale: pass (3 of 3)
+    3x C.UTF-8
+T20 r0, random: pass (3 of 3)
+    3x 1
+T20 r0, handler: pass (3 of 3)
+    3x 1
+T20 r0, exit function: pass (3 of 3)
+    3x ['after']
+T20 r, descriptor: pass (3 of 3)
+    3x thread main
+T20 r, stream: pass (3 of 3)
+    3x thread main
+T20 r, stream at exit: pass (3 of 3)
+    3x thread main
+T20 r, mask: pass (3 of 3)
+    3x 600
+T20 r, locale: pass (3 of 3)
+    3x C.UTF-8
+T20 r, random: pass (3 of 3)
+    3x 1
+T20 r, handler: pass (3 of 3)
+    3x 1
+T20 r, exit function: pass (3 of 3)
+    3x ['after']
+T20 l_one, descriptor: pass (3 of 3)
+    3x P1 L P2
+T20 l_each, descriptor: pass (3 of 3)
+    3x P1 L P2
+T20 QA-041, run 1: both forms alike
+T20 QA-041, run 2: both forms alike
+T20 QA-041, run 3: both forms alike

@@ -53,7 +53,7 @@ By reading, before any code. *The plan "ask the stream" was too simple in three 
 
 ## 5. Results
 
-2026-12-30. Hosted x86_64, one CPU; the cases three times, the suite once. [Evidence](evidence/part-2/a-stream-says-whose-it-is.txt), [patch](../patches/part-2/experiments/stream-asks.diff), [test](../tests/part-2/streams.c). **A control for T07 and T20 is still running** (below).
+2026-12-30. Hosted x86_64, one CPU; the cases three times, the suite once. [Evidence](evidence/part-2/a-stream-says-whose-it-is.txt), [patch](../patches/part-2/experiments/stream-asks.diff), [test](../tests/part-2/streams.c). A control ran T07 and T20 with the same programs on both systems, three times each.
 
 | | Outcome |
 | --- | --- |
@@ -70,13 +70,26 @@ By reading, before any code. *The plan "ask the stream" was too simple in three 
 
 **The question is answered with yes, as long as the opener is another one than who calls.** Nothing is stored that was not there, and only the operations on streams know of it: 116 lines more, 33 less, in 21 files; most of these are one word. *It is not "less code", as the [scopes](scopes-of-state.md#9-a-next-step-if-wanted) had predicted.*
 
+### Control: T07 and T20, the same programs on both systems
+
+| T07, a base for each client, with a stream | `slice-4` | With the stream asked |
+| --- | --- | --- |
+| *as*, A lives: isolation, and the log goes on | fails, 3 of 3 | **both pass, 3 of 3** |
+| *bs*, A has ended, B in another process: isolation | fails, 3 of 3 | **passes 2 of 3, fails 1 of 3** |
+| *cs*, A has ended, B after it in the same Shell: isolation | fails, 3 of 3 | **passes, 3 of 3** |
+
+- In *bs* and *cs* the library's print is refused where the test passes. *The log itself ends with A, as before:* how long it lives is not this trial's question.
+- With a plain number (*an, bn, cn*) nothing changed: fails, as F2 expects.
+- **T20: no verdict differs.** The differences against the release's stored suite came from other builds of the test programs.
+- **Nothing that was right on `slice-4` is wrong now.**
+
 ### An error of our first version
 
 It asked for 0, 1 and 2 *before* it asked whether the stream was alive, and so read the number out of memory that had been given back. F10 found it. Now nothing in a stream counts before it was found with its opener. *All results are from the second version; the suite was begun again.*
 
 ### Where it does not hold
 
-- **An address is not an identity.** The stream notes the *address* of its opener's state. When A has ended, B's state can be made at the same address. Then the old stream looks like B's own, and is not checked. **T07 *bs each* fails in this way: the library's line stands in B's file, in silence.** *The cause is derived by reading and not shown.* It fits that this verdict [comes and goes](slice-4-libraries.md#9-other-targets) on `slice-4` too.
+- **An address is not an identity.** The stream notes the *address* of its opener's state. When A has ended, B's state can be made at the same address. Then the old stream looks like B's own, and is not checked. **T07 *bs each* fails in 1 of 3 in this way, before in 3 of 3: the library's line stands in B's file, in silence.** *The cause is derived by reading and not shown.* It fits that this verdict [comes and goes](slice-4-libraries.md#9-other-targets) on `slice-4` too.
 - Two ways out, *neither built:* check one's own streams as well, which would cost every program time; or note the opener's *name*, which is never used again, in place of the address. The second is the same field with another content.
 - A stream made at the very address of a closed one, and an end between look-up and use: as said in section 4.
 

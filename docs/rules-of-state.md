@@ -154,3 +154,15 @@ By the owner on 2026-12-29 ([decision](contract-decisions.md#2026-12-29-the-rule
 | **5** | a library's own file in a client's call | open. The slice has no library in it |
 
 **The slice:** a program with threads and `vfork()`: heap, streams, numbers, `umask()`, from unchanged AROS, with the first five rows of section 5 taken out in the same step.
+
+## Access, ownership, lifetime
+
+Added 2026-12-29, by the [owner's word](contract-decisions.md#2026-12-29-access-ownership-and-lifetime-are-three-questions-step-3-on-paper). For each resource three things are asked apart:
+
+1. **Who may use it?**
+2. **Whose is it,** that is, who has to give it back?
+3. **When does it end?**
+
+One answer must not stand in for another. A place in a table answers all three at once today, for files; that is where [T07](a5-first-steps.md#7-do-the-three-exceptions-come-from-one-misplacement) came from. *That memory and files are asked the same questions does not mean that they need the same mechanism:* the use of a number can be checked, the use of a pointer can not ([H1 on paper](h1-on-paper.md#1-three-questions-for-memory-and-for-files)).
+
+**Principle:** an invalid resource never leads silently to another one.

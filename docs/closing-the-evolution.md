@@ -1,6 +1,6 @@
 # Stage A5: closing the architectural evolution
 
-2026-12-29, prepared on the owner's [decision on A4](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction). **Steps 1 and 2 are authorized and [begun](a5-first-steps.md); 3 and 4 are a plan.**
+2026-12-29, prepared on the owner's [decision on A4](contract-decisions.md#2026-12-29-a4-the-new-organization-is-the-direction). **Steps 1 and 2 are [run](a5-first-steps.md), step 3 is [thought through on paper](h1-on-paper.md); 4 is a plan.**
 
 ## 1. Three activities, kept apart
 
@@ -25,7 +25,7 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 | Guarantee | Fact needed | On the slices today | M kept it by |
 | --- | --- | --- | --- |
 | **a library's own file,** a base for each client (T07) | *a library made this opening, and which* | **known and dropped** by the generated code. *Kept on branch `evolution`: [enough while the file lives, not afterwards](a5-first-steps.md#4-step-1-what-came-out)* | bases of the module |
-| **a block for one client reaches a later one** (*h2*; H1) | *who opened the library* | **said and not used:** `lddemon` tells it, `stdc` ignores it by default. With the other setting it is used, *but the room to keep it is asked for at the opening, against H6 and H8* | a note of each run at the library |
+| **a block for one client reaches a later one** (*h2*; H1) | *who opened the library* | **said and not used:** `lddemon` tells it, `stdc` ignores it by default. With the other setting it is used, *but the room to keep it is asked for at the opening, against H6 and H8*. With a base for each client a second fact is missing: *which library made the block* ([paper](h1-on-paper.md#3-two-facts)) | a note of each run at the library |
 | **a library's thread goes on** (T31) | *which module started it* | noted by `libpthread`. *[Run](a5-first-steps.md#5-step-2-what-came-out): right with one base, crash at loading with a base for each client* | the same |
 | **that thread works for one client, then another** (T31 *e*) | *for whom, in this job* | a word exists (`BeginTaskRun()`); **who has to say it is not settled.** *Run: missing, also while the client lives (F129)* | a copy of the number made in the client's call |
 | **nothing of an unloaded library in its successor;** libraries that use each other; constructors (S4, T32, T33) | *which loading* | told by `lddemon`. **Not run in this form** | bases of the module |
@@ -64,3 +64,13 @@ For each guarantee three things are asked apart. *M joined them in its mechanism
 - M's results as a reference: for each row, its test is the measure. *Its mechanism is neither the aim nor forbidden.*
 - A compensation that comes back has to show a duty of its own.
 - Not tested is not lost, and not shown either.
+
+## 7. Pending of T07
+
+*On record, not begun; none is authorized.*
+
+1. New blocks of a library with a base for each client: which are the library's, which the client's. H1 depends on it.
+2. The file after its client has ended (isolation still fails), and the client that replaces a number of its own library.
+3. Who may use a library's file, whose it is and when it ends are answered by one table.
+4. A lighter carrier for *which module calls* than a whole base (21 KB).
+5. How a library tells a file for one client from one for all.

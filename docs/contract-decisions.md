@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: access, ownership and lifetime are three questions; step 3 on paper
+
+**By the owner:**
+
+- **The right of access, ownership and lifetime of a resource are kept apart,** for memory and for files, *without presuming that both need the same mechanisms*. To be taken into the evolution of the architecture ([rules of state](rules-of-state.md#access-ownership-lifetime)).
+- **The principle stays:** an invalid resource never leads silently to another one.
+- **Step 3 of A5 (H1) may proceed, conceptually first.** No solutions in advance, no needless abstractions. [Result](h1-on-paper.md).
+- What is pending of T07 stays on record; the order of the plan is unchanged.
+
 ## 2026-12-29: A4, the new organization is the direction
 
 **By the owner,** on the [basis for the judgement](judgement.md):

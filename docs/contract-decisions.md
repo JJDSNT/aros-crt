@@ -2,6 +2,19 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the handing on of a record, and what stays marked
+
+Owner, on [room and last use](room-and-last-use.md). *Contracts stay in force; AROS is not changed.*
+
+- **What a resource is for** is said in our experimental libraries only. No public interface is defined.
+- **The handing on of a record** is tried in the model of J. It has to keep identity and all relations, whichever task keeps the record.
+- **Growth of existing allocations** stays on record, to be set against H5 later.
+- **The last use of a run** has to be judged for the different kinds of life. The model does not show that it is right on several CPUs.
+- **68k programs in the emulation** stay marked as a gap, with respect for what is particular to AmigaOS.
+- **Room from birth is the last step** of a joined build: it shows whether that duty has a good place in the architecture or asks for changes elsewhere. Until then violations of H6 and H8 are named as experimental limits.
+
+[The trial](handing-on-the-record.md).
+
 ## 2026-12-30: ownership is not to be said by the form of opening
 
 Owner, on [the seven cases](relations-on-paper.md). *No contract and no code is changed.*

@@ -138,9 +138,17 @@ A program linked with the `libpthread` of *before* step 1, which leaves a thread
 | Q1, Q2, Q4, Q5, Q6, Q7, Q10 | **met** |
 | Q3 | met as far as the system sees it: B's blocks go with B whoever has them. *Handing on itself was not a case of its own* |
 | **Q8** | **not met on the lines** (469 for 450); met in all else |
-| **Q9**, suite | *running* |
+| **Q9**, suite, 240 verdicts, one run | **met:** none differs from step 4, with old libraries and linked again. Against the setting before step 4: T07, four from FAIL to pass, none worse. *It does not contain K6* |
 | R1, R2 | met |
 | R3 | measured, section 6 |
+
+## For the owner
+
+**K6 is back for programs, and nothing that step 4 gave is lost.** Open for a decision:
+
+1. **H5:** is the cost of section 6 accepted for the experiment, or is a denser form for small blocks to be looked for first?
+2. **The condition on the memory of step 4:** met for programs by this trial?
+3. The number of lines, over my own limit.
 
 ## 9. Limits
 

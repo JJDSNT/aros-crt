@@ -389,3 +389,33 @@ keep 3:
 asked 3:
       library ns for malloc() and free(): 325 265 280 275 280
       program ns for malloc() and free(): 200 200 210 195 200
+
+== suite, judged and compared (v, z: step 4; w: setting before step 4; va, za: this trial)
+== cases v:keep va:asked
+58 the same, 58 and 58 verdicts
+== cases w:one10 va:asked
+T07 as_each, isolation: FAIL  ->  pass
+T07 bs_each, isolation: FAIL  ->  pass
+T07 cs_each, isolation: FAIL  ->  pass
+T07 as_each, continuation: FAIL  ->  pass
+54 the same, 58 and 58 verdicts
+== cases z:keep za:asked
+58 the same, 58 and 58 verdicts
+== cases-complement v:keep va:asked
+114 the same, 114 and 114 verdicts
+== cases-complement w:one10 va:asked
+114 the same, 114 and 114 verdicts
+== cases-complement z:keep za:asked
+114 the same, 114 and 114 verdicts
+== cases-third v:keep va:asked
+33 the same, 33 and 33 verdicts
+== cases-third w:one10 va:asked
+33 the same, 33 and 33 verdicts
+== cases-third z:keep za:asked
+33 the same, 33 and 33 verdicts
+== cases-fourth v:keep va:asked
+35 the same, 35 and 35 verdicts
+== cases-fourth w:one10 va:asked
+35 the same, 35 and 35 verdicts
+== cases-fourth z:keep za:asked
+35 the same, 35 and 35 verdicts

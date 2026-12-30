@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: one C library for a module is tried; silence and lifetime stay open
+
+By the owner, on [the study](for-whom-a-resource-is-made.md). **An experiment in the generated code of our test library only. H1 and all contracts are unchanged.** [Trial](one-crt-for-a-module.md).
+
+- M's way, one opening of the C library for a module whatever its form, is tried as a concrete case of the [convergence](#2026-12-29-m-and-the-slices-may-converge-a-hypothesis-kept-open).
+- **That silence means "mine" is an experimental hypothesis,** not a contract.
+- **To know for whom a resource was made does not settle how long it lives,** above all in view of H1 and of other rightful holders.
+- *Judged:* isolation, keeping of resources, cost of each further client, simplicity. The missing declaration does not have to be solved at the same time.
+
 ## 2026-12-29: "for me" or "for whom I serve" is asked of the resource
 
 By the owner, on [form and responsibility](form-and-responsibility.md). **Conceptual study, no code, no contract changed.** [Study](for-whom-a-resource-is-made.md).

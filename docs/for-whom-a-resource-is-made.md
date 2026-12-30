@@ -11,6 +11,8 @@
 5. **What silence may mean is not free.** For memory the only safe meaning is *mine*. Then what a client forgets stays until the library goes. *Nobody loses anything silently, and one of the five demands is not met* (section 6).
 6. **This rule and H1 disagree** in one case. That is the owner's (section 7).
 
+> **Corrected by the owner on the same day:** *for whom* a resource was made is one question, *how long it lives* another. The rule below lets it end with the one for whom it was made, and so answers both at once. That holds only where nobody else rightly holds it ([H1](#7-where-it-meets-h1)). And that silence means *mine* (section 6) is a hypothesis for experiments, not a contract.
+
 ## 1. Two facts were taken for one
 
 | Fact | Known by | Certain? |

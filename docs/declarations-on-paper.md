@@ -98,11 +98,11 @@
 | the client's files (T08) | all pass | all pass |
 | the library's file while its first client lives (T07 *a*) | pass | pass, *with the note, a search and a refusal in `dup2()`* |
 | after that client's end (T07 *b, c*) | **pass, and the log goes on** | **fails** |
-| memory for each client | **0** | 21 KB |
+| memory | *corrected: not measured for each client.* The 21 KB are what the note adds; with one client, one base holds 42 KB more ([numbers](seven-libraries.md#5-memory-a-number-of-ours-was-misread)) | |
 
-**So for these seven the simpler form is also the better one,** in all that was run. What still speaks for the other:
+**So for these seven the simpler form is also right for access and isolation.** *Corrected: "the better one in all that was run" overlooked T30 e.* What still speaks for the other:
 
-- **A file that the library made for a client and that is forgotten** (`gzopen()`) comes back with the client. With one base it stays open, with its lock, until the library goes. *This is the one duty that the form still carries, and it is one of duration.*
+- **A file that the library made for a client and that is forgotten** (`gzopen()`) comes back with the client. With one base it stays open, with its lock, until the library goes. *Corrected: it is the same for* **memory** *that a client forgets, in all seven ([measured](seven-libraries.md#3-the-form-carries-one-statement)).*
 - The library holds `posixc` while it is loaded, if a root base opens it. `norootrellibs` avoids that; it is only allowed with a base for each client.
 - `jfif` uses streams of `stdcio`; that was not run in this form.
 - Static data of the seven are shared by all clients *already today*; the form never protected them.

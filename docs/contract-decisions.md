@@ -2,6 +2,16 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-29: the seven libraries; form, ownership and lifetime are independent
+
+By the owner, on [the declarations](declarations-on-paper.md). **Conceptual: no library is converted, no contract changed.** [Analysis](seven-libraries.md).
+
+- The seven real libraries are studied *with a possible architectural simplification in view*, not only to recover former behaviour.
+- **Hypothesis:** the duty to release a resource made for a client should not depend on whether the library has a base for each task. The form of the library, the ownership of resources and their lifetime stay independent dimensions.
+- *For each:* what justifies `pertaskbase`; what is the library's and what is made for clients; which responsibilities the interfaces express already; whether one base keeps all legitimate guarantees without new compensations.
+- The three exceptions of the experimental branch are to be *removed by a better distribution of responsibilities, if possible, rather than perfected*.
+- Doing without `pertaskbase` there, with isolation kept and less memory, would be concrete evidence of progress over M.
+
 ## 2026-12-29: the declarations that exist; lost or unknown; the options of genmodule
 
 By the owner, on [the two trials](base-and-name.md). **Conceptual; no new mechanism, no contract changed.** [Analysis](declarations-on-paper.md).

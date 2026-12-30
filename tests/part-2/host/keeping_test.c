@@ -11,7 +11,7 @@
 enum { P = 5, L = 4, M = 400 };
 struct mem { struct Life life; int gone, module, loaded, uses, blocks, opened[P + L], told; long name; };
 static struct MinList all; static struct mem *m[M]; static int n, prog[P], lib[L]; static long looked[3], given;
-static void nl(struct MinList *l) { HEAD(l) = (N *)&l->mlh_Tail; PRED(&l->mlh_Tail) = 0; *(NP *)&l->mlh_TailPred = (N *)l; }
+static void nl(struct MinList *l) { HEAD(l) = (N *)&l->mlh_Tail; SUCC(&l->mlh_Tail) = 0; *(NP *)&l->mlh_TailPred = (N *)l; }
 static void die(const char *w, int i) { printf("WRONG: %s (%s %d)\n", w, m[i]->module ? "library" : "program", i); exit(1); }
 static int held(int i) { int k; for (k = 0; k < P + L; k++) if (m[i]->opened[k]) return 1; return 0; }
 static int owed(int i) { struct mem *x = m[i]; if (!x->module) return x->uses > 0; return x->loaded || x->uses || (x->blocks && held(i)); }

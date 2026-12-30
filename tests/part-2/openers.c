@@ -7,6 +7,7 @@
  *   removed     the opener is removed under Forbid(), 60 times, while others work with the C library: nobody else may run before Permit()
  *   stalled     another task is stopped at each allocation of its opening of the C library in turn, some of them with its lock; then the opener is removed under Forbid()
  *   nomem       each allocation of the opening fails in turn, library loaded; "load": the same while it is loaded: no block lost; what stays is counted
+ *   asked       K6 judged by H1 and H8 as proposed, a hypothesis: each keeps what he had made, and only that
  *   asker       who did not open it asks for a block, in the opening of another one: told, not judged
  *   grow        bytes for each of 60 rounds of `closed`                  speed N  what an opening and a program cost, while N processes live that have opened five libraries */
 #include <exec/exec.h>
@@ -76,6 +77,7 @@ static int helper(const char *c)
     pthread_t t; int i = c[1] - '0'; void *own = malloc(100);
     if (*c == 'T') { s->task[i] = FindTask(NULL); take(i); pthread_create(&t, NULL, threaded, (void *)(IPTR)i); pthread_detach(t); Delay(2); Exit(0); }
     if (*c == 'A') { struct Library *y = there(Y); s->gone[i] = 1; s->block[i] = MORE(y); s->freed[i] = 0; s->gone[i] = 0; s->ready[i] = 1; while (!s->go[i]) Delay(1); free(own); return 0; }
+    if (*c == 'R') { if (whole(0)) { unsigned char *n; s->gone[0] = 1; n = realloc(s->block[0], 6000); if (n) s->block[0] = n; s->freed[0] = 0; s->gone[0] = 0; } s->ready[i] = 1; free(own); return 0; }
     holder(i); free(own); return 0;
 }
 static void start(char kind, int i)
@@ -136,6 +138,15 @@ static void asker(int program)
     s->ready[0] = s->go[0] = s->ready[1] = s->go[1] = 0; CreateNewProcTags(NP_Entry, (IPTR)keeper, TAG_DONE); waitfor(&s->ready[1]); if (program) start('A', 0); else { CreateNewProcTags(NP_Entry, (IPTR)asks_only, TAG_DONE); waitfor(&s->ready[0]); }
     printf("  asker    %s did not open it, and asked for a block: with the library loaded %s, ", program ? "a C program" : "a process", whole(0) ? "there" : "GONE"); s->go[1] = 1; Delay(5); unload(Y); printf("its only opener ended and it unloaded: %s, ", whole(0) ? "there" : "gone"); s->go[0] = 1; Delay(5); printf("the asker ended too: %s\n", s->freed[0] ? "gone" : "there"); fflush(stdout);
 }
+/* K6, by H1 and H8 as proposed (a hypothesis): judged only if asked for. A and B are programs that never opened it; the opener ends first */
+static void asked(void)
+{
+    struct Library *y; IPTR m; int k; for (k = 0; k < 6; k++) { s->ready[k] = s->go[k] = s->freed[k] = 0; s->block[k] = NULL; }
+    CreateNewProcTags(NP_Entry, (IPTR)keeper, TAG_DONE); s->ready[1] = 0; Delay(5); y = there(Y); start('A', 0); start('A', 2); start('A', 3);
+    s->go[1] = 1; Delay(5); m = unload(Y); asks = 0;
+    say("asked", "never opened it, had it made, lives", 0, 1, 0); start('R', 4); Delay(20); say("asked", "enlarged by another one, who has ended", 0, 1, 0); end(2); say("asked", "another one has ended: his goes", 2, 0, 0); say("asked", "  and that of who lives stays", 0, 1, 0); say("asked", "  and the third one's", 3, 1, 0);
+    end(0); say("asked", "he has ended", 0, 0, 0); say("asked", "the third one lives", 3, 1, 0); if (whole(3)) free(s->block[3]); s->go[3] = 1; Delay(20); say("asked", "freed by somebody else, after the library", 3, 0, 0); asks = 1;
+}
 static void nomem(int load)
 {
     int k, refused = 0, lost = 0, kept = 0, hit = 0, fine = 0;
@@ -195,6 +206,7 @@ int main(int argc, char **argv)
         if (IS("module")) { struct Library *x; unload(X); unload(Y); x = OpenLibrary(X, 0); if (!x) { puts("no chainx"); bad++; continue; } s->block[0] = CALL(x, 7, unsigned char *(*)(void))(); CALL(x, 10, void (*)(void))(); m = unload(Y); say(c, "the library that opened it lives", 0, 1, m); CloseLibrary(x); unload(X); Delay(5); say(c, "the library that opened it is unloaded", 0, 0, m); }
         if (IS("last")) { start('C', 0); m = unload(Y); say(c, "closed and unloaded, the opener lives", 0, 1, m); free(s->block[0]); say(c, "after free()", 0, 0, 0); end(0); say(c, "the opener has ended", 0, 0, m); }
         if (IS("removed")) removed();
+        if (IS("asked")) asked();
         if (IS("asker")) { asker(0); asker(1); }
         if (IS("stalled")) stalled();
         if (IS("nomem")) nomem(0);

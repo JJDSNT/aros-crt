@@ -1,0 +1,265 @@
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index 646319f5..8532680b 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -23,5 +23,7 @@
+ struct __stdc_memctx;
+ #define MALLOC_FROM(mem) (((struct __stdc_memctx **)((unsigned char *)(mem) - MALLOC_HDRSIZE))[1])
+ void *__stdc_malloc_from(struct __stdc_memctx *from, size_t size);
++/* another object in place of old, with the same right: who asked for it, and for whom it stays, is not changed by who enlarges it */
++void *__stdc_malloc_as(struct __stdc_memctx *from, size_t size, void *old);
+ void __stdc_free_to(struct __stdc_memctx *from, unsigned char *mem, size_t size);
+ #endif
+diff --git a/compiler/crt/stdc/life_core.c b/compiler/crt/stdc/life_core.c
+index 833fe3c0..0f2ec51f 100644
+--- a/compiler/crt/stdc/life_core.c
++++ b/compiler/crt/stdc/life_core.c
+@@ -35,7 +35,7 @@ struct Life *life_Find(struct MinList *all, IPTR id)
+ /* Rule 3 */
+ static void check(struct Life *life, struct MinList *over)
+ {
+-    if (!life->li_Id && !life->li_Uses && (!life->li_Held || __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0)) { out(&life->li_Node); put(over, &life->li_Node); }
++    if (!life->li_Id && !life->li_Uses && __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0) { out(&life->li_Node); put(over, &life->li_Node); }
+ }
+ 
+ void life_Use(struct Life *life) { life->li_Uses++; }
+@@ -43,12 +43,22 @@ void life_Use(struct Life *life) { life->li_Uses++; }
+ void life_Unuse(struct Life *life, struct MinList *over)
+ {
+     if (--life->li_Uses) return;
+-    if (!life->li_Held) life->li_Id = 0;        /* a program. A module that is loaded is held, by itself if by nobody else */
++    if (!life->li_Held && life->li_Id) { life->li_Id = 0; last(&life->li_Blocks); }     /* a program. A module that is loaded is held, by itself if by nobody else */
+     check(life, over);
+ }
+ 
+ void life_Ends(struct Life *life, struct MinList *over) { life->li_Id = 0; last(&life->li_Blocks); check(life, over); }
+-void life_Unheld(struct Life *life, struct MinList *over) { life->li_Held = 0; check(life, over); }
++void life_Unheld(struct Life *life) { life->li_Held = 0; }
++
++void life_Sweep(struct MinList *all, struct Life *life, struct MinList *blocks, struct MinList *gone, struct MinList *over)
++{
++    struct LifeBlock *b, *next;
++
++    if (life->li_Id || life->li_Uses || life->li_Held) return;
++    for (b = (void *)HEAD(blocks); (next = (void *)SUCC(b)); b = next)
++        if (!life_Find(all, b->lb_Who)) { out(&b->lb_Node); put(gone, &b->lb_Node); last(&life->li_Blocks); }
++    check(life, over);
++}
+ 
+ void life_Out(struct Life *life) { more(&life->li_Blocks); }
+ BOOL life_Back(struct Life *life) { return last(&life->li_Blocks); }
+diff --git a/compiler/crt/stdc/life_core.h b/compiler/crt/stdc/life_core.h
+index 28277f59..07a0e325 100644
+--- a/compiler/crt/stdc/life_core.h
++++ b/compiler/crt/stdc/life_core.h
+@@ -2,15 +2,16 @@
+  * programs nor libraries but by their numbers. stdc.library uses it, and so does tests/part-2/host/life_test.c, word for word.
+  *   1. A program's memory goes with the last base that uses it.
+  *   2. A module's memory stays while the module is loaded, whether a base uses it or not.
+- *   3. After that it stays as long as a base uses it, or as long as somebody holds it AND a block is out.
+- *      Who holds it are all who had opened the module. That is known elsewhere, and asked there: life_Unheld() says that none is left.
+- * So a memory goes as a whole, and no block has to say who asked for it.
++ *   3. After that each of its blocks stays as long as a base uses the memory, or somebody lives who had opened the module, or the one lives in
++ *      whose name the block was made. The first two are the same for all blocks. Who opened is known elsewhere, and asked there: life_Unheld() says
++ *      that none is left. Only then does life_Sweep() look at each block. The memory goes with its last one.
+  * The caller holds one lock around all calls but life_Out() and life_Back(). What is over is put into his list, to be given back without the lock. */
+ #ifndef LIFE_CORE_H
+ #define LIFE_CORE_H
+ #include <exec/types.h>
+ #include <exec/lists.h>
+ 
++struct LifeBlock { struct MinNode lb_Node; IPTR lb_Who; };      /* in front of a module's block. lb_Who: in whose name it was made; 0: the module's own */
+ struct Life
+ {
+     struct MinNode      li_Node;
+@@ -26,7 +27,9 @@ void life_Use(struct Life *life);
+ /* life may be gone after each of these */
+ void life_Unuse(struct Life *life, struct MinList *over);
+ void life_Ends(struct Life *life, struct MinList *over);                        /* the module is unloaded                           */
+-void life_Unheld(struct Life *life, struct MinList *over);
++void life_Unheld(struct Life *life);                                            /* then life_Sweep()                               */
++/* After each end, for every memory; while somebody holds it nothing is looked at. blocks: all of this memory, nobody else may touch that list meanwhile */
++void life_Sweep(struct MinList *all, struct Life *life, struct MinList *blocks, struct MinList *gone, struct MinList *over);
+ void life_Out(struct Life *life);                                               /* before a block is handed out                     */
+ BOOL life_Back(struct Life *life);                                              /* after it came back. TRUE: call life_Last()       */
+ void life_Last(struct MinList *all, struct Life *life, struct MinList *over);   /* life may be gone already                         */
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 50f386e6..8bc437b1 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -83,8 +83,8 @@ static volatile LONG __stdc_memask;     /* TNA_UNHELD was heard, and the lock wa
+ struct LDDemonBase *ldBase;                            /* lddemon.resource, so named by its headers */
+ #define MEM(life) ((struct __stdc_memctx *)(life))
+ 
+-/* in front of the header of a library's block: its place in the list */
+-#define MALLOC_NODESIZE ((sizeof(struct MinNode) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
++/* in front of the header of a library's block: its place in the list, and in whose name it was made */
++#define MALLOC_NODESIZE ((sizeof(struct LifeBlock) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
+ /* Around everything that life_core.c is asked. What is over is given back when the lock is free again */
+ static void __stdc_life_begin(struct MinList *over)
+@@ -93,29 +93,58 @@ static void __stdc_life_begin(struct MinList *over)
+     ObtainSemaphore(&__stdc_memsem);
+ }
+ 
+-/* Who had the lock when TNA_UNHELD came looks for it before he goes: whoever hears it may not wait for him */
+-static void __stdc_life_done(struct MinList *over)
++static void __stdc_blocks_free(struct MinList *blocks)
+ {
+-    struct __stdc_memctx *ctx, *next;
+     UBYTE *n;
+ 
++    while((n = (UBYTE *)RemHead((struct List *)blocks)))
++        FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
++}
++
++/* Who had the lock when TNA_UNHELD came looks for it before he goes: whoever hears it may not wait for him (wait FALSE), nor for
++   who is busy with the blocks of a memory. Such a one is looked at the next time */
++static void __stdc_life_over(struct MinList *over, BOOL wait)
++{
++    struct __stdc_memctx *ctx, *next;
++    struct MinList gone;
++
++    NEWLIST((struct List *)&gone);
+   again:
+     __atomic_store_n(&__stdc_memask, 0, __ATOMIC_SEQ_CST);
+     ForeachNodeSafe(&__stdc_memctxs, ctx, next)
+         if(ctx->life.li_Held && !ctx->life.li_Id && !LDModuleHeld(ctx->life.li_Held))
+-            life_Unheld(&ctx->life, over);
++            life_Unheld(&ctx->life);
++    ForeachNodeSafe(&__stdc_memctxs, ctx, next) {
++        if(ctx->life.li_Id || ctx->life.li_Held)
++            continue;
++        if(wait)
++            ObtainSemaphore(&ctx->sem);
++        else if(!AttemptSemaphore(&ctx->sem))
++            continue;
++        life_Out(&ctx->life);           /* our own count: the memory must not go while we have its lock */
++        life_Sweep(&__stdc_memctxs, &ctx->life, &ctx->list, &gone, over);
++        ReleaseSemaphore(&ctx->sem);
++        life_Back(&ctx->life);
++        life_Last(&__stdc_memctxs, &ctx->life, over);
++    }
+     ReleaseSemaphore(&__stdc_memsem);
+     if(__atomic_load_n(&__stdc_memask, __ATOMIC_SEQ_CST) && AttemptSemaphore(&__stdc_memsem))
+         goto again;
++    __stdc_blocks_free(&gone);
+     while((ctx = MEM(RemHead((struct List *)over)))) {
+         if(ctx->pool)
+             DeletePool(ctx->pool);
+-        else while((n = (UBYTE *)RemHead((struct List *)&ctx->list)))
+-            FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
++        else
++            __stdc_blocks_free(&ctx->list);
+         FreeMem(ctx, sizeof(*ctx));
+     }
+ }
+ 
++static void __stdc_life_done(struct MinList *over)
++{
++    __stdc_life_over(over, TRUE);
++}
++
+ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+ {
+     size_t node = ctx->pool ? 0 : MALLOC_NODESIZE;
+@@ -130,7 +159,10 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+         return NULL;
+     }
+     if(node) {
++        IPTR who = CurrentTaskRun();
++
+         life_Out(&ctx->life);
++        ((struct LifeBlock *)mem)->lb_Who = who == ctx->life.li_Id ? 0 : who;
+         ObtainSemaphore(&ctx->sem);
+         AddTail((struct List *)&ctx->list, (struct Node *)mem);
+         ReleaseSemaphore(&ctx->sem);
+@@ -143,6 +175,19 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+     return mem;
+ }
+ 
++/* For realloc(): another block in place of old. In whose name it was made is not changed by who enlarges it */
++void *__stdc_malloc_as(struct __stdc_memctx *ctx, size_t size, void *old)
++{
++    unsigned char *mem = __stdc_malloc_from(ctx, size);
++
++    if(mem && !ctx->pool) {
++        ObtainSemaphore(&ctx->sem);
++        ((struct LifeBlock *)(mem - MALLOC_HDRSIZE - MALLOC_NODESIZE))->lb_Who = ((struct LifeBlock *)((unsigned char *)old - MALLOC_HDRSIZE - MALLOC_NODESIZE))->lb_Who;
++        ReleaseSemaphore(&ctx->sem);
++    }
++    return mem;
++}
++
+ /* From free(), size with the header. The library may have gone; then the last block takes its memory with it */
+ void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
+ {
+@@ -200,7 +245,7 @@ AROS_UFH3S(IPTR, __stdc_runends,
+         __atomic_store_n(&__stdc_memask, 1, __ATOMIC_SEQ_CST);
+         if(AttemptSemaphore(&__stdc_memsem)) {
+             NEWLIST((struct List *)&over);
+-            __stdc_life_done(&over);
++            __stdc_life_over(&over, FALSE);
+         }
+     }
+     return 0;
+diff --git a/compiler/crt/stdc/realloc.c b/compiler/crt/stdc/realloc.c
+index 874bda89..210dc6c9 100644
+--- a/compiler/crt/stdc/realloc.c
++++ b/compiler/crt/stdc/realloc.c
+@@ -53,6 +53,7 @@
+     UBYTE * mem, * newmem;
+     size_t oldsize;
+     struct __stdc_memctx *from;
++    void *right = oldmem;
+ 
+     if (!oldmem)
+         return malloc (size);
+@@ -78,6 +79,7 @@
+ 
+         oldsize = *((size_t *)(orig - MALLOC_HDRSIZE)) - ((UBYTE *)oldmem - orig);
+         from = MALLOC_FROM(orig);
++        right = orig;
+         goto copy;
+     }
+ 
+@@ -95,7 +97,7 @@
+     else
+     {
+ copy:
+-        newmem = __stdc_malloc_from (from, size);
++        newmem = __stdc_malloc_as (from, size, right);
+ 
+         if (newmem)
+         {
+diff --git a/compiler/crt/stdc/realloc_nocopy.c b/compiler/crt/stdc/realloc_nocopy.c
+index 5337e913..c6b915a2 100644
+--- a/compiler/crt/stdc/realloc_nocopy.c
++++ b/compiler/crt/stdc/realloc_nocopy.c
+@@ -55,6 +55,7 @@
+     UBYTE * mem, * newmem;
+     size_t oldsize;
+     struct __stdc_memctx *from;
++    void *right = oldmem;
+ 
+     if (!oldmem)
+         return malloc (size);
+@@ -67,7 +68,8 @@
+        size; there is nothing to keep, so always replace it. */
+     if (oldsize == MEMALIGN_MAGIC)
+     {
+-        from = MALLOC_FROM(((UBYTE **)(mem - AROS_ALIGN(sizeof(void *))))[0]);
++        right = ((UBYTE **)(mem - AROS_ALIGN(sizeof(void *))))[0];
++        from = MALLOC_FROM(right);
+         goto alloc;
+     }
+ 
+@@ -85,7 +87,7 @@
+     else
+     {
+ alloc:
+-        newmem = __stdc_malloc_from (from, size);
++        newmem = __stdc_malloc_as (from, size, right);
+ 
+         if (newmem)
+             free (oldmem);

@@ -604,3 +604,15 @@ every fault found
      18 log A1/ mine L/B1/ QV number 3 made as 3 QV number 3 made as 3 
 
 [exited with code 0]
+
+== v-clean: the system of the first experimental release, old library
+[x-v-clean] onecrt sorig.library nomem: DID NOT END
+    TRAP:
+        RSP=00000000420f8e10  RBP=00000000420f8e90  RIP=0000000050865225
+        RAX=00000000ffffffff  RBX=0000000000000022  RCX=0000000000000002  RDX=0000000000000002
+    Task : 0x000000004196AF50 - New Process
+    Error: 0x80000002 - Hardware bus fault/address error
+    PC   : 0x0000000050865225
+    Module kernel Segment 1 .text (0x0000000050861000) Offset 0x0000000000004225
+    Function tlsf_malloc (0x0000000050865180) Offset 0x00000000000000A5
+    RUN INCOMPLETE

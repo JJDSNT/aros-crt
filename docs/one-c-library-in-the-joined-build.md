@@ -165,5 +165,5 @@ None of the reasons to stop has come up. H7 is not made worse, so by the owner's
 - The system's own `z1`, `png` and so on are not linked again: what a client forgets there would not come back before step 5.
 - H3, H6 and H8 stay short as named: a library's forgotten things stay until it goes; its files get its own `umask()`; its own number or `FILE`, given to another library, is refused (`EBADF`, F135).
 - A child of `vfork()`, or a program that uses another's base, gets the module's place, not one of its own. By reading, not tested, except for a process that never opened the library.
-- **Open, not of this step:** an opening in the old form that finds no memory stops AROS, also on the system before step 2. The place is known (ninth allocation), the cause is not. A program that starts still makes such a copy.
+- **Open, not of this step:** an opening in the old form that finds no memory stops AROS (F138), also with the system of the first experimental release, so it is older than the joined build. *Unchanged AROS was not tried, so it is not known whether the fault is ours.* The place is known (ninth allocation), the cause is not. A program that starts still makes such a copy.
 - What is right here is a result of an experiment. It is not a qualification.

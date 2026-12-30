@@ -28,6 +28,28 @@ Our commitment is to give form to the potential of AROS to evolve, with the mean
 >
 > Nosso compromisso é materializar o potencial evolutivo do AROS com os meios disponíveis em 2026, mediante uma arquitetura coerente, garantias verificáveis e respeito à natureza do sistema operacional.
 
+## Complement: coherence has to show in the implementation
+
+Added by the project owner on 2026-12-29. *Our translation; the original follows.*
+
+> The adequacy of the architecture should show in the ease with which its responsibilities and guarantees are given form in the implementation. It is not enough to demonstrate that the organization can represent every case; we expect it to make the construction of right behaviour natural.
+>
+> If each guarantee demands special mechanisms, exceptions or new compensations, that is a sign to be understood, for we may be merely rearranging the complexity that exists.
+>
+> I propose neither a quantitative metric nor a new criterion of elimination, but a perspective to guide the evolution and the judgement of the architecture.
+>
+> The coherence we seek should translate into simplicity of implementation, maintenance and evolution.
+
+**Original**
+
+> A adequação da arquitetura deverá se manifestar na facilidade com que suas responsabilidades e garantias são concretizadas na implementação. Não basta demonstrar que a organização consegue representar todos os casos; esperamos que ela torne natural a construção dos comportamentos corretos.
+>
+> Se cada garantia exigir mecanismos especiais, exceções ou novas compensações, isso constitui um indício a ser compreendido, pois podemos estar apenas reorganizando a complexidade existente.
+>
+> Não proponho uma métrica quantitativa nem um novo critério eliminatório, mas uma perspectiva para orientar a evolução e o julgamento da arquitetura.
+>
+> A coerência que buscamos deve se traduzir em simplicidade de implementação, manutenção e evolução.
+
 ## Where it is worked out
 
 *Ours, and open to refutation; not part of the purpose:* [a coherent C library](coherent-crt.md), the organization proposed; [compromises to overcome](compromises-to-overcome.md); [what was possible then and now](possible-then-possible-now.md); [parallels by question](parallels-by-question.md); [the three lines](convergence.md). The [contract](step-5-contract.md) and the [principles](../AGENTS.md#principle-of-investigation-and-development) stay in force unchanged.

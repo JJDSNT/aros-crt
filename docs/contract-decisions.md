@@ -2,6 +2,18 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: the trial for K6 is authorized
+
+Owner, on [who asked, and M](who-asked-and-m.md).
+
+- **Authorized:** a trial of K6 in an experimental copy, with *who asked for the block* reconciled with *who opened the library.* Not to be widened.
+- H1 and H8 as proposed stay hypotheses; the contracts in force are unchanged.
+- To be seen: whether the guarantee comes back *without losing the simplifications of the fourth step.*
+- **H5:** the effect of the larger allocation is to be put on record. *That there is no additional allocation does not by itself remove the problem.*
+- **Agreed:** the process without a C library stays pending. F135 for numbers is a **known limitation, with an explicit refusal and no silent failure.**
+
+*Predictions and trial:* [opened it, or asked for it](opened-or-asked.md).
+
 ## 2026-12-30: H1 and H8 as proposed are hypotheses; one allocation, M and F135 on paper
 
 Owner, on the [clarifications](h1-h8-proposed.md). **Conceptual only: no wider scope, no trial.**

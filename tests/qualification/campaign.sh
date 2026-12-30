@@ -9,6 +9,7 @@
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd); prog=$(realpath -e "$1") sys=$(realpath -e "$2") out=$3 runs=$4 jobs=$5; shift 5
 [ ! -e "$out" ] || { echo "$out exists" >&2; exit 2; }
+"$here/../space.sh" check
 mkdir -p "$out"; out=$(cd "$out" && pwd); export here prog sys out LINES_SHOWN=60
 # What was run, with what: goes with the results.
 {	echo "suite $(cat "$here/VERSION") commit $(git -C "$here" rev-parse --short HEAD)$([ -z "$(git -C "$here" status --porcelain -- .)" ] || echo ", CHANGED")"
@@ -25,6 +26,7 @@ one() { # SYSTEM TEST CASE N COMMANDS
 	# again, and say so. Nothing else is ever repeated.
 	for c in 1 2 3; do
 		"${RUNNER:-$here/../reproducers/pthread-keys/run.sh}" "$r" "${LIMIT:-60}" "$prog:$sys/$1" "${a[@]}" > "$r.res" 2>&1
+		! grep -q "^space: REFUSED" "$r.res" || { cat "$r.res" >&2; exit 255; }	# the rest of the campaign is not run either
 		grep -q "^NOT STARTED" "$r.res" || break
 		echo "$1 $2-$3-$4: not started, attempt $c" >> "$out/not-started.txt"; rm -rf "$r"
 	done

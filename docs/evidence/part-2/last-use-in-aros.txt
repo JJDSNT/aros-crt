@@ -1,6 +1,7 @@
-The last use of a run: ring, search, and the system before. Hosted x86_64, one CPU, 2026-12-30. INTERRUPTED (host disk full).
+The last use of a run: ring, search, and the system before. Hosted x86_64, one CPU, 2026-12-30. Interrupted (host disk full), completed the same day.
 clean = slice-4. Kernel f0bff7811fd8537d = RING. Kernel c8ba6947ae5322b7 = SEARCH (seen in its machine code and in the build's mmakefile).
 NOTE: by our mistake the system named "ring" held the SEARCH kernel in all runs from 04:41 UTC on. So speed and suite were never run with the ring. Each part below says which kernel it had, by its manifest.
+COMPLETED LATER: the last parts, from "##### COMPLETED" on. Speed and suite are to be read there; the speed above is of another series.
 
 ##### Build machine: planted faults (first run: one fault not found, the test lacked the case), random lives, cost. "cost" = ring, "cost -DPLACES_SEARCH" = search. Taken over from the log of the session
 ring: no fault: 2000 lives: 106568 last uses told, once each and at the righ
@@ -846,3 +847,710 @@ T13 w_each, exchange: pass (1 of 1)
 clean T18-pass-1: not started, attempt 1
 
 ##### suite, table cases-complement: STOPPED, 98 of 110 entries on each system, not judged. The driver's result files are the same in 95; the three others (T22-c, T22-wrong_c, T24-b) differ only in addresses and registers of a crash that both systems have
+
+##### COMPLETED. Kernel of the ring built again: f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e ring; c8ba6947ae5322b73d7d802b08691eb6e0274e990ce3ab93edb86d2850768efe search; 
+Files of the three systems (sha256):
+  slice 4  boot/linux/kernel        69fd1f70fcab5eb69789faab2e2aa4e1b1ce736ce280a58550e78080bfed454a
+  slice 4  Libs/dos.library         edaff5b14fbf1ca75f30816eda9698218afdf814c2c95958d677c58edd2bc510
+  slice 4  Devs/lddemon.resource    7210224b0e584a0aa7f747d83003f4304cc1cbb65663e2891e89d462e6cb2c1a
+  slice 4  Libs/posixc.library      1d049aa7818097111f04a06caa999512aeab65d1c2f73278379c302385d6dcba
+  ring     boot/linux/kernel        f0bff7811fd8537d94d6587547358f6f5ae5534171ec877c312449036de7287e
+  ring     Libs/dos.library         449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  ring     Devs/lddemon.resource    1d6f9a7b859e2159cf6d413a6ad631d2031b40ceb11ceadf26397f2336170325
+  ring     Libs/posixc.library      88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+  search   boot/linux/kernel        c8ba6947ae5322b73d7d802b08691eb6e0274e990ce3ab93edb86d2850768efe
+  search   Libs/dos.library         449318dd326f7c4b6355fd89e9bd0602fa5afcdffa3bcd4734ec5d992e79fc9a
+  search   Devs/lddemon.resource    1d6f9a7b859e2159cf6d413a6ad631d2031b40ceb11ceadf26397f2336170325
+  search   Libs/posixc.library      88cbc26e773b8e7ae777c580a04a3744fae02b8fd8dce799bc6e0dce2ca961b1
+
+##### 21 cases, ring, with the program that also counts Forbid()
+space: note: the project uses 121 GiB, more than 50: each large environment needs a reason (docs/storage-incident-2026-12-30.md)
+[x-all-ring2] lastuse ret exit Exit join late cancel chain many: rc 0
+    ret         pass  runs 8, record handed on in 0, events 17, told under Forbid() 4  
+    exit        pass  runs 2, record handed on in 0, events 5, told under Forbid() 0  
+    Exit        pass  runs 2, record handed on in 0, events 5, told under Forbid() 0  
+    join        pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    late        pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    cancel      pass  runs 2, record handed on in 0, events 9, told under Forbid() 0  
+    chain       pass  runs 2, record handed on in 1, events 11, told under Forbid() 1  
+    many        pass  runs 2, record handed on in 1, events 132, told under Forbid() 1  
+    0 of 8 cases fail
+[x-all-ring2] lastuse threadgoes neverran nomaking nested vforkexit vforkexec: rc 0
+    threadgoes  pass  runs 2, record handed on in 0, events 9, told under Forbid() 0  
+    neverran    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0  
+    nomaking    pass  runs 2, record handed on in 0, events 6, told under Forbid() 0  
+    nested      pass  runs 4, record handed on in 1, events 17, told under Forbid() 1  
+    vforkexit   pass  runs 3, record handed on in 1, events 8, told under Forbid() 0  
+    vforkexec   pass  runs 4, record handed on in 2, events 17, told under Forbid() 1  
+    0 of 6 cases fail
+[x-all-ring2] lastuse process task taskgoes tasktask selfgoes flush: rc 0
+    process     pass  runs 1, record handed on in 0, events 3, told under Forbid() 0  
+    task        pass  runs 1, record handed on in 0, events 2, told under Forbid() 0  
+    taskgoes    pass  runs 1, record handed on in 0, events 2, told under Forbid() 1  
+    tasktask    pass  runs 1, record handed on in 1, events 4, told under Forbid() 0  
+    selfgoes    pass  runs 2, record handed on in 2, events 5, told under Forbid() 0  
+    flush       pass  runs 27, record handed on in 0, events 28, told under Forbid() 26  
+    0 of 6 cases fail
+[x-all-ring2] lastuse maingoes: rc 0
+    maingoes    pass  runs 1, record handed on in 1, events 7, told under Forbid() 1  
+    0 of 1 cases fail
+
+##### speed: medians
+offer and leave     0 others  ring f0bff781      n  9  median    0.065  min    0.060  max    0.070 us
+offer and leave     0 others  search c8ba6947    n  9  median    0.065  min    0.055  max    0.065 us
+offer and leave   100 others  ring f0bff781      n  9  median    0.410  min    0.380  max    0.415 us
+offer and leave   100 others  search c8ba6947    n  9  median    0.745  min    0.725  max    0.810 us
+offer and leave  1000 others  ring f0bff781      n  9  median    6.715  min    6.520  max    7.260 us
+offer and leave  1000 others  search c8ba6947    n  9  median   12.415  min   11.805  max   13.925 us
+program             0 others  clean before       n  9  median    3.975  min    3.825  max    6.125 us
+program             0 others  ring f0bff781      n  9  median    4.000  min    3.800  max    4.150 us
+program             0 others  search c8ba6947    n  9  median    4.100  min    3.950  max    4.150 us
+program           100 others  clean before       n  9  median    3.925  min    3.800  max    4.000 us
+program           100 others  ring f0bff781      n  9  median    4.100  min    3.950  max    4.125 us
+program           100 others  search c8ba6947    n  9  median    4.625  min    4.550  max    4.750 us
+program          1000 others  clean before       n  9  median    3.975  min    3.725  max    4.150 us
+program          1000 others  ring f0bff781      n  9  median    4.100  min    4.025  max    4.450 us
+program          1000 others  search c8ba6947    n  9  median   12.850  min   11.325  max   13.875 us
+thread              0 others  clean before       n  9  median  156.500  min  151.460  max  250.990 us
+thread              0 others  ring f0bff781      n  9  median  153.990  min  140.980  max  158.000 us
+thread              0 others  search c8ba6947    n  9  median  153.000  min  146.480  max  157.000 us
+thread            100 others  clean before       n  9  median  163.000  min  159.970  max  164.000 us
+thread            100 others  ring f0bff781      n  9  median  164.500  min  155.000  max  192.000 us
+thread            100 others  search c8ba6947    n  9  median  165.000  min  160.500  max  169.990 us
+thread           1000 others  clean before       n  9  median  343.500  min  332.000  max  348.000 us
+thread           1000 others  ring f0bff781      n  9  median  350.500  min  329.500  max  368.500 us
+thread           1000 others  search c8ba6947    n  9  median  353.000  min  346.460  max  372.460 us
+
+##### speed: all. "clean before" = slice 4. One point (slice 4, 100 others, round 3) was disturbed by a suite started too early, and measured again
+clean before round 1: others 0 thread 250.99 us  program 6.125 us  
+clean before round 1: others 0 thread 241.50 us  program 3.925 us  
+clean before round 1: others 0 thread 182.50 us  program 4.000 us  
+ring f0bff781 round 1: others 0 thread 153.99 us  program 4.000 us  offer and leave 0.060 us
+ring f0bff781 round 1: others 0 thread 158.00 us  program 4.050 us  offer and leave 0.070 us
+ring f0bff781 round 1: others 0 thread 156.51 us  program 3.975 us  offer and leave 0.065 us
+search c8ba6947 round 1: others 0 thread 152.47 us  program 4.150 us  offer and leave 0.065 us
+search c8ba6947 round 1: others 0 thread 152.50 us  program 4.150 us  offer and leave 0.060 us
+search c8ba6947 round 1: others 0 thread 155.50 us  program 4.100 us  offer and leave 0.065 us
+clean before round 1: others 100 thread 163.97 us  program 3.825 us  
+clean before round 1: others 100 thread 164.00 us  program 3.925 us  
+clean before round 1: others 100 thread 163.50 us  program 4.000 us  
+ring f0bff781 round 1: others 100 thread 165.97 us  program 4.100 us  offer and leave 0.380 us
+ring f0bff781 round 1: others 100 thread 192.00 us  program 3.950 us  offer and leave 0.380 us
+ring f0bff781 round 1: others 100 thread 164.50 us  program 4.100 us  offer and leave 0.380 us
+search c8ba6947 round 1: others 100 thread 169.99 us  program 4.750 us  offer and leave 0.810 us
+search c8ba6947 round 1: others 100 thread 165.00 us  program 4.575 us  offer and leave 0.725 us
+search c8ba6947 round 1: others 100 thread 164.00 us  program 4.625 us  offer and leave 0.745 us
+clean before round 1: others 1000 thread 345.49 us  program 3.800 us  
+clean before round 1: others 1000 thread 343.50 us  program 3.875 us  
+clean before round 1: others 1000 thread 344.00 us  program 4.000 us  
+ring f0bff781 round 1: others 1000 thread 353.97 us  program 4.025 us  offer and leave 6.725 us
+ring f0bff781 round 1: others 1000 thread 350.50 us  program 4.225 us  offer and leave 6.770 us
+ring f0bff781 round 1: others 1000 thread 356.50 us  program 4.100 us  offer and leave 6.715 us
+search c8ba6947 round 1: others 1000 thread 347.00 us  program 12.850 us  offer and leave 13.215 us
+search c8ba6947 round 1: others 1000 thread 355.00 us  program 12.700 us  offer and leave 13.795 us
+search c8ba6947 round 1: others 1000 thread 355.50 us  program 13.475 us  offer and leave 13.925 us
+clean before round 2: others 0 thread 154.96 us  program 3.825 us  
+clean before round 2: others 0 thread 156.00 us  program 3.975 us  
+clean before round 2: others 0 thread 158.50 us  program 3.950 us  
+ring f0bff781 round 2: others 0 thread 151.99 us  program 4.150 us  offer and leave 0.065 us
+ring f0bff781 round 2: others 0 thread 156.50 us  program 4.075 us  offer and leave 0.065 us
+ring f0bff781 round 2: others 0 thread 155.00 us  program 4.125 us  offer and leave 0.065 us
+search c8ba6947 round 2: others 0 thread 154.99 us  program 4.075 us  offer and leave 0.055 us
+search c8ba6947 round 2: others 0 thread 151.50 us  program 4.100 us  offer and leave 0.065 us
+search c8ba6947 round 2: others 0 thread 153.00 us  program 4.050 us  offer and leave 0.065 us
+clean before round 2: others 100 thread 159.97 us  program 3.925 us  
+clean before round 2: others 100 thread 161.50 us  program 3.950 us  
+clean before round 2: others 100 thread 164.00 us  program 3.925 us  
+ring f0bff781 round 2: others 100 thread 162.96 us  program 3.975 us  offer and leave 0.415 us
+ring f0bff781 round 2: others 100 thread 160.50 us  program 3.975 us  offer and leave 0.405 us
+ring f0bff781 round 2: others 100 thread 155.00 us  program 3.950 us  offer and leave 0.415 us
+search c8ba6947 round 2: others 100 thread 167.00 us  program 4.550 us  offer and leave 0.795 us
+search c8ba6947 round 2: others 100 thread 166.50 us  program 4.650 us  offer and leave 0.745 us
+search c8ba6947 round 2: others 100 thread 168.00 us  program 4.650 us  offer and leave 0.735 us
+clean before round 2: others 1000 thread 344.47 us  program 3.925 us  
+clean before round 2: others 1000 thread 332.00 us  program 3.725 us  
+clean before round 2: others 1000 thread 335.00 us  program 4.025 us  
+ring f0bff781 round 2: others 1000 thread 344.49 us  program 4.075 us  offer and leave 6.700 us
+ring f0bff781 round 2: others 1000 thread 356.00 us  program 4.125 us  offer and leave 6.520 us
+ring f0bff781 round 2: others 1000 thread 329.50 us  program 4.100 us  offer and leave 6.700 us
+search c8ba6947 round 2: others 1000 thread 372.46 us  program 13.875 us  offer and leave 12.175 us
+search c8ba6947 round 2: others 1000 thread 351.00 us  program 13.450 us  offer and leave 12.415 us
+search c8ba6947 round 2: others 1000 thread 353.00 us  program 13.425 us  offer and leave 11.805 us
+clean before round 3: others 0 thread 151.46 us  program 3.975 us  
+clean before round 3: others 0 thread 152.00 us  program 3.950 us  
+clean before round 3: others 0 thread 156.50 us  program 3.975 us  
+ring f0bff781 round 3: others 0 thread 140.98 us  program 3.800 us  offer and leave 0.060 us
+ring f0bff781 round 3: others 0 thread 144.00 us  program 3.800 us  offer and leave 0.065 us
+ring f0bff781 round 3: others 0 thread 143.00 us  program 3.850 us  offer and leave 0.060 us
+search c8ba6947 round 3: others 0 thread 146.48 us  program 4.075 us  offer and leave 0.060 us
+search c8ba6947 round 3: others 0 thread 155.00 us  program 3.950 us  offer and leave 0.065 us
+search c8ba6947 round 3: others 0 thread 157.00 us  program 4.150 us  offer and leave 0.065 us
+ring f0bff781 round 3: others 100 thread 176.96 us  program 4.100 us  offer and leave 0.410 us
+ring f0bff781 round 3: others 100 thread 164.50 us  program 4.125 us  offer and leave 0.415 us
+ring f0bff781 round 3: others 100 thread 182.00 us  program 4.100 us  offer and leave 0.415 us
+search c8ba6947 round 3: others 100 thread 162.46 us  program 4.550 us  offer and leave 0.745 us
+search c8ba6947 round 3: others 100 thread 160.50 us  program 4.625 us  offer and leave 0.740 us
+search c8ba6947 round 3: others 100 thread 161.00 us  program 4.575 us  offer and leave 0.735 us
+clean before round 3: others 1000 thread 334.47 us  program 3.975 us  
+clean before round 3: others 1000 thread 336.00 us  program 3.975 us  
+clean before round 3: others 1000 thread 348.00 us  program 4.150 us  
+ring f0bff781 round 3: others 1000 thread 341.98 us  program 4.025 us  offer and leave 6.640 us
+ring f0bff781 round 3: others 1000 thread 349.50 us  program 4.050 us  offer and leave 7.260 us
+ring f0bff781 round 3: others 1000 thread 368.50 us  program 4.450 us  offer and leave 6.785 us
+search c8ba6947 round 3: others 1000 thread 346.46 us  program 11.525 us  offer and leave 12.310 us
+search c8ba6947 round 3: others 1000 thread 352.50 us  program 11.325 us  offer and leave 12.065 us
+search c8ba6947 round 3: others 1000 thread 353.00 us  program 11.475 us  offer and leave 12.450 us
+clean before round 3: others 100 thread 160.96 us  program 3.800 us  
+clean before round 3: others 100 thread 161.00 us  program 3.875 us  
+clean before round 3: others 100 thread 163.00 us  program 3.900 us  
+
+##### suite, cases, one run of each case: verdicts of the ring. The verdicts of slice 4 and of the search are the same
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T01a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T01b: INCONCLUSIVE, right but perhaps by accident (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: file 1 'from-A\n', file 2 'from-B\n'
+    record, not judged: same task and stack: yes (1)
+T02: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: umask 022, bits 8802
+    record, not judged: same task and stack: yes (1)
+T03a: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes for each program (margin of the measurement 256)
+    record, not judged: same task and stack: yes (1)
+T03b: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 32 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0
+    record, not judged: same task and stack: yes (1)
+T04: pass (1 of 1)
+    controls: must pass: pass (1 of 1); wrong case: reported in all 1
+    observed: 0 bytes reached the disk without their owner
+    record, not judged: handle used again: 1 (1)
+T11: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: 0 of 400 values wrong; each thread overlapped in at least 99 of 100
+T12, directory: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T12, variable: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: next command: directory System:S; variable stays; Shell: System:S
+T14, parent: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: file 1 'for the first\n', file 2 'child\nfor the second\n'
+T14, result: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: code 7
+T14, child: pass (1 of 1)
+    controls: must pass: in the test itself; wrong case: reported in all 1
+    observed: dup2() worked, close() worked
+T01c a: pass (1 of 1)
+    A 'from-A\n', B 'from-B\n', third party 'bytes'
+    record, not judged: same task and stack: yes (1)
+T07 an_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 bs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cn_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cn_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 cs_each, isolation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 cs_one, isolation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 an_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 an_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 as_each, continuation: FAIL (1 of 1)
+    log 'A1\n', B's file 'L\nB1\n', B's output ''
+T07 as_one, continuation: pass (1 of 1)
+    log 'A1\nL\n', B's file 'B1\n', B's output ''
+    record, not judged: the system refuses the library's number to the program (1)
+T07 bn_each, continuation: open, reported: log 'A1\n'
+T07 bn_one, continuation: open, reported: log 'A1\nL\n'
+T07 bs_each, continuation: open, reported: log 'A1\n'
+T07 bs_one, continuation: open, reported: log 'A1\nL\n'
+T07 cn_each, continuation: open, reported: log 'A1\n'
+T07 cn_one, continuation: open, reported: log 'A1\nL\n'
+T07 cs_each, continuation: open, reported: log 'A1\n'
+T07 cs_one, continuation: open, reported: log 'A1\nL\n'
+T08 a_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 a_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 b_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 c_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_each: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_one: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T08 d_z1: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+T17 a_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 a_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 b_one: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_each: pass (1 of 1)
+    own code 2, from the library 2
+T17 d_one: pass (1 of 1)
+    own code 2, from the library 2
+T18 a: pass (1 of 1)
+    0 bytes of the owner changed; record, not judged: errno 9
+T15 a: reported, bytes for each program: 528
+T15 pass: reported, bytes for each program: 0
+T15 wrong: reported, bytes for each program: 512
+T16 a: reported, bytes for each program: 52
+
+##### suite, cases-third, one run of each case: verdicts of the ring. The verdicts of slice 4 and of the search are the same
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T10 a, mask: pass (1 of 1)
+    23
+T10 a, locale: pass (1 of 1)
+    C.UTF-8
+T10 a, errno: pass (1 of 1)
+    77
+T10 a, signal: pass (1 of 1)
+    1
+T10 a, file: pass (1 of 1)
+    ('before after', 'before after')
+T10 a, exit: pass (1 of 1)
+    B ends / exit B / A ends / exit A
+T09 a, mask: pass (1 of 1)
+    23
+T09 a, directory: pass (1 of 1)
+    System:S
+T09 a, variable: pass (1 of 1)
+    kept
+T09 a, open: pass (1 of 1)
+    old new parent
+T09 a, closed: pass (1 of 1)
+    (0, 9)
+T09 a, ignored: FAIL (1 of 1)
+    0
+T09 a, caught: pass (1 of 1)
+    0
+T09 a, exit functions: pass (1 of 1)
+    0
+T09 a, flushed data: pass (1 of 1)
+    flushed new
+T09 a, result: pass (1 of 1)
+    7
+T09 a, parent: pass (1 of 1)
+    (23, 1, 'System:S', 'exit function 1 times')
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 b, mask: pass (1 of 1)
+    23
+T09 b, directory: pass (1 of 1)
+    System:S
+T09 b, variable: pass (1 of 1)
+    kept
+T09 b, open: pass (1 of 1)
+    old new
+T09 b, closed: FAIL (1 of 1)
+    (1, 0)
+T09 b, ignored: FAIL (1 of 1)
+    0
+T09 b, caught: pass (1 of 1)
+    0
+T09 b, exit functions: pass (1 of 1)
+    0
+T09 b, flushed data: pass (1 of 1)
+    flushed new
+T09 b, result: pass (1 of 1)
+    7
+    record, not judged: data that was not written out: file 'pending' (1)
+T09 c, end of data: pass (1 of 1)
+    (1, 1)
+T09 d, end of data: pass (1 of 1)
+    (1, 'line', 0)
+T09 e, end of data: FAIL (1 of 1)
+    (1, 'line', 1)
+T10 b, library: pass (1 of 1)
+    client's file 'P1\nL\nP2\n', A's output ''
+
+##### suite, cases-fourth, one run of each case: verdicts of the ring. The verdicts of slice 4 and of the search are the same
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T05 a, ends: FAIL (1 of 1)
+    1x did not end within 10 s
+T05 a, file: FAIL (1 of 1)
+    1x cannot be deleted, error 202
+T05 b, ends: pass (1 of 1)
+    1x ended
+T05 b, file: pass (1 of 1)
+    1x deleted
+T05 c, ends: pass (1 of 1)
+    1x ended
+T05 c, file: pass (1 of 1)
+    1x deleted
+T06 a, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 a, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 11120, copies 55, marks written 55, found in F 55, 7 s
+T06 b, foreign file: not reproduced (1 of 1)
+    1x no mark in G
+T06 b, own file: not reproduced (1 of 1)
+    1x every copy could be written to
+    record, not judged: rounds 6000, tries 6856, copies 28, marks written 28, found in F 28, 4 s
+T17 w_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_one, main: pass (1 of 1)
+    1x 77
+T17 x_one, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_one, main: pass (1 of 1)
+    1x 77
+T17 w_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 w_each, main: pass (1 of 1)
+    1x 77
+T17 x_each, thread: pass (1 of 1)
+    1x own code 2, from the library 2
+T17 x_each, main: pass (1 of 1)
+    1x 77
+T19 a, errno: pass (1 of 1)
+    1x 0
+T19 a, locale: pass (1 of 1)
+    1x C
+T19 a, signal: pass (1 of 1)
+    1x default, alone default
+T19 a, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T19 a, exit: pass (1 of 1)
+    1x (1, 0)
+T19 n, errno: pass (1 of 1)
+    1x 0
+T19 n, locale: pass (1 of 1)
+    1x C
+T19 n, signal: pass (1 of 1)
+    1x default, alone default
+T19 n, random: pass (1 of 1)
+    1x not A's sequence (whether it is that of srand(1) is not judged)
+T13 a_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 78864, after the unloading 4208
+T13 b_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_one, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 78864, after the unloading 4208
+T13 a_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 30160, after the unloading 4400
+T13 b_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+T13 w_each, exchange: pass (1 of 1)
+    1x bad 0, missing after 1000 more rounds 0
+    record, not judged: missing after the end 30144, after the unloading 4400
+
+##### suite, cases-complement, one run of each case: verdicts of the ring. The verdicts of slice 4 and of the search are the same
+S0 alone: pass (1 of 1)  umask 022, bits 8802
+S0 empty: pass (1 of 1)  
+T20 o, descriptor: pass (1 of 1)
+    1x thread main
+T20 o, stream: pass (1 of 1)
+    1x thread main
+T20 o, stream at exit: pass (1 of 1)
+    1x thread main
+T20 o, mask: pass (1 of 1)
+    1x 600
+T20 o, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 o, random: pass (1 of 1)
+    1x 1
+T20 o, handler: pass (1 of 1)
+    1x 1
+T20 o, exit function: pass (1 of 1)
+    1x ['after']
+T20 r0, descriptor: pass (1 of 1)
+    1x thread main
+T20 r0, stream: pass (1 of 1)
+    1x thread main
+T20 r0, stream at exit: pass (1 of 1)
+    1x thread main
+T20 r0, mask: pass (1 of 1)
+    1x 600
+T20 r0, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 r0, random: pass (1 of 1)
+    1x 1
+T20 r0, handler: pass (1 of 1)
+    1x 1
+T20 r0, exit function: pass (1 of 1)
+    1x ['after']
+T20 r, descriptor: pass (1 of 1)
+    1x thread main
+T20 r, stream: pass (1 of 1)
+    1x thread main
+T20 r, stream at exit: pass (1 of 1)
+    1x thread main
+T20 r, mask: pass (1 of 1)
+    1x 600
+T20 r, locale: pass (1 of 1)
+    1x C.UTF-8
+T20 r, random: pass (1 of 1)
+    1x 1
+T20 r, handler: pass (1 of 1)
+    1x 1
+T20 r, exit function: pass (1 of 1)
+    1x ['after']
+T20 l_one, descriptor: pass (1 of 1)
+    1x P1 L P2
+T20 l_each, descriptor: pass (1 of 1)
+    1x P1 L P2
+T21 p, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+T21 p, destructor: pass (1 of 1)
+    1x 5020
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 q, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 f, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 k, memory: FAIL (1 of 1)
+    1x 528 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 t, memory: pass (1 of 1)
+    1x 0 bytes for each of 5000
+    record, not judged: C functions gave the right results in 5020 of 5020 (1)
+T21 r, memory: pass (1 of 1)
+    1x 0 bytes for each of 300
+    record, not judged: C functions gave the right results in 320 of 320 (1)
+T20 QA-041, run 1: both forms alike
+T22 a, other task: FAIL (1 of 1)
+    1x 546
+T22 a, main: FAIL (1 of 1)
+    1x 273
+    record, not judged: the new key has the number of the old one: yes (1)
+T22 b, other task: FAIL (1 of 1)
+    1x 1911
+T22 c, task: FAIL (1 of 1)
+    1x crash
+T23 p, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 p, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 p, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 p, output: pass (1 of 1)
+    1x ['out 1 end 1', 'out 2 end 2', 'out 3 end 3']
+T23 p, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 n, mask: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, errno: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, memory: pass (1 of 1)
+    1x [1, 1, 1]
+T23 n, strtok(): pass (1 of 1)
+    1x ['y1', 'y2', 'y3']
+T23 n, stream: pass (1 of 1)
+    1x ['file 1 end 1', 'file 2 end 2', 'file 3 end 3']
+T23 n, output: pass (1 of 1)
+    1x out 1 out 2 out 3 end 3 end 2 end 1
+T23 n, exit function: pass (1 of 1)
+    1x [['after'], ['after'], ['after']]
+    record, not judged: character tables unchanged (1)
+T23 c_one, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_one, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_one, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T23 c_each, descriptor: pass (1 of 1)
+    1x ('A1 a1 A2', 'B1 b1 B2')
+T23 c_each, own mask: pass (1 of 1)
+    1x (17, 34)
+T23 c_each, errno: pass (1 of 1)
+    1x [(2, 2), (9, 9)]
+T24 a, returns: pass (1 of 1)
+    1x 1
+T24 a, works on: pass (1 of 1)
+    1x (77, 23, 'C.UTF-8', 'one/two/')
+T24 a, end: pass (1 of 1)
+    1x (1, 0, 1, ['after'])
+T24 a, other: pass (1 of 1)
+    1x (0, 18, 'C', 55, 63)
+T24 b, next command: INCONCLUSIVE (1 of 1 crashed or did not end), reported, no verdict
+    1x crashed or did not end
+T25 e, mask: pass (1 of 1)
+    1x 18
+T25 e, errno: pass (1 of 1)
+    1x 0
+T25 e, locale: pass (1 of 1)
+    1x C
+T25 e, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: System: (1)
+T25 u, mask: pass (1 of 1)
+    1x 18
+T25 u, errno: pass (1 of 1)
+    1x 0
+T25 u, locale: pass (1 of 1)
+    1x C
+T25 u, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: RAM Disk: (1)
+T25 s, mask: pass (1 of 1)
+    1x 18
+T25 s, errno: pass (1 of 1)
+    1x 0
+T25 s, locale: pass (1 of 1)
+    1x C
+T25 s, handler: pass (1 of 1)
+    1x 1
+    record, not judged: directory of the process afterwards: System: (1)
+T25 l, directory: pass (1 of 1)
+    1x System:
+T25 l, lock: pass (1 of 1)
+    1x 1
+T25 l, data: pass (1 of 1)
+    1x 1
+T25 l, file: pass (1 of 1)
+    1x 1
+T26 a, mask: pass (1 of 1)
+    1x 22
+T26 a, locale: pass (1 of 1)
+    1x C.UTF-8
+T26 a, errno: pass (1 of 1)
+    1x 77
+T26 a, allocation: pass (1 of 1)
+    1x 1
+T26 a, stream: pass (1 of 1)
+    1x before after
+T26 a, ends: pass (1 of 1)
+    1x ['after']
+T26 d, directory: as expected (1 of 1), reported, no verdict
+    1x System:S
+    record, not judged: standard output unchanged (1)
+T27 m_one, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 m_each, library's memory: as expected (1 of 1), reported, no verdict
+    1x intact: no loss seen
+    record, not judged: same task and stack: yes (1)
+T27 x_one, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 x_each, status: as expected (1 of 1), reported, no verdict
+    1x 5
+T27 q_one, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_one, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T27 q_each, result: as expected (1 of 1), reported, no verdict
+    1x 1
+T27 q_each, context: as expected (1 of 1), reported, no verdict
+    1x (22, 1, 'before after')
+T28 join, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 join, the thread's block: pass (1 of 1)
+    1x 1
+T28 join, new block: pass (1 of 1)
+    1x 1
+T28 join, realloc(): pass (1 of 1)
+    1x 1
+T28 detach, the program's block: pass (1 of 1)
+    1x (1, 1)
+T28 detach, the thread's block: pass (1 of 1)
+    1x 1
+T28 detach, new block: pass (1 of 1)
+    1x 1
+T28 detach, realloc(): pass (1 of 1)
+    1x 1
+T30 v_one, valid: pass (1 of 1)
+    1x 1
+T30 v_one, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 v_each, valid: pass (1 of 1)
+    1x 1
+T30 v_each, grown and freed: pass (1 of 1)
+    1x (1, 1)
+T30 u_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 u_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+T30 e_one, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 27900 (1)
+T30 e_each, comes back: pass (1 of 1)
+    1x 0 bytes missing for each program, the block has 20000
+    record, not judged: bytes for each program while the library stays: 2600 (1)
+T29 c_one, client's file: pass (1 of 1)
+    1x C
+B1
+
+    record, not judged: the system refuses the library's number to the program (1)
+T29 c_each, client's file: pass (1 of 1)
+    1x C
+B1
+
+P1 a, mask: FAIL (1 of 1)
+    1x returns 0xffffffff, errno 78
+
+##### T03 again, five runs on each system
+== clean
+T03a: pass (5 of 5)
+    observed: 5x 0 bytes for each program (margin of the measurement 256)
+T03b: pass (5 of 5)
+    observed: 3x 0 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0 | 2x 16 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0
+== ring
+T03a: pass (5 of 5)
+    observed: 5x 0 bytes for each program (margin of the measurement 256)
+T03b: pass (5 of 5)
+    observed: 3x 32 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0 | 0 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0 | 48 bytes of the first program stay (library's own: 870688; margin 256); missing after the unloading 0
+== search
+T03a: pass (5 of 5)
+    observed: 5x 0 bytes for each program (margin of the measurement 256)
+T03b: pass (5 of 5)
+    observed: 4x -16 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0 | 0 bytes of the first program stay (library's own: 870704; margin 256); missing after the unloading 0

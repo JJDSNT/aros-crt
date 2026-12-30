@@ -15,6 +15,7 @@ script=$(realpath -e "$4"); limit=${5:-60}
 project=$(CDPATH= cd -P -- "$(dirname -- "$0")/../../.." && pwd)
 run="$project/.work/runs/$name"
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
+"$project/tests/space.sh" check
 mkdir -p "$run/inputs/C" "$run/inputs/S" "$run/inputs/out" \
 	"$run/upper" "$run/ovl-work" "$run/merged"
 cp "$programs"/* "$run/inputs/C/"

@@ -13,7 +13,9 @@ case $target in m68k) pair=amiga-m68k ;; *) pair=hosted-x86_64 ;; esac
 image=$(realpath -e "${GUEST:-${PAIR:-$HOME/aros-sdk/$pair/current}/guest}")
 run=$1 limit=$2 dirs=$3; shift 3
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
+space=$(realpath "$here/../../space.sh"); "$space" check		# refuses if a disk is below its floor
 mkdir -p "$run"/{inputs/C,inputs/Libs,inputs/S,inputs/out,upper/Libs,ovl-work,merged,home}; run=$(cd "$run" && pwd); mkdir -m 700 "$run/xdg"
+trap '"$space" clean "$run" || true; "$space" used "$run" || true' EXIT; trap 'exit 130' INT TERM HUP	# KEEP=1 keeps the copies
 IFS=: read -ra list <<< "$dirs"
 for d in "${list[@]}"; do
 	if [ -d "$d/Devs" ]; then mkdir -p "$run/upper/Devs"; cp "$d"/Devs/* "$run/upper/Devs/"; fi

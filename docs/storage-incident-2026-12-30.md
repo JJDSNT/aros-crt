@@ -29,9 +29,26 @@
 
 Authorized by the owner: layers of finished runs and the image copies were deleted. *Kept in place, without copies:* manifests, logs, `upper/out`, result files, scripts, and what the guest itself wrote (up to 1 MiB for each file). Builds, worktrees and other projects were not touched. **A run can no longer be composed again from its own directory;** the manifest still has the checksums of what it used.
 
-## Mechanisms, proposed
+## Built, 2026-12-30, before the work went on
 
-*Not built yet. Before any experiment is resumed:*
+**[`tests/space.sh`](../tests/space.sh)** is called by the runners themselves (`run.sh`, `run-pc.sh`, `run-raspi.sh`, `run-guest.sh`, `campaign.sh`; the other scripts go through these) and by the build script in use.
+
+| | |
+| --- | --- |
+| **refuses** | below 50 GiB free in WSL or 20 GiB on the host's disk (`disk-check.sh`); if the check is missing; if the host's disk can not be seen |
+| **notes only** | more than 50 GiB for the project. The owner: *the aim is no waste and no copies, not to delete what is of use.* Time to build again counts against space |
+| **cleans** | each run of `run.sh` when it ends, also when it is interrupted: what was copied in, and files that the guest only opened. 3.7 MiB became 0.14 for a run. `KEEP=1` keeps them |
+| **counts** | the project once a day, and what each run leaves in between |
+
+*Tested:* with a floor set too high each of the six scripts refuses; a run stopped in the middle leaves no copies.
+
+**Deleted:** two builds of the same source as `release/2` (15 GiB); their logs and results stay.
+
+**Kept, and why** (107 GiB): `release/2` (base of the work now), `clean` (the repository of all branches), a tree for each branch, `ev` (T07), the builds for m68k, PC, SMP and AArch64 (each the only one of its target and revision, hours to build), `pthread-keys`, `r1`, `q` (results of closed investigations; *to be looked through when they are next in the way*).
+
+## Mechanisms, as they were proposed
+
+*Before the owner's word on the budget. Points 1, 2, 4 and 6 are built, 4 and 1 with the changes above; 3 for m68k and 5 are not.*
 
 1. **The runners refuse.** `run.sh`, `run-guest.sh`, `campaign.sh`, `run-pc.sh`, `run-raspi.sh` and every build script call `disk-check.sh` first and stop if it fails, or if it is missing. A campaign checks again between runs.
 2. **A run cleans up after itself,** also when it fails or is interrupted: only results stay, unless `KEEP=1`.

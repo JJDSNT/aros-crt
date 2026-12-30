@@ -1,7 +1,7 @@
 /* Original project material, MIT licence. When is a run told to be over for good (TNA_LASTUSE), in all kinds of life that we know?
  * usage: lastuse CASE...    each case runs this program again (`do CASE ADDRESS`), or makes tasks; a hook writes down all that task.resource tells.
  * The judge knows no mechanism. For each run that was seen: told once; nobody who works in it does anything after that; not before TNA_RUNENDS, if that comes; its first task is the
- * one that began it; a task removed by another is in none of exec's lists any more. "told under Forbid()": there a hook can not wait, so not close a file. lastuse speed: what threads and programs cost */
+ * one that began it; a task removed by another is in none of exec's lists any more. "told under Forbid()": there a hook can not wait, so not close a file. lastuse speed [OTHERS]: what threads and programs cost */
 #include <exec/exec.h>
 #include <dos/dostags.h>
 #include <proto/exec.h>
@@ -102,19 +102,26 @@ static int judge(const char *name)
 }
 AROS_UFH3S(LONG, nothing, AROS_UFHA(char *, a, A0), AROS_UFHA(ULONG, l, D0), AROS_UFHA(struct ExecBase *, S, A6)) { AROS_USERFUNC_INIT return 0; AROS_USERFUNC_EXIT }
 static double now(void) { struct timeval t; gettimeofday(&t, NULL); return t.tv_sec * 1e6 + t.tv_usec; }
-static void speed(void)
+static void waits(void) { Wait(SIGBREAKF_CTRL_C); }
+/* others: so many processes more wait in the system, each in a run of its own. Medians are taken outside */
+static void speed(int others)
 {
-    int i, k; pthread_t t; double a; char *q = AllocVec(80, MEMF_CLEAR);
+    int i, k, n = 200000; pthread_t t; double a; char *q = AllocVec(80, MEMF_CLEAR); static struct Process *w[4000]; struct TaskPlace p;
+    for (i = 0; i < others; i++) if (!(w[i] = CreateNewProcTags(NP_Entry, (IPTR)waits, NP_StackSize, 8192, TAG_DONE))) { printf("only %d others\n", others = i); break; }
+    Delay(25);
     for (k = 0; k < 3; k++) {
-        a = now(); for (i = 0; i < 20000; i++) { pthread_create(&t, NULL, (void *(*)(void *))FindTask, NULL); pthread_join(t, NULL); } printf("thread %.2f us  ", (now() - a) / 20000);
-        a = now(); for (i = 0; i < 200000; i++) { strcpy(q, "\n"); if (RunCommand(seg, 65536, q, 1)) return; } printf("program %.3f us\n", (now() - a) / 200000); fflush(stdout);
+        a = now(); for (i = 0; i < 10000; i++) { pthread_create(&t, NULL, (void *(*)(void *))FindTask, NULL); pthread_join(t, NULL); } printf("others %d thread %.2f us  ", others, (now() - a) / 10000);
+        a = now(); for (i = 0; i < n; i++) { strcpy(q, "\n"); if (RunCommand(seg, 65536, q, 1)) return; } printf("program %.3f us  ", (now() - a) / n);
+        if (TASKRES_HASPLACES(TaskResBase)) { IPTR run = CurrentTaskRun(); a = now(); for (i = 0; i < 1000000; i++) { OfferTaskRun(&p, run, &p); LeaveTaskRun(&p); } printf("offer and leave %.3f us", now() * 1e-6 - a * 1e-6); }
+        printf("\n"); fflush(stdout);
     }
+    for (i = 0; i < others; i++) Signal((struct Task *)w[i], SIGBREAKF_CTRL_C); Delay(50);
 }
 int main(int argc, char **argv)
 {
     static struct Hook hook; int i, bad = 0; char b[80];
     if (argc == 4 && !strcmp(argv[1], "do")) { s = (struct Shared *)strtoul(argv[3], NULL, 16); return helper(argv[2]); }
-    if (argc > 1 && !strcmp(argv[1], "speed")) { { static struct { IPTR size; BPTR next; struct FullJumpVec v; } h __attribute__((aligned(16))); h.size = sizeof h; __AROS_SET_FULLJMP(&h.v, nothing); seg = MKBADDR(&h.next); } speed(); return 0; }
+    if (argc > 1 && !strcmp(argv[1], "speed")) { { static struct { IPTR size; BPTR next; struct FullJumpVec v; } h __attribute__((aligned(16))); h.size = sizeof h; __AROS_SET_FULLJMP(&h.v, nothing); seg = MKBADDR(&h.next); } speed(argc > 2 ? atoi(argv[2]) : 0); return 0; }
     s = AllocMem(sizeof *s, MEMF_PUBLIC | MEMF_CLEAR); hook.h_Entry = (HOOKFUNC)hears; AddTaskNotifyHook(&hook); seg = LoadSeg("C:lastuse");
     for (i = 1; i < argc; i++) {
         char *c = argv[i]; Delay(10); s->n = 0; s->forbidden = 0; s->victim = NULL; sprintf(b, "do %s %p\n", c, s);

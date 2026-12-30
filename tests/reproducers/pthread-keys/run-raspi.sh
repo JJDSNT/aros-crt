@@ -7,7 +7,8 @@
 set -euo pipefail
 run=$1 limit=$2 dirs=$3; shift 3
 [ ! -e "$run" ] || { echo "$run exists" >&2; exit 2; }
-mkdir -p "$run"/{S,out}; run=$(cd "$run" && pwd); export MTOOLS_SKIP_CHECK=1; card=$run/card.img
+space=$(realpath "$(dirname "$0")/../../space.sh"); "$space" check
+mkdir -p "$run"/{S,out}; run=$(cd "$run" && pwd); export MTOOLS_SKIP_CHECK=1; trap '[ -n "${KEEP:-}" ] || rm -f "$run/card.img"; "$space" used "$run" || true' EXIT; trap 'exit 130' INT TERM HUP; card=$run/card.img
 cp --sparse=always "${CARD:?}" "$card"; p=$card@@1M
 IFS=: read -ra list <<< "$dirs"
 for d in "${list[@]}"; do

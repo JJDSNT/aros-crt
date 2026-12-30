@@ -63,18 +63,17 @@ Only `task.resource` tells the end. It holds its short list lock for a few point
 
 ## 3. Results
 
-> **Interrupted on 2026-12-30: the disk of the host was full.** And one mistake of ours, found from the manifests afterwards: from 04:41 UTC on, the system that we called "ring" held the kernel with the *search*. **Speed in AROS and the suite were therefore never run with the ring.** What is below says which one was run.
->
-> *Complete:* the 21 kinds of end (both), the test on the build machine (both). *Partial:* the suite (search only). *Missing:* speed and suite of the ring in AROS.
+[Output](evidence/part-2/last-use-in-aros.txt), with the sums of what was run. In AROS: [`lastuse`](../tests/part-2/lastuse.c), whose judge knows no places: *each run once; nobody works in it afterwards; not before `TNA_RUNENDS`; first task right; a removed task is in no list of exec any more.*
 
-[Output](evidence/part-2/last-use-in-aros.txt). In AROS: [`lastuse`](../tests/part-2/lastuse.c), whose judge knows no places: *each run once; nobody works in it afterwards; not before `TNA_RUNENDS`; first task right; a removed task is in no list of exec any more.*
+> **A mistake of ours, corrected.** In the night of 2026-12-30 the system called "ring" held the kernel with the *search* from 04:41 UTC on. What was measured then as "ring" is not used, or counted for the search, that it was. The ring's kernel was built again from the committed source: *bit for bit the one of the first valid runs.* The script now refuses a kernel whose sum does not belong to its name.
 
-| | |
-| --- | --- |
-| **the 21 kinds of end** | ring: 21 right. Search: 21 right, with the same counts. Before: the message does not exist, all fail |
-| **the decision alone, random lives** | 532,763 runs told, once each and at the right moment; 209,271 of them had their record handed on; 4,687 makers were removed in the middle of making. Address checks clean. Same for ring and search |
-| **planted faults** | 9 for the ring, 8 for the search: each found |
-| **suite** | **partial, search only.** Three tables complete, one run each: 130 verdicts as before, among them the same failures; one reported number differs (T16, 51 bytes instead of 52). The fourth table stopped at 98 of 110 entries and is not judged. Ring: not run |
+| Configuration | Kernel, SHA-256 | |
+| --- | --- | --- |
+| Slice 4 | `69fd1f70fcab5eb6` | the reference, no message |
+| ring | `f0bff7811fd8537d` | |
+| search | `c8ba6947ae5322b7` | differs from the ring in one option of the compiler, `PLACES_SEARCH` |
+
+`dos.library`, `lddemon`, `posixc.library` and all programs are the same files for ring and search. Slice 4 has its own three, and the same programs.
 
 ### The five points of the owner
 
@@ -97,32 +96,81 @@ Only `task.resource` tells the end. It holds its short list lock for a few point
 
 *So the C library can not simply close files when it hears this.* For a removed task somebody else has to do the waiting part. **That is no fault of the ring; it is a condition for the next step.**
 
-**4. Simplicity and cost.**
-
-| | Before | Ring | Search |
-| --- | --- | --- | --- |
-| an empty program, median of 9 | 3.98 us | *not measured* | 4.28 and 4.15 us (two series) |
-| a thread made and joined, median of 9 | 156.5 us | *not measured* | 158.0 and 158.5 us |
-| leaving, 64 places in the system (build machine) | - | 2 ns | 86 ns |
-| entering or offering, the same | - | 92 ns | 81 ns |
-| state for each place | - | two pointers more | - |
-| lines of the core, without empty ones | - | 77 | 72 |
-
-*The differences between threads are smaller than those between runs.* With the search a program costs 0.2 to 0.3 us more than before. The two series of the search differ by 0.13 us: a difference between ring and search smaller than that could not be seen this way.
+**4. Simplicity and cost:** [section 4](#4-ring-search-slice-4).
 
 **5. Independence from J.** Nothing of J is in it, and the message is right without it. What J would need, a record that is handed on, is there for one field of our own.
 
-## 4. Is the ring needed?
+## 4. Ring, search, Slice 4
 
-**Not for correctness:** L4 and the first half of L5 hold. *That its gain is hard to measure in AROS is not shown,* for the ring was not measured there. The pointers of the ring save a look through the list when somebody leaves. But entering needs that look as well, to find who is there already. So the ring takes away about half of the looking, by the numbers of the build machine: tens of ns with 64 places.
+*Facts to decide by. No choice is made here; that is for the owner.*
 
-| Needed for the responsibility | Not needed |
+### Correctness
+
+| | Slice 4 | Ring | Search |
+| --- | --- | --- | --- |
+| 21 kinds of end | the message does not exist | 21 right | 21 right |
+| random lives, build machine | - | 532,763 runs, no error | the same |
+| planted faults found | - | 9 of 9 | 8 of 8 |
+| suite: 248 cases, 240 verdicts, one run of each case | reference | none differs | none differs |
+
+*Nothing found so far tells ring and search apart by correctness.* The suite is no Green for that: the verdicts that fail in Slice 4 fail in all three. One number was different with the ring (T03b, 32 bytes, inside the margin of 256). Repeated five times on each: it lies between -16 and 32 by chance, in Slice 4 between 0 and 16; nothing is missing after the unloading.
+
+### Time
+
+Hosted x86_64, one CPU, median of 9, three rounds with the systems by turns. *Others:* processes that only wait, each in a run of its own.
+
+| us | Others | Slice 4 | Ring | Search |
+| --- | --- | --- | --- | --- |
+| an empty program by `RunCommand()` | 0 | 3.98 | 4.00 | 4.10 |
+| | 100 | 3.93 | 4.10 | 4.63 |
+| | 1000 | 3.98 | **4.10** | **12.85** |
+| a thread made and joined | 0 | 156.5 | 154.0 | 153.0 |
+| | 100 | 163.0 | 164.5 | 165.0 |
+| | 1000 | 343.5 | 350.5 | 353.0 |
+| offering a place and leaving it, alone | 0 | - | 0.07 | 0.07 |
+| | 100 | - | 0.41 | 0.75 |
+| | 1000 | - | 6.7 | 12.4 |
+
+### Scaling
+
+- **A program:** with the ring its cost does not depend on how many tasks there are. It begins a new run, so it need not look who is there, and its neighbours tell it whether it is the last. **With the search it grows with every task of the system,** about 9 ns for each.
+- **A thread, a process:** both forms look through the list when a place is entered. The search does it once more at the end. In a whole thread this is not seen above the noise; Slice 4 itself doubles from 100 to 1000 others, for other reasons.
+- **Under the lock:** the longest single hold is one look through the list, *in both.* The search has it more often.
+
+**This corrects what we had expected** (L5: "hard to measure"). It holds up to some tens of tasks. With 100 it can be measured in an empty program (0.5 us), with 1000 it is three times the program's cost. *A real program costs far more than an empty one; that was not measured.*
+
+### Memory
+
+| | Ring | Search |
+| --- | --- | --- |
+| a place, x86_64 / m68k | 96 / 46 bytes | needs 80 / 38; *as built it carries the two unused pointers* |
+| allocations of its own | none | none |
+| requests that grow | a thread's record in `libpthread` by one place, `vfork()`'s by two | the same |
+| on the stack | one place in `RunCommand()`, in each process, at the end of a library; one for each place taken over in `RemTask()` | the same |
+| kernel file, beside Slice 4 | + 6,056 bytes | + 5,824 bytes |
+
+### Complexity
+
+| | Ring | Search |
+| --- | --- | --- |
+| lines of the core, without empty ones | 77 | 72 |
+| decisions in it (`if`, loops, `&&`, `||`, `?`) | 32 | 29 |
+| state that must agree | the list, and the ring of each run | the list |
+| can go wrong for itself | a place in the list and not in its ring (planted: found) | - |
+| interface, users, `RemTask()`, `vfork()`, offer, record | the same | the same |
+
+*The mechanism is 5 lines of about 310. What makes this step large is common to both.*
+
+### What this leaves to be weighed
+
+| For the ring | For the search |
 | --- | --- |
-| a place for each worker, *before he runs* | the ring |
-| somebody who answers for a worker that is removed | a count |
-| one keeper of what is known of the run, *as soon as there is something to keep* | a record of J |
+| programs do not get slower with the number of tasks | one thing less that has to agree |
+| less time under the lock in all | 16 bytes less for each place on x86_64, 8 on m68k |
 
-**We lean to the search for the steps that follow** (*provisional; open until the ring is measured in AROS*): the same guarantee with less state. The time under the lock grows with the number of tasks (1,024 places: 4.7 us each time). If a measurement asks for more, the ring can come back behind the same three functions.
+Needed for the responsibility in either form: a place for each worker *before he runs*; somebody who answers for a worker that is removed; one keeper of what is known of the run. *Not needed:* a count, a record of J.
+
+*Not looked at:* whether entering could do without the look through the list (who makes a thread has a place himself). That would help the ring only. How many tasks a real system has, was not counted either.
 
 ## 5. What does not fit well yet
 
@@ -138,7 +186,6 @@ Only `task.resource` tells the end. It holds its short list lock for a few point
 
 | | |
 | --- | --- |
-| **not run** | speed and suite with the ring; the rest of the suite with the search. *To resume: build both kernels, compare their sums before the runs* |
 | **H6, H8** | as before: no room is reserved, no holder is noted. *Nothing in this step mends them* |
 | **growth, for H5** | a place has 96 bytes on x86_64, 46 on m68k. In existing requests: a thread's record in `libpthread` once, `vfork()`'s twice. In frames on the stack: `RunCommand()`, each process, the end of a library, `RemTask()`. *Not judged here* |
 | **several CPUs** | read only. The lock is that of the task lists. A task that starts before its launch is finished takes its place itself (in the test of the build machine). *Not run* |

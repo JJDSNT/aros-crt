@@ -2,6 +2,15 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: K6 is a regression not yet deliberated; no guarantee is dropped without a decision
+
+Owner, on a case that the [fourth step](keeping-and-streams.md#a-regression-not-yet-deliberated-k6) foresaw and showed. *Reservations put on record. H1 is not widened, and the fourth step is not interrupted.*
+
+- **K6 is a regression that has not been deliberated** ([F139](../AI_context/findings.md)): who gets a block of a library without having opened it loses a guarantee that the implementation before gave.
+- That H1 does not expressly protect him **is by itself no reason** to give up a guarantee that was there.
+- **To be examined at the right time, above all in the fifth step:** does telling apart whose a resource is, what it is for, and who has it in custody bring this guarantee back in a natural way, *without a mechanism that only compensates?*
+- **The audit at the end of A5** confronts the joined implementation with the contracts in force **and with every guarantee shown before.** None is given up without an express evaluation and decision.
+
 ## 2026-12-30: the third step is taken as a base, the fourth is opened
 
 Owner, on [one C library for each module](one-c-library-in-the-joined-build.md) and two questions about it. *For the experiment. No contract is changed, nothing goes upstream.*

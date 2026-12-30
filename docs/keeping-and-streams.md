@@ -70,6 +70,21 @@ The plan says "a library's memory in two parts": its own, and what is for others
 
 **Refuted, or to be stopped, if** a second rule for memory is needed for a single case; a library that is right today loses a block; a stream needs to note more than one name; an operation outside the streams has to know; or anything of steps 1 to 3 has to be changed.
 
+### A regression not yet deliberated: K6
+
+*Put on record by [decision of the owner](contract-decisions.md#2026-12-30-k6-is-a-regression-not-yet-deliberated-no-guarantee-is-dropped-without-a-decision), 2026-12-30, when the case had been run.* A program calls a library that it did not open, in the opening of somebody else, and gets a block. Then the opener ends and the library is unloaded.
+
+| Who asked | Step 3, usual setting | Step 3, "who opened it" | Step 4 |
+| --- | --- | --- | --- |
+| a C program | **his block stays** until he ends | gone, while he lives | **gone, while he lives** |
+| a process without a C memory of its own | gone | gone | gone |
+
+*Run twice on each of three systems, hosted, one CPU ([`openers asker`](../tests/part-2/openers.c)).* The loss is silent: a pointer can not answer with an error.
+
+- **It is a regression** against the usual setting, and no consequence that has been accepted. The words of H1 do not settle it.
+- The setting before did it by noting the asker at each block. *That was taken out in this step.* It never covered the second row.
+- **For the fifth step:** can *what it is for* or custody say it naturally? Not looked into now.
+
 ## 5. Kept for the consolidation
 
 By the owner: noted, **not looked into now.**

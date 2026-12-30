@@ -1,0 +1,1581 @@
+diff --git a/compiler/autoinit/functions.c b/compiler/autoinit/functions.c
+index 39994f81..3f05415f 100644
+--- a/compiler/autoinit/functions.c
++++ b/compiler/autoinit/functions.c
+@@ -71,7 +71,8 @@ int _set_libinit(const struct __aros_libinit_sets *s, void *libbase, struct Exec
+ 
+     if (s->libs && !_set_open_libraries_list(s->libs, SysBase))
+         ok = 0;
+-    if (ok && s->rellibs && !_set_open_rellibraries_list(libbase, s->rellibs, SysBase))
++    if (ok && s->rellibs && !(s->norootrellibs ? _set_open_modulebases_list(libbase, s->rellibs, SysBase)
++                                               : _set_open_rellibraries_list(libbase, s->rellibs, SysBase)))
+         ok = 0;
+     opened = ok;
+     if (ok && !_set_call_funcs(s->init, 1, 1, SysBase))
+diff --git a/compiler/autoinit/libraries.c b/compiler/autoinit/libraries.c
+index 3ab9c577..ea68e5c5 100644
+--- a/compiler/autoinit/libraries.c
++++ b/compiler/autoinit/libraries.c
+@@ -74,7 +74,31 @@ DEFINESET(RELLIBS);
+ AROS_MAKE_ASM_SYM(int, dummyrel, __includerellibrarieshandling, 0);
+ AROS_EXPORT_ASM_SYM(__includerellibrarieshandling);
+ 
+-int _set_open_rellibraries_list(APTR base, const void * const list[], struct ExecBase *SysBase)
++/* What of the set is meant. A library that is one for each module (set->client) is never opened for a copy: he has it from the root base */
++enum { ALL, MODULEBASES, COPY };
++
++static void close_rellibs(APTR base, const void * const list[], int which, IPTR who, int before, struct ExecBase *SysBase)
++{
++    int pos;
++    struct rellibraryset *set;
++
++    ForeachElementInSet(list, 1, pos, set)
++    {
++        struct Library **baseptr = (struct Library **)((char *)base + *set->baseoffsetptr);
++
++        if (pos == before)
++            break;
++        if (which == COPY && set->client)
++            set->client(who, 0);
++        else if (*baseptr)
++        {
++            CloseLibrary(*baseptr);
++            *baseptr = NULL;
++        }
++    }
++}
++
++static int open_rellibs(APTR base, const void * const list[], int which, IPTR who, struct ExecBase *SysBase)
+ {
+     int pos;
+     struct rellibraryset *set;
+@@ -84,9 +108,11 @@ int _set_open_rellibraries_list(APTR base, const void * const list[], struct Exe
+     ForeachElementInSet(list, 1, pos, set)
+     {
+         LONG version = *set->versionptr;
+-        BOOL do_not_fail = 0;
++        BOOL do_not_fail = 0, ok;
+         void **baseptr = (void **)((char *)base + *set->baseoffsetptr);
+ 
++        if (which == MODULEBASES && !set->client)
++            continue;
+         if (version < 0)
+         {
+             version = -(version + 1);
+@@ -94,13 +120,18 @@ int _set_open_rellibraries_list(APTR base, const void * const list[], struct Exe
+         }
+ 
+         D(bug("[Autoinit] Offset %d, %s version %d... ", *set->baseoffsetptr, set->name, version));
+-        *baseptr = OpenLibrary(set->name, version);
++        if (which == COPY && set->client)
++            ok = *baseptr == NULL || set->client(who, 1);       /* NULL: the root base could do without it */
++        else
++            ok = (*baseptr = OpenLibrary(set->name, version)) != NULL;
+         D(bug("0x%p\n", *baseptr));
+ 
+-        if (!do_not_fail && *baseptr == NULL)
++        if (!do_not_fail && !ok)
+         {
+             __showerror("Could not open version %ld or higher of library \"%s\".", version, set->name);
+ 
++            if (which == COPY)          /* nobody else would close them, the copy is given up */
++                close_rellibs(base, list, which, who, pos, SysBase);
+             return 0;
+         }
+     }
+@@ -109,20 +140,27 @@ int _set_open_rellibraries_list(APTR base, const void * const list[], struct Exe
+     return 1;
+ }
+ 
++int _set_open_rellibraries_list(APTR base, const void * const list[], struct ExecBase *SysBase)
++{
++    return open_rellibs(base, list, ALL, 0, SysBase);
++}
++
+ void _set_close_rellibraries_list(APTR base, const void * const list[], struct ExecBase *SysBase)
+ {
+-    int pos;
+-    struct rellibraryset *set;
+-    struct Library **baseptr;
+-    
+-    ForeachElementInSet(list, 1, pos, set)
+-    {
+-        baseptr = (struct Library **)((char *)base + *set->baseoffsetptr);
+-        
+-        if (*baseptr)
+-        {
+-            CloseLibrary(*baseptr);
+-            *baseptr = NULL;
+-        }
+-    }
++    close_rellibs(base, list, ALL, 0, 0, SysBase);
++}
++
++int _set_open_modulebases_list(APTR base, const void * const list[], struct ExecBase *SysBase)
++{
++    return open_rellibs(base, list, MODULEBASES, 0, SysBase);
++}
++
++int _set_open_copyrellibraries_list(APTR copy, const void * const list[], IPTR who, struct ExecBase *SysBase)
++{
++    return open_rellibs(copy, list, COPY, who, SysBase);
++}
++
++void _set_close_copyrellibraries_list(APTR copy, const void * const list[], IPTR who, struct ExecBase *SysBase)
++{
++    close_rellibs(copy, list, COPY, who, 0, SysBase);
+ }
+diff --git a/compiler/crt/posixc/__optionallibs.c b/compiler/crt/posixc/__optionallibs.c
+index 462b2962..7da1bba6 100644
+--- a/compiler/crt/posixc/__optionallibs.c
++++ b/compiler/crt/posixc/__optionallibs.c
+@@ -67,9 +67,9 @@ static void __usergroup_release(int status, void *arg)
+         return;
+     }
+ 
+-    if (PosixCBase->PosixCUserGroupBase) {
+-        CloseLibrary(PosixCBase->PosixCUserGroupBase);
+-        PosixCBase->PosixCUserGroupBase = NULL;
++    if (PosixCBase->results.PosixCUserGroupBase) {
++        CloseLibrary(PosixCBase->results.PosixCUserGroupBase);
++        PosixCBase->results.PosixCUserGroupBase = NULL;
+     }
+ }
+ 
+@@ -92,14 +92,20 @@ static int __usergroup_queue_release(struct StdCIntBase *StdCBase)
+ 
+ int __usergroup_available(struct PosixCIntBase *PosixCBase)
+ {
+-    if (PosixCBase->PosixCUserGroupBase == NULL) {
++    struct __posixc_results *r = __posixc_results(PosixCBase);
++
++    if (r->PosixCUserGroupBase == NULL) {
+         struct StdCIntBase *StdCBase =
+             (struct StdCIntBase *)__aros_getbase_StdCBase();
+ 
+-        PosixCBase->PosixCUserGroupBase = OpenLibrary("usergroup.library", 0);
+-        if (PosixCBase->PosixCUserGroupBase == NULL)
++        r->PosixCUserGroupBase = OpenLibrary("usergroup.library", 0);
++        if (r->PosixCUserGroupBase == NULL)
+             return 0;
+ 
++        /* For a client of this module: it is closed when he goes, __posixc_client.c */
++        if (r != &PosixCBase->results)
++            return 1;
++
+         /* StdCBase is the program's C library base, set by the posixc
+            startup code linked into programs. Without it no exit list will
+            be drained for this base, so the library is kept as before and is
+@@ -111,8 +117,8 @@ int __usergroup_available(struct PosixCIntBase *PosixCBase)
+         /* An open that cannot be paired with its release would keep the
+            cycle, so it is undone and usergroup is reported unavailable. */
+         if (!__usergroup_queue_release(StdCBase)) {
+-            CloseLibrary(PosixCBase->PosixCUserGroupBase);
+-            PosixCBase->PosixCUserGroupBase = NULL;
++            CloseLibrary(r->PosixCUserGroupBase);
++            r->PosixCUserGroupBase = NULL;
+             return 0;
+         }
+     }
+@@ -141,9 +147,9 @@ int __dos64_available(struct PosixCIntBase *PosixCBase)
+ 
+ int __optionallibs_close(struct PosixCIntBase *PosixCBase)
+ {
+-    if (PosixCBase->PosixCUserGroupBase) {
+-        CloseLibrary(PosixCBase->PosixCUserGroupBase);
+-        PosixCBase->PosixCUserGroupBase = NULL;
++    if (PosixCBase->results.PosixCUserGroupBase) {
++        CloseLibrary(PosixCBase->results.PosixCUserGroupBase);
++        PosixCBase->results.PosixCUserGroupBase = NULL;
+     }
+     if (PosixCBase->PosixCFDBase) {
+         CloseLibrary(PosixCBase->PosixCFDBase);
+diff --git a/compiler/crt/posixc/__posixc_client.c b/compiler/crt/posixc/__posixc_client.c
+new file mode 100644
+index 00000000..b8f850ed
+--- /dev/null
++++ b/compiler/crt/posixc/__posixc_client.c
+@@ -0,0 +1,68 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Desc: a client of the module that has opened this base comes or goes. See __clients.h
++*/
++#include "__posixc_intbase.h"
++#include "__clients.h"
++#include <aros/symbolsets.h>
++#include <string.h>
++
++int __stdc_client(IPTR who, int comes);
++int __stdcio_client(IPTR who, int comes);
++
++static void give_back(struct __posixc_results *r)
++{
++    if (r->PosixCUserGroupBase)
++        CloseLibrary(r->PosixCUserGroupBase);
++    __client_free(r, sizeof(*r));
++}
++
++/* Private, as __stdc_client(). This library calls stdc and stdcio through openings of its own, so he comes there too */
++int __posixc_client(IPTR who, int comes)
++{
++    struct PosixCIntBase *PosixCBase = (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_results *r;
++
++    if (comes)
++    {
++        if (!__stdc_client(who, 1))
++            return 0;
++        if (__stdcio_client(who, 1))
++        {
++            if (__client_comes(&PosixCBase->clients, who, sizeof(struct __posixc_results)))
++                return 1;
++            __stdcio_client(who, 0);
++        }
++        __stdc_client(who, 0);
++        return 0;
++    }
++    if ((r = __client_goes(&PosixCBase->clients, who)))
++        give_back(r);
++    __stdcio_client(who, 0);
++    __stdc_client(who, 0);
++    return 1;
++}
++
++struct __posixc_results *__posixc_results(struct PosixCIntBase *PosixCBase)
++{
++    return __client_results(&PosixCBase->clients, &PosixCBase->results);
++}
++
++static int __posixc_clients_open(struct PosixCIntBase *PosixCBase)
++{
++    NEWLIST((struct List *)&PosixCBase->clients);
++    memset(&PosixCBase->results, 0, sizeof(PosixCBase->results));
++    return 1;
++}
++
++static void __posixc_clients_close(struct PosixCIntBase *PosixCBase)
++{
++    struct __posixc_results *r;
++
++    while ((r = __client_goes(&PosixCBase->clients, 0)))
++        give_back(r);
++}
++
++ADD2OPENLIB(__posixc_clients_open, -100);
++ADD2CLOSELIB(__posixc_clients_close, 100);
+diff --git a/compiler/crt/posixc/__posixc_intbase.h b/compiler/crt/posixc/__posixc_intbase.h
+index 4d101f2b..a6097b6c 100644
+--- a/compiler/crt/posixc/__posixc_intbase.h
++++ b/compiler/crt/posixc/__posixc_intbase.h
+@@ -33,11 +33,31 @@ struct __flock_registry;
+ 
+ #include "__state.h"
+ 
++/* What a program goes on using after the call. All 0 at first */
++struct __posixc_results
++{
++    /* usergroup.library, opened by hand for whoever asks: the records of getpwnam() are in it, and its device answers the task that opened it */
++    struct Library *PosixCUserGroupBase;
++
++    /* getpwuid.c */
++    struct passwd pwd;
++
++    /* getpass.c */
++    char passbuffer[PASS_MAX];
++
++    /* localeconv_l.c: the struct lconv localeconv_l() returns */
++    struct lconv lconv_l;
++
++    /* mbsnrtowcs.c, wcsnrtombs.c: the internal conversion states, used when
++       they are given a NULL mbstate_t pointer */
++    mbstate_t mbs_mbsnrtowcs;
++    mbstate_t mbs_wcsnrtombs;
++};
++
+ struct PosixCIntBase {
+     struct PosixCBase PosixCBase;
+ 
+     /* optional libs */
+-    struct Library           *PosixCUserGroupBase;
+     struct Library           *PosixCFDBase;
+     struct Library           *PosixCEntropyBase;    /* entropy.resource, for getentropy() */
+     struct Library           *PosixCDOS64Base;      /* dos64.library, for 64-bit file I/O */
+@@ -53,12 +73,6 @@ struct PosixCIntBase {
+     /* random.c */
+     struct __random_state *rs;
+ 
+-    /* getpwuid.c */
+-    struct passwd pwd;
+-
+-    /* getpass.c */
+-    char passbuffer[PASS_MAX];
+-
+     /* __exec.c */
+     BPTR exec_seglist;
+     char *exec_args;
+@@ -95,16 +109,13 @@ struct PosixCIntBase {
+     struct StdCBase *own_stdcbase;
+     struct StdCIOBase *own_stdciobase;
+ 
+-    /* localeconv_l.c: the struct lconv localeconv_l() returns */
+-    struct lconv lconv_l;
+-
+-    /* mbsnrtowcs.c, wcsnrtombs.c: the internal conversion states, used when
+-       they are given a NULL mbstate_t pointer */
+-    mbstate_t mbs_mbsnrtowcs;
+-    mbstate_t mbs_wcsnrtombs;
+-
+     size_t upath_size;
++
++    /* __posixc_client.c: of the program or the module itself, and of each client of the module */
++    struct __posixc_results results;
++    struct MinList clients;
+ };
++struct __posixc_results *__posixc_results(struct PosixCIntBase *PosixCBase);
+ 
+ /* flags; values of flags are power of two so they can be ORed together */
+ 
+diff --git a/compiler/crt/posixc/endgrent.c b/compiler/crt/posixc/endgrent.c
+index 3addc4dc..d37f0289 100644
+--- a/compiler/crt/posixc/endgrent.c
++++ b/compiler/crt/posixc/endgrent.c
+@@ -48,7 +48,7 @@
+ 
+     if (__usergroup_available(PosixCBase)) {
+         AROS_LC0NR(void, endgrent,
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 28, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 28, Usergroup);
+     } else
+         errno = ENOSYS;
+     return;
+diff --git a/compiler/crt/posixc/endpwent.c b/compiler/crt/posixc/endpwent.c
+index ce7a718b..623bc0cb 100644
+--- a/compiler/crt/posixc/endpwent.c
++++ b/compiler/crt/posixc/endpwent.c
+@@ -48,7 +48,7 @@
+ 
+     if (__usergroup_available(PosixCBase)) {
+         AROS_LC0NR(void, endpwent,
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 23, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 23, Usergroup);
+     } else
+         errno = ENOSYS;
+     return;
+diff --git a/compiler/crt/posixc/getgrent.c b/compiler/crt/posixc/getgrent.c
+index 69824224..cd4b4e30 100644
+--- a/compiler/crt/posixc/getgrent.c
++++ b/compiler/crt/posixc/getgrent.c
+@@ -49,7 +49,7 @@
+ 
+     if (__usergroup_available(PosixCBase)) {
+         return AROS_LC0(struct group *, getgrent,
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 27, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 27, Usergroup);
+     }
+     errno = ENOSYS;
+     return NULL;
+diff --git a/compiler/crt/posixc/getgrgid.c b/compiler/crt/posixc/getgrgid.c
+index 491e6051..7e9855a2 100644
+--- a/compiler/crt/posixc/getgrgid.c
++++ b/compiler/crt/posixc/getgrgid.c
+@@ -50,7 +50,7 @@
+     if (__usergroup_available(PosixCBase)) {
+         return AROS_LC1(struct group *, getgrgid,
+              AROS_LCA(gid_t, gid, D0),
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 25, Usergroup    );
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 25, Usergroup    );
+     }
+     errno = ENOSYS;
+     return NULL;
+diff --git a/compiler/crt/posixc/getgrnam.c b/compiler/crt/posixc/getgrnam.c
+index 8658b64a..05eda4f8 100644
+--- a/compiler/crt/posixc/getgrnam.c
++++ b/compiler/crt/posixc/getgrnam.c
+@@ -50,7 +50,7 @@
+     if (__usergroup_available(PosixCBase)) {
+         return AROS_LC1(struct group *, getgrnam,
+              AROS_LCA(const char *, name, A1),
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 24, Usergroup    );
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 24, Usergroup    );
+     }
+     errno = ENOSYS;
+     return NULL;
+diff --git a/compiler/crt/posixc/getpass.c b/compiler/crt/posixc/getpass.c
+index d7ac78f4..83b5ad9b 100644
+--- a/compiler/crt/posixc/getpass.c
++++ b/compiler/crt/posixc/getpass.c
+@@ -58,7 +58,7 @@
+     {
+         fflush(PosixCBase->_stdout);
+     }
+-    s = fgets(PosixCIntBase->passbuffer, PASS_MAX, PosixCBase->_stdin);
++    s = fgets(__posixc_results(PosixCIntBase)->passbuffer, PASS_MAX, PosixCBase->_stdin);
+     if (s)
+     {
+         /* strip trailing \n */
+diff --git a/compiler/crt/posixc/getpwent.c b/compiler/crt/posixc/getpwent.c
+index 6daea600..f80d90b6 100644
+--- a/compiler/crt/posixc/getpwent.c
++++ b/compiler/crt/posixc/getpwent.c
+@@ -49,7 +49,7 @@
+ 
+     if (__usergroup_available(PosixCBase)) {
+         return AROS_LC0(struct passwd *, getpwent,
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 22, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 22, Usergroup);
+     }
+     errno = ENOSYS;
+     return NULL;
+diff --git a/compiler/crt/posixc/getpwnam.c b/compiler/crt/posixc/getpwnam.c
+index 79dbc80a..43a72a57 100644
+--- a/compiler/crt/posixc/getpwnam.c
++++ b/compiler/crt/posixc/getpwnam.c
+@@ -50,7 +50,7 @@
+     if (__usergroup_available(PosixCBase)) {
+         return AROS_LC1(struct passwd *, getpwnam,
+              AROS_LCA(const char *, name, A1),
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 19, Usergroup    );
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 19, Usergroup    );
+     }
+     errno = ENOSYS;
+     return NULL;
+diff --git a/compiler/crt/posixc/getpwuid.c b/compiler/crt/posixc/getpwuid.c
+index 902b54d1..a61bbe66 100644
+--- a/compiler/crt/posixc/getpwuid.c
++++ b/compiler/crt/posixc/getpwuid.c
+@@ -50,12 +50,14 @@
+     if (__usergroup_available(PosixCBase)) {
+         return AROS_LC1(struct passwd *, getpwuid,
+              AROS_LCA(uid_t, uid, D0),
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 20, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 20, Usergroup);
+     } else {
+-        __fill_passwd(&PosixCBase->pwd, uid);
++        struct passwd *pwd = &__posixc_results(PosixCBase)->pwd;
+ 
+-        if (PosixCBase->pwd.pw_uid == uid)
+-            return &PosixCBase->pwd;
++        __fill_passwd(pwd, uid);
++
++        if (pwd->pw_uid == uid)
++            return pwd;
+     }
+     return NULL;
+ }
+diff --git a/compiler/crt/posixc/localeconv_l.c b/compiler/crt/posixc/localeconv_l.c
+index d6b18abd..c3a68cc7 100644
+--- a/compiler/crt/posixc/localeconv_l.c
++++ b/compiler/crt/posixc/localeconv_l.c
+@@ -45,7 +45,7 @@
+ {
+     struct PosixCIntBase *PosixCBase = (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+     const struct __lc_numeric *num, *mon;
+-    struct lconv *lc = &PosixCBase->lconv_l;
++    struct lconv *lc = &__posixc_results(PosixCBase)->lconv_l;
+ 
+     /* The global locale's, which need not be the calling thread's
+        (uselocale()) */
+diff --git a/compiler/crt/posixc/mbsnrtowcs.c b/compiler/crt/posixc/mbsnrtowcs.c
+index 0b836cf7..b4b895dd 100644
+--- a/compiler/crt/posixc/mbsnrtowcs.c
++++ b/compiler/crt/posixc/mbsnrtowcs.c
+@@ -69,7 +69,7 @@
+     size_t count = 0;
+ 
+     if(!ps)
+-        ps = &PosixCBase->mbs_mbsnrtowcs;
++        ps = &__posixc_results(PosixCBase)->mbs_mbsnrtowcs;
+ 
+     while(!dst || count < len) {
+         wchar_t wc;
+diff --git a/compiler/crt/posixc/mmakefile.src b/compiler/crt/posixc/mmakefile.src
+index 45c4278d..1161bc18 100644
+--- a/compiler/crt/posixc/mmakefile.src
++++ b/compiler/crt/posixc/mmakefile.src
+@@ -14,6 +14,7 @@ POSIXC := \
+     __ftello \
+     __assert \
+     __optionallibs \
++    __posixc_client \
+     __posixc_env \
+     __posixc_init \
+     __posixc_nixmain \
+diff --git a/compiler/crt/posixc/posixc.conf b/compiler/crt/posixc/posixc.conf
+index e10b607b..1acdacda 100644
+--- a/compiler/crt/posixc/posixc.conf
++++ b/compiler/crt/posixc/posixc.conf
+@@ -3,7 +3,7 @@ version 0.57
+ basename PosixC
+ libbasetypeextern struct PosixCBase
+ libbasetype struct PosixCIntBase
+-options pertaskbase,rellinklib
++options pertaskbase,rellinklib,modulebase
+ ##end config
+ 
+ ##begin cdef
+@@ -1196,4 +1196,6 @@ int vwscanf(const wchar_t *format, va_list arg)
+ .alias __posixc_vwscanf
+ int wscanf(const wchar_t *format, ...)
+ .alias __posixc_wscanf
++# One C library for each module (appended at the end, private): the start code of a library with a base for each client says that one comes or goes
++int __posixc_client(IPTR who, int comes)
+ ##end functionlist
+diff --git a/compiler/crt/posixc/setgrent.c b/compiler/crt/posixc/setgrent.c
+index db0b892d..d64d87b2 100644
+--- a/compiler/crt/posixc/setgrent.c
++++ b/compiler/crt/posixc/setgrent.c
+@@ -49,7 +49,7 @@
+ 
+     if (__usergroup_available(PosixCBase)) {
+         AROS_LC0NR(void, setgrent,
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 26, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 26, Usergroup);
+     } else
+         errno = ENOSYS;
+     return;
+diff --git a/compiler/crt/posixc/setpwent.c b/compiler/crt/posixc/setpwent.c
+index 3ad42a16..9d0836c6 100644
+--- a/compiler/crt/posixc/setpwent.c
++++ b/compiler/crt/posixc/setpwent.c
+@@ -49,7 +49,7 @@
+ 
+     if (__usergroup_available(PosixCBase)) {
+         AROS_LC0NR(void, setpwent,
+-            struct Library *, PosixCBase->PosixCUserGroupBase, 21, Usergroup);
++            struct Library *, __posixc_results(PosixCBase)->PosixCUserGroupBase, 21, Usergroup);
+     } else
+         errno = ENOSYS;
+     return;
+diff --git a/compiler/crt/posixc/wcsnrtombs.c b/compiler/crt/posixc/wcsnrtombs.c
+index 80852285..dc031410 100644
+--- a/compiler/crt/posixc/wcsnrtombs.c
++++ b/compiler/crt/posixc/wcsnrtombs.c
+@@ -68,7 +68,7 @@
+     size_t count = 0;
+ 
+     if(!ps)
+-        ps = &PosixCBase->mbs_wcsnrtombs;
++        ps = &__posixc_results(PosixCBase)->mbs_wcsnrtombs;
+ 
+     for(; nwc > 0; nwc--) {
+         char buf[MB_LEN_MAX];
+diff --git a/compiler/crt/stdc/__clients.h b/compiler/crt/stdc/__clients.h
+new file mode 100644
+index 00000000..20e725e9
+--- /dev/null
++++ b/compiler/crt/stdc/__clients.h
+@@ -0,0 +1,86 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Desc: what a module's work for one client leaves behind, private to stdc, stdcio and posixc
++*/
++#ifndef __CLIENTS_H
++#define __CLIENTS_H
++/* TEST BUILD, one C library for each module. A function like gmtime() or strtok() has a place that its caller goes on using. In C that
++ * place is a program's. A library with a base for each client works for several programs through one opening of the C library, so there
++ * is a place for each of them. The start code of the library says when a client comes for the first time and when he goes for the last;
++ * the room is taken there, where an opening can be refused, and not in a function that has no such error.
++ * Who has no place here (a program in its own opening, a library for itself, the clients of a library with one base) uses the opening's.
++ * The list is only looked at under Forbid(), and nobody waits with it: a library is closed under the Forbid() of CloseLibrary(). */
++#include <exec/memory.h>
++#include <exec/lists.h>
++#include <proto/exec.h>
++#include <proto/task.h>
++
++struct __client
++{
++    struct MinNode  node;
++    IPTR            who;        /* the run: CurrentTaskRun() */
++    LONG            uses;       /* copies of the library's base: one for each task of the client that opened it */
++};
++
++static inline struct __client *__client_find(struct MinList *clients, IPTR who)
++{
++    struct __client *c;
++
++    ForeachNode(clients, c)
++        if (c->who == who)
++            return c;
++    return NULL;
++}
++
++/* The place of the client for whom the calling task works, or the opening's own */
++static inline void *__client_results(struct MinList *clients, void *own)
++{
++    struct __client *c;
++    IPTR who;
++
++    if (IsMinListEmpty(clients))
++        return own;
++    who = CurrentTaskRun();
++    Forbid();
++    c = __client_find(clients, who);
++    Permit();
++    return c ? (void *)(c + 1) : own;
++}
++
++static inline int __client_comes(struct MinList *clients, IPTR who, ULONG size)
++{
++    struct __client *c;
++
++    Forbid();
++    if (!(c = __client_find(clients, who)) && (c = AllocMem(sizeof(*c) + size, MEMF_PUBLIC | MEMF_CLEAR)))
++    {
++        c->who = who;
++        AddTail((struct List *)clients, (struct Node *)c);
++    }
++    if (c)
++        c->uses++;
++    Permit();
++    return c != NULL;
++}
++
++/* who 0: whoever is left. What was his, to be given back with __client_free(), or NULL */
++static inline void *__client_goes(struct MinList *clients, IPTR who)
++{
++    struct __client *c;
++
++    Forbid();
++    c = who ? __client_find(clients, who) : IsMinListEmpty(clients) ? NULL : (struct __client *)clients->mlh_Head;
++    if (c && who && --c->uses)
++        c = NULL;
++    if (c)
++        Remove((struct Node *)c);
++    Permit();
++    return c ? c + 1 : NULL;
++}
++
++static inline void __client_free(void *results, ULONG size)
++{
++    FreeMem((struct __client *)results - 1, sizeof(struct __client) + size);
++}
++#endif
+diff --git a/compiler/crt/stdc/__env.c b/compiler/crt/stdc/__env.c
+index e504da9d..1765ebf0 100644
+--- a/compiler/crt/stdc/__env.c
++++ b/compiler/crt/stdc/__env.c
+@@ -176,7 +176,7 @@ static __env_item **internal_findvar(register const char *name)
+    __env_item **curr;
+ 
+    for (
+-       curr = &StdCIOBase->env_list;
++       curr = &__stdcio_results(StdCIOBase)->env_list;
+        *curr && strcmp((*curr)->name, name);
+        curr = &((*curr)->next)
+    );
+diff --git a/compiler/crt/stdc/__locale.c b/compiler/crt/stdc/__locale.c
+index 507ce535..4bd01e12 100644
+--- a/compiler/crt/stdc/__locale.c
++++ b/compiler/crt/stdc/__locale.c
+@@ -474,7 +474,7 @@ char *__lc_setlocale(struct StdCIntBase *StdCBase, int category, const char *nam
+         __lc_sync_base(StdCBase);
+     }
+ 
+-    return (char *)__lc_query(loc, category, StdCBase->locale_name, sizeof(StdCBase->locale_name));
++    return (char *)__lc_query(loc, category, __stdc_results(StdCBase)->locale_name, sizeof(StdCBase->results.locale_name));
+ }
+ 
+ /*****i**********************************************************************
+@@ -600,8 +600,6 @@ static int __locale_openlib(struct StdCIntBase *StdCBase)
+     StdCBase->StdCBase.__locale_cur = global;
+     StdCBase->StdCBase.__locale_slot = __lc_threadslot;
+     __lc_sync_base(StdCBase);
+-    memset(&StdCBase->mbs_mbrtowc, 0,
+-           (char *)(&StdCBase->mbs_wcsrtombs + 1) - (char *)&StdCBase->mbs_mbrtowc);
+     return 1;
+ }
+ 
+diff --git a/compiler/crt/stdc/__stdc_client.c b/compiler/crt/stdc/__stdc_client.c
+new file mode 100644
+index 00000000..06c4afc0
+--- /dev/null
++++ b/compiler/crt/stdc/__stdc_client.c
+@@ -0,0 +1,46 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Desc: a client of the module that has opened this base comes or goes. See __clients.h
++*/
++#include "__stdc_intbase.h"
++#include "__clients.h"
++#include <aros/symbolsets.h>
++#include <string.h>
++
++/* Private, called by the start code of a library that has a base for each client. FALSE: there is no room, he can not be served */
++int __stdc_client(IPTR who, int comes)
++{
++    struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
++    void *r;
++
++    if (comes)
++        return __client_comes(&StdCBase->clients, who, sizeof(struct __stdc_results));
++    if ((r = __client_goes(&StdCBase->clients, who)))
++        __client_free(r, sizeof(struct __stdc_results));
++    return 1;
++}
++
++struct __stdc_results *__stdc_results(struct StdCIntBase *StdCBase)
++{
++    return __client_results(&StdCBase->clients, &StdCBase->results);
++}
++
++static int __stdc_clients_open(struct StdCIntBase *StdCBase)
++{
++    NEWLIST((struct List *)&StdCBase->clients);
++    memset(&StdCBase->results, 0, sizeof(StdCBase->results));
++    return 1;
++}
++
++static void __stdc_clients_close(struct StdCIntBase *StdCBase)
++{
++    void *r;
++
++    while ((r = __client_goes(&StdCBase->clients, 0)))
++        __client_free(r, sizeof(struct __stdc_results));
++}
++
++ADD2INITLIB(__stdc_clients_open, -100);
++ADD2OPENLIB(__stdc_clients_open, -100);
++ADD2CLOSELIB(__stdc_clients_close, 100);
+diff --git a/compiler/crt/stdc/__stdc_getsigngamptr.c b/compiler/crt/stdc/__stdc_getsigngamptr.c
+index 2b4028f6..a43b140b 100644
+--- a/compiler/crt/stdc/__stdc_getsigngamptr.c
++++ b/compiler/crt/stdc/__stdc_getsigngamptr.c
+@@ -1,12 +1,15 @@
+ /*
+     Copyright (C) 2013, The AROS Development Team. All rights reserved.
+ 
+-    Get pointer to errno variable in stdc.library libbase.
+-    This function is both in static linklib as in stdc.library.
++    Where signgam is, for the program for which the caller works.
+ */
+-#include <libraries/stdc.h>
++#include "__stdc_intbase.h"
+ 
+ int *__stdc_getsigngamptr(void)
+ {
+-    return &(__aros_getbase_StdCBase()->_signgam);
++    struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
++    struct __stdc_results *r = __stdc_results(StdCBase);
++
++    /* The opening's own is in the public part of the base */
++    return r == &StdCBase->results ? &StdCBase->StdCBase._signgam : &r->gammasign;
+ }
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index b23da5ce..0a72956a 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -62,6 +62,38 @@ struct __stdc_memctx {
+     int                 lc_ready;
+ };
+ 
++/* What a program goes on using after the call. All 0 at first */
++struct __stdc_results
++{
++    /* asctime.c, gmtime.c, localtime.c */
++    char                        timebuffer[26];
++    struct tm                   tmbuffer;
++
++    /* strerror.c */
++    char                        fault_buf[100];
++
++    /* strtok.c */
++    char                        *last;
++
++    /* __locale.c: the name setlocale(LC_ALL, NULL) returns when the
++       categories differ */
++    char                        locale_name[160];
++
++    /* The internal conversion states of the restartable conversion
++       functions, used when they are given a NULL mbstate_t pointer */
++    mbstate_t                   mbs_mbrtowc;
++    mbstate_t                   mbs_mbrlen;
++    mbstate_t                   mbs_wcrtomb;
++    mbstate_t                   mbs_mbsrtowcs;
++    mbstate_t                   mbs_wcsrtombs;
++
++    /* localeconv.c: the struct lconv localeconv() returns */
++    struct lconv                lconv;
++
++    /* math.h: signgam, which is a macro. The opening's own is StdCBase._signgam */
++    int                         gammasign;
++};
++
+ struct StdCIntBase {
+     struct StdCBase             StdCBase;
+     struct StdCIntBase          *StdCRootBase;
+@@ -84,16 +116,8 @@ struct StdCIntBase {
+     /* time.h and it's functions */
+     struct timerequest          timereq;
+     struct MsgPort              timeport;
+-    char                        timebuffer[26];
+-    struct tm                   tmbuffer;
+     struct DateStamp            starttime;
+ 
+-    /* strerror.c */
+-    char                        *fault_buf;
+-
+-    /* strtok.c */
+-    char                        *last;
+-
+     /* private for fenv.c/softfloat implementations */
+     APTR                        __fe_private;
+     APTR                        __fe_dfl_env;
+@@ -116,21 +140,11 @@ struct StdCIntBase {
+        root base) */
+     struct Task                 *opener_task;
+ 
+-    /* __locale.c: the name setlocale(LC_ALL, NULL) returns when the
+-       categories differ */
+-    char                        locale_name[160];
+-
+-    /* The internal conversion states of the restartable conversion
+-       functions, used when they are given a NULL mbstate_t pointer */
+-    mbstate_t                   mbs_mbrtowc;
+-    mbstate_t                   mbs_mbrlen;
+-    mbstate_t                   mbs_wcrtomb;
+-    mbstate_t                   mbs_mbsrtowcs;
+-    mbstate_t                   mbs_wcsrtombs;
+-
+-    /* localeconv.c: the struct lconv localeconv() returns */
+-    struct lconv                lconv;
++    /* __stdc_client.c: what functions leave for whoever called them. Of the program, or of the module itself; and of each client of the module */
++    struct __stdc_results       results;
++    struct MinList              clients;
+ };
++struct __stdc_results *__stdc_results(struct StdCIntBase *StdCBase);
+ 
+ /* Make a distinction between exit() and abort() */
+ #define ABNORMAL_EXIT 0x00000001
+diff --git a/compiler/crt/stdc/__stdcio_client.c b/compiler/crt/stdc/__stdcio_client.c
+new file mode 100644
+index 00000000..05301751
+--- /dev/null
++++ b/compiler/crt/stdc/__stdcio_client.c
+@@ -0,0 +1,72 @@
++/*
++    Copyright (C) 2026, The AROS Development Team. All rights reserved.
++
++    Desc: a client of the module that has opened this base comes or goes. See __clients.h
++*/
++#include "__stdcio_intbase.h"
++#include "__clients.h"
++#include "__env.h"
++#include <aros/symbolsets.h>
++#include <stdlib.h>
++#include <string.h>
++
++int __stdc_client(IPTR who, int comes);
++
++static void give_back(struct __stdcio_results *r)
++{
++    __env_item *e;
++
++    while ((e = r->env_list))
++    {
++        r->env_list = e->next;
++        free(e->name);
++        free(e->value);
++        free(e);
++    }
++    if (r->envvar)
++        FreeMem(r->envvar, r->varsize);
++    __client_free(r, sizeof(*r));
++}
++
++/* Private, as __stdc_client(). This library calls stdc through an opening of its own, so he comes there too */
++int __stdcio_client(IPTR who, int comes)
++{
++    struct StdCIOIntBase *StdCIOBase = (struct StdCIOIntBase *)__aros_getbase_StdCIOBase();
++    struct __stdcio_results *r;
++
++    if (comes)
++    {
++        if (!__stdc_client(who, 1))
++            return 0;
++        if (__client_comes(&StdCIOBase->clients, who, sizeof(struct __stdcio_results)))
++            return 1;
++    }
++    else if ((r = __client_goes(&StdCIOBase->clients, who)))
++        give_back(r);
++    __stdc_client(who, 0);
++    return !comes;
++}
++
++struct __stdcio_results *__stdcio_results(struct StdCIOIntBase *StdCIOBase)
++{
++    return __client_results(&StdCIOBase->clients, &StdCIOBase->results);
++}
++
++static int __stdcio_clients_open(struct StdCIOIntBase *StdCIOBase)
++{
++    NEWLIST((struct List *)&StdCIOBase->clients);
++    memset(&StdCIOBase->results, 0, sizeof(StdCIOBase->results));
++    return 1;
++}
++
++static void __stdcio_clients_close(struct StdCIOIntBase *StdCIOBase)
++{
++    void *r;
++
++    while ((r = __client_goes(&StdCIOBase->clients, 0)))
++        give_back(r);
++}
++
++ADD2INITLIB(__stdcio_clients_open, -100);
++ADD2OPENLIB(__stdcio_clients_open, -100);
++ADD2CLOSELIB(__stdcio_clients_close, 100);
+diff --git a/compiler/crt/stdc/__stdcio_env.c b/compiler/crt/stdc/__stdcio_env.c
+index fd8ecafd..b36030a6 100644
+--- a/compiler/crt/stdc/__stdcio_env.c
++++ b/compiler/crt/stdc/__stdcio_env.c
+@@ -50,7 +50,7 @@
+ 
+     D(bug("[stdcio] %s(0x%p)\n", __func__, envlistptr);)
+ 
+-    StdCIOBase->env_list = (struct __env_item *)envlistptr;
++    __stdcio_results(StdCIOBase)->env_list = (struct __env_item *)envlistptr;
+ 
+     return (1);
+ }
+@@ -89,5 +89,5 @@
+     struct StdCIOIntBase *StdCIOBase =
+         (struct StdCIOIntBase *)__aros_getbase_StdCIOBase();
+ 
+-    return (char ***)StdCIOBase->env_list;
++    return (char ***)__stdcio_results(StdCIOBase)->env_list;
+ }
+diff --git a/compiler/crt/stdc/__stdcio_intbase.h b/compiler/crt/stdc/__stdcio_intbase.h
+index cfc1dc83..a67362c0 100644
+--- a/compiler/crt/stdc/__stdcio_intbase.h
++++ b/compiler/crt/stdc/__stdcio_intbase.h
+@@ -13,6 +13,20 @@
+ 
+ #include "__stdio.h"
+ 
++/* What a program goes on using after the call. All 0 at first */
++struct __stdcio_results
++{
++    /* __env.c */
++    struct __env_item *env_list;
++
++    /* getenv.c */
++    LONG varsize;
++    char *envvar;
++
++    /* tmpnam.c */
++    char tmpnambuffer[L_tmpnam];
++};
++
+ struct StdCIOIntBase
+ {
+     struct StdCIOBase StdCIOBase;
+@@ -23,21 +37,18 @@ struct StdCIOIntBase
+     /* __stdcio_environ.c; don't use this field outside that file */
+     char ***environptr;
+ 
+-    /* __env.c */
+-    struct __env_item *env_list;
+-
+-    /* getenv.c */
+-    LONG varsize;
+-    char *envvar;
+-
+     /* __stdio.c */
+     void *streampool;
+     struct MinList files;
+     struct __sFILE intstdin, intstdout, intstderr;
+ 
+     /* tmpnam.c */
+-    char tmpnambuffer[L_tmpnam];
+     unsigned long filecount;
++
++    /* __stdcio_client.c: of the program or the module itself, and of each client of the module */
++    struct __stdcio_results results;
++    struct MinList clients;
+ };
++struct __stdcio_results *__stdcio_results(struct StdCIOIntBase *StdCIOBase);
+ 
+ #endif //__STDCIO_INTBASE_H
+diff --git a/compiler/crt/stdc/asctime.c b/compiler/crt/stdc/asctime.c
+index 4efbcb0f..f1820bd2 100644
+--- a/compiler/crt/stdc/asctime.c
++++ b/compiler/crt/stdc/asctime.c
+@@ -61,7 +61,7 @@
+ ******************************************************************************/
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    char               *buf = StdCBase->timebuffer;
++    char               *buf = __stdc_results(StdCBase)->timebuffer;
+ 
+     if (!__CRT_ASCTIME_VALID(tm))
+         return NULL;
+diff --git a/compiler/crt/stdc/getenv.c b/compiler/crt/stdc/getenv.c
+index e1a85ff9..c2d661cc 100644
+--- a/compiler/crt/stdc/getenv.c
++++ b/compiler/crt/stdc/getenv.c
+@@ -53,6 +53,7 @@
+ {
+     struct StdCIOIntBase *StdCIOBase =
+         (struct StdCIOIntBase *)__aros_getbase_StdCIOBase();
++    struct __stdcio_results *r = __stdcio_results(StdCIOBase);
+     char  c;
+ 
+     /*
+@@ -65,28 +66,28 @@
+ 
+         D(bug("[%s] %s: Variable found of size %d\n", STDCNAME, __func__, len));
+ 
+-        if (len + 1 > StdCIOBase->varsize)
++        if (len + 1 > r->varsize)
+         {
+-            if (StdCIOBase->envvar)
+-                FreeMem(StdCIOBase->envvar, StdCIOBase->varsize);
++            if (r->envvar)
++                FreeMem(r->envvar, r->varsize);
+ 
+-            StdCIOBase->envvar = AllocMem(len + 1, MEMF_ANY);
+-            if (StdCIOBase->envvar == NULL)
++            r->envvar = AllocMem(len + 1, MEMF_ANY);
++            if (r->envvar == NULL)
+             {
+-                StdCIOBase->varsize = 0;
++                r->varsize = 0;
+                 errno = ENOMEM;
+                 return NULL;
+             }
+-            StdCIOBase->varsize = len + 1;
++            r->varsize = len + 1;
+         }
+ 
+         /* This should not fail, unless someone stole our variable */
+         /* FIXME: maybe this function should be atomic */
+-        GetVar((char *)name, StdCIOBase->envvar, StdCIOBase->varsize, GVF_BINARY_VAR);
++        GetVar((char *)name, r->envvar, r->varsize, GVF_BINARY_VAR);
+ 
+-        D(bug("[%s] %s: Got value \"%s\"\n", STDCNAME, __func__, StdCIOBase->envvar));
++        D(bug("[%s] %s: Got value \"%s\"\n", STDCNAME, __func__, r->envvar));
+ 
+-        return (StdCIOBase->envvar);
++        return (r->envvar);
+     }
+     else
+     {
+diff --git a/compiler/crt/stdc/gmtime.c b/compiler/crt/stdc/gmtime.c
+index 0f429365..ea1449e7 100644
+--- a/compiler/crt/stdc/gmtime.c
++++ b/compiler/crt/stdc/gmtime.c
+@@ -59,7 +59,7 @@
+ ******************************************************************************/
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    struct tm          *tm = &StdCBase->tmbuffer;
++    struct tm          *tm = &__stdc_results(StdCBase)->tmbuffer;
+ 
+     __CRT_GMTIME(&StdCBase->StdCBase, tt, tm);
+ 
+diff --git a/compiler/crt/stdc/localeconv.c b/compiler/crt/stdc/localeconv.c
+index 25e62054..6d670f4f 100644
+--- a/compiler/crt/stdc/localeconv.c
++++ b/compiler/crt/stdc/localeconv.c
+@@ -53,7 +53,7 @@
+     struct __locale *loc = __stdc_curlocale();
+     const struct __lc_numeric *num = loc->__lc_cat[LC_NUMERIC]->numeric;
+     const struct __lc_numeric *mon = loc->__lc_cat[LC_MONETARY]->numeric;
+-    struct lconv *lc = &StdCBase->lconv;
++    struct lconv *lc = &__stdc_results(StdCBase)->lconv;
+ 
+     lc->decimal_point       = num ? (char *)num->decimal_point : ".";
+     lc->thousands_sep       = num ? (char *)num->thousands_sep : "";
+diff --git a/compiler/crt/stdc/localtime.c b/compiler/crt/stdc/localtime.c
+index 59e9d5b3..c16b6cfb 100644
+--- a/compiler/crt/stdc/localtime.c
++++ b/compiler/crt/stdc/localtime.c
+@@ -58,7 +58,7 @@
+ ******************************************************************************/
+ {
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    struct tm          *tm = &StdCBase->tmbuffer;
++    struct tm          *tm = &__stdc_results(StdCBase)->tmbuffer;
+ 
+     __CRT_LOCALTIME(&StdCBase->StdCBase, tt, tm);
+ 
+diff --git a/compiler/crt/stdc/math/e_gamma.c b/compiler/crt/stdc/math/e_gamma.c
+index e77f66ce..afb12c74 100644
+--- a/compiler/crt/stdc/math/e_gamma.c
++++ b/compiler/crt/stdc/math/e_gamma.c
+@@ -30,6 +30,5 @@ static char rcsid[] = "$FreeBSD: src/lib/msun/src/e_gamma.c,v 1.7 2005/02/04 18:
+ double
+ __ieee754_gamma(double x)
+ {
+-	struct StdCBase *StdCBase = __aros_getbase_StdCBase();
+-	return __ieee754_gamma_r(x,&StdCBase->_signgam);
++	return __ieee754_gamma_r(x,__stdc_getsigngamptr());
+ }
+diff --git a/compiler/crt/stdc/math/e_gammaf.c b/compiler/crt/stdc/math/e_gammaf.c
+index 8c0c4fc9..12d37444 100644
+--- a/compiler/crt/stdc/math/e_gammaf.c
++++ b/compiler/crt/stdc/math/e_gammaf.c
+@@ -31,6 +31,5 @@ static char rcsid[] = "$FreeBSD: src/lib/msun/src/e_gammaf.c,v 1.6 2002/05/28 17
+ float
+ __ieee754_gammaf(float x)
+ {
+-	struct StdCBase *StdCBase = __aros_getbase_StdCBase();
+-	return __ieee754_gammaf_r(x,&StdCBase->_signgam);
++	return __ieee754_gammaf_r(x,__stdc_getsigngamptr());
+ }
+diff --git a/compiler/crt/stdc/math/e_lgamma.c b/compiler/crt/stdc/math/e_lgamma.c
+index 603a3825..8d4082bd 100644
+--- a/compiler/crt/stdc/math/e_lgamma.c
++++ b/compiler/crt/stdc/math/e_lgamma.c
+@@ -31,6 +31,5 @@ static char rcsid[] = "$FreeBSD: src/lib/msun/src/e_lgamma.c,v 1.9 2008/02/22 02
+ double
+ __ieee754_lgamma(double x)
+ {
+-	struct StdCBase *StdCBase = __aros_getbase_StdCBase();
+-	return __ieee754_lgamma_r(x,&StdCBase->_signgam);
++	return __ieee754_lgamma_r(x,__stdc_getsigngamptr());
+ }
+diff --git a/compiler/crt/stdc/math/e_lgammaf.c b/compiler/crt/stdc/math/e_lgammaf.c
+index 51f2cb73..f7cabbe2 100644
+--- a/compiler/crt/stdc/math/e_lgammaf.c
++++ b/compiler/crt/stdc/math/e_lgammaf.c
+@@ -82,6 +82,5 @@ static char rcsid[] = "$FreeBSD: src/lib/msun/src/e_lgammaf.c,v 1.8 2008/02/22 0
+ float
+ __ieee754_lgammaf(float x)
+ {
+-	struct StdCBase *StdCBase = __aros_getbase_StdCBase();
+-	return __ieee754_lgammaf_r(x,&StdCBase->_signgam);
++	return __ieee754_lgammaf_r(x,__stdc_getsigngamptr());
+ }
+diff --git a/compiler/crt/stdc/math/e_lgammal.c b/compiler/crt/stdc/math/e_lgammal.c
+index 4a13278f..6177dfea 100644
+--- a/compiler/crt/stdc/math/e_lgammal.c
++++ b/compiler/crt/stdc/math/e_lgammal.c
+@@ -25,6 +25,5 @@ static char rcsid[] = "$FreeBSD: src/lib/msun/src/e_lgammaf.c,v 1.8 2008/02/22 0
+ long double
+ __ieee754_lgammal(long double x)
+ {
+-	struct StdCBase *StdCBase = __aros_getbase_StdCBase();
+-	return lgammal_r(x,&StdCBase->_signgam);
++	return lgammal_r(x,__stdc_getsigngamptr());
+ }
+diff --git a/compiler/crt/stdc/mbrlen.c b/compiler/crt/stdc/mbrlen.c
+index e22abb44..cb52d404 100644
+--- a/compiler/crt/stdc/mbrlen.c
++++ b/compiler/crt/stdc/mbrlen.c
+@@ -49,5 +49,5 @@
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+ 
+     return __enc_mbrtowc(__locale_enc(__stdc_curlocale()), NULL, s, n,
+-                         ps ? ps : &StdCBase->mbs_mbrlen);
++                         ps ? ps : &__stdc_results(StdCBase)->mbs_mbrlen);
+ }
+diff --git a/compiler/crt/stdc/mbrtowc.c b/compiler/crt/stdc/mbrtowc.c
+index 27213afa..9a4a89c9 100644
+--- a/compiler/crt/stdc/mbrtowc.c
++++ b/compiler/crt/stdc/mbrtowc.c
+@@ -67,5 +67,5 @@
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+ 
+     return __enc_mbrtowc(__locale_enc(__stdc_curlocale()), pwc, s, n,
+-                         ps ? ps : &StdCBase->mbs_mbrtowc);
++                         ps ? ps : &__stdc_results(StdCBase)->mbs_mbrtowc);
+ }
+diff --git a/compiler/crt/stdc/mbsrtowcs.c b/compiler/crt/stdc/mbsrtowcs.c
+index d34823d0..1b9de36e 100644
+--- a/compiler/crt/stdc/mbsrtowcs.c
++++ b/compiler/crt/stdc/mbsrtowcs.c
+@@ -64,7 +64,7 @@
+     size_t count = 0;
+ 
+     if(!ps)
+-        ps = &StdCBase->mbs_mbsrtowcs;
++        ps = &__stdc_results(StdCBase)->mbs_mbsrtowcs;
+ 
+     while(!dst || count < len) {
+         wchar_t wc;
+diff --git a/compiler/crt/stdc/mmakefile.src b/compiler/crt/stdc/mmakefile.src
+index ca9b820b..90f2a8de 100644
+--- a/compiler/crt/stdc/mmakefile.src
++++ b/compiler/crt/stdc/mmakefile.src
+@@ -490,6 +490,8 @@ STDC := \
+     __stdc_startup \
+     __stdc_threaderrno \
+     __stdc_child \
++    __stdc_client \
++    __stdc_getsigngamptr \
+     life_core \
+     __stdc_fpuprivate \
+     __decimalpoint \
+@@ -635,12 +637,12 @@ STDC_CHAR_LIBSTUBS := \
+ # The common files will be put both in the shared and in the static link lib
+ STDC_COMMON := \
+     __stdc_geterrnoptr \
+-    __stdc_getsigngamptr \
+     math/infinity
+ 
+ STDCIO := \
+     __env \
+     __stdcio_assert \
++    __stdcio_client \
+     __stdcio_dos64 \
+     __stdcio_init \
+     __stdcio_env \
+diff --git a/compiler/crt/stdc/stdc.conf b/compiler/crt/stdc/stdc.conf
+index 22a32bdf..8f19a8c1 100644
+--- a/compiler/crt/stdc/stdc.conf
++++ b/compiler/crt/stdc/stdc.conf
+@@ -5,7 +5,7 @@ libbasetypeextern struct StdCBase
+ libbasetype struct StdCIntBase
+ seglist_field StdCSegList
+ rootbase_field StdCRootBase
+-options peropenerbase,rellinklib
++options peropenerbase,rellinklib,modulebase
+ ##end config
+ 
+ ##begin cdef
+@@ -755,4 +755,8 @@ uint32_t arc4random_uniform(uint32_t upper_bound)
+ # The calling thread's errno (appended at the end to keep the existing LVO
+ # numbering stable): errno is per thread, not per base.
+ int *__stdc_threaderrnoptr(void)
++#
++# One C library for each module (appended at the end, private): the start code of a library with a base for each client says that one comes or goes
++int __stdc_client(IPTR who, int comes)
++int *__stdc_getsigngamptr(void)
+ ##end functionlist
+diff --git a/compiler/crt/stdc/stdcio.conf b/compiler/crt/stdc/stdcio.conf
+index 0d685908..b1f04cd1 100644
+--- a/compiler/crt/stdc/stdcio.conf
++++ b/compiler/crt/stdc/stdcio.conf
+@@ -3,7 +3,7 @@ version 0.12
+ basename StdCIO
+ libbasetypeextern struct StdCIOBase
+ libbasetype struct StdCIOIntBase
+-options peropenerbase,rellinklib
++options peropenerbase,rellinklib,modulebase
+ rellib stdc
+ ##end config
+ 
+@@ -145,4 +145,6 @@ int vfwprintf(FILE *, const wchar_t *, va_list)
+ int vfwscanf(FILE *__restrict stream, const wchar_t *__restrict format, va_list arg)
+ wint_t getwchar(void)
+ wint_t putwchar(wchar_t wc)
++# One C library for each module (appended at the end, private): the start code of a library with a base for each client says that one comes or goes
++int __stdcio_client(IPTR who, int comes)
+ ##end functionlist
+diff --git a/compiler/crt/stdc/strerror.c b/compiler/crt/stdc/strerror.c
+index 426e6b10..67a31d32 100644
+--- a/compiler/crt/stdc/strerror.c
++++ b/compiler/crt/stdc/strerror.c
+@@ -61,15 +61,11 @@ static const char * _errstrings[];
+             (struct StdCIntBase *)__aros_getbase_StdCBase();
+ #define DOSBase StdCBase->StdCDOSBase
+ 
+-        if (StdCBase->fault_buf == NULL)
+-            /* This is not freed anywhere, will be cleaned when
+-               libbase is expunged
+-            */
+-            StdCBase->fault_buf = malloc(100);
++        char *buf = __stdc_results(StdCBase)->fault_buf;
+ 
+-        Fault(n - MAX_ERRNO, NULL, StdCBase->fault_buf, 100);
++        Fault(n - MAX_ERRNO, NULL, buf, sizeof(StdCBase->results.fault_buf));
+ #undef DOSBase
+-        return StdCBase->fault_buf;
++        return buf;
+     }
+     else
+     {
+diff --git a/compiler/crt/stdc/strtok.c b/compiler/crt/stdc/strtok.c
+index 4b0975b5..9467963c 100644
+--- a/compiler/crt/stdc/strtok.c
++++ b/compiler/crt/stdc/strtok.c
+@@ -71,7 +71,7 @@ static char *__strlst = NULL;
+ {
+ #if !defined(STDC_STATIC)
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+-    char **strlst = &StdCBase->last;
++    char **strlst = &__stdc_results(StdCBase)->last;
+ #else
+     char **strlst = &__strlst;
+ #endif
+@@ -97,14 +97,3 @@ static char *__strlst = NULL;
+ 
+     return str;
+ } /* strtok */
+-
+-#if !defined(STDC_STATIC)
+-static int __strtok_init(struct StdCIntBase *StdCBase)
+-{
+-    StdCBase->last = NULL;
+-
+-    return 1;
+-}
+-
+-ADD2OPENLIB(__strtok_init, 0);
+-#endif
+diff --git a/compiler/crt/stdc/tmpnam.c b/compiler/crt/stdc/tmpnam.c
+index 6550d3c3..1e3c02c7 100644
+--- a/compiler/crt/stdc/tmpnam.c
++++ b/compiler/crt/stdc/tmpnam.c
+@@ -55,7 +55,7 @@
+         (struct StdCIOIntBase *)__aros_getbase_StdCIOBase();
+     BPTR filelock;
+     if (s == NULL)
+-        s = StdCIOBase->tmpnambuffer;
++        s = __stdcio_results(StdCIOBase)->tmpnambuffer;
+ 
+     do /* generate a filename that doesn't exist */
+     {
+diff --git a/compiler/crt/stdc/wcrtomb.c b/compiler/crt/stdc/wcrtomb.c
+index 140643e2..34ef7f00 100644
+--- a/compiler/crt/stdc/wcrtomb.c
++++ b/compiler/crt/stdc/wcrtomb.c
+@@ -54,5 +54,5 @@ size_t wcrtomb(
+     struct StdCIntBase *StdCBase = (struct StdCIntBase *)__aros_getbase_StdCBase();
+ 
+     return __enc_wcrtomb(__locale_enc(__stdc_curlocale()), s, wc,
+-                         ps ? ps : &StdCBase->mbs_wcrtomb);
++                         ps ? ps : &__stdc_results(StdCBase)->mbs_wcrtomb);
+ }
+diff --git a/compiler/crt/stdc/wcsrtombs.c b/compiler/crt/stdc/wcsrtombs.c
+index 6f57c614..ca11d690 100644
+--- a/compiler/crt/stdc/wcsrtombs.c
++++ b/compiler/crt/stdc/wcsrtombs.c
+@@ -66,7 +66,7 @@
+     size_t count = 0;
+ 
+     if(!ps)
+-        ps = &StdCBase->mbs_wcsrtombs;
++        ps = &__stdc_results(StdCBase)->mbs_wcsrtombs;
+ 
+     for(;;) {
+         char buf[MB_LEN_MAX];
+diff --git a/compiler/include/aros/symbolsets.h b/compiler/include/aros/symbolsets.h
+index f750db30..4b57592b 100644
+--- a/compiler/include/aros/symbolsets.h
++++ b/compiler/include/aros/symbolsets.h
+@@ -29,6 +29,9 @@ struct rellibraryset
+     CONST_STRPTR name;
+     const LONG * const versionptr;
+     const IPTR * const baseoffsetptr;
++    /* TEST BUILD. NULL: whoever has a copy of a library's base has an opening of his own of this one. Otherwise it is one for each module: the
++       root base opens it, all copies use that, and here it is told that a client (a run) comes or goes. FALSE: he can not be served */
++    int (*client)(IPTR who, int comes);
+ };
+ 
+ #define SETNAME(set) __##set##_LIST__
+@@ -152,7 +155,12 @@ ADD2SET(__aros_libset_##bname, LIBS, 0)
+  * const IPTR __aros_rellib_offset_##bname = offsetof(struct MyBase, my_bname);
+  * AROS_IMPORT_ASM_SYM(void *, _##bname, __aros_rellib_base_##bname);
+  */
+-#define AROS_RELLIBSET(name, btype, bname)                           \
++#define AROS_RELLIBSET(name, btype, bname) __AROS_RELLIBSET(name, bname, NULL)
++#define AROS_RELLIBSET_MODULEBASE(name, btype, bname, client)        \
++extern int client(IPTR who, int comes);                              \
++__AROS_RELLIBSET(name, bname, client)
++
++#define __AROS_RELLIBSET(name, bname, client)                        \
+ const ULONG __aros_rellib_base_##bname = 0;                    \
+ extern const IPTR __aros_rellib_offset_##bname;                \
+ extern const LONG __aros_libreq_##bname __attribute__((weak)); \
+@@ -161,7 +169,7 @@ AROS_IMPORT_ASM_SYM(int, dummy, __includerellibrarieshandling);      \
+                                                                      \
+ static const struct rellibraryset __aros_rellibset_##bname =   \
+ {                                                                    \
+-     name, &__aros_libreq_##bname, &__aros_rellib_offset_##bname     \
++     name, &__aros_libreq_##bname, &__aros_rellib_offset_##bname, client \
+ };                                                                   \
+ ADD2SET(__aros_rellibset_##bname, RELLIBS, 0) 
+ 
+@@ -231,6 +239,13 @@ DECLARESET(RELLIBS)
+ 
+ #define set_open_libraries() set_open_libraries_list(SETNAME(LIBS))
+ #define set_open_rellibraries(base) set_open_rellibraries_list(base,SETNAME(RELLIBS))
++/* For the copy of a base that this run has asked for */
++#define set_open_copyrellibraries(copy, who) _set_open_copyrellibraries_list(copy, SETNAME(RELLIBS), who, SysBase)
++#define set_close_copyrellibraries(copy, who) _set_close_copyrellibraries_list(copy, SETNAME(RELLIBS), who, SysBase)
++extern int _set_open_copyrellibraries_list(APTR copy, const void * const list[], IPTR who, struct ExecBase *sysBase);
++extern void _set_close_copyrellibraries_list(APTR copy, const void * const list[], IPTR who, struct ExecBase *sysBase);
++/* norootrellibs: the root base opens only those that are one for each module */
++extern int _set_open_modulebases_list(APTR base, const void * const list[], struct ExecBase *sysBase);
+ #define set_close_libraries() set_close_libraries_list(SETNAME(LIBS))
+ #define set_close_rellibraries(base) set_close_rellibraries_list(base,SETNAME(RELLIBS))
+ #define set_open_libraries_list(list) _set_open_libraries_list(list, SysBase)
+@@ -253,6 +268,7 @@ struct __aros_libinit_sets
+ {
+     const void * const *libs;           /* LIBS,     NULL if noautolib   */
+     const void * const *rellibs;        /* RELLIBS,  NULL if no rellibs  */
++    IPTR norootrellibs;                 /* TRUE: only those that are one for each module */
+     const void * const *init;           /* INIT                          */
+     const void * const *classesinit;    /* CLASSESINIT, NULL if no classes */
+     const void * const *ctors;          /* CTORS                         */
+diff --git a/tools/genmodule/config.c b/tools/genmodule/config.c
+index b0e1e835..ef1e721e 100644
+--- a/tools/genmodule/config.c
++++ b/tools/genmodule/config.c
+@@ -1000,7 +1000,7 @@ static void readsectionconfig(struct config *cfg, struct classinfo *cl, struct i
+                         "noautolib", "noexpunge", "noresident", "peropenerbase",
+                         "pertaskbase", "includes", "noincludes", "nostubs",
+                         "autoinit", "noautoinit", "resautoinit", "noinittable", "noresstruct", "nofunctable",
+-                        "noopenclose", "selfinit", "rellinklib", "noclassquery", "norootrellibs"
++                        "noopenclose", "selfinit", "rellinklib", "noclassquery", "norootrellibs", "modulebase"
+                     };
+                     const unsigned int optionnums = sizeof(optionnames)/sizeof(char *);
+                     int optionnum;
+@@ -1096,6 +1096,9 @@ static void readsectionconfig(struct config *cfg, struct classinfo *cl, struct i
+                         case 19: /* norootrellibs */
+                             cfg->options |= OPTION_NOROOTRELLIBS;
+                             break;
++                        case 20: /* modulebase */
++                            cfg->options |= OPTION_MODULEBASE;
++                            break;
+                         }
+                         while (isspace(*s)) s++;
+                     } while(*s !='\0');
+diff --git a/tools/genmodule/config.h b/tools/genmodule/config.h
+index bf0f991e..9023142a 100644
+--- a/tools/genmodule/config.h
++++ b/tools/genmodule/config.h
+@@ -64,7 +64,8 @@ enum optionbit {
+     BIT_STACKCALL,
+     BIT_RELLINKLIB,
+     BIT_NOCLASSQUERY,
+-    BIT_NOROOTRELLIBS
++    BIT_NOROOTRELLIBS,
++    BIT_MODULEBASE
+ };
+ 
+ enum optionflags
+@@ -116,6 +117,11 @@ enum optionflags
+      * the first open of the module.
+      */
+     OPTION_NOROOTRELLIBS = (1 << BIT_NOROOTRELLIBS),
++    /* TEST BUILD. A base of this library is one module's (or program's): a library that
++     * has it as a rellib opens it once, for its root base, and not for each of its copies.
++     * Its clients are told to __<modulename>_client(). The C library is such.
++     */
++    OPTION_MODULEBASE   = (1 << BIT_MODULEBASE),
+ };
+ 
+ enum coptionbit {
+diff --git a/tools/genmodule/writeautoinit.c b/tools/genmodule/writeautoinit.c
+index 954c5122..1d951740 100644
+--- a/tools/genmodule/writeautoinit.c
++++ b/tools/genmodule/writeautoinit.c
+@@ -38,11 +38,14 @@ void writeautoinit(struct config *cfg, int is_rel)
+     fprintf(out,
+             "#include <aros/symbolsets.h>\n"
+             "\n"
+-            "AROS_%sLIBSET(\"%s.%s\", %s, %s)\n",
+-            is_rel ? "REL" : "",
++            "AROS_%sLIBSET%s(\"%s.%s\", %s, %s",
++            is_rel ? "REL" : "", is_rel && (cfg->options & OPTION_MODULEBASE) ? "_MODULEBASE" : "",
+             cfg->includename, cfg->suffix,
+             cfg->libbasetypeptrextern, cfg->libbase
+     );
++    if (is_rel && (cfg->options & OPTION_MODULEBASE))
++        fprintf(out, ", __%s_client", cfg->modulename);
++    fprintf(out, ")\n");
+ 
+     fprintf(out,
+             "AROS_IMPORT_ASM_SYM(int, dummy, __include%slibrarieshandling);\n",
+diff --git a/tools/genmodule/writestart.c b/tools/genmodule/writestart.c
+index 67ada0c7..bb77f8f8 100644
+--- a/tools/genmodule/writestart.c
++++ b/tools/genmodule/writestart.c
+@@ -297,13 +297,13 @@ static void writedecl(FILE *out, struct config *cfg)
+                 "struct __GM_DupBase {\n"
+                 "    LIBBASETYPE base;\n"
+                 "    LIBBASETYPEPTR oldbase;\n"
++                "    IPTR run;       /* TEST BUILD: CurrentTaskRun() */\n"
+         );
+         if (cfg->options & OPTION_PERTASKBASE)
+         {
+             fprintf(out,
+                     "    ULONG taskopencount;\n"
+                     "    struct Task *task;\n"
+-                    "    IPTR run;       /* TEST BUILD: CurrentTaskRun() */\n"
+                     "    LIBBASETYPEPTR oldpertaskbase;\n"
+             );
+         }
+@@ -1111,14 +1111,15 @@ static void writeinitlib(FILE *out, struct config *cfg)
+                     "  {\n"
+             );
+         fprintf(out, "    %s,\n", (cfg->options & OPTION_NOAUTOLIB) ? "NULL" : "SETNAME(LIBS)");
+-        /* norootrellibs: no rellib is opened for the root base. InitLib
++        /* norootrellibs: no rellib is opened for the root base, but those
++           that are one for each module (option modulebase). InitLib
+            runs in the task that loads the module, so for a pertaskbase
+            rellib the root base would hold that task's own per-task base
+-           until expunge. The same NULL keeps the expunge and the InitLib
+-           rollback from closing what was not opened. The bases created by
++           until expunge. Its field stays NULL, and that keeps the expunge
++           and the InitLib rollback from closing it. The bases created by
+            OpenLib still open their rellibs. */
+-        fprintf(out, "    %s,\n", (cfg->rellibs && !(cfg->options & OPTION_NOROOTRELLIBS))
+-                                    ? "SETNAME(RELLIBS)" : "NULL");
++        fprintf(out, "    %s,\n", cfg->rellibs ? "SETNAME(RELLIBS)" : "NULL");
++        fprintf(out, "    %s,\n", (cfg->options & OPTION_NOROOTRELLIBS) ? "TRUE" : "FALSE");
+         fprintf(out, "    SETNAME(INIT),\n");
+         fprintf(out, "    %s,\n", (cfg->classlist != NULL) ? "SETNAME(CLASSESINIT)" : "NULL");
+         fprintf(out,
+@@ -1534,6 +1535,10 @@ static void writeopenlib(FILE *out, struct config *cfg)
+         }
+         else /* OPTION_DUPBASE */
+         {
++            /* A base that is one module's opens what it needs for that module */
++            const char *openrel = (cfg->options & OPTION_MODULEBASE) ? "set_open_rellibraries(newlib)" : "set_open_copyrellibraries(newlib, dupbase->run)";
++            const char *closerel = (cfg->options & OPTION_MODULEBASE) ? "set_close_rellibraries(newlib)" : "set_close_copyrellibraries(newlib, dupbase->run)";
++
+             fprintf(out,
+                     "    struct Library *newlib = NULL;\n"
+                     "    UWORD possize = ((struct Library *)LIBBASE)->lib_PosSize;\n"
+@@ -1593,6 +1598,7 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                     "        CopyMem(LIBBASE, newlib, possize);\n"
+                     "        struct __GM_DupBase *dupbase = (struct __GM_DupBase *)newlib;\n"
+                     "        dupbase->oldbase = oldbase;\n"
++                    "        dupbase->run = CurrentTaskRun();\n"
+                     "        /* Without memory for a slot no function would find this base */\n"
+                     "        if (!__aros_setoffsettable((char *)newlib))\n"
+                     "        {\n"
+@@ -1604,7 +1610,6 @@ static void writeopenlib(FILE *out, struct config *cfg)
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                         "        dupbase->task = thistask;\n"
+-                        "        dupbase->run = CurrentTaskRun();\n"
+                         "        dupbase->oldpertaskbase = oldpertaskbase;\n"
+                         "        dupbase->taskopencount = 1;\n"
+                         "        if (!__GM_SetPerTaskBase((LIBBASETYPEPTR)newlib))\n"
+@@ -1617,11 +1622,14 @@ static void writeopenlib(FILE *out, struct config *cfg)
+                 );
+             fprintf(out,
+                     "\n"
+-                    "        if (!(set_open_rellibraries(newlib)\n"
++                    "        BOOL opened = %s;\n"
++                    "        if (!(opened\n"
+                     "              && set_call_libfuncs(SETNAME(OPENLIB), 1, 1, newlib)\n"
+                     "             )\n"
+                     "        )\n"
+-                    "        {\n");
++                    "        {\n"
++                    "            if (opened)\n"
++                    "                %s;\n", openrel, closerel);
+             if (cfg->options & OPTION_PERTASKBASE)
+                 fprintf(out,
+                     "            __GM_SetPerTaskBase(oldpertaskbase);\n");
+@@ -1745,8 +1753,9 @@ static void writecloselib(FILE *out, struct config *cfg)
+         fprintf(out,
+                 "\n"
+                 "    set_call_libfuncs(SETNAME(CLOSELIB), -1, 0, LIBBASE);\n"
+-                "    set_close_rellibraries(LIBBASE);\n"
+-                "    __aros_setoffsettable((char *)dupbase->oldbase);\n"
++                "    %s;\n"
++                "    __aros_setoffsettable((char *)dupbase->oldbase);\n",
++                (cfg->options & OPTION_MODULEBASE) ? "set_close_rellibraries(LIBBASE)" : "set_close_copyrellibraries(LIBBASE, dupbase->run)"
+         );
+         if (cfg->options & OPTION_PERTASKBASE)
+             fprintf(out,

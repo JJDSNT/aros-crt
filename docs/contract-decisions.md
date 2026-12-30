@@ -2,6 +2,17 @@
 
 Decided by the project owner. Each entry says what is settled, what is not, and what it changes. Conditions, catalogue, scope and roadmap keep their wording until the contract is consolidated.
 
+## 2026-12-30: seven cases on paper before a joined build
+
+Owner, on [are the foundations enough?](foundations-before-closing.md). *No contract and no code is changed; H1 to H9 stay in force.*
+
+- The proof on paper for the seven cases is agreed, **before** a joined implementation. It is to ground that build and the criteria for closing A5.
+- A resource made for several clients does not by itself refute the architecture. It may show that a relation taken for singular has several participants.
+- Specialized mechanisms are not by themselves architectural exceptions, if they follow from coherent principles and well placed duties.
+- To be judged: not only whether each case can be represented, but whether access, keeping and giving back follow naturally and simply. No prior commitment to the mechanisms of M, the slices or J.
+
+[The proof](relations-on-paper.md).
+
 ## 2026-12-30: what was forgotten does not go before what is rightly held
 
 The owner's understanding, given as a question and confirmed by [the texts in force](what-is-forgotten-and-h1.md). *No contract is changed or widened.*

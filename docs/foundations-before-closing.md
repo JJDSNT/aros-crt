@@ -2,6 +2,8 @@
 
 2026-12-30, asked by the owner. **By reading and evidence on record. Nothing was run, no contract changed, no mechanism proposed for building.** It follows the [confrontation with the catalogue](a5-confrontation.md). *Derived* means: it follows from what was read and was not tried.
 
+> **Continued, and corrected in two points, in [the seven cases on paper](relations-on-paper.md):** memory does not need to know who asked, and `norootrellibs` may be the missing word.
+
 ## 1. In short
 
 1. **Most of what is left has one root.** When a client calls a library, three facts hold at once: *who made a thing, who asked for it, who else may hold it.* Each earlier line kept one of them. No line keeps all three, and we note them for some kinds of resource only.
@@ -163,6 +165,6 @@ Part of what we measured as "forgotten stays" has this ground, by reading. *It w
 
 - **The foundations carry, and are one relation short.** They need to be made complete more than extended.
 - **Several guarantees can come back together,** because they ask for the same facts. *That is derived. We have been wrong with "by reading" before.*
-- **What would refute it:** a resource that is for two clients and not for the library; a case that needs the relation and is seen by nobody; or a joined build with more ways to find a state than the slices have.
+- **What would refute it:** ~~a resource that is for two clients and not for the library~~ (*the owner: that may only mean that a relation has several participants*); a case that needs the relation and is seen by nobody; or a joined build with more ways to find a state than the slices have.
 
 **What this changes in the [criteria proposed for closing](a5-confrontation.md#7-criteria-for-closing-proposed):** three would be added. The accommodation of H8 is shown for all four kinds of owner; what the cautious way keeps is counted as a violation; the test on paper of section 6 comes before the joined build. *For the owner; the plan is not changed.*

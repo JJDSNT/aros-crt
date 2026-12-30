@@ -14,7 +14,7 @@ Rules under test: when does a block of L go?
 import sys
 PROGS = 'AB'
 LOADS = 2          # times each library may be loaded
-BLOCKS = 2
+BLOCKS = 1         # no rule looks at another block, so one is enough
 
 # state: alive (per program 0 unborn/alive, 1 over), M instance, L instance, opens, noted, blocks
 # opens: sorted tuple of (who, lib, key)   who has it open now: key = who closes it
@@ -56,6 +56,9 @@ def successors(s, mode, forget):
                 if x[:2] == (p, lib) and x[2] == p:
                     o = tuple(y for y in opens if y != x and not (lib == 'M' and y[2] == p + 'viaM'))
                     out.append((p + ' closes ' + lib, (over, M, L, o, noted, blocks)))
+        if mode == 'hand' and any(x[0] == p and x[1] == 'M' for x in opens) and not any(x[2] == 'M' for x in opens):
+            r = openL(L, opens, noted, p, 'M')                                      # calls, gets nothing: he opens, another asks
+            if r: out.append((p + ' calls M, M opens L', (over, M, r[0], r[1], r[2], blocks)))
         if len(blocks) < BLOCKS:                                                    # asks
             for said in (0, 1):
                 if any(x == (p, 'L', p) for x in opens):
@@ -96,13 +99,13 @@ def run(rule, mode, forget):
             for b in n[5]:
                 if b[4] and goes(rule, n, b):
                     if h1(n, b): bad.setdefault('lost to a holder of H1', (s, name))
-                    elif mode == 'hand' and n[1][1] and any(x[2] == 'M' for x in n[3]) : bad.setdefault('lost to M, which has L open', (s, name))
+                    elif mode == 'hand' and n[1][1] and loaded(n, b[0]) and any(x[2] == 'M' for x in n[3]) : bad.setdefault('lost to M, which has L open', (s, name))
                     elif lives(n, b[1]): bad.setdefault('lost to who asked, through M', (s, name))
                     b = b[:4] + (0,)
                 elif b[4] and not h1(n, b):
                     bad.setdefault('stays with no holder of H1' + (', L still open' if any(x[1] == 'L' for x in n[3]) else ''), (s, name))
                 bl.append(b)
-            n = n[:5] + (tuple(bl),)
+            n = n[:3] + (tuple(sorted(n[3])), n[4], tuple(bl))
             if n not in seen: seen[n] = (s, name); todo.append(n)
     def path(e):
         s, names = e[0], [e[1]]
@@ -122,10 +125,10 @@ def circle():
         print('circle, X opens Y for %-8s X %s, Y %s' % (how + ':', 'goes' if not x else 'stays for ever', 'goes' if not y else 'stays for ever'))
 
 if __name__ == '__main__':
-    for mode in ('client', 'self', 'hand'):
+    for mode in sys.argv[1:] or ('client', 'self', 'hand'):
         for rule in ('asker', 'library', 'opened', 'count'):
             for forget in (0, 1):
                 n, bad = run(rule, mode, forget)
-                print('M opens L: %-6s rule: %-7s %-14s %6d states  %s' % (mode, rule, 'may not close' if forget else 'closes', n, 'nothing wrong' if not bad else ''))
+                sys.stdout.flush(); print('M opens L: %-6s rule: %-7s %-14s %6d states  %s' % (mode, rule, 'may not close' if forget else 'closes', n, 'nothing wrong' if not bad else ''))
                 for k, p in sorted(bad.items()): print('    %s\n        %s' % (k, p))
-    circle()
+    if not sys.argv[1:]: circle()

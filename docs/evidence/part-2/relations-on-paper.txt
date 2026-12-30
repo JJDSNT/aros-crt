@@ -1,0 +1,115 @@
+tests/part-2/model/relations.py, build machine, 2026-12-30. One shortest order for each kind of fault.
+M opens L: client rule: asker   closes           8592 states  
+    lost to a holder of H1
+        A opens L; A asks L; A closes L; A ends
+M opens L: client rule: asker   may not close   14804 states  
+    lost to a holder of H1
+        A opens L; A asks L; A ends
+M opens L: client rule: library closes           8592 states  
+    stays with no holder of H1
+        A opens L; A asks L said; A closes L; A ends
+M opens L: client rule: library may not close   14804 states  
+    stays with no holder of H1
+        A opens L; A asks L said; A closes L; A ends
+    stays with no holder of H1, L still open
+        A opens L; A asks L said; A ends
+M opens L: client rule: opened  closes           8942 states  nothing wrong
+M opens L: client rule: opened  may not close   15618 states  nothing wrong
+M opens L: client rule: count   closes           8942 states  nothing wrong
+M opens L: client rule: count   may not close   15290 states  
+    stays with no holder of H1, L still open
+        A opens L; A asks L said; A ends
+M opens L: self   rule: asker   closes          16876 states  
+    lost to a holder of H1
+        A opens L; A asks L; A closes L; A ends
+    stays with no holder of H1
+        A opens M; A asks M, M asks L said; A closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens M; A asks M, M asks L; A closes M; M unloaded; L unloaded; A opens L
+M opens L: self   rule: asker   may not close   30276 states  
+    lost to a holder of H1
+        A opens L; A asks L; A ends
+    stays with no holder of H1
+        A opens M; A asks M, M asks L said; A closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens L; A ends; B opens M; B asks M, M asks L said; B closes M; M unloaded
+M opens L: self   rule: library closes          16876 states  
+    lost to who asked, through M
+        A opens M; A asks M, M asks L; A closes M; M unloaded; L unloaded
+    stays with no holder of H1
+        A opens L; A asks L said; A closes L; A ends
+M opens L: self   rule: library may not close   30276 states  
+    lost to who asked, through M
+        A opens M; A asks M, M asks L; A closes M; M unloaded; L unloaded
+    stays with no holder of H1
+        A opens L; A asks L said; A closes L; A ends
+    stays with no holder of H1, L still open
+        A opens L; A asks L said; A ends
+M opens L: self   rule: opened  closes          19090 states  
+    lost to who asked, through M
+        A opens M; A asks M, M asks L said; A closes M; M unloaded
+M opens L: self   rule: opened  may not close   33970 states  
+    lost to who asked, through M
+        A opens M; A asks M, M asks L said; A closes M; M unloaded
+M opens L: self   rule: count   closes          19090 states  
+    lost to who asked, through M
+        A opens M; A asks M, M asks L said; A closes M; M unloaded
+M opens L: self   rule: count   may not close   33802 states  
+    lost to who asked, through M
+        A opens M; A asks M, M asks L said; A closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens L; A asks L said; A ends
+M opens L: hand   rule: asker   closes          17810 states  
+    lost to M, which has L open
+        A opens M; A asks M, M asks L said; A closes M; A ends
+    lost to a holder of H1
+        A opens L; A asks L; A closes L; A ends
+    stays with no holder of H1
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L said; B closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L said
+M opens L: hand   rule: asker   may not close   37052 states  
+    lost to M, which has L open
+        A opens M; A asks M, M asks L said; A ends
+    lost to a holder of H1
+        A opens L; A asks L; A ends
+    stays with no holder of H1
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L said; B closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens M; A calls M, M opens L; A ends; B opens M; B asks M, M asks L said
+M opens L: hand   rule: library closes          17810 states  
+    lost to who asked, through M
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L; B closes M; M unloaded; L unloaded
+    stays with no holder of H1
+        A opens L; A asks L said; A closes L; A ends
+    stays with no holder of H1, L still open
+        A opens M; A asks M, M asks L said; A closes M; A ends
+M opens L: hand   rule: library may not close   37052 states  
+    lost to who asked, through M
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L; B closes M; M unloaded; L unloaded
+    stays with no holder of H1
+        A opens L; A asks L said; A closes L; A ends
+    stays with no holder of H1, L still open
+        A opens L; A asks L said; A ends
+M opens L: hand   rule: opened  closes          18612 states  
+    lost to M, which has L open
+        A opens M; A asks M, M asks L said; A closes M; A ends
+    lost to who asked, through M
+        A opens M; A calls M, M opens L; A closes M; B opens M; B asks M, M asks L said; B closes M; M unloaded; A ends
+M opens L: hand   rule: opened  may not close   39454 states  
+    lost to M, which has L open
+        A opens M; A asks M, M asks L said; A ends
+    lost to who asked, through M
+        A opens M; A calls M, M opens L; A closes M; B opens M; B asks M, M asks L said; B closes M; M unloaded; A ends
+M opens L: hand   rule: count   closes          18452 states  
+    lost to who asked, through M
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L said; B closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens M; A asks M, M asks L said; A closes M; A ends
+M opens L: hand   rule: count   may not close   38502 states  
+    lost to who asked, through M
+        A opens M; A calls M, M opens L; A closes M; A ends; B opens M; B asks M, M asks L said; B closes M; M unloaded
+    stays with no holder of H1, L still open
+        A opens L; A asks L said; A ends
+circle, X opens Y for itself:  X stays for ever, Y stays for ever
+circle, X opens Y for program: X goes, Y goes

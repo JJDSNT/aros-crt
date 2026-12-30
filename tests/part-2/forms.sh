@@ -24,6 +24,7 @@ state() {       # FORM
 for f in ${ONLY:-one orig own shared}; do state $f & done
 wait
 C=$out/orig/C; "${gcc[@]}" "$here/pz.c" -o "$C/pz" -lpng -lz1 & "${gcc[@]}" -I"$g/s-one" "$here/suse.c" "$g"/s-one/sone_*stub.c -o "$C/suse" & 
+"${gcc[@]}" -I"$g/s-one" "$here/streams.c" "$g"/s-one/sone_*stub.c -o "$C/streams" &
 CC="$PAIR/crosstools/x86_64-aros-gcc" SDK=$SDK bash "$here/mlib.sh" "$out/orig" "$gm" & wait
 [ -z "${ONLY:-}" ] || { rm -rf "${g:?}"; exit 0; }
 for f in own shared zs ps; do cp "$C"/* "$out/$f/C/"; cp "$out"/orig/Libs/{mlib,s*}.library "$out/$f/Libs/"; done

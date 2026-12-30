@@ -1,0 +1,1086 @@
+diff --git a/compiler/crt/posixc/__fdesc.c b/compiler/crt/posixc/__fdesc.c
+index 4e8fd59c..f52a9c59 100644
+--- a/compiler/crt/posixc/__fdesc.c
++++ b/compiler/crt/posixc/__fdesc.c
+@@ -117,11 +117,8 @@ int __getfdslots(void)
+     return FD_SLOTS(PosixCBase);
+ }
+ 
+-fdesc *__getfdesc(register int fd)
++fdesc *__getfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *state, int fd)
+ {
+-    struct PosixCIntBase *PosixCBase =
+-        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *local;
+ 
+     /* Read the slot count and array entry atomically w.r.t. a grow. */
+@@ -153,6 +150,14 @@ fdesc *__getfdesc(register int fd)
+     return local;
+ }
+ 
++fdesc *__getfdesc(register int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++    return __getfdesc_in(PosixCBase, __posixc_stateoffd(PosixCBase, fd), fd);
++}
++
+ const struct fd_hooks *__getfdhooks(int fd, APTR *datap)
+ {
+     struct PosixCIntBase *PosixCBase =
+@@ -181,18 +186,11 @@ const struct fd_hooks *__getfdhooks(int fd, APTR *datap)
+     return hooks;
+ }
+ 
+-void __setfdesc(register int fd, fdesc *desc)
++static void setfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *state, int fd, fdesc *desc)
+ {
+-    struct PosixCIntBase *PosixCBase =
+-        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-
+-    /* FIXME: Check if fd is in valid range... */
+-    if (fd < 0)
+-        return;
+ 
+     /* Publish the slot pointer under the table guard so a concurrent grow
+        (which reallocates the array) cannot write into a stale array. */
+-    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *old;
+ 
+     ObtainSemaphore(&state->fd_sem);
+@@ -218,25 +216,42 @@ void __setfdesc(register int fd, fdesc *desc)
+     }
+ }
+ 
++void __setfdesc(register int fd, fdesc *desc)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++    /* FIXME: Check if fd is in valid range... */
++    if (fd >= 0)
++        setfdesc_in(PosixCBase, __posixc_stateoffd(PosixCBase, fd), fd, desc);
++}
++
+ /* Take a descriptor out of the table and give the number back, in one step.
+    Two Tasks that close the same number cannot both get it. The caller owns
+    the result. NULL if the number is no posixc descriptor. */
+-fdesc *__takefdesc(int fd)
++fdesc *__takefdesc_in(struct __posixc_state *state, int fd)
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
+-    struct __posixc_state *state = __posixc_stateoffd(PosixCBase, fd);
+     fdesc *desc;
+ 
+     ObtainSemaphore(&state->fd_sem);
+-    desc = __getfdesc(fd);
++    desc = __getfdesc_in(PosixCBase, state, fd);
+     if (desc)
+-        __setfdesc(fd, NULL);
++        setfdesc_in(PosixCBase, state, fd, NULL);
+     ReleaseSemaphore(&state->fd_sem);
+ 
+     return desc;
+ }
+ 
++fdesc *__takefdesc(int fd)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++
++    return __takefdesc_in(__posixc_stateoffd(PosixCBase, fd), fd);
++}
++
+ /* Look a descriptor up and count one more user of what it refers to, in one
+    step, so that a close() of the number cannot come in between. The caller
+    gives the reference to a descriptor or to __fcb_drop(). */
+diff --git a/compiler/crt/posixc/__fdesc.h b/compiler/crt/posixc/__fdesc.h
+index 187ef14f..66631387 100644
+--- a/compiler/crt/posixc/__fdesc.h
++++ b/compiler/crt/posixc/__fdesc.h
+@@ -129,6 +129,10 @@ void __setfdarraybase(struct PosixCIntBase *PosixCBase2);
+ fdesc *__getfdesc(register int fd);
+ void __setfdesc(register int fd, fdesc *fdesc);
+ fdesc *__takefdesc(int fd);
++struct __posixc_state;
++struct PosixCIntBase;
++fdesc *__getfdesc_in(struct PosixCIntBase *PosixCBase, struct __posixc_state *state, int fd);
++fdesc *__takefdesc_in(struct __posixc_state *state, int fd);
+ fcb *__retainfd(int fd);
+ void __fcb_drop(fcb *f);
+ void __fcb_loan_ends(fcb *f);
+diff --git a/compiler/crt/posixc/__fseeko.c b/compiler/crt/posixc/__fseeko.c
+index 8b2049d6..bad12f09 100644
+--- a/compiler/crt/posixc/__fseeko.c
++++ b/compiler/crt/posixc/__fseeko.c
+@@ -32,7 +32,7 @@ int __fseeko64 (
+     QUAD finalseekposition = 0;
+     QUAD eofposition = 0;
+     BPTR fh = BNULL;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/__ftello.c b/compiler/crt/posixc/__ftello.c
+index a8695d30..39a9117a 100644
+--- a/compiler/crt/posixc/__ftello.c
++++ b/compiler/crt/posixc/__ftello.c
+@@ -18,7 +18,7 @@ off64_t __ftello64(FILE *stream)
+ {
+     QUAD cnt;
+     BPTR fh;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/__state.c b/compiler/crt/posixc/__state.c
+index 69d848dd..6d34a804 100644
+--- a/compiler/crt/posixc/__state.c
++++ b/compiler/crt/posixc/__state.c
+@@ -6,6 +6,7 @@
+ #include LC_LIBDEFS_FILE         /* __GM_GetBaseParent() */
+ #include "__posixc_intbase.h"
+ #include "__vfork.h"
++#include "__stdio.h"
+ #include <aros/symbolsets.h>
+ #include <aros/asmcall.h>
+ #include <exec/memory.h>
+@@ -86,6 +87,37 @@ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int
+     return s ? s : own;
+ }
+ 
++struct __posixc_state *__posixc_stateofstream(struct PosixCIntBase *PosixCBase, FILE *stream, struct __posixc_state **whose)
++{
++    FILENODE *fn = FILE2FILENODE(stream), *n;
++    struct __posixc_state *opener = STATE(PosixCBase), *s;
++    BOOL childs;
++
++    if (fn->who != opener->id)          /* one's own: as ever */
++    {
++        /* Somebody else's. He may be over and this memory another's by now: nothing in it counts before the stream is found with him */
++        opener = NULL;
++        ObtainSemaphoreShared(&statesem);
++        ForeachNode(&states, s)
++        {
++            if (s->id != fn->who)
++                continue;
++            ObtainSemaphore(&s->fd_sem);
++            ForeachNode(&s->stdio_files, n)
++                if (n == fn)
++                    opener = s;
++            ReleaseSemaphore(&s->fd_sem);
++        }
++        s = find(CurrentTaskRun());
++        childs = opener && s && s->of == opener;    /* a child of vfork() has its parent's streams, on numbers of its own */
++        ReleaseSemaphore(&statesem);
++        if (opener && !childs && stream->fd > STDERR_FILENO && has(opener, stream->fd))
++            return *whose = opener;
++    }
++    *whose = opener;
++    return opener ? __posixc_stateoffd(PosixCBase, stream->fd) : NULL;
++}
++
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but)
+ {
+     struct __posixc_state *s;
+diff --git a/compiler/crt/posixc/__state.h b/compiler/crt/posixc/__state.h
+index 397152db..b5fc0fb5 100644
+--- a/compiler/crt/posixc/__state.h
++++ b/compiler/crt/posixc/__state.h
+@@ -17,6 +17,7 @@
+ #include <dos/bptr.h>
+ #include <sys/types.h>
+ #include <signal.h>
++#include <stdio.h>
+ 
+ struct _fdesc;
+ struct vfork_data;
+@@ -51,6 +52,10 @@ struct __posixc_state *__posixc_stateof(struct PosixCIntBase *PosixCBase);
+ 
+ /* The state in which this number has its meaning for the calling task. For a number that nobody has: STATE(base) */
+ struct __posixc_state *__posixc_stateoffd(struct PosixCIntBase *PosixCBase, int fd);
++/* The state in whose table the number of this stream is: of whoever opened it, wherever it is used. NULL: he is over, or has closed it.
++   0, 1, 2, a child of vfork(), and a stream on a number that the opener does not have (fdopen()): as __posixc_stateoffd().
++   whose: who opened it, or NULL. It is his: he can be asked for it wherever he is, and it ends with him */
++struct __posixc_state *__posixc_stateofstream(struct PosixCIntBase *PosixCBase, FILE *stream, struct __posixc_state **whose);
+ /* Does a loaded library, other than the one of this state, have this number? */
+ BOOL __posixc_fdofmodule(int fd, struct __posixc_state *but);
+ /* In __fdesc.c: 0, 1, 2 of a program that has no C library, as dos.library has them now */
+diff --git a/compiler/crt/posixc/__stdio.c b/compiler/crt/posixc/__stdio.c
+index 09e7eec5..74374c60 100644
+--- a/compiler/crt/posixc/__stdio.c
++++ b/compiler/crt/posixc/__stdio.c
+@@ -121,7 +121,7 @@ FILE *__stdio_file(int fd, int oflags)
+ 
+     if (!fn)
+         return NULL;
+-    fn->state = state;
++    fn->who = state->id;
+     ObtainSemaphore(&state->fd_sem);
+     AddTail((struct List *)&state->stdio_files, (struct Node *)fn);
+     ReleaseSemaphore(&state->fd_sem);
+@@ -130,6 +130,15 @@ FILE *__stdio_file(int fd, int oflags)
+     return FILENODE2FILE(fn);
+ }
+ 
++fdesc *__getstreamfdesc(FILE *stream)
++{
++    struct PosixCIntBase *PosixCBase =
++        (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *whose, *state = __posixc_stateofstream(PosixCBase, stream, &whose);
++
++    return state ? __getfdesc_in(PosixCBase, state, stream->fd) : NULL;
++}
++
+ static FILE *__stdio_standard(int fd, int default_flags)
+ {
+     fdesc *desc = __getfdesc(fd);
+diff --git a/compiler/crt/posixc/__stdio.h b/compiler/crt/posixc/__stdio.h
+index 1bf3f65d..04f4a055 100644
+--- a/compiler/crt/posixc/__stdio.h
++++ b/compiler/crt/posixc/__stdio.h
+@@ -22,10 +22,12 @@
+ #define __POSIXC_STDIO_RDWR   __POSIXC_STDIO_WRITE | __POSIXC_STDIO_READ
+ #define __POSIXC_STDIO_APPEND 0x0010L
+ 
++struct __posixc_state;
++
+ typedef struct
+ {
+     struct MinNode Node;
+-    struct __posixc_state *state;   /* who opened it: the stream says so itself */
++    IPTR who;                       /* who opened it, by name: an address could be the next one's */
+     FILE File;
+ } FILENODE;
+ 
+@@ -35,6 +37,8 @@ typedef struct
+ /* Allocate a FILE wrapper without validating or changing its descriptor. */
+ extern FILE *__stdio_file(int fd, int oflags);
+ 
++/* TEST BUILD: the descriptor of a stream, asked of the stream. NULL: closed, or its opener is over */
++extern struct _fdesc *__getstreamfdesc(FILE *stream);
+ extern int __smode2oflags(const char *mode);
+ extern int __oflags2sflags(int oflags);
+ 
+diff --git a/compiler/crt/posixc/fclose.c b/compiler/crt/posixc/fclose.c
+index 463494e7..58bfcda2 100644
+--- a/compiler/crt/posixc/fclose.c
++++ b/compiler/crt/posixc/fclose.c
+@@ -8,6 +8,8 @@
+ #include <proto/dos.h>
+ #include <stdlib.h>
+ #include <unistd.h>
++#include <errno.h>
++#include "__fdesc.h"
+ #include "__stdio.h"
+ 
+ #include "__posixc_intbase.h"
+@@ -48,21 +50,33 @@
+ {
+     struct PosixCIntBase *PosixCBase =
+         (struct PosixCIntBase *)__aros_getbase_PosixCBase();
++    struct __posixc_state *whose, *state = __posixc_stateofstream(PosixCBase, stream, &whose);
++    fdesc *desc;
+     FILENODE * fn;
+ 
+-    if (close(stream->fd) == -1)
++    if (!state)                         /* closed already, or its opener is over: the number may be another file's by now */
++    {
++        errno = EBADF;
++        return EOF;
++    }
++    if ((desc = __takefdesc_in(state, stream->fd)))
++    {
++        __fcb_drop(desc->fcb);
++        __free_fdesc(desc);
++    }
++    else if (close(stream->fd) == -1)   /* no file of ours: a socket */
+         return EOF;
+ 
+     fn = FILE2FILENODE (stream);
+     /* The child of vfork() closes its own number. The stream is its parent's, who still has it */
+-    if (fn->state == STATE(PosixCBase)->of)
++    if (whose == STATE(PosixCBase)->of)
+         return 0;
+ 
+-    ObtainSemaphore(&fn->state->fd_sem);
++    ObtainSemaphore(&whose->fd_sem);
+     Remove ((struct Node *)fn);
+-    ReleaseSemaphore(&fn->state->fd_sem);
++    ReleaseSemaphore(&whose->fd_sem);
+ 
+-    FreePooled(fn->state->internalpool, fn, sizeof(FILENODE));
++    FreePooled(whose->internalpool, fn, sizeof(FILENODE));
+ 
+     return 0;
+ } /* fclose */
+diff --git a/compiler/crt/posixc/fflush.c b/compiler/crt/posixc/fflush.c
+index 6a89be91..d7608f0e 100644
+--- a/compiler/crt/posixc/fflush.c
++++ b/compiler/crt/posixc/fflush.c
+@@ -65,7 +65,7 @@
+         {
+             if (fn->File.flags & __POSIXC_STDIO_WRITE)
+             {
+-                fdesc *fdesc = __getfdesc(fn->File.fd);
++                fdesc *fdesc = __getstreamfdesc(&fn->File);
+ 
+                 if (!fdesc)
+                 {
+@@ -88,7 +88,7 @@
+     }
+     else
+     {
+-        fdesc *fdesc = __getfdesc(stream->fd);
++        fdesc *fdesc = __getstreamfdesc(stream);
+ 
+         if (!fdesc)
+         {
+diff --git a/compiler/crt/posixc/fgetc.c b/compiler/crt/posixc/fgetc.c
+index c2e8fe82..f1902372 100644
+--- a/compiler/crt/posixc/fgetc.c
++++ b/compiler/crt/posixc/fgetc.c
+@@ -51,7 +51,7 @@
+ int  fgetc (   FILE * stream)
+ {
+     int c;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fgets.c b/compiler/crt/posixc/fgets.c
+index e5fbfd62..db7fbd86 100644
+--- a/compiler/crt/posixc/fgets.c
++++ b/compiler/crt/posixc/fgets.c
+@@ -61,7 +61,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fputc.c b/compiler/crt/posixc/fputc.c
+index 2c1d06c3..45c35883 100644
+--- a/compiler/crt/posixc/fputc.c
++++ b/compiler/crt/posixc/fputc.c
+@@ -45,7 +45,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fputs.c b/compiler/crt/posixc/fputs.c
+index cf481520..05f1e53d 100644
+--- a/compiler/crt/posixc/fputs.c
++++ b/compiler/crt/posixc/fputs.c
+@@ -43,7 +43,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fread.c b/compiler/crt/posixc/fread.c
+index e6a0ee4a..44bd9a53 100644
+--- a/compiler/crt/posixc/fread.c
++++ b/compiler/crt/posixc/fread.c
+@@ -58,7 +58,7 @@
+     if (size == 0 || nblocks == 0)
+         return 0;
+ 
+-    fdesc = __getfdesc(stream->fd);
++    fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/ftell.c b/compiler/crt/posixc/ftell.c
+index 91fe095c..08b81240 100644
+--- a/compiler/crt/posixc/ftell.c
++++ b/compiler/crt/posixc/ftell.c
+@@ -46,7 +46,7 @@
+ {
+     QUAD cnt;
+     BPTR fh;
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/fwrite.c b/compiler/crt/posixc/fwrite.c
+index 4042f8cd..a8d64bcd 100644
+--- a/compiler/crt/posixc/fwrite.c
++++ b/compiler/crt/posixc/fwrite.c
+@@ -53,7 +53,7 @@
+           buf, size, nblocks, stream
+     ));
+ 
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/setvbuf.c b/compiler/crt/posixc/setvbuf.c
+index 2a2dff3a..eb49f445 100644
+--- a/compiler/crt/posixc/setvbuf.c
++++ b/compiler/crt/posixc/setvbuf.c
+@@ -99,7 +99,7 @@
+             return EOF;
+     }
+ 
+-    desc = __getfdesc(stream->fd);
++    desc = __getstreamfdesc(stream);
+     if (!desc)
+     {
+         errno = EBADF;
+diff --git a/compiler/crt/posixc/ungetc.c b/compiler/crt/posixc/ungetc.c
+index 2f0a47da..39066a9a 100644
+--- a/compiler/crt/posixc/ungetc.c
++++ b/compiler/crt/posixc/ungetc.c
+@@ -51,7 +51,7 @@
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/vfprintf.c b/compiler/crt/posixc/vfprintf.c
+index 3231b0f8..37326778 100644
+--- a/compiler/crt/posixc/vfprintf.c
++++ b/compiler/crt/posixc/vfprintf.c
+@@ -70,7 +70,7 @@ static int __putc(int c, void *fh);
+ 
+ ******************************************************************************/
+ {
+-    fdesc *fdesc = __getfdesc(stream->fd);
++    fdesc *fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/posixc/vfscanf.c b/compiler/crt/posixc/vfscanf.c
+index aa8bab5e..5ce7f85c 100644
+--- a/compiler/crt/posixc/vfscanf.c
++++ b/compiler/crt/posixc/vfscanf.c
+@@ -103,7 +103,7 @@ static int __ungetc(int c, void *_h);
+     struct __vfscanf_handle h;
+     
+     h.stream = stream;
+-    h.fdesc  = __getfdesc(stream->fd);
++    h.fdesc  = __getstreamfdesc(stream);
+ 
+     if (!h.fdesc)
+     {
+@@ -118,7 +118,7 @@ static int __ungetc(int c, void *_h);
+ #else
+     fdesc *fdesc;
+     
+-    fdesc = __getfdesc(stream->fd);
++    fdesc = __getstreamfdesc(stream);
+ 
+     if (!fdesc)
+     {
+diff --git a/compiler/crt/stdc/__memalign.h b/compiler/crt/stdc/__memalign.h
+index 8532680b..646319f5 100644
+--- a/compiler/crt/stdc/__memalign.h
++++ b/compiler/crt/stdc/__memalign.h
+@@ -23,7 +23,5 @@
+ struct __stdc_memctx;
+ #define MALLOC_FROM(mem) (((struct __stdc_memctx **)((unsigned char *)(mem) - MALLOC_HDRSIZE))[1])
+ void *__stdc_malloc_from(struct __stdc_memctx *from, size_t size);
+-/* another object in place of old, with the same right: who asked for it, and for whom it stays, is not changed by who enlarges it */
+-void *__stdc_malloc_as(struct __stdc_memctx *from, size_t size, void *old);
+ void __stdc_free_to(struct __stdc_memctx *from, unsigned char *mem, size_t size);
+ #endif
+diff --git a/compiler/crt/stdc/__stdc_child.c b/compiler/crt/stdc/__stdc_child.c
+index f0fe75fc..ae48f0af 100644
+--- a/compiler/crt/stdc/__stdc_child.c
++++ b/compiler/crt/stdc/__stdc_child.c
+@@ -109,11 +109,7 @@ int *__stdc_childerrno(struct Task *me)
+     case 0:
+         if (!(c = AllocVec(sizeof(*c) + _SIGMAX * sizeof(struct signal_func_data), MEMF_PUBLIC | MEMF_CLEAR)))
+             return NULL;
+-        /* Form A: a memory in its own name. Form B, for comparison: the program's. The switch is for the experiment only */
+-        Forbid();
+-        i = FindSemaphore("crt.slice.heap-b") != NULL;
+-        Permit();
+-        if (!(c->cc_Mem = __stdc_mem_use(id, i ? __stdc_memof(StdCBase) : NULL)))
++        if (!(c->cc_Mem = __stdc_mem_use()))
+         {
+             FreeVec(c);
+             return NULL;
+@@ -160,7 +156,6 @@ int *__stdc_childerrno(struct Task *me)
+         __stdc_children--;
+         ReleaseSemaphore(&childsem);
+         __stdc_mem_unuse(c->cc_Mem);
+-        __stdc_mem_ends(c->cc_Id);
+         FreeVec(c);
+         c = NULL;
+         break;
+diff --git a/compiler/crt/stdc/__stdc_child.h b/compiler/crt/stdc/__stdc_child.h
+index 3f60953e..312f5880 100644
+--- a/compiler/crt/stdc/__stdc_child.h
++++ b/compiler/crt/stdc/__stdc_child.h
+@@ -44,9 +44,8 @@ static inline struct __stdc_memctx *__stdc_memof(struct StdCIntBase *StdCBase)
+     struct __stdc_child *c = __stdc_childof(StdCBase);
+     return c ? c->cc_Mem : StdCBase->memctx;
+ }
+-struct __stdc_memctx *__stdc_mem_use(IPTR id, struct __stdc_memctx *same);     /* same: that one, instead of the one in the name id */
++struct __stdc_memctx *__stdc_mem_use(void);                 /* of the program that calls vfork() */
+ void __stdc_mem_unuse(struct __stdc_memctx *ctx);
+-void __stdc_mem_ends(IPTR id);
+ 
+ #define OWN(base) (__stdc_ownof(base))
+ void __callexitfuncs_of(struct StdCIntBase *StdCBase);
+diff --git a/compiler/crt/stdc/__stdc_intbase.h b/compiler/crt/stdc/__stdc_intbase.h
+index 0a72956a..aeb00968 100644
+--- a/compiler/crt/stdc/__stdc_intbase.h
++++ b/compiler/crt/stdc/__stdc_intbase.h
+@@ -55,7 +55,6 @@ struct __stdc_memctx {
+     APTR                pool;           /* NULL, a library's: its blocks one by one from the system, in list */
+     struct SignalSemaphore sem;
+     struct MinList      list;
+-    IPTR                loader;
+     struct StdCIntBase  *program;       /* the opening with the program's exit point, from its startup code */
+     /* __locale.c: the program's global locale, set up by its first base */
+     struct __locale     lc_global;
+@@ -130,7 +129,7 @@ struct StdCIntBase {
+     /* malloc.c: pool shared per program */
+     struct __stdc_memctx        *memctx;
+     /* a library was opened, but there was no memory for its context: malloc() tries again. Nobody is refused an opening for it */
+-    IPTR                        late_run, late_loader;
++    IPTR                        late_run;
+     struct __locale             lc_own;
+ 
+     /* __stdc_startup.c: how exit() ends a task other than the program's */
+diff --git a/compiler/crt/stdc/life_core.c b/compiler/crt/stdc/life_core.c
+index c753971d..833fe3c0 100644
+--- a/compiler/crt/stdc/life_core.c
++++ b/compiler/crt/stdc/life_core.c
+@@ -16,15 +16,13 @@ static inline BOOL last(LONG *p) { UBYTE last; __asm__ __volatile__ ("subq.l #1,
+ static inline void more(LONG *p) { __atomic_add_fetch(p, 1, __ATOMIC_RELAXED); }
+ static inline BOOL last(LONG *p) { return __atomic_sub_fetch(p, 1, __ATOMIC_ACQ_REL) == 0; }
+ #endif
+-static void new_(struct MinList *l) { SUCC(l) = (N *)&l->mlh_Tail; PRED(l) = 0; *(NP *)&l->mlh_TailPred = (N *)l; }
+ static void put(struct MinList *l, struct MinNode *n) { N *tail = (N *)&l->mlh_Tail, *last = PRED(tail); SUCC(n) = tail; PRED(n) = last; SUCC(last) = (N *)n; PRED(tail) = (N *)n; }
+ static void out(struct MinNode *n) { N *s = SUCC(n), *p = PRED(n); SUCC(p) = s; PRED(s) = p; }
+-static int empty(struct MinList *l) { return !SUCC(HEAD(l)); }
+ 
+ void life_Begin(struct MinList *all, struct Life *life, IPTR id, BOOL module)
+ {
+-    life->li_Id = id; life->li_Module = module; life->li_Each = 0; life->li_Held = 0; life->li_Uses = 0; life->li_Blocks = 1; life->li_First.lh_Who = 0;
+-    new_(&life->li_Holds); put(all, &life->li_Node);
++    life->li_Id = id; life->li_Held = module ? id : 0; life->li_Uses = 0; life->li_Blocks = 1;
++    put(all, &life->li_Node);
+ }
+ 
+ struct Life *life_Find(struct MinList *all, IPTR id)
+@@ -34,88 +32,29 @@ struct Life *life_Find(struct MinList *all, IPTR id)
+     return 0;
+ }
+ 
+-static struct LifeHold *holds(struct Life *life, IPTR who)
+-{
+-    struct LifeHold *h;
+-    EACH(&life->li_Holds, h) if (h->lh_Who == who) return h;
+-    return 0;
+-}
+-
+-BOOL life_Holds(struct MinList *all, struct Life *life, struct LifeHold *room, IPTR who)
+-{
+-    if (!who || who == life->li_Id || holds(life, who)) return FALSE;
+-    if (room) room->lh_Spare = 1;
+-    else if (life->li_First.lh_Who) return FALSE;
+-    else { room = &life->li_First; room->lh_Spare = 0; }
+-    room->lh_Who = who; put(&life->li_Holds, &room->lh_Node);
+-    return TRUE;
+-}
+-
+-static void drop(struct Life *life, struct LifeHold *h, struct LifeOver *over)
+-{
+-    out(&h->lh_Node);
+-    if (h->lh_Spare) put(&over->lo_Holds, &h->lh_Node); else h->lh_Who = 0;
+-}
+-
+-static void over_(struct Life *life, struct LifeOver *over)
+-{
+-    struct LifeHold *h;
+-    out(&life->li_Node);
+-    while (!empty(&life->li_Holds)) { h = (struct LifeHold *)HEAD(&life->li_Holds); drop(life, h, over); }
+-    put(&over->lo_Lives, &life->li_Node);
+-}
+-
+ /* Rule 3 */
+-static void check(struct Life *life, struct LifeOver *over)
++static void check(struct Life *life, struct MinList *over)
+ {
+-    if (!life->li_Id && !life->li_Uses && ((!life->li_Each && !life->li_Held && empty(&life->li_Holds)) || __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0)) over_(life, over);
++    if (!life->li_Id && !life->li_Uses && (!life->li_Held || __atomic_load_n(&life->li_Blocks, __ATOMIC_ACQUIRE) == 0)) { out(&life->li_Node); put(over, &life->li_Node); }
+ }
+ 
+-void life_Unheld(struct Life *life, struct LifeOver *over) { life->li_Held = 0; check(life, over); }
+-
+ void life_Use(struct Life *life) { life->li_Uses++; }
+ 
+-void life_Unuse(struct MinList *all, struct Life *life, BOOL pass, struct LifeOver *over)
++void life_Unuse(struct Life *life, struct MinList *over)
+ {
+-    IPTR id = life->li_Id;
+     if (--life->li_Uses) return;
+-    if (life->li_Module) check(life, over);
+-    else { over_(life, over); life_Ends(all, id, pass, over); }
++    if (!life->li_Held) life->li_Id = 0;        /* a program. A module that is loaded is held, by itself if by nobody else */
++    check(life, over);
+ }
+ 
+-void life_Ends(struct MinList *all, IPTR id, BOOL pass, struct LifeOver *over)
+-{
+-    struct Life *own = life_Find(all, id), *l, *next;
+-    struct LifeHold *h, *other; IPTR heir;
+-
+-    if (!id) return;
+-    for (l = (struct Life *)HEAD(all); (next = (struct Life *)SUCC(l)); l = next)
+-    {
+-        if (l == own || !(h = holds(l, id))) continue;
+-        heir = pass && own ? own->li_First.lh_Who : 0;
+-        if (heir && h == &l->li_First && (other = holds(l, heir))) { drop(l, other, over); }     /* the first place says who had loaded it */
+-        if (heir && heir != l->li_Id && !holds(l, heir)) h->lh_Who = heir;
+-        else { drop(l, h, over); check(l, over); }
+-    }
+-    if (own && own->li_Module) { own->li_Id = 0; last(&own->li_Blocks); check(own, over); }
+-}
++void life_Ends(struct Life *life, struct MinList *over) { life->li_Id = 0; last(&life->li_Blocks); check(life, over); }
++void life_Unheld(struct Life *life, struct MinList *over) { life->li_Held = 0; check(life, over); }
+ 
+ void life_Out(struct Life *life) { more(&life->li_Blocks); }
+ BOOL life_Back(struct Life *life) { return last(&life->li_Blocks); }
+ 
+-void life_Last(struct MinList *all, struct Life *life, struct LifeOver *over)
++void life_Last(struct MinList *all, struct Life *life, struct MinList *over)
+ {
+     struct Life *l;
+     EACH(all, l) if (l == life) { check(life, over); return; }
+ }
+-
+-/* Rule 5. An ended memory that nobody holds: what was asked for in the name of somebody who lives stays, block by block */
+-void life_Sweep(struct MinList *all, struct Life *life, struct MinList *blocks, struct LifeOver *over)
+-{
+-    struct LifeBlock *b, *next;
+-
+-    if (!life->li_Each || life->li_Id || life->li_Uses || life->li_Held || !empty(&life->li_Holds)) return;
+-    for (b = (struct LifeBlock *)HEAD(blocks); (next = (struct LifeBlock *)SUCC(b)); b = next)
+-        if (!life_Find(all, b->lb_Who)) { out(&b->lb_Node); put(&over->lo_Blocks, &b->lb_Node); last(&life->li_Blocks); }
+-    check(life, over);
+-}
+diff --git a/compiler/crt/stdc/life_core.h b/compiler/crt/stdc/life_core.h
+index 57834cf8..28277f59 100644
+--- a/compiler/crt/stdc/life_core.h
++++ b/compiler/crt/stdc/life_core.h
+@@ -3,45 +3,31 @@
+  *   1. A program's memory goes with the last base that uses it.
+  *   2. A module's memory stays while the module is loaded, whether a base uses it or not.
+  *   3. After that it stays as long as a base uses it, or as long as somebody holds it AND a block is out.
+- *   4. A holder is put down with life_Holds(). WHO is put down is not decided here: the one who had loaded the module, or whom the caller names.
+- *      A holder counts until life_Ends() for him. If he is a module himself, and only if the caller says so (pass), the one in HIS record
+- *      takes his place: who had loaded him. That one has perhaps never opened the library: a question of the contract, so not decided here.
+- *   5. If the caller says so (li_Each), each block is asked for itself: it also stays as long as the one lives in whose name it was asked for.
+- *      That needs no room but in the block. Then life_Sweep() has to be called for every memory after each end.
+- *   6. The memory of a module may be held by all who opened it (li_Held). Who they are is known elsewhere, and asked there: life_Unheld() says that none is left.
+- * The caller holds one lock around all calls but life_Out() and life_Back(). What is over is handed back in a list, to be given back without the lock. */
++ *      Who holds it are all who had opened the module. That is known elsewhere, and asked there: life_Unheld() says that none is left.
++ * So a memory goes as a whole, and no block has to say who asked for it.
++ * The caller holds one lock around all calls but life_Out() and life_Back(). What is over is put into his list, to be given back without the lock. */
+ #ifndef LIFE_CORE_H
+ #define LIFE_CORE_H
+ #include <exec/types.h>
+ #include <exec/lists.h>
+ 
+-struct Life;
+-struct LifeHold { struct MinNode lh_Node; IPTR lh_Who; UBYTE lh_Spare; };       /* lh_Spare: from the caller, and goes back to him */
+ struct Life
+ {
+     struct MinNode      li_Node;
+     IPTR                li_Id;          /* the number of who owns it; 0: that one has ended                  */
+-    struct MinList      li_Holds;
+-    struct LifeHold     li_First;       /* room for one, so that the first can not fail                      */
++    IPTR                li_Held;        /* the number of the module; 0: nobody is left who had opened it     */
+     LONG                li_Uses;        /* bases                                                             */
+     LONG                li_Blocks;      /* out, and one for the owner himself                                */
+-    IPTR                li_Held;        /* rule 6: the number of the module, 0: not held in this way         */
+-    UBYTE               li_Module;
+-    UBYTE               li_Each;        /* rule 5                                                            */
+ };
+-struct LifeBlock { struct MinNode lb_Node; IPTR lb_Who; };                      /* in front of a block, rule 5. lb_Who 0: nobody but the owner */
+-struct LifeOver { struct MinList lo_Lives, lo_Holds, lo_Blocks; };              /* what the caller has to give back */
+ 
+ void life_Begin(struct MinList *all, struct Life *life, IPTR id, BOOL module);
+ struct Life *life_Find(struct MinList *all, IPTR id);
+-BOOL life_Holds(struct MinList *all, struct Life *life, struct LifeHold *room, IPTR who);  /* room NULL: the one in the record. FALSE: room not used */
+ void life_Use(struct Life *life);
+-void life_Unuse(struct MinList *all, struct Life *life, BOOL pass, struct LifeOver *over);
+-void life_Ends(struct MinList *all, IPTR id, BOOL pass, struct LifeOver *over);
+-void life_Unheld(struct Life *life, struct LifeOver *over);                     /* rule 6. life may be gone afterwards              */
++/* life may be gone after each of these */
++void life_Unuse(struct Life *life, struct MinList *over);
++void life_Ends(struct Life *life, struct MinList *over);                        /* the module is unloaded                           */
++void life_Unheld(struct Life *life, struct MinList *over);
+ void life_Out(struct Life *life);                                               /* before a block is handed out                     */
+ BOOL life_Back(struct Life *life);                                              /* after it came back. TRUE: call life_Last()       */
+-void life_Last(struct MinList *all, struct Life *life, struct LifeOver *over);  /* life may be gone already                         */
+-/* rule 5. blocks: all of this memory; nobody else may touch that list meanwhile. life may be gone afterwards */
+-void life_Sweep(struct MinList *all, struct Life *life, struct MinList *blocks, struct LifeOver *over);
++void life_Last(struct MinList *all, struct Life *life, struct MinList *over);   /* life may be gone already                         */
+ #endif
+diff --git a/compiler/crt/stdc/malloc.c b/compiler/crt/stdc/malloc.c
+index 01ef5a06..50f386e6 100644
+--- a/compiler/crt/stdc/malloc.c
++++ b/compiler/crt/stdc/malloc.c
+@@ -73,9 +73,9 @@ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase);
+     return __stdc_malloc_from(ctx, size);
+ } /* malloc */
+ 
+-/* Every program, every loaded library and every child of vfork() has a memory, found by its name (CurrentTaskRun()).
++/* Every program and every loaded library has a memory, found by its name (CurrentTaskRun()). A child of vfork() asks in that of its program.
+    Who asks is told by the finders; where a block belongs, by the block; how long the memory stays, by life_core.c:
+-   that one knows names, and neither tasks nor children nor programs. */
++   that one knows names, and neither tasks nor children nor programs; who has opened a library, by lddemon. */
+ extern APTR TaskResBase;
+ static struct MinList __stdc_memctxs;
+ static struct SignalSemaphore __stdc_memsem;
+@@ -83,50 +83,18 @@ static volatile LONG __stdc_memask;     /* TNA_UNHELD was heard, and the lock wa
+ struct LDDemonBase *ldBase;                            /* lddemon.resource, so named by its headers */
+ #define MEM(life) ((struct __stdc_memctx *)(life))
+ 
+-/* TEST BUILD, slice 3: who holds what a maker (a library, a child of vfork()) has left behind? One value for both, set by tests/part-2/holder.c.
+-   0 nobody   1 who had it made (loaded it, or called vfork())   2 in whose name each block was asked for   4 who opened it: lddemon knows them.
+-   16: the child is left out and nobody holds what is its (17: slices 1 and 2). Without a value: 10.
+-   8: for memory a child of vfork() is no maker. Until exec() it runs the code of its program, in the memory of its program, and asks in its name */
+-#define HOLD_MAKER 1
+-#define HOLD_ASKED 2
+-#define HOLD_OPENER 4
+-#define HOLD_SAMECHILD 8
+-#define HOLD_NOCHILD 16
+-#ifndef HOLD_DEFAULT
+-#define HOLD_DEFAULT (HOLD_ASKED | HOLD_SAMECHILD)
+-#endif
+-static int __stdc_hold(void)
+-{
+-    struct SignalSemaphore *s;
+-    int v;
+-
+-    Forbid();
+-    s = FindSemaphore("crt.slice.holder");
+-    v = s ? s->ss_Link.ln_Pri : HOLD_DEFAULT;
+-    Permit();
+-    return v;
+-}
+-#define PASS ((__stdc_hold() & HOLD_MAKER) != 0)
+-
+-/* in front of the header of a library's block: its place in the list, and in whose name it was asked for */
+-#define MALLOC_NODESIZE ((sizeof(struct LifeBlock) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
++/* in front of the header of a library's block: its place in the list */
++#define MALLOC_NODESIZE ((sizeof(struct MinNode) + MALLOC_ALIGN - 1) & -MALLOC_ALIGN)
+ 
+ /* Around everything that life_core.c is asked. What is over is given back when the lock is free again */
+-static void __stdc_life_none(struct LifeOver *over)
++static void __stdc_life_begin(struct MinList *over)
+ {
+-    NEWLIST((struct List *)&over->lo_Lives);
+-    NEWLIST((struct List *)&over->lo_Holds);
+-    NEWLIST((struct List *)&over->lo_Blocks);
+-}
+-
+-static void __stdc_life_begin(struct LifeOver *over)
+-{
+-    __stdc_life_none(over);
++    NEWLIST((struct List *)over);
+     ObtainSemaphore(&__stdc_memsem);
+ }
+ 
+ /* Who had the lock when TNA_UNHELD came looks for it before he goes: whoever hears it may not wait for him */
+-static void __stdc_life_done(struct LifeOver *over)
++static void __stdc_life_done(struct MinList *over)
+ {
+     struct __stdc_memctx *ctx, *next;
+     UBYTE *n;
+@@ -136,30 +104,16 @@ static void __stdc_life_done(struct LifeOver *over)
+     ForeachNodeSafe(&__stdc_memctxs, ctx, next)
+         if(ctx->life.li_Held && !ctx->life.li_Id && !LDModuleHeld(ctx->life.li_Held))
+             life_Unheld(&ctx->life, over);
+-    ForeachNodeSafe(&__stdc_memctxs, ctx, next) {
+-        if(ctx->life.li_Each && !ctx->life.li_Id) {
+-            ObtainSemaphore(&ctx->sem);
+-            life_Out(&ctx->life);       /* our own count: the memory must not go while we have its lock */
+-            life_Sweep(&__stdc_memctxs, &ctx->life, &ctx->list, over);
+-            ReleaseSemaphore(&ctx->sem);
+-            life_Back(&ctx->life);
+-            life_Last(&__stdc_memctxs, &ctx->life, over);
+-        }
+-    }
+     ReleaseSemaphore(&__stdc_memsem);
+     if(__atomic_load_n(&__stdc_memask, __ATOMIC_SEQ_CST) && AttemptSemaphore(&__stdc_memsem))
+         goto again;
+-    while((n = (UBYTE *)RemHead((struct List *)&over->lo_Blocks)))
+-        FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
+-    while((ctx = MEM(RemHead((struct List *)&over->lo_Lives)))) {
++    while((ctx = MEM(RemHead((struct List *)over)))) {
+         if(ctx->pool)
+             DeletePool(ctx->pool);
+         else while((n = (UBYTE *)RemHead((struct List *)&ctx->list)))
+             FreeMem(n, *(size_t *)(n + MALLOC_NODESIZE) + MALLOC_HDRSIZE + MALLOC_NODESIZE);
+         FreeMem(ctx, sizeof(*ctx));
+     }
+-    while((n = (UBYTE *)RemHead((struct List *)&over->lo_Holds)))
+-        FreeMem(n, sizeof(struct LifeHold));
+ }
+ 
+ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+@@ -177,9 +131,6 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+     }
+     if(node) {
+         life_Out(&ctx->life);
+-        ((struct LifeBlock *)mem)->lb_Who = ctx->life.li_Each ? CurrentTaskRun() : 0;
+-        if(((struct LifeBlock *)mem)->lb_Who == ctx->life.li_Id)
+-            ((struct LifeBlock *)mem)->lb_Who = 0;
+         ObtainSemaphore(&ctx->sem);
+         AddTail((struct List *)&ctx->list, (struct Node *)mem);
+         ReleaseSemaphore(&ctx->sem);
+@@ -192,22 +143,10 @@ void *__stdc_malloc_from(struct __stdc_memctx *ctx, size_t size)
+     return mem;
+ }
+ 
+-void *__stdc_malloc_as(struct __stdc_memctx *ctx, size_t size, void *old)
+-{
+-    unsigned char *mem = __stdc_malloc_from(ctx, size);
+-
+-    if(mem && !ctx->pool && ctx->life.li_Each) {
+-        ObtainSemaphore(&ctx->sem);
+-        ((struct LifeBlock *)(mem - MALLOC_HDRSIZE - MALLOC_NODESIZE))->lb_Who = ((struct LifeBlock *)((unsigned char *)old - MALLOC_HDRSIZE - MALLOC_NODESIZE))->lb_Who;
+-        ReleaseSemaphore(&ctx->sem);
+-    }
+-    return mem;
+-}
+-
+ /* From free(), size with the header. The library may have gone; then the last block takes its memory with it */
+ void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
+ {
+-    struct LifeOver over;
++    struct MinList over;
+ 
+     if(ctx->pool) {
+         FreePooled(ctx->pool, mem, size);
+@@ -227,7 +166,7 @@ void __stdc_free_to(struct __stdc_memctx *ctx, unsigned char *mem, size_t size)
+ 
+ struct StdCIntBase *__stdc_programof(void)
+ {
+-    struct LifeOver over;
++    struct MinList over;
+     struct StdCIntBase *base = __stdc_childsprogram();     /* the child of vfork() has the exit point of its program, and what is its own there */
+     struct __stdc_memctx *ctx;
+ 
+@@ -249,22 +188,18 @@ AROS_UFH3S(IPTR, __stdc_runends,
+     AROS_USERFUNC_INIT
+ 
+     struct __stdc_memctx *ctx;
+-    struct LifeOver over;
++    struct MinList over;
+ 
+     if(msg->tnm_Action == TNA_RUNENDS && TASKRES_ISMODULE(msg->tnm_Run)) {
+         __stdc_life_begin(&over);
+-        if((ctx = MEM(life_Find(&__stdc_memctxs, msg->tnm_Run)))) {
+-            /* it may have opened its C library only after it had loaded this one */
+-            if((__stdc_hold() & HOLD_MAKER) && ctx->loader && life_Find(&__stdc_memctxs, ctx->loader))
+-                life_Holds(&__stdc_memctxs, &ctx->life, NULL, ctx->loader);
+-            life_Ends(&__stdc_memctxs, msg->tnm_Run, PASS, &over);
+-        }
++        if((ctx = MEM(life_Find(&__stdc_memctxs, msg->tnm_Run))))
++            life_Ends(&ctx->life, &over);
+         __stdc_life_done(&over);
+     }
+     if(msg->tnm_Action == TNA_UNHELD) {     /* no wait here: it may come under the Forbid() of somebody else */
+         __atomic_store_n(&__stdc_memask, 1, __ATOMIC_SEQ_CST);
+         if(AttemptSemaphore(&__stdc_memsem)) {
+-            __stdc_life_none(&over);
++            NEWLIST((struct List *)&over);
+             __stdc_life_done(&over);
+         }
+     }
+@@ -276,11 +211,10 @@ AROS_UFH3S(IPTR, __stdc_runends,
+ static struct Hook __stdc_runhook;
+ 
+ /* With the lock. The memory in this name, new if there is none, and one more that uses it */
+-static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader, BOOL child)
++static struct __stdc_memctx *__stdc_memctx_in(IPTR id)
+ {
+     struct __stdc_memctx *ctx = MEM(life_Find(&__stdc_memctxs, id));
+-    BOOL module = child || TASKRES_ISMODULE(id);   /* a maker: it can end before what it has made */
+-    int hold = __stdc_hold();
++    BOOL module = TASKRES_ISMODULE(id);     /* it can end before what it has made */
+ 
+     if(!ctx) {
+         if(!(ctx = AllocMem(sizeof(*ctx), MEMF_PUBLIC | MEMF_CLEAR)))
+@@ -291,77 +225,52 @@ static struct __stdc_memctx *__stdc_memctx_in(IPTR id, IPTR loader, BOOL child)
+         }
+         InitSemaphore(&ctx->sem);
+         NEWLIST((struct List *)&ctx->list);
+-        ctx->loader = loader;
+         life_Begin(&__stdc_memctxs, &ctx->life, id, module);
+-        ctx->life.li_Each = module && (hold & HOLD_ASKED);
+-        if(TASKRES_ISMODULE(id) && (hold & HOLD_OPENER))
+-            ctx->life.li_Held = id;
+-        if((hold & HOLD_MAKER) && !(child && (hold & HOLD_NOCHILD)) && loader && life_Find(&__stdc_memctxs, loader))
+-            life_Holds(&__stdc_memctxs, &ctx->life, NULL, loader);
+     } else if(module && !ctx->life.li_Uses)
+         ctx->lc_ready = 0;              /* the same memory, but a new C library: its locale is "C" */
+     life_Use(&ctx->life);
+     return ctx;
+ }
+ 
+-/* For a child of vfork(): its own memory, or (same) the one of its program */
+-struct __stdc_memctx *__stdc_mem_use(IPTR id, struct __stdc_memctx *same)
+-{
+-    struct LifeOver over;
+-    __stdc_life_begin(&over);
+-    if(!same && (__stdc_hold() & HOLD_SAMECHILD))
+-        same = MEM(life_Find(&__stdc_memctxs, CurrentTaskRun()));
+-    if(same)
+-        life_Use(&same->life);
+-    else
+-        same = __stdc_memctx_in(id, CurrentTaskRun(), TRUE);
+-    __stdc_life_done(&over);
+-    return same;
+-}
+-
+-void __stdc_mem_unuse(struct __stdc_memctx *ctx)
++/* For a child of vfork(): the memory of its program, whose code it runs until exec() */
++struct __stdc_memctx *__stdc_mem_use(void)
+ {
+-    struct LifeOver over;
++    struct __stdc_memctx *ctx;
++    struct MinList over;
+ 
+     __stdc_life_begin(&over);
+-    life_Unuse(&__stdc_memctxs, &ctx->life, PASS, &over);
++    ctx = __stdc_memctx_in(CurrentTaskRun());
+     __stdc_life_done(&over);
++    return ctx;
+ }
+ 
+-/* The child is over. What it made may outlive it */
+-void __stdc_mem_ends(IPTR id)
++void __stdc_mem_unuse(struct __stdc_memctx *ctx)
+ {
+-    struct LifeOver over;
++    struct MinList over;
+ 
+     __stdc_life_begin(&over);
+-    life_Ends(&__stdc_memctxs, id, PASS, &over);
++    life_Unuse(&ctx->life, &over);
+     __stdc_life_done(&over);
+ }
+ 
+ static struct __stdc_memctx *__stdc_memctx_late(struct StdCIntBase *StdCBase)
+ {
+-    struct LifeOver over;
++    struct MinList over;
+     __stdc_life_begin(&over);
+     if(!StdCBase->memctx)
+-        __atomic_store_n(&StdCBase->memctx, __stdc_memctx_in(StdCBase->late_run, StdCBase->late_loader, FALSE), __ATOMIC_RELEASE);
++        __atomic_store_n(&StdCBase->memctx, __stdc_memctx_in(StdCBase->late_run), __ATOMIC_RELEASE);
+     __stdc_life_done(&over);
+     return StdCBase->memctx;
+ }
+ 
+ int __init_memstuff(struct StdCIntBase *StdCBase)
+ {
+-    struct LifeOver over;
++    struct MinList over;
+     IPTR id = CurrentTaskRun();
+ 
+-    StdCBase->late_run = StdCBase->late_loader = 0;
+-    if(TASKRES_ISMODULE(id)) {
+-        struct TaskProgram *setup = CurrentTaskProgram();
+-
+-        StdCBase->late_run = id;
+-        StdCBase->late_loader = setup ? setup->tp_Former : 0;
+-    }
++    StdCBase->late_run = TASKRES_ISMODULE(id) ? id : 0;
+     __stdc_life_begin(&over);
+-    StdCBase->memctx = __stdc_memctx_in(id, StdCBase->late_loader, FALSE);
++    StdCBase->memctx = __stdc_memctx_in(id);
+     __stdc_life_done(&over);
+ 
+     return StdCBase->memctx != NULL || StdCBase->late_run;
+diff --git a/compiler/crt/stdc/realloc.c b/compiler/crt/stdc/realloc.c
+index 210dc6c9..874bda89 100644
+--- a/compiler/crt/stdc/realloc.c
++++ b/compiler/crt/stdc/realloc.c
+@@ -53,7 +53,6 @@
+     UBYTE * mem, * newmem;
+     size_t oldsize;
+     struct __stdc_memctx *from;
+-    void *right = oldmem;
+ 
+     if (!oldmem)
+         return malloc (size);
+@@ -79,7 +78,6 @@
+ 
+         oldsize = *((size_t *)(orig - MALLOC_HDRSIZE)) - ((UBYTE *)oldmem - orig);
+         from = MALLOC_FROM(orig);
+-        right = orig;
+         goto copy;
+     }
+ 
+@@ -97,7 +95,7 @@
+     else
+     {
+ copy:
+-        newmem = __stdc_malloc_as (from, size, right);
++        newmem = __stdc_malloc_from (from, size);
+ 
+         if (newmem)
+         {
+diff --git a/compiler/crt/stdc/realloc_nocopy.c b/compiler/crt/stdc/realloc_nocopy.c
+index c6b915a2..5337e913 100644
+--- a/compiler/crt/stdc/realloc_nocopy.c
++++ b/compiler/crt/stdc/realloc_nocopy.c
+@@ -55,7 +55,6 @@
+     UBYTE * mem, * newmem;
+     size_t oldsize;
+     struct __stdc_memctx *from;
+-    void *right = oldmem;
+ 
+     if (!oldmem)
+         return malloc (size);
+@@ -68,8 +67,7 @@
+        size; there is nothing to keep, so always replace it. */
+     if (oldsize == MEMALIGN_MAGIC)
+     {
+-        right = ((UBYTE **)(mem - AROS_ALIGN(sizeof(void *))))[0];
+-        from = MALLOC_FROM(right);
++        from = MALLOC_FROM(((UBYTE **)(mem - AROS_ALIGN(sizeof(void *))))[0]);
+         goto alloc;
+     }
+ 
+@@ -87,7 +85,7 @@
+     else
+     {
+ alloc:
+-        newmem = __stdc_malloc_as (from, size, right);
++        newmem = __stdc_malloc_from (from, size);
+ 
+         if (newmem)
+             free (oldmem);

@@ -7,6 +7,7 @@
  *   removed     the opener is removed under Forbid(), 60 times, while others work with the C library: nobody else may run before Permit()
  *   stalled     another task is stopped at each allocation of its opening of the C library in turn, some of them with its lock; then the opener is removed under Forbid()
  *   nomem       each allocation of the opening fails in turn, library loaded; "load": the same while it is loaded: no block lost; what stays is counted
+ *   asker       who did not open it asks for a block, in the opening of another one: told, not judged
  *   grow        bytes for each of 60 rounds of `closed`                  speed N  what an opening and a program cost, while N processes live that have opened five libraries */
 #include <exec/exec.h>
 #include <dos/dostags.h>
@@ -74,6 +75,7 @@ static int helper(const char *c)
 {
     pthread_t t; int i = c[1] - '0'; void *own = malloc(100);
     if (*c == 'T') { s->task[i] = FindTask(NULL); take(i); pthread_create(&t, NULL, threaded, (void *)(IPTR)i); pthread_detach(t); Delay(2); Exit(0); }
+    if (*c == 'A') { struct Library *y = there(Y); s->gone[i] = 1; s->block[i] = MORE(y); s->freed[i] = 0; s->gone[i] = 0; s->ready[i] = 1; while (!s->go[i]) Delay(1); free(own); return 0; }
     holder(i); free(own); return 0;
 }
 static void start(char kind, int i)
@@ -127,6 +129,13 @@ static void starving(void)
 }
 /* keeps it loaded, and has ended before the block is looked for: he is an opener too */
 static void keeper(void) { struct Library *y = OpenLibrary(Y, 0); s->ready[1] = 1; while (!s->go[1]) Delay(1); CloseLibrary(y); }
+/* no judge: by the letter of H1 who did not open is no holder. Told is what happens */
+static void asks_only(void) { struct Library *y = there(Y); s->gone[0] = 1; s->block[0] = MORE(y); s->freed[0] = 0; s->gone[0] = 0; s->ready[0] = 1; while (!s->go[0]) Delay(1); }
+static void asker(int program)
+{
+    s->ready[0] = s->go[0] = s->ready[1] = s->go[1] = 0; CreateNewProcTags(NP_Entry, (IPTR)keeper, TAG_DONE); waitfor(&s->ready[1]); if (program) start('A', 0); else { CreateNewProcTags(NP_Entry, (IPTR)asks_only, TAG_DONE); waitfor(&s->ready[0]); }
+    printf("  asker    %s did not open it, and asked for a block: with the library loaded %s, ", program ? "a C program" : "a process", whole(0) ? "there" : "GONE"); s->go[1] = 1; Delay(5); unload(Y); printf("its only opener ended and it unloaded: %s, ", whole(0) ? "there" : "gone"); s->go[0] = 1; Delay(5); printf("the asker ended too: %s\n", s->freed[0] ? "gone" : "there"); fflush(stdout);
+}
 static void nomem(int load)
 {
     int k, refused = 0, lost = 0, kept = 0, hit = 0, fine = 0;
@@ -186,6 +195,7 @@ int main(int argc, char **argv)
         if (IS("module")) { struct Library *x; unload(X); unload(Y); x = OpenLibrary(X, 0); if (!x) { puts("no chainx"); bad++; continue; } s->block[0] = CALL(x, 7, unsigned char *(*)(void))(); CALL(x, 10, void (*)(void))(); m = unload(Y); say(c, "the library that opened it lives", 0, 1, m); CloseLibrary(x); unload(X); Delay(5); say(c, "the library that opened it is unloaded", 0, 0, m); }
         if (IS("last")) { start('C', 0); m = unload(Y); say(c, "closed and unloaded, the opener lives", 0, 1, m); free(s->block[0]); say(c, "after free()", 0, 0, 0); end(0); say(c, "the opener has ended", 0, 0, m); }
         if (IS("removed")) removed();
+        if (IS("asker")) { asker(0); asker(1); }
         if (IS("stalled")) stalled();
         if (IS("nomem")) nomem(0);
         if (IS("load")) nomem(1);

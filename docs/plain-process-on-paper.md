@@ -44,7 +44,7 @@ The last row works today: a plain process and a plain task that call functions o
 | --- | --- | --- | --- |
 | calls through the program's base | right | right | **run** |
 | opens `posixc` itself | borrows its maker's table by a guess; nothing keeps that table, and it can crash (F52) | own table, own 0, 1, 2 from its own handles | **run**: no crash seen |
-| then uses a number of its maker's (**F128**) | works | **an error** | **run**, 5 cases. *Each is `EBADF` or the like, not a foreign file, as far as the test looks* |
+| then uses a number of its maker's (**F128**) | works | **an error** | **run**, 5 cases. *`write()` gave -1 each time ([lines](evidence/part-2/after-exit-bases.txt)); which `errno`, the test does not show* |
 | goes on after its program, whose Shell runs the next one (F08) | gets the next program's table | its own name does not change | *read* |
 | a whole program started without a CLI | borrows its starter's files | its own | *derived* |
 | a library makes a worker by `CreateNewProc()` and uses its own base | - | the library's state | *derived;* a base for each client: [T07](closing-the-evolution.md#7-pending-of-t07) |
